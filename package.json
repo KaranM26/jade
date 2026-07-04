@@ -1,0 +1,28 @@
+{
+  "name": "finly",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Finly — personal finance, local-first. Capacitor wrapper for iOS/Android.",
+  "scripts": {
+    "copy": "rm -rf www && mkdir www && cp index.html app.html privacy.html terms.html config.js manifest.webmanifest sw.js serve.json www/ && cp -R icons www/",
+    "device": "npm run copy && cap sync && cap open ios",
+    "device:android": "npm run copy && cap sync && cap open android",
+    "serve": "npm run copy && npx serve www -l 5173",
+    "sync": "cap sync",
+    "ios": "cap open ios",
+    "android": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "latest",
+    "@capacitor/app": "latest",
+    "@capacitor/browser": "latest",
+    "@capacitor/core": "latest",
+    "@capacitor/filesystem": "latest",
+    "@capacitor/ios": "latest",
+    "@capacitor/share": "latest",
+    "@capgo/capacitor-native-biometric": "latest"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "latest"
+  }
+}

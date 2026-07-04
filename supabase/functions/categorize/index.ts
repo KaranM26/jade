@@ -1,0 +1,135 @@
+// ════════════════════════════════════════════════════════════
+// FINLY — "categorize" Edge Function (AI transaction categorisation + reconciliation)
+// Takes a list of DISTINCT merchants and returns, for each, a spending category and a
+// TYPE: expense | income | transfer | card_payment. The app then excludes transfers and
+// card_payments from spending/income totals so self-transfers and credit-card bill
+// payments don't distort the numbers or double-count against an itemised statement.
+//
+// Uses Haiku (cheap + fast) — this is classification, not reasoning.
+// Deploy:  supabase functions deploy categorize
+// ════════════════════════════════════════════════════════════
+import { createClient } from "jsr:@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  try {
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+      { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } } },
+    );
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError || !user) {
+      return new Response(JSON.stringify({ error: "Not signed in" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const { merchants, categories, country, fixed_expenses, account_holder, examples } = await req.json();
+    if (!Array.isArray(merchants) || !merchants.length) {
+      return new Response(JSON.stringify({ error: "No merchants provided" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const cats = Array.isArray(categories) && categories.length
+      ? categories
+      : [{ key: "other", label: "Other" }];
+    const catKeys = cats.map((c: { key: string }) => c.key);
+    // cap the batch so a single call stays cheap and within token limits
+    const items = merchants.slice(0, 200).map((m: { i: number; name: string; side?: string; amount?: number }) => ({
+      i: m.i, name: String(m.name ?? "").slice(0, 80), side: m.side === "CRDT" ? "in" : "out", amount: m.amount ?? null,
+    }));
+
+    const catList = cats.map((c: { key: string; label: string }) => `${c.key} (${c.label})`).join(", ");
+    const locale = country ? ` The user is in ${country}, so recognise local merchants and chains there.` : "";
+    const fx = Array.isArray(fixed_expenses) && fixed_expenses.length
+      ? fixed_expenses.map((e: { label: string; amount?: number }) => `${e.label}${e.amount ? ` (~${e.amount})` : ""}`).join(", ")
+      : "";
+    const fixedBlock = fx
+      ? "\n\nThe user ALREADY budgets these as FIXED monthly costs, so they must NOT be counted again as spending: " +
+        fx + ". If a merchant clearly corresponds to one of these — by name (e.g. the phone carrier, the gym, the landlord/rent) " +
+        "or by a recurring amount close to the one shown — set its type to \"fixed\".\n"
+      : "";
+    const system =
+      "You are an expert personal-finance bookkeeper categorising bank and credit-card transactions. " +
+      "You are given a list of merchants, each with an index i, a name (often messy: card-terminal noise, " +
+      "reference numbers, locations, ALL CAPS, abbreviations), a direction ('out' = money leaving, 'in' = money arriving) " +
+      "and a sample amount." + locale + "\n\n" +
+      "For EACH item, work out what the merchant really is and return the single best-fitting category key plus a type. " +
+      "Think about what the business actually sells, not just keywords. Be decisive — only use 'other' when the name is " +
+      "genuinely uninformative.\n\n" +
+      "Valid category keys (choose EXACTLY one; the label in brackets explains it): " + catList + ".\n\n" +
+      "type must be exactly one of:\n" +
+      "- \"expense\": normal spending going out.\n" +
+      "- \"income\": real earned or received money (salary, wages, a refund, a client paying you, interest).\n" +
+      "- \"transfer\": money moved between the user's OWN accounts — to/from own savings, wallet top-ups (Top-Up/Aufladung), " +
+      (account_holder ? `any transaction whose name is the account holder's own name \"${account_holder}\", ` : "the user's own name, ") +
+      "'Exchanged to <currency>' FX conversions between own wallets, 'transfer', 'Umbuchung', 'Eigenübertrag', 'Überweisung' to self. " +
+      "This is NOT real income or spending.\n" +
+      "- \"card_payment\": a payment from a bank account TO a credit-card issuer/processor (e.g. 'card complete', 'PayLife', " +
+      "'Kreditkarte', 'credit card', 'Mastercard/Visa settlement', card bill direct debit). It must NOT count as spending " +
+      "because the itemised card purchases are tracked separately — counting both would double-count.\n" +
+      "- \"fixed\": a payment that matches one of the user's already-budgeted FIXED monthly costs (see list below). Do not " +
+      "count it as discretionary spending.\n" +
+      fixedBlock + "\n" +
+      "Guidance: a large round recurring 'out' to a card processor is almost always card_payment. A round amount to/from " +
+      "your own name or a savings product is a transfer. Everything else that is money leaving is an expense with a real category.\n\n" +
+      (Array.isArray(examples) && examples.length
+        ? "\n\nTHIS USER has already categorised these merchants — be consistent with them: reuse the exact category for the same merchant, and match this user's style for similar ones:\n" +
+          examples.slice(0, 80).map((e: { merchant: string; category: string }) => `- ${e.merchant} → ${e.category}`).join("\n") + "\n"
+        : "") +
+      "\nRespond with STRICT JSON only — no prose, no markdown, no code fences:\n" +
+      '{"results":[{"i":0,"category":"groceries","type":"expense"}]}';
+
+    const resp = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-api-key": Deno.env.get("ANTHROPIC_API_KEY")!,
+        "anthropic-version": "2023-06-01",
+      },
+      body: JSON.stringify({
+        model: "claude-sonnet-5", // accuracy matters here more than cost; ~2-3c per full statement ($2/$10 per M)
+        max_tokens: 8000,
+        system,
+        messages: [{ role: "user", content: JSON.stringify({ merchants: items }) }],
+      }),
+    });
+    const data = await resp.json();
+    if (data.error) {
+      return new Response(JSON.stringify({ error: data.error.message ?? "AI error" }), {
+        status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const text = (data.content ?? []).map((b: { text?: string }) => b.text ?? "").join("").trim();
+    let parsed: { results?: { i: number; category: string; type: string }[] };
+    try {
+      const jsonStr = text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1);
+      parsed = JSON.parse(jsonStr);
+    } catch {
+      return new Response(JSON.stringify({ error: "Could not parse AI response" }), {
+        status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    // sanitise: only allow known category keys and the four types
+    const okTypes = new Set(["expense", "income", "transfer", "card_payment", "fixed"]);
+    const results = (parsed.results ?? []).map((r) => ({
+      i: r.i,
+      category: catKeys.includes(r.category) ? r.category : "other",
+      type: okTypes.has(r.type) ? r.type : "expense",
+    }));
+
+    return new Response(JSON.stringify({ results }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  } catch (err) {
+    return new Response(JSON.stringify({ error: (err as Error).message }), {
+      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+});

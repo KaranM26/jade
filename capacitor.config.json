@@ -1,0 +1,15 @@
+{
+  "appId": "app.finly.mobile",
+  "appName": "Finly",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 600,
+      "backgroundColor": "#F1F1FB"
+    }
+  }
+}

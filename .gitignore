@@ -1,0 +1,17 @@
+# dependencies / generated
+node_modules/
+www/
+
+# iOS build artifacts (native project itself IS tracked)
+ios/App/Pods/
+ios/App/build/
+ios/DerivedData/
+ios/App/App.xcworkspace/xcuserdata/
+ios/App/App.xcodeproj/xcuserdata/
+
+# OS noise
+.DS_Store
+.Rhistory
+
+# local snapshot kept on disk, not in history (outdated — see HANDOFF)
+app.backup-pre-redesign.html
