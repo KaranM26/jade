@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════
-// FINLY CLOUD — "merchant-dict" Edge Function
+// FINLY CLOUD - "merchant-dict" Edge Function
 // Privacy-preserving crowd dictionary: PUBLIC merchant names → most-common
 // category. Clients check this before spending an AI call; contributions are
 // heavily filtered and only promoted with k-anonymity.
@@ -28,14 +28,14 @@ const corsHeaders = {
 const json = (payload: unknown, status = 200) =>
   new Response(JSON.stringify(payload), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
-// base categories only — custom categories are personal and never shared
+// base categories only - custom categories are personal and never shared
 const CATEGORIES = new Set([
   "eating_out", "groceries", "subscriptions", "shopping", "travel",
   "fitness", "gambling", "gaming", "gifting", "residence permit",
 ]);
 
 // words that suggest a transfer, salary, or personal payment rather than a business.
-// Checked by word-splitting, NOT \b — JS \b is ASCII-only and misses "überweisung".
+// Checked by word-splitting, NOT \b - JS \b is ASCII-only and misses "überweisung".
 const BLOCKED_WORDS = new Set([
   "iban", "bic", "sepa", "dauerauftrag", "ueberweisung", "überweisung", "umbuchung",
   "gutschrift", "lohn", "gehalt", "salary", "wage", "miete", "rent", "kredit",

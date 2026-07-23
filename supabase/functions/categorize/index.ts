@@ -1,14 +1,15 @@
 // ════════════════════════════════════════════════════════════
-// FINLY — "categorize" Edge Function (AI transaction categorisation + reconciliation)
+// FINLY - "categorize" Edge Function (AI transaction categorisation + reconciliation)
 // Takes a list of DISTINCT merchants and returns, for each, a spending category and a
 // TYPE: expense | income | transfer | card_payment. The app then excludes transfers and
 // card_payments from spending/income totals so self-transfers and credit-card bill
 // payments don't distort the numbers or double-count against an itemised statement.
 //
-// Uses Haiku (cheap + fast) — this is classification, not reasoning.
+// Uses Haiku (cheap + fast) - this is classification, not reasoning.
 // Deploy:  supabase functions deploy categorize
 // ════════════════════════════════════════════════════════════
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { gate, gateDenial } from "../_shared/entitlements.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -36,6 +37,15 @@ Deno.serve(async (req) => {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    // ── entitlement gate (one run = one metered use, regardless of batch size) ──
+    const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const g = await gate(db, user.id, "categorize");
+    if (!g.ok) {
+      return new Response(JSON.stringify(gateDenial(g, "categorize")), {
+        status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const cats = Array.isArray(categories) && categories.length
       ? categories
       : [{ key: "other", label: "Other" }];
@@ -52,8 +62,8 @@ Deno.serve(async (req) => {
       : "";
     const fixedBlock = fx
       ? "\n\nThe user ALREADY budgets these as FIXED monthly costs, so they must NOT be counted again as spending: " +
-        fx + ". If a merchant clearly corresponds to one of these — by name (e.g. the phone carrier, the gym, the landlord/rent) " +
-        "or by a recurring amount close to the one shown — set its type to \"fixed\".\n"
+        fx + ". If a merchant clearly corresponds to one of these - by name (e.g. the phone carrier, the gym, the landlord/rent) " +
+        "or by a recurring amount close to the one shown - set its type to \"fixed\".\n"
       : "";
     const system =
       "You are an expert personal-finance bookkeeper categorising bank and credit-card transactions. " +
@@ -61,29 +71,29 @@ Deno.serve(async (req) => {
       "reference numbers, locations, ALL CAPS, abbreviations), a direction ('out' = money leaving, 'in' = money arriving) " +
       "and a sample amount." + locale + "\n\n" +
       "For EACH item, work out what the merchant really is and return the single best-fitting category key plus a type. " +
-      "Think about what the business actually sells, not just keywords. Be decisive — only use 'other' when the name is " +
+      "Think about what the business actually sells, not just keywords. Be decisive - only use 'other' when the name is " +
       "genuinely uninformative.\n\n" +
       "Valid category keys (choose EXACTLY one; the label in brackets explains it): " + catList + ".\n\n" +
       "type must be exactly one of:\n" +
       "- \"expense\": normal spending going out.\n" +
       "- \"income\": real earned or received money (salary, wages, a refund, a client paying you, interest).\n" +
-      "- \"transfer\": money moved between the user's OWN accounts — to/from own savings, wallet top-ups (Top-Up/Aufladung), " +
+      "- \"transfer\": money moved between the user's OWN accounts - to/from own savings, wallet top-ups (Top-Up/Aufladung), " +
       (account_holder ? `any transaction whose name is the account holder's own name \"${account_holder}\", ` : "the user's own name, ") +
       "'Exchanged to <currency>' FX conversions between own wallets, 'transfer', 'Umbuchung', 'Eigenübertrag', 'Überweisung' to self. " +
       "This is NOT real income or spending.\n" +
       "- \"card_payment\": a payment from a bank account TO a credit-card issuer/processor (e.g. 'card complete', 'PayLife', " +
       "'Kreditkarte', 'credit card', 'Mastercard/Visa settlement', card bill direct debit). It must NOT count as spending " +
-      "because the itemised card purchases are tracked separately — counting both would double-count.\n" +
+      "because the itemised card purchases are tracked separately - counting both would double-count.\n" +
       "- \"fixed\": a payment that matches one of the user's already-budgeted FIXED monthly costs (see list below). Do not " +
       "count it as discretionary spending.\n" +
       fixedBlock + "\n" +
       "Guidance: a large round recurring 'out' to a card processor is almost always card_payment. A round amount to/from " +
       "your own name or a savings product is a transfer. Everything else that is money leaving is an expense with a real category.\n\n" +
       (Array.isArray(examples) && examples.length
-        ? "\n\nTHIS USER has already categorised these merchants — be consistent with them: reuse the exact category for the same merchant, and match this user's style for similar ones:\n" +
+        ? "\n\nTHIS USER has already categorised these merchants - be consistent with them: reuse the exact category for the same merchant, and match this user's style for similar ones:\n" +
           examples.slice(0, 80).map((e: { merchant: string; category: string }) => `- ${e.merchant} → ${e.category}`).join("\n") + "\n"
         : "") +
-      "\nRespond with STRICT JSON only — no prose, no markdown, no code fences:\n" +
+      "\nRespond with STRICT JSON only - no prose, no markdown, no code fences:\n" +
       '{"results":[{"i":0,"category":"groceries","type":"expense"}]}';
 
     const resp = await fetch("https://api.anthropic.com/v1/messages", {

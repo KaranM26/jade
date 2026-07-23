@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════
-// FINLY — "quotes" Edge Function (Alpha Vantage proxy)
+// FINLY - "quotes" Edge Function (Alpha Vantage proxy)
 // Holds the Alpha Vantage API key SERVER-SIDE and returns the latest
-// quote for each requested ticker. Only public symbols are sent here —
+// quote for each requested ticker. Only public symbols are sent here -
 // never any of the user's financial data.
 //
 // Deploy:   supabase functions deploy quotes
@@ -13,6 +13,7 @@
 // within limits. For more, use a premium key and switch to REALTIME_BULK_QUOTES.
 // ════════════════════════════════════════════════════════════
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { gate, gateDenial } from "../_shared/entitlements.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -33,6 +34,11 @@ Deno.serve(async (req) => {
     );
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return json({ error: "Not signed in" }, 401);
+
+    // ── entitlement gate: live quotes are Max-only (tier check, no metering) ──
+    const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const g = await gate(db, user.id, "quotes");
+    if (!g.ok) return json(gateDenial(g, "quotes"));
 
     const key = Deno.env.get("ALPHAVANTAGE_API_KEY");
     if (!key) return json({ error: "Price service not configured" }, 503);

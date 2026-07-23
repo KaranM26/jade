@@ -15,3 +15,11 @@ ios/App/App.xcodeproj/xcuserdata/
 
 # local snapshot kept on disk, not in history (outdated — see HANDOFF)
 app.backup-pre-redesign.html
+
+# local Claude Code config (machine-local)
+.claude/
+# Supabase CLI scratch
+supabase/.temp/
+# stray pasted screenshots (not source)
+IMG_*.PNG
+Screenshot*.png

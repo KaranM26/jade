@@ -19,6 +19,7 @@
     "@capacitor/core": "latest",
     "@capacitor/filesystem": "latest",
     "@capacitor/ios": "latest",
+    "@capacitor/local-notifications": "^8.2.1",
     "@capacitor/share": "latest",
     "@capgo/capacitor-native-biometric": "latest"
   },

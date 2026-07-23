@@ -1,14 +1,15 @@
 // ════════════════════════════════════════════════════════════
-// FINLY CLOUD — "bank" Edge Function (Enable Banking)
+// FINLY CLOUD - "bank" Edge Function (Enable Banking)
 // Talks to api.enablebanking.com with an RS256 JWT signed by the
 // application private key. The key never reaches the browser.
 //
 // Deploy:   supabase functions deploy bank
 // Secrets:  supabase secrets set ENABLEBANKING_APP_ID=...
 //           supabase secrets set ENABLEBANKING_PRIVATE_KEY="$(cat private.pem)"
-// Ops (POST body {op, ...}): list_banks | connect | finalize | fetch_tx
+// Ops (POST body {op, ...}): list_banks | connect | finalize | fetch_tx | balances | forget_session
 // ════════════════════════════════════════════════════════════
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { activeBankSessions, gate, gateDenial } from "../_shared/entitlements.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -66,6 +67,33 @@ Deno.serve(async (req) => {
 
     const body = await req.json();
 
+    // ── entitlement gate: bank sync is Plus/Max. Browsing the bank list stays free
+    //    (the pane needs it to render the connect UI that opens the paywall). ──
+    const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    if (body.op !== "list_banks") {
+      const g = await gate(db, user.id, "bank");
+      if (!g.ok) return json(gateDenial(g, "bank"));
+      if (body.op === "connect" && g.source !== "comp" && g.source !== "trial") {
+        // Connection cap (3 Plus / 5 Max) counted from the server-side bank_sessions
+        // ledger written at finalize - the local bank_connections table is invisible
+        // to the server, so THIS is the countable truth. Consents expire ≤ 90 days.
+        const cap = g.tier === "max" ? 5 : 3;
+        const n = await activeBankSessions(db, user.id);
+        if (n >= cap) {
+          // on Plus, Max lifts the cap (upgrade); on Max it's a hard product limit
+          return json(gateDenial({ ok: false, reason: g.tier === "plus" ? "upgrade" : "limit", tier: g.tier, remaining: 0 }, "bank_cap"));
+        }
+      }
+    }
+
+    // client calls this after the LAST local account of a session is disconnected,
+    // freeing the cap slot. Scoped to the caller's own rows; losing the row only
+    // means the session no longer counts toward the cap.
+    if (body.op === "forget_session") {
+      await db.from("bank_sessions").delete().eq("user_id", user.id).eq("session_id", String(body.session_id ?? ""));
+      return json({ ok: true });
+    }
+
     if (body.op === "list_banks") {
       const country = String(body.country ?? "AT").toUpperCase().slice(0, 2);
       const data = await eb(`/aspsps?country=${country}`) as { aspsps: { name: string; country: string; logo?: string }[] };
@@ -106,6 +134,13 @@ Deno.serve(async (req) => {
         account_usage: (a as { usage?: string }).usage ?? null,                          // PRIV = personal, ORGA = business
         valid_until: data.access?.valid_until ?? null,
       }));
+      // record the consent in the server-side ledger (the countable truth for the cap)
+      try {
+        await db.from("bank_sessions").upsert(
+          { user_id: user.id, session_id: data.session_id, account_uids: accounts.map((a) => a.account_uid), created_at: new Date().toISOString() },
+          { onConflict: "user_id,session_id" },
+        );
+      } catch (_e) { /* ledger failure must not lose a finalized consent */ }
       return json({ accounts });
     }
 
@@ -188,20 +223,39 @@ Deno.serve(async (req) => {
 
     if (body.op === "balances") {
       const uids: string[] = Array.isArray(body.account_uids) ? body.account_uids.slice(0, 20).map(String) : [];
-      const PREF = ["ITAV", "CLAV", "XPCD", "CLBD"];
-      const out: { account_uid: string; amount: number | null; currency: string | null; type: string | null }[] = [];
+      // Prefer the BOOKING balance - it's what users reconcile against in their banking
+      // app. Banks name it differently: CLBD (closing booked), ITBD (interim booked,
+      // i.e. today's booking balance), OPBD/PRCD (opening / previously closed booked).
+      // XPCD (booked + pending) comes next. The "available" types (ITAV/CLAV) are a
+      // last resort only: banks (confirmed: Bank Austria) report the drawing limit
+      // there, i.e. balance PLUS overdraft facility, which inflates the number.
+      type Bal = { balance_amount: { amount: string; currency: string }; balance_type: string; credit_limit_included?: boolean; name?: string };
+      const PREF = ["CLBD", "ITBD", "OPBD", "PRCD", "XPCD", "ITAV", "CLAV"];
+      const out: { account_uid: string; amount: number | null; currency: string | null; type: string | null; all?: { type: string; amount: number; cl: boolean; name?: string }[] }[] = [];
+      const num = (b: Bal) => parseFloat(b.balance_amount.amount);
       for (const uid of uids) {
         try {
-          const data = await eb(`/accounts/${uid}/balances`) as {
-            balances: { balance_amount: { amount: string; currency: string }; balance_type: string }[];
-          };
+          const data = await eb(`/accounts/${uid}/balances`) as { balances: Bal[] };
           const list = data.balances ?? [];
-          const best = PREF.map((t) => list.find((b) => b.balance_type === t)).find(Boolean) ?? list[0];
+          // Bank Austria reports the SAME type twice: once with the overdraft / drawing
+          // frame folded in (higher, "credit limit included"), once without (the real
+          // balance). Two safeguards: (1) drop any balance the bank flags as including the
+          // credit limit; (2) if a chosen type still has duplicates, take the LOWER amount -
+          // the higher one has the frame baked in (adding a credit line only ever inflates).
+          const pool = list.filter((b) => b.credit_limit_included !== true);
+          const src = pool.length ? pool : list;
+          const best = PREF.map((t) => {
+            const same = src.filter((b) => b.balance_type === t);
+            return same.length ? same.reduce((lo, b) => (num(b) < num(lo) ? b : lo), same[0]) : null;
+          }).find(Boolean) ?? src[0];
           out.push({
             account_uid: uid,
-            amount: best ? parseFloat(best.balance_amount.amount) : null,
+            amount: best ? num(best) : null,
             currency: best?.balance_amount.currency ?? null,
             type: best?.balance_type ?? null,
+            // every balance the bank reported (incl. the credit-limit flag + name) so the
+            // client can show which was used and why the alternatives were skipped
+            all: list.map((b) => ({ type: b.balance_type, amount: num(b), cl: b.credit_limit_included === true, name: b.name })),
           });
         } catch (_e) {
           out.push({ account_uid: uid, amount: null, currency: null, type: null });

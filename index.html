@@ -211,6 +211,19 @@ h1 .grad{color:var(--forest);font-style:italic;}
 .login-err{color:var(--neg);font-size:13px;margin-top:10px;display:none;text-align:center;}
 .modal-close{position:absolute;top:16px;right:20px;background:none;border:none;color:var(--ink-3);font-size:20px;cursor:pointer;line-height:1;}
 .modal-close:hover{color:var(--ink);}
+/* auth-first screen (M6) */
+.auth-page{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px 20px calc(32px + env(safe-area-inset-bottom,0px));}
+.auth-card{width:100%;max-width:392px;padding:30px 28px;display:flex;flex-direction:column;}
+.brand{font-family:var(--font-d);font-size:26px;font-weight:600;display:flex;align-items:center;gap:10px;justify-content:center;}
+.brand .leafmark{background:rgba(99,102,241,.10);border-color:rgba(99,102,241,.2);color:var(--forest-2);}
+.tagline{text-align:center;font-size:14px;color:var(--ink-2);margin:7px 0 2px;line-height:1.5;}
+.auth-card .modal-sub{text-align:center;font-size:12.5px;color:var(--ink-3);margin-bottom:22px;}
+.apple-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;background:#000;color:#fff;border:1px solid #000;border-radius:12px;padding:12px;font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font-u);transition:transform .15s,opacity .15s;margin-bottom:8px;}
+.apple-btn:hover{transform:translateY(-1px);opacity:.92;}
+.apple-btn svg{margin-top:-2px;}
+.auth-switch-row{margin-top:20px;padding-top:16px;border-top:1px solid var(--hairline);text-align:center;font-size:13px;color:var(--ink-2);}
+.auth-switch-row a{color:var(--forest);text-decoration:none;font-weight:600;margin-left:4px;}
+.auth-foot{font-size:11.5px;color:var(--ink-3);text-align:center;max-width:320px;line-height:1.5;}
 
 footer{border-top:1px solid var(--hairline);padding:42px 40px;text-align:center;color:var(--ink-3);font-size:13px;}
 footer .flogo{font-family:var(--font-d);font-size:19px;font-weight:600;color:var(--ink);margin-bottom:8px;}
@@ -230,172 +243,93 @@ footer .flogo span{color:var(--forest-2);}
 </style>
 </head>
 <body>
+<script>
+// lightweight landing-page i18n: German when the device is German, else English (the markup default)
+(function(){
+  var raw=(((navigator.languages&&navigator.languages[0])||navigator.language||'en')+'').slice(0,2).toLowerCase();
+  var LANG=raw==='de'?'de':'en';
+  document.documentElement.lang=LANG;
+  var S={de:{
+    'nav.features':'Funktionen','nav.createAccount':'Konto erstellen','nav.signin':'Anmelden',
+    'hero.badge':'Persönliche Finanzen, neu gedacht',
+    'hero.h1':'Wisse genau, wohin<br>dein <span class="grad">Geld geht.</span>',
+    'hero.sub':"Verfolge Ausgaben nach Abrechnungszyklus, nicht nach Kalendermonat. Eingebaute Intelligenz sagt dir, was diese Woche sicher ausgegeben werden kann. Heute, nicht wenn es zu spät ist.",
+    'hero.createBtn':'Konto erstellen','hero.signinBtn':'Anmelden',
+    'prev.title':'20. Mai – 20. Juni · Tag 19 von 31','prev.pill':'€42/Tag übrig','prev.sub':'übrig von €1.050 Zyklusbudget',
+    'prev.eatingout':'Essen gehen','prev.groceries':'Lebensmittel','prev.subs':'Abos',
+    'feat.eyebrow':'Warum Finly','feat.title':'Rund um dein echtes Ausgabeverhalten gebaut',
+    'feat.sub':'Kein weiterer Kalendermonats-Tracker. Finly folgt deinem echten Abrechnungszyklus und denkt mit dir mit.',
+    'feat.1t':'Zyklus-basiertes Budget','feat.1d':'Dein Budget läuft von Zahltag zu Zahltag, nicht vom 1. bis 31. Januar. Sieh an Tag 12 genau, was übrig ist, nicht erst zum Monatsende.',
+    'feat.2t':'Eingebaute Intelligenz','feat.2d':'Finly analysiert dein Tempo, meldet Kategorien, die stark steigen, und schlägt ein wöchentliches Budget für Lebensmittel und Essen gehen vor, das zu deinem echten Budget passt.',
+    'feat.3t':'Beleg-Scannen','feat.3d':'Fotografiere einen Lebensmittelbeleg oder lade eine Rechnungs-PDF hoch - die OCR auf dem Gerät liest Händler, Datum und Summe und legt die Ausgabe für dich ab.',
+    'feat.4t':'Kontoauszug-Import','feat.4d':'Lade deinen Bankexport (CSV, XLS, XLSX) hoch und Finly kategorisiert jede Transaktion automatisch. Korrigiere alles, was nicht stimmt.',
+    'feat.5t':'Smart-Vorrats-Tracker','feat.5d':'Lernt deinen Kaufrhythmus und erstellt automatisch eine Einkaufsliste, wenn dir etwas ausgeht. Kaufe nie etwas, das du schon hast.',
+    'feat.6t':'Deine Daten bleiben deine','feat.6d':'Deine Finanzdaten sind verschlüsselt und auf deinem eigenen Gerät gespeichert, nicht auf unseren Servern, mit einer Passphrase, die nur du hast. Wir können sie nicht sehen. Belege werden ebenfalls auf dem Gerät gescannt.',
+    'how.eyebrow':'So funktioniert es','how.title':'In Minuten startklar',
+    'how.1t':'Zyklus festlegen','how.1d':'Sag Finly, wann dein Abrechnungszyklus beginnt, meist dein Zahltag oder Kreditkartendatum.',
+    'how.2t':'Importieren oder erfassen','how.2d':'Lade einen Kontoauszug hoch, scanne einen Beleg oder erfasse Transaktionen manuell. Finly kategorisiert sie automatisch.',
+    'how.3t':'Wisse, wo du stehst','how.3d':'Sieh dein verbleibendes Budget, dein Tagesbudget und was du diese Woche ausgeben kannst - auf einen Blick.',
+    'cta.eyebrow':'Loslegen','cta.title':'Dein Geld, nur auf deinem Gerät',
+    'cta.sub':'Deine Daten sind auf deinem eigenen Gerät verschlüsselt, mit einer Passphrase, die nur du kennst. Wir sehen sie nie, und sie werden nie verkauft oder geteilt. Kostenlos.',
+    'cta.btn':'Kostenloses Konto erstellen',
+    'foot.tagline':'Für Menschen, die ihr Geld verstehen wollen, nicht nur verfolgen.','foot.privacy':'Datenschutz','foot.terms':'AGB',
+    'auth.google':'Mit Google fortfahren','auth.apple':'Mit Apple fortfahren','auth.or':'oder',
+    'auth.tagline':'Wisse genau, wohin dein Geld geht.','auth.privacy2':'🔒 Verschlüsselt auf deinem Gerät. Nur du hast den Schlüssel.','auth.name':'Anzeigename','auth.namePh':'z. B. Karan','auth.email':'E-Mail','auth.password':'Passwort',
+    'auth.signinSub':'Melde dich bei deinem Konto an','auth.createSub':'Erstelle dein kostenloses Konto',
+    'auth.signinBtn':'Anmelden','auth.createBtn':'Konto erstellen','auth.newTo':'Neu bei Finly?','auth.haveAcct':'Hast du schon ein Konto?',
+    'auth.switchCreate':'Konto erstellen →','auth.switchSignin':'Anmelden →',
+    'auth.errFields':'Bitte gib E-Mail und Passwort ein.','auth.moment':'Einen Moment…','auth.errGeneric':'Etwas ist schiefgelaufen.',
+    'auth.confirmEmail':'Prüfe deine E-Mails, um dein Konto zu bestätigen, dann melde dich an.'
+  }};
+  window.__LANG=LANG;
+  window.__i18n=function(k){return (LANG==='de'&&S.de[k]!=null)?S.de[k]:null;};
+  function apply(){
+    if(LANG==='en')return;var d=S.de;
+    document.querySelectorAll('[data-i18n]').forEach(function(el){var v=d[el.getAttribute('data-i18n')];if(v!=null)el.textContent=v;});
+    document.querySelectorAll('[data-i18n-html]').forEach(function(el){var v=d[el.getAttribute('data-i18n-html')];if(v!=null)el.innerHTML=v;});
+    document.querySelectorAll('[data-i18n-ph]').forEach(function(el){var v=d[el.getAttribute('data-i18n-ph')];if(v!=null)el.setAttribute('placeholder',v);});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);else apply();
+})();
+</script>
 
-<div class="nav-wrap">
-<nav>
-  <div class="nav-logo"><span class="leafmark"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15z"/><path d="M5 19c3-5 7-8 11-10"/></svg></span>Finly</div>
-  <div class="nav-links">
-    <a href="#features" class="nav-link">Features</a>
-    <a href="#" class="nav-link" onclick="openAuth('signup');return false;">Create account</a>
-    <a href="#" class="nav-signin" onclick="openLogin();return false;">Sign In</a>
-  </div>
-</nav>
-</div>
-
-<!-- HERO -->
-<section class="hero">
-  <div class="hero-badge">Personal finance, reimagined</div>
-  <h1>Know exactly where<br>your <span class="grad">money goes.</span></h1>
-  <p class="hero-sub">Track spending by billing cycle, not calendar month. Built-in intelligence tells you what's safe to spend this week. Today, not when it's too late.</p>
-  <div class="hero-actions">
-    <a href="#" class="btn-primary" onclick="openAuth('signup');return false;">Create your account</a>
-    <a href="#" class="btn-ghost" onclick="openLogin();return false;">Sign in</a>
-  </div>
-</section>
-
-<!-- APP PREVIEW -->
-<div class="preview">
-  <div class="preview-card glass">
-    <div class="preview-header">
-      <div class="preview-title">May 20 – Jun 20 · Day 19 of 31</div>
-      <div class="preview-pill">€42/day left</div>
-    </div>
-    <div class="preview-amount">€612.40</div>
-    <div class="preview-sub">remaining of €1,050 cycle budget</div>
-    <div class="preview-bar"><div class="preview-bar-fill"></div></div>
-    <div class="preview-cats">
-      <div class="preview-cat">
-        <div class="preview-cat-ic" style="background:rgba(168,86,56,.13);color:#A85638"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 3v5a2.5 2.5 0 0 0 5 0V3"/><path d="M9.5 3v18"/><path d="M17 3c-1.7 1.2-2.5 3.2-2.5 5.5 0 2 .8 3 2.5 3.5V21"/></svg></div>
-        <div class="preview-cat-name">Eating out</div><div class="preview-cat-amt" style="color:#A85638">€187</div>
-      </div>
-      <div class="preview-cat">
-        <div class="preview-cat-ic" style="background:rgba(99,102,241,.13);color:#6366F1"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.3h7.6a1.5 1.5 0 0 0 1.5-1.2L20 8H6"/></svg></div>
-        <div class="preview-cat-name">Groceries</div><div class="preview-cat-amt" style="color:#6366F1">€94</div>
-      </div>
-      <div class="preview-cat">
-        <div class="preview-cat-ic" style="background:rgba(107,90,138,.13);color:#6B5A8A"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></div>
-        <div class="preview-cat-name">Subscriptions</div><div class="preview-cat-amt" style="color:#6B5A8A">€41</div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- FEATURES -->
-<section class="features" id="features">
-  <div class="section-eyebrow">Why Finly</div>
-  <h2 class="section-title">Built around how you actually spend</h2>
-  <p class="section-sub">Not another calendar-month tracker. Finly follows your real billing cycle and thinks alongside you.</p>
-  <div class="features-grid">
-    <div class="feature-card glass">
-      <div class="feature-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 14l4-4"/><path d="M3.3 14a9 9 0 1 1 17.4 0"/><path d="M5 19h14"/></svg></div>
-      <div class="feature-title">Cycle-based budgeting</div>
-      <div class="feature-desc">Your budget runs from payday to payday, not Jan 1 to Jan 31. See exactly what you have left on day 12, not just at month end.</div>
-    </div>
-    <div class="feature-card glass">
-      <div class="feature-icon gold"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l1.9 5.7a2 2 0 0 0 1.3 1.3L21 11l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 20l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 11l5.8-2a2 2 0 0 0 1.3-1.3z"/></svg></div>
-      <div class="feature-title">Built-in intelligence</div>
-      <div class="feature-desc">Finly analyses your pace, flags categories trending high, and suggests a weekly grocery and eating-out allowance that fits your real budget.</div>
-    </div>
-    <div class="feature-card glass">
-      <div class="feature-icon walnut"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-2.5h6L17 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13.5" r="3.5"/></svg></div>
-      <div class="feature-title">Receipt scanning</div>
-      <div class="feature-desc">Photograph a grocery receipt or drop in an invoice PDF, and on-device OCR reads the merchant, date, and total, and files the expense for you.</div>
-    </div>
-    <div class="feature-card glass">
-      <div class="feature-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>
-      <div class="feature-title">Statement import</div>
-      <div class="feature-desc">Drop in your bank export (CSV, XLS, XLSX) and Finly auto-classifies every transaction. Edit anything it gets wrong.</div>
-    </div>
-    <div class="feature-card glass">
-      <div class="feature-icon walnut"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.3h7.6a1.5 1.5 0 0 0 1.5-1.2L20 8H6"/></svg></div>
-      <div class="feature-title">Smart pantry tracker</div>
-      <div class="feature-desc">Learns your buying rhythm and auto-generates a shopping list when you're running low. Never buy something you already have.</div>
-    </div>
-    <div class="feature-card glass">
-      <div class="feature-icon gold"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
-      <div class="feature-title">Your data stays yours</div>
-      <div class="feature-desc">Your financial data is encrypted and stored on your own device, not our servers, with a passphrase only you hold. We can't see it. Receipts are scanned on-device too.</div>
-    </div>
-  </div>
-</section>
-
-<!-- HOW IT WORKS -->
-<section class="how">
-  <div class="section-eyebrow">How it works</div>
-  <h2 class="section-title">Up and running in minutes</h2>
-  <div class="steps">
-    <div class="step glass">
-      <div class="step-num">1</div>
-      <div class="step-title">Set your cycle</div>
-      <div class="step-desc">Tell Finly when your billing cycle starts, usually your payday or credit card date.</div>
-    </div>
-    <div class="step glass">
-      <div class="step-num">2</div>
-      <div class="step-title">Import or add expenses</div>
-      <div class="step-desc">Upload a bank statement, scan a receipt, or add transactions manually. Finly classifies them automatically.</div>
-    </div>
-    <div class="step glass">
-      <div class="step-num">3</div>
-      <div class="step-title">Know where you stand</div>
-      <div class="step-desc">See your remaining budget, daily allowance, and what to spend this week, at a glance.</div>
-    </div>
-  </div>
-</section>
-
-<!-- CTA -->
-<section class="demo-section" id="demo">
-  <div class="section-eyebrow">Get started</div>
-  <h2 class="section-title">Your money, only on your device</h2>
-  <p class="section-sub">Your data is encrypted on your own device with a passphrase only you know. We never see it, and it's never sold or shared. Free.</p>
-  <div style="margin-top:28px">
-    <a href="#" class="btn-primary" onclick="openAuth('signup');return false;">Create your free account</a>
-  </div>
-</section>
-
-<!-- FOOTER -->
-<footer>
-  <div class="flogo">Fin<span>ly</span></div>
-  <div>Built for people who want to understand their money, not just track it.</div>
-  <div style="margin-top:16px;font-size:11px;">© 2026 Finly · <a href="privacy.html" style="color:inherit">Privacy</a> · <a href="terms.html" style="color:inherit">Terms</a></div>
-</footer>
-
-<!-- LOGIN MODAL -->
-<div class="modal-backdrop" id="modal" onclick="if(event.target===this)closeLogin()">
-  <div class="modal" style="position:relative">
-    <button class="modal-close" onclick="closeLogin()">✕</button>
-    <div class="modal-logo"><span class="leafmark"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15z"/><path d="M5 19c3-5 7-8 11-10"/></svg></span>Finly</div>
-    <div class="modal-sub" id="auth-sub">Sign in to your account</div>
-    <button class="google-btn" onclick="signInGoogle()">
-      <svg width="17" height="17" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.7l6.2 5.2C36.9 40.6 44 36 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
-      Continue with Google
-    </button>
-    <div class="auth-divider"><span>or</span></div>
+<main class="auth-page">
+  <div class="auth-card glass">
+    <div class="brand"><span class="leafmark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15z"/><path d="M5 19c3-5 7-8 11-10"/></svg></span>Finly</div>
+    <div class="tagline" data-i18n="auth.tagline">Know exactly where your money goes.</div>
+    <div class="modal-sub" id="auth-sub" data-i18n="auth.signinSub">Sign in to your account</div>
+    <button class="apple-btn" onclick="signInApple()"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 12.04c-.02-2.4 1.96-3.55 2.05-3.6-1.12-1.64-2.86-1.86-3.48-1.89-1.48-.15-2.89.87-3.64.87-.75 0-1.91-.85-3.14-.83-1.62.02-3.11.94-3.94 2.39-1.68 2.92-.43 7.24 1.2 9.61.8 1.16 1.75 2.46 3 2.41 1.2-.05 1.66-.78 3.11-.78 1.45 0 1.86.78 3.14.75 1.3-.02 2.12-1.18 2.91-2.35.92-1.35 1.3-2.65 1.32-2.72-.03-.01-2.53-.97-2.55-3.85M14.6 4.87c.66-.8 1.11-1.91.99-3.02-.95.04-2.11.63-2.79 1.43-.61.71-1.14 1.85-1 2.94 1.06.08 2.14-.54 2.8-1.35"/></svg><span data-i18n="auth.apple">Continue with Apple</span></button>
+    <button class="google-btn" onclick="signInGoogle()"><svg width="17" height="17" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.7l6.2 5.2C36.9 40.6 44 36 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span data-i18n="auth.google">Continue with Google</span></button>
+    <div class="auth-divider"><span data-i18n="auth.or">or</span></div>
     <div class="form-group" id="name-group" style="display:none">
-      <label>Display name</label>
-      <input id="auth-name" type="text" placeholder="e.g. Karan" autocomplete="name">
+      <label data-i18n="auth.name">Display name</label>
+      <input id="auth-name" type="text" placeholder="e.g. Karan" data-i18n-ph="auth.namePh" autocomplete="name">
     </div>
     <div class="form-group">
-      <label>Email</label>
+      <label data-i18n="auth.email">Email</label>
       <input id="auth-email" type="email" placeholder="you@example.com" autocomplete="email">
     </div>
     <div class="form-group">
-      <label>Password</label>
+      <label data-i18n="auth.password">Password</label>
       <input id="auth-pass" type="password" placeholder="••••••••" autocomplete="current-password">
     </div>
-    <button class="login-btn" id="auth-btn" onclick="submitAuth()">Sign in</button>
+    <button class="login-btn" id="auth-btn" data-i18n="auth.signinBtn" onclick="submitAuth()">Sign in</button>
     <div class="login-err" id="auth-err"></div>
-    <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--hairline);text-align:center;font-size:13px;color:var(--ink-2)">
-      <span id="auth-switch-label">New to Finly?</span>
-      <a href="#" id="auth-switch" onclick="toggleMode();return false;" style="color:var(--forest);text-decoration:none;font-weight:600;margin-left:4px;">Create an account →</a>
+    <div class="auth-switch-row">
+      <span id="auth-switch-label" data-i18n="auth.newTo">New to Finly?</span>
+      <a href="#" id="auth-switch" onclick="toggleMode();return false;" data-i18n="auth.switchCreate">Create an account →</a>
     </div>
   </div>
-</div>
+  <div class="auth-foot" data-i18n="auth.privacy2">🔒 Encrypted on your device. Only you hold the key.</div>
+</main>
 
 <script>
 const sb = window.supabase.createClient(window.FINLY_CONFIG.SUPABASE_URL, window.FINLY_CONFIG.SUPABASE_ANON_KEY);
 let MODE = 'login';
+// landing-page translator: German string when the device is German, else the English fallback
+function T(k,en){var g=window.__i18n?window.__i18n(k):null;return g!=null?g:en;}
 
-// Native (Capacitor) detection — false in a normal browser, true inside the iOS/Android shell.
+// Native (Capacitor) detection - false in a normal browser, true inside the iOS/Android shell.
 function isNative(){ return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); }
 const NATIVE_LOGIN_REDIRECT = 'com.karan.finly://login-callback';
 
@@ -405,7 +339,7 @@ async function signInGoogle(){
   const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
   if(error) showErr(error.message);
 }
-// On device, Google can't return to a web URL — it returns to our app's custom scheme.
+// On device, Google can't return to a web URL - it returns to our app's custom scheme.
 // We ask Supabase for the auth URL (skipping its own redirect), open it in an in-app
 // Safari sheet, then catch the deep-link return below.
 async function signInGoogleNative(){
@@ -416,9 +350,26 @@ async function signInGoogleNative(){
     });
     if(error) throw error;
     const Browser = window.Capacitor.Plugins.Browser;
-    if(!Browser){ showErr('In-app browser plugin missing — run npx cap sync.'); return; }
+    if(!Browser){ showErr('In-app browser plugin missing - run npx cap sync.'); return; }
     await Browser.open({ url: data.url, presentationStyle:'popover' });
   }catch(err){ showErr(err.message || 'Google sign-in failed'); }
+}
+// Sign in with Apple — same OAuth-via-browser + deep-link machinery as Google.
+// Needs the Supabase Apple provider configured (Service ID + key); iOS Review expects it alongside Google.
+async function signInApple(){
+  if(isNative()) return signInAppleNative();
+  const redirectTo = location.origin + location.pathname.replace(/[^\/]*$/, '') + 'app.html';
+  const { error } = await sb.auth.signInWithOAuth({ provider: 'apple', options: { redirectTo } });
+  if(error) showErr(error.message);
+}
+async function signInAppleNative(){
+  try{
+    const { data, error } = await sb.auth.signInWithOAuth({ provider:'apple', options:{ redirectTo: NATIVE_LOGIN_REDIRECT, skipBrowserRedirect:true } });
+    if(error) throw error;
+    const Browser = window.Capacitor.Plugins.Browser;
+    if(!Browser){ showErr('In-app browser plugin missing - run npx cap sync.'); return; }
+    await Browser.open({ url: data.url, presentationStyle:'popover' });
+  }catch(err){ showErr(err.message || 'Apple sign-in failed'); }
 }
 // Deep-link return handler (native only). Accepts either a PKCE ?code= or an
 // implicit #access_token=, so it works regardless of the client's auth flow.
@@ -443,23 +394,16 @@ if(isNative() && window.Capacitor.Plugins.App){
     }catch(e){ showErr((e&&e.message) || 'Login callback failed'); }
   });
 }
-function openAuth(mode){ MODE = mode || 'login'; syncMode(); openLogin(); }
-function openLogin(){
-  document.getElementById('modal').classList.add('open');
-  setTimeout(()=>document.getElementById(MODE==='signup'?'auth-name':'auth-email').focus(),200);
-}
-function closeLogin(){
-  document.getElementById('modal').classList.remove('open');
-  showErr('');
-}
+// the auth card is always visible now; just set the initial mode + focus on load
+function initAuth(){ syncMode(); const el=document.getElementById('auth-email'); if(el)el.focus(); }
 function toggleMode(){ MODE = MODE==='login' ? 'signup' : 'login'; syncMode(); }
 function syncMode(){
   const signup = MODE==='signup';
   document.getElementById('name-group').style.display = signup ? '' : 'none';
-  document.getElementById('auth-sub').textContent = signup ? 'Create your free account' : 'Sign in to your account';
-  document.getElementById('auth-btn').textContent = signup ? 'Create account' : 'Sign in';
-  document.getElementById('auth-switch-label').textContent = signup ? 'Already have an account?' : 'New to Finly?';
-  document.getElementById('auth-switch').textContent = signup ? 'Sign in →' : 'Create an account →';
+  document.getElementById('auth-sub').textContent = signup ? T('auth.createSub','Create your free account') : T('auth.signinSub','Sign in to your account');
+  document.getElementById('auth-btn').textContent = signup ? T('auth.createBtn','Create account') : T('auth.signinBtn','Sign in');
+  document.getElementById('auth-switch-label').textContent = signup ? T('auth.haveAcct','Already have an account?') : T('auth.newTo','New to Finly?');
+  document.getElementById('auth-switch').textContent = signup ? T('auth.switchSignin','Sign in →') : T('auth.switchCreate','Create an account →');
 }
 function showErr(msg){
   const el = document.getElementById('auth-err');
@@ -468,9 +412,9 @@ function showErr(msg){
 async function submitAuth(){
   const email = document.getElementById('auth-email').value.trim();
   const password = document.getElementById('auth-pass').value;
-  if(!email || !password){ showErr('Please enter email and password.'); return; }
+  if(!email || !password){ showErr(T('auth.errFields','Please enter email and password.')); return; }
   const btn = document.getElementById('auth-btn');
-  btn.disabled = true; btn.textContent = 'One moment…';
+  btn.disabled = true; btn.textContent = T('auth.moment','One moment…');
   try{
     if(MODE === 'signup'){
       const name = document.getElementById('auth-name').value.trim() || email.split('@')[0];
@@ -478,7 +422,7 @@ async function submitAuth(){
       if(error) throw error;
       if(data.session){ window.location.href = 'app.html'; return; }
       showErr(''); // email confirmation flow
-      document.getElementById('auth-sub').textContent = 'Check your email to confirm your account, then sign in.';
+      document.getElementById('auth-sub').textContent = T('auth.confirmEmail','Check your email to confirm your account, then sign in.');
     } else {
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if(error) throw error;
@@ -486,14 +430,14 @@ async function submitAuth(){
       return;
     }
   } catch(err){
-    showErr(err.message || 'Something went wrong.');
+    showErr(err.message || T('auth.errGeneric','Something went wrong.'));
   }
   btn.disabled = false; syncMode();
 }
 document.getElementById('auth-pass').addEventListener('keydown', e => { if(e.key==='Enter') submitAuth(); });
 document.getElementById('auth-email').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('auth-pass').focus(); });
 // redirect if already signed in
-sb.auth.getSession().then(({data:{session}}) => { if(session) window.location.href = 'app.html'; });
+sb.auth.getSession().then(({data:{session}}) => { if(session) window.location.href = 'app.html'; else initAuth(); });
 </script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') {

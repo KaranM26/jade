@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════
-// FINLY — "bank-callback" bridge
+// FINLY - "bank-callback" bridge
 // Enable Banking (PSD2) only accepts HTTPS redirect URLs, not custom app
 // schemes. So the bank returns here (an https URL), and we immediately
 // 302-redirect into the native app via com.karan.finly://bank-callback,
@@ -10,7 +10,7 @@
 // A server-side redirect is content-type independent and is the standard way a
 // web auth flow hands control back to a native app.
 //
-// Deploy (must be public — the bank redirect carries no Finly JWT):
+// Deploy (must be public - the bank redirect carries no Finly JWT):
 //   supabase functions deploy bank-callback --no-verify-jwt
 //
 // Register this URL in Enable Banking as an allowed redirect:

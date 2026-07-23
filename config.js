@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════
-// FINLY CLOUD — configuration
+// FINLY CLOUD - configuration
 // Paste your values from: Supabase Dashboard → Settings → API
-// The anon key is SAFE to ship in the browser — row-level
+// The anon key is SAFE to ship in the browser - row-level
 // security in the database is what protects the data.
 // ════════════════════════════════════════════════════════════
 window.FINLY_CONFIG = {

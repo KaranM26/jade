@@ -22,3 +22,7 @@ Read `HANDOFF.md` first — it is the authoritative current-state document (arch
 ## After changing edge functions
 
 Remind the user to redeploy (`supabase functions deploy <name>`); they run deploys themselves. SQL changes go in a new `migration_YYYY-MM-DD_*.sql` file, run manually in the Supabase SQL editor.
+
+## Session end
+
+Before wrapping up (or on /wrap), update HANDOFF.md's current-state section: what changed, what is deployed vs pending, known issues touched, next step. Do this without being asked.

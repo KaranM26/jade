@@ -1,14 +1,15 @@
 // ════════════════════════════════════════════════════════════
-// FINLY CLOUD — "analyze-portfolio" Edge Function (Portfolio Pulse)
+// FINLY CLOUD - "analyze-portfolio" Edge Function (Portfolio Pulse)
 // Agentic portfolio review: Claude gets the user's holdings/watchlist,
 // live market data via the Alpha Vantage MCP server, and web search,
 // then returns a STRUCTURED report the app renders and stores locally.
-// Education only — never buy/sell/hold advice.
+// Education only - never buy/sell/hold advice.
 //
 // Deploy:  supabase functions deploy analyze-portfolio
 // Secrets: ANTHROPIC_API_KEY (set), ALPHAVANTAGE_API_KEY (set)
 // ════════════════════════════════════════════════════════════
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { gate, gateDenial } from "../_shared/entitlements.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -28,22 +29,31 @@ Deno.serve(async (req) => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return json({ error: "Not signed in" }, 401);
 
-    const { holdings, watchlist, budget_context, prev_review, currency } = await req.json();
+    const { holdings, watchlist, budget_context, prev_review, currency, lang } = await req.json();
     if (!Array.isArray(holdings) || !holdings.length) return json({ error: "No holdings to review" }, 400);
+
+    // ── entitlement gate: Max only, 4 runs/mo (Pulse is the most expensive call we have) ──
+    const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const g = await gate(db, user.id, "pulse");
+    if (!g.ok) return json(gateDenial(g, "pulse"));
 
     const cur = String(currency || "EUR").slice(0, 3);
     const hList = holdings.slice(0, 25).map((h: { symbol: string; name?: string; qty: number; buy_price: number; current_price: number }) =>
       `${h.symbol} (${h.name || h.symbol}): ${h.qty} units, avg buy ${h.buy_price} ${cur}, last known price ${h.current_price} ${cur}`).join("\n");
     const wList = Array.isArray(watchlist) && watchlist.length
       ? watchlist.slice(0, 15).map((w: { symbol: string; name?: string; note?: string }) =>
-          `${w.symbol} (${w.name || w.symbol})${w.note ? ` — user's note/thesis: ${w.note}` : ""}`).join("\n")
+          `${w.symbol} (${w.name || w.symbol})${w.note ? ` - user's note/thesis: ${w.note}` : ""}`).join("\n")
       : "";
 
     const avKey = Deno.env.get("ALPHAVANTAGE_API_KEY");
+    const langLine = lang === "de"
+      ? "LANGUAGE: Write every human-readable string VALUE in the JSON (summary, holdings notes, holdings fundamentals_read, concentration, currency_exposure, fees, watchlist notes, changes_since_last) in German, using the informal 'du'. Keep all JSON KEYS and non-text values (symbol, price, vs_cost_pct, attention, nothing_urgent) exactly as specified in English.\n\n"
+      : "";
     const system =
+      langLine +
       "You are Finly's portfolio review agent inside a personal budgeting app. The user is a retail saver, not a trader. " +
       "Perform a careful, factual review of their holdings using your tools:\n" +
-      "- Use the Alpha Vantage tools for every NUMBER: latest quotes, recent performance, fundamentals. Never state a price or metric from memory. Be economical: the data service is rate-limited, fetch only what the report needs (one quote per symbol, fundamentals only where relevant).\n" +
+      "- Use the Alpha Vantage tools for every NUMBER: latest quotes, recent performance, fundamentals. Never state a price or metric from memory. For each holding, look up its core fundamentals (EPS, P/E, margins; for a fund, its expense ratio and what it tracks) so you can write its fundamentals_read. Be economical: the data service is rate-limited, fetch only what the report needs.\n" +
       "- Use web search for NEWS and qualitative context (earnings, fund changes, notable events since the last review). At most a few searches for the most material items.\n\n" +
       "STRICT RULES: education only. Never tell the user to buy, sell, hold, or rebalance into a specific security. " +
       "You may describe concentration, currency exposure, fee drag, and what changed, and explain why those concepts matter generally. " +
@@ -51,7 +61,7 @@ Deno.serve(async (req) => {
       (prev_review ? "A PREVIOUS review is provided. The most valuable part of your report is the DIFF: what actually changed since then, and what needs no attention. If nothing material changed for a holding, say so briefly, that is a good outcome.\n\n" : "") +
       "When your research is done, respond with STRICT JSON only (no prose before or after, no markdown fences):\n" +
       '{"summary":"2-3 sentence plain-language overview",' +
-      '"holdings":[{"symbol":"VWCE","price":123.45,"vs_cost_pct":12.3,"note":"1-2 sentences: performance vs their cost, anything notable since last review","attention":false}],' +
+      '"holdings":[{"symbol":"VWCE","price":123.45,"vs_cost_pct":12.3,"note":"1-2 sentences: performance vs their cost, anything notable since last review","fundamentals_read":"1-2 sentences reading THIS holding\'s key fundamentals in plain language for a retail saver: what its EPS, P/E versus its sector, margins or (for a fund) its expense ratio and what it tracks actually MEAN. Translate the raw metrics into meaning (e.g. a P/E of 30 means investors pay 30x current earnings, high vs the ~18-20 typical for its sector). Explain the numbers, never whether to buy, sell or hold.","attention":false}],' +
       '"concentration":"1-2 sentences on how concentrated the portfolio is (top holding %, sector/region overlap) and why that matters, or empty string",' +
       '"currency_exposure":"1-2 sentences on FX exposure relative to their base currency, or empty string",' +
       '"fees":"1 sentence on ETF fee drag if relevant, or empty string",' +
@@ -103,6 +113,7 @@ Deno.serve(async (req) => {
         price: Number(h.price) || null,
         vs_cost_pct: Number.isFinite(Number(h.vs_cost_pct)) ? Math.round(Number(h.vs_cost_pct) * 10) / 10 : null,
         note: s(h.note, 400),
+        fundamentals_read: s(h.fundamentals_read, 400),
         attention: h.attention === true,
       })),
       concentration: s(report.concentration, 400),

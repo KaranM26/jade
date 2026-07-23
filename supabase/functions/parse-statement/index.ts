@@ -1,11 +1,12 @@
 // ════════════════════════════════════════════════════════════
-// FINLY — "parse-statement" Edge Function
+// FINLY - "parse-statement" Edge Function
 // Turns the raw text of a bank / credit-card statement (extracted from a PDF or OCR'd
 // from an image on-device) into a clean list of transactions. Uses Sonnet 5 for accuracy.
 //
 // Deploy:  supabase functions deploy parse-statement
 // ════════════════════════════════════════════════════════════
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { gate, gateDenial } from "../_shared/entitlements.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -31,6 +32,15 @@ Deno.serve(async (req) => {
     if (!text || String(text).trim().length < 15) {
       return new Response(JSON.stringify({ error: "No statement text provided" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // ── entitlement gate ──
+    const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const g = await gate(db, user.id, "parse");
+    if (!g.ok) {
+      return new Response(JSON.stringify(gateDenial(g, "parse")), {
+        status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
     const loc = country ? ` The statement is from ${country}; interpret its date and number formats accordingly (e.g. 1.234,56 means 1234.56).` : "";
