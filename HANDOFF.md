@@ -5,11 +5,13 @@ _Last updated: 2026-09-05._
 > **▶ NEXT (after 2026-09-05).** Pass 1 of the price-alert journey is built, gated and
 > **watched running in a browser**. The next move is Pass 2 — or the native fork, still open.
 >
-> **Pass 2 of `know-when-it-hits-my-number`** (spec: `04-build-plan.html` §4): `holdings.buy_date`
-> + the field in the holding modal + backfill; "since you bought" in the read; the user-picked
-> expiry horizon (the 90-day default already ships and is honoured); the stale-target prompt.
-> The non-US cadence line and the Settings roll-up were pulled **forward into Pass 1** — the
-> build plan's own risk list says the cadence line ships with the feature, not after it.
+> **Pass 2 of `know-when-it-hits-my-number`** (spec: `04-build-plan.html` §4). `holdings.buy_date`
+> is **done** (gap #7, below). What is left: the user-picked expiry horizon (the 90-day default
+> already ships and is honoured); the stale-target prompt; and **"since you bought" inside the
+> AI read**, which is the one item needing your sign-off — see the decision at the end of the
+> 2026-09-05 buy-date entry. The non-US cadence line and the Settings roll-up were pulled
+> **forward into Pass 1** — the build plan's own risk list says the cadence line ships with the
+> feature, not after it.
 >
 > **The native fork is still not decided.** Pass 1 went into `web/app.html` on the argument that
 > `evaluateTargets()` is a pure, argument-taking function that a Swift port copies rather than
@@ -23,10 +25,78 @@ _Last updated: 2026-09-05._
 >   the failure mode is a plausible wrong category saved as a permanent merchant rule.
 > - Widgets and Siri are complete and correct, both blocked on **paid Apple enrollment**
 >   (App Groups, `com.apple.developer.siri`). Alert rungs C/D need APNs — same gate.
-> - `db/migrations/migration_2026-09-05_price_targets.sql` **has not been run.** Local-first
->   means nothing breaks until a real (non-demo) account sets a target.
+> - **Two migrations have not been run**: `migration_2026-09-05_price_targets.sql` and
+>   `migration_2026-09-05_holdings_buy_date.sql`. Local-first means nothing breaks until a real
+>   (non-demo) account uses them — and the buy-date client code works without the column at all,
+>   because the fallback path is the normal one.
 > - Alpha Vantage's 25 calls/day is shared across all users for non-US listings. The editor
 >   now says so; the guard is never polling non-US symbols on a timer.
+
+---
+
+## 2026-09-05 (second) — purchase date on holdings (gap #7) ✅
+
+Karan asked for this directly; it was already decision #5 in the journey's own open decisions
+("Purchase date in scope → **In**") and gap #7 of the build plan, and Pass 1 had deferred it.
+
+**"+18%" is a different fact over five months than over five years.** The date is what turns a
+return figure into a claim you can check.
+
+### The distinction that drives the whole design
+There are **two kinds of date**, and conflating them is the trap:
+
+| | Where it comes from | Treated as |
+|---|---|---|
+| **confirmed** | the user typed it in the holding modal | exact — safe to annualise from |
+| **estimated** | fallback to `created_at`, i.e. when the ROW was made | labelled "added", never annualised |
+
+A local-first user **never runs a migration**, so every holding that predates this feature is on
+the estimated path. That is the normal case, not an edge. The UI says "added 29 Mar", not "bought
+29 Mar", and offers a button to set the real one.
+
+### Changed
+| File | What |
+|---|---|
+| `db/migrations/migration_2026-09-05_holdings_buy_date.sql` | `buy_date date` + `buy_date_confirmed boolean`, backfilled from `created_at`, new rows default to `current_date` |
+| `web/app.html` | `holdBuyDate` · `holdDateConfirmed` · `daysHeld` · `heldLabel` · `holdCagr` · `holdDateLabel` · `holdSinceHtml`; the modal field; the row line; the detail-sheet block; demo fixtures; 17 strings in en **and** de |
+
+Shown as: a **"Since you bought"** block above the chart on the stock detail sheet (exact change in
+money and percent, how long held, the date), `· held 1y 7m` on the portfolio row, and — only past a
+full year and only from a confirmed date — an annualised line.
+
+### 🔴 The annualised figure is the one that could lie
+`buy_price` is labelled **"Avg buy price"**. A position built from several purchases has one
+average price and no single purchase date, so a CAGR computed from them is wrong. Three guards:
+it needs a **confirmed** date, it needs **≥365 days**, and it prints the assumption underneath —
+"assuming a single purchase on that date. A position built up over several buys will differ."
+If you would rather it did not appear at all until Jade tracks individual lots, say so; it is one
+`return null`.
+
+### Verify
+```
+node scratchpad/verify_buy_date.mjs     # 42 checks
+```
+`daysHeld`, `heldLabel`, `holdCagr` and `holdingCalc` are pulled into a vm and **executed** —
+575 days at +12.55% total annualises to 7.81%/yr, a loss annualises negative, a zero cost basis
+returns null rather than Infinity, and 729 days does not render as "1y 12m". 15 mutations bite.
+
+**Two of my own checks were vacuous when first written**, both found only by mutation:
+`/buy_date_confirmed:true/` over the whole file matched the **demo seed's identical literal**, so
+it could never fail — position inside `saveHolding()` is the only honest discriminator, the same
+lesson as the i18n scan in the inline-category gate. And the zero-cost-basis test was defended by
+a second guard (`Number.isFinite`), so removing the first changed nothing; the gate now asserts
+both.
+
+### Found by rendering, not by the gate
+`fmtDate()` prints day + month only. A purchase 1y7m ago rendered as **"bought 7 Feb"**, which does
+not say which February. `holdDateLabel()` adds the year whenever it is not the current one.
+
+### ⚠️ Decision for Karan — "since you bought" in the AI read
+Build-plan Pass 2 wants the read to say "up 12% since you bought in March". That means sending your
+**purchase date and position P/L** to the `stock-read` edge function, which today receives only
+public data about a ticker. CLAUDE.md requires explicit sign-off to widen what an edge function
+receives, so **this was not built.** `analyze-portfolio` already sends holdings, so there is a
+precedent — but `stock-read` is currently clean and that is worth keeping on purpose.
 
 ---
 
