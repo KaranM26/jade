@@ -1,12 +1,12 @@
 // ════════════════════════════════════════════════════════════
-// FINLY CLOUD - "suggest-treat" Edge Function
+// JADE CLOUD - "suggest-treat" Edge Function
 // Suggests ONE small, personalised treat when the user has earned
 // it (the client gates eligibility: under pace, projected under
 // budget, no dominant debt). Receives merchant NAMES + CATEGORIES
 // only - never amounts, dates, or anything else personal.
 //
 // Holds the Anthropic API key SERVER-SIDE. Verifies the caller is
-// a logged-in Finly user.
+// a logged-in Jade user.
 //
 // Redeploy after changes:  supabase functions deploy suggest-treat
 // Secret (already set):    ANTHROPIC_API_KEY

@@ -1,0 +1,127 @@
+<h1>Flow 06 · Cycle close and recap</h1>
+<p class="lede">Every recap in the research is annual, and every one ends in something you post. Jade has a boundary the calendar apps don’t — payday — and cannot use the shareable payoff, because sharing is a privacy contradiction. That forces a better answer: a recap every cycle, and an artefact worth keeping when it can’t be posted.</p>
+<p class="meta">Stage 6 · gap G8 · Pass 3 · code: <code>maybeMonthlyCheckin()</code>, harvest, new local <code>cycle_history</code></p>
+
+<h2>1 · The job</h2>
+<div class="grid">
+  <div class="card"><h3>Who</h3><p>Someone crossing a payday boundary. Mood is closure — or guilt. Which one it is depends on the cycle, and the product has to handle both without changing register.</p></div>
+  <div class="card"><h3>Needs to know</h3><p class="quote">“Did I do OK? Better or worse than last time?”</p></div>
+  <div class="card"><h3>Done</h3><p>They know how the cycle went, and there is now a <em>series</em> — this cycle means something relative to the last ones.</p></div>
+  <div class="card"><h3>The stake</h3><p>The streak is the agreed success signal <em>and</em> the retention mechanic. It is also the reason this must never leave the device.</p></div>
+</div>
+
+<h2>2 · What exists, and what’s missing</h2>
+<div class="tw"><table>
+<thead><tr><th>Piece</th><th>State</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td>Cycle boundary detection</td><td><span class="b b-built">built</span></td><td><code>cycleBoundsOffset</code>; the check-in key <code>finly_cyclesum_*</code> already tracks what has been shown</td></tr>
+<tr><td>Monthly check-in card</td><td><span class="b b-built">built</span></td><td><code>maybeMonthlyCheckin()</code>, AI-written via <code>ask-finly</code> with <code>kind:'cycle_check'</code>. Gated 1/week free, 1/day paid.</td></tr>
+<tr><td>Harvest to savings</td><td><span class="b b-built">built</span></td><td>Money actually moves; the tree grows. Real evidence, which is rare.</td></tr>
+<tr><td>Subscription audit</td><td><span class="b b-built">built</span></td><td>Sub-journey J7, reachable from here</td></tr>
+<tr><td><strong>A closed-cycle record</strong></td><td><span class="b b-missing">missing</span></td><td>Nothing persists. Every cycle starts the story over.</td></tr>
+<tr><td><strong>The recap itself</strong></td><td><span class="b b-missing">missing</span></td><td>The check-in is a card. The idiom the research identifies is a paced sequence.</td></tr>
+<tr><td><strong>The streak</strong></td><td><span class="b b-missing">missing</span></td><td>“Third cycle in a row under budget” — the success signal, and it doesn’t exist</td></tr>
+</tbody></table></div>
+
+<h2>3 · Patterns borrowed</h2>
+<div class="tw"><table>
+<thead><tr><th>Source</th><th>What they do</th><th>What Jade takes</th><th>What Jade refuses</th></tr></thead>
+<tbody>
+<tr><td><strong>Spotify Wrapped</strong></td><td>One fact per screen, typographic, no chrome. The benchmark every recap is measured against.</td><td>The form: one fact, one card, type doing the work.</td><td>The scale of production. This is four cards, not a campaign.</td></tr>
+<tr><td><strong>Commons</strong></td><td>A <em>weekly</em> recap in full-screen story format with progress dots — the only finance app in the sample using the idiom</td><td>Progress dots and the story pacing. And the proof that a finance app can do this.</td><td>—</td></tr>
+<tr><td><strong>Goodreads</strong></td><td>Year in Books ends in a shareable card — the artefact is the point, not the stats</td><td>That the recap must <em>end in something</em>, not just stop.</td><td><strong>Sharing.</strong> For Jade the artefact is private: the streak, kept.</td></tr>
+<tr><td><strong>Sumeria</strong></td><td>A per-week strip with a toggle for what counts</td><td>Consistency with <a href="03-verdict.html">Flow 03</a> — the recap states the same exclusions the hero does.</td><td>—</td></tr>
+<tr><td><strong>Nobody</strong></td><td>Ships a recap at a cadence frequent enough to change behaviour</td><td>The cycle cadence. Once a year is a marketing asset; once a cycle is a habit.</td><td>—</td></tr>
+</tbody></table></div>
+
+<h2>4 · The recap</h2>
+<p>Four cards, dot-paced, full screen. Shown <strong>once</strong> per cycle, on the first open after the boundary, dismissible at any card. Never twice, never on a schedule.</p>
+
+<div class="tw"><table>
+<thead><tr><th>Card</th><th>Says</th><th>Data</th><th>If it can’t be computed</th></tr></thead>
+<tbody>
+<tr><td><strong>1 · The verdict</strong></td><td>“You closed the cycle {amt} under” — or over. One number, no adjective.</td><td>Budget vs actual for the closed cycle</td><td>Never fails once a cycle has closed</td></tr>
+<tr><td><strong>2 · The shape</strong></td><td>Where it went: the top three categories, and the one that moved most against last cycle</td><td>Category totals; prior cycle from <code>cycle_history</code></td><td>First cycle — show the three, drop the comparison</td></tr>
+<tr><td><strong>3 · The surprise</strong></td><td>One thing they probably didn’t notice: a subscription that rose, a heavy day, a merchant that appeared six times</td><td>Existing subs-audit logic and the rail’s heavy-day marking</td><td>Nothing notable — skip the card. Three honest cards beat four padded ones.</td></tr>
+<tr><td><strong>4 · The streak</strong></td><td>“Second cycle in a row at or under.” Plus the best run so far.</td><td><code>cycle_history</code></td><td>First cycle — “this is cycle one” and say what the streak will track</td></tr>
+</tbody></table></div>
+
+<p>The last card carries the only action: continue into the new cycle, with the harvest offer attached if there is anything to bank. The existing AI check-in stays and becomes the <em>prose</em> layer on card 1 — it already writes a good paragraph about a closed cycle, and it is gated, so it must never be the thing that blocks the recap from appearing.</p>
+
+<h2>5 · <code>cycle_history</code></h2>
+<p>One row per closed cycle. Local table, three registrations required: <code>emptyDB()</code>, the boot <code>Promise.all</code>, and the demo DB.</p>
+<div class="tw"><table>
+<thead><tr><th>Field</th><th>Type</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td><code>start</code>, <code>end</code></td><td>ISO date strings</td><td><strong>Strings, compared lexically.</strong> Never store a <code>Date</code>.</td></tr>
+<tr><td><code>budget</code>, <code>actual</code></td><td>number</td><td>As computed at close</td></tr>
+<tr><td><code>verdict</code></td><td><code>'under' | 'over'</code></td><td>Derived once and stored, so late-arriving data can’t silently rewrite history</td></tr>
+<tr><td><code>top</code></td><td>array of {category, amount}</td><td>Top three, for card 2’s comparison without recomputing an old cycle</td></tr>
+<tr><td><code>closed_at</code></td><td>ISO date string</td><td>When the row was written</td></tr>
+</tbody></table></div>
+
+<div class="callout c-warn">
+  <span class="ct">Late data, and why the verdict is frozen</span>
+  <p>A bank sync landing after the boundary can change what a closed cycle looks like. If the verdict is recomputed on every render, a streak can silently break for a cycle the user was already told they had won. <strong>Write the verdict once at close and leave it.</strong> If a correction is large, say so explicitly in the next recap rather than editing the past.</p>
+</div>
+
+<div class="callout c-note">
+  <span class="ct">This is the success signal, and it stays on the phone</span>
+  <p>The frame accepts “cycles closed at or under, in a row” as the measure — <em>observable on-device only, never transmitted</em>. That is not a nice-to-have on this table; it is the condition that makes measuring it legitimate at all. No aggregate, no count, no “anonymous” event.</p>
+</div>
+
+<h2>6 · Copy</h2>
+<div class="tw"><table>
+<thead><tr><th>Key</th><th>English</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td><code>recap.under</code></td><td>“You closed {amt} under.”</td><td>No “well done”. The number is the praise.</td></tr>
+<tr><td><code>recap.over</code></td><td>“You closed {amt} over.”</td><td>Identical construction. Symmetry is the tone.</td></tr>
+<tr><td><code>recap.moved</code></td><td>“{category} moved most — {amt} {up|down} on last cycle.”</td><td>Card 2</td></tr>
+<tr><td><code>recap.streak</code></td><td>“{n} cycles in a row at or under.”</td><td>Card 4. The whole point.</td></tr>
+<tr><td><code>recap.streak.first</code></td><td>“Cycle one. {app} will keep count from here.”</td><td>Sets the expectation that a series exists.</td></tr>
+<tr><td><code>recap.streak.broken</code></td><td>“Streak reset. Best so far: {n}.”</td><td>Factual, and the best run survives — which is what makes a reset bearable.</td></tr>
+<tr><td><code>recap.continue</code></td><td>“Start the new cycle”</td><td>The single action.</td></tr>
+</tbody></table></div>
+
+<h2>7 · Code that changes</h2>
+<div class="tw"><table>
+<thead><tr><th>Where</th><th>Change</th><th>Kind</th></tr></thead>
+<tbody>
+<tr><td><code>cycle_history</code></td><td>New local table + all three registrations</td><td>new</td></tr>
+<tr><td>New <code>closeCycle()</code></td><td>Runs on boundary detection at boot: writes the row, once, idempotently — keyed on <code>start</code></td><td>new</td></tr>
+<tr><td>New <code>streak()</code></td><td>Walks <code>cycle_history</code> backwards; returns current and best</td><td>new</td></tr>
+<tr><td>New <code>renderRecap()</code></td><td>Four dot-paced cards, full screen, dismissible</td><td>new</td></tr>
+<tr><td><code>maybeMonthlyCheckin()</code></td><td>Becomes card 1’s prose layer. <strong>Its gate must not gate the recap</strong> — the recap is local and free.</td><td>edit</td></tr>
+<tr><td>Harvest</td><td>Attach the existing offer to card 4</td><td>edit</td></tr>
+<tr><td>Demo DB</td><td>Two or three closed cycles so the recap and streak are visible in demo</td><td>new</td></tr>
+</tbody></table></div>
+
+<h2>8 · Edge and failure</h2>
+<div class="tw"><table>
+<thead><tr><th>State</th><th>What shows</th></tr></thead>
+<tbody>
+<tr><td><em>First cycle</em></td><td>Cards 1–2 and 4-as-baseline. No comparison, no invented history.</td></tr>
+<tr><td><em>Thin cycle (≤3 transactions)</em></td><td>Suppress the recap entirely. A verdict on two transactions is not a verdict.</td></tr>
+<tr><td><em>Missed cycles</em></td><td>Opens three cycles late: show the most recent closed cycle only. <strong>Not three recaps.</strong> The others still enter <code>cycle_history</code>.</td></tr>
+<tr><td><em>Over budget</em></td><td>Same four cards, same tone, streak resets and shows the best.</td></tr>
+<tr><td><em>Nothing to harvest</em></td><td>Card 4 drops the offer rather than showing a disabled button.</td></tr>
+<tr><td><em>Check-in gated</em></td><td>Card 1 shows the number without the prose. The recap never depends on a network call.</td></tr>
+<tr><td><em>Dismissed mid-way</em></td><td>Counts as seen. It does not reappear this cycle.</td></tr>
+<tr><td><em>Offline</em></td><td>Fully local except the optional prose. Works.</td></tr>
+</tbody></table></div>
+
+<h2>9 · Done when</h2>
+<ul class="chk">
+  <li>Crossing a boundary with a closed cycle shows the recap once, dot-paced, on first open.</li>
+  <li>Reopening the app in the same cycle does not show it again.</li>
+  <li>Card 4 shows a streak that survives into the next cycle and increments when that one closes under.</li>
+  <li>Closing a cycle over budget resets the streak and still shows the best run.</li>
+  <li>A first-ever cycle shows the baseline wording and invents no comparison.</li>
+  <li>A cycle with three transactions shows no recap at all.</li>
+  <li>Opening three cycles late shows exactly one recap, and <code>cycle_history</code> contains all three rows.</li>
+  <li>A bank sync landing after close does not change a stored verdict.</li>
+  <li>Nothing about the streak appears in any network request — checked with the inspector open through a full close.</li>
+  <li><code>?demo=1</code> shows a recap with a real streak.</li>
+</ul>
+
+FOOTER: product/journeys/stay-in-control-this-cycle/flows/06-cycle-close.html &middot; /journey skill

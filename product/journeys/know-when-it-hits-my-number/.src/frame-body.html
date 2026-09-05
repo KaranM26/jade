@@ -1,0 +1,102 @@
+<h1>Frame — “Know when it hits my number”</h1>
+<p class="lede">Six things pinned before any map gets drawn. This is a <strong>draft to correct</strong>, not a set of questions on a blank page — every item is pre-filled from the repo. The one thing I genuinely cannot decide for you is item 05’s delivery ladder, which is laid out at the bottom.</p>
+<p class="meta">Hybrid mode (portfolio + watchlist exist, alerts do not) &middot; drafted 2026-08-25 &middot; sources: web/app.html &middot; supabase/functions/{quotes,market,stock-read,analyze-portfolio} &middot; docs/plans/PLAN_notifications.md &middot; db/migrations/*</p>
+
+<h2>The six</h2>
+<div class="grid">
+
+  <div class="card"><h3><span class="n">01</span> Actor</h3>
+    <p>Someone with a small, mostly-ETF portfolio and a short watchlist, holding in EUR from Austria, who has <strong>already formed an opinion about a price</strong>. Not a day trader — they open Jade a few times a week, and their broker is a separate app they visit rarely.</p>
+    <p class="quote">“I know what I’d do at €220. I just don’t know when it gets there.”</p>
+    <p><span class="assumption">ASSUMPTION: the not-a-day-trader framing is inferred from the manual, tracking-only portfolio design and the “never advice” posture throughout the module — not from user research.</span></p></div>
+
+  <div class="card"><h3><span class="n">02</span> Job</h3>
+    <p>Tell me when it reaches the number I picked, and tell me <em>why</em> it got there — so I can decide, without checking every day.</p>
+    <p>Two halves, and the second is what separates this from a broker alert: a bare “AAPL hit €220” is a fact. <strong>“AAPL hit €220, here’s what moved it”</strong> is the thing that lets someone act without opening four other tabs.</p>
+    <p class="quote">“Don’t make me babysit it. And don’t just ping me a number I have to go research.”</p></div>
+
+  <div class="card"><h3><span class="n">03</span> Trigger</h3>
+    <p>The moment they <strong>form a price intention</strong> — almost always right after they’ve just looked at the stock: finishing a Jade read, reading a Pulse review, seeing a headline, or a conversation with someone.</p>
+    <p>Note what this is not: it is not “opens the app”, and it is not the market crossing the price. The crossing is the <em>fire</em> moment, several days or weeks later, and by then the app is closed.</p>
+    <p class="quote">“If NVDA drops under €95 I’d actually buy some.”</p></div>
+
+  <div class="card"><h3><span class="n">04</span> Done</h3>
+    <p>They found out <strong>while it still mattered</strong>, understood enough to choose, and acted or consciously declined — instead of noticing days later that it had been and gone.</p>
+    <p>Jade never places the trade. “Done” ends at an informed decision; the execution happens in their broker, outside this journey and outside this product’s remit.</p>
+    <p class="quote">“I saw it, I read why, I decided. Nothing slipped past me.”</p></div>
+
+  <div class="card"><h3><span class="n">05</span> Scope line</h3>
+    <p><strong>In:</strong> setting a target on a holding or a watchlist row; the watch mechanism; delivery; the insight shown on arrival; the consent and settings surface; purchase-date stamps on holdings (as a prerequisite — see below).</p>
+    <p><strong>Out:</strong> placing trades or linking a broker; alerts on anything but price (volume, indicators, news-only); portfolio-wide or index alerts; recurring/trailing targets; Android push; anything that reads as a recommendation to buy or sell.</p>
+    <p><strong>The delivery ladder is the open decision</strong> — four rungs, detailed below.</p></div>
+
+  <div class="card"><h3><span class="n">06</span> Success signal</h3>
+    <p><strong>A target set in Jade fires within the same trading session it is crossed, and the person opens it.</strong></p>
+    <p>Observable on the device only. Jade has no analytics and must not acquire any for this — so this signal is real but <em>unreportable</em>, verifiable only in your own use and in demo mode. See the callout below.</p></div>
+
+</div>
+
+<div class="callout c-warn"><span class="ct">Cannot be measured, and must stay that way</span>
+  <p>Every honest engagement metric here — alerts fired, alerts opened, alerts acted on — is exactly the telemetry <code>CLAUDE.md</code> forbids. The one number that exists without new tracking is <em>alerts dispatched</em>, and only on the server-side rung of the ladder, where the server is doing the watching anyway. Everything else is judged by hand. Verification in Phase 3 is therefore a reproduction checklist, not a dashboard.</p></div>
+
+<h2>What already exists</h2>
+<p>This is a hybrid: the ingredients are largely built, and none of them were built for this. The gap is smaller than it looks in three places and much larger in one.</p>
+
+<div class="tw"><table>
+  <thead><tr><th>Piece</th><th>Where</th><th>State</th><th>What it means here</th></tr></thead>
+  <tbody>
+    <tr><td>Local notification rail — rule registry, platform seam, quiet hours, per-nudge toggles, iOS pending cap</td><td><code>web/app.html:8822–8990</code></td><td><span class="b b-built">built</span></td><td>Adding a nudge is one entry in <code>NOTIF_RULES</code>. The scheduler is untouched.</td></tr>
+    <tr><td>Price fetch — multi-provider router, venue-pinned, server-cached</td><td><code>supabase/functions/quotes</code></td><td><span class="b b-built">built</span></td><td>Stateless and symbol-only. Nothing about a user is stored. That property is load-bearing.</td></tr>
+    <tr><td>“Why did it move” — trend maths + headlines + guardrails against inventing causes, on Haiku</td><td><code>supabase/functions/stock-read</code></td><td><span class="b b-built">built</span></td><td>The insight half is essentially done and cheap. It is <em>not</em> the web-search-billing path that Pulse is.</td></tr>
+    <tr><td>Headlines feed</td><td><code>supabase/functions/market</code> op <code>news</code></td><td><span class="b b-built">built</span></td><td>Alpaca, batched, 6h cache — “effectively free” per the function’s own header.</td></tr>
+    <tr><td>Purchase date on a holding</td><td><code>db/migrations/…_modules.sql</code></td><td><span class="b b-missing">missing</span></td><td><code>created_at</code> is when the row was typed, not when it was bought. Idea 1.</td></tr>
+    <tr><td>A target price on anything</td><td>—</td><td><span class="b b-missing">missing</span></td><td>No field, no UI, no store. Ideas 2 and 3.</td></tr>
+    <tr><td>Any way to fire a notification at an <em>unknown future time</em></td><td><code>NOTIF_RULES</code></td><td><span class="b b-drift">drift</span></td><td><strong>The real gap.</strong> See directly below.</td></tr>
+  </tbody>
+</table></div>
+
+<div class="callout c-warn"><span class="ct">The structural problem: every existing rule knows its own fire time</span>
+  <p><code>rescheduleNotifications()</code> works by cancelling everything pending and re-scheduling a fixed window of notifications whose timestamps are <em>computable right now</em> — cycle start, a bill two days out, harvest evening. A price target has no computable fire time. It fires when the market says so, possibly at 03:00, possibly never.</p>
+  <p>So the built rail cannot express a price alert at all, no matter how it is configured. Something has to be awake when the app is not. That is the entire architectural question, and it is what the ladder below is choosing between.</p></div>
+
+<h2>The delivery ladder — the one open decision</h2>
+<p>You said push rather than background refresh, and “perhaps bake both in and let the user choose, with data-storage transparency.” Reading the code, I think you are right and the choice is richer than the two options I gave you yesterday: there are <strong>four</strong> rungs, and the third is one I did not previously offer.</p>
+
+<div class="tw"><table>
+  <thead><tr><th>Rung</th><th>How it works</th><th>Timeliness</th><th>What the server learns</th><th>Blocked by</th></tr></thead>
+  <tbody>
+    <tr><td><strong>A · On open</strong></td><td>App opens → refresh quotes → crossed targets fire immediately and show a card.</td><td>Next time they open. Days late.</td><td>Nothing new — symbols only, as today.</td><td><span class="b b-built">nothing</span> — ships now</td></tr>
+    <tr><td><strong>B · Background refresh</strong></td><td>iOS wakes the app opportunistically; it polls and fires a local notification.</td><td>A few times a day, unpredictable; nothing while powered off or in Low Power Mode.</td><td>Nothing new.</td><td>A Capacitor plugin now; native <code>BGAppRefreshTask</code> after the Swift rewrite.</td></tr>
+    <tr><td><strong>C · Silent push, device decides</strong></td><td>Server sends a contentless wake during market hours. The <em>device</em> holds the targets, pulls its own quotes, and compares locally.</td><td>~Every 30 min while markets are open, subject to iOS throttling silent pushes.</td><td>That you enabled market wakeups. <strong>Not your targets, not your thresholds.</strong></td><td>Paid Apple enrollment (APNs).</td></tr>
+    <tr><td><strong>D · Server-side watch</strong></td><td>Server stores <code>{user, symbol, target, direction}</code>, polls prices on a cron, pushes when crossed.</td><td>Minutes.</td><td>Which symbols you care about <em>and the price at which you would act</em>, tied to your account.</td><td>Paid enrollment + an explicit privacy decision.</td></tr>
+  </tbody>
+</table></div>
+
+<p><strong>My read:</strong> ship <strong>A</strong> now because it costs almost nothing and makes the feature real; design the target store so <strong>C</strong> is a later switch rather than a rewrite; treat <strong>D</strong> as opt-in only, and only if C proves too throttled in practice. Rung C is the interesting one — it buys most of push’s timeliness while keeping the server ignorant of the one genuinely sensitive fact here, which is not <em>what</em> you own but <em>what you would do about it and at what price</em>.</p>
+
+<p>Your “let the user choose” instinct survives all of this intact — it just becomes a ladder rather than a switch, and the transparency copy has something concrete to describe at each rung.</p>
+
+<div class="callout c-warn"><span class="ct">The number that constrains everything: 25 calls per day</span>
+  <p>The <code>quotes</code> router splits by venue. US listings go to Alpaca — 200 requests per <em>minute</em>, all symbols in one call, so polling them is free. <strong>Non-US listings have exactly one free provider: Alpha Vantage, at 25 requests per day, shared across all users</strong>, which is why those quotes carry a 15-minute cache while US ones carry 60 seconds.</p>
+  <p>Your own demo portfolio is <code>VWCE</code> — a European listing. A server-side watcher checking one European ETF every 15 minutes would spend <strong>96 calls a day against a 25-call ceiling</strong>: four times the entire non-US allowance, for one symbol, for one user. Rungs C and D are therefore <em>US-symbol features</em> on the current data plan. European targets can be checked a few times a day at best until someone pays for global data (Twelve Data Grow), which the <code>quotes</code> header notes is a one-line change to the routing chain.</p>
+  <p>This has to be said in the UI, not just in a doc: a target on a European ETF cannot honestly promise same-hour delivery today.</p></div>
+
+<h2>Purchase date: a prerequisite, not a journey</h2>
+<p>Idea 1 is a different job — “understand how this position has done” rather than “know when it hits my number”, and mapping it would produce a second, thinner map. I propose treating it as a <strong>small enabling change built inside this journey</strong>, for two reasons that are specific rather than convenient:</p>
+<ul>
+  <li>It fixes an existing correctness bug. <code>created_at</code> is when the row was typed; the P&amp;L and the 90-day chart quietly imply it is when the position was opened. Anyone who backfills an old holding is shown a true number with a false frame.</li>
+  <li>It upgrades this journey’s payload directly: the alert’s insight can say <em>“up 12% since you bought in March”</em> instead of only quoting today’s move — which is the difference between a fact and a decision aid.</li>
+</ul>
+<p>If you would rather it stayed out of scope entirely, say so and it comes out of the build order cleanly — nothing else depends on it.</p>
+
+<h2>What I need from you</h2>
+<ol class="rank">
+  <li><span class="rt">The ladder</span><span class="rw">Confirm A-now / design-for-C / D-only-if-needed — or overrule it. Everything downstream hangs on this.</span></li>
+  <li><span class="rt">Purchase date in or out</span><span class="rw">In as a prerequisite is my recommendation; out is one line to remove.</span></li>
+  <li><span class="rt">The European-symbol honesty problem</span><span class="rw">Accept “a few checks a day” for non-US targets, or hold price alerts until global data is paid for?</span></li>
+  <li><span class="rt">Tier</span><span class="rw">Live prices are Max-only today (<code>quotes</code> is tier-gated). Do alerts inherit Max, or are they the reason someone upgrades from Plus?</span></li>
+</ol>
+
+<p class="meta">Gate: Phase 1 (journey map + flow) does not get drafted until these four are answered.</p>
+
+FOOTER: product/journeys/know-when-it-hits-my-number/01-frame.html &middot; /journey skill &middot; Phase 0 of 4

@@ -1,0 +1,114 @@
+<h1>Flow 05 · Ask Jade</h1>
+<p class="lede">The sharpest wedge in the product. Four assistants were studied; all four answer questions, none of them act. Jade already executes changes from a fenced JSON block — and now shares its name with the app, so the thing you talk to <em>is</em> the thing you use. Two things stand between that and a product claim: the chat opens on a blank box, and an action that writes cannot be undone.</p>
+<p class="meta">Stage 5 · gaps G7, G9 · Pass 3 · code: <code>runAIActions()</code>, <code>buildAIContext()</code>, <code>ask-finly</code> fn, <code>gate(…,'chat')</code></p>
+
+<h2>1 · The job</h2>
+<div class="grid">
+  <div class="card"><h3>Who</h3><p>Someone who has believed the number and now wants a lever, not a chart. They are past diagnosis.</p></div>
+  <div class="card"><h3>Needs to know</h3><p class="quote">“What do I actually <em>do</em> about it?”</p></div>
+  <div class="card"><h3>Done</h3><p><strong>The number visibly moves.</strong> Not a suggestion they have to go and implement — a diff they approved.</p></div>
+  <div class="card"><h3>The wedge</h3><p>Wedge #2. It is already built. This flow is about not squandering it.</p></div>
+</div>
+
+<h2>2 · Patterns borrowed</h2>
+<div class="tw"><table>
+<thead><tr><th>Source</th><th>What they do</th><th>What Jade takes</th><th>What Jade refuses</th></tr></thead>
+<tbody>
+<tr><td><strong>Origin</strong></td><td>Empty state is a menu: popular questions, then named “Plan with AI” tasks. <strong>No blank prompt box anywhere in the sample.</strong></td><td>The pre-filled empty state — but built from <em>this user’s cycle</em>, not from a generic list.</td><td>The sub-brand. Origin’s assistant is “Sidekick”, bolted on. Jade is the app.</td></tr>
+<tr><td><strong>Cleo AI</strong></td><td>Opens with an unprompted observation about your week, then three canned replies. The assistant speaks first.</td><td>The proactive opener, computed locally so it costs nothing and needs no call.</td><td>The persona and the memes. Wrong actor, wrong moment, and untranslatable into German.</td></tr>
+<tr><td><strong>Cleo</strong></td><td>Runs entire flows on quick-reply chips instead of free text</td><td>Chips as the follow-up mechanism after an answer — cheaper to tap at the till than to type.</td><td>Chips <em>instead of</em> free text. The open question is the product.</td></tr>
+<tr><td><strong>Public</strong></td><td>Persistent disclaimer under the input: “AI-generated. Not investment advice. Review for accuracy.”</td><td>A persistent inline line — and it is doing more work here, because Jade’s assistant <em>writes</em>.</td><td>Burying it in a one-time modal.</td></tr>
+</tbody></table></div>
+
+<div class="callout c-note">
+  <span class="ct">Why the empty state is a monetisation decision, not a design one</span>
+  <p>The free tier is 5 chats a month. If the first two are spent on “what can you do?” and “how does this work?”, the gate fires on the third real question. <strong>A pre-filled empty state gives back two free chats without changing the meter</strong> — which is a better answer to friction #5 than moving the limit.</p>
+</div>
+
+<h2>3 · The empty state <span class="b b-drift">G7</span></h2>
+<p>Three parts, all computed locally, none costing a call.</p>
+<div class="tw"><table>
+<thead><tr><th>Part</th><th>Content</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td><strong>The opener</strong></td><td>One observation about this cycle: “You’re about €60 ahead of pace with 9 days to go.”</td><td><code>planCalc()</code> + cycle totals. <strong>Zero cost, no network.</strong></td></tr>
+<tr><td><strong>Three questions</strong></td><td>Drawn from the actual state: the largest category, the nearest fixed cost, the biggest change since last cycle</td><td>Local aggregation. Templated, not generated.</td></tr>
+<tr><td><strong>Two tasks</strong></td><td>Named actions rather than questions — “Set a weekly grocery limit”, “Move what’s left to savings”</td><td>Each maps to an existing <code>runAIActions()</code> handler</td></tr>
+</tbody></table></div>
+<p>The distinction between a question and a task is the whole differentiator made visible: <em>questions get answers, tasks change the app</em>. Naming the tasks separately is what tells the user that the second kind exists.</p>
+
+<h2>4 · Actions, and the missing undo <span class="b b-missing">G9</span></h2>
+<p>The model emits one fenced JSON block, executed by <code>runAIActions()</code>. Every new action needs three things or it doesn’t exist: the handler, a numbered entry in the <code>ask-finly</code> system prompt, and guardrails that validate and clamp every field. That contract stays.</p>
+<p>What is missing is what happens after. Today the write lands and the conversation moves on. <strong>The first time Jade changes something the user didn’t expect, the wedge becomes the reason they uninstall.</strong></p>
+
+<div class="tw"><table>
+<thead><tr><th>Step</th><th>Spec</th></tr></thead>
+<tbody>
+<tr><td>Before the write</td><td>Snapshot exactly the fields about to change into <code>ai_undo</code> — one deep, session-lived. Not a full store copy; the diff is what has to be reversible.</td></tr>
+<tr><td>The confirmation</td><td>Inline in the thread, not a modal: <strong>“Weekly groceries: €90 → €70”</strong>. The before and after, in one line, per changed field.</td></tr>
+<tr><td>Undo</td><td>One tap, available for the rest of the session. Restores the snapshot, re-renders, and posts “Reverted” into the thread so the record stays honest.</td></tr>
+<tr><td>Multi-field actions</td><td>Each changed field on its own line. If the confirmation can’t be written in one line per field, <strong>the action is too broad and should be split</strong>.</td></tr>
+<tr><td>Failed action</td><td>Show the reply text, name what failed, change nothing. A partial write is never acceptable.</td></tr>
+</tbody></table></div>
+
+<h2>5 · What leaves the device</h2>
+<div class="callout c-warn">
+  <span class="ct">The one place this product sends financial data anywhere</span>
+  <p><code>buildAIContext()</code> assembles budget figures, category totals, pantry items and holdings — <strong>a computed summary, never the raw ledger</strong> — and sends it with the question to <code>ask-finly</code>, which calls Anthropic with the key server-side. It is not stored by Jade and not used for training; the chat history stays local. This is stated in the privacy policy, so <strong>any widening of the context is a policy change, not a refactor</strong>. If a feature here needs more context than the summary carries, that is a decision for Karan.</p>
+</div>
+
+<h2>6 · Copy</h2>
+<div class="tw"><table>
+<thead><tr><th>Key</th><th>English</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td><code>chat.opener</code></td><td>“You’re {amt} {ahead|behind} pace with {n} days left.”</td><td>Computed locally. Never a greeting — a fact.</td></tr>
+<tr><td><code>chat.q.category</code></td><td>“Why is {category} so high this cycle?”</td><td>Templated from the actual largest mover.</td></tr>
+<tr><td><code>chat.task.limit</code></td><td>“Set a weekly limit for {category}”</td><td>Task, not question. Maps to an existing handler.</td></tr>
+<tr><td><code>chat.disclaimer</code></td><td>“{app} works from your own numbers and can make mistakes. It will always show you what it changes.”</td><td>Persistent, under the input. The second clause is the promise the undo keeps.</td></tr>
+<tr><td><code>chat.action.diff</code></td><td>“{field}: {before} → {after}”</td><td>One line per changed field.</td></tr>
+<tr><td><code>chat.action.undo</code></td><td>“Undo”</td><td>Present until the session ends.</td></tr>
+<tr><td><code>chat.action.reverted</code></td><td>“Reverted. {field} is back to {before}.”</td><td>Posted into the thread — the transcript stays true.</td></tr>
+<tr><td><code>chat.gate.limit</code></td><td>“You’ve used this month’s {app} chats. They reset on {date}.”</td><td><strong>No price.</strong> A <code>'limit'</code> denial is an abuse brake, not a sales moment.</td></tr>
+</tbody></table></div>
+
+<h2>7 · Code that changes</h2>
+<div class="tw"><table>
+<thead><tr><th>Where</th><th>Change</th><th>Kind</th></tr></thead>
+<tbody>
+<tr><td>New <code>chatEmptyState()</code></td><td>Opener + 3 questions + 2 tasks, all local. <strong>Must not call the edge function</strong> — that would spend a chat to show the empty state.</td><td>new</td></tr>
+<tr><td><code>runAIActions()</code></td><td>Snapshot before write; emit a diff per field; register the undo</td><td>edit</td></tr>
+<tr><td>New <code>aiUndo()</code></td><td>Restore, re-render, post the confirmation</td><td>new</td></tr>
+<tr><td><code>ask-finly</code> system prompt</td><td>Already renamed to Jade — <strong>needs redeploy</strong>. While there: instruct the model to state changes as before→after, so the model’s prose and the client’s diff agree.</td><td>edit + deploy</td></tr>
+<tr><td>Chat input area</td><td>Persistent disclaimer line</td><td>edit</td></tr>
+<tr><td>Gate handling</td><td>Already distinguishes <code>'upgrade'</code> from <code>'limit'</code> server-side. The client must render two visibly different things — see <a href="09-paywall.html">Flow 09</a>.</td><td>edit</td></tr>
+<tr><td>Demo shim</td><td>Canned responses must include one action so the wedge is visible in demo</td><td>edit</td></tr>
+</tbody></table></div>
+
+<h2>8 · Edge and failure</h2>
+<div class="tw"><table>
+<thead><tr><th>State</th><th>What shows</th></tr></thead>
+<tbody>
+<tr><td><em>First open, no data</em></td><td>The opener can’t be computed. Fall back to the two tasks and a route to <a href="01-onboarding.html">setup</a> — never a blank box.</td></tr>
+<tr><td><em>Slow (3–8s)</em></td><td>A thinking state that says what it is doing. The onboarding concierge already does this with <code>onb.ai.thinking</code> — reuse the pattern.</td></tr>
+<tr><td><em>Offline</em></td><td>The one feature that genuinely needs the network. Say so plainly and keep the empty state visible — it is useful on its own.</td></tr>
+<tr><td><em>Reply arrived, action failed</em></td><td>Show the text, name the failure, change nothing.</td></tr>
+<tr><td><em>Unknown action in the JSON</em></td><td>Ignore it silently in the executor, show the prose. An unimplemented action must never surface as an error to the user.</td></tr>
+<tr><td><em>Gate: upgrade</em></td><td>Paywall — but never at the anxious moment. See decision D4.</td></tr>
+<tr><td><em>Gate: limit</em></td><td>A kind “resets on {date}” note. <strong>No price, ever.</strong></td></tr>
+<tr><td><em>Undo after the session ends</em></td><td>Not available. Say so on the confirmation line rather than offering a button that will vanish.</td></tr>
+</tbody></table></div>
+
+<h2>9 · Done when</h2>
+<ul class="chk">
+  <li>Opening chat for the first time shows an observation about the real cycle, three questions drawn from real data, and two named tasks — with the chat counter unmoved.</li>
+  <li>The two tasks are visibly a different kind of thing from the three questions.</li>
+  <li>Asking Jade to change a budget produces a one-line before→after diff for every field it touched.</li>
+  <li>Undo restores every value exactly and posts a confirmation into the thread.</li>
+  <li>A multi-field action shows one line per field, and none is left out.</li>
+  <li>An action that fails leaves the data untouched and says what failed.</li>
+  <li>The disclaimer is visible under the input at all times, in both languages.</li>
+  <li>Exhausting the free chats shows a denial with no price; the paid soft cap shows a reset date with no price.</li>
+  <li>The assistant calls itself Jade — verified after the <code>ask-finly</code> redeploy, in EN and DE.</li>
+  <li><code>?demo=1</code> shows at least one executed action with its diff.</li>
+</ul>
+
+FOOTER: product/journeys/stay-in-control-this-cycle/flows/05-ask-jade.html &middot; /journey skill

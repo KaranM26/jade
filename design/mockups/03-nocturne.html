@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>finly — Direction C: Nocturne</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   DIRECTION C — "Nocturne"
+   Built from `Mobile App UI.fig` — a 393×852 iPhone kit with real
+   light/dark variable sets. Its measured system:
+     surfaces  #141414 page · #242424 card · #1f1f1f · #3f3f3f
+     hairline  #ffffff @ 0.11   ← the only border in the entire kit
+     radii     5 (×378!) · 9 · 16 · 100        (5px is the house radius)
+     type      DM Sans Regular/Medium/SemiBold — 10/12/13/14/16/18
+     shadow    y1 b0 #000 @0.30 ×418 — a 1px contact edge, not a glow
+     blur      BACKGROUND_BLUR 70 on the floating chrome
+   finly already ships DM Sans, so this is the kit's own typeface.
+   The dark accent #7373ff sits 4 channels off finly's own #6366F1.
+   ═══════════════════════════════════════════════════════════════ */
+:root{
+  --page:#131316; --card:#1D1D21; --card-2:#242429; --raised:#2B2B31;
+  --ink:#F2F2F5; --ink-2:#9A9AA6; --ink-3:#6C6C78; --ink-4:#4A4A54;
+  --line:rgba(255,255,255,.09); --line-2:rgba(255,255,255,.055);
+  --accent:#7B84FF; --accent-dim:rgba(123,132,255,.16);
+  --pos:#4ADE80; --pos-dim:rgba(74,222,128,.13);
+  --neg:#FF8573; --neg-dim:rgba(255,133,115,.14);
+  --gold:#FFDD55;
+  --r-xs:5px; --r-sm:9px; --r-md:14px; --r-lg:18px;
+  --edge:0 1px 0 rgba(0,0,0,.3);
+  --lift:0 1px 0 rgba(0,0,0,.3), 0 8px 24px -10px rgba(0,0,0,.7);
+  --font:'DM Sans',-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0A0A0C;font-family:var(--font);display:flex;flex-direction:column;align-items:center;gap:18px;padding:34px 16px 60px;min-height:100vh}
+.stage-h{color:#77778A;font:600 12px var(--font);letter-spacing:.16em;text-transform:uppercase}
+.phone{width:393px;height:852px;border-radius:46px;background:var(--page);overflow:hidden;position:relative;
+  box-shadow:0 0 0 11px #1E1E24,0 0 0 12px #33333D,0 50px 90px -30px rgba(0,0,0,.85)}
+.scroll{height:100%;overflow-y:auto;padding-bottom:112px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.statusbar{display:flex;justify-content:space-between;padding:14px 26px 2px;font-size:13px;font-weight:600;color:var(--ink)}
+
+/* faint aurora — the only gradient in the file, kept below everything */
+.aurora{position:absolute;inset:0 0 auto;height:420px;pointer-events:none;z-index:0;
+  background:radial-gradient(420px 260px at 18% -6%,rgba(123,132,255,.20),transparent 66%),
+             radial-gradient(360px 240px at 96% 8%,rgba(255,133,115,.10),transparent 62%)}
+
+.topbar{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:10px 18px}
+.tb-l{display:flex;align-items:center;gap:9px}
+.mark{width:28px;height:28px;border-radius:var(--r-sm);background:var(--accent-dim);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-size:13px}
+.tb-t{font-size:13.5px;font-weight:600;letter-spacing:-.1px}
+.tb-s{font-size:10.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.ib{width:30px;height:30px;border-radius:var(--r-sm);background:var(--card-2);border:1px solid var(--line);color:var(--ink-2);
+  display:flex;align-items:center;justify-content:center;font-size:13px;box-shadow:var(--edge)}
+
+.wrap{position:relative;z-index:2;padding:6px 16px 0}
+
+/* ── hero is not a card. On dark, the page IS the card. ── */
+.hero{padding:14px 2px 18px}
+.kick{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.amt{font-size:46px;font-weight:700;letter-spacing:-2.2px;line-height:1.02;margin-top:7px;font-variant-numeric:tabular-nums}
+.amt .cur{font-size:26px;font-weight:600;color:var(--ink-2);letter-spacing:-.6px;vertical-align:.15em;margin-right:2px}
+.amt .dec{font-size:26px;color:var(--ink-2);letter-spacing:-.6px}
+.meta{display:flex;align-items:center;gap:9px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;letter-spacing:.04em;
+  padding:4px 9px;border-radius:100px;background:var(--pos-dim);color:var(--pos);border:1px solid rgba(74,222,128,.2)}
+.meta-t{font-size:11.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+
+/* segmented arc — 30 ticks, spent vs remaining, reads at a glance */
+.arc{display:flex;gap:2.5px;height:30px;align-items:flex-end;margin:16px 0 6px}
+.arc i{flex:1;border-radius:2px;background:rgba(255,255,255,.11)}
+.arc i.on{background:var(--accent)}
+.arc i.hot{background:var(--neg)}
+.arc i.now{background:var(--ink);box-shadow:0 0 10px rgba(242,242,245,.5)}
+.arc-l{display:flex;justify-content:space-between;font-size:9.5px;font-weight:700;letter-spacing:.1em;color:var(--ink-4)}
+
+/* ── stat strip: three cells on one raised sheet, 5px inner radius ── */
+.strip{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r-md);box-shadow:var(--edge);margin:16px 0 12px;overflow:hidden}
+.sc{padding:12px 13px}
+.sc+.sc{border-left:1px solid var(--line-2)}
+.sc-l{font-size:9.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-3)}
+.sc-v{font-size:16px;font-weight:700;letter-spacing:-.5px;margin-top:4px;font-variant-numeric:tabular-nums}
+.sc-d{font-size:9.5px;color:var(--ink-4);font-weight:600;margin-top:1px}
+
+/* ── actions: 5px radius squares — the kit's dominant radius ── */
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.act{background:var(--card-2);border:1px solid var(--line);border-radius:var(--r-md);padding:11px 4px 9px;
+  display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:var(--edge);cursor:pointer;
+  transition:background .15s,transform .15s cubic-bezier(.22,1,.36,1)}
+.act:active{transform:scale(.96);background:var(--raised)}
+.act i{width:26px;height:26px;border-radius:var(--r-xs);background:var(--accent-dim);color:var(--accent);
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-style:normal}
+.act span{font-size:10px;font-weight:600;color:var(--ink-2)}
+
+.lbl{display:flex;justify-content:space-between;align-items:baseline;padding:16px 2px 8px}
+.lbl b{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.lbl em{font-style:normal;font-size:10.5px;font-weight:600;color:var(--accent)}
+
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--edge);overflow:hidden;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:11px;padding:10px 13px}
+.row+.row{border-top:1px solid var(--line-2)}
+.ic{width:30px;height:30px;border-radius:var(--r-xs);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.rn{font-size:12.5px;font-weight:600;letter-spacing:-.1px}
+.rs{font-size:10px;color:var(--ink-3);margin-top:2px}
+.ra{margin-left:auto;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+
+.crow{padding:11px 13px}
+.crow+.crow{border-top:1px solid var(--line-2)}
+.ctop{display:flex;align-items:center;gap:11px}
+.cbar{height:3px;border-radius:100px;background:rgba(255,255,255,.07);margin:9px 0 0 41px;overflow:hidden}
+.cbar i{display:block;height:100%;border-radius:100px}
+.pct{margin-left:auto;text-align:right}
+.pct b{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;display:block}
+.pct small{font-size:9px;font-weight:700;letter-spacing:.08em;color:var(--ink-4)}
+
+.alert{display:flex;gap:11px;padding:12px 13px;background:var(--neg-dim);border:1px solid rgba(255,133,115,.2);
+  border-radius:var(--r-md);align-items:flex-start;margin-bottom:12px}
+.alert i{width:26px;height:26px;border-radius:var(--r-xs);background:rgba(255,133,115,.18);color:var(--neg);
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-style:normal;flex-shrink:0}
+.a-t{font-size:12px;font-weight:700;color:#FFB3A6}
+.a-b{font-size:10.5px;color:rgba(255,179,166,.75);margin-top:2px;line-height:1.45}
+
+/* ── floating chrome with the kit's BACKGROUND_BLUR 70 ── */
+.nav{position:absolute;left:14px;right:14px;bottom:14px;display:flex;padding:6px;gap:2px;
+  background:rgba(29,29,33,.72);backdrop-filter:blur(70px) saturate(180%);-webkit-backdrop-filter:blur(70px) saturate(180%);
+  border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--lift)}
+.nv{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:none;background:none;
+  color:var(--ink-4);font:600 9.5px var(--font);padding:6px 2px;border-radius:var(--r-sm);transition:color .18s,background .18s}
+.nv span:first-child{font-size:16px;line-height:1.1}
+.nv.active{color:var(--accent);background:var(--accent-dim)}
+.note{max-width:393px;color:#77778A;font-size:12.5px;line-height:1.6;text-align:center}
+.note b{color:#C6C6D4;font-weight:600}
+</style></head>
+<body>
+<div class="stage-h">Direction C · Nocturne — the kit's own dark system</div>
+<div class="phone">
+<div class="aurora"></div>
+<div class="scroll">
+  <div class="statusbar"><span>9:41</span><span>􀙇 􀙨 􀛨</span></div>
+  <div class="topbar">
+    <div class="tb-l"><div class="mark">🌳</div><div><div class="tb-t">This cycle</div><div class="tb-s">1 – 30 Nov · 11 days left</div></div></div>
+    <button class="ib">⚙</button>
+  </div>
+  <div class="wrap">
+
+    <div class="hero">
+      <div class="kick">Left to spend</div>
+      <div class="amt"><span class="cur">€</span>842<span class="dec">.30</span></div>
+      <div class="meta"><span class="chip">✓ ON TRACK</span><span class="meta-t">€76.57 a day · 11 days</span></div>
+      <div class="arc" id="arc"></div>
+      <div class="arc-l"><span>1 NOV</span><span>30 NOV</span></div>
+    </div>
+
+    <div class="strip">
+      <div class="sc"><div class="sc-l">Spent</div><div class="sc-v">€1,007.70</div><div class="sc-d">54% of budget</div></div>
+      <div class="sc"><div class="sc-l">Saved</div><div class="sc-v" style="color:var(--pos)">€420.00</div><div class="sc-d">+€70 vs Oct</div></div>
+      <div class="sc"><div class="sc-l">Invested</div><div class="sc-v">€250.00</div><div class="sc-d">goal met</div></div>
+    </div>
+
+    <div class="acts">
+      <button class="act"><i>＋</i><span>Add</span></button>
+      <button class="act"><i>⤓</i><span>Import</span></button>
+      <button class="act"><i>◉</i><span>Scan</span></button>
+      <button class="act"><i>◎</i><span>Plan</span></button>
+    </div>
+
+    <div class="alert">
+      <i>!</i>
+      <div><div class="a-t">Eating out is €28.90 over</div><div class="a-b">Three Wolt orders since Monday. One fewer a week clears it by the 30th.</div></div>
+    </div>
+
+    <div class="lbl"><b>Recent</b><em>See all →</em></div>
+    <div class="sheet">
+      <div class="row"><div class="ic" style="background:rgba(74,222,128,.14);color:var(--pos)">🛒</div><div><div class="rn">Billa</div><div class="rs">Groceries · Today</div></div><div class="ra">−€34.20</div></div>
+      <div class="row"><div class="ic" style="background:var(--neg-dim);color:var(--neg)">🍴</div><div><div class="rn">Wolt</div><div class="rs">Eating out · Yesterday</div></div><div class="ra">−€18.90</div></div>
+      <div class="row"><div class="ic" style="background:rgba(123,132,255,.15);color:var(--accent)">✈</div><div><div class="rn">ÖBB</div><div class="rs">Travel · 17 Nov</div></div><div class="ra">−€29.00</div></div>
+      <div class="row"><div class="ic" style="background:rgba(255,221,85,.13);color:var(--gold)">↻</div><div><div class="rn">Netflix</div><div class="rs">Subscriptions · 16 Nov</div></div><div class="ra">−€13.99</div></div>
+    </div>
+
+    <div class="lbl"><b>Spending</b><em>€1,007.70</em></div>
+    <div class="sheet" style="margin-bottom:16px">
+      <div class="crow"><div class="ctop"><div class="ic" style="background:rgba(74,222,128,.14);color:var(--pos)">🛒</div><div><div class="rn">Groceries</div><div class="rs">€312.40 of €380.00</div></div><div class="pct"><b>82%</b><small>€67.60 LEFT</small></div></div><div class="cbar"><i style="width:82%;background:var(--pos)"></i></div></div>
+      <div class="crow"><div class="ctop"><div class="ic" style="background:var(--neg-dim);color:var(--neg)">🍴</div><div><div class="rn">Eating out</div><div class="rs">€248.90 of €220.00</div></div><div class="pct"><b style="color:var(--neg)">113%</b><small style="color:var(--neg)">€28.90 OVER</small></div></div><div class="cbar"><i style="width:100%;background:var(--neg)"></i></div></div>
+      <div class="crow"><div class="ctop"><div class="ic" style="background:rgba(154,90,120,.2);color:#D08FAE">👜</div><div><div class="rn">Shopping</div><div class="rs">€207.90 of €250.00</div></div><div class="pct"><b>83%</b><small>€42.10 LEFT</small></div></div><div class="cbar"><i style="width:83%;background:#D08FAE"></i></div></div>
+      <div class="crow"><div class="ctop"><div class="ic" style="background:rgba(123,132,255,.15);color:var(--accent)">✈</div><div><div class="rn">Travel</div><div class="rs">€142.00 of €180.00</div></div><div class="pct"><b>79%</b><small>€38.00 LEFT</small></div></div><div class="cbar"><i style="width:79%;background:var(--accent)"></i></div></div>
+      <div class="crow"><div class="ctop"><div class="ic" style="background:rgba(255,221,85,.13);color:var(--gold)">↻</div><div><div class="rn">Subscriptions</div><div class="rs">€96.50 of €100.00</div></div><div class="pct"><b>97%</b><small>€3.50 LEFT</small></div></div><div class="cbar"><i style="width:97%;background:var(--gold)"></i></div></div>
+    </div>
+  </div>
+</div>
+<div class="nav">
+  <button class="nv active"><span>◧</span><span>Cycle</span></button>
+  <button class="nv"><span>↻</span><span>History</span></button>
+  <button class="nv"><span>◈</span><span>Invest</span></button>
+  <button class="nv"><span>✦</span><span>Finly</span></button>
+  <button class="nv"><span>⚙</span><span>Settings</span></button>
+</div>
+</div>
+<div class="note">On dark, <b>the page itself is the card</b> — the hero drops its container entirely and the number carries the screen. Every edge is a single <b>rgba(255,255,255,.09)</b> hairline over a 1px black contact shadow, and the nav floats on the kit's own <b>70px background blur</b>. finly's dark mode already runs indigo; this is that mode taken seriously rather than inverted.</div>
+<script>
+// 30 ticks: spent days lit, today marked, over-days hot
+const spend=[18,0,42,31,0,64,12,88,22,0,35,51,19,0,74,28,41,29,34];
+const max=Math.max(...spend);let h='';
+for(let d=0;d<30;d++){
+  if(d<spend.length){const pct=Math.max(22,Math.round(spend[d]/max*100));
+    const cls=d===spend.length-1?'now':(spend[d]>70?'hot':'on');
+    h+=`<i class="${cls}" style="height:${pct}%"></i>`;
+  } else h+='<i style="height:22%"></i>';
+}
+document.getElementById('arc').innerHTML=h;
+</script>
+</body></html>

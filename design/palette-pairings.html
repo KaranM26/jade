@@ -1,0 +1,689 @@
+<title>Jade — palette pairings</title>
+<style>/* ── board chrome ───────────────────────────────────────────────────────────
+   Deliberately achromatic. This page exists to judge colour, so the furniture
+   around the specimens carries none of its own — the only hue on screen comes
+   from the palettes being compared. Labels and figures are set in mono because
+   this is an instrument panel, not an article. */
+:root{
+  --pg:#FAFAF9; --pg2:#F1F1EF; --line:#E2E2DE;
+  --tx:#17171A; --tx2:#5A5A60; --tx3:#8C8C93;
+  --ok:#1F7A4C; --no:#A8321F;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])){
+    --pg:#101013; --pg2:#17171B; --line:#2A2A31;
+    --tx:#EDEDF2; --tx2:#A0A0AA; --tx3:#70707A;
+    --ok:#4FCC8A; --no:#F08672;
+  }
+}
+:root[data-theme="dark"]{
+  --pg:#101013; --pg2:#17171B; --line:#2A2A31;
+  --tx:#EDEDF2; --tx2:#A0A0AA; --tx3:#70707A;
+  --ok:#4FCC8A; --no:#F08672;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--pg);color:var(--tx);font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;line-height:1.55;}
+.wrap{max-width:1240px;margin:0 auto;padding:40px 22px 80px;}
+
+.masthead{max-width:62ch;display:flex;flex-direction:column;gap:10px;margin-bottom:26px;}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--tx3);margin:0;}
+.masthead h1{font-size:clamp(28px,4.2vw,42px);line-height:1.08;margin:0;font-weight:600;
+  letter-spacing:-.022em;text-wrap:balance;}
+.dek{margin:0;color:var(--tx2);font-size:15px;}
+
+/* ── controls ── */
+.controls{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:10px;
+  padding:12px 0 14px;margin-bottom:22px;background:var(--pg);border-bottom:1px solid var(--line);}
+.seg{display:inline-flex;background:var(--pg2);border:1px solid var(--line);border-radius:9px;padding:3px;gap:3px;}
+.seg button{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;border:0;cursor:pointer;
+  background:transparent;color:var(--tx2);padding:7px 13px;border-radius:6px;}
+.seg button.on{background:var(--tx);color:var(--pg);}
+.seg button:focus-visible{outline:2px solid var(--tx);outline-offset:2px;}
+
+/* ── grid of specimens ── */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:34px 26px;}
+.spec{display:flex;flex-direction:column;gap:12px;min-width:0;}
+.spec-head h2{font-size:17px;margin:0;font-weight:600;letter-spacing:-.01em;}
+.pair{margin:0;font-family:var(--mono);font-size:11px;color:var(--tx3);letter-spacing:.05em;}
+
+/* the phone. `.stage` carries the palette tokens; nothing inside reads a board token. */
+.stage{border-radius:22px;overflow:hidden;border:1px solid var(--line);}
+.phone{position:relative;background:var(--bg);padding:10px 10px 0;isolation:isolate;
+  font-family:var(--sans);color:var(--pageink);}
+.field{display:none;}
+
+/* ── glass: the field is the whole effect. Without something behind it, glass
+   is just a lighter box. ── */
+[data-surface="glass"] .field{
+  display:block;position:absolute;inset:0;z-index:0;
+  /* Accent-led on purpose. An earlier version ran the base gradient
+     accent -> accent -> POP, which handed a third of the field to the companion
+     hue: on Amber & Ink that painted a blue cast across a palette whose whole
+     point is yellow on black. The pop now appears once, small, in a corner. */
+  background:
+    radial-gradient(90% 60% at 92% 4%, var(--fc), transparent 55%),
+    radial-gradient(120% 80% at 8% -10%, var(--fa), transparent 66%),
+    radial-gradient(130% 95% at 68% 108%, var(--fb), transparent 70%),
+    linear-gradient(168deg, var(--fa), var(--fb) 60%, var(--fa));
+}
+.screen{position:relative;z-index:1;display:flex;flex-direction:column;gap:9px;padding-bottom:8px;}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 4px;}
+.brand{display:flex;align-items:center;gap:7px;font-weight:600;font-size:13px;color:var(--pageink);}
+.bm{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;
+  background:var(--soft);color:var(--f2);}
+.tb-ic{color:var(--pageink);opacity:.55;display:inline-flex;}
+
+/* ── cards: solid by default, glass when the board says so ── */
+.card{background:var(--card);color:var(--ink);border:1px solid var(--herobrd);
+  border-radius:14px;padding:11px 12px;}
+[data-surface="glass"] .card{
+  background:linear-gradient(150deg,rgba(255,255,255,.60),rgba(255,255,255,.30) 62%,rgba(255,255,255,.24));
+  border-color:rgba(255,255,255,.42);
+  box-shadow:0 8px 20px -14px rgba(20,20,30,.5), inset 0 1px 0 rgba(255,255,255,.75);
+  -webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);
+  color:var(--pageink);}
+[data-surface="glass"][data-mode="dark"] .card{
+  background:linear-gradient(150deg,rgba(255,255,255,.13),rgba(255,255,255,.06) 62%,rgba(255,255,255,.04));
+  border-color:rgba(255,255,255,.16);
+  box-shadow:0 10px 24px -16px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.30);}
+
+.hero{background:var(--hero);color:var(--heroink);border-color:var(--herobrd);}
+[data-surface="glass"] .hero,
+[data-surface="glass"][data-mode="dark"] .hero{
+  background:var(--heroveil),var(--hero);color:var(--heroink);
+  border-color:var(--herobrd);}
+.hero-cap{font-size:9.5px;color:inherit;opacity:.72;font-family:var(--mono);letter-spacing:.03em;}
+.hero-fig{font-size:31px;font-weight:800;letter-spacing:-.035em;line-height:1.1;margin:2px 0 1px;
+  font-variant-numeric:tabular-nums;}
+.hero-sub{font-size:10px;opacity:.68;}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:9px;
+  border-top:1px solid var(--herobrd);padding-top:8px;}
+.strip div{display:flex;flex-direction:column;gap:1px;}
+.strip i{font-style:normal;font-family:var(--mono);font-size:7.5px;letter-spacing:.1em;opacity:.6;}
+.strip b{font-size:11.5px;font-variant-numeric:tabular-nums;}
+
+.chips{display:flex;gap:6px;}
+.chip{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  background:var(--soft);color:var(--f1);border-radius:10px;padding:7px 4px;font-size:10px;font-weight:600;}
+[data-surface="glass"] .chip{background:rgba(255,255,255,.34);}
+[data-surface="glass"][data-mode="dark"] .chip{background:rgba(255,255,255,.10);color:var(--f2);}
+
+.lh{font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;
+  opacity:.55;margin-bottom:7px;}
+.row{display:flex;align-items:center;gap:9px;padding:6px 0;border-top:1px solid var(--herobrd);}
+.row:first-of-type{border-top:0;}
+.tile{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;flex:0 0 auto;
+  border-radius:8px;background:var(--soft);color:var(--f2);}
+[data-surface="glass"] .tile{background:rgba(255,255,255,.40);}
+[data-surface="glass"][data-mode="dark"] .tile{background:rgba(255,255,255,.11);}
+.rn{display:flex;flex-direction:column;min-width:0;flex:1;}
+.rn b{font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rn i{font-style:normal;font-size:9px;opacity:.55;}
+.ra{font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;}
+
+.dwrap{display:flex;align-items:center;gap:12px;}
+.donut{position:relative;width:76px;height:76px;flex:0 0 auto;border-radius:50%;
+  background:conic-gradient(var(--f2) 0 34%, var(--f3) 34% 60%, var(--pop) 60% 82%, var(--mute,#B9BAC0) 82% 100%);}
+.dhole{position:absolute;inset:19%;border-radius:50%;background:var(--card);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;}
+[data-surface="glass"] .dhole{background:rgba(255,255,255,.62);}
+[data-surface="glass"][data-mode="dark"] .dhole{background:rgba(28,28,36,.7);}
+.dhole b{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;}
+.dhole i{font-style:normal;font-family:var(--mono);font-size:6.5px;letter-spacing:.1em;opacity:.6;}
+.legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;flex:1;min-width:0;}
+.legend li{display:flex;align-items:center;gap:6px;font-size:10px;}
+.legend li span{width:8px;height:8px;border-radius:50%;flex:0 0 auto;}
+.legend em{margin-left:auto;font-style:normal;font-variant-numeric:tabular-nums;opacity:.6;}
+
+.tones{display:flex;gap:6px;}
+.tone{flex:1;display:inline-flex;align-items:center;gap:5px;border-radius:10px;padding:7px 8px;
+  font-size:9.5px;font-weight:600;}
+.tone.good{background:var(--soft);color:var(--f1);}
+.tone.poppy{background:var(--popsoft);color:var(--popdeep);}
+
+.btns{display:flex;gap:6px;align-items:center;}
+.btns button{font-family:inherit;font-size:10.5px;font-weight:600;border-radius:10px;
+  padding:9px 10px;cursor:default;border:1px solid transparent;}
+.b1{flex:1.4;background:var(--f1);color:var(--bg);}
+.b2{flex:1;background:transparent;border-color:var(--herobrd);color:var(--pageink);}
+.b3{background:transparent;color:var(--pageink);opacity:.5;}
+
+.tabs{position:relative;z-index:1;display:flex;justify-content:space-between;gap:2px;margin:2px -4px 0;
+  padding:7px 10px calc(8px + env(safe-area-inset-bottom,0px));
+  background:var(--card);border-top:1px solid var(--herobrd);
+  border-radius:16px 16px 0 0;}
+[data-surface="glass"] .tabs{background:rgba(255,255,255,.44);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+  border-top-color:rgba(255,255,255,.6);}
+[data-surface="glass"][data-mode="dark"] .tabs{background:rgba(255,255,255,.09);border-top-color:rgba(255,255,255,.18);}
+.tabs span{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+  color:var(--ink);opacity:.42;}
+[data-surface="glass"] .tabs span{color:var(--pageink);}
+.tabs span.on{opacity:1;color:var(--f1);}
+.tabs i{font-style:normal;font-size:7.5px;font-weight:600;}
+
+/* ── swatches + measurements ── */
+.readout{display:none;flex-direction:column;gap:8px;}
+.grid[data-mode="light"] .readout[data-for="light"],
+.grid[data-mode="dark"]  .readout[data-for="dark"]{display:flex;}
+.sw{display:flex;flex-wrap:wrap;gap:4px;}
+.sw span{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:8.5px;
+  color:var(--tx3);border:1px solid var(--line);border-radius:5px;padding:2px 5px 2px 3px;}
+.sw i{width:10px;height:10px;border-radius:3px;border:1px solid rgba(128,128,128,.35);}
+.metrics{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:10.5px;}
+.metrics th{text-align:left;font-weight:400;color:var(--tx2);padding:2px 0;}
+.metrics td{text-align:right;font-variant-numeric:tabular-nums;padding:2px 0;}
+.metrics td.ok{color:var(--ok);} .metrics td.no{color:var(--no);font-weight:700;}
+.metrics td.bar{color:var(--tx3);width:56px;}
+
+.foot{margin-top:54px;padding-top:24px;border-top:1px solid var(--line);max-width:66ch;
+  display:flex;flex-direction:column;gap:8px;}
+.foot h3{margin:12px 0 0;font-size:13px;font-family:var(--mono);letter-spacing:.05em;
+  text-transform:uppercase;color:var(--tx3);font-weight:400;}
+.foot p{margin:0;color:var(--tx2);font-size:14px;}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+</style>
+<div class="wrap">
+  <header class="masthead">
+    <p class="eyebrow">Jade · colour study</p>
+    <h1>Six pairings, two surfaces</h1>
+    <p class="dek">Each specimen renders Jade's real component set — hero, stat strip, list rows, three button tiers, donut, capsule tab bar — in a palette solved to hold every legibility bar the shipping palettes hold. Switch the surface and the theme; the specimens carry their own theme, so light and dark are judged on their own terms rather than following your viewer.</p>
+  </header>
+
+  <div class="controls" role="group" aria-label="Display options">
+    <div class="seg" role="radiogroup" aria-label="Surface">
+      <button role="radio" aria-checked="true" data-surface="solid" class="on">Solid cards</button>
+      <button role="radio" aria-checked="false" data-surface="glass">Liquid glass</button>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Theme">
+      <button role="radio" aria-checked="true" data-mode="light" class="on">Light</button>
+      <button role="radio" aria-checked="false" data-mode="dark">Dark</button>
+    </div>
+  </div>
+
+  <section class="grid" id="grid">
+<article class="spec" id="s-amber">
+  <div class="spec-head">
+    <h2>Amber & Ink</h2>
+    <p class="pair">yellow + white · black accents</p>
+  </div>
+  <div class="stage" data-key="light" data-light="--bg:#FDFAF3;--card:#FFFFFF;--ink:#191610;--pageink:#191610;--f1:#28241B;--f2:#322D22;--f3:#A09275;--hero:#FED783;--herobrd:#FBBE10;--soft:#FFFAF0;--heroink:#1A1710;--heroveil:linear-gradient(150deg,rgba(255,255,255,.55),rgba(255,255,255,.22) 70%);--pop:#BC8D02;--popsoft:#FFFAF0;--popdeep:#936E00;--fa:#E2CFA8;--fb:#F1E7D2;--fc:#F1D7D3;--mute:#A8A49C" data-dark="--bg:#100D08;--card:#221E14;--ink:#ECECF4;--pageink:#ECECF4;--f1:#9C7500;--f2:#A97F00;--f3:#876400;--hero:#342707;--herobrd:rgba(255,255,255,.07);--soft:rgba(255,255,255,.07);--heroink:#ECECF4;--heroveil:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.06) 70%);--pop:#AC4A41;--popsoft:rgba(255,255,255,.08);--popdeep:#C96C61;--fa:#46350D;--fb:#281E06;--fc:#3F2623;--mute:#5C584F" style="--bg:#FDFAF3;--card:#FFFFFF;--ink:#191610;--pageink:#191610;--f1:#28241B;--f2:#322D22;--f3:#A09275;--hero:#FED783;--herobrd:#FBBE10;--soft:#FFFAF0;--heroink:#1A1710;--heroveil:linear-gradient(150deg,rgba(255,255,255,.55),rgba(255,255,255,.22) 70%);--pop:#BC8D02;--popsoft:#FFFAF0;--popdeep:#936E00;--fa:#E2CFA8;--fb:#F1E7D2;--fc:#F1D7D3;--mute:#A8A49C">
+    
+  <div class="phone">
+    <div class="field" aria-hidden="true"></div>
+    <div class="screen">
+      <div class="topbar"><span class="brand"><span class="bm"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span>Jade</span><span class="tb-ic"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span></div>
+
+      <div class="hero card">
+        <div class="hero-cap">Jul 16 – Aug 15 · Day 21 of 31</div>
+        <div class="hero-fig">€3,680</div>
+        <div class="hero-sub">across your accounts · as of 5 Aug</div>
+        <div class="strip">
+          <div><i>EARNED</i><b>€2,600</b></div><div><i>SPENT</i><b>€879</b></div>
+          <div><i>LEFT</i><b>€581</b></div><div><i>USUAL</i><b>€812</b></div>
+        </div>
+      </div>
+
+      <div class="chips">
+        <span class="chip"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Add</span>
+        <span class="chip"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/></svg>Import</span>
+        <span class="chip"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Plan</span>
+      </div>
+
+      <div class="card list">
+        <div class="lh">Recent</div>
+        <div class="row"><span class="tile"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.5h7.4a2 2 0 0 0 2-1.6L20 7H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg></span><span class="rn"><b>Billa</b><i>Groceries · 2 Aug</i></span><span class="ra">−€34.20</span></div><div class="row"><span class="tile"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3"/><path d="M20 5H8a4 4 0 0 0-4 4v1"/><path d="M7 22l-3-3 3-3"/><path d="M4 19h12a4 4 0 0 0 4-4v-1"/></svg></span><span class="rn"><b>Spotify</b><i>Subscription · 1 Aug</i></span><span class="ra">−€10.99</span></div><div class="row"><span class="tile"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2v8a3 3 0 0 0 6 0V2"/><path d="M10 10v12"/><path d="M18 2c-1.5 2-2 4-2 7v4h3V2z"/></svg></span><span class="rn"><b>Café Central</b><i>Eating out · 31 Jul</i></span><span class="ra">−€4.80</span></div>
+      </div>
+
+      <div class="card donutcard">
+        <div class="lh">Where it goes</div>
+        <div class="dwrap">
+          <div class="donut"><span class="dhole"><b>€879</b><i>SPENT</i></span></div>
+          <ul class="legend">
+            <li><span style="background:var(--f2)"></span>Groceries<em>34%</em></li>
+            <li><span style="background:var(--f3)"></span>Eating out<em>26%</em></li>
+            <li><span style="background:var(--pop)"></span>Shopping<em>22%</em></li>
+            <li><span style="background:var(--mute)"></span>Other<em>18%</em></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tones">
+        <span class="tone good"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Under budget</span>
+        <span class="tone poppy"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>Treat unlocked</span>
+      </div>
+
+      <div class="btns">
+        <button class="b1">Continue</button>
+        <button class="b2">Import</button>
+        <button class="b3">Skip</button>
+      </div>
+    </div>
+    <nav class="tabs">
+      <span class="on"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h3"/></svg><i>Overview</i></span>
+      <span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><i>Money</i></span>
+      <span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg><i>Jade AI</i></span>
+      <span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><i>Settings</i></span>
+    </nav>
+  </div>
+  </div>
+  <div class="readout" data-for="light"><div class="sw"><span title="page #FDFAF3"><i style="background:#FDFAF3"></i>#FDFAF3</span><span title="card #FFFFFF"><i style="background:#FFFFFF"></i>#FFFFFF</span><span title="accent #322D22"><i style="background:#322D22"></i>#322D22</span><span title="ambient #A09275"><i style="background:#A09275"></i>#A09275</span><span title="hero #FED783"><i style="background:#FED783"></i>#FED783</span><span title="pop #BC8D02"><i style="background:#BC8D02"></i>#BC8D02</span></div>
+  <table class="metrics"><tbody>
+    <tr><th>forest / page</th><td class="ok">14.83</td><td class="bar">bar 4.5</td></tr><tr><th>accent / card</th><td class="ok">13.69</td><td class="bar">bar 4.5</td></tr><tr><th>ambient / card</th><td class="ok">3.06</td><td class="bar">bar 3</td></tr><tr><th>hero / page</th><td class="ok">1.32</td><td class="bar">bar 1.3</td></tr><tr><th>pop pair</th><td class="ok">4.51</td><td class="bar">bar 4.5</td></tr>
+  </tbody></table></div>
+  <div class="readout" data-for="dark"><div class="sw"><span title="page #100D08"><i style="background:#100D08"></i>#100D08</span><span title="card #221E14"><i style="background:#221E14"></i>#221E14</span><span title="accent #A97F00"><i style="background:#A97F00"></i>#A97F00</span><span title="ambient #876400"><i style="background:#876400"></i>#876400</span><span title="hero #342707"><i style="background:#342707"></i>#342707</span><span title="pop #AC4A41"><i style="background:#AC4A41"></i>#AC4A41</span></div>
+  <table class="metrics"><tbody>
+    <tr><th>forest / page</th><td class="ok">4.58</td><td class="bar">bar 4.5</td></tr><tr><th>accent / card</th><td class="ok">4.53</td><td class="bar">bar 4.5</td></tr><tr><th>ambient / card</th><td class="ok">3.05</td><td class="bar">bar 3</td></tr><tr><th>hero / page</th><td class="ok">1.33</td><td class="bar">bar 1.3</td></tr><tr><th>pop / card</th><td class="ok">3.01</td><td class="bar">bar 3</td></tr>
+  </tbody></table></div>
+</article>
+
+<article class="spec" id="s-ember">
+  <div class="spec-head">
+    <h2>Ember & Ink</h2>
+    <p class="pair">red + white · black accents</p>
+  </div>
+  <div class="stage" data-key="light" data-light="--bg:#FEF9F8;--card:#FFFFFF;--ink:#1B1413;--pageink:#1B1413;--f1:#2B2120;--f2:#372A28;--f3:#AF8B86;--hero:#B21113;--herobrd:#FFE9E5;--soft:#FFF9F7;--heroink:#FFFFFF;--heroveil:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.06) 70%);--pop:#F26A5D;--popsoft:#FFF9F7;--popdeep:#CA453B;--fa:#F3C4BD;--fb:#FCE1DD;--fc:#EFD9CC;--mute:#ACA2A0" data-dark="--bg:#120B0A;--card:#261B19;--ink:#ECECF4;--pageink:#ECECF4;--f1:#C05C52;--f2:#CC675C;--f3:#AC4A41;--hero:#3E1F1B;--herobrd:rgba(255,255,255,.07);--soft:rgba(255,255,255,.07);--heroink:#ECECF4;--heroveil:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.06) 70%);--pop:#A4520F;--popsoft:rgba(255,255,255,.08);--popdeep:#C0713D;--fa:#532B26;--fb:#301714;--fc:#3D281C;--mute:#605554" style="--bg:#FEF9F8;--card:#FFFFFF;--ink:#1B1413;--pageink:#1B1413;--f1:#2B2120;--f2:#372A28;--f3:#AF8B86;--hero:#B21113;--herobrd:#FFE9E5;--soft:#FFF9F7;--heroink:#FFFFFF;--heroveil:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.06) 70%);--pop:#F26A5D;--popsoft:#FFF9F7;--popdeep:#CA453B;--fa:#F3C4BD;--fb:#FCE1DD;--fc:#EFD9CC;--mute:#ACA2A0">
+    
+  <div class="phone">
+    <div class="field" aria-hidden="true"></div>
+    <div class="screen">
+      <div class="topbar"><span class="brand"><span class="bm"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span>Jade</span><span class="tb-ic"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span></div>
+
+      <div class="hero card">
+        <div class="hero-cap">Jul 16 – Aug 15 · Day 21 of 31</div>
+        <div class="hero-fig">€3,680</div>
+        <div class="hero-sub">across your accounts · as of 5 Aug</div>
+        <div class="strip">
+          <div><i>EARNED</i><b>€2,600</b></div><div><i>SPENT</i><b>€879</b></div>
+          <div><i>LEFT</i><b>€581</b></div><div><i>USUAL</i><b>€812</b></div>
+        </div>
+      </div>
+
+      <div class="chips">
+        <span class="chip"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Add</span>
+        <span class="chip"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/></svg>Import</span>
+        <span class="chip"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Plan</span>
+      </div>
+
+      <div class="card list">
+        <div class="lh">Recent</div>
+        <div class="row"><span class="tile"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.5h7.4a2 2 0 0 0 2-1.6L20 7H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg></span><span class="rn"><b>Billa</b><i>Groceries · 2 Aug</i></span><span class="ra">−€34.20</span></div><div class="row"><span class="tile"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3"/><path d="M20 5H8a4 4 0 0 0-4 4v1"/><path d="M7 22l-3-3 3-3"/><path d="M4 19h12a4 4 0 0 0 4-4v-1"/></svg></span><span class="rn"><b>Spotify</b><i>Subscription · 1 Aug</i></span><span class="ra">−€10.99</span></div><div class="row"><span class="tile"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2v8a3 3 0 0 0 6 0V2"/><path d="M10 10v12"/><path d="M18 2c-1.5 2-2 4-2 7v4h3V2z"/></svg></span><span class="rn"><b>Café Central</b><i>Eating out · 31 Jul</i></span><span class="ra">−€4.80</span></div>
+      </div>
+
+      <div class="card donutcard">
+        <div class="lh">Where it goes</div>
+        <div class="dwrap">
+          <div class="donut"><span class="dhole"><b>€879</b><i>SPENT</i></span></div>
+          <ul class="legend">
+            <li><span style="background:var(--f2)"></span>Groceries<em>34%</em></li>
+            <li><span style="background:var(--f3)"></span>Eating out<em>26%</em></li>
+            <li><span style="background:var(--pop)"></span>Shopping<em>22%</em></li>
+            <li><span style="background:var(--mute)"></span>Other<em>18%</em></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tones">
+        <span class="tone good"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Under budget</span>
+        <span class="tone poppy"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>Treat unlocked</span>
+      </div>
+
+      <div class="btns">
+        <button class="b1">Continue</button>
+        <button class="b2">Import</button>
+        <button class="b3">Skip</button>
+      </div>
+    </div>
+    <nav class="tabs">
+      <span class="on"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h3"/></svg><i>Overview</i></span>
+      <span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><i>Money</i></span>
+      <span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg><i>Jade AI</i></span>
+      <span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><i>Settings</i></span>
+    </nav>
+  </div>
+  </div>
+  <div class="readout" data-for="light"><div class="sw"><span title="page #FEF9F8"><i style="background:#FEF9F8"></i>#FEF9F8</span><span title="card #FFFFFF"><i style="background:#FFFFFF"></i>#FFFFFF</span><span title="accent #372A28"><i style="background:#372A28"></i>#372A28</span><span title="ambient #AF8B86"><i style="background:#AF8B86"></i>#AF8B86</span><span title="hero #B21113"><i style="background:#B21113"></i>#B21113</span><span title="pop #F26A5D"><i style="background:#F26A5D"></i>#F26A5D</span></div>
+  <table class="metrics"><tbody>
+    <tr><th>forest / page</th><td class="ok">15.00</td><td class="bar">bar 4.5</td></tr><tr><th>accent / card</th><td class="ok">13.78</td><td class="bar">bar 4.5</td></tr><tr><th>ambient / card</th><td class="ok">3.06</td><td class="bar">bar 3</td></tr><tr><th>hero / page</th><td class="ok">6.75</td><td class="bar">bar 1.3</td></tr><tr><th>pop pair</th><td class="ok">4.55</td><td class="bar">bar 4.5</td></tr>
+  </tbody></table></div>
+  <div class="readout" data-for="dark"><div class="sw"><span title="page #120B0A"><i style="background:#120B0A"></i>#120B0A</span><span title="card #261B19"><i style="background:#261B19"></i>#261B19</span><span title="accent #CC675C"><i style="background:#CC675C"></i>#CC675C</span><span title="ambient #AC4A41"><i style="background:#AC4A41"></i>#AC4A41</span><span title="hero #3E1F1B"><i style="background:#3E1F1B"></i>#3E1F1B</span><span title="pop #A4520F"><i style="background:#A4520F"></i>#A4520F</span></div>
+  <table class="metrics"><tbody>
+    <tr><th>forest / page</th><td class="ok">4.54</td><td class="bar">bar 4.5</td></tr><tr><th>accent / card</th><td class="ok">4.52</td><td class="bar">bar 4.5</td></tr><tr><th>ambient / card</th><td class="ok">3.04</td><td class="bar">bar 3</td></tr><tr><th>hero / page</th><td class="ok">1.31</td><td class="bar">bar 1.3</td></tr><tr><th>pop / card</th><td class="ok">3.03</td><td class="bar">bar 3</td></tr>
+  </tbody></table></div>
+</article>
+
+<article class="spec" id="s-dusk">
+  <div class="spec-head">
+    <h2>Dusk</h2>
+    <p class="pair">blue + pink</p>
+  </div>
+  <div class="stage" data-key="light" data-light="--bg:#F1F7FF;--card:#FFFFFF;--ink:#1B1B22;--pageink:#1B1B22;--f1:#2171CC;--f2:#3077CD;--f3:#5597E9;--hero:#BED8FA;--herobrd:#E4F0FF;--soft:#E2EEFD;--heroink:#1B1B22;--heroveil:linear-gradient(150deg,rgba(255,255,255,.55),rgba(255,255,255,.22) 70%);--pop:#E06E9E;--popsoft:#FFE0EB;--popdeep:#B13D73;--fa:#B9D3F5;--fb:#DBE9FC;--fc:#EFD6DF;--mute:#A0A5AC" data-dark="--bg:#0C1117;--card:#1B222C;--ink:#ECECF4;--pageink:#ECECF4;--f1:#437FC9;--f2:#4F8BD6;--f3:#316CB5;--hero:#172A41;--herobrd:rgba(255,255,255,.07);--soft:rgba(255,255,255,.07);--heroink:#ECECF4;--heroveil:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.06) 70%);--pop:#AA4D75;--popsoft:rgba(255,255,255,.08);--popdeep:#C66D91;--fa:#223956;--fb:#122032;--fc:#3D262F;--mute:#535960" style="--bg:#F1F7FF;--card:#FFFFFF;--ink:#1B1B22;--pageink:#1B1B22;--f1:#2171CC;--f2:#3077CD;--f3:#5597E9;--hero:#BED8FA;--herobrd:#E4F0FF;--soft:#E2EEFD;--heroink:#1B1B22;--heroveil:linear-gradient(150deg,rgba(255,255,255,.55),rgba(255,255,255,.22) 70%);--pop:#E06E9E;--popsoft:#FFE0EB;--popdeep:#B13D73;--fa:#B9D3F5;--fb:#DBE9FC;--fc:#EFD6DF;--mute:#A0A5AC">
+    
+  <div class="phone">
+    <div class="field" aria-hidden="true"></div>
+    <div class="screen">
+      <div class="topbar"><span class="brand"><span class="bm"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span>Jade</span><span class="tb-ic"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span></div>
+
+      <div class="hero card">
+        <div class="hero-cap">Jul 16 – Aug 15 · Day 21 of 31</div>
+        <div class="hero-fig">€3,680</div>
+        <div class="hero-sub">across your accounts · as of 5 Aug</div>
+        <div class="strip">
+          <div><i>EARNED</i><b>€2,600</b></div><div><i>SPENT</i><b>€879</b></div>
+          <div><i>LEFT</i><b>€581</b></div><div><i>USUAL</i><b>€812</b></div>
+        </div>
+      </div>
+
+      <div class="chips">
+        <span class="chip"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Add</span>
+        <span class="chip"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/></svg>Import</span>
+        <span class="chip"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Plan</span>
+      </div>
+
+      <div class="card list">
+        <div class="lh">Recent</div>
+        <div class="row"><span class="tile"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.5h7.4a2 2 0 0 0 2-1.6L20 7H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg></span><span class="rn"><b>Billa</b><i>Groceries · 2 Aug</i></span><span class="ra">−€34.20</span></div><div class="row"><span class="tile"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3"/><path d="M20 5H8a4 4 0 0 0-4 4v1"/><path d="M7 22l-3-3 3-3"/><path d="M4 19h12a4 4 0 0 0 4-4v-1"/></svg></span><span class="rn"><b>Spotify</b><i>Subscription · 1 Aug</i></span><span class="ra">−€10.99</span></div><div class="row"><span class="tile"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2v8a3 3 0 0 0 6 0V2"/><path d="M10 10v12"/><path d="M18 2c-1.5 2-2 4-2 7v4h3V2z"/></svg></span><span class="rn"><b>Café Central</b><i>Eating out · 31 Jul</i></span><span class="ra">−€4.80</span></div>
+      </div>
+
+      <div class="card donutcard">
+        <div class="lh">Where it goes</div>
+        <div class="dwrap">
+          <div class="donut"><span class="dhole"><b>€879</b><i>SPENT</i></span></div>
+          <ul class="legend">
+            <li><span style="background:var(--f2)"></span>Groceries<em>34%</em></li>
+            <li><span style="background:var(--f3)"></span>Eating out<em>26%</em></li>
+            <li><span style="background:var(--pop)"></span>Shopping<em>22%</em></li>
+            <li><span style="background:var(--mute)"></span>Other<em>18%</em></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tones">
+        <span class="tone good"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Under budget</span>
+        <span class="tone poppy"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>Treat unlocked</span>
+      </div>
+
+      <div class="btns">
+        <button class="b1">Continue</button>
+        <button class="b2">Import</button>
+        <button class="b3">Skip</button>
+      </div>
+    </div>
+    <nav class="tabs">
+      <span class="on"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h3"/></svg><i>Overview</i></span>
+      <span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><i>Money</i></span>
+      <span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg><i>Jade AI</i></span>
+      <span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><i>Settings</i></span>
+    </nav>
+  </div>
+  </div>
+  <div class="readout" data-for="light"><div class="sw"><span title="page #F1F7FF"><i style="background:#F1F7FF"></i>#F1F7FF</span><span title="card #FFFFFF"><i style="background:#FFFFFF"></i>#FFFFFF</span><span title="accent #3077CD"><i style="background:#3077CD"></i>#3077CD</span><span title="ambient #5597E9"><i style="background:#5597E9"></i>#5597E9</span><span title="hero #BED8FA"><i style="background:#BED8FA"></i>#BED8FA</span><span title="pop #E06E9E"><i style="background:#E06E9E"></i>#E06E9E</span></div>
+  <table class="metrics"><tbody>
+    <tr><th>forest / page</th><td class="ok">4.53</td><td class="bar">bar 4.5</td></tr><tr><th>accent / card</th><td class="ok">4.52</td><td class="bar">bar 4.5</td></tr><tr><th>ambient / card</th><td class="ok">3.00</td><td class="bar">bar 3</td></tr><tr><th>hero / page</th><td class="ok">1.35</td><td class="bar">bar 1.3</td></tr><tr><th>pop pair</th><td class="ok">4.52</td><td class="bar">bar 4.5</td></tr>
+  </tbody></table></div>
+  <div class="readout" data-for="dark"><div class="sw"><span title="page #0C1117"><i style="background:#0C1117"></i>#0C1117</span><span title="card #1B222C"><i style="background:#1B222C"></i>#1B222C</span><span title="accent #4F8BD6"><i style="background:#4F8BD6"></i>#4F8BD6</span><span title="ambient #316CB5"><i style="background:#316CB5"></i>#316CB5</span><span title="hero #172A41"><i style="background:#172A41"></i>#172A41</span><span title="pop #AA4D75"><i style="background:#AA4D75"></i>#AA4D75</span></div>
+  <table class="metrics"><tbody>
+    <tr><th>forest / page</th><td class="ok">4.62</td><td class="bar">bar 4.5</td></tr><tr><th>accent / card</th><td class="ok">4.57</td><td class="bar">bar 4.5</td></tr><tr><th>ambient / card</th><td class="ok">3.01</td><td class="bar">bar 3</td></tr><tr><th>hero / page</th><td class="ok">1.30</td><td class="bar">bar 1.3</td></tr><tr><th>pop / card</th><td class="ok">3.07</td><td class="bar">bar 3</td></tr>
+  </tbody></table></div>
+</article>
+
+<article class="spec" id="s-rouge">
+  <div class="spec-head">
+    <h2>Rouge</h2>
+    <p class="pair">red + pink</p>
+  </div>
+  <div class="stage" data-key="light" data-light="--bg:#FFF4F3;--card:#FFFFFF;--ink:#1B1B22;--pageink:#1B1B22;--f1:#C24549;--f2:#C55052;--f3:#E37372;--hero:#FACAC7;--herobrd:#FEE9E7;--soft:#FEE9E7;--heroink:#1B1B22;--heroveil:linear-gradient(150deg,rgba(255,255,255,.55),rgba(255,255,255,.22) 70%);--pop:#D571B7;--popsoft:#FEDFF2;--popdeep:#A6408A;--fa:#F3C4C1;--fb:#FCE1DF;--fc:#EDD7E4;--mute:#ACA2A1" data-dark="--bg:#170E0D;--card:#2B1E1D;--ink:#ECECF4;--pageink:#ECECF4;--f1:#C25D5C;--f2:#D16A69;--f3:#AF4C4D;--hero:#412120;--herobrd:rgba(255,255,255,.07);--soft:rgba(255,255,255,.07);--heroink:#ECECF4;--heroveil:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.06) 70%);--pop:#A04E88;--popsoft:rgba(255,255,255,.08);--popdeep:#BC6EA3;--fa:#532B2A;--fb:#301717;--fc:#3B2634;--mute:#605554" style="--bg:#FFF4F3;--card:#FFFFFF;--ink:#1B1B22;--pageink:#1B1B22;--f1:#C24549;--f2:#C55052;--f3:#E37372;--hero:#FACAC7;--herobrd:#FEE9E7;--soft:#FEE9E7;--heroink:#1B1B22;--heroveil:linear-gradient(150deg,rgba(255,255,255,.55),rgba(255,255,255,.22) 70%);--pop:#D571B7;--popsoft:#FEDFF2;--popdeep:#A6408A;--fa:#F3C4C1;--fb:#FCE1DF;--fc:#EDD7E4;--mute:#ACA2A1">
+    
+  <div class="phone">
+    <div class="field" aria-hidden="true"></div>
+    <div class="screen">
+      <div class="topbar"><span class="brand"><span class="bm"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span>Jade</span><span class="tb-ic"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span></div>
+
+      <div class="hero card">
+        <div class="hero-cap">Jul 16 – Aug 15 · Day 21 of 31</div>
+        <div class="hero-fig">€3,680</div>
+        <div class="hero-sub">across your accounts · as of 5 Aug</div>
+        <div class="strip">
+          <div><i>EARNED</i><b>€2,600</b></div><div><i>SPENT</i><b>€879</b></div>
+          <div><i>LEFT</i><b>€581</b></div><div><i>USUAL</i><b>€812</b></div>
+        </div>
+      </div>
+
+      <div class="chips">
+        <span class="chip"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Add</span>
+        <span class="chip"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/></svg>Import</span>
+        <span class="chip"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Plan</span>
+      </div>
+
+      <div class="card list">
+        <div class="lh">Recent</div>
+        <div class="row"><span class="tile"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.5h7.4a2 2 0 0 0 2-1.6L20 7H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg></span><span class="rn"><b>Billa</b><i>Groceries · 2 Aug</i></span><span class="ra">−€34.20</span></div><div class="row"><span class="tile"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3"/><path d="M20 5H8a4 4 0 0 0-4 4v1"/><path d="M7 22l-3-3 3-3"/><path d="M4 19h12a4 4 0 0 0 4-4v-1"/></svg></span><span class="rn"><b>Spotify</b><i>Subscription · 1 Aug</i></span><span class="ra">−€10.99</span></div><div class="row"><span class="tile"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2v8a3 3 0 0 0 6 0V2"/><path d="M10 10v12"/><path d="M18 2c-1.5 2-2 4-2 7v4h3V2z"/></svg></span><span class="rn"><b>Café Central</b><i>Eating out · 31 Jul</i></span><span class="ra">−€4.80</span></div>
+      </div>
+
+      <div class="card donutcard">
+        <div class="lh">Where it goes</div>
+        <div class="dwrap">
+          <div class="donut"><span class="dhole"><b>€879</b><i>SPENT</i></span></div>
+          <ul class="legend">
+            <li><span style="background:var(--f2)"></span>Groceries<em>34%</em></li>
+            <li><span style="background:var(--f3)"></span>Eating out<em>26%</em></li>
+            <li><span style="background:var(--pop)"></span>Shopping<em>22%</em></li>
+            <li><span style="background:var(--mute)"></span>Other<em>18%</em></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tones">
+        <span class="tone good"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Under budget</span>
+        <span class="tone poppy"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>Treat unlocked</span>
+      </div>
+
+      <div class="btns">
+        <button class="b1">Continue</button>
+        <button class="b2">Import</button>
+        <button class="b3">Skip</button>
+      </div>
+    </div>
+    <nav class="tabs">
+      <span class="on"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h3"/></svg><i>Overview</i></span>
+      <span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><i>Money</i></span>
+      <span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg><i>Jade AI</i></span>
+      <span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><i>Settings</i></span>
+    </nav>
+  </div>
+  </div>
+  <div class="readout" data-for="light"><div class="sw"><span title="page #FFF4F3"><i style="background:#FFF4F3"></i>#FFF4F3</span><span title="card #FFFFFF"><i style="background:#FFFFFF"></i>#FFFFFF</span><span title="accent #C55052"><i style="background:#C55052"></i>#C55052</span><span title="ambient #E37372"><i style="background:#E37372"></i>#E37372</span><span title="hero #FACAC7"><i style="background:#FACAC7"></i>#FACAC7</span><span title="pop #D571B7"><i style="background:#D571B7"></i>#D571B7</span></div>
+  <table class="metrics"><tbody>
+    <tr><th>forest / page</th><td class="ok">4.59</td><td class="bar">bar 4.5</td></tr><tr><th>accent / card</th><td class="ok">4.52</td><td class="bar">bar 4.5</td></tr><tr><th>ambient / card</th><td class="ok">3.02</td><td class="bar">bar 3</td></tr><tr><th>hero / page</th><td class="ok">1.36</td><td class="bar">bar 1.3</td></tr><tr><th>pop pair</th><td class="ok">4.58</td><td class="bar">bar 4.5</td></tr>
+  </tbody></table></div>
+  <div class="readout" data-for="dark"><div class="sw"><span title="page #170E0D"><i style="background:#170E0D"></i>#170E0D</span><span title="card #2B1E1D"><i style="background:#2B1E1D"></i>#2B1E1D</span><span title="accent #D16A69"><i style="background:#D16A69"></i>#D16A69</span><span title="ambient #AF4C4D"><i style="background:#AF4C4D"></i>#AF4C4D</span><span title="hero #412120"><i style="background:#412120"></i>#412120</span><span title="pop #A04E88"><i style="background:#A04E88"></i>#A04E88</span></div>
+  <table class="metrics"><tbody>
+    <tr><th>forest / page</th><td class="ok">4.54</td><td class="bar">bar 4.5</td></tr><tr><th>accent / card</th><td class="ok">4.58</td><td class="bar">bar 4.5</td></tr><tr><th>ambient / card</th><td class="ok">3.03</td><td class="bar">bar 3</td></tr><tr><th>hero / page</th><td class="ok">1.32</td><td class="bar">bar 1.3</td></tr><tr><th>pop / card</th><td class="ok">3.02</td><td class="bar">bar 3</td></tr>
+  </tbody></table></div>
+</article>
+
+<article class="spec" id="s-lagoon">
+  <div class="spec-head">
+    <h2>Lagoon</h2>
+    <p class="pair">green + blue</p>
+  </div>
+  <div class="stage" data-key="light" data-light="--bg:#F1F9F3;--card:#FFFFFF;--ink:#1B1B22;--pageink:#1B1B22;--f1:#008349;--f2:#04884D;--f3:#33A868;--hero:#B9E0C5;--herobrd:#D0FBDD;--soft:#D5F5DE;--heroink:#1B1B22;--heroveil:linear-gradient(150deg,rgba(255,255,255,.55),rgba(255,255,255,.22) 70%);--pop:#009EDB;--popsoft:#D0EDFF;--popdeep:#01709D;--fa:#B5DCC1;--fb:#D9EEDF;--fc:#CCE2EF;--mute:#9FA7A1" data-dark="--bg:#0B130D;--card:#19251D;--ink:#ECECF4;--pageink:#ECECF4;--f1:#218F56;--f2:#329B61;--f3:#017C46;--hero:#12301E;--herobrd:rgba(255,255,255,.07);--soft:rgba(255,255,255,.07);--heroink:#ECECF4;--heroveil:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.06) 70%);--pop:#0275A3;--popsoft:rgba(255,255,255,.08);--popdeep:#2792C5;--fa:#1B412A;--fb:#0E2517;--fc:#1A313E;--mute:#525A55" style="--bg:#F1F9F3;--card:#FFFFFF;--ink:#1B1B22;--pageink:#1B1B22;--f1:#008349;--f2:#04884D;--f3:#33A868;--hero:#B9E0C5;--herobrd:#D0FBDD;--soft:#D5F5DE;--heroink:#1B1B22;--heroveil:linear-gradient(150deg,rgba(255,255,255,.55),rgba(255,255,255,.22) 70%);--pop:#009EDB;--popsoft:#D0EDFF;--popdeep:#01709D;--fa:#B5DCC1;--fb:#D9EEDF;--fc:#CCE2EF;--mute:#9FA7A1">
+    
+  <div class="phone">
+    <div class="field" aria-hidden="true"></div>
+    <div class="screen">
+      <div class="topbar"><span class="brand"><span class="bm"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span>Jade</span><span class="tb-ic"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span></div>
+
+      <div class="hero card">
+        <div class="hero-cap">Jul 16 – Aug 15 · Day 21 of 31</div>
+        <div class="hero-fig">€3,680</div>
+        <div class="hero-sub">across your accounts · as of 5 Aug</div>
+        <div class="strip">
+          <div><i>EARNED</i><b>€2,600</b></div><div><i>SPENT</i><b>€879</b></div>
+          <div><i>LEFT</i><b>€581</b></div><div><i>USUAL</i><b>€812</b></div>
+        </div>
+      </div>
+
+      <div class="chips">
+        <span class="chip"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Add</span>
+        <span class="chip"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/></svg>Import</span>
+        <span class="chip"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Plan</span>
+      </div>
+
+      <div class="card list">
+        <div class="lh">Recent</div>
+        <div class="row"><span class="tile"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.5h7.4a2 2 0 0 0 2-1.6L20 7H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg></span><span class="rn"><b>Billa</b><i>Groceries · 2 Aug</i></span><span class="ra">−€34.20</span></div><div class="row"><span class="tile"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3"/><path d="M20 5H8a4 4 0 0 0-4 4v1"/><path d="M7 22l-3-3 3-3"/><path d="M4 19h12a4 4 0 0 0 4-4v-1"/></svg></span><span class="rn"><b>Spotify</b><i>Subscription · 1 Aug</i></span><span class="ra">−€10.99</span></div><div class="row"><span class="tile"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2v8a3 3 0 0 0 6 0V2"/><path d="M10 10v12"/><path d="M18 2c-1.5 2-2 4-2 7v4h3V2z"/></svg></span><span class="rn"><b>Café Central</b><i>Eating out · 31 Jul</i></span><span class="ra">−€4.80</span></div>
+      </div>
+
+      <div class="card donutcard">
+        <div class="lh">Where it goes</div>
+        <div class="dwrap">
+          <div class="donut"><span class="dhole"><b>€879</b><i>SPENT</i></span></div>
+          <ul class="legend">
+            <li><span style="background:var(--f2)"></span>Groceries<em>34%</em></li>
+            <li><span style="background:var(--f3)"></span>Eating out<em>26%</em></li>
+            <li><span style="background:var(--pop)"></span>Shopping<em>22%</em></li>
+            <li><span style="background:var(--mute)"></span>Other<em>18%</em></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tones">
+        <span class="tone good"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Under budget</span>
+        <span class="tone poppy"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>Treat unlocked</span>
+      </div>
+
+      <div class="btns">
+        <button class="b1">Continue</button>
+        <button class="b2">Import</button>
+        <button class="b3">Skip</button>
+      </div>
+    </div>
+    <nav class="tabs">
+      <span class="on"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h3"/></svg><i>Overview</i></span>
+      <span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><i>Money</i></span>
+      <span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg><i>Jade AI</i></span>
+      <span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><i>Settings</i></span>
+    </nav>
+  </div>
+  </div>
+  <div class="readout" data-for="light"><div class="sw"><span title="page #F1F9F3"><i style="background:#F1F9F3"></i>#F1F9F3</span><span title="card #FFFFFF"><i style="background:#FFFFFF"></i>#FFFFFF</span><span title="accent #04884D"><i style="background:#04884D"></i>#04884D</span><span title="ambient #33A868"><i style="background:#33A868"></i>#33A868</span><span title="hero #B9E0C5"><i style="background:#B9E0C5"></i>#B9E0C5</span><span title="pop #009EDB"><i style="background:#009EDB"></i>#009EDB</span></div>
+  <table class="metrics"><tbody>
+    <tr><th>forest / page</th><td class="ok">4.51</td><td class="bar">bar 4.5</td></tr><tr><th>accent / card</th><td class="ok">4.53</td><td class="bar">bar 4.5</td></tr><tr><th>ambient / card</th><td class="ok">3.03</td><td class="bar">bar 3</td></tr><tr><th>hero / page</th><td class="ok">1.35</td><td class="bar">bar 1.3</td></tr><tr><th>pop pair</th><td class="ok">4.53</td><td class="bar">bar 4.5</td></tr>
+  </tbody></table></div>
+  <div class="readout" data-for="dark"><div class="sw"><span title="page #0B130D"><i style="background:#0B130D"></i>#0B130D</span><span title="card #19251D"><i style="background:#19251D"></i>#19251D</span><span title="accent #329B61"><i style="background:#329B61"></i>#329B61</span><span title="ambient #017C46"><i style="background:#017C46"></i>#017C46</span><span title="hero #12301E"><i style="background:#12301E"></i>#12301E</span><span title="pop #0275A3"><i style="background:#0275A3"></i>#0275A3</span></div>
+  <table class="metrics"><tbody>
+    <tr><th>forest / page</th><td class="ok">4.61</td><td class="bar">bar 4.5</td></tr><tr><th>accent / card</th><td class="ok">4.53</td><td class="bar">bar 4.5</td></tr><tr><th>ambient / card</th><td class="ok">3.00</td><td class="bar">bar 3</td></tr><tr><th>hero / page</th><td class="ok">1.32</td><td class="bar">bar 1.3</td></tr><tr><th>pop / card</th><td class="ok">3.08</td><td class="bar">bar 3</td></tr>
+  </tbody></table></div>
+</article>
+
+<article class="spec" id="s-orchid">
+  <div class="spec-head">
+    <h2>Orchid</h2>
+    <p class="pair">purple + white</p>
+  </div>
+  <div class="stage" data-key="light" data-light="--bg:#F8F5FE;--card:#FFFFFF;--ink:#1B1B22;--pageink:#1B1B22;--f1:#865BC4;--f2:#8962C5;--f3:#A682E1;--hero:#DDD0F7;--herobrd:#F1EBFE;--soft:#F0E9FF;--heroink:#1B1B22;--heroveil:linear-gradient(150deg,rgba(255,255,255,.55),rgba(255,255,255,.22) 70%);--pop:#C78602;--popsoft:#FFE3BE;--popdeep:#8D5E02;--fa:#D6C9F0;--fb:#EBE4FA;--fc:#EADCC9;--mute:#A5A3AB" data-dark="--bg:#110F17;--card:#231F2B;--ink:#ECECF4;--pageink:#ECECF4;--f1:#8D6CC2;--f2:#9978CF;--f3:#7B5AAE;--hero:#2E243F;--herobrd:rgba(255,255,255,.07);--soft:rgba(255,255,255,.07);--heroink:#ECECF4;--heroveil:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.06) 70%);--pop:#916100;--popsoft:rgba(255,255,255,.08);--popdeep:#B37D24;--fa:#3D3052;--fb:#221B2F;--fc:#392B17;--mute:#59565F" style="--bg:#F8F5FE;--card:#FFFFFF;--ink:#1B1B22;--pageink:#1B1B22;--f1:#865BC4;--f2:#8962C5;--f3:#A682E1;--hero:#DDD0F7;--herobrd:#F1EBFE;--soft:#F0E9FF;--heroink:#1B1B22;--heroveil:linear-gradient(150deg,rgba(255,255,255,.55),rgba(255,255,255,.22) 70%);--pop:#C78602;--popsoft:#FFE3BE;--popdeep:#8D5E02;--fa:#D6C9F0;--fb:#EBE4FA;--fc:#EADCC9;--mute:#A5A3AB">
+    
+  <div class="phone">
+    <div class="field" aria-hidden="true"></div>
+    <div class="screen">
+      <div class="topbar"><span class="brand"><span class="bm"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span>Jade</span><span class="tb-ic"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span></div>
+
+      <div class="hero card">
+        <div class="hero-cap">Jul 16 – Aug 15 · Day 21 of 31</div>
+        <div class="hero-fig">€3,680</div>
+        <div class="hero-sub">across your accounts · as of 5 Aug</div>
+        <div class="strip">
+          <div><i>EARNED</i><b>€2,600</b></div><div><i>SPENT</i><b>€879</b></div>
+          <div><i>LEFT</i><b>€581</b></div><div><i>USUAL</i><b>€812</b></div>
+        </div>
+      </div>
+
+      <div class="chips">
+        <span class="chip"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Add</span>
+        <span class="chip"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/></svg>Import</span>
+        <span class="chip"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Plan</span>
+      </div>
+
+      <div class="card list">
+        <div class="lh">Recent</div>
+        <div class="row"><span class="tile"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.5h7.4a2 2 0 0 0 2-1.6L20 7H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg></span><span class="rn"><b>Billa</b><i>Groceries · 2 Aug</i></span><span class="ra">−€34.20</span></div><div class="row"><span class="tile"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3"/><path d="M20 5H8a4 4 0 0 0-4 4v1"/><path d="M7 22l-3-3 3-3"/><path d="M4 19h12a4 4 0 0 0 4-4v-1"/></svg></span><span class="rn"><b>Spotify</b><i>Subscription · 1 Aug</i></span><span class="ra">−€10.99</span></div><div class="row"><span class="tile"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2v8a3 3 0 0 0 6 0V2"/><path d="M10 10v12"/><path d="M18 2c-1.5 2-2 4-2 7v4h3V2z"/></svg></span><span class="rn"><b>Café Central</b><i>Eating out · 31 Jul</i></span><span class="ra">−€4.80</span></div>
+      </div>
+
+      <div class="card donutcard">
+        <div class="lh">Where it goes</div>
+        <div class="dwrap">
+          <div class="donut"><span class="dhole"><b>€879</b><i>SPENT</i></span></div>
+          <ul class="legend">
+            <li><span style="background:var(--f2)"></span>Groceries<em>34%</em></li>
+            <li><span style="background:var(--f3)"></span>Eating out<em>26%</em></li>
+            <li><span style="background:var(--pop)"></span>Shopping<em>22%</em></li>
+            <li><span style="background:var(--mute)"></span>Other<em>18%</em></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tones">
+        <span class="tone good"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Under budget</span>
+        <span class="tone poppy"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>Treat unlocked</span>
+      </div>
+
+      <div class="btns">
+        <button class="b1">Continue</button>
+        <button class="b2">Import</button>
+        <button class="b3">Skip</button>
+      </div>
+    </div>
+    <nav class="tabs">
+      <span class="on"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h3"/></svg><i>Overview</i></span>
+      <span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><i>Money</i></span>
+      <span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg><i>Jade AI</i></span>
+      <span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><i>Settings</i></span>
+    </nav>
+  </div>
+  </div>
+  <div class="readout" data-for="light"><div class="sw"><span title="page #F8F5FE"><i style="background:#F8F5FE"></i>#F8F5FE</span><span title="card #FFFFFF"><i style="background:#FFFFFF"></i>#FFFFFF</span><span title="accent #8962C5"><i style="background:#8962C5"></i>#8962C5</span><span title="ambient #A682E1"><i style="background:#A682E1"></i>#A682E1</span><span title="hero #DDD0F7"><i style="background:#DDD0F7"></i>#DDD0F7</span><span title="pop #C78602"><i style="background:#C78602"></i>#C78602</span></div>
+  <table class="metrics"><tbody>
+    <tr><th>forest / page</th><td class="ok">4.52</td><td class="bar">bar 4.5</td></tr><tr><th>accent / card</th><td class="ok">4.55</td><td class="bar">bar 4.5</td></tr><tr><th>ambient / card</th><td class="ok">3.04</td><td class="bar">bar 3</td></tr><tr><th>hero / page</th><td class="ok">1.35</td><td class="bar">bar 1.3</td></tr><tr><th>pop pair</th><td class="ok">4.55</td><td class="bar">bar 4.5</td></tr>
+  </tbody></table></div>
+  <div class="readout" data-for="dark"><div class="sw"><span title="page #110F17"><i style="background:#110F17"></i>#110F17</span><span title="card #231F2B"><i style="background:#231F2B"></i>#231F2B</span><span title="accent #9978CF"><i style="background:#9978CF"></i>#9978CF</span><span title="ambient #7B5AAE"><i style="background:#7B5AAE"></i>#7B5AAE</span><span title="hero #2E243F"><i style="background:#2E243F"></i>#2E243F</span><span title="pop #916100"><i style="background:#916100"></i>#916100</span></div>
+  <table class="metrics"><tbody>
+    <tr><th>forest / page</th><td class="ok">4.58</td><td class="bar">bar 4.5</td></tr><tr><th>accent / card</th><td class="ok">4.56</td><td class="bar">bar 4.5</td></tr><tr><th>ambient / card</th><td class="ok">3.01</td><td class="bar">bar 3</td></tr><tr><th>hero / page</th><td class="ok">1.30</td><td class="bar">bar 1.3</td></tr><tr><th>pop / card</th><td class="ok">3.01</td><td class="bar">bar 3</td></tr>
+  </tbody></table></div>
+</article></section>
+
+  <footer class="foot">
+    <h3>What the numbers mean</h3>
+    <p>Every pairing was solved, not picked: hues chosen by hand, lightness and chroma computed so each token clears the same bar its shipping counterpart does — accent text 4.5:1 on the page, accent 4.5:1 on the card, the ambient step 3:1, the hero wash 1.30:1 against the page behind it, and the pop pair 4.5:1. All 66 checks pass in both themes.</p>
+    <h3>The light-glass fix</h3>
+    <p>Neon's pink reads badly in light glass because the shipping rule paints the ambient accent at 30% and the pop at 22% straight over a near-white page — a hot hue at those strengths floods rather than tints. Here the field is a computed low-chroma tint at a controlled lightness, and the base wash is a single hue: the companion colour appears once, small, in a corner rather than across a third of the gradient.</p>
+    <h3>Two ways to spend a colour</h3>
+    <p>Amber and Ember invert the others. Instead of tinting every surface, they keep the app white and spend the colour in one place — the hero block — with black doing the work everywhere else: type, icons, the committing button. Ember's block is strong enough to need white type on it rather than black, which is what makes it read as a poster rather than a wash. The remaining four tint the whole surface instead. Both are legitimate; they are different amounts of commitment.</p>
+  </footer>
+</div>
+<script>
+(function(){
+  var grid=document.getElementById('grid');
+  function apply(){
+    var surf=document.querySelector('[data-surface].on').dataset.surface;
+    var mode=document.querySelector('[data-mode].on').dataset.mode;
+    grid.dataset.surface=surf; grid.dataset.mode=mode;
+    grid.querySelectorAll('.stage').forEach(function(st){
+      st.setAttribute('style', st.dataset[mode]);
+    });
+  }
+  document.querySelectorAll('.seg button').forEach(function(b){
+    b.addEventListener('click',function(){
+      var sibs=b.parentElement.querySelectorAll('button');
+      sibs.forEach(function(x){x.classList.remove('on');x.setAttribute('aria-checked','false');});
+      b.classList.add('on'); b.setAttribute('aria-checked','true'); apply();
+    });
+  });
+  apply();
+})();
+</script>

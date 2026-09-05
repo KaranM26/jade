@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════
-// FINLY CLOUD - "analyze-portfolio" Edge Function (Portfolio Pulse)
+// JADE CLOUD - "analyze-portfolio" Edge Function (Portfolio Pulse)
 // Agentic portfolio review: Claude gets the user's holdings/watchlist,
 // live market data via the Alpha Vantage MCP server, and web search,
 // then returns a STRUCTURED report the app renders and stores locally.
@@ -10,6 +10,7 @@
 // ════════════════════════════════════════════════════════════
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { gate, gateDenial } from "../_shared/entitlements.ts";
+import { logUsage } from "../_shared/usage.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -51,7 +52,7 @@ Deno.serve(async (req) => {
       : "";
     const system =
       langLine +
-      "You are Finly's portfolio review agent inside a personal budgeting app. The user is a retail saver, not a trader. " +
+      "You are Jade's portfolio review agent inside a personal budgeting app. The user is a retail saver, not a trader. " +
       "Perform a careful, factual review of their holdings using your tools:\n" +
       "- Use the Alpha Vantage tools for every NUMBER: latest quotes, recent performance, fundamentals. Never state a price or metric from memory. For each holding, look up its core fundamentals (EPS, P/E, margins; for a fund, its expense ratio and what it tracks) so you can write its fundamentals_read. Be economical: the data service is rate-limited, fetch only what the report needs.\n" +
       "- Use web search for NEWS and qualitative context (earnings, fund changes, notable events since the last review). At most a few searches for the most material items.\n\n" +
@@ -89,13 +90,25 @@ Deno.serve(async (req) => {
         model: "claude-sonnet-5",
         max_tokens: 4000,
         system,
-        tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 4 }],
+        // Searches bill $10 per 1,000 ON TOP of tokens, which the token-based cost model in
+        // scratchpad/model_unit_economics.py does not account for at all: 4 searches is ~€0.037,
+        // against a modelled ~€0.028 of tokens for this whole call. So the count is scaled to
+        // how much there actually is to research instead of always spending the maximum — a
+        // two-holding portfolio never needed four searches. Big portfolios are unchanged.
+        // _20260209 adds dynamic filtering (free code execution under the hood) so fewer
+        // search-result tokens reach the context; do NOT also declare code_execution.
+        tools: [{
+          type: "web_search_20260209",
+          name: "web_search",
+          max_uses: Math.min(4, Math.max(2, Math.ceil((holdings.length + (Array.isArray(watchlist) ? watchlist.length : 0)) / 3))),
+        }],
         ...(avKey ? { mcp_servers: [{ type: "url", name: "alphavantage", url: `https://mcp.alphavantage.co/mcp?apikey=${avKey}` }] } : {}),
         messages: [{ role: "user", content: userMsg }],
       }),
     });
     const data = await resp.json();
     if (data.error) return json({ error: data.error.message ?? "AI error" }, 502);
+    logUsage("analyze-portfolio", data);
 
     const text = (data.content ?? []).map((b: { text?: string }) => b.text ?? "").join("").trim();
     let report: Record<string, unknown>;

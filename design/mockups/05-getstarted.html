@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jade — get started (Flow-structured)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Tenor+Sans&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════════════════════
+   GET STARTED — Jade, structured after Flow's onboarding screen.
+
+   What Flow does, and what Jade takes:
+     full-bleed video, dark scrim      → kept: ambient jade field (no photo yet)
+     mark + wordmark, top centre       → kept
+     serif claim line                  → kept
+     stat block: "Flow keyboard/220wpm"→ becomes the money block: month + amount
+     arc of dictated text + waveform   → becomes an arc of transactions + cycle ring
+     serif headline, 2 lines           → kept
+     3 dots, one persistent CTA        → kept — and the dots now DO something:
+                                         each slide advances the cycle, so the
+                                         number grows as you swipe. 50 → 120 → 200.
+     "Get started" cream pill          → kept, raises the auth sheet
+
+   Swipe the phone, tap the dots, tap Get started.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+:root{ --board-bg:#101114; --board-ink:#F0F1F5; --board-ink2:#A6AAB8; --board-ink3:#71768A;
+       --board-line:rgba(255,255,255,.09); --board-accent:#8CAE9B; }
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--board-bg);color:var(--board-ink);font-family:'DM Sans',-apple-system,sans-serif;line-height:1.55}
+.page{max-width:1180px;margin:0 auto;padding:52px 28px 90px}
+h1{font-size:32px;font-weight:700;letter-spacing:-1px;line-height:1.12}
+.lede{font-size:14.5px;color:var(--board-ink2);max-width:720px;margin-top:12px}
+.eyebrow{font:700 10.5px 'DM Sans';letter-spacing:.2em;text-transform:uppercase;color:var(--board-accent);margin-bottom:12px}
+.note{margin-top:18px;padding:13px 15px;border:1px solid var(--board-line);border-left:2px solid #C08A3E;border-radius:0 10px 10px 0;
+      background:rgba(192,138,62,.07);font-size:13px;color:var(--board-ink2);max-width:760px}
+.note b{color:var(--board-ink);font-weight:600}
+.controls{display:flex;gap:8px;margin-top:26px;flex-wrap:wrap}
+.ctl{background:#20222A;border:1px solid var(--board-line);color:var(--board-ink2);font:600 12.5px 'DM Sans';padding:8px 14px;border-radius:9px;cursor:pointer}
+.ctl:hover{color:var(--board-ink);border-color:#3A3D49}
+.ctl.on{background:var(--board-accent);border-color:var(--board-accent);color:#10231A}
+.row{display:flex;gap:44px;flex-wrap:wrap;margin-top:34px;align-items:flex-start}
+.slot{width:390px}
+.slot h2{font-size:16px;font-weight:700;letter-spacing:-.3px}
+.slot .why{font-size:12.5px;color:var(--board-ink3);margin:4px 0 14px;min-height:56px}
+
+/* ── the phone ─────────────────────────────────────────────────────────── */
+.ph{width:390px;height:844px;border-radius:44px;overflow:hidden;position:relative;user-select:none;
+    box-shadow:0 0 0 9px #24262E,0 0 0 10px #35384380,0 30px 70px rgba(0,0,0,.55);
+    font-family:'DM Sans',-apple-system,sans-serif;
+    --serif:'Instrument Serif','Tenor Sans',Georgia,serif;}
+
+/* NIGHT — Flow's own register: cinematic, cream on a dark field */
+.ph.night{
+  --paper:#F2EFE6; --paper-2:rgba(242,239,230,.72); --paper-3:rgba(242,239,230,.5);
+  --btn-bg:#F2EFE6; --btn-ink:#14201A;
+  --sheet:rgba(18,26,22,.94); --hair:rgba(242,239,230,.16);
+  color:var(--paper);
+  background:#0E1712;
+}
+/* the "video": a blurred jade field, built from gradients so the file stays self-contained */
+.ph.night .bgmedia{position:absolute;inset:-12%;
+  background:
+    radial-gradient(58% 42% at 26% 16%, #2F6B54 0%, transparent 62%),
+    radial-gradient(52% 40% at 82% 8%,  #4B8C74 0%, transparent 60%),
+    radial-gradient(70% 46% at 50% 74%, #1B3A2C 0%, transparent 66%),
+    radial-gradient(46% 38% at 12% 88%, #7AC6DD22 0%, transparent 64%),
+    linear-gradient(178deg, #2A5F4C 0%, #14281F 52%, #0B120E 100%);
+  filter:blur(26px) saturate(115%);transform:scale(1.06);
+  animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{to{transform:scale(1.13) translate3d(-14px,-10px,0)}}
+/* scrim — Flow's text sits on a top-and-bottom darkening, not a flat overlay */
+.ph.night .scrim-grad{position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(6,12,9,.5) 0%,rgba(6,12,9,.12) 32%,rgba(6,12,9,.2) 62%,rgba(6,12,9,.72) 100%)}
+
+/* DAY — the same layout in Jade's shipping light palette, for comparison */
+.ph.day{
+  --paper:#20222B; --paper-2:#565B67; --paper-3:#8B8F9C;
+  --btn-bg:#3F5147; --btn-ink:#F7F7F5;
+  --sheet:rgba(255,255,255,.96); --hair:#E2E1DA;
+  color:var(--paper);
+  background:#F4F2ED;
+}
+.ph.day .bgmedia{position:absolute;inset:-12%;
+  background:
+    radial-gradient(56% 40% at 24% 14%, #DFE3DA 0%, transparent 64%),
+    radial-gradient(50% 38% at 84% 10%, #CBD8CF 0%, transparent 60%),
+    radial-gradient(66% 44% at 52% 78%, #E8EBE3 0%, transparent 68%),
+    radial-gradient(44% 36% at 14% 90%, #DCEEF4 0%, transparent 62%),
+    linear-gradient(178deg,#F7F6F1 0%,#EDEDE6 60%,#E6E7DE 100%);
+  filter:blur(24px);transform:scale(1.06);animation:drift 26s ease-in-out infinite alternate}
+.ph.day .scrim-grad{position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(255,255,255,.34) 0%,transparent 34%,transparent 62%,rgba(255,255,255,.5) 100%)}
+
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;padding:0 26px;z-index:2}
+
+/* status bar */
+.sb{height:54px;display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:4px;
+    font-size:14px;font-weight:600;letter-spacing:-.2px;flex:none}
+.sb .ic{display:flex;gap:5px;align-items:center;opacity:.9}
+
+/* brand — mark and wordmark on one line, Flow-style */
+.brand{flex:none;display:flex;align-items:center;justify-content:center;gap:11px;padding-top:34px}
+.brand .mk{opacity:.96}
+.wordmark{font-family:var(--serif);font-size:38px;line-height:1;letter-spacing:-.5px}
+
+/* the claim line under the brand */
+.claim{flex:none;text-align:center;font-family:var(--serif);font-size:25px;line-height:1.2;margin-top:15px;
+       letter-spacing:-.2px}
+
+/* the money block — Flow's "Flow keyboard / 220 wpm" */
+.stat{flex:none;text-align:center;margin-top:34px}
+.stat .lbl{font-size:14px;color:var(--paper-2);letter-spacing:.01em}
+.stat .big{font-family:var(--serif);font-size:60px;line-height:1.06;margin-top:3px;font-variant-numeric:tabular-nums;
+           letter-spacing:-1px}
+.stat .big em{font-style:normal;font-size:34px;opacity:.72;letter-spacing:0}
+
+/* the arc — Flow's curved dictation becomes the transaction stream */
+.arcwrap{flex:1;position:relative;min-height:0;display:flex;align-items:center;justify-content:center}
+.arcwrap svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:460px;height:230px;overflow:visible}
+.arcwrap .arcline{fill:none;stroke:currentColor;stroke-width:1;opacity:.22;stroke-dasharray:2 5}
+.arctext{font:500 13.5px 'DM Sans';fill:currentColor;opacity:.78;letter-spacing:.01em}
+.arctext .amt{font-weight:700}
+/* the cycle ring — where Flow puts its waveform pill */
+.ring{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px}
+.ring .pill{display:flex;align-items:center;gap:10px;padding:11px 18px;border-radius:999px;
+            border:1px solid var(--hair);background:rgba(255,255,255,.07);backdrop-filter:blur(8px)}
+.ph.day .ring .pill{background:rgba(255,255,255,.6)}
+.ring .bars{display:flex;align-items:center;gap:3px;height:19px}
+.ring .bars i{display:block;width:2.5px;border-radius:2px;background:currentColor;opacity:.85;
+              animation:eq 1.5s ease-in-out infinite}
+@keyframes eq{0%,100%{height:5px}50%{height:17px}}
+.ring .pill span{font-size:13px;font-weight:600;letter-spacing:.01em;white-space:nowrap}
+
+/* the headline — Flow's two-line serif statement */
+.head{flex:none;text-align:center;font-family:var(--serif);font-size:37px;line-height:1.14;letter-spacing:-.6px;
+      padding:0 6px}
+
+/* dots */
+.dots{flex:none;display:flex;gap:7px;align-items:center;justify-content:center;padding:22px 0 0}
+.dots i{width:6px;height:6px;border-radius:4px;background:currentColor;opacity:.32;transition:width .3s,opacity .3s;cursor:pointer}
+.dots i.on{width:20px;opacity:.95}
+
+/* CTA */
+.cta{flex:none;padding:20px 0 0}
+.btn{width:100%;height:56px;border:0;border-radius:14px;background:var(--btn-bg);color:var(--btn-ink);
+     font:600 16.5px 'DM Sans';letter-spacing:-.1px;cursor:pointer;transition:transform .16s}
+.btn:active{transform:scale(.985)}
+.alt{width:100%;background:none;border:0;color:var(--paper-2);font:500 13.5px 'DM Sans';padding:13px 0 0;cursor:pointer}
+.alt b{color:var(--paper);font-weight:600}
+.home{height:26px;display:grid;place-items:end center;padding-bottom:9px;flex:none}
+.home i{display:block;width:136px;height:5px;border-radius:3px;background:currentColor;opacity:.34}
+
+/* slide transition — content cross-fades, the background never moves */
+.fade{transition:opacity .3s ease, transform .34s cubic-bezier(.22,1,.36,1)}
+.ph.turning .fade{opacity:0;transform:translateY(7px)}
+
+/* ── auth sheet ────────────────────────────────────────────────────────── */
+.veil{position:absolute;inset:0;background:rgba(4,10,7,.45);opacity:0;pointer-events:none;transition:opacity .3s;z-index:3;backdrop-filter:blur(3px)}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:4;background:var(--sheet);backdrop-filter:blur(26px) saturate(180%);
+       border-radius:26px 26px 44px 44px;padding:12px 24px 30px;transform:translateY(102%);
+       transition:transform .44s cubic-bezier(.22,1,.36,1);box-shadow:0 -14px 44px rgba(0,0,0,.3)}
+.ph.open .veil{opacity:1;pointer-events:auto}
+.ph.open .sheet{transform:translateY(0)}
+.grab{width:38px;height:4px;border-radius:3px;background:currentColor;opacity:.25;margin:0 auto 16px}
+.sh-t{font-family:var(--serif);font-size:26px;text-align:center;line-height:1.1}
+.sh-s{font-size:13px;color:var(--paper-2);text-align:center;margin:6px 0 20px}
+.ab{width:100%;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:9px;
+    font:600 14.5px 'DM Sans';cursor:pointer;margin-bottom:9px;border:1px solid transparent}
+.ph.night .ab-apple{background:#F2EFE6;color:#111}
+.ph.day  .ab-apple{background:#000;color:#fff}
+.ph.night .ab-google{background:rgba(255,255,255,.08);color:var(--paper);border-color:var(--hair)}
+.ph.day  .ab-google{background:#fff;color:var(--paper);border-color:var(--hair)}
+.ab-mail{background:transparent;color:var(--paper);border-color:var(--hair)}
+.div{display:flex;align-items:center;gap:12px;margin:14px 0 13px;color:var(--paper-3);font-size:12px}
+.div::before,.div::after{content:'';flex:1;height:1px;background:var(--hair)}
+.privacy{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--paper-3);padding-top:12px}
+.fine{font-size:11.5px;line-height:1.5;color:var(--paper-3);text-align:center;margin-top:14px}
+.fine b{color:var(--paper-2);font-weight:500}
+</style>
+</head><body>
+<div class="page">
+
+  <div class="eyebrow">Pre-auth · new screen</div>
+  <h1>Get started</h1>
+  <p class="lede">Flow's structure, Jade's content. Today the app's cold open is <code>web/index.html</code> — three
+  auth buttons and a password field before anyone has been told what Jade does. This puts the claim first and demotes
+  sign-in to a sheet that appears only once someone has said yes.</p>
+  <p class="lede"><b>The one change worth arguing for:</b> in Flow the three dots are just slides. Here each slide is a
+  cycle further in, so the number climbs as you swipe — €50 · €120 · €200. The carousel becomes the demo instead of
+  carrying one. <b>Swipe the phone, or tap the dots.</b></p>
+
+  <div class="note"><b>Decide before this ships.</b> Flow can say "4× faster than typing" because it is a measurable
+  property of their product. "€200 by cycle six" is a savings claim about the user's behaviour, and in AT/DE a specific
+  figure needs substantiating or plainly marking as illustrative — Jade also doesn't save the money, it shows where it
+  went. Both frames carry an <i>illustrative</i> caption under the figure. The honest version of this screen is a
+  measured one — median gap-closure across real cycles — which we can't state until there are cycles to measure. Until
+  then the caption is doing real work; don't let it get designed away.</div>
+
+  <div class="controls">
+    <button class="ctl on" id="c-auto" onclick="toggleAuto()">⏸ Pause auto-advance</button>
+    <button class="ctl" onclick="go(0,0);go(1,0)">↺ Back to slide 1</button>
+    <button class="ctl" onclick="closeAll()">Close sheets</button>
+  </div>
+
+  <div class="row">
+
+    <div class="slot">
+      <h2>A · Night</h2>
+      <p class="why">Flow's own register — cinematic, cream serif on a moving field. A departure from Jade's light app,
+      which is arguably the point: the splash is the one screen allowed to be a poster. The field is CSS, standing in
+      for the video you'd actually shoot.</p>
+      <div class="ph night" id="ph0">
+        <div class="bgmedia"></div><div class="scrim-grad"></div>
+        <div class="scr">
+          <div class="sb"><span>9:41</span><span class="ic">
+            <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect y="7" width="3" height="4" rx="1"/><rect x="4.6" y="5" width="3" height="6" rx="1"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1"/><rect x="13.8" width="3" height="11" rx="1"/></svg>
+            <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><path d="M8 10.4 6.1 8.3a2.7 2.7 0 0 1 3.8 0zM3.4 5.4l-1.8-2a9.3 9.3 0 0 1 12.8 0l-1.8 2a6.6 6.6 0 0 0-9.2 0z"/><path d="M5.6 7.9 4 6.2a6 6 0 0 1 8 0L10.4 7.9a3.7 3.7 0 0 0-4.8 0z"/></svg>
+            <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="3.2" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/><path d="M23 4.2v3.6a2 2 0 0 0 0-3.6z" fill="currentColor" opacity=".55"/></svg>
+          </span></div>
+
+          <div class="brand">
+            <span class="mk"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6.2" r="3.4"/><circle cx="6.5" cy="10" r="2.9"/><circle cx="17.5" cy="10" r="2.9"/><path d="M12 9.6v7.9"/><path d="M8.4 17.5h7.2l-1.1 3.9H9.5z"/></svg></span>
+            <span class="wordmark">Jade</span>
+          </div>
+
+          <div class="claim fade" data-slot="claim">Your money, one cycle ahead</div>
+
+          <div class="stat fade" data-slot="stat">
+            <div class="lbl" data-slot="statlbl">Cycle 1 with Jade</div>
+            <div class="big"><em>€</em><span data-slot="statnum">50</span></div>
+            <div class="lbl" style="font-size:11.5px;opacity:.7;margin-top:7px" data-slot="statcap">left over · illustrative</div>
+          </div>
+
+          <div class="arcwrap">
+            <svg viewBox="0 0 460 230">
+              <path id="arc0" class="arcline" d="M -6 176 C 96 96, 364 96, 466 176"/>
+              <text class="arctext"><textPath href="#arc0" startOffset="50%" text-anchor="middle" data-slot="arc">
+                Billa <tspan class="amt">€24.10</tspan> · Wien Energie <tspan class="amt">€61</tspan> · Ströck <tspan class="amt">€4.20</tspan> · Spotify <tspan class="amt">€10.99</tspan>
+              </textPath></text>
+            </svg>
+            <div class="ring">
+              <div class="pill">
+                <span class="bars"><i style="animation-delay:0s"></i><i style="animation-delay:.12s"></i><i style="animation-delay:.24s"></i><i style="animation-delay:.36s"></i><i style="animation-delay:.18s"></i><i style="animation-delay:.06s"></i><i style="animation-delay:.3s"></i></span>
+                <span data-slot="pill">day 12 of 30 · on track</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="head fade" data-slot="head">Jade is a<br>cycle-first budget</div>
+
+          <div class="dots" data-dots>
+            <i class="on" onclick="go(0,0)"></i><i onclick="go(0,1)"></i><i onclick="go(0,2)"></i>
+          </div>
+
+          <div class="cta">
+            <button class="btn" onclick="openSheet(0)">Get started</button>
+            <button class="alt" onclick="openSheet(0)">Already have an account? <b>Sign in</b></button>
+          </div>
+          <div class="home"><i></i></div>
+        </div>
+
+        <div class="veil" onclick="closeSheet(0)"></div>
+        <div class="sheet" data-sheet></div>
+      </div>
+    </div>
+
+    <div class="slot">
+      <h2>B · Day</h2>
+      <p class="why">The identical layout in the palette the app actually ships. Less of a poster, but it doesn't lie
+      about what's behind the button — the jolt from a black splash into a cream app is a real cost. Worth judging
+      side by side before committing to the night version.</p>
+      <div class="ph day" id="ph1">
+        <div class="bgmedia"></div><div class="scrim-grad"></div>
+        <div class="scr">
+          <div class="sb"><span>9:41</span><span class="ic">
+            <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect y="7" width="3" height="4" rx="1"/><rect x="4.6" y="5" width="3" height="6" rx="1"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1"/><rect x="13.8" width="3" height="11" rx="1"/></svg>
+            <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><path d="M8 10.4 6.1 8.3a2.7 2.7 0 0 1 3.8 0zM3.4 5.4l-1.8-2a9.3 9.3 0 0 1 12.8 0l-1.8 2a6.6 6.6 0 0 0-9.2 0z"/><path d="M5.6 7.9 4 6.2a6 6 0 0 1 8 0L10.4 7.9a3.7 3.7 0 0 0-4.8 0z"/></svg>
+            <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="3.2" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/><path d="M23 4.2v3.6a2 2 0 0 0 0-3.6z" fill="currentColor" opacity=".55"/></svg>
+          </span></div>
+
+          <div class="brand">
+            <span class="mk"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6.2" r="3.4"/><circle cx="6.5" cy="10" r="2.9"/><circle cx="17.5" cy="10" r="2.9"/><path d="M12 9.6v7.9"/><path d="M8.4 17.5h7.2l-1.1 3.9H9.5z"/></svg></span>
+            <span class="wordmark">Jade</span>
+          </div>
+
+          <div class="claim fade" data-slot="claim">Your money, one cycle ahead</div>
+
+          <div class="stat fade" data-slot="stat">
+            <div class="lbl" data-slot="statlbl">Cycle 1 with Jade</div>
+            <div class="big"><em>€</em><span data-slot="statnum">50</span></div>
+            <div class="lbl" style="font-size:11.5px;opacity:.7;margin-top:7px" data-slot="statcap">left over · illustrative</div>
+          </div>
+
+          <div class="arcwrap">
+            <svg viewBox="0 0 460 230">
+              <path id="arc1" class="arcline" d="M -6 176 C 96 96, 364 96, 466 176"/>
+              <text class="arctext"><textPath href="#arc1" startOffset="50%" text-anchor="middle" data-slot="arc">
+                Billa <tspan class="amt">€24.10</tspan> · Wien Energie <tspan class="amt">€61</tspan> · Ströck <tspan class="amt">€4.20</tspan> · Spotify <tspan class="amt">€10.99</tspan>
+              </textPath></text>
+            </svg>
+            <div class="ring">
+              <div class="pill">
+                <span class="bars"><i style="animation-delay:0s"></i><i style="animation-delay:.12s"></i><i style="animation-delay:.24s"></i><i style="animation-delay:.36s"></i><i style="animation-delay:.18s"></i><i style="animation-delay:.06s"></i><i style="animation-delay:.3s"></i></span>
+                <span data-slot="pill">day 12 of 30 · on track</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="head fade" data-slot="head">Jade is a<br>cycle-first budget</div>
+
+          <div class="dots" data-dots>
+            <i class="on" onclick="go(1,0)"></i><i onclick="go(1,1)"></i><i onclick="go(1,2)"></i>
+          </div>
+
+          <div class="cta">
+            <button class="btn" onclick="openSheet(1)">Get started</button>
+            <button class="alt" onclick="openSheet(1)">Already have an account? <b>Sign in</b></button>
+          </div>
+          <div class="home"><i></i></div>
+        </div>
+
+        <div class="veil" onclick="closeSheet(1)"></div>
+        <div class="sheet" data-sheet></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ── the three slides ──────────────────────────────────────────────────────
+   Each one is a cycle further in. The stat is the only thing that has to
+   climb; everything else is there to say what Jade did to make it climb. */
+const SLIDES = [
+  { claim:'Your money, one cycle ahead',
+    statlbl:'Cycle 1 with Jade', num:50, statcap:'left over · illustrative',
+    arc:'Billa <tspan class="amt">€24.10</tspan> · Wien Energie <tspan class="amt">€61</tspan> · Ströck <tspan class="amt">€4.20</tspan> · Spotify <tspan class="amt">€10.99</tspan>',
+    pill:'day 12 of 30 · on track',
+    head:'Jade is a<br>cycle-first budget' },
+  { claim:'It gets sharper each cycle',
+    statlbl:'Cycle 3 with Jade', num:120, statcap:'left over · illustrative',
+    arc:'Deliveries <tspan class="amt">€86</tspan> this cycle · <tspan class="amt">2×</tspan> your usual',
+    pill:'caught on day 9 · still fixable',
+    head:'It finds the leak<br>while there is time' },
+  { claim:'Six cycles, same salary',
+    statlbl:'Cycle 6 with Jade', num:200, statcap:'left over · illustrative',
+    arc:'Kept in cycle 4 <tspan class="amt">€150</tspan> · cycle 5 <tspan class="amt">€175</tspan> · cycle 6 <tspan class="amt">€200</tspan>',
+    pill:'nothing to remember · it just runs',
+    head:'Money you didn’t<br>notice keeping' }
+];
+
+const SHEET = `
+  <div class="grab"></div>
+  <div class="sh-t">Let’s set up Jade</div>
+  <div class="sh-s">About two minutes. Nothing leaves your phone.</div>
+  <button class="ab ab-apple"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 12.04c-.02-2.4 1.96-3.55 2.05-3.6-1.12-1.64-2.86-1.86-3.48-1.89-1.48-.15-2.89.87-3.64.87-.75 0-1.91-.85-3.14-.83-1.62.02-3.11.94-3.94 2.39-1.68 2.92-.43 7.24 1.2 9.61.8 1.16 1.75 2.46 3 2.41 1.2-.05 1.66-.78 3.11-.78 1.45 0 1.86.78 3.14.75 1.3-.02 2.12-1.18 2.91-2.35.92-1.35 1.3-2.65 1.32-2.72-.03-.01-2.53-.97-2.55-3.85M14.6 4.87c.66-.8 1.11-1.91.99-3.02-.95.04-2.11.63-2.79 1.43-.61.71-1.14 1.85-1 2.94 1.06.08 2.14-.54 2.8-1.35"/></svg>Continue with Apple</button>
+  <button class="ab ab-google"><svg width="17" height="17" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.7l6.2 5.2C36.9 40.6 44 36 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>Continue with Google</button>
+  <div class="div"><span>or</span></div>
+  <button class="ab ab-mail"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3 6.5 9 6 9-6"/></svg>Continue with email</button>
+  <div class="privacy"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10.5" width="16" height="11" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg> Encrypted on your device. Only you hold the key.</div>
+  <div class="fine">By continuing you agree to the <b>Terms</b> and <b>Privacy Policy</b>.</div>`;
+
+const phones = [document.getElementById('ph0'), document.getElementById('ph1')];
+const at = [0, 0];
+phones.forEach(p => p.querySelector('[data-sheet]').innerHTML = SHEET);
+
+const slot = (p, n) => p.querySelector('[data-slot="' + n + '"]');
+
+// the figure counts rather than cuts — the climb is the whole argument
+function countTo(el, from, to, ms){
+  const t0 = performance.now();
+  (function tick(now){
+    const q = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - q, 3);
+    el.textContent = Math.round(from + (to - from) * e);
+    if(q < 1) requestAnimationFrame(tick);
+  })(t0);
+}
+
+function go(i, n){
+  const p = phones[i], s = SLIDES[n], prev = SLIDES[at[i]].num;
+  if(at[i] === n && p.dataset.painted) return;
+  at[i] = n; p.dataset.painted = '1';
+  p.classList.add('turning');
+  setTimeout(() => {
+    slot(p,'claim').textContent = s.claim;
+    slot(p,'statlbl').textContent = s.statlbl;
+    slot(p,'statcap').textContent = s.statcap;
+    slot(p,'arc').innerHTML = s.arc;
+    slot(p,'pill').textContent = s.pill;
+    slot(p,'head').innerHTML = s.head;
+    p.querySelectorAll('[data-dots] i').forEach((d, k) => d.classList.toggle('on', k === n));
+    p.classList.remove('turning');
+    countTo(slot(p,'statnum'), prev, s.num, 850);
+  }, 300);
+}
+
+// swipe
+phones.forEach((p, i) => {
+  let x0 = null;
+  p.addEventListener('pointerdown', e => { x0 = e.clientX; });
+  p.addEventListener('pointerup', e => {
+    if(x0 === null) return;
+    const d = e.clientX - x0; x0 = null;
+    if(Math.abs(d) < 45) return;
+    stopAuto();
+    go(i, Math.max(0, Math.min(2, at[i] + (d < 0 ? 1 : -1))));
+  });
+});
+
+function openSheet(i){ stopAuto(); phones[i].classList.add('open'); }
+function closeSheet(i){ phones[i].classList.remove('open'); }
+function closeAll(){ phones.forEach((p, i) => closeSheet(i)); }
+
+let timer = null;
+function startAuto(){
+  timer = setInterval(() => phones.forEach((p, i) => {
+    if(!p.classList.contains('open')) go(i, (at[i] + 1) % 3);
+  }), 4600);
+  document.getElementById('c-auto').textContent = '⏸ Pause auto-advance';
+  document.getElementById('c-auto').classList.add('on');
+}
+function stopAuto(){
+  if(!timer) return;
+  clearInterval(timer); timer = null;
+  document.getElementById('c-auto').textContent = '▶ Resume auto-advance';
+  document.getElementById('c-auto').classList.remove('on');
+}
+function toggleAuto(){ timer ? stopAuto() : startAuto(); }
+
+go(0,0); go(1,0); startAuto();
+</script>
+</body></html>

@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════
-// FINLY - "entitlement" Edge Function
+// JADE - "entitlement" Edge Function
 // Read-only view of the caller's tier + usage meters for the client UI
 // (locks, meters, paywall copy). NEVER used for enforcement - every paid
 // function enforces its own gate server-side via _shared/entitlements.ts.

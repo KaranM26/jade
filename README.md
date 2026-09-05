@@ -1,72 +1,62 @@
-# Finly Cloud — Setup Guide
+# Jade
 
-The cloud version of Finly. Same design and features as the local prototype, but your data lives in a secure, EU-hosted Postgres database instead of inside an HTML file.
+Cycle-based personal finance with built-in intelligence. **Local-first**: your
+financial data lives in an encrypted blob on your own device and never leaves it.
+Supabase provides login and a set of edge functions that hold the API keys —
+it does *not* store your transactions.
 
-**Security model in one paragraph:** passwords are hashed and managed by Supabase Auth; every table has row-level security, meaning the database itself refuses to return rows that don't belong to the logged-in user — even if the app code had a bug; the only key shipped to the browser is the "anon" key, which grants nothing without a valid login; the Anthropic API key for Ask Finly AI lives in a server-side Edge Function and never reaches the browser; receipts are OCR'd locally in the browser and never uploaded.
+> Working on this? Read **`HANDOFF.md`** first (authoritative current state) and
+> **`CLAUDE.md`** (conventions). This file is orientation only.
 
-## Files
+## Layout
 
-| File | Purpose |
-|---|---|
-| `schema.sql` | Database tables + row-level security. Run once in Supabase. |
-| `config.js` | Your Supabase project URL + anon key. **Edit this.** |
-| `index.html` | Landing page with real signup/login. |
-| `app.html` | The app, reading/writing Supabase. |
-| `migrate.html` | One-time import of Karan's prototype data. Delete after use. |
-| `supabase/functions/ask-finly/index.ts` | Edge Function holding the AI key server-side. |
-
-## Setup (~20 minutes, all free tier)
-
-### 1. Create the Supabase project
-1. Go to [supabase.com](https://supabase.com) → New project.
-2. **Region: choose Frankfurt (eu-central-1)** — keeps data in the EU.
-3. Pick a strong database password (store it in a password manager; you rarely need it again).
-
-### 2. Create the database
-1. Dashboard → **SQL Editor** → New query.
-2. Paste the entire contents of `schema.sql` → Run. You should see "Success".
-
-### 3. Configure the frontend
-1. Dashboard → **Settings → API**.
-2. Copy **Project URL** and **anon public** key into `config.js`.
-
-### 4. (Optional) Email confirmation
-Dashboard → **Authentication → Providers → Email**. For personal use you can turn OFF "Confirm email" so signup logs you in instantly. Leave it ON if others will sign up.
-
-### 5. Deploy the AI Edge Function
-Requires the [Supabase CLI](https://supabase.com/docs/guides/cli) (`brew install supabase/tap/supabase`):
-```bash
-cd finly-cloud
-supabase login
-supabase link --project-ref YOUR-PROJECT-REF
-supabase secrets set ANTHROPIC_API_KEY=sk-ant-your-key
-supabase functions deploy ask-finly
 ```
-Skip this step if you don't want Ask Finly AI yet — everything else works without it (the built-in insights are local logic).
+web/       everything that ships to a browser or into the native app
+           app.html · index.html (login) · landing.html (marketing, unlinked)
+           privacy.html · terms.html · config.js · sw.js · manifest · icons/
+supabase/  functions/ — the entire backend (Deno edge functions)
+db/        schema.sql + migrations/ — legacy; the app no longer uses these tables
+docs/      DEPLOY_CHECKLIST · NATIVE_SETUP · NATIVE_NEXT_STEPS · plans/
+design/    figma/ · mockups/ · screenshots/
+product/   journeys/ — journey maps, blueprints, build plans, per-flow specs
+           research/ — competitive pattern research
+www/       build output of `npm run copy`. Generated, git-ignored, never edited.
+ios/       Capacitor native project
+```
 
-### 6. Host the frontend
-Any static host works. Easiest two:
-- **Netlify Drop**: drag the `finly-cloud` folder onto [app.netlify.com/drop](https://app.netlify.com/drop) → done, HTTPS URL instantly.
-- **Vercel/Cloudflare Pages**: connect a Git repo containing these files.
+The whole app is `web/app.html` — two inline `<script>` blocks, no framework,
+no build step. `npm run copy` just assembles `www/` from `web/`.
 
-(Local testing also works: just open `index.html` in a browser after step 3 — Supabase accepts requests from any origin by default.)
+## Run it
 
-### 7. Migrate your data
-1. Open your hosted `index.html` → Create account (your real email + a strong password).
-2. Open `migrate.html` → "Import everything" (148 transactions, 8 income entries, 7 pantry items, budget profile).
-3. Open `app.html` — everything's there. **Delete `migrate.html` from the host afterwards** (it contains your transaction history in plain text).
+```bash
+npm install
+npm run serve      # http://localhost:5173 — add ?demo=1 for canned data, no backend
+npm run device     # copy + cap sync + open Xcode
+```
 
-## Install on iPhone (PWA)
-Once hosted (step 6), open the site in **Safari** on your iPhone → tap **Share → Add to Home Screen**. Finly installs with its own leaf icon and launches full-screen like a native app (standalone mode, forest-green status bar, notch-safe header). No App Store needed.
+`web/config.js` holds the Supabase URL + publishable key. Both are safe in the
+browser; the Anthropic and Enable Banking keys live server-side in edge functions
+and never reach the client.
 
-Files involved: `manifest.webmanifest`, `icons/`, `sw.js` (minimal service worker — network-first on purpose, financial data should always be fresh). A true App Store `.ipa` would be a later step via Capacitor + Xcode + Apple Developer account (€99/yr).
+## Deploy
 
-## Costs
-Supabase free tier: 500 MB database, 50k monthly active users — years of headroom for this. Netlify/Vercel free tier: more than enough. Anthropic API: pay per question asked (~€0.01–0.03 each).
+Three independent tracks — see `docs/DEPLOY_CHECKLIST.md` for the full version.
 
-## Differences vs the local prototype
-- Real signup/login (no hardcoded credentials, no demo users).
-- Rent/gym/phone are now editable per-user in Settings (first login walks you through setup).
-- Transactions can be deleted from the category drill-down.
-- Cycles are computed from your actual transactions — no hardcoded cycle data anywhere.
-- Theme preference is the only thing still in localStorage (harmless).
+| Track | How |
+|---|---|
+| Frontend | `npm run copy`, then drag **`www/`** to Netlify Drop. Never drag the repo root — it contains internal docs. |
+| Backend | `supabase functions deploy <name>` per changed function |
+| Native | `npm run device`, then build in Xcode |
+
+Database migrations in `db/migrations/` are legacy and run by hand in the
+Supabase SQL editor. The app is local-first; those tables are dormant.
+
+## Security model
+
+Passwords are hashed and managed by Supabase Auth. Financial data is encrypted
+on-device with a key derived from a random device secret (Keychain-backed on
+iOS) — there is no passphrase and no backdoor, so a lost device store is not
+recoverable without a backup file. The only data that ever leaves the device is
+the k-anonymous merchant-name contribution to the shared category dictionary,
+and whatever you explicitly send to the AI. No analytics, no telemetry.

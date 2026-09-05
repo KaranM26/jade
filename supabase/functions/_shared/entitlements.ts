@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════
-// FINLY — shared entitlement gate (imported by every paid edge function)
+// JADE — shared entitlement gate (imported by every paid edge function)
 //
 // The client is local-first and UNTRUSTED: enforcement lives here, behind the
 // service role, nowhere else. The client only renders what getEntitlement says.
@@ -46,7 +46,7 @@ export const LIMITS: Record<string, Record<Tier, Rule>> = {
   stock_read:  { free: null, plus: null, max: { n: 60, per: "month" } },      // on-demand per-stock AI read (cheap Haiku), Max-only soft cap
   discover:    { free: null, plus: null, max: { n: 20, per: "month" } },       // watchlist-driven educational discovery (Sonnet), Max-only soft cap
   quotes:      { free: null, plus: null, max: { n: 0, per: "month" } },        // tier-only, n unused (never metered)
-  market:      { free: null, plus: null, max: { n: 0, per: "month" } },        // finly Finance data (charts/fundamentals): Max tier-only, cached server-side
+  market:      { free: null, plus: null, max: { n: 0, per: "month" } },        // Jade Finance data (charts/fundamentals): Max tier-only, cached server-side
   bank:        { free: null, plus: { n: 3, per: "month" }, max: { n: 5, per: "month" } }, // n = connection cap, not a counter
 };
 // tier-only features: gate checks membership, never touches usage_counters

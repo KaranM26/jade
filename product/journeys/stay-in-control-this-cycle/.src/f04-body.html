@@ -1,0 +1,119 @@
+<h1>Flow 04 · Trust and correct</h1>
+<p class="lede">The moment of truth. The correction loop is built and it is good — a fixed merchant stays fixed, and the next import applies it unprompted. The failure is that nothing brings the actor to it. Trust erodes quietly while the fix sits one tap away.</p>
+<p class="meta">Stage 4 · gap G6 · Pass 2 · code: <code>classify()</code>, <code>setMerchantCategory()</code>, <code>MDICT</code>, <code>merchant-dict</code> fn</p>
+
+<h2>1 · The job</h2>
+<div class="grid">
+  <div class="card"><h3>Who</h3><p>Someone who has just read a number and is deciding whether to believe it. <strong>Suspicion is the deciding emotion of the whole product</strong> — the frame says so, and everything here follows from it.</p></div>
+  <div class="card"><h3>Needs to know</h3><p class="quote">“Why is the number <em>this</em>? What’s inside it? Why is that in Groceries?”</p></div>
+  <div class="card"><h3>Done</h3><p>The correction sticks — and they see it stick, because the next import of that merchant lands correctly without being asked.</p></div>
+  <div class="card"><h3>The stake</h3><p>One correction that doesn’t hold destroys more trust than fifty right guesses build. This flow is about the second correction, not the first.</p></div>
+</div>
+
+<h2>2 · How categorisation actually works today</h2>
+<p>Five stages, in order, first match wins. Adding anything to this chain means adding it at the right rung — a keyword rule placed above the user’s own correction would silently override the user, which is the one unforgivable bug in this flow.</p>
+<div class="tw"><table>
+<thead><tr><th class="num">#</th><th>Rung</th><th>Source</th><th>Beats</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td>Rules</td><td>Explicit user rules</td><td>Everything</td></tr>
+<tr><td class="num">2</td><td>Crowd dictionary</td><td><code>MDICT</code>, local cache of the <code>merchant-dict</code> contributions</td><td>Custom + keywords + MCC</td></tr>
+<tr><td class="num">3</td><td>Custom categories</td><td>The user’s own categories and their keywords</td><td>Keywords + MCC</td></tr>
+<tr><td class="num">4</td><td>Keywords</td><td><code>kwMatch</code> — <strong>word-boundary matching only</strong></td><td>MCC</td></tr>
+<tr><td class="num">5</td><td>MCC</td><td>Merchant category code from the bank</td><td>—</td></tr>
+</tbody></table></div>
+<div class="callout c-warn">
+  <span class="ct">Never reintroduce substring matching</span>
+  <p><code>kwMatch</code> is word-boundary for a reason: plain substring matching puts “Barbara’s Flowers” in Bars and “Spar” in every word containing s-p-a-r. If a merchant is being missed, the answer is a dictionary entry or a rule — never a looser match.</p>
+</div>
+
+<h2>3 · Patterns borrowed</h2>
+<div class="tw"><table>
+<thead><tr><th>Source</th><th>What they do</th><th>What Jade takes</th><th>What Jade refuses</th></tr></thead>
+<tbody>
+<tr><td><strong>Copilot Money</strong></td><td>Excluded items are <em>listed</em>, not hidden — the user can see what didn’t count</td><td>The principle, applied to the “other” pile: unclassified rows are visible and countable, not quietly folded into a total.</td><td>Copilot’s density — that screen assumes an engaged user at a desk.</td></tr>
+<tr><td><strong>Buddy</strong></td><td>Head categories collapse into detail categories; biggest category in the centre of the donut</td><td>The drill-down hierarchy Jade already has.</td><td>Leading with the donut. It answers a question nobody asked at this moment.</td></tr>
+<tr><td><strong>Sumeria</strong></td><td>A toggle that changes what the number counts</td><td>Consistency with <a href="03-verdict.html">Flow 03</a>: exclusions are stated wherever a total is shown.</td><td>—</td></tr>
+<tr><td><strong>Nobody in the sample</strong></td><td>Brings the uncategorised pile <em>to</em> the user</td><td>The whole of §4 below. This is unclaimed ground in the category.</td><td>—</td></tr>
+</tbody></table></div>
+
+<h2>4 · The review card <span class="b b-missing">G6</span></h2>
+<p>After any import, count the rows that landed in <code>other</code> or unclassified. Above a threshold, raise a card on Overview. Below it, say nothing — a card for two rows is noise, and noise is how a card gets ignored on the day it matters.</p>
+
+<div class="tw"><table>
+<thead><tr><th>Property</th><th>Spec</th></tr></thead>
+<tbody>
+<tr><td>Trigger</td><td>End of any import (bank sync, file, receipt, categorize run). Not on boot — the pile hasn’t changed since the last look.</td></tr>
+<tr><td>Threshold</td><td>≥ 5 rows, <strong>or</strong> ≥ 10% of the cycle’s spend sitting unclassified. The second condition catches the case that actually distorts the number: one large unclassified transaction.</td></tr>
+<tr><td>Copy</td><td>“{n} transactions need a category — {amt} of your cycle.” The amount is what makes it worth tapping.</td></tr>
+<tr><td>Action</td><td>Opens the existing review sheet, pre-filtered to exactly those rows.</td></tr>
+<tr><td>Batch route</td><td>Rows grouped by merchant, so 40 transactions from one supermarket are one decision. <strong>Without this, 40 rows means 40 taps and the card is a punishment.</strong></td></tr>
+<tr><td>Dismiss</td><td>Yes, until the next import. It is a queue, not an alarm.</td></tr>
+</tbody></table></div>
+
+<h3>Ordering inside the sheet</h3>
+<p>By amount, descending — not by date. The actor is here to make the total trustworthy, and the largest unclassified row moves the total most. Under each merchant, show how many transactions and the total they represent, so the size of the decision is visible before it is made.</p>
+
+<h2>5 · The double-count problem</h2>
+<p>Named in the map as a Stage 4 failure and worth its own treatment, because it is the case where <strong>the app is right and looks wrong</strong>. A user with both a current account and a card account connected sees the card purchase and the card repayment. The category total is correct; the cycle total is double.</p>
+<div class="tw"><table>
+<thead><tr><th>Case</th><th>Detection</th><th>What shows</th></tr></thead>
+<tbody>
+<tr><td>Card repayment counted as spending</td><td>Transfer between two connected accounts, matching amount, within a few days, and the destination is a <code>CARD</code>-type connection — the type is already stored via <code>acctTypeLabel()</code></td><td>Flag as an internal transfer, excluded from spend, and <em>listed</em> in the exclusions line rather than deleted</td></tr>
+<tr><td>Savings transfer as spending</td><td>Same shape, <code>SVGS</code> destination</td><td>Same handling. It is money moved, not money spent.</td></tr>
+<tr><td>True duplicate row</td><td>Same date, amount, merchant — already handled by <code>existingTxKeys()</code> at import</td><td>Nothing; it never lands twice</td></tr>
+</tbody></table></div>
+<p><span class="assumption">ASSUMPTION: transfer detection by amount-and-window is heuristic and will occasionally be wrong. It must therefore be reversible from the transaction row, and it must never silently delete anything.</span></p>
+
+<h2>6 · Copy</h2>
+<div class="tw"><table>
+<thead><tr><th>Key</th><th>English</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td><code>review.card.title</code></td><td>“{n} transactions need a category”</td><td>Plain count. No urgency word.</td></tr>
+<tr><td><code>review.card.body</code></td><td>“That’s {amt} of this cycle {app} can’t place. Fixing it makes the number right.”</td><td>Says why it matters in the actor’s own terms.</td></tr>
+<tr><td><code>review.batch</code></td><td>“{merchant} · {n} transactions · {amt}”</td><td>The batch row. Merchant name is third-party data — <strong>JS-escape before <code>esc()</code></strong> for the inline handler.</td></tr>
+<tr><td><code>review.stuck</code></td><td>“Saved. {app} will put {merchant} in {category} from now on.”</td><td>The most important string in this flow. It promises the second correction won’t be needed.</td></tr>
+<tr><td><code>tx.transfer</code></td><td>“Moved to {account}, not spent”</td><td>On the row, with a tap to undo the classification.</td></tr>
+<tr><td><code>excl.line</code></td><td>“Excluding {n} transfers ({amt})”</td><td>Under any total that excludes something. Copilot’s rule: listed, never hidden.</td></tr>
+</tbody></table></div>
+
+<h2>7 · Code that changes</h2>
+<div class="tw"><table>
+<thead><tr><th>Where</th><th>Change</th><th>Kind</th></tr></thead>
+<tbody>
+<tr><td>New <code>uncategorisedSummary()</code></td><td>Returns <code>{count, amount, byMerchant[]}</code> over the current cycle. Pure derivation — nothing stored.</td><td>new</td></tr>
+<tr><td>New <code>renderReviewCard()</code></td><td>Overview card. Shares the banner slot; priority below staleness.</td><td>new</td></tr>
+<tr><td>Existing review sheet</td><td>Accept a filter argument and a merchant-grouped mode</td><td>edit</td></tr>
+<tr><td><code>setMerchantCategory()</code></td><td>Unchanged for the single case; add a batch call that loops it. <strong>Do not write a second path</strong> — one function owns the mapping.</td><td>extend</td></tr>
+<tr><td>New <code>detectInternalTransfers()</code></td><td>Runs after import, before the card count. Marks, never deletes.</td><td>new</td></tr>
+<tr><td><code>classify()</code></td><td>Untouched. The chain is correct; nothing in this flow inserts a rung.</td><td>none</td></tr>
+<tr><td><code>merchant-dict</code> fn</td><td>Untouched. Contribution stays names + base category only, k-anonymous.</td><td>none</td></tr>
+<tr><td>Demo shim</td><td>Corrections must appear to stick within the session</td><td>edit</td></tr>
+</tbody></table></div>
+
+<h2>8 · Edge and failure</h2>
+<div class="tw"><table>
+<thead><tr><th>State</th><th>What shows</th></tr></thead>
+<tbody>
+<tr><td><em>First import, 40 uncategorised</em></td><td>The card must lead with the batch route. Forty taps is a worse first experience than no card at all.</td></tr>
+<tr><td><em>Nothing uncategorised</em></td><td>No card. Silence is the success state.</td></tr>
+<tr><td><em>Below threshold</em></td><td>No card, but the rows remain findable via Find &amp; edit — which is how it works today.</td></tr>
+<tr><td><em>The right category doesn’t exist</em></td><td>“Create a category” inline in the picker. Custom categories exist but live in Settings, which is too far from the moment.</td></tr>
+<tr><td><em>Correction doesn’t stick</em></td><td>The one unacceptable failure. Verified explicitly below.</td></tr>
+<tr><td><em>Transfer wrongly flagged</em></td><td>Reversible from the row, and the total updates immediately.</td></tr>
+<tr><td><em>Offline</em></td><td>Fully local. Works.</td></tr>
+</tbody></table></div>
+
+<h2>9 · Done when</h2>
+<ul class="chk">
+  <li>Importing a file that leaves 6 rows unplaced raises a card naming the count <em>and</em> the amount.</li>
+  <li>Importing one that leaves 2 raises nothing.</li>
+  <li>One unclassified transaction worth 12% of the cycle raises the card on its own.</li>
+  <li>The card opens the sheet pre-filtered to exactly those rows, ordered by amount descending.</li>
+  <li>Twenty rows from one merchant appear as one grouped decision showing the count and total.</li>
+  <li>Fixing a merchant shows the “from now on” confirmation, and the <strong>next import of that merchant lands correctly with no prompt</strong>.</li>
+  <li>A card repayment between two connected accounts is excluded from spend, listed in the exclusions line, and reversible.</li>
+  <li>A merchant name containing a quote character renders correctly in the batch row and its inline handler.</li>
+  <li>Dismissing the card hides it until the next import, then it returns with the new count.</li>
+</ul>
+
+FOOTER: product/journeys/stay-in-control-this-cycle/flows/04-trust-and-correct.html &middot; /journey skill

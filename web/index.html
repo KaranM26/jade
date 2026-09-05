@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<title>{app}: Know exactly where your money goes</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="{app}">
+<meta name="theme-color" content="#3F5147">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Loaded ASYNC. A stylesheet in <head> blocks the FIRST PAINT outright, and on
+     the iOS simulator this one held the splash at white for seconds on a cold
+     launch — the designed first impression was gated behind a Google Fonts
+     round-trip. The media/onload swap paints the screen immediately.
+     The usual objection (a visible font swap) does not apply here: the wordmark
+     and claim are invisible until ~2.8s into the growth animation, so the fonts
+     land long before there is any text on screen to swap. -->
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Tenor+Sans&family=Instrument+Serif&display=swap" rel="stylesheet" media="print" onload="this.media='all';this.onload=null">
+<noscript><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Tenor+Sans&family=Instrument+Serif&display=swap" rel="stylesheet"></noscript>
+<!-- supabase-js is NOT loaded here. It is a render-blocking network fetch, and in
+     <head> it gates the FIRST PAINT on a CDN round-trip — caught on the iOS
+     simulator as 4+ seconds of white before the splash appeared. It now sits at
+     the bottom of <body>, after the splash markup, so the screen paints first.
+     It must stay SYNCHRONOUS and BEFORE the auth script (which does
+     window.supabase.createClient at parse time); `defer` would break that, since
+     deferred scripts run after inline ones. config.js stays here — it is local,
+     tiny, and the i18n block at the top of <body> needs window.APP_NAME. -->
+<script src="config.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  /* Jade, matching app.html's light palette exactly (--bg #F4F2ED, forest
+     #3F5147/#5A7264/#7E9587). This file had been left on the old indigo set,
+     so signing in used to jolt from purple to green. */
+  --bg:#F4F2ED;
+  --ink:#1C1C28; --ink-2:#585869; --ink-3:#8E8E9E;
+  --forest:#3F5147; --forest-2:#5A7264; --forest-3:#7E9587;
+  --cream:#FFFFFF;
+  --walnut:#5E5E72; --walnut-2:#7C7C90;
+  --gold:#B6892F;
+  --pos:#1E9E57; --neg:#DC4B3E; --warn:#C98A2B;
+  --glass-bg:rgba(255,255,255,.82);
+  --glass-bg-soft:rgba(255,255,255,.58);
+  --glass-brd:rgba(120,120,170,.14);
+  --glass-edge:transparent;
+  --glass-shadow:0 10px 30px -14px rgba(40,40,90,.20), 0 2px 8px -3px rgba(40,40,90,.10);
+  --hairline:rgba(60,60,110,.10);
+  --track:rgba(60,60,110,.12);
+  --font-d:'Tenor Sans','Optima',Georgia,serif;
+  --font-u:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  /* splash only — the poster serif. Deliberately NOT --font-d: the wordmark on
+     this one screen is set larger than anywhere in the app, and Tenor Sans at
+     50px reads as a heading where this reads as a mark. */
+  --font-s:'Instrument Serif',Georgia,serif;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-u);font-size:15px;line-height:1.6;min-height:100vh;-webkit-font-smoothing:antialiased;}
+/* The indigo ambient glows are gone: the splash is a paper field, and a coloured
+   wash under a painterly illustration fights it. Paper tooth does this job now. */
+body::before{
+  content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(120% 78% at 50% 34%, #F4F2ED 0%, #EAE8E1 100%);
+}
+.glass{
+  background:var(--glass-bg);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
+  border:1px solid var(--glass-brd);
+  outline:1px solid var(--glass-edge);outline-offset:-2px;
+  border-radius:22px;box-shadow:var(--glass-shadow);
+}
+
+/* NAV */
+.nav-wrap{position:sticky;top:0;z-index:50;}
+nav{
+  background:linear-gradient(160deg,#4F46E5,#4338CA);
+  -webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);
+  padding:env(safe-area-inset-top,0px) 40px 0;box-sizing:content-box;display:flex;align-items:center;justify-content:space-between;height:62px;
+}
+.nav-logo{font-family:var(--font-d);font-size:22px;font-weight:600;color:#F6F1E2;display:flex;align-items:center;gap:9px;}
+.leafmark{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);color:#CDE3CF;}
+.nav-links{display:flex;align-items:center;gap:26px;}
+.nav-link{color:#A9C3AB;text-decoration:none;font-size:14px;font-weight:500;transition:color .15s;}
+/* gated: a touch device latches :hover on tap and holds it (see app.html) */
+@media (hover:hover){.nav-link:hover{color:#F6F1E2;}}
+.nav-signin{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);color:#F6F1E2;padding:8px 20px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;transition:all .15s;}
+@media (hover:hover){.nav-signin:hover{background:rgba(255,255,255,.18);}}
+
+/* HERO */
+.hero{padding:96px 40px 64px;max-width:880px;margin:0 auto;text-align:center;}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--glass-bg-soft);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border:1px solid var(--glass-brd);border-radius:99px;padding:7px 18px;
+  font-size:12px;font-weight:600;color:var(--forest);letter-spacing:.05em;margin-bottom:30px;
+  box-shadow:0 4px 14px -6px rgba(62,50,32,.2);
+}
+.hero-badge::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--forest-2);animation:pulse 2.2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+h1{font-family:var(--font-d);font-size:clamp(42px,7vw,74px);font-weight:600;letter-spacing:-1px;line-height:1.06;margin-bottom:24px;color:var(--ink);}
+h1 .grad{color:var(--forest);font-style:italic;}
+.hero-sub{font-size:18px;color:var(--ink-2);max-width:540px;margin:0 auto 40px;line-height:1.65;}
+.hero-actions{display:flex;gap:13px;justify-content:center;flex-wrap:wrap;}
+.btn-primary{
+  display:inline-flex;align-items:center;gap:9px;
+  background:linear-gradient(150deg,var(--forest) 0%,#3730A3 100%);color:#F6F1E2;
+  border:1px solid rgba(255,255,255,.16);border-radius:13px;padding:14px 30px;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 10px 26px -8px rgba(55,48,163,.55);transition:all .18s;font-family:var(--font-u);
+}
+@media (hover:hover){.btn-primary:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 14px 30px -8px rgba(55,48,163,.6);}}
+.btn-ghost{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--glass-bg-soft);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  color:var(--ink);border:1px solid var(--glass-brd);border-radius:13px;padding:14px 30px;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;transition:all .18s;
+}
+@media (hover:hover){.btn-ghost:hover{border-color:var(--forest-3);color:var(--forest);transform:translateY(-2px);}}
+
+/* PREVIEW CARD */
+.preview{max-width:740px;margin:0 auto 90px;padding:0 40px;}
+.preview-card{padding:26px 28px;position:relative;overflow:hidden;}
+.preview-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:10px;}
+.preview-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.11em;color:var(--ink-2);}
+.preview-pill{white-space:nowrap;background:rgba(99,102,241,.10);color:var(--pos);border:1px solid rgba(99,102,241,.22);border-radius:99px;padding:5px 13px;font-size:12px;font-weight:600;}
+.preview-amount{font-family:var(--font-d);font-size:46px;font-weight:600;letter-spacing:-.5px;color:var(--pos);margin-bottom:4px;font-variant-numeric:tabular-nums;}
+.preview-sub{font-size:12.5px;color:var(--ink-2);margin-bottom:16px;}
+.preview-bar{height:9px;background:var(--track);border-radius:99px;overflow:hidden;margin-bottom:22px;box-shadow:inset 0 1px 2px rgba(62,50,32,.12);}
+.preview-bar-fill{height:100%;width:58%;background:linear-gradient(90deg,var(--forest-2),var(--forest-3));border-radius:99px;}
+.preview-cats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.preview-cat{
+  background:var(--glass-bg-soft);border:1px solid var(--glass-brd);border-radius:14px;padding:12px 14px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5);
+}
+.preview-cat-ic{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9px;margin-bottom:8px;}
+.preview-cat-name{font-size:10px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.08em;font-weight:600;}
+.preview-cat-amt{font-size:16px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums;}
+
+/* SECTIONS */
+.features{padding:30px 40px 60px;max-width:1000px;margin:0 auto;}
+.section-eyebrow{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--walnut-2);margin-bottom:14px;text-align:center;}
+.section-title{font-family:var(--font-d);font-size:clamp(28px,4vw,42px);font-weight:600;letter-spacing:-.5px;text-align:center;margin-bottom:12px;}
+.section-sub{font-size:16px;color:var(--ink-2);text-align:center;margin-bottom:48px;max-width:560px;margin-left:auto;margin-right:auto;}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;}
+.feature-card{padding:26px;transition:transform .18s, box-shadow .18s;}
+@media (hover:hover){.feature-card:hover{transform:translateY(-2px);}}
+.feature-icon{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:13px;margin-bottom:16px;background:rgba(99,102,241,.10);color:var(--forest-2);box-shadow:inset 0 1px 0 rgba(255,255,255,.4);}
+.feature-icon.walnut{background:rgba(120,120,170,.10);color:var(--walnut-2);}
+.feature-icon.gold{background:rgba(182,137,47,.12);color:var(--gold);}
+.feature-title{font-size:16.5px;font-weight:700;margin-bottom:8px;}
+.feature-desc{font-size:13.5px;color:var(--ink-2);line-height:1.65;}
+
+/* HOW IT WORKS */
+.how{padding:50px 40px;max-width:820px;margin:0 auto;}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:48px;}
+.step{text-align:center;padding:26px 20px;}
+.step-num{
+  font-family:var(--font-d);width:46px;height:46px;border-radius:50%;
+  background:linear-gradient(150deg,var(--forest),#3730A3);color:#F6F1E2;
+  font-size:18px;font-weight:600;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2), 0 6px 16px -6px rgba(55,48,163,.5);
+}
+.step-title{font-size:15px;font-weight:700;margin-bottom:6px;}
+.step-desc{font-size:13px;color:var(--ink-2);line-height:1.6;}
+
+/* DEMO USERS */
+.demo-section{padding:50px 40px 70px;max-width:720px;margin:0 auto;text-align:center;}
+.demo-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:36px;}
+.demo-card{padding:22px;cursor:pointer;transition:transform .18s, box-shadow .18s;text-align:left;}
+@media (hover:hover){.demo-card:hover{transform:translateY(-3px);}}
+.demo-card-top{display:flex;align-items:center;gap:13px;margin-bottom:14px;}
+.demo-avatar{
+  font-family:var(--font-d);width:46px;height:46px;border-radius:50%;font-size:17px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;color:#F6F1E2;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25);
+}
+.demo-avatar.a{background:linear-gradient(150deg,#6366F1,#4338CA);}
+.demo-avatar.b{background:linear-gradient(150deg,#8A6A4A,#5E4630);}
+.demo-name{font-size:15px;font-weight:700;}
+.demo-role{font-size:12px;color:var(--ink-2);}
+.demo-stat{font-size:12.5px;color:var(--ink-2);display:flex;justify-content:space-between;margin-bottom:5px;}
+.demo-stat span{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;}
+.demo-login-btn{
+  width:100%;margin-top:14px;background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.22);color:var(--forest);
+  border-radius:10px;padding:9px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;font-family:var(--font-u);
+}
+@media (hover:hover){.demo-login-btn:hover{background:var(--forest);border-color:var(--forest);color:#F6F1E2;}}
+
+/* LOGIN MODAL */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(20,20,40,.5);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;z-index:100;padding:20px;
+  opacity:0;pointer-events:none;transition:opacity .2s;
+}
+.modal-backdrop.open{opacity:1;pointer-events:all;}
+.modal{
+  background:var(--glass-bg);
+  -webkit-backdrop-filter:blur(28px) saturate(160%);backdrop-filter:blur(28px) saturate(160%);
+  border:1px solid var(--glass-brd);border-radius:24px;padding:32px;width:100%;max-width:390px;
+  box-shadow:var(--glass-shadow), 0 30px 70px -20px rgba(20,20,40,.5);
+  transform:translateY(18px);transition:transform .22s cubic-bezier(.22,1,.36,1);
+}
+.modal-backdrop.open .modal{transform:translateY(0);}
+.modal-logo{font-family:var(--font-d);font-size:24px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:9px;}
+.modal-logo .leafmark{background:rgba(99,102,241,.10);border-color:rgba(99,102,241,.2);color:var(--forest-2);}
+.modal-sub{font-size:13px;color:var(--ink-2);margin-bottom:26px;}
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:10.5px;color:var(--ink-2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.09em;font-weight:600;}
+.form-group input{
+  width:100%;background:rgba(255,255,255,.55);border:1px solid rgba(120,120,170,.20);color:var(--ink);
+  border-radius:11px;padding:11px 14px;font-size:14px;font-family:var(--font-u);transition:border-color .15s, box-shadow .15s;
+}
+.form-group input:focus{outline:none;border-color:var(--forest-2);box-shadow:0 0 0 3px rgba(63,81,71,.14);}
+.login-btn{
+  width:100%;background:linear-gradient(150deg,var(--forest),#33443B);color:#F4F2EA;border:1px solid rgba(255,255,255,.14);
+  border-radius:12px;padding:13px;font-size:15px;font-weight:600;cursor:pointer;margin-top:8px;transition:all .15s;font-family:var(--font-u);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 8px 20px -8px rgba(30,44,34,.5);
+}
+@media (hover:hover){.login-btn:hover{transform:translateY(-1px);}}
+/* the disabled state IS the progress signal: grey until the rules are met,
+   brand gradient the instant they are. No inline error until you try. */
+.login-btn:disabled{background:var(--track);color:var(--ink-3);border-color:transparent;
+  box-shadow:none;cursor:not-allowed;transform:none;}
+/* ── live password rules (Origin's signup) ──────────────────────────────
+   Greyed out from the start, each ticking green as it is satisfied. Shown
+   only when creating an account — an existing password predates these rules
+   and must never be judged against them at sign-in. */
+.pw-rules{list-style:none;margin:9px 0 0;padding:0;display:grid;
+  grid-template-columns:1fr 1fr;gap:5px 12px;}
+.pw-rules li{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;
+  color:var(--ink-3);transition:color .18s ease;}
+.pw-rules li .pr-tick{display:inline-flex;width:13px;height:13px;flex-shrink:0;}
+.pw-rules li .pr-tick svg{width:13px;height:13px;}
+.pw-rules li.ok{color:var(--pos);}
+@media (prefers-reduced-motion:reduce){.pw-rules li{transition:none;}}
+@media (max-width:380px){.pw-rules{grid-template-columns:1fr;}}
+.google-btn{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:10px;
+  background:rgba(255,255,255,.7);border:1px solid rgba(120,120,170,.22);color:var(--ink);
+  border-radius:12px;padding:12px;font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font-u);
+  transition:all .15s;margin-bottom:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.6);
+}
+@media (hover:hover){.google-btn:hover{border-color:var(--forest-3);transform:translateY(-1px);}}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--ink-3);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--hairline);}
+.login-err{color:var(--neg);font-size:13px;margin-top:10px;display:none;text-align:center;}
+.modal-close{position:absolute;top:16px;right:20px;background:none;border:none;color:var(--ink-3);font-size:20px;cursor:pointer;line-height:1;}
+@media (hover:hover){.modal-close:hover{color:var(--ink);}}
+/* ══ GET STARTED — the tree ═══════════════════════════════════════════════
+   Ported from design/mockups/06-getstarted-grove.html on 2026-08-08. That file
+   is the working drawing and carries the full rationale; this is the live copy.
+   EDIT THEM TOGETHER or they drift.
+
+   The screen: no mark at the top (the illustration is the identity), no
+   carousel, no headline stat. A tree draws itself in — trunk, branches, canopy
+   — the copy rises once it has settled, and the CTA is the only thing to do.
+   Sign-in is a sheet you raise, not the cold open it used to be. ───────────── */
+.splash{
+  position:fixed;inset:0;overflow:hidden;display:flex;justify-content:center;
+  background:radial-gradient(120% 78% at 50% 34%, var(--paper) 0%, var(--paper-2) 100%);
+  /* ONE number paces the whole screen — every duration and delay below is
+     multiplied by it, so the growth is retimed without touching 16 delays. */
+  --sp:1.32;
+  /* the illustration's own palette: warmer and wider than the UI's, which an
+     illustration is allowed and a control is not. Paper matches app.html's --bg
+     exactly so the hand-off into the app is seamless. */
+  --paper:#F4F2ED; --paper-2:#EAE8E1;
+  --lf-1:#B4C795; --lf-2:#93AF6E; --lf-3:#6E8F55; --lf-4:#4B6B44;
+  --stem:#2B2822; --vein:#2B2822; --bark:#3B3428; --bark-2:#5E5344;
+}
+.splash-col{position:relative;width:100%;max-width:430px;height:100%;display:flex;flex-direction:column;}
+/* The tree is a FLEX CHILD, not a background. Sizing it to the viewport instead
+   put its shadow straight through the wordmark on a 375×667 phone: the drawing
+   scaled with the screen while the copy was placed by flexbox, so on anything
+   short they met in the middle. Now the box is whatever height is left above the
+   copy, the drawing fits inside it (`meet`) and sits on its floor (`YMax`), so
+   the gap between the ground line and the wordmark is constant everywhere.
+   The viewBox is cropped to the tree's own bounds (y 152–560 of the authored
+   844) — the empty paper above and below is the flex box's job, not the SVG's. */
+.tree-box{position:relative;z-index:0;flex:1;min-height:0;width:100%;}
+.art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+/* Paper tooth — one static rect of fractal noise, never animated. This is what
+   stops the greens reading as flat vector fill. It is a child of .splash, NOT of
+   the 430px column: inside the column its multiply stopped at the column edge
+   and drew two visible seams down a wide screen. */
+.grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.2;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:180px 180px;z-index:1;}
+/* no z-index here on purpose: .scr must not open a stacking context, or the
+   grain (z 1) could not sit ABOVE the tree (z 0) and BELOW the copy (z 2) */
+.scr{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;
+     text-align:center;padding:calc(18px + env(safe-area-inset-top,0px)) 26px calc(10px + env(safe-area-inset-bottom,0px));}
+/* flex-end: the copy hangs off the BOTTOM of the clearing so it stays under the
+   ground line no matter how the canopy is retuned */
+.clearing{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;}
+.wordmark{position:relative;z-index:2;font-family:var(--font-s);font-size:50px;line-height:1;letter-spacing:-1px;color:var(--ink);}
+.claim{position:relative;z-index:2;font-family:var(--font-s);font-size:23px;line-height:1.22;margin-top:10px;max-width:280px;letter-spacing:-.2px;color:var(--ink);}
+.cta{position:relative;z-index:2;flex:none;padding-top:24px;}
+.btn-get{width:100%;height:56px;border:0;border-radius:15px;background:var(--forest);color:#F4F2EA;
+  font:600 16.5px var(--font-u);letter-spacing:-.1px;cursor:pointer;transition:transform .16s;
+  box-shadow:0 10px 26px -12px rgba(30,44,34,.7);}
+.btn-get:active{transform:scale(.985);}
+.alt{width:100%;background:none;border:0;color:var(--ink-2);font:500 13.5px var(--font-u);padding:14px 0 0;cursor:pointer;}
+.alt b{color:var(--ink);font-weight:600;}
+.privacy{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11.5px;color:var(--ink-3);padding-top:12px;}
+
+/* ── growth ───────────────────────────────────────────────────────────────
+   Limbs are FILLED tapered ribbons, not strokes — a stroke cannot taper, and
+   faking it with stacked passes made every branch read as a chain of segments.
+   Growth is therefore a MASK: the centreline is stroked white and its dash
+   grows, wiping the limb in along its length.
+   opacity:0 at 0% is not cosmetic. A round cap on a ZERO-length dash renders a
+   DOT, so without it every branch shows a black pip through its whole delay. */
+.limb{fill:var(--bark);}
+.grow{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:0 9999;
+  animation:draw calc(var(--sdur,1.05s) * var(--sp)) cubic-bezier(.3,.75,.35,1) calc(var(--sdl,0s) * var(--sp)) both;}
+@keyframes draw{0%{stroke-dasharray:0 9999;opacity:0}2%{opacity:1}100%{stroke-dasharray:var(--seg) 9999;opacity:1}}
+/* the trunk is a filled shape, so it cannot draw itself with a dasharray — it
+   pushes up out of the ground instead, and the branches draw off it after */
+.trunk-in{transform-box:fill-box;transform-origin:50% 100%;
+  animation:push calc(.68s * var(--sp)) cubic-bezier(.3,.9,.35,1) backwards;}
+@keyframes push{0%{transform:scaleY(.02) scaleX(.7);opacity:.4}100%{transform:none;opacity:1}}
+/* The CSS transform goes on an INNER <g>; the outer <g> carries a transform
+   ATTRIBUTE placing the leaf, and a CSS transform would override it and collapse
+   every leaf onto the origin. */
+.lf-in{transform-box:fill-box;transform-origin:50% 100%;
+  animation:unfurl calc(.78s * var(--sp)) cubic-bezier(.28,1.3,.45,1) calc(var(--dl,0s) * var(--sp)) backwards,
+            sway var(--sd,7s) ease-in-out var(--sdl2,0s) infinite;}
+@keyframes unfurl{0%{transform:scale(.05) rotate(-16deg);opacity:0}36%{opacity:1}
+  68%{transform:scale(1.07) rotate(2.5deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes sway{0%,100%{transform:rotate(calc(-1 * var(--sa,2.4deg)))}50%{transform:rotate(var(--sa,2.4deg))}}
+/* copy arrives after the tree has settled — the illustration is the first thing
+   you see, not a backdrop to something else */
+.rise{animation:rise calc(.86s * var(--sp)) cubic-bezier(.22,1,.36,1) calc(var(--dl,0s) * var(--sp)) backwards;}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* Tap anywhere to skip to the end. Growth is a nice thing to watch once and an
+   obstacle every launch after that, and `backwards` fill makes the CTA
+   genuinely untappable until it arrives — so the screen must be skippable. */
+.splash.settled .grow{animation:none;stroke-dasharray:var(--seg) 9999;opacity:1;}
+.splash.settled .lf-in{animation:sway var(--sd,7s) ease-in-out var(--sdl2,0s) infinite;}
+.splash.settled .trunk-in,.splash.settled .rise{animation:none;}
+@media (prefers-reduced-motion:reduce){
+  .grow{animation:none;stroke-dasharray:var(--seg) 9999;opacity:1;}
+  .lf-in,.trunk-in,.rise{animation:none;}
+}
+
+/* ── the auth sheet ──────────────────────────────────────────────────────── */
+.veil{position:fixed;inset:0;z-index:60;background:rgba(20,26,18,.4);opacity:0;pointer-events:none;
+  transition:opacity .3s;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:70;width:100%;max-width:462px;margin:0 auto;
+  background:rgba(252,251,247,.97);-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);
+  border-radius:26px 26px 0 0;padding:12px 24px calc(26px + env(safe-area-inset-bottom,0px));
+  transform:translateY(103%);transition:transform .44s cubic-bezier(.22,1,.36,1);
+  box-shadow:0 -14px 44px rgba(20,26,18,.22);max-height:94dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+body.auth-open .veil{opacity:1;pointer-events:auto;}
+body.auth-open .sheet{transform:translateY(0);}
+@media (prefers-reduced-motion:reduce){.sheet{transition:none;}}
+.grab{width:38px;height:4px;border-radius:3px;background:var(--ink);opacity:.18;margin:0 auto 14px;}
+.brand{font-family:var(--font-d);font-size:26px;font-weight:600;display:flex;align-items:center;gap:10px;justify-content:center;}
+.brand .leafmark{background:rgba(63,81,71,.10);border-color:rgba(63,81,71,.2);color:var(--forest-2);}
+.tagline{text-align:center;font-size:14px;color:var(--ink-2);margin:7px 0 2px;line-height:1.5;}
+.sheet .modal-sub{text-align:center;font-size:12.5px;color:var(--ink-3);margin-bottom:20px;}
+.apple-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;background:#000;color:#fff;border:1px solid #000;border-radius:12px;padding:12px;font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font-u);transition:transform .15s,opacity .15s;margin-bottom:8px;}
+@media (hover:hover){.apple-btn:hover{transform:translateY(-1px);opacity:.92;}}
+.apple-btn svg{margin-top:-2px;}
+.auth-switch-row{margin-top:20px;padding-top:16px;border-top:1px solid var(--hairline);text-align:center;font-size:13px;color:var(--ink-2);}
+.auth-switch-row a{color:var(--forest);text-decoration:none;font-weight:600;margin-left:4px;}
+.auth-foot{font-size:11.5px;color:var(--ink-3);text-align:center;max-width:320px;line-height:1.5;}
+
+footer{border-top:1px solid var(--hairline);padding:42px 40px;text-align:center;color:var(--ink-3);font-size:13px;}
+footer .flogo{font-family:var(--font-d);font-size:19px;font-weight:600;color:var(--ink);margin-bottom:8px;}
+footer .flogo span{color:var(--forest-2);}
+
+@media(max-width:600px){
+  nav{padding-left:16px;padding-right:16px;height:56px;}
+  .nav-logo{font-size:19px;gap:7px;}
+  .nav-links{gap:10px;}
+  .nav-link{display:none;}
+  .nav-signin{padding:7px 16px;font-size:13px;white-space:nowrap;}
+  .hero{padding:66px 20px 46px;}
+  .features,.how,.demo-section,.preview{padding-left:20px;padding-right:20px;}
+  .steps{grid-template-columns:1fr;}
+  .demo-cards{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<script>
+// lightweight landing-page i18n: German when the device is German, else English (the markup default)
+(function(){
+  var raw=(((navigator.languages&&navigator.languages[0])||navigator.language||'en')+'').slice(0,2).toLowerCase();
+  var LANG=raw==='de'?'de':'en';
+  var APP_NAME=(window.APP_NAME||'App');
+  try{document.title=document.title.split('{app}').join(APP_NAME);var _mt=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(_mt)_mt.setAttribute('content',APP_NAME);}catch(e){}
+  document.documentElement.lang=LANG;
+  var S={de:{
+    'nav.features':'Funktionen','nav.createAccount':'Konto erstellen','nav.signin':'Anmelden',
+    'hero.badge':'Persönliche Finanzen, neu gedacht',
+    'hero.h1':'Wisse genau, wohin<br>dein <span class="grad">Geld geht.</span>',
+    'hero.sub':"Verfolge Ausgaben nach Abrechnungszyklus, nicht nach Kalendermonat. Eingebaute Intelligenz sagt dir, was diese Woche sicher ausgegeben werden kann. Heute, nicht wenn es zu spät ist.",
+    'hero.createBtn':'Konto erstellen','hero.signinBtn':'Anmelden',
+    'prev.title':'20. Mai – 20. Juni · Tag 19 von 31','prev.pill':'€42/Tag übrig','prev.sub':'übrig von €1.050 Zyklusbudget',
+    'prev.eatingout':'Essen gehen','prev.groceries':'Lebensmittel','prev.subs':'Abos',
+    'feat.eyebrow':'Warum {app}','feat.title':'Rund um dein echtes Ausgabeverhalten gebaut',
+    'feat.sub':'Kein weiterer Kalendermonats-Tracker. {app} folgt deinem echten Abrechnungszyklus und denkt mit dir mit.',
+    'feat.1t':'Zyklus-basiertes Budget','feat.1d':'Dein Budget läuft von Zahltag zu Zahltag, nicht vom 1. bis 31. Januar. Sieh an Tag 12 genau, was übrig ist, nicht erst zum Monatsende.',
+    'feat.2t':'Eingebaute Intelligenz','feat.2d':'{app} analysiert dein Tempo, meldet Kategorien, die stark steigen, und schlägt ein wöchentliches Budget für Lebensmittel und Essen gehen vor, das zu deinem echten Budget passt.',
+    'feat.3t':'Beleg-Scannen','feat.3d':'Fotografiere einen Lebensmittelbeleg oder lade eine Rechnungs-PDF hoch - die OCR auf dem Gerät liest Händler, Datum und Summe und legt die Ausgabe für dich ab.',
+    'feat.4t':'Kontoauszug-Import','feat.4d':'Lade deinen Bankexport (CSV, XLS, XLSX) hoch und {app} kategorisiert jede Transaktion automatisch. Korrigiere alles, was nicht stimmt.',
+    'feat.5t':'Smart-Vorrats-Tracker','feat.5d':'Lernt deinen Kaufrhythmus und erstellt automatisch eine Einkaufsliste, wenn dir etwas ausgeht. Kaufe nie etwas, das du schon hast.',
+    'feat.6t':'Deine Daten bleiben deine','feat.6d':'Deine Finanzdaten sind verschlüsselt und auf deinem eigenen Gerät gespeichert, nicht auf unseren Servern, mit einem Schlüssel, der dein Gerät nie verlässt. Wir können sie nicht sehen. Belege werden ebenfalls auf dem Gerät gescannt.',
+    'how.eyebrow':'So funktioniert es','how.title':'In Minuten startklar',
+    'how.1t':'Zyklus festlegen','how.1d':'Sag {app}, wann dein Abrechnungszyklus beginnt, meist dein Zahltag oder Kreditkartendatum.',
+    'how.2t':'Importieren oder erfassen','how.2d':'Lade einen Kontoauszug hoch, scanne einen Beleg oder erfasse Transaktionen manuell. {app} kategorisiert sie automatisch.',
+    'how.3t':'Wisse, wo du stehst','how.3d':'Sieh dein verbleibendes Budget, dein Tagesbudget und was du diese Woche ausgeben kannst - auf einen Blick.',
+    'cta.eyebrow':'Loslegen','cta.title':'Dein Geld, nur auf deinem Gerät',
+    'cta.sub':'Deine Daten sind auf deinem eigenen Gerät verschlüsselt, mit einem Schlüssel, der dein Gerät nie verlässt. Wir sehen sie nie, und sie werden nie verkauft oder geteilt. Kostenlos.',
+    'cta.btn':'Kostenloses Konto erstellen',
+    'foot.tagline':'Für Menschen, die ihr Geld verstehen wollen, nicht nur verfolgen.','foot.privacy':'Datenschutz','foot.terms':'AGB',
+    'auth.google':'Mit Google fortfahren','auth.apple':'Mit Apple fortfahren','auth.or':'oder',
+    'auth.pw.len':'Mindestens 8 Zeichen','auth.pw.upper':'Ein Großbuchstabe','auth.pw.lower':'Ein Kleinbuchstabe','auth.pw.num':'Eine Ziffer',
+    'splash.get':'Loslegen',
+    'auth.tagline':'Wisse genau, wohin dein Geld geht.','auth.privacy2':'🔒 Verschlüsselt auf deinem Gerät. Nur du hast den Schlüssel.',
+    'auth.privacy3':'Verschlüsselt auf deinem Gerät. Nur du hast den Schlüssel.','auth.name':'Anzeigename','auth.namePh':'z. B. Karan','auth.email':'E-Mail','auth.password':'Passwort',
+    'auth.signinSub':'Melde dich bei deinem Konto an','auth.createSub':'Erstelle dein kostenloses Konto',
+    'auth.signinBtn':'Anmelden','auth.createBtn':'Konto erstellen','auth.newTo':'Neu bei {app}?','auth.haveAcct':'Hast du schon ein Konto?',
+    'auth.switchCreate':'Konto erstellen →','auth.switchSignin':'Anmelden →',
+    'auth.errFields':'Bitte gib E-Mail und Passwort ein.','auth.moment':'Einen Moment…','auth.errGeneric':'Etwas ist schiefgelaufen.',
+    'auth.confirmEmail':'Prüfe deine E-Mails, um dein Konto zu bestätigen, dann melde dich an.'
+  }};
+  window.__LANG=LANG;
+  window.__i18n=function(k){return (LANG==='de'&&S.de[k]!=null)?S.de[k]:null;};
+  function subTok(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null,false),n;while(n=w.nextNode()){if(n.nodeValue.indexOf('{app}')>=0)n.nodeValue=n.nodeValue.split('{app}').join(APP_NAME);}}
+  function apply(){
+    if(LANG!=='en'){var d=S.de;
+      document.querySelectorAll('[data-i18n]').forEach(function(el){var v=d[el.getAttribute('data-i18n')];if(v!=null)el.textContent=v;});
+      document.querySelectorAll('[data-i18n-html]').forEach(function(el){var v=d[el.getAttribute('data-i18n-html')];if(v!=null)el.innerHTML=v;});
+      document.querySelectorAll('[data-i18n-ph]').forEach(function(el){var v=d[el.getAttribute('data-i18n-ph')];if(v!=null)el.setAttribute('placeholder',v);});
+    }
+    subTok(document.body);
+    document.querySelectorAll('[data-i18n-ph]').forEach(function(el){var ph=el.getAttribute('placeholder');if(ph&&ph.indexOf('{app}')>=0)el.setAttribute('placeholder',ph.split('{app}').join(APP_NAME));});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);else apply();
+})();
+</script>
+
+<main class="splash" id="splash" onpointerdown="settle()">
+  <div class="grain"></div>
+  <div class="splash-col">
+    <div class="scr">
+      <div class="clearing">
+        <div class="tree-box"><svg class="art" id="art" viewBox="0 152 390 408" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg></div>
+        <!-- the wordmark carries the hidden demo door (five taps), because the
+             card's brandmark now lives inside a sheet you have to open first -->
+        <div class="wordmark rise" style="--dl:2.15s" onclick="demoTap()">{app}</div>
+        <div class="claim rise" style="--dl:2.3s" data-i18n="auth.tagline">Know exactly where your money goes.</div>
+      </div>
+      <div class="cta rise" style="--dl:2.44s">
+        <button class="btn-get" onclick="openAuth('signup')" data-i18n="splash.get">Get started</button>
+        <button class="alt" onclick="openAuth('login')"><span data-i18n="auth.haveAcct">Already have an account?</span> <b data-i18n="auth.signinBtn">Sign in</b></button>
+        <div class="privacy"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10.5" width="16" height="11" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg> <span data-i18n="auth.privacy3">Encrypted on your device. Only you hold the key.</span></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="veil" id="veil" onclick="closeAuth()"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="brandmark">
+    <div class="grab"></div>
+    <div class="brand" id="brandmark" onclick="demoTap()"><span class="leafmark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6.2" r="3.4"/><circle cx="6.5" cy="10" r="2.9"/><circle cx="17.5" cy="10" r="2.9"/><path d="M12 9.6v7.9"/><path d="M8.4 17.5h7.2l-1.1 3.9H9.5z"/></svg></span>{app}</div>
+    <div class="modal-sub" id="auth-sub" data-i18n="auth.signinSub">Sign in to your account</div>
+    <button class="apple-btn" onclick="signInApple()"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 12.04c-.02-2.4 1.96-3.55 2.05-3.6-1.12-1.64-2.86-1.86-3.48-1.89-1.48-.15-2.89.87-3.64.87-.75 0-1.91-.85-3.14-.83-1.62.02-3.11.94-3.94 2.39-1.68 2.92-.43 7.24 1.2 9.61.8 1.16 1.75 2.46 3 2.41 1.2-.05 1.66-.78 3.11-.78 1.45 0 1.86.78 3.14.75 1.3-.02 2.12-1.18 2.91-2.35.92-1.35 1.3-2.65 1.32-2.72-.03-.01-2.53-.97-2.55-3.85M14.6 4.87c.66-.8 1.11-1.91.99-3.02-.95.04-2.11.63-2.79 1.43-.61.71-1.14 1.85-1 2.94 1.06.08 2.14-.54 2.8-1.35"/></svg><span data-i18n="auth.apple">Continue with Apple</span></button>
+    <button class="google-btn" onclick="signInGoogle()"><svg width="17" height="17" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.7l6.2 5.2C36.9 40.6 44 36 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span data-i18n="auth.google">Continue with Google</span></button>
+    <div class="auth-divider"><span data-i18n="auth.or">or</span></div>
+    <div class="form-group" id="name-group" style="display:none">
+      <label data-i18n="auth.name">Display name</label>
+      <input id="auth-name" type="text" placeholder="e.g. Karan" data-i18n-ph="auth.namePh" autocomplete="name">
+    </div>
+    <div class="form-group">
+      <label data-i18n="auth.email">Email</label>
+      <input id="auth-email" type="email" placeholder="you@example.com" autocomplete="email">
+    </div>
+    <div class="form-group">
+      <label data-i18n="auth.password">Password</label>
+      <input id="auth-pass" type="password" placeholder="••••••••" autocomplete="current-password">
+      <!-- signup only: the rules are shown greyed out and tick green as you meet
+           them, so the requirements are never a surprise at submit time -->
+      <ul class="pw-rules" id="pw-rules" style="display:none" aria-live="polite"></ul>
+    </div>
+    <button class="login-btn" id="auth-btn" data-i18n="auth.signinBtn" onclick="submitAuth()">Sign in</button>
+    <div class="login-err" id="auth-err"></div>
+    <div class="auth-switch-row">
+      <span id="auth-switch-label" data-i18n="auth.newTo">New to {app}?</span>
+      <a href="#" id="auth-switch" onclick="toggleMode();return false;" data-i18n="auth.switchCreate">Create an account →</a>
+    </div>
+</aside>
+
+<!-- moved down from <head>: see the note there. Synchronous and before the auth
+     script on purpose — that script calls createClient at parse time. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb = window.supabase.createClient(window.FINLY_CONFIG.SUPABASE_URL, window.FINLY_CONFIG.SUPABASE_ANON_KEY);
+let MODE = 'login';
+// landing-page translator: German string when the device is German, else the English fallback
+function T(k,en){var g=window.__i18n?window.__i18n(k):null;var s=g!=null?g:en;return (typeof s==='string')?s.split('{app}').join(window.APP_NAME||'App'):s;}
+
+// Native (Capacitor) detection - false in a normal browser, true inside the iOS/Android shell.
+function isNative(){ return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); }
+const NATIVE_LOGIN_REDIRECT = 'com.karan.finly://login-callback';
+
+// ── hidden demo door: five taps on the brandmark ──────────────────────────
+// `app.html?demo=1` is the full app on canned data at tier max, and it is the
+// right thing to hand someone who asks "what does it do?" — nothing real is
+// exposed and every paid feature is on. But the native app has no URL bar, so
+// on a phone that mode was simply unreachable.
+// Deliberately invisible rather than a "Try the demo" button: this is a
+// presentation tool, not a product surface. Kept out of the visible UI so the
+// login screen stays a login screen.
+// The window resets between taps so ordinary mis-taps can never accumulate into
+// it, and it is five, not three, because the brandmark sits where a thumb
+// naturally lands while reaching for Continue with Apple.
+let demoTaps=0, demoTapTimer=null;
+function demoTap(){
+  clearTimeout(demoTapTimer);
+  demoTaps++;
+  if(demoTaps>=5){demoTaps=0;location.href='app.html?demo=1';return;}
+  demoTapTimer=setTimeout(()=>{demoTaps=0;},1200); // too slow = not deliberate
+}
+async function signInGoogle(){
+  if(isNative()) return signInGoogleNative();
+  const redirectTo = location.origin + location.pathname.replace(/[^\/]*$/, '') + 'app.html';
+  const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
+  if(error) showErr(error.message);
+}
+// On device, Google can't return to a web URL - it returns to our app's custom scheme.
+// We ask Supabase for the auth URL (skipping its own redirect), open it in an in-app
+// Safari sheet, then catch the deep-link return below.
+async function signInGoogleNative(){
+  try{
+    const { data, error } = await sb.auth.signInWithOAuth({
+      provider:'google',
+      options:{ redirectTo: NATIVE_LOGIN_REDIRECT, skipBrowserRedirect:true }
+    });
+    if(error) throw error;
+    const Browser = window.Capacitor.Plugins.Browser;
+    if(!Browser){ showErr('In-app browser plugin missing - run npx cap sync.'); return; }
+    await Browser.open({ url: data.url, presentationStyle:'popover' });
+  }catch(err){ showErr(err.message || 'Google sign-in failed'); }
+}
+// Sign in with Apple — same OAuth-via-browser + deep-link machinery as Google.
+// Needs the Supabase Apple provider configured (Service ID + key); iOS Review expects it alongside Google.
+async function signInApple(){
+  if(isNative()) return signInAppleNative();
+  const redirectTo = location.origin + location.pathname.replace(/[^\/]*$/, '') + 'app.html';
+  const { error } = await sb.auth.signInWithOAuth({ provider: 'apple', options: { redirectTo } });
+  if(error) showErr(error.message);
+}
+async function signInAppleNative(){
+  try{
+    const { data, error } = await sb.auth.signInWithOAuth({ provider:'apple', options:{ redirectTo: NATIVE_LOGIN_REDIRECT, skipBrowserRedirect:true } });
+    if(error) throw error;
+    const Browser = window.Capacitor.Plugins.Browser;
+    if(!Browser){ showErr('In-app browser plugin missing - run npx cap sync.'); return; }
+    await Browser.open({ url: data.url, presentationStyle:'popover' });
+  }catch(err){ showErr(err.message || 'Apple sign-in failed'); }
+}
+// Deep-link return handler (native only). Accepts either a PKCE ?code= or an
+// implicit #access_token=, so it works regardless of the client's auth flow.
+if(isNative() && window.Capacitor.Plugins.App){
+  window.Capacitor.Plugins.App.addListener('appUrlOpen', async (evt)=>{
+    try{
+      const url = evt && evt.url;
+      if(!url || url.indexOf('login-callback')===-1) return;
+      const Browser = window.Capacitor.Plugins.Browser;
+      try{ if(Browser && Browser.close) await Browser.close(); }catch(e){}
+      const u = new URL(url);
+      const code = u.searchParams.get('code');
+      const hash = u.hash ? new URLSearchParams(u.hash.replace(/^#/,'')) : null;
+      const access = hash && hash.get('access_token');
+      const refresh = hash && hash.get('refresh_token');
+      let error;
+      if(code){ ({ error } = await sb.auth.exchangeCodeForSession(code)); }
+      else if(access && refresh){ ({ error } = await sb.auth.setSession({ access_token:access, refresh_token:refresh })); }
+      else { showErr('Sign-in returned no session.'); return; }
+      if(error){ showErr(error.message); return; }
+      window.location.href = 'app.html';
+    }catch(e){ showErr((e&&e.message) || 'Login callback failed'); }
+  });
+}
+// ── the auth sheet ────────────────────────────────────────────────────────
+// Sign-in is a sheet you raise, not the cold open. Nothing is focused on load:
+// focusing the email field would throw the keyboard up over the splash before
+// anyone has asked to sign in. Focus happens when the sheet opens, and NOT on
+// touch — a phone keyboard covering the sheet you just opened is worse than a
+// tap on the field.
+function initAuth(){ syncMode(); }
+function openAuth(mode){
+  settle();                                   // no point animating behind a sheet
+  if(MODE !== mode){ MODE = mode; syncMode(); }
+  document.body.classList.add('auth-open');
+  if(!matchMedia('(hover:none)').matches){
+    const el = document.getElementById('auth-email'); if(el) setTimeout(()=>el.focus(), 460);
+  }
+}
+function closeAuth(){
+  document.body.classList.remove('auth-open');
+  document.activeElement && document.activeElement.blur();
+}
+// Escape closes it; the veil handles taps.
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeAuth(); });
+// Tap anywhere on the splash to jump the growth to its end state. `backwards`
+// fill means the CTA is untappable until it arrives, so this is the difference
+// between a screen you watch and a screen you are stuck behind.
+function settle(){ document.getElementById('splash').classList.add('settled'); }
+function toggleMode(){ MODE = MODE==='login' ? 'signup' : 'login'; syncMode(); }
+function syncMode(){
+  const signup = MODE==='signup';
+  document.getElementById('name-group').style.display = signup ? '' : 'none';
+  document.getElementById('auth-sub').textContent = signup ? T('auth.createSub','Create your free account') : T('auth.signinSub','Sign in to your account');
+  document.getElementById('auth-btn').textContent = signup ? T('auth.createBtn','Create account') : T('auth.signinBtn','Sign in');
+  document.getElementById('auth-switch-label').textContent = signup ? T('auth.haveAcct','Already have an account?') : T('auth.newTo','New to {app}?');
+  document.getElementById('auth-switch').textContent = signup ? T('auth.switchSignin','Sign in →') : T('auth.switchCreate','Create an account →');
+  document.getElementById('auth-pass').setAttribute('autocomplete', signup ? 'new-password' : 'current-password');
+  document.getElementById('pw-rules').style.display = signup ? '' : 'none';
+  syncPwRules();
+}
+// ── live password rules ─────────────────────────────────────────────────
+// Four rules, greyed out, each ticking green as it is met (Origin's signup).
+// They gate the CTA on SIGNUP ONLY: an existing account's password predates
+// these rules and must never be judged against them at sign-in.
+const PW_RULES = [
+  {key:'len', en:'At least 8 characters', test:v => v.length >= 8},
+  {key:'upper', en:'One capital letter',  test:v => /[A-Z]/.test(v)},
+  {key:'lower', en:'One lowercase letter',test:v => /[a-z]/.test(v)},
+  {key:'num', en:'One number',            test:v => /[0-9]/.test(v)},
+];
+const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.5 5.5L20 6"/></svg>';
+const DOT  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="12" cy="12" r="3.4" fill="currentColor" stroke="none"/></svg>';
+function pwOk(v){ return PW_RULES.every(r => r.test(v)); }
+function syncPwRules(){
+  const ul = document.getElementById('pw-rules');
+  const btn = document.getElementById('auth-btn');
+  const v = document.getElementById('auth-pass').value;
+  if(MODE !== 'signup'){ btn.disabled = false; return; }
+  ul.innerHTML = PW_RULES.map(r => {
+    const ok = r.test(v);
+    return `<li class="${ok?'ok':''}"><span class="pr-tick">${ok?TICK:DOT}</span>${T('auth.pw.'+r.key, r.en)}</li>`;
+  }).join('');
+  btn.disabled = !pwOk(v);
+}
+function showErr(msg){
+  const el = document.getElementById('auth-err');
+  el.textContent = msg; el.style.display = msg ? 'block' : 'none';
+}
+async function submitAuth(){
+  const email = document.getElementById('auth-email').value.trim();
+  const password = document.getElementById('auth-pass').value;
+  if(!email || !password){ showErr(T('auth.errFields','Please enter email and password.')); return; }
+  const btn = document.getElementById('auth-btn');
+  btn.disabled = true; btn.textContent = T('auth.moment','One moment…');
+  try{
+    if(MODE === 'signup'){
+      const name = document.getElementById('auth-name').value.trim() || email.split('@')[0];
+      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { display_name: name } } });
+      if(error) throw error;
+      if(data.session){ window.location.href = 'app.html'; return; }
+      showErr(''); // email confirmation flow
+      document.getElementById('auth-sub').textContent = T('auth.confirmEmail','Check your email to confirm your account, then sign in.');
+    } else {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if(error) throw error;
+      window.location.href = 'app.html';
+      return;
+    }
+  } catch(err){
+    showErr(err.message || T('auth.errGeneric','Something went wrong.'));
+  }
+  btn.disabled = false; syncMode();
+}
+document.getElementById('auth-pass').addEventListener('input', syncPwRules);
+document.getElementById('auth-pass').addEventListener('keydown', e => { if(e.key==='Enter') submitAuth(); });
+document.getElementById('auth-email').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('auth-pass').focus(); });
+// redirect if already signed in
+sb.auth.getSession().then(({data:{session}}) => { if(session) window.location.href = 'app.html'; else initAuth(); });
+</script>
+<script>
+/* ═══ the tree ══════════════════════════════════════════════════════════════
+   Ported verbatim from design/mockups/06-getstarted-grove.html (2026-08-08),
+   which holds the full rationale. The short version:
+
+   · Leaves are GENERATED, not hand-placed — sampled along a limb and angled off
+     its local tangent, which is what makes foliage read as grown rather than
+     arranged. Seeded, so the composition never shuffles between loads.
+   · Limbs are filled tapered RIBBONS. SVG has no tapered stroke, and faking one
+     with stacked passes makes every branch read as a chain of segments.
+   · Every twig is translated onto an exact point on its parent (`on`/`at`). A
+     3px gap between a twig and its branch is what makes a tree read as sticks.
+   · Leaves are small and numerous, and limbs stay bare for their first 62%, so
+     the canopy has sky in it and the branching stays visible.  ═════════════ */
+(function(){
+const svg = document.getElementById('art');
+if(!svg) return;
+
+function rng(seed){ let s = seed >>> 0 || 1;
+  return () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; }; }
+
+/* One lobed leaf, stem base at (0,0), growing up along −y. Three outlines rather
+   than one scaled shape: a field where every leaf is the same silhouette reads
+   as a pattern stamp, which is the tell that separates vector foliage from
+   something painted. Broad and lobed — it is the WIDTH and the wavy edge that
+   make a leaf look painted rather than plotted. */
+const OUTLINE = [
+  'M0 0 C-12-5 -26-8 -33-19 C-40-30 -37-42 -26-47 C-19-50 -13-45 -11-50 C-7-58 7-58 11-50 C13-45 19-50 26-47 C37-42 40-30 33-19 C26-8 12-5 0 0 Z',
+  'M0 0 C-14-4 -30-11 -33-24 C-36-38 -25-49 -12-48 C-5-48 -6-54 1-52 C14-49 29-42 31-27 C33-13 14-5 0 0 Z',
+  'M0 0 C-10-8 -25-13 -27-27 C-29-41 -18-51 -3-51 C13-51 28-41 26-26 C24-12 11-8 0 0 Z'
+];
+/* the deeper pooled wash — offset, never concentric, because watercolour pools
+   to one side of a shape rather than shrinking toward its middle */
+const WASH = [
+  'M-2-4 C-11-9 -21-13 -26-21 C-32-30 -29-39 -20-43 C-14-46 -10-41 -8-45 C-5-51 5-51 8-45 C10-41 15-46 21-43 C29-39 32-30 26-21 C21-13 8-9 -2-4 Z',
+  'M-2-5 C-13-8 -25-14 -27-25 C-30-36 -21-44 -10-43 C-4-43 -5-48 1-46 C12-43 24-37 26-25 C27-14 11-9 -2-5 Z',
+  'M-1-5 C-9-12 -21-16 -23-27 C-25-38 -16-45 -3-45 C10-45 23-37 21-25 C19-13 9-12 -1-5 Z'
+];
+
+/* Veins are CLIPPED to their own outline. Unclipped, the outer pair overshoots
+   the silhouette on the rounder shapes and every leaf grows a pair of grey
+   hairs — at canopy density that reads as a thistle, not foliage. */
+function leafDefs(){ return '<defs>' + OUTLINE.map((d,i) =>
+  '<clipPath id="jlc' + i + '"><path d="' + d + '"/></clipPath>').join('') + '</defs>'; }
+
+function leafSVG(v, len){
+  const s = (len / 52).toFixed(3), i = v % 3;
+  let veins = '<path d="M0 -2 Q1 -26 0 -45" stroke="var(--vein)" stroke-width="1.6" fill="none" opacity=".34" stroke-linecap="round"/>';
+  for(let k = 0; k < 4; k++){
+    const y = -11 - k * 9.5, sp = 10 + k * 3.4, dy = y - 8 - k * 1.6;
+    veins += '<path d="M0 ' + y + ' Q' + (-sp*.55).toFixed(1) + ' ' + (y-3).toFixed(1) + ' ' + (-sp).toFixed(1) + ' ' + dy.toFixed(1) + '" stroke="var(--vein)" stroke-width=".9" fill="none" opacity=".24"/>'
+           + '<path d="M0 ' + y + ' Q' + ( sp*.55).toFixed(1) + ' ' + (y-3).toFixed(1) + ' ' + ( sp).toFixed(1) + ' ' + dy.toFixed(1) + '" stroke="var(--vein)" stroke-width=".9" fill="none" opacity=".24"/>';
+  }
+  // the outline carries a whisper of the stem ink, so a leaf sitting on another
+  // leaf of the same shade still separates from it
+  return '<g transform="scale(' + s + ')">'
+       + '<path d="' + OUTLINE[i] + '" fill="var(--c1)" stroke="var(--vein)" stroke-width=".7" stroke-opacity=".17"/>'
+       + '<path d="' + WASH[i]    + '" fill="var(--c2)" opacity=".6" transform="translate(-3 -2.5)"/>'
+       + '<g clip-path="url(#jlc' + i + ')">' + veins + '</g></g>';
+}
+
+/* Every limb is sampled into a polyline ONCE, and that array serves all three
+   jobs: the ribbon outline, the growth mask, and its leaves' anchor points. It
+   is also what lets a branch be moved onto its parent — the offset is added to
+   the samples, so all three move together and stay in register. */
+function samplePath(path, n, dx, dy){
+  const L = path.getTotalLength(), out = [];
+  for(let i = 0; i <= n; i++){ const p = path.getPointAtLength(L * i / n); out.push({x:p.x+dx, y:p.y+dy}); }
+  out.len = L; return out;
+}
+/* walk up one side offsetting by the half-width there, round the tip, walk back.
+   The width curve is concave (^1.4): a limb sheds most of its thickness in its
+   first third, which is what makes a taper read as grown rather than as a wedge */
+function ribbon(pts, w0, w1){
+  const n = pts.length - 1, L = [], R = [];
+  for(let i = 0; i <= n; i++){
+    const a = pts[Math.max(0,i-1)], b = pts[Math.min(n,i+1)];
+    let ux = b.x-a.x, uy = b.y-a.y; const m = Math.hypot(ux,uy) || 1; ux/=m; uy/=m;
+    const hw = (w1 + (w0-w1) * Math.pow(1 - i/n, 1.4)) / 2;
+    L.push([pts[i].x - uy*hw, pts[i].y + ux*hw]);
+    R.push([pts[i].x + uy*hw, pts[i].y - ux*hw]);
+  }
+  const f = p => p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+  let d = 'M' + f(L[0]);
+  for(let i = 1; i <= n; i++) d += 'L' + f(L[i]);
+  d += 'A' + (w1/2).toFixed(2) + ' ' + (w1/2).toFixed(2) + ' 0 0 1 ' + f(R[n]);
+  for(let i = n-1; i >= 0; i--) d += 'L' + f(R[i]);
+  return d + 'Z';
+}
+function polyline(pts){ return 'M' + pts.map(p => p.x.toFixed(1)+' '+p.y.toFixed(1)).join('L'); }
+
+/* Place leaves along a limb. t0..t1 is the span that carries them (the first
+   stretch stays bare, or every limb looks like a bottle brush); `lean` tilts
+   each leaf forward off the perpendicular so the frond points the way it grew. */
+function frond(pts, o){
+  const n = pts.length - 1, r = rng(o.seed), out = [];
+  for(let k = 0; k < o.n; k++){
+    const q = o.n === 1 ? 1 : k / (o.n - 1);
+    const t = o.t0 + (o.t1 - o.t0) * q;
+    const i = Math.min(n, Math.round(t * n));
+    const p = pts[i], pa = pts[Math.max(0,i-1)], p2 = pts[Math.min(n,i+1)];
+    const th = Math.atan2(p2.y - pa.y, p2.x - pa.x) * 180 / Math.PI;
+    const side = (k % 2 ? 1 : -1);
+    const len = o.len * (1 - q * .34) * (.86 + r() * .3);   // shorter toward the tip
+    const rot = th + side * o.lean + 90 + (r() - .5) * 18;
+    // six pairings weighted toward the dark end: an even spread made a canopy of
+    // one mid-green, and the depth here comes from dark leaves behind lit ones
+    const shade = Math.floor(r() * 6);
+    const c1 = ['var(--lf-1)','var(--lf-2)','var(--lf-3)','var(--lf-2)','var(--lf-4)','var(--lf-3)'][shade];
+    const c2 = ['var(--lf-3)','var(--lf-4)','var(--lf-4)','var(--lf-3)','var(--lf-4)','var(--lf-2)'][shade];
+    const dl = (o.dl + .5 + q * o.spread).toFixed(2);
+    out.push('<g transform="translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ') rotate(' + rot.toFixed(1) + ')">'
+      + '<g class="lf-in" style="--dl:' + dl + 's;--sd:' + (5.4 + r()*3.4).toFixed(1) + 's;--sdl2:' + (dl - r()*2).toFixed(2) + 's;--sa:' + (1.6 + r()*2.2).toFixed(1) + 'deg;--c1:' + c1 + ';--c2:' + c2 + '">'
+      + leafSVG(Math.floor(r() * 3), len) + '</g></g>');
+  }
+  return out.join('');
+}
+
+/* ── the text-safe map ──────────────────────────────────────────────────────
+   The drawing is authored against a 390 × 844 column: tree + ground y 90–512,
+   copy y 528–698, CTA y 698–818. All foliage lives above the ground line and
+   nothing crosses it. A leaf reaches its own `len` beyond the point it is
+   pinned to, so check tip ± len, not the tip. The whole drawing is then lifted
+   16 further at paint time to clear the wordmark.
+   Widths are explicit (w0 base → w1 tip) so a limb is never thicker than the
+   one it grows from: trunk 6 at the top → leader 8.5 → twigs 4.5 → crown 3.5. */
+const TREE = [
+  // primaries — off the trunk at four staggered heights, alternating sides. Bare
+  // for their first 62%. Starts sit INSIDE the trunk, so the join is buried.
+  {d:'M192 436 C 160 420, 132 404, 104 372',  n:3, len:26, lean:58, w0:11, w1:2.6, t0:.62,t1:1, dl:.34, spread:.30, seed:13},
+  {d:'M200 424 C 230 410, 258 396, 286 366',  n:3, len:26, lean:58, w0:11, w1:2.6, t0:.62,t1:1, dl:.40, spread:.30, seed:29},
+  {d:'M193 392 C 172 366, 152 344, 130 314',  n:3, len:26, lean:58, w0:8,  w1:2.3, t0:.62,t1:1, dl:.46, spread:.30, seed:43},
+  {d:'M198 382 C 218 356, 238 336, 262 306',  n:3, len:26, lean:58, w0:8,  w1:2.3, t0:.62,t1:1, dl:.52, spread:.30, seed:59},
+  // the leader — the trunk's own continuation, starting well down inside it so
+  // the trunk's flat top is always covered
+  {d:'M195 386 C 193 340, 194 300, 196 268',  n:2, len:24, lean:58, w0:8.5,w1:2.2, t0:.74,t1:1, dl:.44, spread:.24, seed:73},
+  // secondaries — each forks off a named primary at a named point, and these
+  // carry the canopy. Tips sit on an uneven ring, never a circle.
+  {on:0,at:.80, d:'M110 380 C 96 352, 88 330, 86 300',    n:6, len:30, lean:64, w0:4.5,w1:1.2, t0:.14,t1:1, dl:.72, spread:.46, seed:101},
+  {on:0,at:.50, d:'M132 400 C 120 378, 112 358, 110 334', n:5, len:28, lean:64, w0:4.5,w1:1.2, t0:.16,t1:1, dl:.78, spread:.42, seed:107},
+  {on:1,at:.80, d:'M280 374 C 294 348, 302 326, 304 296', n:6, len:30, lean:64, w0:4.5,w1:1.2, t0:.14,t1:1, dl:.75, spread:.46, seed:113},
+  {on:1,at:.50, d:'M258 398 C 270 376, 278 356, 280 332', n:5, len:28, lean:64, w0:4.5,w1:1.2, t0:.16,t1:1, dl:.81, spread:.42, seed:127},
+  {on:2,at:.78, d:'M136 322 C 124 298, 118 276, 120 250', n:6, len:30, lean:64, w0:4,  w1:1.2, t0:.14,t1:1, dl:.84, spread:.46, seed:131},
+  {on:2,at:.48, d:'M152 344 C 148 320, 150 302, 158 282', n:5, len:28, lean:64, w0:4,  w1:1.2, t0:.16,t1:1, dl:.90, spread:.42, seed:139},
+  {on:3,at:.78, d:'M256 314 C 268 290, 274 268, 272 242', n:6, len:30, lean:64, w0:4,  w1:1.2, t0:.14,t1:1, dl:.87, spread:.46, seed:149},
+  {on:3,at:.48, d:'M238 336 C 244 312, 246 294, 240 274', n:5, len:28, lean:64, w0:4,  w1:1.2, t0:.16,t1:1, dl:.93, spread:.42, seed:151},
+  // crown — three twigs off the leader, the middle one the highest point
+  {on:4,at:.60, d:'M195 300 C 184 276, 176 254, 178 224', n:5, len:28, lean:66, w0:3.5,w1:1.1, t0:.16,t1:1, dl:.96, spread:.42, seed:163},
+  {on:4,at:.66, d:'M195 296 C 206 272, 214 250, 212 220', n:5, len:28, lean:66, w0:3.5,w1:1.1, t0:.16,t1:1, dl:1.00,spread:.42, seed:173},
+  {on:4,at:1,   d:'M196 268 C 194 246, 194 224, 196 200', n:5, len:26, lean:70, w0:3.2,w1:1.1, t0:.16,t1:1, dl:1.04,spread:.40, seed:181},
+];
+
+/* The trunk: a filled silhouette, because taper is the whole job. 42px across at
+   the root flare, 4px where the leader takes over — a ratio a stroke of any
+   width cannot express. The lit ridge stops 30px of dark ink reading as a
+   cut-out. The ground is a soft cast shadow, not a line: a hard rule under the
+   tree would read as a UI divider between the picture and the copy. */
+const TRUNK =
+   '<g class="trunk-in">'
+ + '<path d="M174 509 C 179 497, 181 492, 183 480 C 186 452, 188 424, 190 396'
+ +         ' C 191.4 382, 192.6 374, 193.4 366 L 197.6 366 C 198.6 374, 200 382, 202 396'
+ +         ' C 204 424, 206 452, 209 480 C 211 492, 213 497, 217 509 Z" fill="var(--bark)"/>'
+ + '<path d="M186 496 C 189 458, 191 420, 193 380 C 194 362, 195 352, 196 346" fill="none"'
+ +       ' stroke="var(--bark-2)" stroke-width="3.6" opacity=".5" stroke-linecap="round"/>'
+ + '</g>';
+const GROUND = '<ellipse cx="195" cy="506" rx="76" ry="8" fill="var(--stem)" opacity=".13"/>'
+             + '<ellipse cx="195" cy="505" rx="34" ry="4.5" fill="var(--stem)" opacity=".14"/>';
+
+// SHIFT lifts the whole drawing off the authored ground line. The mockup needs
+// -16 to clear its wordmark; here the CTA block is shorter than the mockup's
+// (no home indicator), so the copy already sits ~35px lower and the tree can
+// stay put. Kept as a named constant because it is the one number to retune if
+// the CTA block ever changes height.
+const SAMPLES = 44, SHIFT = 0;
+
+function paint(){
+  const NS = 'http://www.w3.org/2000/svg';
+  svg.innerHTML = '';
+  const host = document.createElementNS(NS, 'g');
+  host.setAttribute('transform', 'translate(0 ' + SHIFT + ')');
+  svg.appendChild(host);
+  const base = document.createElementNS(NS,'g'), limbs = document.createElementNS(NS,'g'), leaves = document.createElementNS(NS,'g');
+  host.appendChild(base); host.appendChild(limbs); host.appendChild(leaves);
+
+  let defs = leafDefs(), limbHTML = '', leafHTML = '';
+  const geo = [];
+  const probe = document.createElementNS(NS, 'path');   // measured, never drawn
+  probe.setAttribute('fill','none'); probe.setAttribute('stroke','none');
+  limbs.appendChild(probe);
+
+  TREE.forEach((s, i) => {
+    probe.setAttribute('d', s.d);
+    let dx = 0, dy = 0;
+    if(s.on != null && geo[s.on]){
+      const pp = geo[s.on], at = pp[Math.min(pp.length-1, Math.round(s.at * (pp.length-1)))],
+            st = probe.getPointAtLength(0);
+      dx = at.x - st.x; dy = at.y - st.y;
+    }
+    const pts = samplePath(probe, SAMPLES, dx, dy); geo[i] = pts;
+    const id = 'jm' + i;
+    // the mask stroke must be wider than the ribbon everywhere, or growth shaves
+    // the limb's own edges off as it wipes
+    defs += '<mask id="' + id + '" maskUnits="userSpaceOnUse"><path class="grow" d="' + polyline(pts) + '"'
+          + ' stroke-width="' + (s.w0 + 4).toFixed(1) + '" style="--seg:' + pts.len.toFixed(1)
+          + ';--sdl:' + s.dl + 's;--sdur:' + (.7 + pts.len/950).toFixed(2) + 's"/></mask>';
+    limbHTML += '<path class="limb" d="' + ribbon(pts, s.w0, s.w1) + '" mask="url(#' + id + ')"/>';
+    if(s.n) leafHTML += frond(pts, s);
+  });
+
+  limbs.removeChild(probe);
+  // the trunk sits under every limb — branches emerge FROM it; leaves append
+  // after every limb, so depth here is paint order and nothing else
+  base.innerHTML = defs + GROUND + TRUNK;
+  limbs.innerHTML = limbHTML;
+  leaves.innerHTML = leafHTML;
+}
+paint();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

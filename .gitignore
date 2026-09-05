@@ -14,12 +14,24 @@ ios/App/App.xcodeproj/xcuserdata/
 .Rhistory
 
 # local snapshot kept on disk, not in history (outdated — see HANDOFF)
-app.backup-pre-redesign.html
+archive/
 
 # local Claude Code config (machine-local)
 .claude/
 # Supabase CLI scratch
 supabase/.temp/
 # stray pasted screenshots (not source)
+design/screenshots/
+# Mobbin reference exports — ~726MB of PNGs, reference only, never source.
+# See design/REVIEW_2026-08-04_mobbin.md for what was taken from them.
+design/Mobbin Ideas/
 IMG_*.PNG
 Screenshot*.png
+
+# SwiftPM build cache (native/ sources ARE tracked, .build is not)
+native/ios/**/.build/
+.build/
+# reference media — large, not source
+*.mp4
+# vendored MCP server, has its own git repo
+claude-talk-to-figma-mcp/

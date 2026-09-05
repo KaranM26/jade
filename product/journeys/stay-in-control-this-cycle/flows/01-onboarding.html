@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flow 01 · Onboarding — Jade</title>
+<style>
+/* journey skill — self-contained document styles. No external deps.
+   Inline this whole file into a style element in every generated page.
+   Never write an angle-bracket tag name in a comment here: the string that
+   closes a style element would terminate the stylesheet and break the page. */
+
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --r:10px; --r-sm:6px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}}
+:root[data-theme="dark"]{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}
+:root[data-theme="light"]{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 80px}
+
+/* ── header ── */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-bottom:26px}
+.top-in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.crumb{font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.top nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.top nav a{font:600 12.5px/1 var(--sans);color:var(--ink-2);text-decoration:none;
+  padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
+.top nav a:hover{border-color:var(--accent);color:var(--accent)}
+.top nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.top nav a[aria-current]{color:#0E1512}}
+:root[data-theme="dark"] .top nav a[aria-current]{color:#0E1512}
+
+h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:26px 0 6px;font-weight:680}
+h2{font-size:19px;letter-spacing:-.01em;margin:38px 0 12px;font-weight:660;
+  padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:14.5px;margin:22px 0 8px;font-weight:640}
+.lede{color:var(--ink-2);font-size:16px;max-width:70ch;margin:0 0 4px}
+.meta{color:var(--ink-3);font-size:12.5px;font-family:var(--mono);margin:8px 0 0}
+p{max-width:78ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:var(--surface-2);
+  border:1px solid var(--line-2);border-radius:var(--r-sm);padding:1px 5px}
+
+/* ── cards ── */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:16px 17px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 7px;display:flex;align-items:baseline;gap:8px}
+.card .n{font:700 11px/1 var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:99px;padding:4px 7px;letter-spacing:.04em}
+.card p{margin:0;font-size:14px;color:var(--ink-2)}
+.card p+p{margin-top:9px}
+.quote{border-left:3px solid var(--accent);padding:2px 0 2px 13px;margin:10px 0 0;
+  font-size:15px;color:var(--ink);font-style:italic}
+
+/* ── badges ── */
+.b{display:inline-block;font:600 10.5px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;
+  padding:4px 7px;border-radius:5px;white-space:nowrap;vertical-align:middle}
+.b-built{background:var(--built-bg);color:var(--built)}
+.b-partial{background:var(--partial-bg);color:var(--partial)}
+.b-missing{background:var(--missing-bg);color:var(--missing)}
+.b-drift{background:var(--drift-bg);color:var(--drift)}
+.b-neutral{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.assumption{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--ink);
+  border-radius:var(--r-sm);padding:2px 6px;font-size:13px}
+
+/* ── callouts ── */
+.callout{border-radius:var(--r);padding:13px 15px;margin:16px 0;font-size:14px;border:1px solid}
+.callout p{margin:0;max-width:none}.callout p+p{margin-top:8px}
+.callout .ct{font-weight:660;display:block;margin-bottom:4px}
+.c-warn{background:var(--warn-bg);border-color:var(--warn-line)}
+.c-note{background:var(--note-bg);border-color:var(--note-line)}
+
+/* ── tables ── */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
+th{background:var(--surface-2);font:640 11.5px/1.3 var(--sans);letter-spacing:.03em;
+  text-transform:uppercase;color:var(--ink-3);white-space:nowrap;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface-2)}
+td.num{font-family:var(--mono);color:var(--ink-3);white-space:nowrap}
+
+/* ── journey map: sticky row labels, stages scroll ── */
+.map{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.map-in{display:grid;min-width:max-content}
+.map-in>div{border-bottom:1px solid var(--line-2);padding:11px 13px;font-size:13px;
+  min-width:220px;background:var(--surface)}
+.map-in>.rl{position:sticky;left:0;z-index:2;min-width:132px;width:132px;
+  background:var(--surface-2);border-right:1px solid var(--line);
+  font:640 11px/1.3 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.map-in>.st{background:var(--surface-2);border-bottom:1px solid var(--line);padding:13px}
+.st .sn{font:700 10.5px/1 var(--mono);color:var(--ink-3);display:block;margin-bottom:5px}
+.st .sl{font-weight:660;font-size:14px;display:block;line-height:1.3}
+.st.mot{background:var(--accent-soft);box-shadow:inset 0 -2px 0 var(--accent)}
+.st.mot .sl{color:var(--accent)}
+.map-in>.feels{color:var(--ink-2);font-style:italic}
+.map-in>.fail{color:var(--missing)}
+.map-in>.opp{color:var(--accent)}
+
+/* ── blueprint: bands + the three lines ── */
+.bp{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.bp-in{display:grid;min-width:max-content}
+.bp-in>div{padding:11px 13px;font-size:13px;min-width:210px;border-bottom:1px solid var(--line-2)}
+.bp-in>.bl{position:sticky;left:0;z-index:2;min-width:124px;width:124px;background:var(--surface-2);
+  border-right:1px solid var(--line);font:640 11px/1.3 var(--sans);letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-3)}
+.bp-in>.hd{background:var(--surface-2);border-bottom:1px solid var(--line);font-weight:660;font-size:13.5px}
+.bp-in>.sep{grid-column:1/-1;min-width:0;padding:5px 13px;background:var(--bg);
+  border-top:1px dashed var(--accent);border-bottom:1px dashed var(--accent);
+  font:600 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  position:sticky;left:0}
+.bp-in>.evi{background:var(--surface-2)}
+.bp-in>.fail{color:var(--missing)}
+.bp-in>.edge{color:var(--ink-3);font-size:12.5px}
+
+/* ── flow diagram (pure CSS boxes + SVG connectors) ── */
+.flow{margin:18px 0;overflow-x:auto;padding:4px}
+.flow svg{display:block;min-width:min-content;max-width:100%;height:auto}
+.flow .nd{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.flow .nd-acc{fill:var(--accent-soft);stroke:var(--accent)}
+.flow .nd-bad{fill:var(--missing-bg);stroke:var(--missing)}
+.flow text{font:13px var(--sans);fill:var(--ink)}
+.flow text.sm{font-size:11px;fill:var(--ink-3);font-family:var(--mono)}
+.flow .ln{stroke:var(--ink-3);stroke-width:1.4;fill:none}
+.flow .ln-bad{stroke:var(--missing);stroke-dasharray:4 3}
+.flow .ar{fill:var(--ink-3)}
+
+/* ── ranked list ── */
+.rank{list-style:none;counter-reset:r;padding:0;margin:14px 0}
+.rank li{counter-increment:r;position:relative;padding:12px 14px 12px 46px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px}
+.rank li::before{content:counter(r);position:absolute;left:13px;top:12px;width:22px;height:22px;
+  border-radius:50%;background:var(--accent);color:#fff;font:700 12px/22px var(--mono);text-align:center}
+@media (prefers-color-scheme:dark){.rank li::before{color:#0E1512}}
+:root[data-theme="dark"] .rank li::before{color:#0E1512}
+.rank .rt{font-weight:640;display:block;margin-bottom:3px}
+.rank .rw{color:var(--ink-2);font-size:13.5px}
+
+/* ── checklist ── */
+.chk{list-style:none;padding:0;margin:14px 0}
+.chk li{padding:9px 0 9px 28px;border-bottom:1px solid var(--line-2);position:relative;font-size:14px}
+.chk li::before{content:"";position:absolute;left:2px;top:12px;width:13px;height:13px;
+  border:1.5px solid var(--ink-3);border-radius:3px}
+
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
+  color:var(--ink-3);font-size:12.5px;font-family:var(--mono)}
+
+@media (max-width:640px){
+  h1{font-size:24px}.wrap{padding:0 14px 60px}.top-in{padding:10px 14px}
+}
+@media print{
+  .top{position:static;backdrop-filter:none}.map,.bp,.tw,.flow{overflow:visible}
+  body{background:#fff}.card{break-inside:avoid}
+}
+
+</style>
+</head><body>
+<header class="top"><div class="top-in">
+  <span class="crumb">Jade &middot; stay in control this cycle</span>
+  <nav>
+    <a href="../index.html">Overview</a>
+    <a href="../01-frame.html">1 · Frame</a>
+    <a href="../02-journey-map.html">2 · Map</a>
+    <a href="../../../research/mobbin-patterns.html">Patterns</a>
+    <a href="../03-blueprint.html">3 · Blueprint</a>
+    <a href="../04-build-plan.html">4 · Build plan</a>
+    <a href="index.html">Flows</a>
+  </nav>
+</div></header>
+<div class="wrap">
+<h1>Flow 01 · Onboarding</h1>
+<p class="lede">Eleven steps that already exist and mostly work. This flow does not rebuild them — it fixes the one place the funnel leaks (the deferral at the data step), tightens three steps against patterns the category has already settled, and makes the assistant’s first appearance carry the wedge it is supposed to carry.</p>
+<p class="meta">Stage 2 · gap G5, G13 · Pass 2 · code: <code>ONB_STEPS</code>, <code>onbRender()</code>, <code>onbFinalizeWrite()</code>, <code>NOTIF_RULES</code></p>
+
+<h2>1 · The job</h2>
+<div class="grid">
+  <div class="card"><h3>Who</h3><p>Salaried, AT/DE, just installed. Not in crisis, not a spreadsheet person. Has about two minutes of patience and one open question: <em>is this going to fit my money, or is it another calendar-month tracker?</em></p></div>
+  <div class="card"><h3>Trigger</h3><p>First launch after sign-up. Almost never at payday — which matters, because the first number they see will be a projection, not a result.</p></div>
+  <div class="card"><h3>Done</h3><p>They land on Overview with a cycle budget that looks like their real money, and at least one data rail either connected or knowingly deferred <em>with a way back</em>.</p></div>
+  <div class="card"><h3>What it must not do</h3><p>Ask for a number cold. Ask why before it has earned the question. Or let someone reach the end with no data and no route to any.</p></div>
+</div>
+
+<h2>2 · The eleven steps as they stand</h2>
+<p>Steps are data — <code>ONB_STEPS</code> — and the engine never hard-codes one. Anything below that changes a step is an edit to that array, never to <code>onbRender()</code>.</p>
+
+<div class="tw"><table>
+<thead><tr><th class="num">#</th><th>Step id</th><th>Asks</th><th>Anchored?</th><th>Change</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td><code>welcome</code></td><td>Nothing — sets expectations, “about two minutes”</td><td>—</td><td><span class="b b-built">keep</span></td></tr>
+<tr><td class="num">2</td><td><code>name_place</code></td><td>Name, country → sets currency and locale</td><td>—</td><td><span class="b b-built">keep</span></td></tr>
+<tr><td class="num">3</td><td><code>goal</code></td><td>What should Jade help with most</td><td>Labels, not situations</td><td><span class="b b-drift">rewrite as situations</span> — Cleo’s pattern</td></tr>
+<tr><td class="num">4</td><td><code>income</code></td><td>Net income + cycle start day</td><td>No live feedback under the field</td><td><span class="b b-partial">add live preview</span> — Tomorrow’s pattern</td></tr>
+<tr><td class="num">5</td><td><code>stability</code></td><td>Steady / varies / irregular</td><td>—</td><td><span class="b b-built">keep</span> · but see D-irregular below</td></tr>
+<tr><td class="num">6</td><td><code>fixed_costs</code></td><td>Rent, phone, gym</td><td><strong>Yes</strong> — <code>onbFixedPreview()</code> computes live</td><td><span class="b b-built">keep</span> — this is the step the others should copy</td></tr>
+<tr><td class="num">7</td><td><code>gap</code></td><td>Anything owed — family, savings</td><td>—</td><td><span class="b b-built">keep</span></td></tr>
+<tr><td class="num">8</td><td><code>connect_data</code></td><td>Bank or file — Next means “later”</td><td>—</td><td><span class="b b-missing">the leak</span> — see §3</td></tr>
+<tr><td class="num">9</td><td><code>ai_intro</code></td><td>Situation + free text, optional live AI reflection</td><td>—</td><td><span class="b b-partial">make it act, not answer</span></td></tr>
+<tr><td class="num">10</td><td><code>modules</code></td><td>Confirms the module set from <code>journeyPreset()</code></td><td>—</td><td><span class="b b-built">keep</span> — writes the profile on leave</td></tr>
+<tr><td class="num">11</td><td><code>first_look</code> + <code>nudges</code></td><td>Shows the real cycle budget, then asks for notifications</td><td><strong>Yes</strong> — real computed budget and per-day figure</td><td><span class="b b-partial">add re-request path</span> (G13)</td></tr>
+</tbody></table></div>
+
+<h2>3 · Patterns borrowed</h2>
+<div class="tw"><table>
+<thead><tr><th>Source</th><th>What they do</th><th>What Jade takes</th><th>What Jade refuses</th></tr></thead>
+<tbody>
+<tr><td><strong>Rocket Money</strong></td><td>Savings target as a slider anchored to a fact — “is 6% of your income”</td><td>The principle: no number is asked cold. Step 4 gains a live line under the field.</td><td>The slider itself — Jade asks for real figures, not targets.</td></tr>
+<tr><td><strong>Tomorrow</strong></td><td>Asks net salary, computes the recommendation live underneath as you type</td><td>Exactly this, on <code>income</code>: “≈ €X/day once fixed costs come out” updating on input.</td><td>—</td></tr>
+<tr><td><strong>Cleo</strong></td><td>Four goals written as four <em>situations</em>, each explaining what happens next</td><td>Rewrites step 3: each option says what Jade will do differently. <code>ONB_SITUATIONS</code> already does this at step 9 — step 3 should match it.</td><td>The meme persona. Wrong actor, wrong moment, and it does not survive German.</td></tr>
+<tr><td><strong>Satispay</strong></td><td>Preset chips plus a <em>visible</em> Skip — a first-class button, not a grey link</td><td>Jade already has this: <code>onb.connect.later</code> is the primary Next. Keep it visible.</td><td>—</td></tr>
+<tr><td><strong>Deel, Shopify, monday.com</strong></td><td>A setup checklist that survives the session and shows what is left</td><td><strong>The fix for the leak.</strong> Deferring leaves a checklist, not silence.</td><td>Percentage-complete gamification. A progress ring on someone’s finances is the wrong register.</td></tr>
+<tr><td><strong>All four onboarding apps</strong></td><td>Progress always visible — bar or dots</td><td>Already built: <code>onb-progress</code> plus “n/11”.</td><td>—</td></tr>
+</tbody></table></div>
+
+<div class="callout c-note">
+  <span class="ct">The gap nobody in the sample filled</span>
+  <p>Every app studied lets you skip the data step. <strong>Not one leaves a trace that brings you back.</strong> That makes the resumable deferral not a repair of Jade’s funnel but a category-level differentiator — and it costs one local key, one card, one screen and one notification rule.</p>
+</div>
+
+<h2>4 · The leak, and the fix</h2>
+
+<div class="flow"><svg viewBox="0 0 1170 296" role="img" aria-label="Flow: at the connect-data step the user either connects a bank, imports a file, or defers. Connecting or importing leads to a populated app. Deferring today leads to an empty app and silence, a dead end. The fix routes deferral into a setup checklist that leads back to the rails.">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" class="ar"/></marker></defs>
+
+  <rect class="nd" x="20" y="112" width="180" height="54" rx="9"/>
+  <text x="110" y="136" text-anchor="middle">Step 8 · connect data</text>
+  <text x="110" y="153" text-anchor="middle" class="sm">two doors + “later”</text>
+
+  <rect class="nd" x="250" y="20" width="180" height="54" rx="9"/>
+  <text x="340" y="44" text-anchor="middle">Bank rail</text>
+  <text x="340" y="61" text-anchor="middle" class="sm">via trust screen · Flow 02</text>
+
+  <rect class="nd" x="250" y="112" width="180" height="54" rx="9"/>
+  <text x="340" y="144" text-anchor="middle">File or receipt rail</text>
+
+  <rect class="nd nd-bad" x="250" y="204" width="180" height="54" rx="9"/>
+  <text x="340" y="228" text-anchor="middle">“I’ll add data later”</text>
+  <text x="340" y="245" text-anchor="middle" class="sm">today: no residue</text>
+
+  <rect class="nd nd-acc" x="480" y="66" width="180" height="54" rx="9"/>
+  <text x="570" y="98" text-anchor="middle">Populated app</text>
+
+  <rect class="nd nd-bad" x="480" y="204" width="180" height="54" rx="9"/>
+  <text x="570" y="228" text-anchor="middle">Empty app,</text>
+  <text x="570" y="245" text-anchor="middle">then silence</text>
+
+  <rect class="nd" x="710" y="204" width="180" height="54" rx="9"/>
+  <text x="800" y="228" text-anchor="middle">Setup card on Overview</text>
+  <text x="800" y="245" text-anchor="middle" class="sm">the fix · persistent</text>
+
+  <rect class="nd" x="940" y="204" width="180" height="54" rx="9"/>
+  <text x="1030" y="228" text-anchor="middle">Setup checklist</text>
+  <text x="1030" y="245" text-anchor="middle" class="sm">four rails, own states</text>
+
+  <path class="ln" d="M200 139 H225 V47 H250" marker-end="url(#a)"/>
+  <path class="ln" d="M200 139 H250" marker-end="url(#a)"/>
+  <path class="ln ln-bad" d="M200 139 H225 V231 H250" marker-end="url(#a)"/>
+  <text x="228" y="196" class="sm">defers</text>
+  <path class="ln" d="M430 47 H455 V93 H480" marker-end="url(#a)"/>
+  <path class="ln" d="M430 139 H455 V93 H480" marker-end="url(#a)"/>
+  <path class="ln ln-bad" d="M430 231 H480" marker-end="url(#a)"/>
+  <path class="ln" d="M660 231 H710" marker-end="url(#a)"/>
+  <text x="685" y="223" text-anchor="middle" class="sm">fix</text>
+  <path class="ln" d="M890 231 H940" marker-end="url(#a)"/>
+  <path class="ln" d="M1030 204 V176 H570 V120" marker-end="url(#a)"/>
+  <text x="800" y="170" text-anchor="middle" class="sm">resumes a rail</text>
+</svg></div>
+
+<h3>Setup card — Overview</h3>
+<p>Appears whenever <code>jade_setup_v1.deferred</code> is set and no transaction has ever landed. It sits above the hero, because a hero built on no data is not worth reading.</p>
+<div class="tw"><table>
+<thead><tr><th>Property</th><th>Spec</th></tr></thead>
+<tbody>
+<tr><td>Appears when</td><td>Onboarding completed <strong>and</strong> <code>transactions.length === 0</code>. Not on a timer — on a fact.</td></tr>
+<tr><td>Primary action</td><td>“Add your spending” → setup checklist</td></tr>
+<tr><td>Dismiss</td><td>Yes, but it returns after the next cycle boundary. <strong>A dismissal is a “not now”, not a “never”.</strong> A second dismissal in the same cycle hides it until the cycle after.</td></tr>
+<tr><td>Never</td><td>Blocks the app, counts down, or shows a percentage.</td></tr>
+</tbody></table></div>
+
+<h3>Setup checklist — screen</h3>
+<p>Four rows, each with its own state. The point is that a rail half-done reads as half-done rather than as nothing.</p>
+<div class="tw"><table>
+<thead><tr><th>Row</th><th>States</th><th>Row action</th></tr></thead>
+<tbody>
+<tr><td><strong>Connect a bank</strong></td><td>not started · needs Autopilot · connected · expired</td><td>Trust screen → bank picker (Flow 02)</td></tr>
+<tr><td><strong>Import a statement</strong></td><td>not started · 1 imported · free AI import used this month</td><td>Import modal, file tab</td></tr>
+<tr><td><strong>Snap a receipt</strong></td><td>not started · n scanned</td><td>Receipt scan</td></tr>
+<tr><td><strong>Add one by hand</strong></td><td>not started · n added</td><td>Add-transaction sheet</td></tr>
+</tbody></table></div>
+<p>Following Telegram’s pattern, <strong>every row shows its current value on the right</strong> — the state is readable without opening anything. That single convention is what makes this a checklist rather than a menu.</p>
+
+<h2>5 · Copy</h2>
+<p>English shown; every string needs its DE pair in the same commit, and all of them run through the <code>{app}</code> token — the word “Jade” is never hardcoded in a string.</p>
+<div class="tw"><table>
+<thead><tr><th>Key</th><th>English</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td><code>onb.income.live</code></td><td>“≈ {amt}/day to spend, once your fixed costs come out.”</td><td>Updates on input. Suppressed until income &gt; 0 — a flickering €0 anchors nothing.</td></tr>
+<tr><td><code>onb.goal.control</code></td><td>“Money keeps disappearing and I don’t know where.” → <em>{app} leads with what’s left, not what you spent.</em></td><td>Situation, then the consequence. DE is ~20% longer — the option button must wrap to two lines by design, not by accident.</td></tr>
+<tr><td><code>setup.card.title</code></td><td>“{app} has nothing to work with yet”</td><td>States the fact. Does not scold.</td></tr>
+<tr><td><code>setup.card.body</code></td><td>“Your cycle budget is a plan until some real spending lands. Two minutes closes it.”</td><td>Names why the number can’t be trusted yet — which is honest and also the argument.</td></tr>
+<tr><td><code>setup.nudge.title</code></td><td>“Still want to finish setting up?”</td><td><strong>Fires once</strong>, 48h after deferral, then never again.</td></tr>
+<tr><td><code>notif.reask</code></td><td>“Nudges are off. Turn them on for payday, pace and cycle close.”</td><td>Settings → Notifications, when permission was declined (G13).</td></tr>
+</tbody></table></div>
+
+<h2>6 · Code that changes</h2>
+<div class="tw"><table>
+<thead><tr><th>Where</th><th>Change</th><th>Kind</th></tr></thead>
+<tbody>
+<tr><td><code>ONB_STEPS[goal].render</code></td><td>Options become situations with a consequence line; reuse the <code>onb-choice</code> markup already used at <code>ai_intro</code></td><td>edit</td></tr>
+<tr><td><code>ONB_STEPS[income]</code></td><td>Add a live preview element and wire it on <code>input</code>, mirroring <code>onbFixedPreview()</code></td><td>edit</td></tr>
+<tr><td><code>ONB_STEPS[connect_data]</code></td><td>Bank door routes through the trust screen; deferral writes <code>jade_setup_v1</code></td><td>edit</td></tr>
+<tr><td><code>onbFinish()</code></td><td>Write the deferral state when no rail was completed</td><td>edit</td></tr>
+<tr><td>New <code>renderSetupCard()</code></td><td>Overview card, above the hero</td><td>new</td></tr>
+<tr><td>New <code>renderSetupChecklist()</code></td><td>Four-row screen, values on the right</td><td>new</td></tr>
+<tr><td><code>NOTIF_RULES</code></td><td>Seventh rule <code>setup_nudge</code>. Rules are data — append, don’t touch the scheduler.</td><td>new</td></tr>
+<tr><td>Settings → Notifications</td><td>Re-request path when permission was denied; <code>notifyAPI.request()</code> must be called from the tap itself, never on boot</td><td>edit</td></tr>
+<tr><td>Demo shim</td><td>Demo starts populated, so the card must not appear there — guard on <code>DEMO</code></td><td>edit</td></tr>
+</tbody></table></div>
+
+<h2>7 · Edge and failure</h2>
+<div class="tw"><table>
+<thead><tr><th>State</th><th>What shows</th></tr></thead>
+<tbody>
+<tr><td><em>Bank round-trip mid-onboarding</em></td><td>Already handled: <code>ONB_KEY</code> persists the draft across the Safari trip and <code>startOnboarding()</code> resumes at the right step. <strong>Do not break this</strong> — it is the least obvious correct thing in the flow.</td></tr>
+<tr><td><em>Free tier picks the bank door</em></td><td>The door says “Autopilot” before the tap. After the tap, the paywall — never a bank list that then refuses.</td></tr>
+<tr><td><em>Income entered as 0 or skipped</em></td><td>Budget is meaningless; <code>first_look</code> must say “add your income to see this” rather than showing €0.</td></tr>
+<tr><td><em>Irregular income selected</em></td><td>Stability is captured and feeds <code>journeyPreset()</code>, but the cycle model still assumes one fixed day. <span class="assumption">ASSUMPTION: acceptable for v1 — the actor is defined as monthly-on-a-fixed-day. Revisit only if real users contradict it.</span></td></tr>
+<tr><td><em>Notification permission denied</em></td><td>Onboarding completes normally. Settings must be able to re-ask, and until it can, Stage 1 does not exist for that user (G13).</td></tr>
+<tr><td><em>Profile write fails</em></td><td>Already handled at <code>onbFinalizeWrite()</code> — blocks the advance and surfaces the error rather than losing the draft.</td></tr>
+</tbody></table></div>
+
+<h2>8 · Done when</h2>
+<ul class="chk">
+  <li>Typing an income shows a live per-day line under the field, and it disappears again if the field is cleared.</li>
+  <li>Each goal option states what {app} will do differently — in German too, without truncation.</li>
+  <li>Deferring at step 8 lands on Overview with a setup card above the hero.</li>
+  <li>Force-quit, reopen the next day: the card is still there and the checklist still knows which rails are open.</li>
+  <li>Dismissing the card hides it for the rest of the cycle and it returns at the next boundary.</li>
+  <li>Exactly one setup nudge arrives, 48 hours after deferral. Waiting a further week produces none.</li>
+  <li>Completing any rail removes the card immediately, without a reopen.</li>
+  <li>Starting the bank rail mid-onboarding and returning from Safari resumes at step 8, draft intact.</li>
+  <li>Declining notifications, then enabling them in Settings, produces a real notification.</li>
+  <li><code>?demo=1</code> never shows the setup card.</li>
+</ul>
+</div>
+<footer>product/journeys/stay-in-control-this-cycle/flows/01-onboarding.html &middot; /journey skill</footer>
+</body></html>

@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════
-// FINLY CLOUD - "bank" Edge Function (Enable Banking)
+// JADE CLOUD - "bank" Edge Function (Enable Banking)
 // Talks to api.enablebanking.com with an RS256 JWT signed by the
 // application private key. The key never reaches the browser.
 //
@@ -56,7 +56,7 @@ function json(payload: unknown, status = 200): Response {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   try {
-    // verify the Finly user
+    // verify the Jade user
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_ANON_KEY")!,

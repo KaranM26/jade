@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>finly — design directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#16171C; --panel:#1D1F26; --panel-2:#23252E; --line:rgba(255,255,255,.09);
+  --ink:#F0F1F5; --ink-2:#A6AAB8; --ink-3:#71768A; --ink-4:#4E5265;
+  --accent:#7B84FF; --acid:#BAFEB5; --peach:#FFB590; --pos:#4ADE80; --neg:#FF8573;
+  --mono:'Courier Prime',ui-monospace,Menlo,monospace;
+  --font:'DM Sans',-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.55;
+  background-image:radial-gradient(700px 400px at 15% -5%,rgba(123,132,255,.14),transparent 65%),
+                   radial-gradient(600px 380px at 92% 4%,rgba(255,181,144,.07),transparent 62%)}
+.page{max-width:1180px;margin:0 auto;padding:56px 28px 90px}
+
+h1{font-size:34px;font-weight:700;letter-spacing:-1.1px;line-height:1.12}
+.lede{font-size:15px;color:var(--ink-2);max-width:680px;margin-top:12px}
+.eyebrow{font:700 10.5px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+
+h2{font-size:19px;font-weight:700;letter-spacing:-.4px;margin-bottom:6px}
+.sec{margin-top:56px}
+.sec-sub{font-size:13.5px;color:var(--ink-3);max-width:720px;margin-bottom:20px}
+
+.diag{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:22px}
+.d{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px 16px}
+.d h3{font-size:12.5px;font-weight:700;margin-bottom:5px}
+.d p{font-size:12px;color:var(--ink-3);line-height:1.5}
+.d .v{font:700 11px var(--mono);color:var(--accent);letter-spacing:.02em;margin-top:8px;display:block}
+
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:12.5px}
+th{text-align:left;font:700 9.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-4);
+  padding:11px 14px;border-bottom:1px solid var(--line);background:var(--panel-2)}
+td{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top;color:var(--ink-2)}
+tr:last-child td{border-bottom:none}
+td:first-child{color:var(--ink);font-weight:600;white-space:nowrap}
+td.m{font-family:var(--mono);font-size:11.5px;color:var(--ink-3)}
+td .up{color:var(--pos);font-weight:700}
+.scrollx{overflow-x:auto;border-radius:14px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(228px,1fr));gap:18px;margin-top:24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;
+  display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.22,1,.36,1),border-color .3s,box-shadow .3s}
+.card:hover{transform:translateY(-4px);border-color:rgba(123,132,255,.4);box-shadow:0 22px 44px -18px rgba(0,0,0,.7)}
+.prev{height:300px;overflow:hidden;position:relative;background:#0E0F13;border-bottom:1px solid var(--line)}
+.prev iframe{position:absolute;top:0;left:50%;margin-left:-103px;width:470px;height:1080px;border:0;
+  transform:scale(.44);transform-origin:top left;pointer-events:none}
+.card-b{padding:13px 15px 15px}
+.card-k{font:700 9.5px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-4)}
+.card-t{font-size:15px;font-weight:700;letter-spacing:-.3px;margin:4px 0 5px}
+.card-d{font-size:11.5px;color:var(--ink-3);line-height:1.5}
+.card-s{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.tag{font:700 9px var(--mono);letter-spacing:.06em;padding:3px 7px;border-radius:4px;background:rgba(255,255,255,.06);color:var(--ink-2);border:1px solid var(--line)}
+.tag.a{background:rgba(123,132,255,.14);color:#A8AEFF;border-color:rgba(123,132,255,.25)}
+
+.rec{background:linear-gradient(150deg,rgba(123,132,255,.13),rgba(123,132,255,.03));border:1px solid rgba(123,132,255,.28);
+  border-radius:16px;padding:20px 22px;margin-top:26px}
+.rec h3{font-size:14px;font-weight:700;margin-bottom:9px;display:flex;align-items:center;gap:9px}
+.rec h3 i{font-style:normal;font:700 9px var(--mono);letter-spacing:.12em;background:var(--accent);color:#14151A;padding:3px 7px;border-radius:4px}
+.rec ol{margin:0 0 0 17px;font-size:13px;color:var(--ink-2)}
+.rec li{margin-bottom:7px}
+.rec li b{color:var(--ink)}
+.rec code{font-family:var(--mono);font-size:11.5px;background:rgba(0,0,0,.3);padding:1px 5px;border-radius:3px;color:#A8AEFF}
+
+.foot{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-4);line-height:1.7}
+.foot code{font-family:var(--mono);color:var(--ink-3)}
+@media(max-width:640px){h1{font-size:26px}.page{padding:36px 18px 60px}}
+</style></head>
+<body><div class="page">
+
+<div class="eyebrow">finly · design exploration · 28 Jul 2026</div>
+<h1>Four ways finly could stop reading as raw.</h1>
+<p class="lede">Decoded from the twelve <code>.fig</code> files in <b>Design elements/</b> — not by eye, but by parsing the Figma binaries and measuring what the reference designs actually do with radius, elevation, type and density. Each direction below is a live HTML mockup of finly's Cycle screen.</p>
+
+<div class="sec">
+  <h2>The diagnosis</h2>
+  <p class="sec-sub"><b>4 levels.fig</b> turned out to be the same landing page rebuilt at four escalating levels of polish. Measuring Level 1 against Level 4 gives a literal recipe for "raw → refined" — and finly currently scores as Level 1 on three of the four axes.</p>
+
+  <div class="scrollx"><table>
+    <tr><th>Axis</th><th>Level 1 (raw)</th><th>Level 4 (refined)</th><th>finly today</th><th>Verdict</th></tr>
+    <tr><td>Corner radii</td><td class="m">18 · 100 — two values</td><td class="m">3·4·5·8·9·12·16·20 nested</td><td class="m">26 · 18 · 99</td><td>Too round, too uniform</td></tr>
+    <tr><td>Elevation</td><td class="m">zero shadows</td><td class="m">4-layer stacks @ .04–.07</td><td class="m">1 diffuse shadow @ .20</td><td>One flat elevation</td></tr>
+    <tr><td>Type ramp</td><td class="m">16 · 18 · 20 · 24 · 32</td><td class="m">7 · 9 · 10 · 11 · 13 · 14 · 18</td><td class="m">10 · 11 · 12.5 · 14 · 25 · 54</td><td>Gap at the bottom</td></tr>
+    <tr><td>Density</td><td class="m">94 nodes / page</td><td class="m">3,366 nodes / page</td><td class="m">11 stacked panels</td><td>Spread, not grouped</td></tr>
+    <tr><td>Palette</td><td class="m">3 fills</td><td class="m">56 fills</td><td class="m">4 palettes × light/dark</td><td class="up">Already strong</td></tr>
+  </table></div>
+
+  <div class="diag">
+    <div class="d"><h3>Radius is the loudest tell</h3><p>Level 4's most-used radius is <b>5px</b>, used 378 times in the Mobile App UI kit. finly puts 26px on every card, so nothing nests and everything reads as the same object.</p><span class="v">26px → 16 / 12 / 9 / 5</span></div>
+    <div class="d"><h3>One shadow ≠ elevation</h3><p>Refined files never use a single shadow. They stack 4 at 4–7% opacity so the falloff is physical. finly uses one at 20%, which reads as a sticker.</p><span class="v">y1 · y5 · y12 · y40</span></div>
+    <div class="d"><h3>Nothing is grouped</h3><p>Eleven separate glass panels means eleven equal-weight objects. Grouped cards with hairline separators create hierarchy for free.</p><span class="v">11 panels → 3 groups</span></div>
+    <div class="d"><h3>Nothing moves</h3><p><b>Swipe Anims.fig</b> is 45 slides of gesture patterns. finly has <code>transition</code> on hover and a <code>scale(.98)</code> on tap — that is the entire motion system.</p><span class="v">→ Direction D</span></div>
+  </div>
+</div>
+
+<div class="sec">
+  <h2>The four directions</h2>
+  <p class="sec-sub">All five screens show the identical cycle — €842.30 left of an €1,850 budget, 11 days remaining, eating out €28.90 over — so the only variable is the design.</p>
+
+  <div class="grid">
+    <a class="card" href="00-baseline.html">
+      <div class="prev"><iframe src="00-baseline.html" loading="lazy" title="Baseline"></iframe></div>
+      <div class="card-b"><div class="card-k">Control</div><div class="card-t">Baseline</div>
+        <div class="card-d">finly exactly as it ships. The control for every comparison below.</div>
+        <div class="card-s"><span class="tag">26px glass</span><span class="tag">54px hero</span><span class="tag">11 panels</span></div></div>
+    </a>
+    <a class="card" href="01-refined.html">
+      <div class="prev"><iframe src="01-refined.html" loading="lazy" title="Refined"></iframe></div>
+      <div class="card-b"><div class="card-k">Direction A</div><div class="card-t">Refined</div>
+        <div class="card-d">The Level-4 recipe applied to finly's own palette. Not one hue changes — only radius, elevation, type ramp and grouping.</div>
+        <div class="card-s"><span class="tag a">lowest risk</span><span class="tag">nested radii</span><span class="tag">rhythm rail</span></div></div>
+    </a>
+    <a class="card" href="02-ledger.html">
+      <div class="prev"><iframe src="02-ledger.html" loading="lazy" title="Ledger"></iframe></div>
+      <div class="card-b"><div class="card-k">Direction B</div><div class="card-t">Ledger</div>
+        <div class="card-d">From <b>Kill boring designs</b>: zero shadows, 1.5px black rules, acid green, and every figure set in mono. finly as a financial instrument.</div>
+        <div class="card-s"><span class="tag">high contrast</span><span class="tag">mono figures</span><span class="tag">no depth</span></div></div>
+    </a>
+    <a class="card" href="03-nocturne.html">
+      <div class="prev"><iframe src="03-nocturne.html" loading="lazy" title="Nocturne"></iframe></div>
+      <div class="card-b"><div class="card-k">Direction C</div><div class="card-t">Nocturne</div>
+        <div class="card-d">From the <b>Mobile App UI</b> iPhone kit — its real dark variable set, 5px house radius, .09 hairlines, 70px background blur.</div>
+        <div class="card-s"><span class="tag">dark-first</span><span class="tag">DM Sans</span><span class="tag">native feel</span></div></div>
+    </a>
+    <a class="card" href="04-fluid.html">
+      <div class="prev"><iframe src="04-fluid.html" loading="lazy" title="Fluid"></iframe></div>
+      <div class="card-b"><div class="card-k">Direction D</div><div class="card-t">Fluid <span style="color:var(--pos)">· interactive</span></div>
+        <div class="card-d">From <b>Swipe Anims</b>. Direction A's pixels plus motion: count-up, snap deck, drag-to-reveal rows, morphing sheet, sliding tabs.</div>
+        <div class="card-s"><span class="tag a">try this one</span><span class="tag">gestures</span><span class="tag">spring easing</span></div></div>
+    </a>
+  </div>
+</div>
+
+<div class="rec">
+  <h3><i>Recommendation</i> Ship A + D, keep B and C as evidence</h3>
+  <ol>
+    <li><b>Direction A is a token-level change.</b> Radius, shadow and type-ramp variables already exist in <code>app.html</code>'s <code>:root</code>. Swapping <code>--glass-shadow</code> for a 4-layer ramp and <code>border-radius:26px</code> for a nested 16/12/9/5 scale touches the stylesheet, not the render functions.</li>
+    <li><b>Then merge the panels.</b> The single largest visual gain is turning eleven <code>.glass-soft</code> panels into three grouped cards with <code>1px var(--hairline)</code> separators. This changes markup in <code>renderCycle()</code> only.</li>
+    <li><b>Direction D is where "fluidity" actually lives.</b> The count-up, staggered entry and sliding tab indicator are ~60 lines of CSS plus a small JS helper. Drag-to-reveal on <code>.txn-row</code> is the one genuinely new interaction and would matter most on the native iOS build.</li>
+    <li><b>B and C are strategy, not polish.</b> Ledger is a different product personality; Nocturne is a real answer for dark mode if you decide finly is a dark-first app. Both are worth keeping to argue against.</li>
+  </ol>
+</div>
+
+<div class="foot">
+  Mockups are standalone HTML — open directly, or serve the folder with <code>npm run serve</code> if the previews above stay blank (some browsers block <code>file://</code> iframes).<br>
+  Source data parsed from <code>Design elements/*.fig</code> · Figma <code>fig-kiwi</code> binaries, schema versions 87–106 · raw-deflate schema block, zstd data block.
+</div>
+
+</div></body></html>

@@ -1,0 +1,502 @@
+<h1>Service blueprint — “Stay in control this cycle”</h1>
+<p class="lede">The journey seen from behind the counter. For every step the actor takes: what they see, what the product visibly does, what runs out of sight, and what has to exist underneath. Reverse mode — every cell is badged against the code that exists today, so this doubles as the gap register.</p>
+<p class="meta">Drafted 2026-07-30 · 8 stages · 31 steps · sources: web/app.html · supabase/functions/* · HANDOFF.md · <a href="../../research/mobbin-patterns.html">pattern research</a></p>
+
+<div class="callout c-warn">
+  <span class="ct">The privacy line runs through this whole document</span>
+  <p>Support cells marked <strong>⚠ leaves device</strong> are the only places anything crosses off the phone. There are exactly five: the AI calls (question + a computed context summary), bank sync via Enable Banking, the merchant-dict contribution (names + base category only, k-anonymous), market data lookups (tickers only), and auth. <strong>Every new one is a decision for Karan, not a detail.</strong> Nothing in this blueprint adds a sixth.</p>
+</div>
+
+<h2>Stage 1 · Money lands</h2>
+<p>The actor is trying to find out how much of the salary that just arrived is actually theirs to spend.</p>
+
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(4,minmax(210px,1fr))">
+  <div class="bl hd"></div>
+  <div class="hd">1.1 Salary hits the account</div>
+  <div class="hd">1.2 Gets a payday nudge</div>
+  <div class="hd">1.3 Opens Jade, sees a fresh cycle</div>
+  <div class="hd">1.4 Sets the shape of the month</div>
+
+  <div class="bl">Evidence</div>
+  <div class="evi">Bank’s own push. Not Jade’s.</div>
+  <div class="evi">Notification naming the new cycle budget in currency</div>
+  <div class="evi">Rail resets to empty; hero restates the budget; “day 1 of 30”</div>
+  <div class="evi">Weekly allowance and per-day figure both restate</div>
+
+  <div class="bl">Actor action</div>
+  <div>Notices money arrived. Opens the banking app, not Jade.</div>
+  <div>Taps the nudge, or ignores it</div>
+  <div>Reads the number</div>
+  <div>Adjusts fixed costs or a savings target, or does nothing</div>
+
+  <div class="sep">line of interaction</div>
+
+  <div class="bl">Frontstage</div>
+  <div><span class="b b-neutral">n/a</span> Jade is not present. This is the one moment the product has no surface.</div>
+  <div><span class="b b-built">built</span> <code>cycle_start</code> local notification, 09:00 on the cycle boundary, scheduled two cycles ahead</div>
+  <div><span class="b b-built">built</span> Overview: <code>heroAmt()</code> + <code>cycleRail(d)</code>. Zero-spend cycles fall back to the flat bar rather than a row of identical stubs.</div>
+  <div><span class="b b-built">built</span> Plan tab: safe-to-spend, per-week allowance, upcoming fixed costs</div>
+
+  <div class="sep">line of visibility</div>
+
+  <div class="bl">Backstage</div>
+  <div><span class="b b-neutral">n/a</span></div>
+  <div><span class="b b-built">built</span> <em>Trigger: schedule.</em> <code>rescheduleNotifications()</code> rebuilds all five rules from <code>NOTIF_RULES</code> on boot and on data change</div>
+  <div><span class="b b-built">built</span> <em>Trigger: user action.</em> <code>buildB()</code> recomputes the cycle from <code>cycle_day</code>; <code>cycleBoundsOffset</code> derives the boundary</div>
+  <div><span class="b b-built">built</span> <em>Trigger: user action.</em> <code>planCalc()</code>; profile write via the local shim</div>
+
+  <div class="sep">line of internal interaction</div>
+
+  <div class="bl">Support</div>
+  <div>The bank’s own app</div>
+  <div>Capacitor <code>LocalNotifications</code> (native) / Web Notifications / no-op. Device only — <strong>no push server exists and none is wanted.</strong></div>
+  <div><code>profiles.cycle_day</code>, <code>transactions</code>, both in the encrypted local store</div>
+  <div><code>profiles.income</code>, <code>fixed_expenses</code>, <code>savings</code></div>
+
+  <div class="bl">Fails when</div>
+  <div class="fail">Income is irregular or paid twice a month — the whole boundary model assumes one fixed day</div>
+  <div class="fail">Notifications were declined at onboarding: <strong>there is then no payday contact at all</strong>, and Stage 1 silently ceases to exist</div>
+  <div class="fail"><code>cycle_day</code> is wrong (set to 1 by default and never corrected), so the cycle boundary doesn’t match reality</div>
+  <div class="fail">Fixed costs were never entered, so the budget is the whole salary and the number is meaningless</div>
+
+  <div class="bl">Edge states</div>
+  <div class="edge"><em>No data:</em> nothing to show — this is the empty-install case that Stage 2 has to fix</div>
+  <div class="edge"><em>Permission denied:</em> master switch off; Settings → Notifications must be able to re-request. <span class="b b-partial">partial</span></div>
+  <div class="edge"><em>First cycle:</em> no prior cycle to compare against; the rail has no history and must not imply one</div>
+  <div class="edge"><em>Stale data:</em> last sync is weeks old — the number is confidently wrong. See Stage 7. <span class="b b-missing">missing</span></div>
+</div></div>
+
+<h2>Stage 2 · Gets the money in <span class="b b-partial">the dead end lives here</span></h2>
+<p>The actor is trying to make the app know what they spent without typing it. Four rails, one of which is a dead end.</p>
+
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(5,minmax(200px,1fr))">
+  <div class="bl hd"></div>
+  <div class="hd">2.1 Chooses a rail</div>
+  <div class="hd">2.2 Reads the trust screen</div>
+  <div class="hd">2.3 Consents at the bank</div>
+  <div class="hd">2.4 Data lands</div>
+  <div class="hd">2.5 Or defers — “later”</div>
+
+  <div class="bl">Evidence</div>
+  <div class="evi">Two doors, each tagged with its cost: <em>Autopilot</em> / <em>Free</em></div>
+  <div class="evi">The four promises — and one Jade can make that the others can’t</div>
+  <div class="evi">The bank’s own login, in real Safari, in the bank’s brand</div>
+  <div class="evi">Transactions appear, per-row de-dup reports what actually landed</div>
+  <div class="evi"><span class="b b-missing">missing</span> Nothing. No residue, no reminder, no route back.</div>
+
+  <div class="bl">Actor action</div>
+  <div>Picks bank, file, receipt, or manual</div>
+  <div>Reads, or taps the sceptic’s second door</div>
+  <div>Logs in, picks accounts, approves 90-day consent</div>
+  <div>Scans the list for anything wrong</div>
+  <div>Taps “I’ll add data later” and lands in an empty app</div>
+
+  <div class="sep">line of interaction</div>
+
+  <div class="bl">Frontstage</div>
+  <div><span class="b b-built">built</span> <code>ONB_STEPS[connect_data]</code> — two doors + a visible Next that means “later”</div>
+  <div><span class="b b-missing">missing</span> There is no trust screen. Consent starts straight from the bank picker. <strong>This is the single most standardised screen in the category and Jade doesn’t have it.</strong></div>
+  <div><span class="b b-built">built</span> <code>connectBank()</code> → system Safari via <code>window.open(url,'_system')</code>, because in-app Safari blocks the pop-up some banks use for the final step</div>
+  <div><span class="b b-built">built</span> Import modal status line; <code>existingTxKeys()</code> de-dup; categorisation review sheet</div>
+  <div><span class="b b-missing">missing</span> Needs: a persistent “finish setting up” card on Overview, a resumable checklist, and one nudge</div>
+
+  <div class="sep">line of visibility</div>
+
+  <div class="bl">Backstage</div>
+  <div><span class="b b-built">built</span> <em>Trigger: user action.</em> <code>onbConnectPick()</code> routes to the existing import flows and saves the onboarding draft first</div>
+  <div><span class="b b-neutral">to build</span> <em>Trigger: user action.</em> None needed — the trust screen is pure frontstage. That is why it is cheap.</div>
+  <div><span class="b b-built">built</span> <code>bank</code> fn: <code>op:list_banks</code> / <code>connect</code> / <code>finalize</code>. Native returns via the <code>bank-callback</code> https bridge → <code>com.karan.finly://</code></div>
+  <div><span class="b b-built">built</span> <code>classify()</code> chain: rules → crowd dictionary → custom → <code>kwMatch</code> word-boundary keywords → MCC. <code>categorize</code> fn only for the residue.</div>
+  <div><span class="b b-missing">missing</span> <em>Trigger: schedule + boot.</em> A <code>setup_incomplete</code> state that survives the session and drives both the card and the nudge</div>
+
+  <div class="sep">line of internal interaction</div>
+
+  <div class="bl">Support</div>
+  <div>Local store only</div>
+  <div>None. <strong>The claim is the architecture</strong> — nothing to call.</div>
+  <div><strong>⚠ leaves device:</strong> Enable Banking (PSD2 AISP, EU). Account identifiers and transactions come back; <code>bank_connections</code> holds them locally, encrypted.</div>
+  <div><strong>⚠ leaves device:</strong> <code>parse-statement</code> / <code>parse-receipt</code> / <code>categorize</code> send transaction text to Anthropic. Receipt <em>photos</em> never leave — OCR is on-device.</div>
+  <div>New local key <code>jade_setup_v1</code> + a sixth entry in <code>NOTIF_RULES</code>. <span class="assumption">ASSUMPTION: a local key, not a profile column — it is device state, not user data.</span></div>
+
+  <div class="bl">Fails when</div>
+  <div class="fail">Free tier: bank sync is Autopilot-only, so the “Autopilot” door is a paywall for the majority of new users</div>
+  <div class="fail">n/a — nothing to fail</div>
+  <div class="fail">Bank unsupported · consent bounces · Safari round-trip loses the draft (mitigated: <code>ONB_KEY</code> persists it) · user picks the wrong accounts</div>
+  <div class="fail">CSV unrecognised · PDF parse fails · free tier’s 1 AI import/month already used · a transfer imported as spending</div>
+  <div class="fail"><strong>Always.</strong> This is friction #2: the exit is silent and permanent.</div>
+
+  <div class="bl">Edge states</div>
+  <div class="edge"><em>Free tier:</em> door shows the paywall rather than the bank list — say so <em>on</em> the door, before the tap</div>
+  <div class="edge"><em>Sceptic:</em> second door, “How is this possible?”, opening the architecture explanation</div>
+  <div class="edge"><em>Slow:</em> consent round-trip is 30–90s across two apps. The return must show progress, not a blank screen.</div>
+  <div class="edge"><em>Partial:</em> 3 of 5 accounts imported · <em>Empty:</em> bank returned no accounts (handled: explicit alert)</div>
+  <div class="edge"><em>Resumed:</em> comes back a week later — the checklist knows which of the four rails is still open</div>
+</div></div>
+
+<h2>Stage 3 · Looks for the number <span class="b b-drift">two moods, one screen</span></h2>
+<p>The actor wants a verdict. At payday they want the shape of the month; at the till they want yes or no. Same screen, opposite jobs.</p>
+
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(4,minmax(210px,1fr))">
+  <div class="bl hd"></div>
+  <div class="hd">3.1 Opens the app</div>
+  <div class="hd">3.2 Reads the hero</div>
+  <div class="hd">3.3 Reads the rail</div>
+  <div class="hd">3.4 Decides</div>
+
+  <div class="bl">Evidence</div>
+  <div class="evi">Overview loads to the current cycle, already computed</div>
+  <div class="evi">One large number in currency</div>
+  <div class="evi">One bar per cycle day, heavy days marked, today positioned by real day index</div>
+  <div class="evi">Nothing yet — the product stops one step short of the verdict</div>
+
+  <div class="bl">Actor action</div>
+  <div>Opens Jade at the till, or in week three, or off the weekly nudge</div>
+  <div>Reads “left this cycle”</div>
+  <div>Glances at pace</div>
+  <div>Does the division in their head: can I spend this €40?</div>
+
+  <div class="sep">line of interaction</div>
+
+  <div class="bl">Frontstage</div>
+  <div><span class="b b-built">built</span> Boot restores the last tab; <code>renderCycle()</code></div>
+  <div><span class="b b-built">built</span> <code>heroAmt()</code> — currency mark one rung down from the figure</div>
+  <div><span class="b b-built">built</span> <code>cycleRail(d)</code> — heights normalised to the heaviest day, <code>heavy</code> class above 1.8× the mean spend day, today marker suppressed outside 18–82% so it can’t collide with the end labels</div>
+  <div><span class="b b-drift">drift</span> <strong>The per-day figure exists only on Plan.</strong> Overview leads with the month’s shape at every moment, including the ones where the actor needs a rate.</div>
+
+  <div class="sep">line of visibility</div>
+
+  <div class="bl">Backstage</div>
+  <div><span class="b b-built">built</span> <em>Trigger: boot.</em> Decrypt store → <code>Promise.all</code> table loads → <code>buildB()</code></div>
+  <div><span class="b b-built">built</span> <em>Trigger: render.</em> Cycle totals from <code>transactions</code> filtered to the bounds</div>
+  <div><span class="b b-built">built</span> <em>Trigger: render.</em> Per-day aggregation over the same TX the totals use — one source, so the two can’t disagree</div>
+  <div><span class="b b-missing">missing</span> <em>Trigger: render.</em> A mood selector: days-into-cycle + hour + whether the last open was today, deciding which of two headline forms leads</div>
+
+  <div class="sep">line of internal interaction</div>
+
+  <div class="bl">Support</div>
+  <div>Encrypted localStorage blob; key from the device keychain, released by Face ID</div>
+  <div><code>transactions</code>, <code>profiles</code></div>
+  <div>Same tables. No new store.</div>
+  <div>None — pure computation on data already local. <strong>This wedge costs nothing to ship.</strong></div>
+
+  <div class="bl">Fails when</div>
+  <div class="fail">Store won’t decrypt (keychain lost) — recovery is a backup file or nothing</div>
+  <div class="fail">Data is stale and the screen doesn’t say so: the number is confidently wrong</div>
+  <div class="fail">Zero-spend cycle: a rail of identical stubs is noise (handled — falls back to a flat bar)</div>
+  <div class="fail">Cycle nearly over and overspent: a per-day figure of €1.20 is technically true and useless. Needs a different sentence, not a smaller number.</div>
+
+  <div class="bl">Edge states</div>
+  <div class="edge"><em>First run:</em> no transactions — show the budget as a plan, not as a result</div>
+  <div class="edge"><em>Stale:</em> banner naming the last sync date. Blocks Stage 7’s silent failure. <span class="b b-missing">missing</span></div>
+  <div class="edge"><em>Cycle day 1:</em> nothing to divide yet · <em>Cycle day 30:</em> nothing left to divide</div>
+  <div class="edge"><em>Over budget:</em> the verdict is “no” — say it plainly, once, without a lecture</div>
+</div></div>
+
+<h2>Stage 4 · Believes it, or doesn’t <span class="b b-built">moment of truth</span></h2>
+<p>The deciding stage of the whole product. The actor is auditing the number: what is inside it, and is any of it wrong?</p>
+
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(4,minmax(210px,1fr))">
+  <div class="bl hd"></div>
+  <div class="hd">4.1 Opens the category</div>
+  <div class="hd">4.2 Spots something wrong</div>
+  <div class="hd">4.3 Fixes it</div>
+  <div class="hd">4.4 Checks it stuck</div>
+
+  <div class="bl">Evidence</div>
+  <div class="evi">Category totals that add to the hero number</div>
+  <div class="evi">The offending row, with its merchant name as the bank wrote it</div>
+  <div class="evi">Row moves; totals move with it, immediately</div>
+  <div class="evi">Next import puts that merchant in the right place unprompted</div>
+
+  <div class="bl">Actor action</div>
+  <div>Taps a category, or Find &amp; edit</div>
+  <div>Recognises a miscategorised merchant, or a transfer counted as spending</div>
+  <div>Taps the row, picks the right category</div>
+  <div>Trusts it, or doesn’t</div>
+
+  <div class="sep">line of interaction</div>
+
+  <div class="bl">Frontstage</div>
+  <div><span class="b b-built">built</span> Drill-down; Recent list; Find &amp; edit search</div>
+  <div><span class="b b-partial">partial</span> Corrections work well <em>once found</em>. Nothing surfaces “6 transactions need a category” — the actor has to go looking, and mostly doesn’t.</div>
+  <div><span class="b b-built">built</span> Transaction modal → category picker</div>
+  <div><span class="b b-built">built</span> Totals recompute in place; the learned mapping applies to future imports</div>
+
+  <div class="sep">line of visibility</div>
+
+  <div class="bl">Backstage</div>
+  <div><span class="b b-built">built</span> <em>Trigger: render.</em> Group + sum by category over the cycle bounds</div>
+  <div><span class="b b-missing">missing</span> <em>Trigger: after any import.</em> Count rows landing in <code>other</code> or unclassified and raise a review card carrying the count</div>
+  <div><span class="b b-built">built</span> <em>Trigger: user action.</em> <code>setMerchantCategory()</code> writes the local mapping that <code>classify()</code> reads first</div>
+  <div><span class="b b-built">built</span> <em>Trigger: user action, filtered.</em> <code>merchant-dict</code> contribution — the crowd dictionary</div>
+
+  <div class="sep">line of internal interaction</div>
+
+  <div class="bl">Support</div>
+  <div><code>transactions</code>, <code>categories</code>, custom categories</div>
+  <div>Existing tables; the count is derived, nothing new stored</div>
+  <div><code>finly_mdict_v1</code> local map (key name deliberately unchanged — renaming it would orphan every existing user’s learned corrections)</div>
+  <div><strong>⚠ leaves device:</strong> <code>merchant-dict</code> — merchant name + base category only, k-anonymous, no amounts, no dates, no user identifier beyond auth</div>
+
+  <div class="bl">Fails when</div>
+  <div class="fail">A big “other” pile makes the totals unauditable</div>
+  <div class="fail">A card payment double-counted (bank + card account both connected) reads as the app being wrong when the data is</div>
+  <div class="fail">The picker doesn’t contain the category they mean — custom categories exist but are buried in Settings</div>
+  <div class="fail">The correction doesn’t stick on next import: <strong>one instance of this destroys the wedge</strong></div>
+
+  <div class="bl">Edge states</div>
+  <div class="edge"><em>Empty:</em> no transactions in the category — say so rather than showing €0.00</div>
+  <div class="edge"><em>Many:</em> 40 uncategorised after a first import — the card must offer a batch route, not 40 taps</div>
+  <div class="edge"><em>Offline:</em> everything here is local and works offline. Say nothing; just work.</div>
+  <div class="edge"><em>Demo mode:</em> corrections must appear to stick within the session</div>
+</div></div>
+
+<h2>Stage 5 · Corrects course</h2>
+<p>The actor has believed the number and wants a lever, not a chart.</p>
+
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(4,minmax(210px,1fr))">
+  <div class="bl hd"></div>
+  <div class="hd">5.1 Asks Jade</div>
+  <div class="hd">5.2 Jade proposes</div>
+  <div class="hd">5.3 Jade acts</div>
+  <div class="hd">5.4 Or hits the gate</div>
+
+  <div class="bl">Evidence</div>
+  <div class="evi">A reply in the product’s own voice, on their own numbers</div>
+  <div class="evi">A named change with a figure attached</div>
+  <div class="evi"><strong>The number visibly moves.</strong> Not a suggestion — a diff.</div>
+  <div class="evi">A denial, at the moment of highest need</div>
+
+  <div class="bl">Actor action</div>
+  <div>Types a question, or taps a suggestion</div>
+  <div>Reads it</div>
+  <div>Accepts</div>
+  <div>Pays, or leaves</div>
+
+  <div class="sep">line of interaction</div>
+
+  <div class="bl">Frontstage</div>
+  <div><span class="b b-drift">drift</span> Chat opens on a blank prompt box. <strong>Nobody in the research ships one</strong> — Origin opens on a menu of questions, Cleo speaks first with an observation.</div>
+  <div><span class="b b-built">built</span> Reply rendering; action blocks parsed out of the fenced JSON</div>
+  <div><span class="b b-built">built</span> <code>runAIActions()</code> executes: budget changes, category moves, savings, send-to-debt. Every field validated and clamped.</div>
+  <div><span class="b b-partial">partial</span> Paywall modal with the tier matrix. Fires on chat #6 of the month.</div>
+
+  <div class="sep">line of visibility</div>
+
+  <div class="bl">Backstage</div>
+  <div><span class="b b-built">built</span> <em>Trigger: user action.</em> <code>buildAIContext()</code> assembles budget figures, category totals, holdings — <strong>a summary, never the raw ledger</strong></div>
+  <div><span class="b b-built">built</span> <code>ask-finly</code> fn (name unchanged — it is a URL, not a brand) → Anthropic, key server-side</div>
+  <div><span class="b b-built">built</span> <em>Trigger: model output.</em> Fenced JSON → handler table → local writes → re-render</div>
+  <div><span class="b b-built">built</span> <code>gate(db,userId,'chat')</code> → atomic <code>increment_usage</code>; free = 5/month, paid = 300/month</div>
+
+  <div class="sep">line of internal interaction</div>
+
+  <div class="bl">Support</div>
+  <div>Local tables, read-only for context assembly</div>
+  <div><strong>⚠ leaves device:</strong> the question + the computed context summary. Not stored by Jade; not used for training. Chat history stays local.</div>
+  <div>Local writes only</div>
+  <div><code>entitlements</code> + <code>usage_counters</code> (Supabase, service-role). <strong>The only server-side user state that exists.</strong></div>
+
+  <div class="bl">Fails when</div>
+  <div class="fail">Offline — the one feature that genuinely needs the network</div>
+  <div class="fail">The model proposes an action the handler doesn’t implement</div>
+  <div class="fail">An action writes something the actor didn’t expect: <strong>needs an undo, or the wedge becomes a liability</strong></div>
+  <div class="fail">Friction #5: chat 6 of 5 is the one they most needed. The denial reads as an upsell at peak anxiety.</div>
+
+  <div class="bl">Edge states</div>
+  <div class="edge"><em>Empty:</em> first open of chat, no history — the single highest-value empty state in the app</div>
+  <div class="edge"><em>Slow:</em> 3–8s. Needs a thinking state that says what it is doing, not a spinner.</div>
+  <div class="edge"><em>Partial:</em> reply arrived, action failed — show the text, name the failure, change nothing</div>
+  <div class="edge"><em>Limit vs upgrade:</em> <code>'limit'</code> is an abuse brake and must never show a price. Already distinguished server-side.</div>
+</div></div>
+
+<h2>Stage 6 · Cycle closes</h2>
+<p>The actor wants to know whether they did OK — and whether it was better than last time.</p>
+
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(4,minmax(210px,1fr))">
+  <div class="bl hd"></div>
+  <div class="hd">6.1 Cycle rolls over</div>
+  <div class="hd">6.2 Reads the check-in</div>
+  <div class="hd">6.3 Banks what’s left</div>
+  <div class="hd">6.4 Sees the streak</div>
+
+  <div class="bl">Evidence</div>
+  <div class="evi">New cycle, rail reset</div>
+  <div class="evi">A summary of the cycle just ended</div>
+  <div class="evi">Money actually moved to savings; the tree grows</div>
+  <div class="evi"><span class="b b-missing">missing</span> Nothing accumulates. Every cycle starts the story over.</div>
+
+  <div class="bl">Actor action</div>
+  <div>Opens on or after the boundary</div>
+  <div>Reads, or dismisses</div>
+  <div>Confirms the harvest</div>
+  <div>Would look for “third cycle in a row” — and finds nothing</div>
+
+  <div class="sep">line of interaction</div>
+
+  <div class="bl">Frontstage</div>
+  <div><span class="b b-built">built</span> Cycle recomputes; <code>harvest</code> notification</div>
+  <div><span class="b b-built">built</span> <code>maybeMonthlyCheckin()</code> card, AI-written via <code>ask-finly</code> with <code>kind:'cycle_check'</code></div>
+  <div><span class="b b-built">built</span> Harvest to savings; the tree visual</div>
+  <div><span class="b b-missing">missing</span> A per-cycle recap in the story format — progress dots, one fact per card — ending on the streak. <strong>The research’s clearest unfilled idiom.</strong></div>
+
+  <div class="sep">line of visibility</div>
+
+  <div class="bl">Backstage</div>
+  <div><span class="b b-built">built</span> <em>Trigger: boot, date-based.</em> Boundary crossing detected against <code>finly_cyclesum_*</code></div>
+  <div><span class="b b-built">built</span> <em>Trigger: first open after boundary.</em> Gated at 1/week free, 1/day paid</div>
+  <div><span class="b b-built">built</span> <em>Trigger: user action.</em> Savings write</div>
+  <div><span class="b b-missing">missing</span> <em>Trigger: boundary crossing.</em> Append a closed-cycle record — budget, actual, verdict — and derive the streak from the series</div>
+
+  <div class="sep">line of internal interaction</div>
+
+  <div class="bl">Support</div>
+  <div>Local cycle computation</div>
+  <div><strong>⚠ leaves device:</strong> the cycle summary context, same shape as Stage 5</div>
+  <div><code>savings</code> table, local</div>
+  <div>New local table <code>cycle_history</code>: needs <code>emptyDB()</code>, the boot <code>Promise.all</code>, and the demo DB. <strong>Nothing leaves the device — the success signal stays on the phone.</strong></div>
+
+  <div class="bl">Fails when</div>
+  <div class="fail">The actor doesn’t open the app near the boundary and the moment passes</div>
+  <div class="fail">Free tier’s weekly cap means the check-in can be denied at exactly the boundary</div>
+  <div class="fail">Nothing left to harvest — the summary must handle a bad cycle without scolding</div>
+  <div class="fail">Data arrived late (bank sync after the boundary) and retroactively changes a closed cycle’s verdict</div>
+
+  <div class="bl">Edge states</div>
+  <div class="edge"><em>First cycle:</em> no prior cycle — the recap is a baseline, not a comparison</div>
+  <div class="edge"><em>Missed:</em> opens three cycles later — show the last closed one, not three modals</div>
+  <div class="edge"><em>Over budget:</em> the streak resets. Say it once, factually, and show the number.</div>
+  <div class="edge"><em>Partial data:</em> a cycle with two transactions is not a verdict — suppress rather than mislead</div>
+</div></div>
+
+<h2>Stage 7 · Drifts away <span class="b b-missing">friction #1</span></h2>
+<p>The actor isn’t looking. The product’s job here is to fail loudly rather than quietly.</p>
+
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(3,minmax(240px,1fr))">
+  <div class="bl hd"></div>
+  <div class="hd">7.1 Stops opening</div>
+  <div class="hd">7.2 Day ~76: consent nearing expiry</div>
+  <div class="hd">7.3 Day 90: consent expires</div>
+
+  <div class="bl">Evidence</div>
+  <div class="evi">Local notifications — the only remaining contact</div>
+  <div class="evi"><span class="b b-missing">missing</span> Nothing. Not on Overview, not in a notification.</div>
+  <div class="evi"><span class="b b-missing">missing</span> Sync stops. The number keeps being displayed as though it were current.</div>
+
+  <div class="bl">Actor action</div>
+  <div>Nothing</div>
+  <div>Nothing — they don’t know</div>
+  <div>Nothing — they still don’t know</div>
+
+  <div class="sep">line of interaction</div>
+
+  <div class="bl">Frontstage</div>
+  <div><span class="b b-built">built</span> The five rules keep firing: <code>cycle_start</code>, <code>weekly</code>, <code>harvest</code>, <code>edge</code>, <code>upcoming</code></div>
+  <div><span class="b b-missing">missing</span> Needs: a sixth rule <code>consent_expiring</code> at T-14 and T-3, plus an Overview banner</div>
+  <div><span class="b b-missing">missing</span> Needs: a stale-data state on the hero itself — the number dated, or held back</div>
+
+  <div class="sep">line of visibility</div>
+
+  <div class="bl">Backstage</div>
+  <div><span class="b b-built">built</span> <em>Trigger: schedule.</em> <code>rescheduleNotifications()</code></div>
+  <div><span class="b b-missing">missing</span> <em>Trigger: boot + reschedule.</em> Read <code>bank_connections.valid_until</code>, already stored and already rendered in Settings — <strong>the data exists; only the rule is missing</strong></div>
+  <div><span class="b b-missing">missing</span> <em>Trigger: render.</em> Compare <code>last_synced</code> against a staleness threshold and mark the hero</div>
+
+  <div class="sep">line of internal interaction</div>
+
+  <div class="bl">Support</div>
+  <div>Device notification scheduler</div>
+  <div><code>bank_connections.valid_until</code> — local, populated at <code>finalize</code></div>
+  <div><code>bank_connections.last_synced</code> — local. <span class="assumption">ASSUMPTION: “stale” = no successful sync in 7 days. Not researched; a starting value to tune.</span></div>
+
+  <div class="bl">Fails when</div>
+  <div class="fail">Notifications were declined: there is then <em>no</em> contact channel at all and Stage 7 is unreachable</div>
+  <div class="fail">The user never opens the app in the 14-day window, so only the notification can carry it</div>
+  <div class="fail">Multiple connections expiring on different dates — the banner must name which bank</div>
+
+  <div class="bl">Edge states</div>
+  <div class="edge"><em>No bank connected:</em> none of this applies — file-import users never see it</div>
+  <div class="edge"><em>Already expired:</em> skip the warning, go straight to the repair route</div>
+  <div class="edge"><em>Renewed:</em> banner and rule clear immediately, without a re-open</div>
+</div></div>
+
+<h2>Stage 8 · Comes back, or doesn’t <span class="b b-missing">friction #3</span></h2>
+<p>The actor is deciding whether this is still worth it. They will decide in about four seconds.</p>
+
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(4,minmax(210px,1fr))">
+  <div class="bl hd"></div>
+  <div class="hd">8.1 Opens after weeks</div>
+  <div class="hd">8.2 Understands the gap</div>
+  <div class="hd">8.3 Closes it in one tap</div>
+  <div class="hd">8.4 Lands back on the number</div>
+
+  <div class="bl">Evidence</div>
+  <div class="evi"><span class="b b-missing">missing</span> A stale cycle presented as current. It looks broken.</div>
+  <div class="evi"><span class="b b-missing">missing</span> Needs: “Last updated 24 June. 3 cycles missing.”</div>
+  <div class="evi"><span class="b b-missing">missing</span> Needs: one button — reconnect, or import — sized to the actual gap</div>
+  <div class="evi">A current number they can act on</div>
+
+  <div class="bl">Actor action</div>
+  <div>Opens</div>
+  <div>Reads</div>
+  <div>Taps once</div>
+  <div>Uses the app again</div>
+
+  <div class="sep">line of interaction</div>
+
+  <div class="bl">Frontstage</div>
+  <div><span class="b b-missing">missing</span> Needs: a welcome-back state on Overview, above the hero, replacing it while the gap stands</div>
+  <div><span class="b b-missing">missing</span> Needs: plain arithmetic — days since last data, cycles missed, what it will take</div>
+  <div><span class="b b-partial">partial</span> The repair routes all exist (re-consent, import, receipt). Only the <em>route to them from here</em> is missing.</div>
+  <div><span class="b b-built">built</span> Normal Overview once data is fresh</div>
+
+  <div class="sep">line of visibility</div>
+
+  <div class="bl">Backstage</div>
+  <div><span class="b b-missing">missing</span> <em>Trigger: boot.</em> Lapse detection: max(<code>last_synced</code>, latest transaction date) vs today</div>
+  <div><span class="b b-missing">missing</span> <em>Trigger: boot.</em> Cycle-gap arithmetic from the same boundary maths already in <code>cycleBoundsOffset</code></div>
+  <div><span class="b b-built">built</span> Existing connect/import handlers, called from a new entry point</div>
+  <div><span class="b b-built">built</span> <code>buildB()</code> + re-render</div>
+
+  <div class="sep">line of internal interaction</div>
+
+  <div class="bl">Support</div>
+  <div><code>bank_connections</code>, <code>transactions</code> — both local</div>
+  <div>Pure computation</div>
+  <div><code>bank</code> fn (re-consent) · import modal · <strong>no new support</strong></div>
+  <div>Local</div>
+
+  <div class="bl">Fails when</div>
+  <div class="fail">The lapse is short (4 days) and the banner cries wolf — the threshold has to earn its interruption</div>
+  <div class="fail">Data is old <em>and</em> the subscription lapsed: two problems, and the wrong one leads</div>
+  <div class="fail">Re-consent needs the bank’s app and fails outside it</div>
+  <div class="fail">Nothing — this is the success case</div>
+
+  <div class="bl">Edge states</div>
+  <div class="edge"><em>Very long lapse:</em> 6 months — offer a clean restart as well as a repair</div>
+  <div class="edge"><em>Never connected:</em> this is Stage 2’s resumable checklist, not a lapse. Different copy, same slot.</div>
+  <div class="edge"><em>Downgraded:</em> lapsed subscription — existing connections stay <em>listed</em>; the server gates the sync. Never hide the user’s own data.</div>
+  <div class="edge"><em>Partial repair:</em> one of two banks reconnected — the banner shrinks, it doesn’t vanish</div>
+</div></div>
+
+<h2>Friction ledger</h2>
+<p>Every ranked item from Phase 2, in rank order, with the band that owns it. Nothing from that list is missing here — count the rows.</p>
+
+<div class="tw"><table>
+<thead><tr><th class="num">#</th><th>Friction</th><th>Addressed by</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td>Bank consent expires invisibly at day 90</td><td>Stage 7 frontstage (Overview banner + stale hero) + backstage (<code>consent_expiring</code> rule reading <code>valid_until</code>)</td><td><span class="b b-missing">addressed · Pass 1</span></td></tr>
+<tr><td class="num">2</td><td>“Later” at the data step is a dead end</td><td>Stage 2.5 frontstage (resumable setup card + checklist) + backstage (<code>setup_incomplete</code> state, one nudge)</td><td><span class="b b-missing">addressed · Pass 2</span></td></tr>
+<tr><td class="num">3</td><td>The returning user has no path back</td><td>Stage 8 frontstage (welcome-back state) + backstage (lapse detection at boot). Repair routes already exist.</td><td><span class="b b-missing">addressed · Pass 4</span></td></tr>
+<tr><td class="num">4</td><td>One screen, two opposite moods</td><td>Stage 3.4 frontstage (mood-led hero) + backstage (mood selector). No new support at all.</td><td><span class="b b-drift">addressed · Pass 1</span></td></tr>
+<tr><td class="num">5</td><td>The AI gate fires at the moment of need</td><td>Stage 5.4. Re-timed rather than removed: the gate moves off the anxious moment, and the empty state is pre-filled so free chats aren’t spent on warm-up. Full treatment in <a href="flows/09-paywall.html">Flow 09</a>.</td><td><span class="b b-partial">re-timed · Pass 3</span></td></tr>
+<tr><td class="num">6</td><td>Nothing accumulates across cycles</td><td>Stage 6.4 frontstage (per-cycle recap in story format) + support (<code>cycle_history</code>, local only)</td><td><span class="b b-missing">addressed · Pass 3</span></td></tr>
+<tr><td class="num">7</td><td>The uncategorised pile must be discovered</td><td>Stage 4.2 backstage (post-import count) + frontstage (review card with a batch route)</td><td><span class="b b-partial">addressed · Pass 2</span></td></tr>
+</tbody></table></div>
+
+<div class="callout c-note">
+  <span class="ct">What the blueprint exposed that the map didn’t</span>
+  <p>Three things. <strong>The trust screen doesn’t exist</strong> — the map recorded the bank rail as built, and it is, but the most standardised screen in the category is missing from it entirely. <strong>Four of the seven fixes need no new support band at all</strong> — the mood-led hero, the lapse banner, the consent rule and the uncategorised count are all computation over data that is already local, which makes them cheap in a way the map did not show. And <strong>the executing assistant has no undo</strong>: <code>runAIActions()</code> writes, and wedge #2 turns into a liability the first time it writes something unwanted.</p>
+</div>
+
+FOOTER: product/journeys/stay-in-control-this-cycle/03-blueprint.html &middot; /journey skill &middot; phase 3 of 4

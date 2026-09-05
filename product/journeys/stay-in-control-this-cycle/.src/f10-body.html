@@ -1,0 +1,117 @@
+<h1>Flow 10 · Identity — theme, language, settings</h1>
+<p class="lede">The most under-sold thing in the product. Of twelve finance apps in the research, <strong>one</strong> offered any theme choice beyond dark mode; every strong appearance UI found came from a productivity app. Jade already ships palettes, a full dark mode and EN/DE at parity — and buries all three. The work here is not building, it is grouping and showing.</p>
+<p class="meta">Journey J12 · gap G12 · Pass 5 · code: <code>SETTINGS_PAGES</code>, <code>THEME_KEY</code>, <code>PALETTE_KEY</code>, <code>LANG_KEY</code></p>
+
+<h2>1 · The job</h2>
+<div class="grid">
+  <div class="card"><h3>Who</h3><p>Someone who has decided to keep the app and is now making it theirs. A small moment, and a disproportionately sticky one.</p></div>
+  <div class="card"><h3>Needs to know</h3><p class="quote">“Can I make this feel like mine? Can I read it in my own language? Will it look right at night?”</p></div>
+  <div class="card"><h3>Done</h3><p>They chose something, and the app looks different because of it.</p></div>
+  <div class="card"><h3>Why it matters here</h3><p>This is a product opened at an anxious moment. <strong>How it feels is not decoration</strong> — and the category treats it as though it were.</p></div>
+</div>
+
+<h2>2 · Patterns borrowed</h2>
+<p>Every source below is a productivity app. That is the finding: money apps ship one look and expect you to accept it.</p>
+<div class="tw"><table>
+<thead><tr><th>Source</th><th>What they do</th><th>What Jade takes</th><th>What Jade refuses</th></tr></thead>
+<tbody>
+<tr><td><strong>Base</strong></td><td>One Display page grouping theme, appearance mode, app icon, language and local currency — identity in one place</td><td><strong>The grouping.</strong> Jade’s appearance, language and currency are on three different surfaces today.</td><td>App icon switching — nice, and not worth the native work yet.</td></tr>
+<tr><td><strong>Telegram</strong></td><td>Every row shows its current value on the right; state is readable without opening anything</td><td>Applied to the whole settings hub, not just this page. <code>SETTINGS_PAGES</code> already supports a function for <code>sub</code> — two rows use it, ten could.</td><td>—</td></tr>
+<tr><td><strong>Outlook, Craft</strong></td><td>Light / Dark / System as miniature device previews — you see the result before choosing</td><td><strong>Device-shaped previews instead of swatches.</strong> The single highest-value change here.</td><td>—</td></tr>
+<tr><td><strong>Opera</strong></td><td>Three levels of commitment on one screen: segmented mode → accent dots → wallpapers</td><td>Two of the three: mode, then palette. Jade has no wallpaper layer and doesn’t need one.</td><td>Wallpapers behind financial figures. Contrast is not negotiable on a screen whose job is a number.</td></tr>
+<tr><td><strong>Obsidian</strong></td><td>Full RGB / hex accent picker</td><td>Nothing.</td><td>Arbitrary accents. Jade’s palettes are designed against the elevation ramp and both themes; a free colour picker breaks contrast in cases nobody will test.</td></tr>
+<tr><td><strong>TextNow</strong></td><td>Plain grouped list, a “LOOK AND FEEL” section, zero invention</td><td>The reminder that boring and legible is a valid answer for the rest of Settings.</td><td>—</td></tr>
+</tbody></table></div>
+
+<h2>3 · The Identity page</h2>
+<p>Replaces the <code>appearance</code> row in <code>SETTINGS_PAGES</code> and absorbs language and currency from Profile. One page, four groups, values on the right.</p>
+
+<div class="tw"><table>
+<thead><tr><th>Group</th><th>Control</th><th>Current home</th></tr></thead>
+<tbody>
+<tr><td><strong>Mode</strong></td><td>Light / Dark / System as three device-shaped previews, live-rendered from the actual tokens — not screenshots</td><td>Appearance page, <code>THEME_KEY</code></td></tr>
+<tr><td><strong>Palette</strong></td><td>The existing palettes, each shown as a miniature Overview with the real hero and rail rather than a colour dot</td><td>Appearance page, <code>PALETTE_KEY</code></td></tr>
+<tr><td><strong>Language</strong></td><td>English / Deutsch / follow the device. Value on the right.</td><td>Follows device language; <code>LANG_KEY</code></td></tr>
+<tr><td><strong>Currency &amp; country</strong></td><td>Read-only summary with a link to Profile, since changing country changes the locale and the bank list too</td><td>Profile page</td></tr>
+</tbody></table></div>
+
+<p><strong>Previews render in the palette they represent</strong> — that is the whole trick and it is why swatches lose. A colour dot asks you to imagine; a miniature shows you.</p>
+
+<h3>Dark mode is a real one</h3>
+<p>The elevation ramp shifts weight onto the 1px contact layer in dark, because a wide soft shadow on a dark page reads as fog. That work is done and it is the reason Jade’s dark mode looks correct rather than inverted. The preview must show it, since it is the differentiator being sold. <em>Nocturne — the deeper dark overhaul — stays parked; nothing here depends on it.</em></p>
+
+<h2>4 · Language</h2>
+<p>EN and DE are at parity and every string runs through the <code>{app}</code> token, which is what made the rename a one-line change. Three rules keep it that way:</p>
+<ul class="chk">
+  <li>Every new string ships with its DE pair <strong>in the same commit</strong>. A missing German string is a visible bug, not a to-do.</li>
+  <li>Never concatenate a translated fragment with a number or a name — token substitution only. German word order will break concatenation and the failure looks like a typo.</li>
+  <li>Assume German runs 20–30% longer. Verdict lines, buttons and option chips must wrap by design.</li>
+</ul>
+<p>The AI answers in the user’s language too — <code>lang:LANG</code> is already passed to <code>ask-finly</code>. After the Pass 0 redeploy, <strong>check the German assistant introduces itself as Jade</strong>, since that string comes from the model, not the client.</p>
+
+<h2>5 · The rest of Settings</h2>
+<p>Ten pages exist and the structure is sound — a native hub with pages sliding in over it. One change, applied across all of them: <strong>every row shows its current value on the right</strong>. Today <code>plan</code> and <code>account</code> do this and the other eight don’t.</p>
+<div class="tw"><table>
+<thead><tr><th>Row</th><th>Should show</th></tr></thead>
+<tbody>
+<tr><td>Profile</td><td>Name · country</td></tr>
+<tr><td>Budget</td><td>Income · cycle day</td></tr>
+<tr><td><strong>Identity</strong> (was Appearance)</td><td>Palette name · mode · language</td></tr>
+<tr><td>Notifications</td><td>“On · 4 of 7” or “Off”</td></tr>
+<tr><td>Modules</td><td>How many are on</td></tr>
+<tr><td>Categories</td><td>How many custom ones</td></tr>
+<tr><td>Your plan</td><td>Tier name <span class="b b-built">already does</span></td></tr>
+<tr><td>Backup &amp; export</td><td>Date of the last export — <strong>the most useful value on this list</strong>, because a local-first app’s worst failure is an unbacked-up device</td></tr>
+<tr><td>Account &amp; privacy</td><td>Email <span class="b b-built">already does</span></td></tr>
+<tr><td>About &amp; legal</td><td>Version</td></tr>
+</tbody></table></div>
+
+<h2>6 · Copy</h2>
+<div class="tw"><table>
+<thead><tr><th>Key</th><th>English</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td><code>set.identity.title</code></td><td>“Look and language”</td><td>Plain, and it says what is inside. TextNow’s lesson.</td></tr>
+<tr><td><code>set.identity.sub</code></td><td>“{palette} · {mode} · {lang}”</td><td>The row value. Three facts, no prose.</td></tr>
+<tr><td><code>id.mode.system</code></td><td>“Follow the device”</td><td>Default.</td></tr>
+<tr><td><code>id.palette.hint</code></td><td>“Each palette is checked for contrast in both light and dark.”</td><td>True, and it is why there is no hex picker.</td></tr>
+<tr><td><code>set.backup.sub</code></td><td>“Last exported {date}” / “Never exported”</td><td>“Never” is a warning that reads as a fact.</td></tr>
+</tbody></table></div>
+
+<h2>7 · Code that changes</h2>
+<div class="tw"><table>
+<thead><tr><th>Where</th><th>Change</th><th>Kind</th></tr></thead>
+<tbody>
+<tr><td><code>SETTINGS_PAGES</code></td><td><code>appearance</code> → <code>identity</code>; every entry gains a real <code>sub</code> function</td><td>edit</td></tr>
+<tr><td>New <code>renderIdentityPage()</code></td><td>Four groups; previews rendered from live tokens</td><td>new</td></tr>
+<tr><td>New <code>themePreview(mode, palette)</code></td><td>A miniature Overview — hero, rail, one row — in the target theme. <strong>Real markup scoped to an override, not an image</strong>, so it can never drift from the app.</td><td>new</td></tr>
+<tr><td>Language selector</td><td>Explicit control over <code>LANG_KEY</code> instead of device-only</td><td>new</td></tr>
+<tr><td>Profile page</td><td>Currency and country stay here; Identity links to them rather than duplicating</td><td>edit</td></tr>
+<tr><td>i18n</td><td>~10 keys × 2</td><td>new</td></tr>
+</tbody></table></div>
+
+<h2>8 · Edge and failure</h2>
+<div class="tw"><table>
+<thead><tr><th>State</th><th>What shows</th></tr></thead>
+<tbody>
+<tr><td><em>System mode, device switches at dusk</em></td><td>The app follows without a reload. Verify on device — this is where a scoped preview override can leak into the real UI.</td></tr>
+<tr><td><em>Palette changed mid-session</em></td><td>Applies immediately, everywhere, including any open modal.</td></tr>
+<tr><td><em>Language changed</em></td><td>Re-render, don’t reload. A reload from Settings is a jarring answer to a small choice.</td></tr>
+<tr><td><em>Country changed</em></td><td>Currency and locale follow; existing transactions keep their stored amounts. Say that plainly — it is the kind of thing that looks like data loss.</td></tr>
+<tr><td><em>Never exported</em></td><td>The backup row says “Never”. On a local-first app that is genuinely important information.</td></tr>
+<tr><td><em>Demo</em></td><td>Everything here works in demo — it is the cheapest surface to show off and needs no data.</td></tr>
+</tbody></table></div>
+
+<h2>9 · Done when</h2>
+<ul class="chk">
+  <li>Theme, mode, language and currency are reachable from one page.</li>
+  <li>Mode and palette are chosen from device-shaped previews rendered in the theme they represent, not from swatches.</li>
+  <li>Choosing a palette in a preview leaves no styling behind in the rest of the app.</li>
+  <li>Every row in the settings hub shows its current value on the right.</li>
+  <li>The backup row says when the last export happened, or “Never”.</li>
+  <li>Language can be set explicitly and the app re-renders without reloading.</li>
+  <li>Switching the device to dark at dusk switches the app, with no restart.</li>
+  <li>In German, no settings row truncates and no preview label overflows.</li>
+  <li>After the Pass 0 redeploy, the assistant introduces itself as Jade in German too.</li>
+</ul>
+
+FOOTER: product/journeys/stay-in-control-this-cycle/flows/10-identity.html &middot; /journey skill

@@ -1,0 +1,154 @@
+<h1>Build plan — “Know when it hits my number”</h1>
+<p class="lede">Derived from the blueprint: every screen below traces to a frontstage cell, every table and function to a support cell. The spine is deliberately narrow — one symbol, one target, one crossing, delivered and explained — because that path is the whole feature and everything else is decoration on top of it.</p>
+<p class="meta">Hybrid mode &middot; drafted 2026-08-25 &middot; four passes &middot; traces to 03-blueprint.html steps 1–6</p>
+
+<h2>0 · Gap list — what is actually missing</h2>
+<p>Ranked by the Phase 1 friction order. This list <em>is</em> the build order; §4 sequences it.</p>
+<div class="tw"><table>
+  <thead><tr><th>#</th><th>Gap</th><th>Blueprint cell</th><th>State</th><th>Size</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>No mechanism can fire at an unknown future time</td><td>Step 3 backstage</td><td><span class="b b-drift">drift</span></td><td>The feature</td></tr>
+    <tr><td>2</td><td>Non-US cadence is capped at ~2 checks/day by the provider</td><td>Step 3 support</td><td><span class="b b-missing">missing</span></td><td>Copy, not code</td></tr>
+    <tr><td>3</td><td>No target store, no target UI</td><td>Steps 1, 6</td><td><span class="b b-missing">missing</span></td><td>M</td></tr>
+    <tr><td>4</td><td>No entry point from a read into a target</td><td>Step 1 frontstage</td><td><span class="b b-missing">missing</span></td><td>S</td></tr>
+    <tr><td>5</td><td>Alerts would share the cycle-nudge channel</td><td>Step 4 frontstage</td><td><span class="b b-missing">missing</span></td><td>S</td></tr>
+    <tr><td>6</td><td>No consent surface for the delivery ladder</td><td>Step 2 frontstage</td><td><span class="b b-missing">missing</span></td><td>M</td></tr>
+    <tr><td>7</td><td><code>buy_date</code> on holdings (prerequisite)</td><td>Step 1 support</td><td><span class="b b-missing">missing</span></td><td>XS</td></tr>
+    <tr><td>8</td><td>Explanation on arrival</td><td>Step 5</td><td><span class="b b-built">built</span></td><td>Wire only</td></tr>
+  </tbody>
+</table></div>
+
+<h2>1 · Screen inventory</h2>
+<p>Only one genuinely new screen. Everything else is a <em>state of something that already exists</em>, which is the main design judgement on this page: a price target is an attribute of a stock, so it belongs on the stock’s sheet, not in a new section of the app.</p>
+<div class="tw"><table>
+  <thead><tr><th>Screen</th><th>Serves</th><th>Answers</th><th>Primary action</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Target editor</strong> — sheet over the stock detail</td><td>Step 1</td><td>“Is this number realistic, and which side am I watching?”</td><td>Save target</td><td>New, but a modal in the existing <code>openStockDetail</code> surface — <strong>shared by Portfolio and Watchlist</strong>, so ideas 2 and 3 are one build.</td></tr>
+    <tr><td>Stock detail sheet <em>with a live target</em></td><td>Steps 1, 5, 6</td><td>“What am I waiting for, and how far away is it?”</td><td>Edit / remove target</td><td>State of an existing screen — the target line sits under the price.</td></tr>
+    <tr><td>Portfolio / Watchlist row <em>with a target marker</em></td><td>Steps 1, 3</td><td>“Which of these am I watching, and is it still watching?”</td><td>Open the detail sheet</td><td>State, not a screen. Carries “last checked”.</td></tr>
+    <tr><td><strong>Delivery ladder consent</strong></td><td>Step 2</td><td>“What am I giving up to be told faster?”</td><td>Pick a rung</td><td>New sheet, shown once at first target; modelled on the Flow 02 bank trust screen.</td></tr>
+    <tr><td>Settings → Notifications <em>with an Alerts block</em></td><td>Steps 2, 6</td><td>“What is live, and can I turn just this off?”</td><td>Toggle alerts / change rung</td><td>State of <code>pageNotifications()</code>. Separate toggle from cycle nudges.</td></tr>
+    <tr><td>Crossing card (in-app)</td><td>Step 4</td><td>“What crossed, when, and where is it now?”</td><td>Open the read</td><td>State on the module view; survives a dismissed banner.</td></tr>
+    <tr><td>Add / edit holding <em>with a purchase date</em></td><td>Step 1 support</td><td>“When did I actually buy this?”</td><td>Save holding</td><td>State of <code>openHoldingModal</code>. One field.</td></tr>
+  </tbody>
+</table></div>
+
+<h2>2 · State matrix</h2>
+<p>Every edge state named in the blueprint appears here. Blank cells are the bugs you ship, so there are none.</p>
+<div class="tw"><table>
+  <thead><tr><th>Screen</th><th>First run</th><th>Empty</th><th>Loading</th><th>Partial data</th><th>Error</th><th>Offline</th><th>Success</th><th>Permission denied</th></tr></thead>
+  <tbody>
+    <tr><td>Target editor</td><td>now — explainer line</td><td>n/a</td><td>now — quote fetch for “distance”</td><td>now — no live price, hide distance, still saveable</td><td>now — invalid/too-far warning</td><td>now — saves locally, distance hidden</td><td>now — marker on row</td><td>n/a</td></tr>
+    <tr><td>Detail sheet w/ target</td><td>n/a</td><td>now — “no target set”</td><td>now</td><td>now — target shown, last-checked absent</td><td>now</td><td>now</td><td>now</td><td>later — nudge to re-enable</td></tr>
+    <tr><td>Row w/ marker</td><td>n/a</td><td>n/a</td><td>n/a</td><td>now — marker without distance</td><td>n/a</td><td>now</td><td>now</td><td>now — muted marker</td></tr>
+    <tr><td>Ladder consent</td><td>now</td><td>n/a</td><td>now — while requesting OS permission</td><td>n/a</td><td>now</td><td>now — rungs C/D disabled with reason</td><td>now</td><td><strong>now</strong> — falls back to rung A, says so</td></tr>
+    <tr><td>Settings → Alerts</td><td>now</td><td>now — “no targets yet”</td><td>n/a</td><td>now</td><td>n/a</td><td>now</td><td>now</td><td>now — banner + deep link to iOS settings</td></tr>
+    <tr><td>Crossing card</td><td>n/a</td><td>n/a</td><td>now — read pre-warming</td><td>now — crossed, no headlines</td><td>now — read failed, price still shown</td><td>now — card from stored data</td><td>now</td><td>n/a</td></tr>
+    <tr><td>Holding modal + date</td><td>now — defaults to today</td><td>n/a</td><td>n/a</td><td>now — legacy rows fall back to <code>created_at</code></td><td>now — future date rejected</td><td>now</td><td>now</td><td>n/a</td></tr>
+  </tbody>
+</table></div>
+<p><strong>Also covered, from the blueprint’s edge row:</strong> symbol held <em>and</em> watched (one target list, keyed by symbol, shown in both); two opposing targets on one symbol (allowed, capped at 2); market closed (last-checked reflects it); delisted symbol (target auto-expires after N failed resolutions, user told); quiet hours (crossing held to window end, body says when it crossed); several crossings in one sweep (coalesced into one notification); app open at crossing (card only, no banner); Max downgrade mid-watch (targets preserved, watching paused, stated plainly).</p>
+
+<h2>3 · Data &amp; backend inventory</h2>
+<div class="tw"><table>
+  <thead><tr><th>Thing</th><th>Kind</th><th>Used by</th><th>Exists?</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>price_targets</code></td><td>table + local shim table</td><td>Steps 1, 3, 4, 6</td><td><span class="b b-missing">no</span></td><td><code>{id, user_id, symbol, target_price, direction, created_at, expires_at, fired_at, note}</code>. Needs <code>emptyDB()</code>, the boot <code>Promise.all</code> (<code>web/app.html:5219</code>), the demo DB, and a dated migration. <strong>Only <code>eq</code>/<code>in</code> filters</strong> on update/delete.</td></tr>
+    <tr><td><code>holdings.buy_date</code></td><td>column</td><td>Step 1, insight copy</td><td><span class="b b-missing">no</span></td><td><code>date</code>, backfill <code>= created_at::date</code>. Dated migration.</td></tr>
+    <tr><td><code>evaluateTargets(quotes)</code></td><td>pure function</td><td>Steps 3, 4</td><td><span class="b b-missing">no</span></td><td>The one crossing evaluator. Boot calls it, background wake calls it, a future server port calls it. The only unit worth testing.</td></tr>
+    <tr><td><code>quotes</code></td><td>edge function</td><td>Step 3</td><td><span class="b b-built">yes</span></td><td><strong>Unchanged.</strong> Stateless, symbol-only. Do not add targets to it — that property is what lets rungs A–C stay private.</td></tr>
+    <tr><td><code>stock-read</code></td><td>edge function + Haiku</td><td>Step 5</td><td><span class="b b-built">yes</span></td><td>Wire only. Already refuses to invent a cause when no headlines exist — keep that.</td></tr>
+    <tr><td><code>market</code> op <code>news</code></td><td>edge function</td><td>Step 5</td><td><span class="b b-built">yes</span></td><td>Alpaca, batched, 6h cache.</td></tr>
+    <tr><td><code>notifyAPI</code> + <code>NOTIF_RULES</code></td><td>local rail</td><td>Step 4</td><td><span class="b b-partial">partly</span></td><td>Seam reused as-is. Alerts get their own id range and their own toggle — <strong>not</strong> a <code>NOTIF_RULES</code> entry, since those are pre-scheduled by time.</td></tr>
+    <tr><td>Background wake</td><td>plugin / native task</td><td>Step 3, rung B</td><td><span class="b b-missing">no</span></td><td>Capacitor background-fetch plugin now; <code>BGAppRefreshTask</code> in the Swift rewrite.</td></tr>
+    <tr><td>APNs + push token registry</td><td>service + table</td><td>Rungs C, D</td><td><span class="b b-missing">no</span></td><td><strong>Blocked on paid Apple enrollment</strong> — same blocker as widgets and Siri. Rung D additionally stores targets server-side.</td></tr>
+  </tbody>
+</table></div>
+
+<div class="callout c-note"><span class="ct">Nothing new leaves the device on rungs A and B</span>
+  <p>The only egress is the existing <code>quotes</code> call: a list of public tickers, no association with a user, no target price, nothing stored. Rung C adds “this device wants market wakeups” and nothing else. Rung D is the only rung that transmits an intention — which is exactly why it is last, opt-in, and separately consented.</p></div>
+
+<h2>4 · Build order</h2>
+
+<h3>Pass 1 — the spine (ship first, alone)</h3>
+<p>One target, one crossing, told on next open, explained. Real data, no placeholders. If this pass does not feel useful on its own, the ladder above it will not save it.</p>
+<div class="tw"><table>
+  <thead><tr><th>Item</th><th>Cell</th><th>“Done” test</th></tr></thead>
+  <tbody>
+    <tr><td><code>price_targets</code> + migration + shim + demo fixtures</td><td>1 support</td><td>A target survives a reload in both real and demo mode.</td></tr>
+    <tr><td>Target editor on the detail sheet, with distance + sanity check</td><td>1 frontstage</td><td>Setting €95 on a €107 stock shows “€12 to go (−11%)” and saves.</td></tr>
+    <tr><td>Row marker + “watching since”</td><td>1 evidence</td><td>Marker appears on both the Portfolio and Watchlist rows for a held-and-watched symbol.</td></tr>
+    <tr><td><code>evaluateTargets()</code> + boot-time evaluation (rung A)</td><td>3 backstage</td><td>Seed a crossed target in demo, reload: exactly one crossing is produced.</td></tr>
+    <tr><td>Crossing card + local notification on its own channel</td><td>4 frontstage</td><td>Card shows crossing price, current price, and how late it is. Muting alerts leaves cycle nudges scheduled.</td></tr>
+    <tr><td>Tap → pre-warmed <code>stock-read</code></td><td>5 frontstage</td><td>Tapping the card opens a read that names dates; with no headlines it says so and does not guess.</td></tr>
+  </tbody>
+</table></div>
+
+<h3>Pass 2 — the prerequisite and the honest edges</h3>
+<div class="tw"><table>
+  <thead><tr><th>Item</th><th>Cell</th><th>“Done” test</th></tr></thead>
+  <tbody>
+    <tr><td><code>buy_date</code> column, field in the holding modal, backfill</td><td>1 support</td><td>An existing holding shows its old <code>created_at</code> as the date; a new one defaults to today; a future date is rejected.</td></tr>
+    <tr><td>“Since you bought” in the read and on the holding</td><td>5 frontstage</td><td>Read says “up 12% since you bought in March”, and the figure matches <code>holdingCalc</code>.</td></tr>
+    <tr><td>Non-US cadence copy wherever a target is set on a non-US listing</td><td>2, 3 frontstage</td><td>Setting a target on <code>VWCE</code> states the checking cadence before saving. Friction 2 is addressed by honesty, not by a promise.</td></tr>
+    <tr><td>Expiry horizon + stale-target prompt</td><td>6 frontstage</td><td>A target past its horizon does not fire; it asks first.</td></tr>
+    <tr><td>Targets roll-up in Settings → Notifications</td><td>6 frontstage</td><td>Live / fired / expired are all listed with dates.</td></tr>
+  </tbody>
+</table></div>
+
+<h3>Pass 3 — the ladder</h3>
+<div class="tw"><table>
+  <thead><tr><th>Item</th><th>Cell</th><th>“Done” test</th></tr></thead>
+  <tbody>
+    <tr><td>Consent sheet with rungs, each stating what the server learns</td><td>2 frontstage</td><td>Rung A works with every faster rung refused; refusing OS permission falls back to A and says so.</td></tr>
+    <tr><td>Rung B — background wake calling the same evaluator</td><td>3 backstage</td><td>A simulated background fire produces a crossing without the app being opened.</td></tr>
+    <tr><td>Rung C — silent push, device-side evaluation <span class="b b-partial">blocked</span></td><td>3 support</td><td>Blocked on paid Apple enrollment. Design for it now; build it the week enrollment lands.</td></tr>
+  </tbody>
+</table></div>
+
+<h3>Pass 4 — polish</h3>
+<p>Coalescing multiple crossings into one notification; quiet-hours phrasing; the marker’s motion when a target is set; empty-state copy; SF Symbols animation on the “watching” indicator in the native build.</p>
+
+<h2>5 · Open decisions</h2>
+<div class="tw"><table>
+  <thead><tr><th>#</th><th>Decision</th><th>Options</th><th>Recommendation</th><th>Blocks</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Which rungs ship</td><td>A only · A+B · A+B+C · all four</td><td><strong>A now, B in pass 3, design for C, D only if C proves too throttled.</strong> Matches your “bake both in and let the user choose”, laddered rather than binary.</td><td>Pass 3</td></tr>
+    <tr><td>2</td><td>Tier for alerts</td><td>Max (inherits <code>quotes</code>) · Plus · free with a target cap</td><td><strong>Max</strong>, because it cannot function without live prices, which are already Max-only. A free cap would promise a watch Jade cannot perform.</td><td>Pass 1 gating</td></tr>
+    <tr><td>3</td><td>Non-US targets</td><td>Allow with honest cadence copy · block until global data is paid for</td><td><strong>Allow with copy.</strong> Blocking removes the feature for the primary user, whose portfolio is European.</td><td>Pass 2</td></tr>
+    <tr><td>4</td><td>Target expiry horizon</td><td>Fixed 90 days · user-picked · never expires</td><td><strong>User-picked, defaulting to 90 days.</strong> Never-expires is how friction 3 becomes permanent.</td><td>Pass 2</td></tr>
+    <tr><td>5</td><td>Purchase date in scope</td><td>In as prerequisite · separate later change</td><td><strong>In.</strong> It fixes an existing correctness bug and improves this journey’s payload; it is one column and one field.</td><td>Pass 2</td></tr>
+  </tbody>
+</table></div>
+
+<h2>6 · Risks</h2>
+<ul>
+  <li><strong>The notification channel gets muted, taking cycle nudges with it.</strong> <em>Early signal:</em> you find yourself annoyed by an alert during testing. <em>Guard:</em> separate channel and separate toggle from day one — retrofitting this after a mute is impossible, because the trust is already spent.</li>
+  <li><strong>Three copies of the crossing logic drift apart.</strong> <em>Early signal:</em> the background path needs “just a small tweak” the boot path does not. <em>Guard:</em> one pure <code>evaluateTargets()</code>; every caller passes quotes in.</li>
+  <li><strong>Rung D quietly becomes the default</strong> because it is the one that works well. <em>Early signal:</em> copy starts describing server-side watching as “recommended”. <em>Guard:</em> D stays opt-in, separately consented, and never pre-selected — it is the one rung that transmits a financial intention.</li>
+  <li><strong>Silently under-delivering on European symbols.</strong> <em>Early signal:</em> a target you set on VWCE fires a day late in your own testing. <em>Guard:</em> the cadence line ships in the same pass as the feature, not after.</li>
+  <li><strong>Alpha Vantage’s 25/day is shared across all users.</strong> <em>Early signal:</em> “no prices” toasts appearing for non-US symbols during ordinary use. <em>Guard:</em> never poll non-US symbols on a timer; piggyback on the checks the user’s own opens already trigger.</li>
+</ul>
+
+<h2>7 · Verification checklist</h2>
+<p>One testable line per journey stage, walkable in order in the running app. Written against <code>?demo=1</code> where possible so it needs no real money and no real broker.</p>
+<ul class="chk">
+  <li><b>Stage 1</b> — in demo, open a stock read and confirm “Alert me at a price” is reachable from the read itself, without going back to the list.</li>
+  <li><b>Stage 3</b> — set a target 11% below the current price: the editor shows the distance, accepts it, and the row gains a marker. Set one 60% away: it warns before saving.</li>
+  <li><b>Stage 3 (failure)</b> — set a target <em>above</em> the current price with direction “below”: the editor refuses, or flips direction with the change stated. No silent never-fires.</li>
+  <li><b>Stage 4</b> — first target triggers the ladder once. Refuse OS permission: rung A is selected, the sheet says so, and the target still works.</li>
+  <li><b>Stage 4 (isolation)</b> — turn alerts off, leave cycle nudges on, reload: <code>getPending()</code> still contains the cycle notifications. Turn cycle nudges off, leave alerts on: alerts still fire.</li>
+  <li><b>Stage 5</b> — with a live target, reload the app and confirm exactly one <code>quotes</code> call is made for the watched symbols, and that no target price appears in the request body.</li>
+  <li><b>Stage 5 (honesty)</b> — set a target on <code>VWCE</code> and confirm the cadence line appears before saving, and that it does not claim real-time.</li>
+  <li><b>Stage 6 · moment of truth</b> — seed a crossed target in the demo DB, reload: exactly one notification and one card, naming the crossing price, the current price, and how late it is. Reload again: it does not fire twice.</li>
+  <li><b>Stage 6 (quiet hours)</b> — seed a crossing at 03:00 with quiet hours on: it is held to the window end and the body still names the actual crossing time.</li>
+  <li><b>Stage 6 (multiple)</b> — seed three crossings at once: one coalesced notification, three cards.</li>
+  <li><b>Stage 7</b> — tap the card: a read opens naming specific dates. On a ticker with no news coverage, it describes the shape and states it cannot see the cause — and never invents one.</li>
+  <li><b>Stage 7 (prerequisite)</b> — a holding with <code>buy_date</code> in March reads “since you bought in March”, and the percentage matches <code>holdingCalc()</code> to the decimal.</li>
+  <li><b>Stage 8</b> — a target past its horizon does not fire; it asks first. Delete a holding with a live target: the target is cleaned up and nothing dangles.</li>
+  <li><b>Stage 8 (downgrade)</b> — drop the entitlement below Max with a live target: watching pauses, the target is preserved, and the UI says which of the two happened.</li>
+</ul>
+
+<p class="meta">Gate: this is the last phase. Building is a separate instruction — nothing here has been implemented.</p>
+
+FOOTER: product/journeys/know-when-it-hits-my-number/04-build-plan.html &middot; /journey skill &middot; Phase 3 of 4

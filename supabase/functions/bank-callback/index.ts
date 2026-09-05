@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════
-// FINLY - "bank-callback" bridge
+// JADE - "bank-callback" bridge
 // Enable Banking (PSD2) only accepts HTTPS redirect URLs, not custom app
 // schemes. So the bank returns here (an https URL), and we immediately
 // 302-redirect into the native app via com.karan.finly://bank-callback,
@@ -10,7 +10,7 @@
 // A server-side redirect is content-type independent and is the standard way a
 // web auth flow hands control back to a native app.
 //
-// Deploy (must be public - the bank redirect carries no Finly JWT):
+// Deploy (must be public - the bank redirect carries no Jade JWT):
 //   supabase functions deploy bank-callback --no-verify-jwt
 //
 // Register this URL in Enable Banking as an allowed redirect:
@@ -32,8 +32,8 @@ Deno.serve((req) => {
   // scheme, the tiny HTML body gives the user a tappable link as a fallback.
   return new Response(
     `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
-    `<p style="font-family:-apple-system,sans-serif;text-align:center;margin-top:40px">Returning to Finly…<br><br>` +
-    `<a href="${target}" style="background:#4F46E5;color:#fff;text-decoration:none;padding:13px 22px;border-radius:12px;display:inline-block;font-weight:600">Return to Finly</a></p>`,
+    `<p style="font-family:-apple-system,sans-serif;text-align:center;margin-top:40px">Returning to Jade…<br><br>` +
+    `<a href="${target}" style="background:#4F46E5;color:#fff;text-decoration:none;padding:13px 22px;border-radius:12px;display:inline-block;font-weight:600">Return to Jade</a></p>`,
     {
       status: 302,
       headers: {

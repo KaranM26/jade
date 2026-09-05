@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stay in control this cycle · Jade</title>
+<style>
+/* journey skill — self-contained document styles. No external deps.
+   Inline this whole file into a style element in every generated page.
+   Never write an angle-bracket tag name in a comment here: the string that
+   closes a style element would terminate the stylesheet and break the page. */
+
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --r:10px; --r-sm:6px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}}
+:root[data-theme="dark"]{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}
+:root[data-theme="light"]{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 80px}
+
+/* ── header ── */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-bottom:26px}
+.top-in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.crumb{font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.top nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.top nav a{font:600 12.5px/1 var(--sans);color:var(--ink-2);text-decoration:none;
+  padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
+.top nav a:hover{border-color:var(--accent);color:var(--accent)}
+.top nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.top nav a[aria-current]{color:#0E1512}}
+:root[data-theme="dark"] .top nav a[aria-current]{color:#0E1512}
+
+h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:26px 0 6px;font-weight:680}
+h2{font-size:19px;letter-spacing:-.01em;margin:38px 0 12px;font-weight:660;
+  padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:14.5px;margin:22px 0 8px;font-weight:640}
+.lede{color:var(--ink-2);font-size:16px;max-width:70ch;margin:0 0 4px}
+.meta{color:var(--ink-3);font-size:12.5px;font-family:var(--mono);margin:8px 0 0}
+p{max-width:78ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:var(--surface-2);
+  border:1px solid var(--line-2);border-radius:var(--r-sm);padding:1px 5px}
+
+/* ── cards ── */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:16px 17px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 7px;display:flex;align-items:baseline;gap:8px}
+.card .n{font:700 11px/1 var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:99px;padding:4px 7px;letter-spacing:.04em}
+.card p{margin:0;font-size:14px;color:var(--ink-2)}
+.card p+p{margin-top:9px}
+.quote{border-left:3px solid var(--accent);padding:2px 0 2px 13px;margin:10px 0 0;
+  font-size:15px;color:var(--ink);font-style:italic}
+
+/* ── badges ── */
+.b{display:inline-block;font:600 10.5px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;
+  padding:4px 7px;border-radius:5px;white-space:nowrap;vertical-align:middle}
+.b-built{background:var(--built-bg);color:var(--built)}
+.b-partial{background:var(--partial-bg);color:var(--partial)}
+.b-missing{background:var(--missing-bg);color:var(--missing)}
+.b-drift{background:var(--drift-bg);color:var(--drift)}
+.b-neutral{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.assumption{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--ink);
+  border-radius:var(--r-sm);padding:2px 6px;font-size:13px}
+
+/* ── callouts ── */
+.callout{border-radius:var(--r);padding:13px 15px;margin:16px 0;font-size:14px;border:1px solid}
+.callout p{margin:0;max-width:none}.callout p+p{margin-top:8px}
+.callout .ct{font-weight:660;display:block;margin-bottom:4px}
+.c-warn{background:var(--warn-bg);border-color:var(--warn-line)}
+.c-note{background:var(--note-bg);border-color:var(--note-line)}
+
+/* ── tables ── */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
+th{background:var(--surface-2);font:640 11.5px/1.3 var(--sans);letter-spacing:.03em;
+  text-transform:uppercase;color:var(--ink-3);white-space:nowrap;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface-2)}
+td.num{font-family:var(--mono);color:var(--ink-3);white-space:nowrap}
+
+/* ── journey map: sticky row labels, stages scroll ── */
+.map{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.map-in{display:grid;min-width:max-content}
+.map-in>div{border-bottom:1px solid var(--line-2);padding:11px 13px;font-size:13px;
+  min-width:220px;background:var(--surface)}
+.map-in>.rl{position:sticky;left:0;z-index:2;min-width:132px;width:132px;
+  background:var(--surface-2);border-right:1px solid var(--line);
+  font:640 11px/1.3 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.map-in>.st{background:var(--surface-2);border-bottom:1px solid var(--line);padding:13px}
+.st .sn{font:700 10.5px/1 var(--mono);color:var(--ink-3);display:block;margin-bottom:5px}
+.st .sl{font-weight:660;font-size:14px;display:block;line-height:1.3}
+.st.mot{background:var(--accent-soft);box-shadow:inset 0 -2px 0 var(--accent)}
+.st.mot .sl{color:var(--accent)}
+.map-in>.feels{color:var(--ink-2);font-style:italic}
+.map-in>.fail{color:var(--missing)}
+.map-in>.opp{color:var(--accent)}
+
+/* ── blueprint: bands + the three lines ── */
+.bp{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.bp-in{display:grid;min-width:max-content}
+.bp-in>div{padding:11px 13px;font-size:13px;min-width:210px;border-bottom:1px solid var(--line-2)}
+.bp-in>.bl{position:sticky;left:0;z-index:2;min-width:124px;width:124px;background:var(--surface-2);
+  border-right:1px solid var(--line);font:640 11px/1.3 var(--sans);letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-3)}
+.bp-in>.hd{background:var(--surface-2);border-bottom:1px solid var(--line);font-weight:660;font-size:13.5px}
+.bp-in>.sep{grid-column:1/-1;min-width:0;padding:5px 13px;background:var(--bg);
+  border-top:1px dashed var(--accent);border-bottom:1px dashed var(--accent);
+  font:600 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  position:sticky;left:0}
+.bp-in>.evi{background:var(--surface-2)}
+.bp-in>.fail{color:var(--missing)}
+.bp-in>.edge{color:var(--ink-3);font-size:12.5px}
+
+/* ── flow diagram (pure CSS boxes + SVG connectors) ── */
+.flow{margin:18px 0;overflow-x:auto;padding:4px}
+.flow svg{display:block;min-width:min-content;max-width:100%;height:auto}
+.flow .nd{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.flow .nd-acc{fill:var(--accent-soft);stroke:var(--accent)}
+.flow .nd-bad{fill:var(--missing-bg);stroke:var(--missing)}
+.flow text{font:13px var(--sans);fill:var(--ink)}
+.flow text.sm{font-size:11px;fill:var(--ink-3);font-family:var(--mono)}
+.flow .ln{stroke:var(--ink-3);stroke-width:1.4;fill:none}
+.flow .ln-bad{stroke:var(--missing);stroke-dasharray:4 3}
+.flow .ar{fill:var(--ink-3)}
+
+/* ── ranked list ── */
+.rank{list-style:none;counter-reset:r;padding:0;margin:14px 0}
+.rank li{counter-increment:r;position:relative;padding:12px 14px 12px 46px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px}
+.rank li::before{content:counter(r);position:absolute;left:13px;top:12px;width:22px;height:22px;
+  border-radius:50%;background:var(--accent);color:#fff;font:700 12px/22px var(--mono);text-align:center}
+@media (prefers-color-scheme:dark){.rank li::before{color:#0E1512}}
+:root[data-theme="dark"] .rank li::before{color:#0E1512}
+.rank .rt{font-weight:640;display:block;margin-bottom:3px}
+.rank .rw{color:var(--ink-2);font-size:13.5px}
+
+/* ── checklist ── */
+.chk{list-style:none;padding:0;margin:14px 0}
+.chk li{padding:9px 0 9px 28px;border-bottom:1px solid var(--line-2);position:relative;font-size:14px}
+.chk li::before{content:"";position:absolute;left:2px;top:12px;width:13px;height:13px;
+  border:1.5px solid var(--ink-3);border-radius:3px}
+
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
+  color:var(--ink-3);font-size:12.5px;font-family:var(--mono)}
+
+@media (max-width:640px){
+  h1{font-size:24px}.wrap{padding:0 14px 60px}.top-in{padding:10px 14px}
+}
+@media print{
+  .top{position:static;backdrop-filter:none}.map,.bp,.tw,.flow{overflow:visible}
+  body{background:#fff}.card{break-inside:avoid}
+}
+
+</style>
+</head><body>
+<header class="top"><div class="top-in">
+  <span class="crumb">Jade &middot; stay in control this cycle</span>
+  <nav>
+    <a href="index.html" aria-current="page">Overview</a>
+    <a href="01-frame.html">1 · Frame</a>
+    <a href="02-journey-map.html">2 · Map</a>
+    <a href="../../research/mobbin-patterns.html">Patterns</a>
+    <a href="03-blueprint.html">3 · Blueprint</a>
+    <a href="04-build-plan.html">4 · Build plan</a>
+    <a href="flows/index.html">Flows</a>
+  </nav>
+</div></header>
+<div class="wrap">
+<h1>Stay in control this cycle</h1>
+<p class="lede">The primary journey for <strong>Jade</strong> — mapped in reverse against the code that exists today, so the build plan comes out of the experience rather than the other way round. All four phases are now written, the <a href="../../research/mobbin-patterns.html">competitive research</a> is folded into Phase 2, and every flow has its own deep dive.</p>
+<p class="meta">Started 2026-07-29 · updated 2026-07-30 · reverse mode · 8 stages · 3 gaps · 4 phases + 11 flow specs</p>
+
+<h2>Where this stands</h2>
+<div class="tw"><table>
+  <thead><tr><th>Phase</th><th>What it settles</th><th>State</th></tr></thead>
+  <tbody>
+    <tr><td><a href="01-frame.html"><strong>1 · Frame</strong></a></td><td>Actor, job, both triggers, done, scope, success signal</td><td><span class="b b-built">decided</span></td></tr>
+    <tr><td><a href="02-journey-map.html"><strong>2 · Journey map</strong></a></td><td>8 stages, the flow with its dead ends, friction ranked — plus the <em>Market says</em> row and the patterns fold-in</td><td><span class="b b-built">complete</span></td></tr>
+    <tr><td><a href="../../research/mobbin-patterns.html"><strong>2b · Pattern research</strong></a></td><td>36 competitor screens, 24 apps: where the category converges and where Jade should refuse to</td><td><span class="b b-built">folded in</span></td></tr>
+    <tr><td><a href="03-blueprint.html"><strong>3 · Service blueprint</strong></a></td><td>What’s visible, what’s hidden, what has to exist underneath — per stage, with failure modes</td><td><span class="b b-built">written</span></td></tr>
+    <tr><td><a href="04-build-plan.html"><strong>4 · Build plan</strong></a></td><td>Screens, states, build order in five passes, deploys, verification checklist</td><td><span class="b b-built">written</span></td></tr>
+    <tr><td><a href="flows/index.html"><strong>Flow deep dives</strong></a></td><td>Eleven flows specified individually — screen by screen, state by state, with the pattern each borrows</td><td><span class="b b-built">written</span></td></tr>
+  </tbody>
+</table></div>
+
+<div class="callout c-note">
+  <span class="ct">Read in this order</span>
+  <p><strong>Frame → Map → Blueprint → Build plan</strong> is the argument: who, what breaks, what has to exist, what gets built when. The <strong>flow deep dives</strong> are the working documents — one per flow, each specifying screens, states, copy and the exact code that changes. Build from the flows; the four phases are why those flows look the way they do.</p>
+</div>
+
+<h2>The frame, in brief</h2>
+<div class="grid">
+  <div class="card"><h3><span class="n">01</span> Actor</h3><p>Salaried, Austria or Germany, paid monthly on a fixed day. No system beyond the banking app.</p></div>
+  <div class="card"><h3><span class="n">02</span> Job</h3><p class="quote">“Know if I can spend this, without doing the maths — and reach payday without a nasty surprise.”</p></div>
+  <div class="card"><h3><span class="n">03</span> Triggers</h3><p><strong>Both.</strong> Payday (planning, feels rich) and the tight moment (checking, wants a verdict). One spine, two entry points.</p></div>
+  <div class="card"><h3><span class="n">04</span> Done</h3><p>Reaches next payday having spent roughly what they intended. Nothing categorised by hand.</p></div>
+  <div class="card"><h3><span class="n">05</span> Scope</h3><p>The spine, with getting-the-data-in folded in. Invest, Debt, Shop, monetisation, education are separate runs — each now has a flow doc.</p></div>
+  <div class="card"><h3><span class="n">06</span> Success</h3><p>An unprompted mid-cycle open. Measured on-device only — never transmitted.</p></div>
+</div>
+
+<h2>The three gaps</h2>
+<p>All three sit at the <em>ends</em> of the journey. The middle — the part looked at daily — is built and good.</p>
+<ol class="rank">
+  <li><span class="rt">Bank consent expires invisibly at day 90</span>
+    <span class="rw">Stage 7 · every connected user hits it on a timer · sync stops silently and the number goes confidently wrong · fixed in <a href="flows/07-lapse-return.html">Flow 07</a>, Pass 1</span></li>
+  <li><span class="rt">“Later” at the data step is a dead end</span>
+    <span class="rw">Stage 2 · nothing ever brings them back · a user with no data never sees value · fixed in <a href="flows/01-onboarding.html">Flow 01</a> + <a href="flows/02-connect-data.html">Flow 02</a>, Pass 2</span></li>
+  <li><span class="rt">The returning user has no path back</span>
+    <span class="rw">Stage 8 · after a lapse the app looks broken rather than resumable · fixed in <a href="flows/07-lapse-return.html">Flow 07</a>, Pass 4</span></li>
+</ol>
+
+<h2>The five wedges the plan protects</h2>
+<p>From the <a href="../../research/mobbin-patterns.html">pattern research</a>, ordered by how hard each is to copy. Anything in the build plan that weakens one of these is wrong, however sensible it looks in isolation.</p>
+<div class="tw"><table>
+  <thead><tr><th class="num">#</th><th>Wedge</th><th>State today</th><th>Where it is worked</th></tr></thead>
+  <tbody>
+    <tr><td class="num">1</td><td>The data never leaves the device — a fact, not a promise about custody</td><td><span class="b b-built">shipped, under-sold</span></td><td><a href="flows/02-connect-data.html">Flow 02</a></td></tr>
+    <tr><td class="num">2</td><td>An assistant that <em>executes</em> changes, not one that answers questions</td><td><span class="b b-built">built</span></td><td><a href="flows/05-ask-jade.html">Flow 05</a></td></tr>
+    <tr><td class="num">3</td><td>Payday-anchored cycles, and a recap every cycle rather than every December</td><td><span class="b b-partial">cycles built · recap missing</span></td><td><a href="flows/06-cycle-close.html">Flow 06</a></td></tr>
+    <tr><td class="num">4</td><td>A verdict — “can I spend this, right now” — not a dashboard of what you spent</td><td><span class="b b-drift">drift</span></td><td><a href="flows/03-verdict.html">Flow 03</a></td></tr>
+    <tr><td class="num">5</td><td>Palettes, full dark mode, EN/DE as one identity surface</td><td><span class="b b-built">shipped, under-sold</span></td><td><a href="flows/10-identity.html">Flow 10</a></td></tr>
+  </tbody>
+</table></div>
+
+<h2>Name: the product is Jade</h2>
+<p>Decided 2026-07-29 in the frame; <strong>executed in code on 2026-07-30</strong>. Jade is the app <em>and</em> the assistant — the thing you talk to is the thing you use, which is wedge #2 made legible in one word.</p>
+<div class="tw"><table>
+  <thead><tr><th>Surface</th><th>What changed</th><th>State</th></tr></thead>
+  <tbody>
+    <tr><td><code>web/config.js</code> → <code>APP_NAME</code></td><td>One string; flips all client UI in both languages and both pages</td><td><span class="b b-built">done</span></td></tr>
+    <tr><td>Edge-function AI prompts (4)</td><td>The assistant introduces itself as Jade in <code>ask-finly</code>, <code>discover</code>, <code>analyze-portfolio</code>, <code>stock-read</code></td><td><span class="b b-partial">edited · needs redeploy</span></td></tr>
+    <tr><td><code>bank-callback</code> bridge page</td><td>“Return to Jade” on the interstitial the bank redirect lands on</td><td><span class="b b-partial">edited · needs redeploy</span></td></tr>
+    <tr><td>Install name</td><td><code>manifest.webmanifest</code>, <code>capacitor.config.json</code>, <code>package.json</code>, iOS <code>CFBundleDisplayName</code> and the Face ID prompt</td><td><span class="b b-built">done · needs rebuild</span></td></tr>
+    <tr><td>Marketing + legal copy</td><td><code>landing.html</code>, <code>privacy.html</code>, <code>terms.html</code> — 44 prose occurrences</td><td><span class="b b-built">done</span></td></tr>
+    <tr><td><code>com.karan.finly://</code> · <code>window.FINLY_CONFIG</code> · <code>app.finly.mobile</code> · <code>finly_*</code> storage keys · the <code>ask-finly</code> function name · <code>.finlybackup</code></td><td><strong>Deliberately untouched.</strong> Functional identifiers. The scheme carries live bank-consent redirects; the appId is the App Store identity; the storage keys hold every existing user’s encrypted store; the file extension is on backups already sitting on people’s disks.</td><td><span class="b b-neutral">by design</span></td></tr>
+  </tbody>
+</table></div>
+
+<div class="callout c-note">
+  <span class="ct">How to read the badges</span>
+  <p>Badges describe <strong>what the code does today</strong>, not what it should: <span class="b b-built">built</span> works, <span class="b b-partial">partial</span> half-exists, <span class="b b-missing">missing</span> isn’t there, <span class="b b-drift">drift</span> exists but isn’t what the journey needs. Anything not evidenced by code, a document, or a decision of yours is marked <span class="assumption">ASSUMPTION</span> rather than stated as fact.</p>
+</div>
+</div>
+<footer>product/journeys/stay-in-control-this-cycle/index.html &middot; /journey skill</footer>
+</body></html>

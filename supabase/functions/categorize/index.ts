@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════
-// FINLY - "categorize" Edge Function (AI transaction categorisation + reconciliation)
+// JADE - "categorize" Edge Function (AI transaction categorisation + reconciliation)
 // Takes a list of DISTINCT merchants and returns, for each, a spending category and a
 // TYPE: expense | income | transfer | card_payment. The app then excludes transfers and
 // card_payments from spending/income totals so self-transfers and credit-card bill

@@ -1,0 +1,146 @@
+{
+  "_comment": "Golden vectors for the Jade native store migration (Phase 0.1). Generated from web/app.html — do not hand-edit.",
+  "generated_at": "2026-08-12T09:25:28.682Z",
+  "source": "web/app.html",
+  "kdf": {
+    "algorithm": "PBKDF2",
+    "hash": "SHA-256",
+    "iterations": 150000,
+    "derived": "AES-GCM-256"
+  },
+  "cipher": {
+    "algorithm": "AES-GCM",
+    "iv_bytes": 12,
+    "tag_bytes": 16,
+    "tag_appended_to_ciphertext": true
+  },
+  "encoding": {
+    "note": "ab2b64/b642u8 are latin1 byte<->base64, NOT utf8. Plaintext is utf8(JSON.stringify(db))."
+  },
+  "keychain": {
+    "plugin": "@capgo/capacitor-native-biometric",
+    "server": "finly.local",
+    "username_is": "supabase uid",
+    "password_is": "the base64 device secret below",
+    "gate_flag": "localStorage finly_bio_<uid> === \"1\"",
+    "fallback": "localStorage finly_k_<uid> holds the secret when biometrics were declined/unavailable"
+  },
+  "localstorage_keys": {
+    "store": "finly_store_3f1c9a2e-7b04-4d55-9a1e-6c2f8b0d4711",
+    "secret_fallback": "finly_k_3f1c9a2e-7b04-4d55-9a1e-6c2f8b0d4711",
+    "bio_flag": "finly_bio_3f1c9a2e-7b04-4d55-9a1e-6c2f8b0d4711"
+  },
+  "uid": "3f1c9a2e-7b04-4d55-9a1e-6c2f8b0d4711",
+  "secret": "/6IjEtpc/DU/zdKWVXlk6+SX49t8FZ+bZC0pnXD0O98=",
+  "store": {
+    "v": 1,
+    "salt": "ea5Pys7PPFkOYCqj3MUSQg==",
+    "iv": "SY2dnFtVtfBhsWTZ",
+    "ct": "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"
+  },
+  "plaintext_sha256": "5b4fd62cb051b2dd4ef82bab36c7524598c73426f8dc09cfd61816e66143b19e",
+  "plaintext_utf8_bytes": 1637,
+  "plaintext": {
+    "profiles": [
+      {
+        "id": "3f1c9a2e-7b04-4d55-9a1e-6c2f8b0d4711",
+        "display_name": "Karan",
+        "income": 3200,
+        "rent": 890,
+        "gym": 39,
+        "phone": 25,
+        "invest_goal": 400,
+        "cycle_day": 28,
+        "created_at": "2026-01-14T09:12:00.000Z",
+        "country": "AT",
+        "currency": "EUR",
+        "locale": "de-AT",
+        "age_band": "25-34",
+        "goal": "save",
+        "onboarded": true,
+        "enabled_modules": [
+          "portfolio",
+          "debts"
+        ],
+        "savings_extra": 120
+      }
+    ],
+    "transactions": [
+      {
+        "id": "t1",
+        "user_id": "3f1c9a2e-7b04-4d55-9a1e-6c2f8b0d4711",
+        "date": "2026-08-01",
+        "amount": -12.4,
+        "merchant": "Café Größenwahn",
+        "category": "Eating out",
+        "excluded": false
+      },
+      {
+        "id": "t2",
+        "user_id": "3f1c9a2e-7b04-4d55-9a1e-6c2f8b0d4711",
+        "date": "2026-08-02",
+        "amount": -89.99,
+        "merchant": "BILLA \"Plus\" \\ Wien",
+        "category": "Groceries",
+        "excluded": false
+      },
+      {
+        "id": "t3",
+        "user_id": "3f1c9a2e-7b04-4d55-9a1e-6c2f8b0d4711",
+        "date": "2026-08-03",
+        "amount": -4.2,
+        "merchant": "☕️ Kaffee → to go",
+        "category": "Eating out",
+        "excluded": true
+      },
+      {
+        "id": "t4",
+        "user_id": "3f1c9a2e-7b04-4d55-9a1e-6c2f8b0d4711",
+        "date": "2026-08-04",
+        "amount": 3200,
+        "merchant": "Gehalt\nAugust",
+        "category": "Income",
+        "excluded": false
+      }
+    ],
+    "incomes": [],
+    "pantry_items": [],
+    "custom_categories": [
+      {
+        "id": "c1",
+        "user_id": "3f1c9a2e-7b04-4d55-9a1e-6c2f8b0d4711",
+        "name": "Rent",
+        "color": "#35AFC9"
+      },
+      {
+        "id": "c2",
+        "user_id": "3f1c9a2e-7b04-4d55-9a1e-6c2f8b0d4711",
+        "name": "Gym",
+        "color": "#01785B"
+      }
+    ],
+    "holdings": [
+      {
+        "id": "h1",
+        "user_id": "3f1c9a2e-7b04-4d55-9a1e-6c2f8b0d4711",
+        "symbol": "VWCE",
+        "qty": 12.5,
+        "cost_basis": 118.4
+      }
+    ],
+    "bank_connections": [],
+    "subscription_overrides": [],
+    "watchlist": [],
+    "debts": [],
+    "upcoming": [],
+    "pf_reviews": [],
+    "cycle_history": [
+      {
+        "id": "y1",
+        "user_id": "3f1c9a2e-7b04-4d55-9a1e-6c2f8b0d4711",
+        "cycle_start": "2026-07-28",
+        "spent": 1840.22
+      }
+    ]
+  }
+}

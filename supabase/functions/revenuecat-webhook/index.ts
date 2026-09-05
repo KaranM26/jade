@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════
-// FINLY - "revenuecat-webhook" Edge Function (monetisation Phase 2)
+// JADE - "revenuecat-webhook" Edge Function (monetisation Phase 2)
 // RevenueCat calls this on every purchase lifecycle event and we upsert the
 // user's row in `entitlements` (source='iap'). This is the ONLY thing that
 // grants paid access - the app never writes entitlements itself, it just

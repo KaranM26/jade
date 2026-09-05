@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jade — get started (the tree)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════════════════════
+   GET STARTED — Jade's own.
+
+   05-getstarted.html was Flow's screen with our words in it: mark + wordmark
+   top-centre, serif claim, a stat block where their WPM figure sat, three dots,
+   one persistent CTA. Every decision on it was theirs. This replaces the whole
+   structure rather than re-skinning it.
+
+   What this is instead
+     · No mark at the top. The illustration IS the identity, so a 30px logo
+       above it would be the same idea said twice, smaller.
+     · No carousel. The three dots existed to carry a narrative; here the
+       GROWTH carries it — a tree draws itself in, trunk to canopy, and the copy
+       arrives once it has settled. One screen, one claim, one button — nothing
+       to swipe past to reach the point.
+     · No headline stat. "€200 by cycle six" was a savings claim about the
+       user's behaviour that we can't substantiate (see the note on 05), and
+       taking it out removes the whole "illustrative" caption problem with it.
+
+   The reference is a painterly botanical: lobed leaves in olive washes, dark
+   sinuous stems, paper tooth, shapes cropping off every edge. Held to that
+   register rather than to flat vector foliage — the leaves are two-tone
+   (a light wash with a deeper pooled overlay), veined, and every outline is a
+   hand-authored wobble rather than an ellipse.
+
+   This file carried two variants. A — foliage growing inward off all four edges
+   — is DELETED (2026-08-08): read as crowding rather than welcome, "like being
+   attacked". One tree, growing up from the base, is the screen.
+   SHIPPED: ported into web/index.html on 2026-08-08. This board stays as the
+   working drawing; index.html is the live copy, and the two must be edited
+   together or they will drift.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+:root{ --board-bg:#101114; --board-ink:#F0F1F5; --board-ink2:#A6AAB8; --board-ink3:#71768A;
+       --board-line:rgba(255,255,255,.09); --board-accent:#8CAE9B; }
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--board-bg);color:var(--board-ink);font-family:'DM Sans',-apple-system,sans-serif;line-height:1.55}
+.page{max-width:1180px;margin:0 auto;padding:52px 28px 90px}
+h1{font-size:32px;font-weight:700;letter-spacing:-1px;line-height:1.12}
+.lede{font-size:14.5px;color:var(--board-ink2);max-width:730px;margin-top:12px}
+.eyebrow{font:700 10.5px 'DM Sans';letter-spacing:.2em;text-transform:uppercase;color:var(--board-accent);margin-bottom:12px}
+.note{margin-top:18px;padding:13px 15px;border:1px solid var(--board-line);border-left:2px solid #C08A3E;border-radius:0 10px 10px 0;
+      background:rgba(192,138,62,.07);font-size:13px;color:var(--board-ink2);max-width:770px}
+.note b{color:var(--board-ink);font-weight:600}
+.controls{display:flex;gap:8px;margin-top:26px;flex-wrap:wrap;align-items:center}
+.ctl{background:#20222A;border:1px solid var(--board-line);color:var(--board-ink2);font:600 12.5px 'DM Sans';padding:8px 14px;border-radius:9px;cursor:pointer}
+.ctl:hover{color:var(--board-ink);border-color:#3A3D49}
+.ctl.on{background:var(--board-accent);border-color:var(--board-accent);color:#10231A}
+.ctl-sep{width:1px;height:24px;background:var(--board-line);margin:0 6px}
+.row{display:flex;gap:44px;flex-wrap:wrap;margin-top:34px;align-items:flex-start}
+.slot{width:390px}
+.slot h2{font-size:16px;font-weight:700;letter-spacing:-.3px}
+.slot .why{font-size:12.5px;color:var(--board-ink3);margin:4px 0 14px;min-height:74px}
+
+/* ── the phone ─────────────────────────────────────────────────────────── */
+.ph{width:390px;height:844px;border-radius:44px;overflow:hidden;position:relative;user-select:none;
+    box-shadow:0 0 0 9px #24262E,0 0 0 10px #35384380,0 30px 70px rgba(0,0,0,.55);
+    font-family:'DM Sans',-apple-system,sans-serif;
+    --serif:'Instrument Serif',Georgia,serif;
+    /* ONE number paces the whole screen. Every duration and delay — CSS and the
+       JS-computed ones alike — is multiplied by it, so the growth can be retimed
+       without touching sixteen branch delays and staying in sequence. 1 = the
+       original pacing; 1.32 is the shipped one. */
+    --sp:1.32;
+    /* PAINTERLY — the reference's own range: warm olive washes, near-black stems.
+       Wider and warmer than the app's grey-greens on purpose: an illustration is
+       allowed a range the UI is not, and the splash is the one screen that is a
+       poster. Toggle to jade-tuned to judge the cost of the jolt into the app. */
+    --paper:#F3F1EA; --paper-2:#E9E7DE;
+    --lf-1:#B4C795; --lf-2:#93AF6E; --lf-3:#6E8F55; --lf-4:#4B6B44;
+    --stem:#2B2822; --vein:#2B2822;
+    /* the trunk is a MASS, not a stroke — at 30px wide the twig ink reads as a
+       black slab, so bark is its own warmer, lighter pair */
+    --bark:#3B3428; --bark-2:#5E5344;
+    --ink:#232821; --ink-2:#5C6459; --ink-3:#8B9188;
+    --btn-bg:#2E4436; --btn-ink:#F4F2EA;
+    --sheet:rgba(252,251,247,.96); --hair:rgba(43,40,34,.14);}
+/* JADE-TUNED — the same illustration inside the shipping palette (PALETTES.md,
+   jade light: bg #F4F2ED, forest #3F5147, forest-2 #5A7264, forest-3 #7E9587).
+   Cooler and greyer; continuous with the app behind the button. */
+.ph.jade{
+    --paper:#F4F2ED; --paper-2:#EAE8E1;
+    --lf-1:#A9BBAE; --lf-2:#7E9587; --lf-3:#5A7264; --lf-4:#3F5147;
+    --stem:#2A2E28; --vein:#252A26;
+    --bark:#333A34; --bark-2:#525C51;
+    --btn-bg:#3F5147;}
+
+.paper{position:absolute;inset:0;background:
+  radial-gradient(120% 78% at 50% 34%, var(--paper) 0%, var(--paper-2) 100%);}
+/* paper tooth — one static rect of fractal noise, never animated. This is what
+   stops the greens reading as flat vector fill. */
+.grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.2;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:180px 180px;}
+.art{position:absolute;inset:0;width:100%;height:100%}
+
+/* ── growth ────────────────────────────────────────────────────────────────
+   Stems draw first (dashoffset), then each leaf unfurls from its own base with
+   a small overshoot, outer leaves before inner ones, so the motion reads as
+   growing INWARD toward the clearing. Everything then settles into a slow sway
+   on its own phase so the screen is never frozen while someone reads it.
+   The CSS transform goes on an INNER <g>; the outer <g> carries a transform
+   ATTRIBUTE placing the leaf, and a CSS transform would override it and collapse
+   every leaf onto the origin (same trap as .tree-cluster in app.html). */
+/* Limbs are FILLED tapered ribbons, not strokes (see ribbon()). The previous
+   version faked taper with three stroked passes of falling width — that is what
+   made every branch read as a chain of separate segments: each pass ended in its
+   own round cap partway along, so the limb visibly stepped down twice.
+   A filled ribbon tapers continuously, from one width to another, with no joins.
+   Growth is then a MASK: the centreline is stroked white and its dash grows,
+   wiping the limb in along its own length.
+   opacity:0 at 0% is not cosmetic. A round cap on a ZERO-length dash renders a
+   DOT — that is exactly what put a scatter of black pips on screen for the first
+   frames, one per branch, before anything had grown. Hiding the first frame is
+   the only fix that keeps round caps everywhere else. */
+.limb{fill:var(--bark);}
+.grow{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:0 9999;
+  animation:draw calc(var(--sdur,1.05s) * var(--sp)) cubic-bezier(.3,.75,.35,1) calc(var(--sdl,0s) * var(--sp)) both;}
+@keyframes draw{0%{stroke-dasharray:0 9999;opacity:0}
+                2%{opacity:1}
+                100%{stroke-dasharray:var(--seg) 9999;opacity:1}}
+/* the trunk is a filled shape, so it cannot draw itself with a dasharray — it
+   pushes up out of the ground instead, and the branches draw off it after. */
+.trunk-in{transform-box:fill-box;transform-origin:50% 100%;
+  animation:push calc(.68s * var(--sp)) cubic-bezier(.3,.9,.35,1) backwards;}
+@keyframes push{0%{transform:scaleY(.02) scaleX(.7);opacity:.4}100%{transform:none;opacity:1}}
+.lf-in{transform-box:fill-box;transform-origin:50% 100%;
+  animation:unfurl calc(.78s * var(--sp)) cubic-bezier(.28,1.3,.45,1) calc(var(--dl,0s) * var(--sp)) backwards,
+            sway var(--sd,7s) ease-in-out var(--sdl2,0s) infinite;}
+@keyframes unfurl{
+  0%{transform:scale(.05) rotate(-16deg);opacity:0}
+  36%{opacity:1}
+  68%{transform:scale(1.07) rotate(2.5deg)}
+  100%{transform:scale(1) rotate(0)}}
+@keyframes sway{0%,100%{transform:rotate(calc(-1 * var(--sa,2.4deg)))}50%{transform:rotate(var(--sa,2.4deg))}}
+/* copy arrives after the foliage has settled — the illustration is the first
+   thing you see, not a backdrop to something else */
+.rise{animation:rise calc(.86s * var(--sp)) cubic-bezier(.22,1,.36,1) calc(var(--dl,0s) * var(--sp)) backwards}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.ph.still .grow{animation:none;stroke-dasharray:var(--seg) 9999;opacity:1}
+.ph.still .lf-in,.ph.still .rise,.ph.still .trunk-in{animation:none}
+@media (prefers-reduced-motion:reduce){
+  .grow{animation:none;stroke-dasharray:var(--seg) 9999;opacity:1}
+  .lf-in,.rise,.trunk-in{animation:none}
+}
+
+/* ── screen content ────────────────────────────────────────────────────── */
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;padding:0 26px;z-index:2;color:var(--ink)}
+.sb{height:54px;display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:4px;
+    font-size:14px;font-weight:600;letter-spacing:-.2px;flex:none}
+.sb .ic{display:flex;gap:5px;align-items:center;opacity:.85}
+/* the clearing: everything the foliage grows around */
+.clearing{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;text-align:center}
+.wordmark{font-family:var(--serif);font-size:66px;line-height:1;letter-spacing:-1px}
+.claim{font-family:var(--serif);font-size:25px;line-height:1.22;margin-top:14px;max-width:270px;letter-spacing:-.2px}
+.sub{font-size:13.5px;color:var(--ink-2);margin-top:12px;max-width:262px;line-height:1.5}
+.cta{flex:none;padding:0 0 4px}
+.btn{width:100%;height:56px;border:0;border-radius:15px;background:var(--btn-bg);color:var(--btn-ink);
+     font:600 16.5px 'DM Sans';letter-spacing:-.1px;cursor:pointer;transition:transform .16s;
+     box-shadow:0 10px 26px -12px rgba(30,44,34,.7)}
+.btn:active{transform:scale(.985)}
+.alt{width:100%;background:none;border:0;color:var(--ink-2);font:500 13.5px 'DM Sans';padding:14px 0 0;cursor:pointer}
+.alt b{color:var(--ink);font-weight:600}
+.privacy{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11.5px;color:var(--ink-3);padding-top:12px}
+.home{height:26px;display:grid;place-items:end center;padding-bottom:9px;flex:none;color:var(--ink)}
+.home i{display:block;width:136px;height:5px;border-radius:3px;background:currentColor;opacity:.3}
+
+/* ── auth sheet — kept from 05: the one decision there worth keeping is that
+   sign-in is a sheet you raise, not the cold open. ─────────────────────── */
+.veil{position:absolute;inset:0;background:rgba(20,26,18,.4);opacity:0;pointer-events:none;transition:opacity .3s;z-index:3;backdrop-filter:blur(3px)}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:4;background:var(--sheet);backdrop-filter:blur(26px) saturate(150%);
+       border-radius:26px 26px 44px 44px;padding:12px 24px 30px;transform:translateY(102%);color:var(--ink);
+       transition:transform .44s cubic-bezier(.22,1,.36,1);box-shadow:0 -14px 44px rgba(20,26,18,.22)}
+.ph.open .veil{opacity:1;pointer-events:auto}
+.ph.open .sheet{transform:translateY(0)}
+.grab{width:38px;height:4px;border-radius:3px;background:currentColor;opacity:.2;margin:0 auto 16px}
+.sh-t{font-family:var(--serif);font-size:26px;text-align:center;line-height:1.1}
+.sh-s{font-size:13px;color:var(--ink-2);text-align:center;margin:6px 0 20px}
+.ab{width:100%;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:9px;
+    font:600 14.5px 'DM Sans';cursor:pointer;margin-bottom:9px;border:1px solid transparent}
+.ab-apple{background:#000;color:#fff}
+.ab-google{background:#fff;color:var(--ink);border-color:var(--hair)}
+.ab-mail{background:transparent;color:var(--ink);border-color:var(--hair)}
+.div{display:flex;align-items:center;gap:12px;margin:14px 0 13px;color:var(--ink-3);font-size:12px}
+.div::before,.div::after{content:'';flex:1;height:1px;background:var(--hair)}
+.fine{font-size:11.5px;line-height:1.5;color:var(--ink-3);text-align:center;margin-top:14px}
+.fine b{color:var(--ink-2);font-weight:500}
+</style>
+</head><body>
+<div class="page">
+
+  <div class="eyebrow">Pre-auth · replaces 05 · shipped to web/index.html</div>
+  <h1>Get started — the tree</h1>
+  <p class="lede">05 was Flow's screen with our words in it; its own header comment maps their decisions to ours line
+  by line. This throws out the structure rather than re-skinning it: <b>no mark at the top</b> (the illustration is the
+  identity — a 30px logo above it is the same idea said twice, smaller), <b>no carousel</b> (the growth carries the
+  narrative, so there is nothing to swipe past to reach the button), and <b>no headline stat</b>.</p>
+  <p class="lede">It grows on load, then settles into a permanent slow sway so the screen is never frozen while someone
+  reads it. The copy rises last — the tree is the first thing you see, not a backdrop to something else.</p>
+  <p class="lede">The grove variant that stood beside this one is <b>deleted</b>: foliage closing in from all four edges
+  read as crowding rather than welcome. One tree it is.</p>
+
+  <div class="note"><b>Dropping the stat also drops a problem.</b> 05 carried "€50 → €120 → €200 by cycle six" with an
+  <i>illustrative</i> caption doing load-bearing legal work, because a specific savings figure about the user's own
+  behaviour needs substantiating in AT/DE — and Jade doesn't save the money, it shows where it went. There is now no
+  number on the screen to qualify. If a measured claim ever exists (median gap-closure across real cycles), it belongs
+  here — but as something we can stand behind, not as a caption defending a placeholder.</div>
+
+  <div class="controls">
+    <button class="ctl" onclick="replay()">↺ Replay growth</button>
+    <div class="ctl-sep"></div>
+    <button class="ctl on" id="c-pal" onclick="togglePal()">Palette: painterly olive</button>
+    <button class="ctl" id="c-still" onclick="toggleStill()">Motion: on</button>
+    <button class="ctl" onclick="closeAll()">Close sheets</button>
+  </div>
+
+  <div class="row">
+
+    <div class="slot">
+      <h2>The tree</h2>
+      <p class="why">One tree, growing up from the base — trunk, then branches, then canopy. It makes the money tree on
+      the Savings tab the app's through-line rather than a one-off illustration. Costs the symmetry: the CTA sits under
+      the canopy instead of inside it.
+      Rebuilt twice: the first pass read as a shrub on a stick — one fork, leaves too big to leave sky
+      between them, a trunk that was a 21px stroke with round caps. The second fixed the limbs themselves — they are
+      filled tapered ribbons now, not three stacked strokes that stepped down mid-branch, and every twig is translated
+      onto an exact point on its parent instead of starting a few pixels off it. Also killed the black pips that
+      appeared before the growth: a round cap on a zero-length dash draws a dot, one per branch.</p>
+      <div class="ph" id="phB">
+        <div class="paper"></div>
+        <svg class="art" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+        <div class="grain"></div>
+        <div class="scr">
+          <div class="sb"><span>9:41</span><span class="ic">
+            <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect y="7" width="3" height="4" rx="1"/><rect x="4.6" y="5" width="3" height="6" rx="1"/><rect x="9.2" y="2.6" width="3" height="8.4" rx="1"/><rect x="13.8" width="3" height="11" rx="1"/></svg>
+            <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><path d="M8 10.4 6.1 8.3a2.7 2.7 0 0 1 3.8 0zM3.4 5.4l-1.8-2a9.3 9.3 0 0 1 12.8 0l-1.8 2a6.6 6.6 0 0 0-9.2 0z"/><path d="M5.6 7.9 4 6.2a6 6 0 0 1 8 0L10.4 7.9a3.7 3.7 0 0 0-4.8 0z"/></svg>
+            <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="3.2" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/><path d="M23 4.2v3.6a2 2 0 0 0 0-3.6z" fill="currentColor" opacity=".55"/></svg>
+          </span></div>
+          <!-- flex-end: the copy hangs off the BOTTOM of the clearing so it stays
+               under the ground line at y 514 no matter how the canopy is retuned -->
+          <div class="clearing" style="justify-content:flex-end">
+            <div class="wordmark rise" style="--dl:2.15s;font-size:50px">Jade</div>
+            <div class="claim rise" style="--dl:2.3s;font-size:23px;margin-top:10px">Know exactly where your money goes.</div>
+          </div>
+          <div class="cta rise" style="--dl:2.44s;padding-top:24px">
+            <button class="btn" onclick="openSheet('phB')">Get started</button>
+            <button class="alt" onclick="openSheet('phB')">Already have an account? <b>Sign in</b></button>
+            <div class="privacy"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10.5" width="16" height="11" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg> Encrypted on your device. Only you hold the key.</div>
+          </div>
+          <div class="home"><i></i></div>
+        </div>
+        <div class="veil" onclick="closeSheet('phB')"></div>
+        <div class="sheet" data-sheet></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ═══ the botanical ═════════════════════════════════════════════════════════
+   Leaves are generated, not hand-placed: a stem is a cubic path, and leaves are
+   sampled along it with getPointAtLength, alternating sides and angled off the
+   local tangent. That is what makes a frond read as grown rather than arranged,
+   and it means a stem can be moved by editing four numbers.
+   Deterministic (seeded), so the composition never shuffles between reloads. */
+
+function rng(seed){ let s = seed >>> 0 || 1;
+  return () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; }; }
+
+/* One lobed leaf, stem base at (0,0), growing up along −y.
+   Three outlines rather than one scaled shape: a leaf field where every leaf is
+   the same silhouette reads as a pattern stamp, which is exactly the tell that
+   separates vector foliage from something painted. */
+/* Broad and lobed, roughly as wide as they are long. The first pass of this file
+   used narrow almond leaves and the field read as clip-art foliage: it is the
+   WIDTH and the wavy edge that make a leaf look painted rather than plotted.
+   Wobble is in the geometry, not in a filter — a displacement map over a screen
+   of animating nodes is not a bill worth paying for an edge nobody inspects. */
+const OUTLINE = [
+  /* three-lobed, symmetric, shallow notch at the tip */
+  'M0 0 C-12-5 -26-8 -33-19 C-40-30 -37-42 -26-47 C-19-50 -13-45 -11-50 C-7-58 7-58 11-50 C13-45 19-50 26-47 C37-42 40-30 33-19 C26-8 12-5 0 0 Z',
+  /* asymmetric — the edge waves on one side only, which is what stops a field of
+     these reading as one shape stamped repeatedly */
+  'M0 0 C-14-4 -30-11 -33-24 C-36-38 -25-49 -12-48 C-5-48 -6-54 1-52 C14-49 29-42 31-27 C33-13 14-5 0 0 Z',
+  /* rounder, tilted, no notch */
+  'M0 0 C-10-8 -25-13 -27-27 C-29-41 -18-51 -3-51 C13-51 28-41 26-26 C24-12 11-8 0 0 Z'
+];
+/* the deeper pooled wash inside the outline — offset, never concentric, because
+   watercolour pools to one side of a shape rather than shrinking toward its middle */
+const WASH = [
+  'M-2-4 C-11-9 -21-13 -26-21 C-32-30 -29-39 -20-43 C-14-46 -10-41 -8-45 C-5-51 5-51 8-45 C10-41 15-46 21-43 C29-39 32-30 26-21 C21-13 8-9 -2-4 Z',
+  'M-2-5 C-13-8 -25-14 -27-25 C-30-36 -21-44 -10-43 C-4-43 -5-48 1-46 C12-43 24-37 26-25 C27-14 11-9 -2-5 Z',
+  'M-1-5 C-9-12 -21-16 -23-27 C-25-38 -16-45 -3-45 C10-45 23-37 21-25 C19-13 9-12 -1-5 Z'
+];
+
+/* Veins are CLIPPED to their own outline. Unclipped, the outer pair overshot the
+   silhouette on the rounder shapes and every leaf grew a pair of grey hairs —
+   at canopy density that reads as a thistle, not foliage. The clip lives in the
+   leaf's own unscaled coordinates, so one set of paths serves every leaf size. */
+function leafDefs(pfx){
+  return '<defs>' + OUTLINE.map((d, i) =>
+    '<clipPath id="' + pfx + 'lc' + i + '"><path d="' + d + '"/></clipPath>').join('') + '</defs>';
+}
+
+function leafSVG(v, len, pfx){
+  const s = (len / 52).toFixed(3), i = v % 3;
+  // veins fan from the midrib; drawn last so they sit over both washes
+  let veins = '<path d="M0 -2 Q1 -26 0 -45" stroke="var(--vein)" stroke-width="1.6" fill="none" opacity=".34" stroke-linecap="round"/>';
+  for(let k = 0; k < 4; k++){
+    const y = -11 - k * 9.5, sp = 10 + k * 3.4, dy = y - 8 - k * 1.6;
+    veins += '<path d="M0 ' + y + ' Q' + (-sp * .55).toFixed(1) + ' ' + (y - 3).toFixed(1) + ' ' + (-sp).toFixed(1) + ' ' + dy.toFixed(1) + '" stroke="var(--vein)" stroke-width=".9" fill="none" opacity=".24"/>'
+           + '<path d="M0 ' + y + ' Q' + ( sp * .55).toFixed(1) + ' ' + (y - 3).toFixed(1) + ' ' + ( sp).toFixed(1) + ' ' + dy.toFixed(1) + '" stroke="var(--vein)" stroke-width=".9" fill="none" opacity=".24"/>';
+  }
+  // the outline carries a whisper of the stem ink, so a leaf sitting on another
+  // leaf of the same shade still separates from it
+  return '<g transform="scale(' + s + ')">'
+       + '<path d="' + OUTLINE[i] + '" fill="var(--c1)" stroke="var(--vein)" stroke-width=".7" stroke-opacity=".17"/>'
+       + '<path d="' + WASH[i]    + '" fill="var(--c2)" opacity=".6" transform="translate(-3 -2.5)"/>'
+       + '<g clip-path="url(#' + pfx + 'lc' + i + ')">' + veins + '</g></g>';
+}
+
+/* ── limb geometry ─────────────────────────────────────────────────────────
+   Every limb is sampled into a polyline ONCE, and that one array of points then
+   serves all three jobs: the ribbon outline, the growth mask, and the anchor
+   points for its leaves. It is also what lets a branch be moved to sit exactly
+   on its parent — the offset is added to the samples, so outline, mask and
+   leaves all move together and stay in register. */
+function samplePath(path, n, dx, dy){
+  const L = path.getTotalLength(), out = [];
+  for(let i = 0; i <= n; i++){
+    const p = path.getPointAtLength(L * i / n);
+    out.push({x: p.x + dx, y: p.y + dy});
+  }
+  out.len = L;
+  return out;
+}
+
+/* the filled outline: walk up one side offsetting by the half-width at that
+   point, round the tip, walk back down the other. The width curve is concave
+   (^1.4) rather than linear — a limb sheds most of its thickness in its first
+   third, which is what makes a taper read as grown rather than as a wedge. */
+function ribbon(pts, w0, w1){
+  const n = pts.length - 1, L = [], R = [];
+  for(let i = 0; i <= n; i++){
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n, i + 1)];
+    let ux = b.x - a.x, uy = b.y - a.y;
+    const m = Math.hypot(ux, uy) || 1; ux /= m; uy /= m;
+    const hw = (w1 + (w0 - w1) * Math.pow(1 - i / n, 1.4)) / 2;
+    L.push([pts[i].x - uy * hw, pts[i].y + ux * hw]);
+    R.push([pts[i].x + uy * hw, pts[i].y - ux * hw]);
+  }
+  const f = p => p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+  let d = 'M' + f(L[0]);
+  for(let i = 1; i <= n; i++) d += 'L' + f(L[i]);
+  d += 'A' + (w1 / 2).toFixed(2) + ' ' + (w1 / 2).toFixed(2) + ' 0 0 1 ' + f(R[n]);
+  for(let i = n - 1; i >= 0; i--) d += 'L' + f(R[i]);
+  return d + 'Z';
+}
+
+function polyline(pts){
+  return 'M' + pts.map(p => p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join('L');
+}
+
+/* Place leaves along a limb. `t0..t1` is the span that carries leaves (the first
+   stretch stays bare, or every limb looks like a bottle brush), `lean` tilts each
+   leaf forward off the perpendicular so the frond points the way it grew. */
+function frond(pts, o, pfx){
+  const n = pts.length - 1, r = rng(o.seed), out = [];
+  for(let k = 0; k < o.n; k++){
+    const q = o.n === 1 ? 1 : k / (o.n - 1);
+    const t = o.t0 + (o.t1 - o.t0) * q;
+    const i = Math.min(n, Math.round(t * n));
+    const p = pts[i], pa = pts[Math.max(0, i - 1)], p2 = pts[Math.min(n, i + 1)];
+    const th = Math.atan2(p2.y - pa.y, p2.x - pa.x) * 180 / Math.PI;
+    const side = (k % 2 ? 1 : -1);
+    // leaves shorten toward the growing tip, and every one is jittered
+    const len = o.len * (1 - q * .34) * (.86 + r() * .3);
+    const rot = th + side * o.lean + 90 + (r() - .5) * 18;
+    // Six pairings, weighted toward the darker end. An even spread across the
+    // ramp made a canopy of one mid-green with highlights; the reference gets its
+    // depth from leaves that are genuinely DARK sitting behind lit ones.
+    const shade = Math.floor(r() * 6);
+    const c1 = ['var(--lf-1)','var(--lf-2)','var(--lf-3)','var(--lf-2)','var(--lf-4)','var(--lf-3)'][shade];
+    const c2 = ['var(--lf-3)','var(--lf-4)','var(--lf-4)','var(--lf-3)','var(--lf-4)','var(--lf-2)'][shade];
+    // outer leaves first: the growth has to read as travelling INWARD
+    const dl = (o.dl + .5 + q * o.spread).toFixed(2);
+    out.push('<g transform="translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ') rotate(' + rot.toFixed(1) + ')">'
+      + '<g class="lf-in" style="--dl:' + dl + 's;--sd:' + (5.4 + r() * 3.4).toFixed(1) + 's;--sdl2:' + (dl - r() * 2).toFixed(2) + 's;--sa:' + (1.6 + r() * 2.2).toFixed(1) + 'deg;--c1:' + c1 + ';--c2:' + c2 + '">'
+      + leafSVG(Math.floor(r() * 3), len, pfx)
+      + '</g></g>');
+  }
+  return out.join('');
+}
+
+/* ── the text-safe map ─────────────────────────────────────────────────────
+   Worth stating as numbers, because the first pass of this composition was
+   drawn by eye and put a frond straight through the word "goes".
+   The phone is 390 × 844. The screen column is status bar (54) · clearing
+   (flex) · CTA block (≈120) · home indicator (26), so:
+
+     tree + ground             y 90–512   (lifted 16 further at paint time)
+     copy block   x 60–330      y 528–698  (wordmark, claim)
+     CTA block    x 26–364      y 698–818  (button, sign-in, privacy)
+     → all foliage lives above the ground line. Nothing crosses it.
+
+   A leaf reaches its own `len` beyond the point it is pinned to, so a stem tip
+   at y 200 with len 70 occupies up to y 130. Check tip ± len, not the tip. */
+
+/* B · the tree — REBUILT. The first version failed as a tree for four reasons
+   worth naming, because each one is a rule rather than a taste:
+
+     1. ONE FORK. All seven branches left the trunk between y 384 and 396, which
+        is a bouquet in a vase. A tree forks in STAGES, staggered up the trunk,
+        and each fork's children fork again — the eye reads that recursion as
+        "tree" before it reads any leaf.
+     2. LEAVES TOO BIG. len 56–62 against a 120px branch meant four leaves
+        spanned the whole canopy, so the foliage could only ever be one mass.
+        Leaves are now 24–30 and there are twice as many: the canopy gets its
+        shape from where clusters sit, not from a leaf's own outline.
+     3. NO SKY. A canopy is read by its holes as much as its edge. Leaves start
+        at t0 .14 on twigs but only at .62 on primaries, so the structural half
+        of every branch stays bare and the light comes through it.
+     4. THE TRUNK WAS A STROKE. 11 × 1.95 = 21px of near-black with round caps,
+        on an S-curve — a club, not a trunk. It is now a filled tapered shape
+        with a root flare (see TRUNK), in bark ink rather than twig ink.
+
+   Everything still lives above the ground line at y 506; the tree stands in the
+   upper half with clear paper under it, which is what leaves the copy a home.
+   Canopy envelope ends up ≈ x 56–334, y 170–440. Trunk reads clear from 400
+   down to the shadow.
+
+   Second pass, on the note that the branches looked FRAGMENTED. Two causes, both
+   now gone: the three-pass stroked taper stepped down mid-limb (limbs are filled
+   ribbons now), and every twig was authored to start NEAR its parent rather than
+   on it — a 3-6px miss, but a 3px gap between a twig and the branch it comes off
+   is exactly what makes a tree read as a pile of loose sticks. `on` and `at` now
+   name the parent and the point along it, and the twig is translated onto it.
+   Widths are explicit (w0 base → w1 tip) so a limb can never be thicker than the
+   one it grows from: trunk 6 at the top → leader 6.5 → twigs 4.5 → crown 3.5. */
+const TREE = [
+  // primaries — off the trunk at four staggered heights, alternating sides. Bare
+  // for their first 62%, so the branching structure is visible under the canopy.
+  // Starts sit INSIDE the trunk silhouette, so the join is buried rather than butted.
+  {d:'M192 436 C 160 420, 132 404, 104 372',  n:3, len:26, lean:58, w0:11, w1:2.6, t0:.62,t1:1, dl:.34, spread:.30, seed:13},
+  {d:'M200 424 C 230 410, 258 396, 286 366',  n:3, len:26, lean:58, w0:11, w1:2.6, t0:.62,t1:1, dl:.40, spread:.30, seed:29},
+  {d:'M193 392 C 172 366, 152 344, 130 314',  n:3, len:26, lean:58, w0:8,  w1:2.3, t0:.62,t1:1, dl:.46, spread:.30, seed:43},
+  {d:'M198 382 C 218 356, 238 336, 262 306',  n:3, len:26, lean:58, w0:8,  w1:2.3, t0:.62,t1:1, dl:.52, spread:.30, seed:59},
+  // The leader — the trunk's own continuation, not a sixth branch off it. It
+  // starts at y 386, well DOWN inside the trunk and wider than the trunk is at
+  // that height, so the trunk's flat top is always covered. Ending the two
+  // shapes at the same place instead left a visible notch on the trunk's edge.
+  {d:'M195 386 C 193 340, 194 300, 196 268',  n:2, len:24, lean:58, w0:8.5,w1:2.2, t0:.74,t1:1, dl:.44, spread:.24, seed:73},
+  // secondaries — each forks off a named primary at a named point, and these
+  // carry the canopy. Their tips define the silhouette, so they sit on an uneven
+  // ring (86,300)…(196,200)…(304,296) rather than a circle.
+  {on:0,at:.80, d:'M110 380 C 96 352, 88 330, 86 300',    n:6, len:30, lean:64, w0:4.5,w1:1.2, t0:.14,t1:1, dl:.72, spread:.46, seed:101},
+  {on:0,at:.50, d:'M132 400 C 120 378, 112 358, 110 334', n:5, len:28, lean:64, w0:4.5,w1:1.2, t0:.16,t1:1, dl:.78, spread:.42, seed:107},
+  {on:1,at:.80, d:'M280 374 C 294 348, 302 326, 304 296', n:6, len:30, lean:64, w0:4.5,w1:1.2, t0:.14,t1:1, dl:.75, spread:.46, seed:113},
+  {on:1,at:.50, d:'M258 398 C 270 376, 278 356, 280 332', n:5, len:28, lean:64, w0:4.5,w1:1.2, t0:.16,t1:1, dl:.81, spread:.42, seed:127},
+  {on:2,at:.78, d:'M136 322 C 124 298, 118 276, 120 250', n:6, len:30, lean:64, w0:4,  w1:1.2, t0:.14,t1:1, dl:.84, spread:.46, seed:131},
+  {on:2,at:.48, d:'M152 344 C 148 320, 150 302, 158 282', n:5, len:28, lean:64, w0:4,  w1:1.2, t0:.16,t1:1, dl:.90, spread:.42, seed:139},
+  {on:3,at:.78, d:'M256 314 C 268 290, 274 268, 272 242', n:6, len:30, lean:64, w0:4,  w1:1.2, t0:.14,t1:1, dl:.87, spread:.46, seed:149},
+  {on:3,at:.48, d:'M238 336 C 244 312, 246 294, 240 274', n:5, len:28, lean:64, w0:4,  w1:1.2, t0:.16,t1:1, dl:.93, spread:.42, seed:151},
+  // crown — three twigs off the leader, the middle one the highest point
+  {on:4,at:.60, d:'M195 300 C 184 276, 176 254, 178 224', n:5, len:28, lean:66, w0:3.5,w1:1.1, t0:.16,t1:1, dl:.96, spread:.42, seed:163},
+  {on:4,at:.66, d:'M195 296 C 206 272, 214 250, 212 220', n:5, len:28, lean:66, w0:3.5,w1:1.1, t0:.16,t1:1, dl:1.00,spread:.42, seed:173},
+  {on:4,at:1,   d:'M196 268 C 194 246, 194 224, 196 200', n:5, len:26, lean:70, w0:3.2,w1:1.1, t0:.16,t1:1, dl:1.04,spread:.40, seed:181},
+];
+
+/* The trunk: a filled silhouette, because taper is the whole job and SVG has no
+   tapered stroke. 42px across at the root flare, 6px where the leader takes
+   over at y 344 — a ratio a stroke of any width cannot express. The lit ridge
+   down the left is what stops 30px of dark ink reading as a cut-out. */
+const TRUNK =
+   '<g class="trunk-in">'
+ + '<path d="M174 509 C 179 497, 181 492, 183 480 C 186 452, 188 424, 190 396'
+ +         ' C 191.4 382, 192.6 374, 193.4 366 L 197.6 366 C 198.6 374, 200 382, 202 396'
+ +         ' C 204 424, 206 452, 209 480 C 211 492, 213 497, 217 509 Z" fill="var(--bark)"/>'
+ + '<path d="M186 496 C 189 458, 191 420, 193 380 C 194 362, 195 352, 196 346" fill="none"'
+ +       ' stroke="var(--bark-2)" stroke-width="3.6" opacity=".5" stroke-linecap="round"/>'
+ + '</g>';
+
+/* Limbs are measured, not guessed: the sampled length feeds both the dasharray
+   and the duration, so a long branch and a short one draw in comparable time
+   instead of one crawling. Leaves are appended AFTER every limb so no leaf sits
+   under a neighbouring branch — depth here is paint order, nothing else. */
+const SAMPLES = 44;   // per limb; enough that a polyline reads as a curve
+
+function paint(svg, spec, pfx, ground, shift){
+  const NS = 'http://www.w3.org/2000/svg';
+  svg.innerHTML = '';
+  const base = document.createElementNS(NS, 'g'),
+        limbs = document.createElementNS(NS, 'g'),
+        leaves = document.createElementNS(NS, 'g');
+  // B's whole drawing is lifted off the ground line by a transform rather than
+  // by re-typing 16 paths — the geometry above is authored against y 506 and
+  // stays readable that way. Outer group only: every animation transform lives
+  // on an inner <g>, so nothing here is overridden.
+  let host = svg;
+  if(shift){ host = document.createElementNS(NS, 'g');
+             host.setAttribute('transform', 'translate(0 ' + shift + ')');
+             svg.appendChild(host); }
+  host.appendChild(base); host.appendChild(limbs); host.appendChild(leaves);
+  // clip and mask ids are prefixed per phone: two SVGs in one document cannot
+  // share them, and the second one silently wins
+  let defs = leafDefs(pfx), limbHTML = '', leafHTML = '';
+  const geo = [];
+
+  // a scratch path to measure against — never rendered
+  const probe = document.createElementNS(NS, 'path');
+  probe.setAttribute('fill', 'none'); probe.setAttribute('stroke', 'none');
+  limbs.appendChild(probe);
+
+  spec.forEach((s, i) => {
+    probe.setAttribute('d', s.d);
+    // snap the start onto the parent: the delta is applied to the SAMPLES, so
+    // ribbon, mask and leaves all move together and stay in register
+    let dx = 0, dy = 0;
+    if(s.on != null && geo[s.on]){
+      const pp = geo[s.on], at = pp[Math.min(pp.length - 1, Math.round(s.at * (pp.length - 1)))],
+            st = probe.getPointAtLength(0);
+      dx = at.x - st.x; dy = at.y - st.y;
+    }
+    const pts = samplePath(probe, SAMPLES, dx, dy);
+    geo[i] = pts;
+
+    const w0 = s.w0 != null ? s.w0 : s.w * 1.95,
+          w1 = s.w1 != null ? s.w1 : Math.max(1.6, s.w * .45),
+          id = pfx + 'm' + i;
+    // the mask stroke has to be wider than the ribbon everywhere, or growth
+    // shaves the limb's own edges off as it wipes
+    defs += '<mask id="' + id + '" maskUnits="userSpaceOnUse">'
+          + '<path class="grow" d="' + polyline(pts) + '" stroke-width="' + (w0 + 4).toFixed(1) + '"'
+          + ' style="--seg:' + pts.len.toFixed(1) + ';--sdl:' + s.dl + 's;--sdur:'
+          + (.7 + pts.len / 950).toFixed(2) + 's"/></mask>';
+    limbHTML += '<path class="limb" d="' + ribbon(pts, w0, w1) + '" mask="url(#' + id + ')"/>';
+    if(s.n) leafHTML += frond(pts, s, pfx);
+  });
+
+  limbs.removeChild(probe);
+  base.innerHTML = defs + (ground || '');
+  limbs.innerHTML = limbHTML;
+  // leaves append after EVERY limb, so no leaf is buried under a neighbouring
+  // branch — depth in this drawing is paint order and nothing else
+  leaves.innerHTML = leafHTML;
+}
+
+/* the ground B stands on: a soft cast shadow, not a line. A hard rule under the
+   tree would read as a UI divider between the picture and the copy. */
+const GROUND = '<ellipse cx="195" cy="506" rx="76" ry="8" fill="var(--stem)" opacity=".13"/>'
+             + '<ellipse cx="195" cy="505" rx="34" ry="4.5" fill="var(--stem)" opacity=".14"/>';
+
+const B = document.getElementById('phB');
+// the trunk sits in `base`, under every limb — branches emerge FROM it, and a
+// branch root drawn over the bark is what makes a fork read as a fork
+function build(){ paint(B.querySelector('.art'), TREE, 'b', GROUND + TRUNK, -16); }
+build();
+
+/* replay: the animations are declarative, so the only honest restart is to
+   rebuild the nodes — toggling a class leaves half of them mid-flight */
+function replay(){ B.classList.remove('still'); build();
+  document.getElementById('c-still').textContent = 'Motion: on'; }
+
+let jade = false;
+function togglePal(){ jade = !jade;
+  B.classList.toggle('jade', jade);
+  const b = document.getElementById('c-pal');
+  b.textContent = 'Palette: ' + (jade ? 'jade-tuned' : 'painterly olive');
+  b.classList.toggle('on', !jade); }
+
+let still = false;
+function toggleStill(){ still = !still;
+  B.classList.toggle('still', still);
+  document.getElementById('c-still').textContent = 'Motion: ' + (still ? 'off (reduced-motion end state)' : 'on'); }
+
+const SHEET = '<div class="grab"></div>'
+  + '<div class="sh-t">Let’s set up Jade</div>'
+  + '<div class="sh-s">About two minutes. Nothing leaves your phone.</div>'
+  + '<button class="ab ab-apple"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 12.04c-.02-2.4 1.96-3.55 2.05-3.6-1.12-1.64-2.86-1.86-3.48-1.89-1.48-.15-2.89.87-3.64.87-.75 0-1.91-.85-3.14-.83-1.62.02-3.11.94-3.94 2.39-1.68 2.92-.43 7.24 1.2 9.61.8 1.16 1.75 2.46 3 2.41 1.2-.05 1.66-.78 3.11-.78 1.45 0 1.86.78 3.14.75 1.3-.02 2.12-1.18 2.91-2.35.92-1.35 1.3-2.65 1.32-2.72-.03-.01-2.53-.97-2.55-3.85M14.6 4.87c.66-.8 1.11-1.91.99-3.02-.95.04-2.11.63-2.79 1.43-.61.71-1.14 1.85-1 2.94 1.06.08 2.14-.54 2.8-1.35"/></svg>Continue with Apple</button>'
+  + '<button class="ab ab-google"><svg width="17" height="17" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.7l6.2 5.2C36.9 40.6 44 36 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>Continue with Google</button>'
+  + '<div class="div"><span>or</span></div>'
+  + '<button class="ab ab-mail"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3 6.5 9 6 9-6"/></svg>Continue with email</button>'
+  + '<div class="fine">By continuing you agree to the <b>Terms</b> and <b>Privacy Policy</b>.</div>';
+B.querySelector('[data-sheet]').innerHTML = SHEET;
+
+function openSheet(id){ document.getElementById(id).classList.add('open'); }
+function closeSheet(id){ document.getElementById(id).classList.remove('open'); }
+function closeAll(){ B.classList.remove('open'); }
+</script>
+</body></html>
