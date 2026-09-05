@@ -2395,6 +2395,13 @@ function makeDemoSb(){
     bank_connections:[{id:uid(),user_id:USERX.id,session_id:'demo',account_uid:'demo-acc-1',bank_name:'Erste Bank',bank_country:'AT',account_name:'Girokonto',iban_masked:'····4821',currency:'EUR',valid_until:iso(plusDays(60)),last_synced:iso(plusDays(0)),balance:3920.55,balance_at:iso(plusDays(0)),balance_type:'CLBD',balance_all:[{type:'CLBD',amount:3920.55},{type:'ITAV',amount:5920.55}],account_type:'CACC',account_usage:'PRIV',created_at:iso(plusDays(-120))},{id:uid(),user_id:USERX.id,session_id:'demo',account_uid:'demo-acc-2',bank_name:'Erste Bank',bank_country:'AT',account_name:'Kreditkarte',iban_masked:'····7733',currency:'EUR',valid_until:iso(plusDays(60)),last_synced:iso(plusDays(0)),balance:-240.10,balance_at:iso(plusDays(0)),balance_type:'CLBD',balance_all:[{type:'CLBD',amount:-240.10}],account_type:'CARD',account_usage:'PRIV',created_at:iso(plusDays(-119))}],
     subscription_overrides:[],
     watchlist:[{id:uid(),user_id:USERX.id,symbol:'VUSA',name:'Vanguard S&P 500',note:'Tracks the S&P 500, TER 0.07%. Broad US large-cap.',created_at:iso(plusDays(-55))},{id:uid(),user_id:USERX.id,symbol:'NVDA',name:'NVIDIA',note:'Watching after the latest earnings.',created_at:iso(plusDays(-50))}],
+    // price targets · one already crossed (AAPL 214.30 >= 210) so the crossing card and
+    // its notification have something to show on a first open, and two still watching.
+    price_targets:[
+      {id:uid(),user_id:USERX.id,symbol:'AAPL',target_price:210,direction:'above',note:'Trim if it gets here.',created_at:iso(plusDays(-12)),expires_at:iso(plusDays(78)),fired_at:null,fired_price:null,ack_at:null},
+      {id:uid(),user_id:USERX.id,symbol:'NVDA',target_price:118,direction:'below',note:'Would start a position here.',created_at:iso(plusDays(-9)),expires_at:iso(plusDays(81)),fired_at:null,fired_price:null,ack_at:null},
+      {id:uid(),user_id:USERX.id,symbol:'VUSA',target_price:105,direction:'above',note:'',created_at:iso(plusDays(-4)),expires_at:iso(plusDays(86)),fired_at:null,fired_price:null,ack_at:null},
+    ],
     debts:[{id:sisterId,user_id:USERX.id,label:'Sister',principal:5800,balance:5800,currency:'EUR',note:'Covering monthly shortfall',linked_keys:['marius adam uhrig'],link_repay:true,created_at:iso(plusDays(-185))}],
     upcoming:[{id:uid(),user_id:USERX.id,kind:'in',label:'13th salary',amount:1200,date:plusDays(9),note:'',created_at:iso(plusDays(-25))},{id:uid(),user_id:USERX.id,kind:'out',label:'Zadar weekend trip',amount:250,date:plusDays(5),note:'',created_at:iso(plusDays(-22))}],
     pf_reviews:[],
@@ -2640,7 +2647,7 @@ async function loadSecret(uid){
   return localStorage.getItem(secretStoreKey(uid));
 }
 function localExists(uid){return !!localStorage.getItem(localStoreKey(uid));}
-function emptyDB(){return {profiles:[],transactions:[],incomes:[],pantry_items:[],custom_categories:[],holdings:[],bank_connections:[],subscription_overrides:[],watchlist:[],debts:[],upcoming:[],pf_reviews:[],cycle_history:[]};}
+function emptyDB(){return {profiles:[],transactions:[],incomes:[],pantry_items:[],custom_categories:[],holdings:[],bank_connections:[],subscription_overrides:[],watchlist:[],debts:[],upcoming:[],pf_reviews:[],cycle_history:[],price_targets:[]};}
 async function deriveKey(pass,salt){
   const mat=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),{name:'PBKDF2'},false,['deriveKey']);
   return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},mat,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
@@ -3934,7 +3941,7 @@ function setView(v){
 // ── state ──
 const today=new Date();
 const todayStr=today.toISOString().slice(0,10);
-let USER=null, P=null, TX=[], INC=[], PANTRY=[], CYCLES={}, HOLD=[], BANKCONN=[], SUBOVR=[], WATCH=[], DEBTS=[], UPCOMING=[], PFREV=[], CYCHIST=[];
+let USER=null, P=null, TX=[], INC=[], PANTRY=[], CYCLES={}, HOLD=[], BANKCONN=[], SUBOVR=[], WATCH=[], DEBTS=[], UPCOMING=[], PFREV=[], CYCHIST=[], PTARG=[];
 let B=null;
 let S={view:'cycle',cycleId:'c4',openCat:null,fixedOpen:false,incomeOpen:false,histRange:'month'};
 const THEME_KEY='finly_cloud_theme';
@@ -4459,6 +4466,31 @@ const STRINGS={
     'pf.invested':'Invested','pf.pl':'Profit / loss','pf.holdings':'Holdings','pf.refresh':'Refresh prices','pf.livePrices':'Live prices · Grow',
     'pf.addHolding':'Add holding','pf.editHolding':'Edit holding','pf.footnote':'Tap a stock to open its 3-month chart and key stats. {app} tracks and explains, it does not advise.',
     'sd.stats':'Key stats','sd.about':'About','sd.eps':'EPS','sd.pe':'P/E ratio','sd.mktcap':'Market cap','sd.divYield':'Dividend yield','sd.profitMargin':'Profit margin','sd.beta':'Beta','sd.wk52':'52-week range','sd.sector':'Sector','sd.dayChange':'Day','sd.threeMoChange':'3-mo','sd.loading':'Loading market data…','sd.noData':'No market data available right now.','sd.noFundamentals':'Fundamentals aren’t published for funds and ETFs, but the price chart above is live.','sd.viaListing':'Company figures are from the {sym} listing, reported in {cur}. The price and chart above are your own listing.','sd.noFundListing':'Our data provider doesn’t publish per-share fundamentals for this listing, which is common outside US exchanges. The price chart above is live.','sd.editHolding':'Edit holding','sd.delayed':'Prices and fundamentals may be delayed and are for information only, not investment advice.','sd.read':'{app}’s read','sd.moved':'What moved it','sd.reading':'Reading the numbers…','sd.getRead':'Get {app}’s read','sd.readLimit':'That’s all your stock reads for now. Resets {date}.','sd.readError':'Could not load a read right now. Tap to try again.',
+    // ── price targets · "know when it hits my number" ──
+    'pt.title':'Price alert','pt.set':'Alert me at a price','pt.addAnother':'Add a second alert','pt.remove':'Remove alert','pt.watching':'Watching for',
+    'pt.whichSide':'Which way are you watching?','pt.above':'Rises to','pt.below':'Falls to',
+    // 'dir*' label a row ("rises to · $210"); 'clause*' is a whole sentence fragment
+    // carrying the price, because word order around it differs by language.
+    'pt.dirAbove':'rises to','pt.dirBelow':'falls to',
+    'pt.clauseAbove':'rise to {target}','pt.clauseBelow':'fall to {target}',
+    'pt.targetPrice':'Target price','pt.note':'Note','pt.notePh':'Why this number? (optional)','pt.save':'Save target','pt.saveAnyway':'Save it anyway',
+    'pt.nowAt':'now {price}','pt.toGo':'{amt} to go ({pct})',
+    'pt.far':'That is a long way from {price}. Targets this far out usually expire before they are reached.',
+    'pt.wrongSide':'Watching for {sym} to {clause} would fire on the very next check — it is already past {price}.',
+    'pt.flip':'Watch for it to {clause} instead','pt.cap':'{n} alerts per symbol is the limit. Remove one first.',
+    'pt.errPrice':'Enter a price above zero.','pt.noPrice':'No live price for {sym} right now, so the distance is hidden. The target still saves.',
+    'pt.howA':'{app} checks your targets when you open the app, so an alert arrives then — not the second the price moves.',
+    'pt.cadenceNonUs':'{sym} is not a US listing. Its price can only be checked a few times a day, so an alert on it may arrive late.',
+    'pt.expiryNote':'Expires in {n} days unless you set it again.',
+    'pt.checked':'checked {when}','pt.neverChecked':'not checked yet','pt.hit':'hit',
+    'pt.crossed':'{sym} hit your number','pt.crossedMore':'{sym} and {n} more hit their numbers',
+    'pt.crossedBody':'{sym} reached {price}. You were watching for it to {clause}.',
+    'pt.crossedCard':'You were watching for it to {clause}. It crossed at {price}.',
+    'pt.dismiss':'Dismiss','pt.openRead':'What moved it?',
+    'pt.saved':'Watching {sym} for {price}.','pt.removed':'Alert removed.',
+    'pt.alertsLabel':'Price alerts','pt.alertsDesc':'When a stock or ETF you follow hits a price you set. Separate from the nudges above — turning this off leaves those on.',
+    'pt.none':'No price targets yet. Set one from a stock’s detail sheet.',
+    'pt.stateLive':'watching · expires {date}','pt.stateHit':'hit {date}','pt.stateExpired':'expired',
     'pf.symbol':'Symbol','pf.nameOpt':'Name (optional)','pf.qty':'Quantity','pf.avgBuy':'Avg buy price ({cur})','pf.curPrice':'Current price ({cur})',
     'pf.auto':'auto','pf.curPriceHint':'Leave blank and {app} fills in the latest price for you.',
     'pf.diversification':'Diversification','pf.divEtf':'ETFs','pf.divOther':'Other','pf.divUnclassified':'Unclassified',
@@ -4955,6 +4987,29 @@ const STRINGS={
     'pf.invested':'Investiert','pf.pl':'Gewinn / Verlust','pf.holdings':'Positionen','pf.refresh':'Kurse aktualisieren','pf.livePrices':'Live-Kurse · Grow',
     'pf.addHolding':'Position hinzufügen','pf.editHolding':'Position bearbeiten','pf.footnote':'Tippe auf eine Aktie für den 3-Monats-Chart und die Kennzahlen. {app} trackt und erklärt, es berät nicht.',
     'sd.stats':'Kennzahlen','sd.about':'Über','sd.eps':'Gewinn/Aktie','sd.pe':'KGV','sd.mktcap':'Marktkap.','sd.divYield':'Dividendenrendite','sd.profitMargin':'Gewinnmarge','sd.beta':'Beta','sd.wk52':'52-Wochen-Spanne','sd.sector':'Sektor','sd.dayChange':'Tag','sd.threeMoChange':'3 Mon.','sd.loading':'Marktdaten werden geladen…','sd.noData':'Momentan keine Marktdaten verfügbar.','sd.noFundamentals':'Für Fonds und ETFs werden keine Fundamentaldaten veröffentlicht, aber der Kursverlauf oben ist live.','sd.viaListing':'Unternehmenskennzahlen stammen von der Notierung {sym} und werden in {cur} ausgewiesen. Kurs und Verlauf oben beziehen sich auf deine Notierung.','sd.noFundListing':'Unser Datenanbieter veröffentlicht für diese Börsennotierung keine Kennzahlen je Aktie, was außerhalb US-Börsen häufig vorkommt. Der Kursverlauf oben ist live.','sd.editHolding':'Position bearbeiten','sd.delayed':'Kurse und Fundamentaldaten können verzögert sein und dienen nur zur Information, keine Anlageberatung.','sd.read':'{app}s Einschätzung','sd.moved':'Was den Kurs bewegt hat','sd.reading':'Analysiere die Zahlen…','sd.getRead':'{app}s Einschätzung holen','sd.readLimit':'Das waren deine Aktien-Einschätzungen für jetzt. Zurückgesetzt am {date}.','sd.readError':'Einschätzung konnte gerade nicht geladen werden. Zum erneuten Versuch tippen.',
+    // ── Kursziele · "sag mir, wenn es meine Zahl erreicht" ──
+    'pt.title':'Kursalarm','pt.set':'Bei einem Kurs benachrichtigen','pt.addAnother':'Zweiten Alarm hinzufügen','pt.remove':'Alarm entfernen','pt.watching':'Beobachtet wird',
+    'pt.whichSide':'In welche Richtung beobachtest du?','pt.above':'Steigt auf','pt.below':'Fällt auf',
+    'pt.dirAbove':'steigt auf','pt.dirBelow':'fällt auf',
+    'pt.clauseAbove':'auf {target} steigt','pt.clauseBelow':'auf {target} fällt',
+    'pt.targetPrice':'Zielkurs','pt.note':'Notiz','pt.notePh':'Warum diese Zahl? (optional)','pt.save':'Ziel speichern','pt.saveAnyway':'Trotzdem speichern',
+    'pt.nowAt':'aktuell {price}','pt.toGo':'noch {amt} ({pct})',
+    'pt.far':'Das ist weit weg von {price}. So weit entfernte Ziele laufen meist ab, bevor sie erreicht werden.',
+    'pt.wrongSide':'Darauf zu warten, dass {sym} {clause}, würde beim nächsten Check sofort auslösen — der Kurs liegt bereits jenseits von {price}.',
+    'pt.flip':'Stattdessen darauf warten, dass der Kurs {clause}','pt.cap':'Mehr als {n} Alarme pro Wert gehen nicht. Entferne zuerst einen.',
+    'pt.errPrice':'Gib einen Kurs über null ein.','pt.noPrice':'Für {sym} gibt es gerade keinen Live-Kurs, deshalb ist der Abstand ausgeblendet. Das Ziel wird trotzdem gespeichert.',
+    'pt.howA':'{app} prüft deine Ziele, wenn du die App öffnest. Ein Alarm kommt also dann — nicht in der Sekunde, in der sich der Kurs bewegt.',
+    'pt.cadenceNonUs':'{sym} ist keine US-Notierung. Der Kurs kann nur ein paar Mal am Tag geprüft werden, ein Alarm dafür kann also verspätet kommen.',
+    'pt.expiryNote':'Läuft in {n} Tagen ab, wenn du es nicht neu setzt.',
+    'pt.checked':'geprüft {when}','pt.neverChecked':'noch nicht geprüft','pt.hit':'erreicht',
+    'pt.crossed':'{sym} hat deine Zahl erreicht','pt.crossedMore':'{sym} und {n} weitere haben ihre Zahl erreicht',
+    'pt.crossedBody':'{sym} steht bei {price}. Du hast darauf gewartet, dass der Kurs {clause}.',
+    'pt.crossedCard':'Du hast darauf gewartet, dass der Kurs {clause}. Erreicht bei {price}.',
+    'pt.dismiss':'Ausblenden','pt.openRead':'Was hat den Kurs bewegt?',
+    'pt.saved':'{sym} wird auf {price} beobachtet.','pt.removed':'Alarm entfernt.',
+    'pt.alertsLabel':'Kursalarme','pt.alertsDesc':'Wenn eine Aktie oder ein ETF, den du verfolgst, einen von dir gesetzten Kurs erreicht. Getrennt von den Hinweisen oben — hier ausschalten lässt jene an.',
+    'pt.none':'Noch keine Kursziele. Setze eines im Detailblatt einer Aktie.',
+    'pt.stateLive':'aktiv · läuft ab am {date}','pt.stateHit':'erreicht am {date}','pt.stateExpired':'abgelaufen',
     'pf.symbol':'Symbol','pf.nameOpt':'Name (optional)','pf.qty':'Anzahl','pf.avgBuy':'Ø Kaufpreis ({cur})','pf.curPrice':'Aktueller Kurs ({cur})',
     'pf.auto':'auto','pf.curPriceHint':'Leer lassen, dann trägt {app} den aktuellen Kurs für dich ein.',
     'pf.diversification':'Aufteilung','pf.divEtf':'ETFs','pf.divOther':'Sonstige','pf.divUnclassified':'Nicht zugeordnet',
@@ -5216,7 +5271,7 @@ async function boot(){
   if(!session){window.location.href='index.html';return;}
   USER=session.user;
   if(!DEMO)await localGate(USER);   // unlock (or create) the encrypted on-device store
-  const[pr,tx,inc,pan,cc,hold,bk,sov,wl,dbt,up,pfr,chist]=await Promise.all([
+  const[pr,tx,inc,pan,cc,hold,bk,sov,wl,dbt,up,pfr,chist,ptg]=await Promise.all([
     sb.from('profiles').select('*').eq('id',USER.id).single(),
     sb.from('transactions').select('*').order('date',{ascending:false}),
     sb.from('incomes').select('*').order('date',{ascending:false}),
@@ -5230,9 +5285,10 @@ async function boot(){
     sb.from('upcoming').select('*').order('date'),
     sb.from('pf_reviews').select('*').order('created_at'),
     sb.from('cycle_history').select('*').order('start'),   // Flow 06 · the series
+    sb.from('price_targets').select('*').order('created_at'), // price alerts · the targets
   ]);
   if(pr.error){toastErr('Could not load profile: '+pr.error.message);return;}
-  P=pr.data;TX=tx.data||[];INC=inc.data||[];PANTRY=pan.data||[];CUSTOM_CATS=cc.data||[];HOLD=hold.data||[];BANKCONN=bk.data||[];SUBOVR=sov.data||[];WATCH=wl.data||[];DEBTS=dbt.data||[];UPCOMING=up.data||[];PFREV=pfr.data||[];CYCHIST=chist.data||[];
+  P=pr.data;TX=tx.data||[];INC=inc.data||[];PANTRY=pan.data||[];CUSTOM_CATS=cc.data||[];HOLD=hold.data||[];BANKCONN=bk.data||[];SUBOVR=sov.data||[];WATCH=wl.data||[];DEBTS=dbt.data||[];UPCOMING=up.data||[];PFREV=pfr.data||[];CYCHIST=chist.data||[];PTARG=ptg.data||[];
   setCurrency();B=buildB();refreshData();loadChat();loadMdict();
   dedupeCatColors(); // async, self-re-renders: splits any two categories stuck on one colour
   loadEntitlement(); // async; re-renders tabs if the tier differs from the cached copy
@@ -5246,16 +5302,20 @@ async function boot(){
       maybeRecap();
     }catch(e){}
   })();
+  sweepTargets(); // rung A · evaluate price targets on open. Deliberately ABOVE the
+                  // early returns below — a crossing does not care which screen you
+                  // opened onto, and it is async, so it never delays first paint.
   const bankCode=new URLSearchParams(location.search).get('code');
   if(bankCode){history.replaceState({},'',location.pathname);renderCycle();await finalizeBankConnect(bankCode);if(!P.onboarded)startOnboarding();return;} // resume onboarding if the bank connect happened mid-flow
   if(DEMO&&new URLSearchParams(location.search).get('onb')==='1'){renderCycle();startOnboarding();return;} // dev: preview onboarding over demo data
   // demo deep links, so a walkthrough can open straight onto the screen you
-  // want to show: ?demo=1&flow=onboarding | story | portfolio | history
+  // want to show: ?demo=1&flow=onboarding | story | portfolio | watchlist | history
   if(DEMO){
     const flow=new URLSearchParams(location.search).get('flow');
     if(flow==='onboarding'){renderCycle();demoReplayOnboarding();return;}
     if(flow==='story'){renderCycle();setTimeout(demoPlayRecap,60);return;}
     if(flow==='portfolio'){renderCycle();setView('mod_portfolio');return;}
+    if(flow==='watchlist'){renderCycle();setView('mod_watchlist');return;}
     if(flow==='history'){renderCycle();setView('history');return;}
   }
   if(!P.onboarded||B.income<=0){renderCycle();startOnboarding();return;}
@@ -7262,6 +7322,349 @@ async function ensureMarketFundamentals(symbols){
 function fundType(f){if(!f||typeof f!=='object')return'unknown';return f.type||'equity';} // untyped object = old OVERVIEW payload
 function isFundLike(f){const k=fundType(f);return k==='etf'||k==='fund';}
 function hasStats(f){return fundType(f)==='equity';}
+// ══════════════════════════════════════════════════════
+// PRICE TARGETS — "know when it hits my number", Pass 1 (rung A)
+// Spec: product/journeys/know-when-it-hits-my-number/04-build-plan.html
+// ══════════════════════════════════════════════════════
+// A target is an ATTRIBUTE OF A STOCK, so it lives on the stock's sheet — there
+// is no "alerts" section and no new tab. The only genuinely new surface is the
+// editor sheet; everything else is a state of a screen that already exists.
+//
+// Rung A only: evaluation happens when the app opens. That is a real limit and
+// the editor SAYS SO (pt.howA) rather than implying a watch Jade cannot perform.
+// Rung B (background wake) reuses evaluateTargets() untouched — that is why the
+// evaluator takes its quotes as an argument and reads no globals.
+//
+// 🔒 No target price ever leaves the device. The sweep calls `quotes` with
+// symbols only, exactly as the watchlist refresh already does. Keeping the
+// server ignorant of the number is what makes rungs A–C private by construction.
+const PT_MAX_PER_SYMBOL=2, PT_HORIZON_DAYS=90, PT_FAR_PCT=50;
+const ALERT_ID_BASE=900000; // cycle nudges own 770000–859999 (NOTIF_ID_BASE + %90000)
+let PT_EDIT=null;           // the open editor's working state; null when closed
+let PT_SWEEPING=false;
+
+function ptUid(){return (USER&&USER.id)||'x';}
+// "last checked" is per SYMBOL, not global: a sweep that resolves 3 of 4 symbols
+// has genuinely not checked the fourth, and a global timestamp would lie about it.
+function ptCheckedMap(){try{return JSON.parse(localStorage.getItem('finly_pt_checked_'+ptUid())||'{}')||{};}catch(e){return{};}}
+function ptSetChecked(syms,ms){const m=ptCheckedMap();syms.forEach(s=>{m[String(s).toUpperCase()]=ms;});try{localStorage.setItem('finly_pt_checked_'+ptUid(),JSON.stringify(m));}catch(e){}}
+function ptCheckedAt(sym){return ptCheckedMap()[String(sym||'').toUpperCase()]||null;}
+// Alerts get their OWN toggle. Sharing the cycle-nudge switch is how one annoying
+// alert silences the budget nudges too, and that trust cannot be won back after.
+function ptAlertsOn(){return localStorage.getItem('finly_alerts_'+ptUid())!=='0';}
+function ptSetAlerts(on){try{localStorage.setItem('finly_alerts_'+ptUid(),on?'1':'0');}catch(e){}}
+
+const ptExpired=x=>!!(x&&x.expires_at&&new Date(x.expires_at).getTime()<=Date.now());
+// still watching: not fired, not expired. `sym` optional.
+function ptLive(sym){
+  const S_=sym?String(sym).toUpperCase():null;
+  return PTARG.filter(x=>x&&!x.fired_at&&!ptExpired(x)&&(!S_||String(x.symbol).toUpperCase()===S_));
+}
+function ptForSymbol(sym){const S_=String(sym||'').toUpperCase();return PTARG.filter(x=>x&&String(x.symbol).toUpperCase()===S_);}
+// crossings the user has not seen off yet — these draw the card
+function ptUnacked(){return PTARG.filter(x=>x&&x.fired_at&&!x.ack_at).sort((a,b)=>String(b.fired_at).localeCompare(String(a.fired_at)));}
+
+// Best price we already hold, for DISTANCE and VALIDATION only. Never used to
+// decide a crossing — that is evaluateTargets(), and it is handed fresh quotes.
+function ptPriceNow(sym){
+  sym=String(sym||'').toUpperCase();
+  const q=WATCH_QUOTES[sym]; if(q&&Number.isFinite(+q.price))return +q.price;
+  const s=MARKET_SERIES[sym]; if(s&&s.length)return s[s.length-1].c;
+  const h=HOLD.find(x=>String(x.symbol).toUpperCase()===sym);
+  if(h&&Number.isFinite(+h.current_price))return +h.current_price;
+  return null;
+}
+// true / false / null(unknown). Only `false` may print the slow-cadence warning:
+// claiming a listing is slow when we have not resolved it is its own dishonesty.
+function ptIsUS(sym){
+  const f=MARKET_FUND[String(sym||'').toUpperCase()];
+  if(!f||typeof f!=='object')return null;
+  const c=f.listedCurrency||f.currency; if(!c)return null;
+  return String(c).toUpperCase()==='USD';
+}
+// The direction reads two different ways and German will not let you fake it with
+// one token: English is "rise to $210" (verb, then object), German is "auf 210 $
+// steigt" (object, then verb). So the whole CLAUSE is one translatable string with
+// the price inside it, and callers never concatenate a verb to a number.
+function ptClause(direction,price){
+  return t(direction==='below'?'pt.clauseBelow':'pt.clauseAbove',{target:INVCUR+(+price).toFixed(2)});
+}
+function ptWhen(ms){
+  if(!ms)return t('pt.neverChecked');
+  const d=Math.round((ms-Date.now())/60000); // minutes, negative = past
+  try{
+    const rtf=new Intl.RelativeTimeFormat(nameLoc(),{numeric:'auto'});
+    const a=Math.abs(d);
+    if(a<60)return t('pt.checked',{when:rtf.format(d,'minute')});
+    if(a<1440)return t('pt.checked',{when:rtf.format(Math.round(d/60),'hour')});
+    return t('pt.checked',{when:rtf.format(Math.round(d/1440),'day')});
+  }catch(e){return t('pt.checked',{when:new Date(ms).toLocaleDateString(nameLoc())});}
+}
+
+// ── THE EVALUATOR ─────────────────────────────────────────────────────────
+// Pure: no globals, no I/O, no clock of its own. Boot calls it, a background
+// wake will call it, and a future server port calls it — all three pass their
+// own quotes and their own `now`. Three copies of this logic drifting apart is
+// the named risk on the build plan; one argument-taking function is the guard.
+function evaluateTargets(targets,quotes,nowMs){
+  const out=[];
+  for(const tg of targets||[]){
+    if(!tg||tg.fired_at)continue;
+    if(tg.expires_at&&new Date(tg.expires_at).getTime()<=nowMs)continue;
+    const sym=String(tg.symbol||'').toUpperCase();
+    const q=quotes&&quotes[sym];
+    const price=q&&Number.isFinite(+q.price)?+q.price:null;
+    if(price==null||price<=0)continue;      // no price is not a crossing, and never an error
+    const tp=+tg.target_price; if(!Number.isFinite(tp)||tp<=0)continue;
+    const hit=tg.direction==='below'?price<=tp:price>=tp;
+    if(hit)out.push({id:tg.id,symbol:sym,direction:tg.direction,target:tp,price,at:nowMs});
+  }
+  return out;
+}
+
+// ── rung A: the sweep ─────────────────────────────────────────────────────
+async function sweepTargets(){
+  if(PT_SWEEPING||!marketEnabled())return;   // Max-only; a target without live prices is a promise Jade cannot keep
+  const live=ptLive(); if(!live.length)return;
+  PT_SWEEPING=true;
+  try{
+    const syms=[...new Set(live.map(x=>String(x.symbol).toUpperCase()))];
+    const q=await fetchQuotes(syms);          // symbols only — see the header note
+    const got=Object.keys(q);
+    if(!got.length){FETCHQ_GATE=null;return;} // provider miss: say nothing, retry next open
+    const now=Date.now();
+    ptSetChecked(got,now);
+    // the quotes are worth keeping: the detail sheet and the row markers can now
+    // show a distance for symbols the user has not opened yet
+    WATCH_QUOTES={...WATCH_QUOTES,...q};
+    const hits=evaluateTargets(live,q,now);
+    for(const h of hits){
+      const patch={fired_at:new Date(h.at).toISOString(),fired_price:h.price};
+      const{error}=await sb.from('price_targets').update(patch).eq('id',h.id);
+      if(error)continue;                      // not fired if not recorded — better a late alert than a repeating one
+      const row=PTARG.find(x=>x.id===h.id); if(row)Object.assign(row,patch);
+    }
+    if(hits.length)await notifyCrossings(hits.filter(h=>PTARG.some(x=>x.id===h.id&&x.fired_at)));
+  }finally{PT_SWEEPING=false;ptRerender();}
+}
+// Several crossings in one sweep become ONE notification. Three banners in a row
+// is how the channel gets muted, taking every future alert with it.
+async function notifyCrossings(hits){
+  if(!hits.length||!notifMasterOn()||!ptAlertsOn())return;
+  if(!await notifyAPI.granted())return;
+  const h=hits[0], clause=ptClause(h.direction,h.target);
+  const title=hits.length>1?t('pt.crossedMore',{sym:h.symbol,n:hits.length-1}):t('pt.crossed',{sym:h.symbol});
+  const body=t('pt.crossedBody',{sym:h.symbol,price:INVCUR+h.price.toFixed(2),clause});
+  await notifyAPI.alert(title,body);
+}
+// re-render whatever is on screen that shows a target
+function ptRerender(){
+  if(S.view==='mod_portfolio')renderPortfolio();else if(S.view==='mod_watchlist')renderWatchlist();
+  if(S.detailSym&&document.getElementById('modal-root').querySelector('.sd-hero')&&!PT_EDIT)renderStockDetail();
+}
+
+// ── writes ────────────────────────────────────────────────────────────────
+async function ptSave(){
+  const e=PT_EDIT; if(!e)return;
+  const price=Math.round(Math.max(0,parseFloat(e.price)||0)*100)/100;
+  if(!(price>0)){ptEditErr(t('pt.errPrice'));return;}
+  const others=ptForSymbol(e.sym).filter(x=>!x.fired_at&&x.id!==e.id);
+  if(others.length>=PT_MAX_PER_SYMBOL){ptEditErr(t('pt.cap',{n:PT_MAX_PER_SYMBOL}));return;}
+  const now=ptPriceNow(e.sym);
+  // A target on the wrong side of the current price does not "never fire" — it
+  // fires on the very next check, which is worse: the user gets an alert for a
+  // number that was already true when they set it. Refuse, and offer the flip.
+  if(now!=null&&((e.dir==='above'&&price<=now)||(e.dir==='below'&&price>=now))){
+    e.flip=true;ptEditRender();return;
+  }
+  const row={user_id:USER.id,symbol:e.sym,target_price:price,direction:e.dir,
+    note:String(e.note||'').slice(0,200),
+    expires_at:new Date(Date.now()+PT_HORIZON_DAYS*86400000).toISOString()};
+  let data,error;
+  if(e.id)({data,error}=await sb.from('price_targets').update(row).eq('id',e.id).select().single());
+  else({data,error}=await sb.from('price_targets').insert(row).select().single());
+  if(error){ptEditErr(error.message);return;}
+  PTARG=PTARG.filter(x=>x.id!==(e.id||(data&&data.id))).concat(data?[data]:[]);
+  PT_EDIT=null;
+  toast(t('pt.saved',{sym:e.sym,price:INVCUR+price.toFixed(2)}));
+  if(S.detailSym===e.sym)renderStockDetail();else{closeModal();ptRerender();}
+  ensureMarketFundamentals([e.sym]); // so the cadence line can be honest next time
+}
+async function ptRemove(id){
+  const row=PTARG.find(x=>x.id===id); if(!row)return;
+  const{error}=await sb.from('price_targets').delete().eq('id',id);
+  if(error){toastErr(error.message);return;}
+  PTARG=PTARG.filter(x=>x.id!==id);
+  toast(t('pt.removed'));
+  if(PT_EDIT&&PT_EDIT.id===id)PT_EDIT=null;
+  if(S.detailSym)renderStockDetail();else ptRerender();
+}
+// Dismissing the CARD, not the target: the target stays in the Settings roll-up
+// with its fired date, so "did that alert actually happen?" stays answerable.
+async function ptAck(id){
+  const row=PTARG.find(x=>x.id===id); if(!row)return;
+  const at=new Date().toISOString();
+  const{error}=await sb.from('price_targets').update({ack_at:at}).eq('id',id);
+  if(error){toastErr(error.message);return;}
+  row.ack_at=at;ptRerender();
+}
+
+// ── the editor ────────────────────────────────────────────────────────────
+// A sheet over the stock detail, not a screen: the number belongs to the stock
+// you are looking at. Every field is read out of PT_EDIT and written straight
+// back, so re-rendering the sheet (to show a warning) never loses typing.
+function openTargetEditor(sym,id){
+  sym=String(sym||'').trim().toUpperCase(); if(!sym)return;
+  if(!marketEnabled()){openPaywall('quotes');return;}
+  const ex=id?PTARG.find(x=>x.id===id):null;
+  const now=ptPriceNow(sym);
+  PT_EDIT={sym,id:ex?ex.id:null,
+    price:ex?String(ex.target_price):(now!=null?(Math.round(now*0.9*100)/100).toFixed(2):''),
+    // Default to the side the number is actually on. Guessing wrong is the
+    // failure the wrong-side check catches, and pre-selecting it is rude.
+    dir:ex?ex.direction:(now!=null?'below':'above'),
+    note:ex?ex.note||'':'',err:'',far:false,flip:false};
+  ptEditRender();
+}
+function ptEditErr(m){if(!PT_EDIT)return;PT_EDIT.err=m||'';ptEditRender();}
+function ptEditClose(){PT_EDIT=null;if(S.detailSym)renderStockDetail();else closeModal();}
+// Read the live inputs back into PT_EDIT before any re-render.
+function ptEditSync(){
+  if(!PT_EDIT)return;
+  const p=document.getElementById('pt-price'), n=document.getElementById('pt-note');
+  if(p)PT_EDIT.price=p.value; if(n)PT_EDIT.note=n.value;
+}
+// clamped: a direction that is neither 'above' nor 'below' can never fire, so it is never stored
+function ptEditDir(d){ptEditSync();if(!PT_EDIT)return;PT_EDIT.dir=d==='above'?'above':'below';PT_EDIT.flip=false;PT_EDIT.err='';ptEditRender();}
+function ptEditFlip(){ptEditSync();if(!PT_EDIT)return;PT_EDIT.dir=PT_EDIT.dir==='above'?'below':'above';PT_EDIT.flip=false;PT_EDIT.err='';ptEditRender();}
+function ptEditInput(){ // live distance + far-warning, without rebuilding the sheet under the cursor
+  ptEditSync(); if(!PT_EDIT)return;
+  const el=document.getElementById('pt-dist'); if(el)el.innerHTML=ptDistanceHtml();
+  const btn=document.getElementById('pt-save');
+  const far=ptFarPct()!=null&&Math.abs(ptFarPct())>PT_FAR_PCT;
+  if(btn&&far!==PT_EDIT.far){PT_EDIT.far=far;btn.textContent=far?t('pt.saveAnyway'):t('pt.save');}
+}
+function ptFarPct(){
+  const e=PT_EDIT; if(!e)return null;
+  const now=ptPriceNow(e.sym), p=parseFloat(e.price);
+  if(now==null||!now||!Number.isFinite(p)||p<=0)return null;
+  return (p/now-1)*100;
+}
+function ptDistanceHtml(){
+  const e=PT_EDIT; if(!e)return'';
+  const now=ptPriceNow(e.sym), p=parseFloat(e.price);
+  if(now==null)return `<span style="color:var(--ink-3)">${t('pt.noPrice',{sym:esc(e.sym)})}</span>`;
+  if(!Number.isFinite(p)||p<=0)return '';
+  const pct=(p/now-1)*100, gap=Math.abs(p-now);
+  const far=Math.abs(pct)>PT_FAR_PCT;
+  return `<span style="color:${far?'var(--gold)':'var(--ink-2)'}">${t('pt.toGo',{amt:INVCUR+gap.toFixed(2),pct:sPct(pct,1)})}</span>`
+    +(far?`<br><span style="color:var(--gold)">${t('pt.far',{price:INVCUR+now.toFixed(2)})}</span>`:'');
+}
+function ptEditRender(){
+  const e=PT_EDIT; if(!e)return;
+  const now=ptPriceNow(e.sym), isUS=ptIsUS(e.sym);
+  const segStyle=d=>`flex:1;${e.dir===d?'background:var(--forest-2);color:#fff;border-color:var(--forest-2)':''}`;
+  const other=e.dir==='above'?'below':'above';
+  document.getElementById('modal-root').innerHTML=`<div class="modal-backdrop" onclick="if(event.target===event.currentTarget)ptEditClose()"><div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+      <div style="min-width:0"><h3 style="margin:0">${ic('target',18)}${t('pt.title')}</h3>
+      <div style="font-size:calc(12px * var(--ts));color:var(--ink-3)">${esc(e.sym)}${now!=null?` · ${t('pt.nowAt',{price:INVCUR+now.toFixed(2)})}`:''}</div></div>
+      <button class="del-btn" onclick="ptEditClose()" title="${t('common.close')}">✕</button>
+    </div>
+    <div class="section-label" style="margin-top:14px">${ic('trend',13)}${t('pt.whichSide')}</div>
+    <div style="display:flex;gap:8px">
+      <button type="button" class="btn-sec" onclick="ptEditDir('below')" style="${segStyle('below')}">${t('pt.below')}</button>
+      <button type="button" class="btn-sec" onclick="ptEditDir('above')" style="${segStyle('above')}">${t('pt.above')}</button>
+    </div>
+    ${e.flip?`<div style="font-size:calc(11.5px * var(--ts));color:var(--gold);line-height:1.55;background:var(--chip-bg,var(--glass-bg-soft));border-radius:var(--r-md);padding:10px 12px;margin-top:10px">
+      ${t('pt.wrongSide',{sym:esc(e.sym),clause:ptClause(e.dir,parseFloat(e.price)||0),price:INVCUR+(now!=null?now.toFixed(2):'—')})}
+      <button class="btn-sec" style="width:100%;margin-top:8px" onclick="ptEditFlip()">${t('pt.flip',{clause:ptClause(other,parseFloat(e.price)||0)})}</button></div>`:''}
+    <div class="section-label" style="margin-top:14px">${ic('coins',13)}${t('pt.targetPrice')}</div>
+    <input id="pt-price" type="number" inputmode="decimal" step="0.01" min="0" value="${esc(e.price)}" oninput="ptEditInput()" placeholder="0.00" style="width:100%">
+    <div id="pt-dist" style="font-size:calc(11.5px * var(--ts));line-height:1.55;margin-top:6px">${ptDistanceHtml()}</div>
+    <div class="section-label" style="margin-top:14px">${ic('doc',13)}${t('pt.note')}</div>
+    <input id="pt-note" type="text" maxlength="200" value="${esc(e.note)}" placeholder="${t('pt.notePh')}" style="width:100%">
+    <div style="font-size:calc(11px * var(--ts));color:var(--ink-3);line-height:1.55;margin-top:12px">
+      ${t('pt.howA')}${isUS===false?`<br><span style="color:var(--gold)">${t('pt.cadenceNonUs',{sym:esc(e.sym)})}</span>`:''}<br>${t('pt.expiryNote',{n:PT_HORIZON_DAYS})}
+    </div>
+    ${e.err?`<div style="color:var(--neg);font-size:calc(12px * var(--ts));margin-top:10px">${esc(e.err)}</div>`:''}
+    <div class="modal-actions">
+      ${e.id?`<button class="btn-sec" onclick="ptRemove('${esc(e.id)}')">${t('pt.remove')}</button>`:`<button class="btn-sec" onclick="ptEditClose()">${t('btn.cancel')}</button>`}
+      <button class="btn-primary" id="pt-save" onclick="ptEditSync();ptSave()">${t('pt.save')}</button>
+    </div>
+  </div></div>`;
+  const inp=document.getElementById('pt-price'); if(inp&&!e.id)setTimeout(()=>{try{inp.focus();inp.select();}catch(_e){}},60);
+}
+
+// ── the target line on the stock detail sheet ─────────────────────────────
+function ptDetailHtml(sym){
+  sym=String(sym||'').toUpperCase();
+  if(!marketEnabled())return'';
+  const live=ptLive(sym), now=ptPriceNow(sym), checked=ptCheckedAt(sym);
+  if(!live.length)return`<button class="btn-sec" style="width:100%;margin-top:10px" onclick="openTargetEditor('${esc(sym)}')">${ic('target',15)}${t('pt.set')}</button>`;
+  const rows=live.map(x=>{
+    const tp=+x.target_price, dir=t(x.direction==='below'?'pt.dirBelow':'pt.dirAbove');
+    const gap=now!=null?`${t('pt.toGo',{amt:INVCUR+Math.abs(tp-now).toFixed(2),pct:sPct((tp/now-1)*100,1)})}`:'';
+    return`<button class="set-row" onclick="openTargetEditor('${esc(sym)}','${esc(x.id)}')">
+      <span class="set-chip">${ic('target',16)}</span>
+      <span class="set-txt"><span class="set-title">${dir} ${INVCUR}${tp.toFixed(2)}</span>
+      <span class="set-sub">${gap}${gap&&checked?' · ':''}${checked?ptWhen(checked):''}</span></span>
+      <span class="set-chev">${ic('chev',14)}</span></button>`;}).join('');
+  return`<div class="section-label" style="margin-top:14px">${ic('target',13)}${t('pt.watching')}</div><div class="set-list group">${rows}</div>
+    ${live.length<PT_MAX_PER_SYMBOL?`<button class="btn-sec" style="width:100%;margin-top:8px" onclick="openTargetEditor('${esc(sym)}')">${ic('plus',15)}${t('pt.addAnother')}</button>`:''}`;
+}
+// ── the row marker (Portfolio + Watchlist) ────────────────────────────────
+// A chip, not a screen: "which of these am I watching, and is it still watching?"
+function ptMarker(sym){
+  sym=String(sym||'').toUpperCase();
+  if(!marketEnabled())return'';
+  const fired=ptUnacked().filter(x=>String(x.symbol).toUpperCase()===sym);
+  if(fired.length)return`<span class="sec-chip" style="background:rgba(36,123,81,.14);color:var(--pos)">${t('pt.hit')}</span>`;
+  const live=ptLive(sym); if(!live.length)return'';
+  const x=live[0], tp=+x.target_price, now=ptPriceNow(sym);
+  const muted=ptCheckedAt(sym)==null; // never checked yet — a marker that claims nothing
+  const gap=now!=null?` ${sPct((tp/now-1)*100,0)}`:'';
+  return`<span class="sec-chip" style="background:var(--chip-bg);color:${muted?'var(--ink-3)':'var(--ink-2)'}">${INVCUR}${tp.toFixed(2)}${gap}</span>`;
+}
+// ── the crossing card ─────────────────────────────────────────────────────
+// Survives a dismissed OS banner, because the banner is the part the user is
+// most likely to miss. Carries all three numbers the moment needs: what it
+// crossed, what it is now, and how long ago it happened.
+// `scope` is the symbol list of the module drawing it. A crossing on a symbol
+// that is in neither list (its row was deleted after the target was set) is an
+// orphan and shows on both, so a dismissible card never becomes undismissable.
+function ptCrossingHtml(scope){
+  const inSet=(scope||[]).map(v=>String(v).toUpperCase());
+  const owned=v=>HOLD.some(h=>String(h.symbol).toUpperCase()===v)||WATCH.some(w=>String(w.symbol).toUpperCase()===v);
+  const hits=ptUnacked().filter(x=>{const v=String(x.symbol).toUpperCase();return !scope||inSet.includes(v)||!owned(v);});
+  if(!hits.length)return'';
+  return hits.map(x=>{
+    const sym=String(x.symbol).toUpperCase(), tp=+x.target_price;
+    const fp=Number.isFinite(+x.fired_price)?+x.fired_price:null, now=ptPriceNow(sym);
+    const clause=ptClause(x.direction,tp);
+    const when=x.fired_at?ptWhen(new Date(x.fired_at).getTime()):'';
+    return`<div class="glass-soft" style="padding:14px;margin-bottom:10px;border-left:3px solid var(--gold)">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+        <div style="min-width:0">
+          <div style="font-weight:800;font-size:calc(13.5px * var(--ts))">${ic('target',15)} ${t('pt.crossed',{sym:esc(sym)})}</div>
+          <div style="font-size:calc(12px * var(--ts));color:var(--ink-2);line-height:1.55;margin-top:4px">
+            ${t('pt.crossedCard',{clause,price:fp!=null?INVCUR+fp.toFixed(2):'—'})}
+            ${(now!=null&&(fp==null||Math.abs(now-fp)>=0.005))?` · ${t('pt.nowAt',{price:INVCUR+now.toFixed(2)})}`:''}${when?` · ${when}`:''}
+          </div>
+          ${x.note?`<div style="font-size:calc(11.5px * var(--ts));color:var(--ink-3);line-height:1.5;margin-top:4px">${esc(x.note)}</div>`:''}
+        </div>
+        <button class="del-btn" onclick="ptAck('${esc(x.id)}')" title="${t('pt.dismiss')}">✕</button>
+      </div>
+      <button class="ai-cta" style="width:100%;margin-top:10px" onclick="ptOpenRead('${esc(sym)}')">${ic('spark',15)}${t('pt.openRead')}</button>
+    </div>`;}).join('');
+}
+// Tapping the card goes straight to the explanation, not to a list. The read is
+// the payload of the whole journey — "it hit your number" is only half an answer.
+async function ptOpenRead(sym){
+  sym=String(sym||'').toUpperCase();
+  await openStockDetail(sym);
+  if(!MARKET_READ[sym]&&!SD_READING)getStockRead(sym);
+}
 // ── sector diversification: pure client math over cached fundamentals ──
 function secLabel(s){s=String(s||'').trim();return s?s.toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()):'';}
 // bucket a list of symbols by sector; valueFn weights each (value-weighted portfolio) or 1 each (watchlist count).
@@ -7506,6 +7909,7 @@ function renderStockDetail(){
     </div>
     <div class="sd-hero"><div class="sd-price" style="color:${col}">${price!=null?INVCUR+price.toFixed(2):'—'}</div><div style="text-align:right;line-height:1.7">${chg}</div></div>
     ${body}
+    ${ptDetailHtml(sym)}
     ${hold?`<button class="btn-sec" style="width:100%;margin-top:12px" onclick="openHoldingModal('${hold.id}')">${t('sd.editHolding')}</button>`:''}
     <div style="font-size:calc(10.5px * var(--ts));color:var(--ink-3);margin-top:10px;line-height:1.5">${t('sd.delayed')}</div>
   </div></div>`;
@@ -7805,7 +8209,7 @@ function renderPortfolio(){
       return`<div class="cat-row lift" onclick="openStockDetail('${esc(String(h.symbol).toUpperCase())}')">
         <div class="cat-main">
           <div class="cat-ic" style="background:var(--indigo-soft);color:var(--forest-2);font-size:calc(10.5px * var(--ts));font-weight:800;font-family:var(--font-u)">${esc(h.symbol.slice(0,5))}</div>
-          <div class="cat-name-wrap"><div class="cat-name">${esc(h.name||h.symbol)}</div><div class="cat-count">${(+h.qty).toLocaleString()} × ${INVCUR}${(+h.current_price).toFixed(2)} · ${t('pf.paid')} ${INVCUR}${(+h.buy_price).toFixed(2)}</div></div>
+          <div class="cat-name-wrap"><div class="cat-name">${esc(h.name||h.symbol)}</div><div class="cat-count">${(+h.qty).toLocaleString()} × ${INVCUR}${(+h.current_price).toFixed(2)} · ${t('pf.paid')} ${INVCUR}${(+h.buy_price).toFixed(2)}</div>${ptMarker(h.symbol)}</div>
           ${sparkCell(h.symbol)}
           <div class="cat-right"><div class="cat-amount">${INVCUR}${c.val.toFixed(2)}</div><div style="font-size:calc(11px * var(--ts));font-weight:700;color:${c.pl>=0?'var(--pos)':'var(--neg)'}">${c.pl>=0?'+':''}${INVCUR}${c.pl.toFixed(2)} (${c.plp>=0?'+':''}${c.plp.toFixed(1)}%)</div></div>
           <div class="cat-chev">${ic('chev',13)}</div>
@@ -7813,6 +8217,7 @@ function renderPortfolio(){
     }).join('');
   document.getElementById('view-mod_portfolio').innerHTML=`
     <div class="section">
+      ${ptCrossingHtml(HOLD.map(h=>h.symbol))}
       <div class="accent-hero">
         <div class="ah-row"><span class="ah-label">${t('pf.value')}</span>${HOLD.length?`<span class="ah-badge" style="${pl>=0?'background:var(--grn);color:#fff':'background:var(--neg);color:#fff'}">${pl>=0?'+':''}${plp.toFixed(1)}%</span>`:''}</div>
         <div class="ah-amount">${INVCUR}${totals.val.toFixed(0)}</div>
@@ -8854,7 +9259,20 @@ const notifyAPI={
     return false;
   },
   async state(){ const L=this._L(); if(L){try{return (await L.checkPermissions()).display||'prompt';}catch(e){return 'unsupported';}} if(typeof Notification!=='undefined')return Notification.permission==='default'?'prompt':Notification.permission; return 'unsupported'; },
-  async cancelAll(){ const L=this._L(); if(!L)return; try{const p=await L.getPending();const ns=(p&&p.notifications)||[];if(ns.length)await L.cancel({notifications:ns.map(n=>({id:n.id}))});}catch(e){} },
+  // `lo`/`hi` scope the cancel to one id range. rescheduleNotifications() rebuilds
+  // only the cycle-nudge range: a price alert deferred to the end of quiet hours is
+  // already scheduled, and an unfiltered cancel here would silently swallow it.
+  async cancelAll(lo,hi){ const L=this._L(); if(!L)return; try{const p=await L.getPending();let ns=(p&&p.notifications)||[];
+    if(lo!=null)ns=ns.filter(n=>n.id>=lo&&n.id<hi);
+    if(ns.length)await L.cancel({notifications:ns.map(n=>({id:n.id}))});}catch(e){} },
+  // price alerts: own id range, own toggle, fired now (or held to the end of quiet
+  // hours natively — the web Notification API cannot defer, so there it fires now).
+  async alert(title,body){
+    const L=this._L(), at=applyQuiet(Date.now()+1200);
+    if(L){try{await L.schedule({notifications:[{id:ALERT_ID_BASE+Math.floor(Math.random()*90000),title,body,schedule:{at:new Date(at)}}]});return true;}catch(e){return false;}}
+    if(typeof Notification!=='undefined'&&Notification.permission==='granted'){try{new Notification(title,{body});return true;}catch(e){}}
+    return false;
+  },
   async schedule(items){ const L=this._L(); if(!L||!items.length)return; try{await L.schedule({notifications:items.map(n=>({id:n.numId,title:n.title,body:n.body,schedule:{at:new Date(n.at)}}))});}catch(e){} },
   async now(title,body){ // immediate — used by the "send a test" button
     const L=this._L();
@@ -8958,7 +9376,7 @@ async function rescheduleNotifications(){
   if(DEMO||!P||!B)return;
   if(!notifMasterOn())return;
   if(!await notifyAPI.granted())return; // never prompts here
-  await notifyAPI.cancelAll();
+  await notifyAPI.cancelAll(NOTIF_ID_BASE,NOTIF_ID_BASE+90000); // cycle nudges only — never the alert range
   const now=Date.now(); let items=[];
   NOTIF_RULES.forEach(r=>{ if(notifRuleOn(r.id)){ try{(r.build()||[]).forEach(n=>{ if(n&&n.at>now+6e4){n.numId=notifNumId(n.id);items.push(n);} }); }catch(e){} } });
   items.forEach(n=>{n.at=applyQuiet(n.at);}); // hold overnight ones until the window ends
@@ -8978,6 +9396,7 @@ function pageNotifications(){
       <label class="fixed-item" style="justify-content:space-between;padding:12px 13px"><span style="font-size:calc(12.5px * var(--ts));flex:1"><b>${t('notif.master')}</b><br><span style="font-size:calc(11px * var(--ts));color:var(--ink-3)">${t('notif.masterDesc')}</span></span><input type="checkbox" ${master?'checked':''} onchange="notifToggleMaster(this.checked)" style="width:20px;height:20px;accent-color:var(--forest-2)"></label>
     </div>
     <div class="settings-card glass-soft"${dim}>${rows}</div>
+    ${ptSettingsHtml(master)}
     <div class="settings-card glass-soft"${dim}>
       <label class="fixed-item" style="justify-content:space-between;padding:12px 13px"><span style="font-size:calc(12.5px * var(--ts));flex:1"><b>${t('notif.quiet')}</b><br><span style="font-size:calc(11px * var(--ts));color:var(--ink-3)">${t('notif.quietDesc')}</span></span><input type="checkbox" ${q.on?'checked':''} onchange="notifQuietToggle(this.checked)" style="width:20px;height:20px;accent-color:var(--forest-2)"></label>
       ${q.on?`<div class="fixed-item" style="justify-content:space-between;padding:4px 13px 6px"><span style="font-size:calc(12.5px * var(--ts));color:var(--ink-2)">${t('notif.quietFrom')}</span><span style="display:flex;gap:7px;align-items:center"><select class="donut-select" onchange="notifQuietSet('start',this.value)">${hopts(q.start)}</select><span style="color:var(--ink-3)">–</span><select class="donut-select" onchange="notifQuietSet('end',this.value)">${hopts(q.end)}</select></span></div>`:''}
@@ -8988,6 +9407,32 @@ function pageNotifications(){
     </div>
     <div id="notif-perm" style="font-size:calc(11px * var(--ts));color:var(--warn);text-align:center;margin-top:4px"></div>`;
 }
+// ── Settings → Notifications: the price-alerts block ──────────────────────
+// A SEPARATE card with a SEPARATE toggle, deliberately not a NOTIF_RULES entry:
+// every rule in that registry pre-schedules a fire time computable now, and a
+// price target's is not. Sharing the switch is also the muting risk on the build
+// plan — turn alerts off here and the cycle nudges above stay scheduled.
+function ptSettingsHtml(master){
+  if(!marketEnabled())return'';
+  const dim=master?'':' style="opacity:.5;pointer-events:none"';
+  const on=ptAlertsOn();
+  const rows=PTARG.slice().sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))).map(x=>{
+    const sym=String(x.symbol).toUpperCase(), tp=+x.target_price;
+    const dir=t(x.direction==='below'?'pt.dirBelow':'pt.dirAbove');
+    const state=x.fired_at?t('pt.stateHit',{date:fmtDate(String(x.fired_at).slice(0,10))})
+      :ptExpired(x)?t('pt.stateExpired')
+      :t('pt.stateLive',{date:x.expires_at?fmtDate(String(x.expires_at).slice(0,10)):'—'});
+    return`<button class="set-row" onclick="openStockDetail('${esc(sym)}')">
+      <span class="set-chip">${ic('target',16)}</span>
+      <span class="set-txt"><span class="set-title">${esc(sym)} · ${dir} ${INVCUR}${tp.toFixed(2)}</span><span class="set-sub">${state}</span></span>
+      <span class="set-chev">${ic('chev',14)}</span></button>`;}).join('');
+  return`<div class="settings-card glass-soft"${dim}>
+    <label class="fixed-item" style="justify-content:space-between;padding:12px 13px"><span style="font-size:calc(12.5px * var(--ts));flex:1"><b>${t('pt.alertsLabel')}</b><br><span style="font-size:calc(11px * var(--ts));color:var(--ink-3)">${t('pt.alertsDesc')}</span></span><input type="checkbox" ${on?'checked':''} onchange="ptToggleAlerts(this.checked)" style="width:20px;height:20px;accent-color:var(--forest-2)"></label>
+    ${PTARG.length?`<div class="set-list group" style="margin:2px 0 0">${rows}</div>`
+      :`<div style="font-size:calc(11.5px * var(--ts));color:var(--ink-3);padding:0 13px 12px">${t('pt.none')}</div>`}
+  </div>`;
+}
+function ptToggleAlerts(on){ptSetAlerts(on);renderSettings();}
 // Editable fixed-cost rows for Settings. SETTINGS_FX is the working copy while editing.
 let SETTINGS_FX=[];
 function settingsFixedHTML(){
@@ -10141,13 +10586,14 @@ function renderWatchlist(){
         <div class="cat-ic" style="background:rgba(182,137,47,.13);color:var(--gold);font-size:calc(10.5px * var(--ts));font-weight:800;font-family:var(--font-u)">${esc(w.symbol.slice(0,5))}</div>
         <div class="cat-name-wrap"><div class="cat-name">${esc(w.name||w.symbol)}</div>
         ${w.note?`<div class="cat-count" style="white-space:normal;line-height:1.5;margin-top:3px">${esc(w.note)}</div>`:''}
-        <div class="cat-count" style="margin-top:3px">${t('wl.added',{date:fmtDate(w.created_at.slice(0,10))})}</div>${secChip(w.symbol)}</div>
+        <div class="cat-count" style="margin-top:3px">${t('wl.added',{date:fmtDate(w.created_at.slice(0,10))})}</div>${secChip(w.symbol)}${ptMarker(w.symbol)}</div>
         ${sparkCell(w.symbol)}
         ${q?`<div class="cat-right"><div class="cat-amount">${INVCUR}${q.price.toFixed(2)}</div><div style="font-size:calc(11px * var(--ts));font-weight:700;color:${q.changePct>=0?'var(--pos)':'var(--neg)'}">${q.changePct>=0?'+':''}${q.changePct.toFixed(2)}%</div></div>`:''}
         <button class="del-btn" onclick="event.stopPropagation();removeWatch('${w.id}')" title="${t('common.remove')}">✕</button>
       </div></div></div>`;}).join('');
   document.getElementById('view-mod_watchlist').innerHTML=`
     <div class="section">
+      ${ptCrossingHtml(WATCH.map(w=>w.symbol))}
       <div class="accent-hero">
         <div class="ah-row"><span class="ah-label">${t('wl.stocksToWatch')}</span>${WATCH.length?`<span class="ah-badge">${t('wl.tracked',{n:WATCH.length})}</span>`:''}</div>
         <div class="ah-amount">${WATCH.length||'–'}</div>

@@ -1,49 +1,113 @@
 # Jade — project handoff / current state
 
-_Last updated: 2026-08-25._
+_Last updated: 2026-09-05._
 
-> **▶ TOMORROW (2026-08-26): one decision, then build.** Karan's goal: ship the investment
-> additions *and* have Jade running as a real native iOS app — "simple, elegant, highly
-> functional and beautiful."
+> **▶ NEXT (after 2026-09-05).** Pass 1 of the price-alert journey is built, gated and
+> **watched running in a browser**. The next move is Pass 2 — or the native fork, still open.
 >
-> **Open with this fork — where does the investment module get built?**
-> **(a)** in `web/app.html` as feature #12, or **(b)** as the **first Phase 2 native screen**.
-> Recommendation: **(b)**. Reasons, not enthusiasm: the alert journey's whole point is firing
-> while the app is closed, and rung B (background wake) is a **native capability the webview
-> cannot have** — build it in JS and you ship only rung A, the "days late" one. The invest
-> module is also self-contained (Portfolio + Watchlist + a shared detail sheet), it is where
-> the new work lands anyway, and its charts/donut/sparklines make it the best showcase for
-> "beautiful". Specs already exist: `flows/08-invest.html` + the new journey.
+> **Pass 2 of `know-when-it-hits-my-number`** (spec: `04-build-plan.html` §4): `holdings.buy_date`
+> + the field in the holding modal + backfill; "since you bought" in the read; the user-picked
+> expiry horizon (the 90-day default already ships and is honoured); the stale-target prompt.
+> The non-US cadence line and the Settings roll-up were pulled **forward into Pass 1** — the
+> build plan's own risk list says the cadence line ships with the feature, not after it.
 >
-> **⚠️ Reality check before planning tomorrow: there is no SwiftUI in this repo.** Not one file
-> imports it; zero `View` structs. The 15 Swift files are Capacitor **plugins** (AI, intents,
-> widgets, app icon, scene lifecycle) plus `JadeStore`. **Phase 2 is 0 lines written.** Every
-> screen is still `web/app.html` (11,437 lines) in a WKWebView. So "finalise the SwiftUI
-> changes" has no referent yet — what exists is *research* (`docs/NATIVE_UI_APPLE_REFERENCE.md`,
-> `design/REVIEW_2026-08-18_swiftui_motion.md`, `docs/APPLE_UI_GAP.md`) and motion fixes applied
-> to the **web** app. The research is good and ready to apply; it has just never been applied.
+> **The native fork is still not decided.** Pass 1 went into `web/app.html` on the argument that
+> `evaluateTargets()` is a pure, argument-taking function that a Swift port copies rather than
+> replaces, and that rung A needs no native capability at all. That argument does not extend to
+> **rung B (background wake), which is genuinely native** — Pass 3 is where the fork actually
+> bites. Phase 2 is still **0 lines of SwiftUI**; nothing in this repo imports it.
 >
-> **Also note:** alert rungs C/D need APNs → paid enrollment → which *Karan's own Phase 3 gate*
-> puts downstream of quality + testing + proven monetisation. Rungs A and B need neither.
->
-> **New this session, no code:** `product/journeys/know-when-it-hits-my-number/` (all four
-> phases; §5 has five open decisions) and `docs/NATIVE_UI_APPLE_REFERENCE.md` (six Apple
-> sources, every API verified against the iPhoneOS 26.5 SDK). Two constraints from it that are
-> facts, not opinions: **(1)** `NOTIF_RULES` cannot express a price alert — every existing rule
-> pre-schedules a fire time that is computable now, and a target's is not; **(2)** non-US
-> listings share **25 Alpha Vantage calls/day across all users**, so European alerts are a
-> few-checks-a-day feature until global data is paid for, and the UI must say so.
->
-> **Still open from before, none of it blocking the above:**
-> - Two edge functions **edited but NOT deployed** (3 sessions now): `supabase functions deploy
->   ask-finly` and `… analyze-portfolio`, then check `cache_read_input_tokens > 0` in
->   `supabase functions logs ask-finly | grep JADE_USAGE`.
-> - Native Phase 1 done inc. Phase B (`categorize` on-device, 2026-08-18) — builds clean, gate
->   green, **never run on a device**. Widgets parked on enrollment. Roadmap:
->   `docs/plans/PLAN_2026-08-12_native_ios.md`.
-> - Web: motion audit + inline category control done 2026-08-18, **neither opened in a browser**
->   (`npm run serve` → `?demo=1`).
-> - Alternative to the fork above if native is deferred: `parse-receipt` via Vision OCR.
+> **Still open, none of it blocking:**
+> - Native Phase 1 (through Phase B, `categorize` on-device) builds clean, gate green,
+>   **never run on a device.** First device run should be a statement import read row by row:
+>   the failure mode is a plausible wrong category saved as a permanent merchant rule.
+> - Widgets and Siri are complete and correct, both blocked on **paid Apple enrollment**
+>   (App Groups, `com.apple.developer.siri`). Alert rungs C/D need APNs — same gate.
+> - `db/migrations/migration_2026-09-05_price_targets.sql` **has not been run.** Local-first
+>   means nothing breaks until a real (non-demo) account sets a target.
+> - Alpha Vantage's 25 calls/day is shared across all users for non-US listings. The editor
+>   now says so; the guard is never polling non-US symbols on a timer.
+
+---
+
+## 2026-09-05 — price alerts, Pass 1 (rung A) ✅ + three weeks finally committed
+
+**The repo had 2 commits and three weeks of uncommitted work in the tree** — the whole reorg plus
+every native Phase 1 file. Committed as `5c07dc7` (252 files). The first attempt swept in a 158MB
+WWDC video and 1,429 SwiftPM `.build` artefacts; `.gitignore` now covers `native/ios/**/.build/`,
+`*.mp4` and the vendored `claude-talk-to-figma-mcp` repo.
+
+### What shipped
+Pass 1 of `product/journeys/know-when-it-hits-my-number/04-build-plan.html`, in `web/app.html`.
+**A price target is an attribute of a stock**, so there is no alerts screen and no new tab: the
+only genuinely new surface is the editor sheet. Everything else is a state of a screen that
+already existed.
+
+| Piece | Where |
+|---|---|
+| `price_targets` store | `emptyDB()`, the boot `Promise.all`, the demo DB (3 seeded — one already crossed), `db/migrations/migration_2026-09-05_price_targets.sql` |
+| `evaluateTargets(targets,quotes,nowMs)` | the one crossing evaluator — **pure**, no globals, no clock |
+| `sweepTargets()` | rung A: evaluates on open, **above** boot's early returns |
+| Target editor | `openTargetEditor()` — direction, price, note, live distance, far warning, wrong-side refusal |
+| Detail sheet | "Watching for" list + distance + last-checked, or "Alert me at a price" |
+| Row markers | Portfolio and Watchlist, muted until the symbol has actually been checked |
+| Crossing card | on both invest modules; carries crossed-at, now, and how long ago |
+| Settings → Notifications | its own card, its own toggle, live/hit/expired roll-up |
+| 45 strings | en **and** de |
+
+### 🔴 The three things that are not decoration
+
+**The evaluator takes its quotes as an argument.** Three copies of the crossing logic drifting
+apart is a named risk on the build plan. Boot passes quotes in; a background wake will pass its
+own; a server port would pass its own. The gate asserts it reads no globals and no `Date.now`.
+
+**Alerts have their own notification id range (900000+) and their own toggle.** Not a
+`NOTIF_RULES` entry — every rule there pre-schedules a fire time computable now, and a target's is
+not. This also surfaced a real bug in the existing rail: `notifyAPI.cancelAll()` cancelled
+**everything pending**, so a crossing held to the end of quiet hours would be silently swallowed by
+the next app open. `cancelAll` now takes a range and `rescheduleNotifications()` rebuilds only
+770000–859999.
+
+**No target price ever leaves the device.** The sweep calls the existing `quotes` function with
+symbols only. That property is what lets rungs A–C stay private by construction, and the gate
+checks the call body never grows a targets field.
+
+### Honesty, as shipped
+Rung A means alerts arrive **when you open the app**, and the editor says so rather than implying
+a watch Jade cannot perform. The non-US cadence warning shows **only when the listing is known to
+be non-USD** — `ptIsUS()` returns `null` for unresolved and prints nothing, because claiming a
+listing is slow when we have not resolved it is its own dishonesty.
+
+A target on the wrong side of the current price is **refused, with the flip offered**. It does not
+"never fire" — it fires on the very next check, which is worse: an alert for a number that was
+already true when it was set.
+
+### Verify
+```
+node scratchpad/verify_price_targets.mjs          # 55 checks
+npm run serve  →  ?demo=1&flow=portfolio          # the crossing card
+               →  ?demo=1&flow=watchlist          # row markers with live distances
+```
+**55 checks pass and all 14 mutations bite** (the mutation harness lives in the session log, not
+the repo; the gate takes a file-path argument so it can be pointed at a mutated copy).
+
+### ⚠️ It was watched, headlessly, and two things only showed up there
+Driven through headless Chrome — portfolio, watchlist, detail sheet, editor, wrong-side refusal,
+far warning, settings. Both defects were invisible to the static gate:
+
+1. **The demo deep links `return` before the sweep ran.** `?demo=1&flow=portfolio` opened straight
+   onto the module with a crossed target and no card. `sweepTargets()` now sits above every early
+   return — a crossing does not care which screen you opened onto.
+2. **`"Your target was rises to $210.00"`.** One direction string cannot be both a row label and a
+   verb phrase, and German settles it: English is "rise to $210" (verb, then object), German is
+   "auf 210 $ steigt" (object, then verb). The whole clause is now one translatable string with
+   the price inside it, and the gate refuses any sentence built by gluing a token to a number.
+
+Also added: `?demo=1&flow=watchlist`, matching the existing dev deep links.
+
+### Not done in Pass 1
+`buy_date`, "since you bought", the user-picked expiry horizon, the stale-target prompt (Pass 2);
+the consent ladder and rung B (Pass 3). Rung C is blocked on paid Apple enrollment.
 
 ---
 
