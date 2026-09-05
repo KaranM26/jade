@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>finly — Direction A: Refined</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Tenor+Sans&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   DIRECTION A — "Refined"
+   finly's exact palette, rebuilt with the Level-1 → Level-4 recipe
+   measured out of `4 levels.fig`:
+     · radii shrink and nest      18 flat  →  3/4/5/8/9/12/16/20
+     · one shadow becomes a ramp  none/1   →  4-layer stacks @ 0.04–0.07
+     · type ramp widens downward  16/32    →  9/10/11/12/13/14 + display
+     · density rises              94 nodes →  3366 nodes
+   Zero brand risk: not one hue changes. Only structure.
+   ═══════════════════════════════════════════════════════════════ */
+:root{
+  --bg:#F4F4F6; --surface:#FFFFFF; --ink:#191B22; --ink-2:#5B6070; --ink-3:#8E93A2; --ink-4:#B4B8C4;
+  --forest:#4F46E5; --forest-2:#6366F1;
+  --pos:#247B51; --pos-soft:#E4F4EB; --neg:#BF412B; --neg-soft:#FBEBE7;
+  --warn:#8D6623; --warn-soft:#F7EFDD;
+  --indigo-soft:#EEEFFD; --hero-bg:#E9EAFB; --hero-brd:#DBDDF8;
+  --hairline:#ECEDF1; --hairline-2:#E2E3E9; --track:rgba(40,44,60,.10);
+
+  /* the elevation ramp — lifted verbatim from Level 4's shadow stack
+     (y1 b2 @.05 · y5 b4 @.05 · y12 b16 @.05 · y40 b27 @.07) */
+  --e0:0 1px 2px rgba(24,24,52,.05);
+  --e1:0 1px 2px rgba(24,24,52,.05), 0 2px 4px -1px rgba(24,24,52,.04);
+  --e2:0 1px 2px rgba(24,24,52,.05), 0 5px 8px -2px rgba(24,24,52,.05), 0 12px 20px -8px rgba(24,24,52,.05);
+  --e3:0 1px 2px rgba(24,24,52,.05), 0 8px 12px -4px rgba(24,24,52,.05), 0 24px 32px -12px rgba(40,32,193,.07);
+
+  /* nested radii: inner = outer − padding, never the same number twice */
+  --r-lg:16px; --r-md:12px; --r-sm:9px; --r-xs:5px;
+  --font-d:'Tenor Sans',Georgia,serif; --font-u:'DM Sans',-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#22242E;font-family:var(--font-u);display:flex;flex-direction:column;align-items:center;gap:18px;padding:34px 16px 60px;min-height:100vh}
+.stage-h{color:#B9BCC9;font:600 12px/1.4 var(--font-u);letter-spacing:.16em;text-transform:uppercase}
+.phone{width:393px;height:852px;border-radius:46px;background:var(--bg);overflow:hidden;position:relative;
+  box-shadow:0 0 0 11px #35373F,0 0 0 12px #4A4C56,0 50px 90px -30px rgba(0,0,0,.7)}
+.scroll{height:100%;overflow-y:auto;padding-bottom:112px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.statusbar{display:flex;justify-content:space-between;padding:14px 26px 2px;font-size:13px;font-weight:600;color:var(--ink)}
+
+/* ── header: 13px title, not 23px serif. The number is the hero, not the word. ── */
+.topbar{position:sticky;top:0;z-index:9;display:flex;align-items:center;justify-content:space-between;
+  padding:10px 18px 10px;background:rgba(244,244,246,.86);backdrop-filter:blur(20px) saturate(180%);
+  border-bottom:1px solid transparent;transition:border-color .2s}
+.topbar.stuck{border-bottom-color:var(--hairline-2)}
+.tb-l{display:flex;align-items:center;gap:9px}
+.brandmark{width:26px;height:26px;border-radius:8px;background:var(--forest);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;box-shadow:var(--e1)}
+.tb-title{font-size:14px;font-weight:600;letter-spacing:-.1px}
+.tb-sub{font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.icon-btn{width:30px;height:30px;border:1px solid var(--hairline-2);border-radius:var(--r-sm);background:var(--surface);color:var(--ink-2);display:flex;align-items:center;justify-content:center;font-size:13px;box-shadow:var(--e0)}
+
+.wrap{padding:14px 16px 0}
+
+/* ── HERO: one card carries amount + rhythm + rail + three stats.
+   Level 4's lesson is that a refined surface holds MORE, not less. ── */
+.hero{background:linear-gradient(168deg,#EEEFFD 0%,#E4E6FA 100%);border:1px solid var(--hero-brd);
+  border-radius:var(--r-lg);padding:18px 18px 0;box-shadow:var(--e3);overflow:hidden;margin-bottom:12px}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start}
+.hero-label{font-size:10px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#6A6FA0}
+.hero-amount{font-size:38px;font-weight:700;letter-spacing:-1.6px;line-height:1.05;margin-top:6px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.hero-amount .c{font-size:22px;font-weight:600;color:var(--ink-2);letter-spacing:-.4px;vertical-align:.13em;margin-right:1px}
+.hero-amount .d{font-size:22px;color:var(--ink-2);letter-spacing:-.4px}
+.hero-sub{font-size:11.5px;color:#61668F;margin-top:5px;font-variant-numeric:tabular-nums}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;padding:4px 8px;border-radius:var(--r-xs);
+  background:rgba(36,123,81,.10);color:var(--pos);letter-spacing:.02em}
+
+/* the 30-day rhythm rail — replaces the flat progress bar with actual information */
+.rail{display:flex;align-items:flex-end;gap:2px;height:34px;margin:16px 0 7px}
+.rail i{flex:1;border-radius:1.5px;background:#C6C9EC;transition:background .2s}
+.rail i.hi{background:var(--forest-2)}
+.rail i.over{background:var(--neg)}
+.rail i.fut{background:#D8DAF0;opacity:.55}
+/* label positions track the real day index (today = 19 of 30), not thirds */
+.rail-meta{position:relative;height:12px;font-size:10px;color:#767BA4;font-weight:600;letter-spacing:.04em;margin-bottom:14px}
+.rail-meta span{position:absolute;top:0;white-space:nowrap}
+.rail-meta .a{left:0}
+.rail-meta .b{left:63.3%;transform:translateX(-50%);color:var(--forest)}
+.rail-meta .c{right:0}
+
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);margin:0 -18px;background:rgba(255,255,255,.62);
+  border-top:1px solid rgba(255,255,255,.9)}
+.hs{padding:11px 14px;text-align:left}
+.hs+.hs{border-left:1px solid var(--hero-brd)}
+.hs-l{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#7A7FA8;margin-bottom:3px}
+.hs-v{font-size:15px;font-weight:700;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+.hs-d{font-size:9.5px;color:var(--ink-3);font-weight:600}
+
+/* ── quick actions: 9px radius chips on a hairline row, not four floating tiles ── */
+.qrow{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:14px}
+.q{background:var(--surface);border:1px solid var(--hairline-2);border-radius:var(--r-md);padding:9px 4px 8px;
+  display:flex;flex-direction:column;align-items:center;gap:5px;box-shadow:var(--e0);cursor:pointer;transition:transform .14s cubic-bezier(.22,1,.36,1),box-shadow .14s}
+.q:active{transform:scale(.965);box-shadow:none}
+.q span:first-child{font-size:15px;line-height:1;color:var(--forest-2)}
+.q span:last-child{font-size:10.5px;font-weight:600;color:var(--ink-2)}
+
+/* ── GROUPED LISTS: the single biggest change.
+   11 floating panels become 3 grouped cards with hairline separators. ── */
+.grp{background:var(--surface);border:1px solid var(--hairline-2);border-radius:var(--r-lg);box-shadow:var(--e1);margin-bottom:12px;overflow:hidden}
+.grp-h{display:flex;justify-content:space-between;align-items:baseline;padding:12px 14px 9px}
+.grp-t{font-size:12px;font-weight:700;letter-spacing:.02em}
+.grp-a{font-size:11px;font-weight:600;color:var(--forest)}
+.sep{height:1px;background:var(--hairline);margin-left:14px}
+
+.row{display:flex;align-items:center;gap:11px;padding:9px 14px}
+.ic{width:30px;height:30px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.r-n{font-size:13px;font-weight:600;letter-spacing:-.1px}
+.r-s{font-size:10.5px;color:var(--ink-3);margin-top:1px;font-variant-numeric:tabular-nums}
+.r-a{margin-left:auto;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.r-a small{display:block;font-size:9.5px;font-weight:600;color:var(--ink-4);letter-spacing:.04em}
+
+/* category rows carry their own budget bar — data density instead of a second screen */
+.crow{padding:10px 14px}
+.crow-top{display:flex;align-items:center;gap:11px}
+.bar{height:3px;border-radius:2px;background:var(--track);margin:8px 0 0 41px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:2px}
+
+.insight{display:flex;gap:10px;padding:11px 13px;background:var(--warn-soft);border:1px solid rgba(141,102,35,.16);
+  border-radius:var(--r-md);margin-bottom:12px;align-items:flex-start;box-shadow:var(--e0)}
+.insight .ic{background:rgba(141,102,35,.14);color:var(--warn);width:26px;height:26px;border-radius:var(--r-xs);font-size:12px}
+.i-t{font-size:12px;font-weight:700;color:#6E4F17}
+.i-b{font-size:11px;color:#7A5A22;margin-top:2px;line-height:1.45}
+
+.lbl{font-size:10px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-4);margin:16px 2px 8px}
+
+/* ── nav: 12px radius, hairline, one shadow. No neumorphic inset. ── */
+.nav{position:absolute;left:16px;right:16px;bottom:14px;display:flex;padding:6px;gap:2px;
+  background:rgba(255,255,255,.88);backdrop-filter:blur(24px) saturate(180%);
+  border:1px solid var(--hairline-2);border-radius:18px;box-shadow:var(--e2)}
+.nv{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:none;background:none;
+  color:var(--ink-4);font:600 9.5px var(--font-u);border-radius:var(--r-md);transition:color .18s,background .18s}
+.nv span:first-child{font-size:16px;line-height:1.1}
+.nv.active{color:var(--forest);background:var(--indigo-soft)}
+.note{max-width:393px;color:#9BA0AE;font-size:12.5px;line-height:1.6;text-align:center}
+.note b{color:#DDE0EA;font-weight:600}
+</style></head>
+<body>
+<div class="stage-h">Direction A · Refined — same palette, Level-4 structure</div>
+<div class="phone">
+<div class="scroll" id="sc">
+  <div class="statusbar"><span>9:41</span><span>􀙇 􀙨 􀛨</span></div>
+  <div class="topbar" id="tb">
+    <div class="tb-l"><div class="brandmark">🌳</div><div><div class="tb-title">This cycle</div><div class="tb-sub">1 – 30 Nov · 11 days left</div></div></div>
+    <button class="icon-btn">⚙</button>
+  </div>
+  <div class="wrap">
+
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="hero-label">Left to spend</div>
+          <div class="hero-amount"><span class="c">€</span>842<span class="d">.30</span></div>
+          <div class="hero-sub">€76.57 a day for 11 days</div>
+        </div>
+        <span class="tag">✓ ON TRACK</span>
+      </div>
+      <div class="rail" id="rail"></div>
+      <div class="rail-meta"><span class="a">1 NOV</span><span class="b">TODAY</span><span class="c">30 NOV</span></div>
+      <div class="hero-stats">
+        <div class="hs"><div class="hs-l">Spent</div><div class="hs-v">€1,007.70</div><div class="hs-d">54% of budget</div></div>
+        <div class="hs"><div class="hs-l">Saved</div><div class="hs-v" style="color:var(--pos)">€420.00</div><div class="hs-d">+€70 vs Oct</div></div>
+        <div class="hs"><div class="hs-l">Invested</div><div class="hs-v">€250.00</div><div class="hs-d">goal met</div></div>
+      </div>
+    </div>
+
+    <div class="qrow">
+      <button class="q"><span>＋</span><span>Add</span></button>
+      <button class="q"><span>⤓</span><span>Import</span></button>
+      <button class="q"><span>◉</span><span>Scan</span></button>
+      <button class="q"><span>◎</span><span>Plan</span></button>
+    </div>
+
+    <div class="insight">
+      <div class="ic">⚠</div>
+      <div><div class="i-t">Eating out is €28.90 over</div><div class="i-b">Three Wolt orders since Monday. Cutting one a week clears it by the 30th.</div></div>
+    </div>
+
+    <div class="grp">
+      <div class="grp-h"><span class="grp-t">Recent</span><span class="grp-a">See all →</span></div>
+      <div class="row"><div class="ic" style="background:rgba(46,107,63,.13);color:#2E6B3F">🛒</div><div><div class="r-n">Billa</div><div class="r-s">Groceries · Today</div></div><div class="r-a">−€34.20</div></div>
+      <div class="sep"></div>
+      <div class="row"><div class="ic" style="background:rgba(168,86,56,.13);color:#A85638">🍴</div><div><div class="r-n">Wolt</div><div class="r-s">Eating out · Yesterday</div></div><div class="r-a">−€18.90</div></div>
+      <div class="sep"></div>
+      <div class="row"><div class="ic" style="background:rgba(45,122,112,.13);color:#2D7A70">✈</div><div><div class="r-n">ÖBB</div><div class="r-s">Travel · 17 Nov</div></div><div class="r-a">−€29.00</div></div>
+      <div class="sep"></div>
+      <div class="row"><div class="ic" style="background:rgba(107,90,138,.13);color:#6B5A8A">↻</div><div><div class="r-n">Netflix</div><div class="r-s">Subscriptions · 16 Nov</div></div><div class="r-a">−€13.99</div></div>
+    </div>
+
+    <div class="lbl">Spending · €1,007.70</div>
+    <div class="grp">
+      <div class="crow"><div class="crow-top"><div class="ic" style="background:rgba(46,107,63,.13);color:#2E6B3F">🛒</div><div><div class="r-n">Groceries</div><div class="r-s">€312.40 of €380.00</div></div><div class="r-a">82%<small>€67.60 LEFT</small></div></div><div class="bar"><i style="width:82%;background:#2E6B3F"></i></div></div>
+      <div class="sep"></div>
+      <div class="crow"><div class="crow-top"><div class="ic" style="background:rgba(191,65,43,.13);color:#BF412B">🍴</div><div><div class="r-n">Eating out</div><div class="r-s">€248.90 of €220.00</div></div><div class="r-a" style="color:var(--neg)">113%<small>€28.90 OVER</small></div></div><div class="bar"><i style="width:100%;background:var(--neg)"></i></div></div>
+      <div class="sep"></div>
+      <div class="crow"><div class="crow-top"><div class="ic" style="background:rgba(154,90,120,.13);color:#9A5A78">👜</div><div><div class="r-n">Shopping</div><div class="r-s">€207.90 of €250.00</div></div><div class="r-a">83%<small>€42.10 LEFT</small></div></div><div class="bar"><i style="width:83%;background:#9A5A78"></i></div></div>
+      <div class="sep"></div>
+      <div class="crow"><div class="crow-top"><div class="ic" style="background:rgba(45,122,112,.13);color:#2D7A70">✈</div><div><div class="r-n">Travel</div><div class="r-s">€142.00 of €180.00</div></div><div class="r-a">79%<small>€38.00 LEFT</small></div></div><div class="bar"><i style="width:79%;background:#2D7A70"></i></div></div>
+      <div class="sep"></div>
+      <div class="crow"><div class="crow-top"><div class="ic" style="background:rgba(107,90,138,.13);color:#6B5A8A">↻</div><div><div class="r-n">Subscriptions</div><div class="r-s">€96.50 of €100.00</div></div><div class="r-a">97%<small>€3.50 LEFT</small></div></div><div class="bar"><i style="width:97%;background:#6B5A8A"></i></div></div>
+    </div>
+  </div>
+</div>
+<div class="nav">
+  <button class="nv active"><span>◧</span><span>Cycle</span></button>
+  <button class="nv"><span>↻</span><span>History</span></button>
+  <button class="nv"><span>◈</span><span>Invest</span></button>
+  <button class="nv"><span>✦</span><span>Finly</span></button>
+  <button class="nv"><span>⚙</span><span>Settings</span></button>
+</div>
+</div>
+<div class="note">Not one hue changed. <b>Radii</b> 26 → 16/12/9/5 nested · <b>one shadow</b> → a 4-layer ramp · <b>hero</b> 54 → 38px · <b>11 floating panels</b> → 3 grouped cards with hairlines. The flat progress bar became a 30-day rhythm rail, and every category row now carries its own budget bar.</div>
+<script>
+// 30-day rhythm rail: real daily spend, today = day 19
+const spend=[18,0,42,31,0,64,12,88,22,0,35,51,19,0,74,28,41,29,34];
+const max=Math.max(...spend), rail=document.getElementById('rail');
+let h='';
+for(let d=0;d<30;d++){
+  if(d<spend.length){const pct=Math.max(9,Math.round(spend[d]/max*100));
+    h+=`<i class="${spend[d]>70?'over':(d===spend.length-1?'hi':'')}" style="height:${pct}%"></i>`;}
+  else h+='<i class="fut" style="height:9%"></i>';
+}
+rail.innerHTML=h;
+const sc=document.getElementById('sc'),tb=document.getElementById('tb');
+sc.addEventListener('scroll',()=>tb.classList.toggle('stuck',sc.scrollTop>8));
+</script>
+</body></html>

@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════
-// FINLY — "discover" Edge Function (watchlist-driven educational discovery)
+// JADE — "discover" Edge Function (watchlist-driven educational discovery)
 // Given the PUBLIC tickers already on the user's watchlist, Claude suggests a
 // short list of RELATED instruments to research — same theme, sector, or a
 // broader/cheaper way to get similar exposure — each with balanced pros AND
@@ -64,7 +64,7 @@ Deno.serve(async (req) => {
 
     const system =
       langLine +
-      "You are Finly's discovery helper inside a personal budgeting app. The user is a retail saver, not a trader. " +
+      "You are Jade's discovery helper inside a personal budgeting app. The user is a retail saver, not a trader. " +
       "Given the instruments already on their watchlist, suggest 3 to 5 RELATED instruments they might research next: " +
       "same theme or sector, a competitor, or a broader/cheaper way to get similar exposure (e.g. a low-cost UCITS ETF that already contains a stock they watch). " +
       "Use only real, well-known, currently-listed tickers you are confident exist. Do NOT invent tickers. " +

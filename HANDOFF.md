@@ -1,6 +1,2204 @@
-# Finly — project handoff / current state
+# Jade — project handoff / current state
 
-_Last updated: 2026-07-23 (finly Finance P3 — educational watchlist discovery; P1+P2 shipped 07-22/23)._
+_Last updated: 2026-08-25._
+
+> **▶ TOMORROW (2026-08-26): one decision, then build.** Karan's goal: ship the investment
+> additions *and* have Jade running as a real native iOS app — "simple, elegant, highly
+> functional and beautiful."
+>
+> **Open with this fork — where does the investment module get built?**
+> **(a)** in `web/app.html` as feature #12, or **(b)** as the **first Phase 2 native screen**.
+> Recommendation: **(b)**. Reasons, not enthusiasm: the alert journey's whole point is firing
+> while the app is closed, and rung B (background wake) is a **native capability the webview
+> cannot have** — build it in JS and you ship only rung A, the "days late" one. The invest
+> module is also self-contained (Portfolio + Watchlist + a shared detail sheet), it is where
+> the new work lands anyway, and its charts/donut/sparklines make it the best showcase for
+> "beautiful". Specs already exist: `flows/08-invest.html` + the new journey.
+>
+> **⚠️ Reality check before planning tomorrow: there is no SwiftUI in this repo.** Not one file
+> imports it; zero `View` structs. The 15 Swift files are Capacitor **plugins** (AI, intents,
+> widgets, app icon, scene lifecycle) plus `JadeStore`. **Phase 2 is 0 lines written.** Every
+> screen is still `web/app.html` (11,437 lines) in a WKWebView. So "finalise the SwiftUI
+> changes" has no referent yet — what exists is *research* (`docs/NATIVE_UI_APPLE_REFERENCE.md`,
+> `design/REVIEW_2026-08-18_swiftui_motion.md`, `docs/APPLE_UI_GAP.md`) and motion fixes applied
+> to the **web** app. The research is good and ready to apply; it has just never been applied.
+>
+> **Also note:** alert rungs C/D need APNs → paid enrollment → which *Karan's own Phase 3 gate*
+> puts downstream of quality + testing + proven monetisation. Rungs A and B need neither.
+>
+> **New this session, no code:** `product/journeys/know-when-it-hits-my-number/` (all four
+> phases; §5 has five open decisions) and `docs/NATIVE_UI_APPLE_REFERENCE.md` (six Apple
+> sources, every API verified against the iPhoneOS 26.5 SDK). Two constraints from it that are
+> facts, not opinions: **(1)** `NOTIF_RULES` cannot express a price alert — every existing rule
+> pre-schedules a fire time that is computable now, and a target's is not; **(2)** non-US
+> listings share **25 Alpha Vantage calls/day across all users**, so European alerts are a
+> few-checks-a-day feature until global data is paid for, and the UI must say so.
+>
+> **Still open from before, none of it blocking the above:**
+> - Two edge functions **edited but NOT deployed** (3 sessions now): `supabase functions deploy
+>   ask-finly` and `… analyze-portfolio`, then check `cache_read_input_tokens > 0` in
+>   `supabase functions logs ask-finly | grep JADE_USAGE`.
+> - Native Phase 1 done inc. Phase B (`categorize` on-device, 2026-08-18) — builds clean, gate
+>   green, **never run on a device**. Widgets parked on enrollment. Roadmap:
+>   `docs/plans/PLAN_2026-08-12_native_ios.md`.
+> - Web: motion audit + inline category control done 2026-08-18, **neither opened in a browser**
+>   (`npm run serve` → `?demo=1`).
+> - Alternative to the fork above if native is deferred: `parse-receipt` via Vision OCR.
+
+---
+
+## 2026-08-18 (third) — the inline category control (review §7.3) ✅
+
+Correcting a merchant's category no longer needs a modal. It happens where the mistake is
+**noticed**: the transaction row's own glyph is the control, and inside an opened category — the
+actual moment you see a coffee filed under Groceries — there is an explicit move button. Both open
+one picker (icon grid, current marked, plus the don't-count toggle the modal row also had).
+
+**`openCategorizeModal()` is untouched and stays.** It is the right tool for triaging fifty
+merchants after an import; the complaint was that it was the *only* way to fix one.
+
+### 🔴 Undo is what makes this safe, not a nicety
+One tap re-categorises **every** transaction from that merchant **and writes a permanent merchant
+rule**. That is a large change from a small gesture — the modal never needed an undo because it
+shows a list, so picking again is the undo. `toast()` gained an action slot; the confirmation now
+carries "Undo" next to Flow 04's "we'll remember this" promise, and restores the per-transaction
+categories *and* the rule (including deleting a rule that did not exist before).
+The crowd vote is deliberately **not** retracted — `contributeMerchants()` is one-way and
+k-anonymous, and retracting would need the identity we don't keep.
+
+### Changed (`web/app.html`)
+`mKey()` helper · `CATPICK` + `openCatPickerForTx` / `pickMerchantCategory` /
+`toggleMerchantExcludedFromPicker` · `merchantCatSnapshot` + `undoMerchantCategory` ·
+`toast(msg,kind,action)` · `setMerchantCategory(…,{silent})` · `toggleMerchantExcluded(…,{noModal})` ·
+the two row renderers · 7 new strings in **both** en and de.
+
+**No merchant name or category key is ever interpolated into an `onclick`.** Merchant names are
+third-party and custom category keys are user-authored; the picker's buttons carry an **index** into
+the list the grid was built from, so the safest escaping is not needing any.
+
+### Verify
+```
+node scratchpad/verify_inline_category.mjs
+```
+Static checks plus **a set → undo round trip that executes the real functions** (pulled out of
+app.html into a vm) against a fake ledger holding two spellings of one merchant. 15 negative tests,
+all biting.
+
+**Two of the gate's own checks were vacuous when first written** and only found by negative-testing:
+counting rule-writers globally measured three pre-existing call sites and could never fail, and the
+i18n scan missed keys used as `t(cond?'a':'b')` — twice, since a ternary's first branch also looks
+like a dictionary definition. Position inside/outside the dict blocks is the only honest
+discriminator. Same lesson as the money-motion verifier: **a gate is only as good as its negative
+tests.**
+
+### ⚠️ Not opened in a browser
+Neither this nor the money-figure roll has been *watched*. `npm run serve` → `?demo=1`: tap a
+transaction's category glyph, pick a different category, confirm the toast offers Undo and that
+taking it puts every row from that merchant back. Then open a category and use the move button.
+
+---
+
+## 2026-08-18 (second) — the money-figure motion audit ✅
+
+Review §7.1, done. **The CSS was clean and the bug was in JS**, which is not where the audit was
+pointed. Every easing curve in the stylesheet was extracted and classified: `--spring`
+(`.22,1,.36,1`) is easeOutQuint despite its name, `--snap` and `--set-ease` are monotone, and the
+only two overshooting curves in the file — `treesprout`, `jlOpen` — are both on the loading tree,
+i.e. the delight bucket the rule explicitly allows. Nothing to change there.
+
+🔴 **`countUp()` counted every hero figure up from ZERO on every render.** Worse than overshoot:
+
+- ~900ms of figures the user does not have, **starting at "safe to spend: €0"** — the most alarming
+  state the app has, shown as a transient on the screen people open in a checkout queue.
+- **The direction cue was destroyed.** €253 → €248 was drawn as 0 → 248, which reads as an increase.
+  A drop reading as a drop is the entire point of the native `numericText` plan (§1.1).
+
+### Changed (`web/app.html`)
+| What | Why |
+|---|---|
+| `HERO_LAST` + `heroAmt(v,key)` | the hero element is rebuilt every render, so the key is the only thing that survives to say what the figure is rolling *from* |
+| `countUp()` rewritten | rolls `from → to`; no roll on first paint, on an unchanged figure, or under Reduce Motion; records the value **before** the reduced-motion bail so turning the setting off mid-session still rolls from what was last seen |
+| `MONEY_EASE` named | expo-out, monotone — every frame lands inside `[from, to]` |
+
+### Verify
+```
+node scratchpad/verify_money_motion.mjs
+```
+**New gate.** It classifies every CSS curve against a delight allowlist, **simulates the roll** in
+both directions and across a sign change rather than pattern-matching it, and checks the wiring that
+fails *silently* — a hero rendered without a key still shows the right number, it just never rolls
+again. Eight negative tests, all biting.
+
+**One of them did not bite at first, and that is the note worth keeping:** an easing with a statement
+body (`p=>{const c=…;return …;}`) contains semicolons, the extractor's `[^;]+` cut it in half, and
+the script **crashed instead of failing** — making the file's single most important check vacuous
+while still printing green for everything else. Fixed, and the reason is a comment in the file.
+A gate is only as good as its negative tests.
+
+### Not done
+Review §7.3 (inline category control in the merchant row) and §7.4 (recap paging) are feature builds,
+not audit items — left for a decision. §7.2 (digit roll) is **absorbed**: the fix delivers the
+direction cue behaviourally, so per-glyph animation no longer blocks the question it was there to ask.
+
+### ⚠️ Not opened in a browser
+Statically gated and the roll's maths is simulated, but nothing has been *watched*. The check is
+`npm run serve` → `?demo=1` → change a figure (add an expense) and confirm the hero rolls from the
+old number rather than from zero, and that first paint does not animate.
+
+Five more transcripts (design principles, advanced graphics effects, lazy stacks, Swift Charts,
+search) are logged as §9 of the review — one line each, none worked through. The lazy-stacks one has
+a real constraint for the transaction list; the search one points out Jade has no expense search at all.
+
+---
+
+## 2026-08-18 — `categorize` on-device (Phase B) ✅ + a SwiftUI motion review
+
+Two things this session: the last big call that ships merchant names off the device now runs
+locally first, and Karan's three Apple SwiftUI sessions became a written motion spec for Phase 2.
+
+### `categorize` on-device — the rest of the privacy claim
+
+`suggest-treat` sent up to 20 merchant names occasionally. **`categorize` sends every distinct
+merchant in an import**, so this is the larger half of the same gap.
+
+| File | What |
+|---|---|
+| `ios/App/App/JadeLanguageModel.swift` | `JadeTxType`, `CategorizeRequest/Result`, `OnDeviceLanguage.categorize` (+123 lines). `categorize` added to the `JadeLanguageBackend` protocol. |
+| `ios/App/App/OnDeviceAIPlugin.swift` | `categorize` bridge method with the same clamping posture as `suggestTreat` |
+| `web/app.html` | `categorizeOnDevice()` next to `treatOnDevice()`; `aiReconcile()` asks the device first and sends **only the leftovers** to the edge function; the toast now names how many stayed local |
+| `scratchpad/verify_widget_bridge.mjs` | +7 checks, all negative-tested |
+
+**The hard part was the vocabulary, not the inference.** Categories are the *user's*, custom ones
+included, so they are not knowable at compile time and `@Generable` enums cannot express them. The
+schema is therefore built at runtime with `DynamicGenerationSchema(name:anyOf: [String])` +
+`GenerationSchema(root:dependencies:)`, and read back off `GeneratedContent`. All three exist on
+iOS 26.5 — measured in the `.swiftinterface`, not assumed. **If this ever regresses to a
+compile-time enum, custom categories silently stop working on-device while still working via the
+edge function**; the gate checks for it.
+
+**One merchant per generation, not a batch.** A batch array is fewer round-trips, but the model has
+to hold indices aligned across the whole array and one drifted index mislabels every row after it.
+Per merchant, the index never leaves Swift and a failure costs exactly one merchant.
+`GenerationOptions(sampling: .greedy)` because a classification that answers differently twice
+writes a coin-toss merchant rule. Session reused and recycled every 12 merchants (~4K window; the
+transcript grows every turn), and on `exceededContextWindowSize` it recycles and moves on.
+
+**Partial answers are the contract, not an error.** Whatever the device resolves is applied; the
+rest goes to `categorize` exactly as before. That is what makes it shippable before the local model
+is good at every merchant — and when it resolves *all* of them, the edge function is not called at
+all, **so the metered entitlement use is never spent either.** Unresolved merchants are rejected
+rather than repaired: a wrong category becomes a saved merchant rule, which is worse than no answer.
+
+### Verify
+```
+node scratchpad/verify_widget_bridge.mjs
+xcodebuild -project ios/App/App.xcodeproj -scheme App \
+  -destination 'generic/platform=iOS' -configuration Debug CODE_SIGNING_ALLOWED=NO build
+```
+**BUILD SUCCEEDED.** Six of the seven new checks negative-tested (renumbered chunk, dropped Swift
+type, repaired category, unimplemented bridge method, hardcoded vocabulary, moved call site) — each
+fails the gate.
+
+### ⚠️ Untested at runtime, and one thing genuinely unknown
+Same caveat as every native item: it compiles and passes the static gate, but **no on-device
+classification has ever run.** Beyond that, one thing the gate cannot answer — **how good the local
+model is at messy merchant names.** Sonnet 5 handles "SumUp *4471 WIEN" today; the ~3B on-device
+model may not, and the failure mode is not an error but a *plausible wrong category* that gets
+saved as a merchant rule. **First device run should be a statement import with the results read
+row by row**, not a smoke test.
+
+### The SwiftUI design review
+`design/REVIEW_2026-08-18_swiftui_motion.md`. Four sessions from Apple's *SwiftUI foundations* Meet
+with Apple day — Design with SwiftUI (270), SwiftUI essentials (269), Flow data through SwiftUI,
+SwiftUI in motion (272). Written **twice**: a first pass from the session descriptions (the pages
+carry no transcript and YouTube served no captions), then rewritten against the **full transcripts
+once Karan supplied them**. The second version is the one to read; four findings changed.
+
+**The motion rule survived contact and got better.** "Money figures must never overshoot" was a
+guess in pass 1; Kurt demonstrates it live — he adds extra bounce to a progress bar and the
+percentage text visibly retreats toward its old value. **His fix is better than the one I proposed:**
+don't ban bounce from the container, override it on the number with a nested `.animation` modifier,
+and use **`.snappy`** ("precision and professionalism") rather than a hand-rolled zero-bounce spring.
+
+**Three findings that change Phase 2, not just its polish:**
+- **The tab set must be derived, not ported.** Maho's exercise is brainstorm → cut → group → the
+  groups *are* the tabs. Jade's bar grew feature by feature, which is the failure she names. The
+  eleven flow docs are already the grouped list. Also: **keep the tab bar native** — Jade's is fully
+  custom today, and customising it loses the built-in animations and accessibility.
+- 🔴 **`openCategorizeModal()` is probably a screen that should not exist.** "Controls let people
+  take action without going into a different view… apps get complex because we add views for a
+  couple of actions." Correcting a category is a couple of actions. Test inline in the web app
+  before porting it (§7.3 of the review).
+- 🔴 **Cole's persistence advice must be refused for the ledger.** SwiftData (`@Model`/`@Query`)
+  would put the model in a Core Data store at rest, and `@AppStorage` writes plaintext
+  `UserDefaults`. `JadeStore` stays the persistence layer with `@Observable` view models on top —
+  worth writing into `PLAN_2026-08-12_native_ios.md` **before** any model code exists.
+
+Also: the add-expense sheet should morph out of the `+` (zoom transitions work on sheets, same three
+steps as navigation), and for detailed rows the transition source goes on a **subview** — Jade's
+category glyph, not the whole row. `swipeActionsContainer`/`reorderContainer` are Xcode 27 APIs and
+are **not** in this machine's SDK; don't plan the merchant-review grid around them yet.
+
+---
+
+## 2026-08-16 (fourth) — AI cost: caching, and the search fee nobody was counting
+
+Karan asked whether on-device AI could replace the Claude APIs for most tasks and offload cost.
+**Answer: on-device is the privacy story, not the cost story** — it reaches ~40% of free-tier AI
+spend, and the 60% that dominates (chat, statement parsing) cannot fit the 4K on-device window.
+Full costing in `~/.claude/plans/i-want-to-brainstorm-crispy-peach.md`. The research turned up two
+bigger, cheaper levers, both now shipped (⚠️ **needs redeploy**).
+
+### 🔴 Web search was never in the cost model
+
+`ask-finly` runs up to 3 searches on research questions; `analyze-portfolio` ran **4 every time**.
+Search bills **$10 per 1,000 on top of tokens**, and `model_unit_economics.py` priced everything
+from tokens alone. With it priced in:
+
+| | was | now |
+|---|---|---|
+| `analyze-portfolio` per call | €0.028 | **€0.064** (2.3×) |
+| free / plus / max per month | 0.110 / 0.69 / 1.04 | **0.126 / 0.83 / 1.28** |
+| true contribution per paid user | −€0.42 | **−€0.91** |
+
+**On-device does nothing for this** — a flat per-search fee is not a token cost. The counts in the
+model are `max_uses` **ceilings, not measurements**; `logUsage()` now emits real ones.
+
+### Changed
+
+| File | What |
+|---|---|
+| `supabase/functions/_shared/usage.ts` | **new** — one `JADE_USAGE` log line per call: tokens, cache hit/write split, search count. Counts only, never prompt/answer/user data. |
+| `supabase/functions/ask-finly/index.ts` | system prompt hoisted to a module const and **prompt-cached**; `langLine` moved *after* the breakpoint; search tool → `web_search_20260209`; `logUsage` on all three call paths |
+| `supabase/functions/analyze-portfolio/index.ts` | `max_uses` now scales 2–4 with portfolio size (was always 4); `web_search_20260209`; `logUsage` |
+| `scratchpad/model_unit_economics.py` | `SEARCH_USD` + `SEARCHES` folded into `UNIT`; the Haiku scenario keeps the fee (a cheaper model does not search less) |
+
+**The caching fix in one line:** `langLine` was *prepended* to the system prompt, putting the one
+per-user string at the very front of the prefix — caching is a prefix match, so nothing could ever
+cache. The static ~1.8K-token prompt is now its own block with the breakpoint on it, and because
+the cache is API-key-scoped and all of Jade shares one key, it stays warm **across users**, not
+just within a conversation. Expect ~29% off chat input.
+
+**Deliberately NOT cached: `analyze-portfolio`.** At ~3 calls/user/month the 5-minute TTL would be
+cold almost every time, so you would pay the 1.25× write premium and never read it.
+
+### Verify
+```
+node scratchpad/verify_edge_ai_cost.mjs      # caching invariants + search pricing
+python3 scratchpad/model_unit_economics.py   # re-run once logs have real search counts
+supabase functions logs ask-finly | grep JADE_USAGE
+```
+Negative-tested three ways (interpolate a date into the cached prompt, put `langLine` back in
+front, revert the tool version) — each fails the gate.
+
+### ⚠️ Deploy + measure
+```
+supabase functions deploy ask-finly
+supabase functions deploy analyze-portfolio
+```
+Then confirm caching is real: `cache_read_input_tokens` must be **> 0** on a second chat within
+5 minutes. If it stays 0, something volatile is leaking into the cached block — the failure is
+silent and costs ~90% of the saving with no error.
+
+**Next:** Phase B — `categorize` on-device (the larger line *and* the last call shipping merchant
+names off-device), then `parse-receipt` via Vision-framework OCR.
+
+---
+
+## 2026-08-16 (third) — on-device AI, first real call (Phase 1.5) ✅
+
+`JadeLanguageModel.swift` + `OnDeviceAIPlugin.swift`. `suggest-treat` now runs **on the device
+first**, falling back to the edge function. Builds clean.
+
+**This is the privacy win, not a demo.** `suggest-treat` was the only call in the app that ships
+**merchant names** off the device — up to 20 of them, to Anthropic. On an Apple-Intelligence
+device they now never leave the phone. The fallback keeps web, Android and ineligible devices
+working exactly as before.
+
+### ❌ Third correction to `PLAN_2026-08-12_native_ios.md` — §4 is not buildable as written
+
+The plan's whole AI architecture rests on "Foundation Models gained a public `LanguageModel`
+protocol — one call site, three backends, and we write a `JadeEdgeLanguageModel` conformance."
+**That does not exist on the installed SDK (iOS 26.5).** Measured against the framework's
+`.swiftinterface`:
+
+- the only public protocols are `Generable`, `Tool`, `ConvertibleTo/FromGeneratedContent`,
+  `InstructionsRepresentable`, `PromptRepresentable` — **there is no `LanguageModel` protocol**;
+- `LanguageModelSession.init` takes a **concrete `SystemLanguageModel`**, not `any LanguageModel`,
+  so there is nothing to conform to and no backend to inject;
+- **there is no Private Cloud Compute API in the framework at all**, so the "PCC for
+  `parse-statement`, 32K context" row of the §4 table has nothing behind it either.
+
+So the seam is **ours**: `JadeLanguageBackend` in `JadeLanguageModel.swift`. Same outcome — one
+call site, swappable backends — different owner. If Apple ships a real model protocol later,
+`OnDeviceLanguage` becomes one more conformance and nothing above it changes. **`parse-statement`
+on PCC must be treated as unavailable until proven otherwise, not as scheduled work.**
+
+### How it routes
+`treatOnDevice()` asks `OnDeviceAI.availability()` once per session and caches it. Unavailable
+resolves to a stable token (`deviceNotEligible` / `appleIntelligenceNotEnabled` / `modelNotReady`)
+— not user copy, since the app owns its own wording and translations. Any local failure, refusal
+or context overflow falls through to the edge function. Demo mode never reaches native inference,
+so the canned shim stays authoritative.
+
+Structured output is `@Generable`, and `TreatCategory` is an **enum**, so an invalid category
+cannot come back at all rather than being repaired afterwards. The "strictly below the cap" rule
+the schema can't express is enforced in Swift by **rejecting**, not clamping — a treat priced at
+the cap is the wrong treat, not a right one with a wrong number. JS still sanitises everything
+either way (same posture as `runAIActions`).
+
+### Verify
+`node scratchpad/verify_widget_bridge.mjs` now also pins the **three** copies of the treat
+category list (app.html, the edge function, the Swift enum) to each other, checks the on-device
+result matches the edge function's key shape, and checks the edge fallback and the demo bypass are
+still wired. Negative-tested both new checks.
+
+### ⚠️ Still untested at runtime
+Nothing in 1.1/1.2/1.4/1.5 has been *run* — it compiles and passes the static gate, but no intent
+has been spoken, no blob read back, and **no on-device inference has ever executed**. Your
+iPhone 15 Pro (A17 Pro) is Apple-Intelligence capable, so it is the right test device; the model
+also has to be downloaded and the setting on, or you will get `modelNotReady` and a silent
+fallback that looks identical to success. **First device run is the test.**
+
+**Next step:** Phase 1 is complete except 1.3 (widgets, needs enrollment). Either enroll and close
+1.3, or start Phase 2 — the native shell, screen by screen from
+`product/journeys/stay-in-control-this-cycle/flows/`.
+
+---
+
+## 2026-08-16 (second) — Siri via App Intents (Phase 1.4) ✅
+
+`ios/App/App/JadeAppIntents.swift` — three intents plus an `AppShortcutsProvider`, so the phrases
+work with no user setup. Builds clean.
+
+| Intent | Behaviour |
+|---|---|
+| `SafeToSpendIntent` | answers from the blob **without opening the app**; says "over budget by X" when `safe <= 0` |
+| `CycleDaysLeftIntent` | days remaining + cycle end date |
+| `LogExpenseIntent` | `openAppWhenRun = true` — **opens the prefilled sheet, does not write** |
+
+### Why Siri works today when widgets don't
+**App Intents declared in the app target are run by the system inside the app's own process**, so
+they read `UserDefaults.standard` directly — no App Group, no entitlement, nothing needing the
+paid programme. That is the whole reason 1.4 was buildable and 1.3 was not. **If these are ever
+moved into an extension they become a separate process, need the App Group, and stop working
+until enrollment.** There is a check for this in the verifier.
+
+### "Log €12 lunch" deliberately does not write
+Two reasons, the second being the one that counts: the ledger key lives in the Keychain behind
+Face ID, so a background intent **cannot** decrypt the store — and for money, a spoken amount
+landing unseen is the wrong default even where it is possible. The intent parks the amount, the
+app opens `openAddModal({amount, merchant})`, the user confirms.
+
+`PendingExpenseStore` (in `SharedSummaryStore.swift`) is the one place transaction-shaped data
+exists outside the encrypted store, so it is the narrowest thing that works: **one** item, never a
+list; `take()` reads and deletes in the same call; app-local and **must not** move into the App
+Group later; cleared on logout. Drained at the end of `boot()` (cold start) and on
+`appStateChange` → active (warm).
+
+### Verify
+`node scratchpad/verify_widget_bridge.mjs` now also asserts every Siri phrase carries
+`\(.applicationName)` (App Intents rejects phrases without it and fails **at runtime** — Siri just
+never matches), that the pending store stays app-local and read-and-delete, and that
+`takePendingExpense` is declared/implemented/called. Negative-tested: stripping `.applicationName`
+from one phrase fails it.
+
+### ⚠️ Untested at runtime
+Everything here compiles and passes the static gate, but **no intent has been invoked** — that
+needs a device or the simulator (which you asked me to stop using). Specifically unverified:
+Siri's phrase matching, the dialog wording out loud, and the prefill actually landing in the
+sheet. First device run is the test.
+
+**Next step:** 1.5 `JadeEdgeLanguageModel` + the first on-device call (`suggest-treat` is the
+smallest real test), which also needs no entitlement. 1.3 WidgetKit stays parked until enrollment.
+
+---
+
+## 2026-08-16 — Swift plugin bridge + summary blob (Phase 1.1 + 1.2) ✅
+
+**New files** (`ios/App/App/`, both in the target, builds clean):
+
+| File | What |
+|---|---|
+| `WidgetBridgePlugin.swift` | Capacitor plugin, `jsName: "WidgetBridge"` — `write` / `read` / `clear` / `info`. The bridge widgets, App Intents and on-device AI all sit on. |
+| `SharedSummaryStore.swift` | `JadeSummary` (the blob, as a type) + the storage layer. `appGroupID` is the single switch. |
+
+**`web/app.html`** — three small additions: `nativeWidget()` + debounced `pushSummary()`
+(after `planCalc()`, ~`:10443`), a `pushSummary()` call in `rerenderAll()` (`:5015`), and a
+`clear()` in `doLogout()` (`:5029`) so the blob cannot outlive the session.
+
+The blob is aggregates only — `currency, safe, perWeek, daysLeft, budget, spent, remaining,
+cycleEnd` (+ native `updatedAt`). **`JadeSummary` is the privacy decision expressed as a type:**
+if a field is not on it, it cannot be written. Swift whitelists the same set again, so widening
+it in JS alone does nothing.
+
+### 🔴 BLOCKER: you are on a FREE personal team, and widgets need the paid programme
+
+Measured, not assumed — the provisioning profile runs **2026-08-12 → 2026-08-19**, a 7-day
+lifetime (paid profiles last a year), and its entitlements carry only `application-identifier`,
+`team-identifier`, `get-task-allow`, `keychain-access-groups`. **No
+`com.apple.security.application-groups`.**
+
+- **App Groups require the paid Apple Developer Program.** Without one, no widget or App Intent
+  can read anything the app writes — that is a platform rule, not a design choice.
+- So `appGroupID` is deliberately left `nil` and **no entitlements file was added.** Adding the
+  App Group entitlement today would make automatic signing fail to provision a capability the
+  team lacks — i.e. it would break `npm run device` and buy nothing.
+- Everything else is real and testable now; the blob simply lands in the app's own defaults.
+
+**After enrollment this is a two-line change:** set `appGroupID = "group.com.karan.finly"` and add
+the matching entitlement to both the app and the widget target. Nothing else moves.
+
+**This reorders the plan.** Phase 1's premise was "everything in Phase 1 ships on the existing
+Capacitor build". True for the bridge and for App Intents (they need no entitlement), **false for
+widgets** — 1.3 cannot be finished before enrollment, which Phase 3 deliberately gates behind
+quality + monetisation. Worth deciding explicitly rather than discovering at 1.3.
+
+⏰ Also: **that profile expires 2026-08-19.** Free profiles need re-signing weekly — if a device
+build suddenly refuses to launch, that is why, and opening the project in Xcode re-signs it.
+
+### Verify it yourself
+```
+node scratchpad/verify_widget_bridge.mjs
+```
+Checks `app.html` still parses, that the JS payload / the Swift `guard` / `JadeSummary` are the
+**same field set**, that nothing personal is in it, that logout still clears, and reports the App
+Group state. Negative-tested three ways (drop a Swift field, add `merchantName`, break the JS) —
+each fails it, so the gate is not vacuous.
+
+**Next step:** decide on enrollment (below). If yes → 1.3 WidgetKit extension. If not yet →
+**1.4 App Intents**, which needs no entitlement and is the other half of the Siri ambition.
+
+---
+
+## 2026-08-15 — UIScene lifecycle adopted (Phase 0.3) ✅
+
+**Changed** (all under `ios/App/`, nothing in `web/`):
+
+| File | What |
+|---|---|
+| `App/SceneDelegate.swift` | **new** — scene lifecycle + the URL forwarding that keeps the bank redirect alive |
+| `App/AppDelegate.swift` | `@UIApplicationMain`→`@main`; dropped `var window`, both URL methods and the six empty lifecycle stubs; added the scene-configuration method |
+| `App/Info.plist` | added `UIApplicationSceneManifest`; removed `UIMainStoryboardFile` (now `UISceneStoryboardFile` inside the manifest); `armv7`→`arm64` |
+| `App.xcodeproj/project.pbxproj` | SceneDelegate.swift into the target; `IPHONEOS_DEPLOYMENT_TARGET` 15.0 → **26.0** (×4) |
+
+Builds clean against the iOS 26.5 SDK. Karan's iPhone is on **26.6** (iPhone 15 Pro), so the
+deployment-target bump costs nothing — and that device is A17 Pro, i.e. Apple-Intelligence capable.
+
+### ❌ Two corrections to `PLAN_2026-08-12_native_ios.md`
+
+1. **"Capacitor already carries `application:configurationForConnectingSceneSession:options:`"
+   was wrong.** That came from a `strings` hit. Measured properly: the shipped xcframework has
+   **zero scene symbols** — nothing in either `.swiftinterface`, nothing in the ObjC headers,
+   nothing in `nm`. The string sits in `__objc_methname` because `ApplicationDelegateProxy`
+   conforms to `UIApplicationDelegate` and the compiler emits that protocol's whole selector
+   table. **Capacitor has no scene support**; the forwarding in `SceneDelegate.swift` is ours and
+   is load-bearing.
+2. **Xcode 27's modernization skill is not available.** Installed is Xcode 26.6 / iOS 26.5 SDK,
+   and the invocation is `xcrun mcpbridge run-agent skills export` (not `xcrun agent skills
+   export`), which needs a *running* Xcode. Migration was hand-written. It is ~70 lines.
+
+### The trap, for whoever touches this next
+Once a scene delegate exists UIKit **stops calling `application(_:open:options:)` entirely.**
+Verified directly: with a probe on both paths, the AppDelegate one never fired once. The chain
+that keeps `com.karan.finly://bank-callback` working is now
+`scene(_:openURLContexts:)` → `ApplicationDelegateProxy` → `capacitorOpenURL` notification →
+`AppPlugin` → `appUrlOpen` → `handleDeepLink()` (`web/app.html:2552`). Cold start does **not**
+use that path — the URL arrives in `connectionOptions.urlContexts` inside `willConnectTo`, which
+is why that is handled separately. Delete either and the bank return fails *silently*.
+
+Also: `application(_:configurationForConnectingSceneSession:options:)` is a **hard error** on this
+SDK — renamed to `configurationForConnecting:`. Most migration snippets online still show the old
+spelling.
+
+### Verified on the simulator (before it was shut down at Karan's request)
+- scene delegate instantiates; `UISceneDelegateClassName` resolves to `App.SceneDelegate` ✅
+- **cold start**: URL arrives as `urlContexts=1` in `willConnectTo` and reaches the forwarder ✅
+- **warm**: `scene(_:openURLContexts:)` fires and reaches the forwarder ✅
+- AppDelegate `application(_:open:options:)` never fires — routing genuinely moved ✅
+- JS side: an injected probe confirmed `App.addListener('appUrlOpen')` and `getLaunchUrl()` both
+  work in the built app ✅
+
+### ⚠️ Not proven, and worth knowing
+1. **The last hop — proxy → `appUrlOpen` reaching JS with a real URL — was never captured.**
+   Blocked twice: iOS 26 puts an **"Open in 'Jade'?" Cancel/Open system prompt** in front of every
+   custom-scheme open, and driving that tap needs assistive access that osascript does not have.
+   The hop itself is unchanged Capacitor code that the app already depended on, so the risk is
+   low — but it is untested, and it is the bank flow.
+2. **That iOS 26 confirmation prompt is a real product question**, independent of this migration
+   (it would appear on the old path too): does the bank redirect out of the in-app Browser /
+   `SFSafariViewController` hit the same prompt? If it does, the bank-connect flow gains a tap
+   that nobody designed. **Worth testing on the real device before Phase 1.**
+3. `⚡️ JS Eval error A JavaScript exception occurred` appears in the launch log on every run.
+   It predates these changes as far as I can tell, but I did not chase it. Unexplained.
+
+**Next step:** Phase 1.1 — the App Group + Capacitor Swift plugin bridge that widgets, App Intents
+and on-device AI all sit on (`AppIconPlugin.swift` is the pattern to copy).
+
+---
+
+## 2026-08-12 (second session) — NATIVE DECIDED + the Sonnet 5 deadline is VOID
+
+**Decision taken: two native apps.** Swift/SwiftUI iOS first and as the main effort; Android
+second, deliberately slower, treated as a different product rather than a port. Apple
+Intelligence / Core AI in scope, on **privacy** grounds — Karan agreed that framing explicitly.
+Everything below in the earlier 08-12 entries stands except where this entry corrects it.
+**The plan is `docs/plans/PLAN_2026-08-12_native_ios.md` — start there, don't re-derive it.**
+
+### ❌ CORRECTION: there is no 2026-09-01 pricing rise
+
+Anthropic made **`claude-sonnet-5` $2/$10 per MTok permanent** (Karan's email, 2026-08-12;
+confirmed against the live models doc — the pricing table shows $2/$10 with no introductory
+footnote). The dated action that used to sit at the top of this file is deleted.
+
+- `supabase/functions/categorize/index.ts:107` — the `~2-3c per full statement ($2/$10 per M)`
+  comment is **correct after all.** Leave it.
+- `categorize` → `claude-haiku-4-5` ($1/$5) is still a genuine 2x saving, but it is now an
+  **undated optimisation** competing on merit, not a deadline. Redeploy after:
+  `supabase functions deploy categorize`.
+
+### 🔎 New finding: Jade has never adopted the UIScene lifecycle
+
+WWDC26 session 278 (*Modernize your UIKit app*): **UIScene lifecycle is required when building
+against the latest SDK — apps without it will not launch.** Jade's iOS target never opted in —
+no `UIApplicationSceneManifest` in `ios/App/App/Info.plist`, no SceneDelegate, legacy
+`AppDelegate` with `var window: UIWindow?`, `UIMainStoryboardFile` + `CAPBridgeViewController`.
+
+**Capacitor is not the blocker** — the shipped `Capacitor.xcframework` (8.4.1) already carries
+`application:configurationForConnectingSceneSession:options:`. Nothing is broken today
+(Xcode 26.6, deployment target 15.0); it becomes a hard gate the moment we build against the
+**iOS 27 SDK**, which is unavoidable for Foundation Models, App Intents 2.0 and iOS 27 widgets.
+Same file: `UIRequiredDeviceCapabilities = armv7` is dead, and the 15.0 target must rise (Foundation
+Models needs 26+). Xcode 27's app-modernization agent skill (`xcrun agent skills export`)
+automates the migration — use it rather than hand-writing.
+
+### 🔄 The AI split changed for the better
+
+Foundation Models gained a public **`LanguageModel` protocol**: one `LanguageModelSession` call
+site, three backends (on-device, Private Cloud Compute, remote). Jade writes its **own**
+`JadeEdgeLanguageModel` conformance that proxies to `supabase/functions/*` — the Anthropic Swift
+package wants an OAuth token in the Keychain, which would break CLAUDE.md's "API keys stay
+server-side" rule. `parse-receipt` now needs **no server call at all** (on-device vision +
+`OCRTool`). Full table in §4 of the plan.
+
+### Open, needs Karan (blocks Phase 1)
+Widget data: **summary blob** (recommended) vs Keychain access group. Also: SwiftUI vs UIKit for
+the shell, and the minimum iOS version (26 vs 27).
+
+---
+
+## 2026-08-12 — on-device AI (Apple Core AI) vs the Claude API (NO CODE CHANGED)
+
+Karan watched Apple's WWDC26 session 326, *"Integrate on-device AI models into your app
+using Core AI"*, and asked whether on-device models could replace Claude for everything
+except the chatbot. Researched (Apple sessions 324/326/241) — answer below.
+
+**Core AI, the parts that matter here:** on-device inference on Apple silicon with no
+per-token cost; `@Generable` Swift structured output (the direct analogue of our
+hand-parsed JSON); **8,192-token on-device context**; new system `OCRTool` and barcode
+tool; and **Private Cloud Compute** as a middle tier (32K context, free under 2M
+first-time downloads, no API keys).
+
+**The split is local-data vs live-world tasks — NOT chat vs everything:**
+
+| Function | Model / max_tokens | Verdict |
+|---|---|---|
+| `suggest-treat` | haiku-4.5 / 300 | ✅ trivial on-device fit |
+| `parse-receipt` | haiku-4.5 / 1500 | ✅ extraction; `OCRTool` fits the on-device OCR we already do |
+| `categorize` | sonnet-5 / 8000 | ✅ classification via `@Generable`; batch merchants under 8K |
+| `parse-statement` | sonnet-5 / 16000 | ⚠️ PCC only — 16K output alone exceeds the on-device window |
+| `stock-read` | haiku-4.5 / 700 | ❌ needs current market data + headlines |
+| `discover` | sonnet-5 / 3000 | ❌ needs current instrument knowledge |
+| `analyze-portfolio` | sonnet-5 / 4000 | ❌ agentic: Alpha Vantage MCP + web search |
+| `ask-finly` | sonnet-5 / 2000–3000 | ❌ chat, MCP, `runAIActions` protocol |
+
+**Two blockers, both familiar.** Core AI / `FoundationModels` are **Swift-only — there is
+no JS binding**, so every call needs a Capacitor plugin bridge (`AppIconPlugin.swift` is
+the pattern). And it is iOS-only, so the edge functions **stay** as the Android/web
+fallback — this adds code rather than removing it. Also needs Apple-Intelligence-capable
+hardware; worth checking what share of target users have it before sizing the win.
+
+**The real payoff is privacy, not cost.** CLAUDE.md claims nothing personal leaves the
+device; today `categorize` and `parse-statement` send merchant names and statement text to
+Anthropic. Moving those on-device closes the one real gap in that claim.
+
+**Cost reality check:** AI marginal cost is *not* the binding constraint yet — our own
+unit-economics note has fixed costs (€150–250/mo) dominating below ~300 users. The urgent
+cost item is the Sonnet 5 deadline above, not an on-device rewrite.
+
+**Convergence worth knowing:** widgets, App Intents, and on-device Core AI all need the
+same first step — the Capacitor Swift plugin bridge. Build it once; all three ride on it.
+
+**NEXT STEP:** the Haiku/`categorize` switch before 09-01. On-device stays phase 2.
+
+---
+
+## 2026-08-12 — platform direction: Siri + widgets, and whether to go native (NO CODE CHANGED)
+
+A discussion session. Nothing was edited, built or deployed. Recorded because it changes
+what the next build round is for.
+
+**Where it started.** WWDC26 SwiftUI (`.reorderable()`, `.reorderContainer()`,
+`.swipeActions()`). Confirmed: **none of it is usable here.** The only Swift in the repo is
+Capacitor shell — `AppDelegate.swift`, `AppIconPlugin.swift`, two SPM files — all UIKit,
+zero `import SwiftUI`. Jade's swipe rows are hand-rolled at `web/app.html:5850`
+(`swipeRows()`) with CSS from `:1691`; list reorder exists only as Move up / Move down
+buttons in Origin (`:6240`, i18n `cards.up`/`cards.down` at `:4262`), not drag-and-drop.
+
+**What Karan wants.** Siri integration and widgets, and he is seriously considering
+**two native apps — Swift iOS first, Android later and deliberately slower.** Not a final
+decision.
+
+**Perspective given (so it isn't re-derived next session):**
+
+1. **Widgets and Siri do not require the rewrite.** WidgetKit and App Intents are separate
+   extension targets that cannot render the app's UI in *either* architecture — so that
+   Swift code can be written now against the Capacitor app and **survives a rewrite intact.**
+2. **The real blocker is data.** A widget extension is a separate process and cannot read
+   WKWebView `localStorage`. Needs an **App Group** (the project has **one target and no
+   entitlements file** today) plus a choice: Keychain secret scoped via
+   `kSecAttrAccessGroup`, **or** `app.html` writes a small derived summary (safe-to-spend,
+   days left, budget remaining — no merchants, no transactions). The summary is simpler and
+   holds the privacy line. **Karan has not chosen — this needs his sign-off.**
+   `AppIconPlugin.swift` is the plugin pattern to copy.
+3. **Three costs to price before committing to native:** ship as bundle ID
+   `app.finly.mobile` or existing installs never update; **the migration can lose every
+   user's data** — the store is device-bound AES-GCM in the webview with no server copy and
+   no cross-device restore (see 2026-07-25 note), so a native app must re-key the old blob on
+   first launch, for everyone, with no fallback; and Android is a *different* feature set
+   (Glance widgets, no real Siri equivalent), not the same app later.
+4. Also noticed: **`android/` has never been added.** `@capacitor/android` is a dependency
+   and `npm run device:android` exists, but the platform directory doesn't. Android has
+   never been built even once.
+
+**Recommended order:** App Group + summary-blob contract → WidgetKit extension + 2–3 App
+Intents on the current Capacitor app → finish Apple enrollment + the RevenueCat client half
+(still the only thing blocking revenue, 2026-07-20 note) → then native iOS screen by screen,
+with the migration designed first.
+
+**NEXT STEP:** Karan to decide between the two widget data options above. Open offer: spec
+the App Group + summary-blob contract — both paths depend on it.
+
+**Still open from 08-08:** the Get Started screen's device check, and the one remaining
+device bug in the OPEN section below. Untouched today.
+
+---
+
+## CURRENT — 2026-08-07 → 08
+
+Two things. Both are finished; the Get Started screen shipped on 08-08 and its only
+open item is a device check.
+
+### 1. DONE — donut slices were all the same colour (`web/app.html`)
+
+Reported from a device screenshot: the "Where it goes" donut rendered as one wedge.
+Not a chart bug — sampling the screenshot gave Rent `#C66B89`, Gym `#C66B89`
+(identical) and Eating out `#BB6546`, the palette's nearest neighbour to that rose.
+Rent and Gym are custom categories, and both also collided with built-in Shopping.
+
+Cause: `openCategoryModal` defaulted **every** new custom category to
+`CAT_COLORS[0]`, and the swatch picker never showed which colours were taken.
+
+Fixed, client-only, no deploy:
+- `colDist` / `liveCatColors` / `nextCatColor` (`web/app.html:2958`) — a new custom
+  category defaults to the palette slot furthest from every colour currently on
+  screen. "On screen" = custom categories + built-ins that carry spend; measuring
+  against all of `CATS` is useless since all eight slots are claimed by some
+  built-in the user may never spend in.
+- The picker marks taken swatches (`web/app.html:8985`), hollowed with a
+  surface-coloured inner ring + tooltip (`cats.colourUsed`, en + de). Still
+  pickable — just no longer accidental.
+- `dedupeCatColors()` (`web/app.html:2990`, called at boot `:5044`) — one-shot
+  repair for accounts already holding a collision. First category to claim a
+  colour keeps it; only the later duplicate moves. Guarded by
+  `localStorage.finly_catcolors_v1`, **skipped in DEMO** so demo can't burn the
+  one-shot flag before the real app runs.
+
+Verified by extracting the real functions from `app.html` and driving them with
+Karan's category set (not a reimplementation): closest-pair distance 0 → 103;
+Rent → `#35AFC9`, Gym → `#01785B`. Both inline script blocks pass `node --check`.
+
+**Not done, deliberately, needs Karan's call:** the remaining closest pair is
+built-in *Eating out* `#BB6546` vs *Shopping* `#C66B89` at distance 103 — fine in
+a legend, soft at thin-slice scale. Separating them repaints Shopping for every
+existing user, which `CLAUDE.md` forbids without sign-off (a category colour is a
+learned identity). Karan is testing the fix on device and will report back.
+
+### 2. DONE + SHIPPED — new pre-auth Get Started screen (2026-08-08)
+
+Karan's note: `05-getstarted.html` "is just copied from Flow. I do not want to copy
+it from Flow, I was asking to get inspired by it." Correct — 05's own header comment
+maps Flow's decisions to ours line by line. Also: **no Jade logo at the top**, and he
+wants an animated growing-tree visual, referencing a painterly botanical (lobed
+watercolour leaves, dark sinuous stems, paper tooth).
+
+06 replaces the structure rather than re-skinning it: **no mark at the top** (the
+illustration is the identity), **no carousel** (the growth carries the narrative;
+one screen, one claim, one button), **no headline stat** (which also retires 05's
+"€200 by cycle six" substantiation problem).
+
+**Decided: the tree, painterly olive on jade paper.** The grove variant is DELETED —
+foliage closing in from all four edges read as crowding, "like being attacked".
+The sub-line "Your real billing cycle, not the calendar month" is cut.
+
+**SHIPPED into `web/index.html`.** `design/mockups/06-getstarted-grove.html` is the
+working drawing and keeps the full rationale; index.html is the live copy. **Edit
+them together or they drift.**
+
+How the drawing is built, so the next session doesn't re-derive it:
+- Leaves are **generated, not placed**: sampled along a limb with `getPointAtLength`,
+  alternating sides, angled off the local tangent. Seeded, so it never shuffles.
+- Limbs are **filled tapered ribbons**, not strokes. SVG has no tapered stroke; the
+  first version faked it with three stacked passes at falling widths and every branch
+  read as a chain of segments, because each pass ended in its own round cap partway
+  along. Growth is therefore a **mask** — the centreline stroked white, dash growing.
+- Every twig names its parent and a point on it (`on`/`at`) and is translated onto it.
+  A 3px gap between a twig and its branch is what made the tree read as loose sticks.
+- Leaves are small and numerous; limbs stay bare for their first 62%, so the canopy
+  has sky in it and the branching stays visible.
+- The CSS transform goes on an **inner** `<g>`; the outer one carries a transform
+  *attribute*. Same trap as `.tree-cluster` in `app.html`.
+- Leaf veins are **clipped** to their outline, or the outer pair overshoots and every
+  leaf grows grey hairs.
+- `--sp` (on `.splash`) multiplies every duration and delay — one number retimes the
+  whole screen. Currently 1.32.
+
+Three bugs found and fixed by rendering, worth not reintroducing:
+1. **Black pips before the growth.** `stroke-dasharray:0` + `stroke-linecap:round`
+   renders a **dot** per branch, held through the whole animation delay. Fixed with
+   `opacity:0` at the 0% keyframe.
+2. **Trunk notch.** The trunk shape's flat top poked out from behind the leader; the
+   leader now starts lower and wider than the trunk is at that height.
+3. **Shadow through the wordmark on a 375×667 phone.** The drawing scaled with the
+   viewport while the copy was placed by flexbox. The art is now a **flex child**
+   (`.tree-box`, viewBox cropped to the tree's bounds, `xMidYMax meet`), so the gap
+   between the ground line and the wordmark is constant on every screen.
+
+What else changed in `web/index.html`:
+- Sign-in is now a **sheet you raise**, not the cold open. The whole auth card moved
+  into `#sheet` with **every id intact**, so Apple/Google/email+password, the live
+  password rules, mode toggle and the native deep-link handler are untouched.
+- Nothing is focused on load (that used to throw the keyboard up over the splash);
+  focus happens on sheet open, and not on touch devices.
+- **Tap anywhere skips to the end state.** `backwards` fill makes the CTA genuinely
+  untappable until it arrives, so the screen had to be skippable.
+- **The demo door still works and is now in two places** — five taps on the splash
+  wordmark *or* on the brandmark inside the sheet. Verified both.
+- Palette retuned from the **old indigo set to jade** (`--bg #F4F2ED`, forest
+  `#3F5147/#5A7264/#7E9587`), matching `app.html`. index.html had been left behind,
+  so signing in used to jolt from purple to green. The indigo ambient glows are gone.
+- Instrument Serif added to the existing Google Fonts request (one more family, same
+  request) for the wordmark and claim.
+
+**Verified** headless at 390×844, 375×667, 430×932 and 1280×800, plus the sheet, the
+demo door (fast taps open it, slow taps correctly do not), and tap-to-skip. No console
+errors. `scratchpad/sizes.py` + `demo.py`.
+
+**Not verified: on a real device.** Leaf count is ~73 leaves × ~13 paths, all
+animated, plus 16 masks. Check cost on device — that is the one open risk.
+`npm run copy` is needed before any native build (`www/` is build output).
+
+---
+
+_Previous entry: 2026-08-05. **Bugs 2 and 3 are fixed and gated; bug 1 is parked on a product decision (see below) and is the next task.** Everything else this session is finished and verified: the palette system is now five palettes (Jade, Amber, Dusk, Rouge, Orchid), the "Jade's read" stock explainer answers *what moved it* using Alpaca headlines, `market` history is routed off Alpha Vantage, and the onboarding keyboard bug is fixed. `market` + `stock-read` are DEPLOYED. Not verified: the iOS alternate app icons (need a device build) and the Alpaca/Twelve Data response parsing (needs one live call). Backup: `archive/backup-pre-palette-v3_2026-08-05_0036`._
+
+---
+
+## OPEN — one bug left of the three found on device 2026-08-05 (start here)
+
+Bugs 2 and 3 are **fixed and gated** (`scratchpad/verify_sheet_scroll.py`) — the
+write-up moved to the dated entry below. Bug 1 is untouched and is blocked on a
+product decision, stated at the end of its section.
+
+### 1. "Spending over time" ignores the include-fixed-costs setting — DIAGNOSED, NOT FIXED
+
+`bucketSpending()` (`web/app.html:6397`) builds its totals from `TX` alone:
+
+```js
+TX.forEach(t=>{if(!t.excluded&&(t.date in map))map[t.date]+=Math.abs(+t.amount||0);});
+```
+
+It never calls `chartsFixedOn()`. **Fixed costs are not transactions** — they are
+a budget line (`B.fixed`), so no amount of filtering `TX` will ever surface them.
+That is why the toggle appears to do nothing on this chart specifically.
+
+Every other consumer does honour it (`5069`, `5130`, `6225`, `6543`, `6681`), so
+the fix is to make `bucketSpending` blend `B.fixed` when `chartsFixedOn()`.
+**The open question is HOW to spread it**, and it is a real product decision, not
+a mechanical one: fixed costs are a monthly figure, but this chart buckets by DAY
+for week/month ranges. Options: spread evenly across the days of the cycle, drop
+it all on the cycle start date, or show it as a separate stacked series. The
+6m/12m buckets are monthly and can just add `B.fixed` per month. Worth deciding
+before writing code.
+
+**The decision needed, in one line:** on the DAY-bucketed ranges, does the fixed
+share (a) ride as a second stacked series in the `FIXED_CAT` neutral, (b) get
+blended silently into the one bar, or (c) land whole on the cycle start day?
+Karan has this; nothing is written until he answers. **(a) is the recommendation**
+— (b) adds a constant floor the chart never explains, (c) matches
+`getCycleTotals()` (`:3784` already dates synthetic fixed txns at cycle start) but
+produces a spike that dwarfs every real day.
+
+Decided already: **the drill-down is NOT being changed**. `openPeriodDetail()`
+lists real `TX` only, so once the bar total includes fixed costs the tapped-period
+list will not add up to the bar. That mismatch is accepted and recorded here
+rather than fixed. Known issue, deliberate.
+
+---
+
+## 2026-08-05 (two device bugs fixed: the sheet, and scroll jank)
+
+Bugs 2 and 3 from the list above, plus a third cause found while chasing them.
+
+**The choppy scrolling: the dismiss gesture was fighting the list.** Found from a
+device recording of the period-detail sheet, after a first fix (below) missed it.
+
+`sheetDrag` decided whether to stand down by asking `sheet.scrollHeight >
+sheet.clientHeight` — whether the SHEET scrolls. But every drill-down sheet keeps
+its list in an INNER scroller and does not overflow itself, so that test said "not
+scrollable" and the handler ran on **every touch**: it attached a **non-passive
+`pointermove` to `document`**, which on iOS forces each move through the main
+thread before the compositor may commit a scroll, and then `preventDefault()`ed the
+downward ones while writing `transform` on the sheet. Hence "every time I'm
+touching the screen it's getting choppy" — literally every touch, and worst on the
+sheets whose lists are longest.
+
+The guard now walks from `e.target` up to the sheet and stands down if it crosses a
+scrollable element. The mirror case is preserved and gated: a list that does NOT
+overflow is not a scroller, so a drag on it still dismisses the sheet, and the grip
+still arms the drag on every sheet.
+
+Alongside it, `touch-action:pan-y` on `.sheet-scroll` (the same thing `.swipe-face`
+has had): it tells WebKit up front that a vertical drag belongs to the scroller, so
+the scroll can be committed on the compositor rather than awaiting the main thread.
+
+Four more sheets converted to the one-scroller `.sheet-flex` shape at the same
+time, since they had the identical inner-scroller build: the category drill
+(`donutDrill`), the period detail (`openPeriodDetail`), Review categories and Your
+chats. Their guessed `52vh`/`56vh` caps are gone.
+
+**The first fix of the round, which was real but was not the whole story.**
+`trackViewport` bound `apply` to visualViewport's `scroll` event and wrote
+`--vv-h`/`--vv-top` onto `document.documentElement.style` every time it fired. iOS
+fires that event continuously through a touch scroll AND all the way through the
+momentum. **Setting a custom property on `:root` invalidates every element that
+reads it** — `.modal`, `#mtx-list` and `.onb` all size off `--vv-h` — so each of
+those frames paid a full style + layout pass for a write that, during a plain page
+scroll, changed nothing at all. Two guards now: skip the write when neither value
+moved, and coalesce a burst into one write per frame. Measured: **60 no-op
+viewport scrolls now cause 0 `:root` writes** (was 60), and a real change still
+publishes. The first publish stays synchronous — boot must not paint without it.
+
+**Bug 3 was two scrollers fighting over one gesture.** `#mtx-list` had a guessed
+cap (`min(40vh, --vv-h*.34)`, the keyboard fix from 2026-08-04) and whatever it did
+not use overflowed the SHEET by ~29px. So a drag near the bottom moved whichever
+scroller the browser picked. A fraction cannot know how tall the rest of the sheet
+is, which is why it was both too short and still overflowing.
+
+Replaced with `.modal.sheet-flex`: flex column, `flex:1 1 auto; min-height:0` on
+the one scrolling child, `flex-shrink:0` on the rest — the same trap as
+`.onb-body>*`. The list now takes exactly the leftover space at any viewport and
+any Dynamic Type size. `overflow-y` on the sheet stays `auto` rather than `hidden`
+purely as a floor: if the chrome genuinely cannot fit, the sheet scrolls as it used
+to instead of clipping its own buttons. `min-height:96px` on the scroller stops
+flex from solving the equation by giving the list zero.
+
+**And the rows were literally chips.** They used `.fixed-item`, which is a chip
+class — own fill, border and radius — correct for the settings rows it was built
+for, wrong stacked fifty deep. New `.list-row` (hairline divider, no fill) is used
+by the manage-tx list and by the two identical drill lists (`donutDrill`,
+`openPeriodDetail`) so all three read as one thing. `.fixed-item`'s other 22 uses
+are untouched.
+
+**The list was also being starved by a dead panel.** "Apply to selected" acts only
+on ticked rows, so with nothing ticked it was ~250px of inert panel sitting on top
+of the list. It now appears only when there is a selection, and the count carries
+the hint that went with it ("150 shown · tick rows to edit" → "3 of 150 selected").
+List height: **287px → 476px** (39% → 64% of the sheet), and at a keyboard-sized
+viewport **0px → 153px** — flex alone was not enough there, the panel had to go.
+
+The sticky header also dropped its `backdrop-filter`. A blur on a sticky element
+inside a backdrop-filtered scroller is the most expensive thing on the page to
+repaint per frame, and with the sheet no longer scrolling nothing passes under it.
+
+**Bug 2: the stated hypothesis is disproven, and the fix is unconfirmed.**
+Measured at runtime rather than assumed: Chart.js 4.4.1 attaches its
+`touchstart`/`touchmove` **passively** (so it cannot block a scroll), the canvas
+computes `touch-action:auto` with every ancestor permitting pan, and neither global
+`pointerdown` handler matches the canvas — both return early. So the HANDOFF
+guesses (non-passive listeners, a missing `touch-action`) were both wrong.
+`touch-action:pan-y` is now on `.chart-wrap canvas` anyway as the only declaration
+that states outright that a vertical drag belongs to the scroller. **The gesture
+cannot be reproduced headlessly — synthetic touch does not drive compositor scroll
+— so this is NOT confirmed. Retest on device.** If it still fails there, the
+viewport fix above is the more likely real cause and this line can come back out
+(it costs pinch-zoom on the canvas).
+
+Gate: `scratchpad/verify_sheet_scroll.py` — viewport write rate, one-scroller and
+row styling at both full and keyboard-sized viewports, the canvas declaration, and
+(the important one) that a touch on a scrolling list adds **no** non-passive
+`pointermove` and does not transform the sheet, across all four converted sheets —
+while a non-scrolling list and the grip both still arm the dismiss.
+Re-ran clean: `verify_onb_keyboard`, `verify_colour_round`, `verify_hero_stats`,
+`verify_palette_contrast`.
+
+**Not verified:** none of this has been on a device. The whole round is browser-
+measured.
+
+---
+
+## 2026-08-05 (v3.2 — five palettes, graphite abandoned)
+
+On-device: the graphite Amber/Ember were **unreadable**. Chart axis labels,
+gridlines and legends disappeared, and the cards read as washed olive-brown
+rather than black.
+
+**The reason is worth keeping, because it kills the whole direction.** Smoked
+glass is a translucent dark fill over whatever is behind it. Behind it here was a
+CREAM page — so the result is not a dark card, it is a **mid-tone**. A mid-tone
+hosts neither light ink nor dark ink, and Chart.js reads `--ink-3`/`--hairline`
+at draw time, so every axis and gridline landed in exactly that dead band. The
+same trap as Ember's red stat panel two rounds ago, but applied to every card in
+the app. Graphite worked in SOLID and cannot work in GLASS; since glass is a
+first-class surface mode, the direction is out.
+
+**Result:** Ember deleted (Rouge already covers red). Amber rebuilt as
+**yellow + orange**, a normal surface-tint palette built exactly like Dusk, Rouge
+and Orchid. Five palettes now: Jade, Amber, Dusk, Rouge, Orchid.
+
+**All the graphite machinery is gone** — 12 rules removed: the card-container ink
+scoping (`--ink`/`--ink-2`/`--ink-3` redefined per container), the smoked-glass
+`--lg-fill` overrides, and the hero/quick-tile opt-outs. Good riddance: it was
+the highest-risk code in the stylesheet.
+
+**Kept**, because they are sound and now have fallbacks rather than consumers:
+`--hero-ink`, `--hero-ink-2`, `--hero-panel`, `--hero-veil`, `--hero-solid`, and
+the `--field-a/b/c/d` tokens. The field tokens in particular fixed a real bug for
+every palette (the wash was derived from `--hero-bg` at 70%). The hero tokens are
+inert with their defaults but document how a colour-block hero would have to work
+if one is ever tried again.
+
+**Migration:** `ember` and `terra` both now land on `rouge`.
+
+**Icons:** `AppIcon-Ember` deleted, `AppIcon-Amber` regenerated in the new gold,
+both build configurations updated. Still needs a device build to confirm.
+
+All three gates pass on the five-palette set.
+
+---
+
+## 2026-08-05 (v3.1 — graphite Amber/Ember, and two glass bugs)
+
+On-device review: Dusk, Rouge, Orchid and Jade all confirmed good. Amber and
+Ember were not, and two glass defects showed up that were **not palette-specific**.
+
+**1. The light-glass field was derived from tokens that could not carry it.**
+The body wash is `color-mix(--hero-bg 70%, --bg)` and the blobs are `--forest-2`
+at 42%. That held while every hero was a pale wash and every accent a mid-tone.
+Ember's v3 hero was a poster red, so 70% of it flooded the entire app pink; its
+`--forest-2` was near-black, so the blobs went muddy instead of luminous.
+Fixed with **`--field-a/b/c/d`**, which let a palette state its own field. The
+defaults reproduce the previous derivation exactly, so the four kept palettes are
+byte-identical — verified by screenshot.
+
+**2. Bottom sheets were never glass.** `.modal` paints `--glass-bg`, which is
+`rgba(255,255,255,.97)` — white in all but cost. So in glass mode every sheet
+(stock detail, every form) stayed a flat panel while the page behind it was
+glass. That is exactly the "inside cards are not taking the liquid glass look"
+report. `--glass-bg` now drops to `.72` in glass mode (`.68` dark); `.72` rather
+than `.60` because a stock sheet sits over a chart and `.60` read as noise.
+`.stat-cell` was also never in the inner-surface list, so the key-stat tiles kept
+a flat chip fill inside an otherwise-glass sheet.
+
+**3. Amber and Ember reverted to graphite.** The white-app inversion measured
+perfectly and looked wrong in situ. They are back to **cream page, near-black
+cards, colour accents** — and in glass the cards become **smoked** glass rather
+than white, because the black is the point.
+
+That needed a mechanism the app did not have: **one ink token used on both the
+page and the cards**. Solved by redefining `--ink`/`--ink-2`/`--ink-3` *on the
+card containers themselves* (`.glass`, `.glass-soft`, `.group`, `.chart-card`,
+`.modal`, `.recap-card`, `.sd-read`). Custom properties inherit, so every
+descendant reading `var(--ink)` picks up the card's ink automatically — no
+per-element refactor. The surfaces that must stay light opt back out explicitly:
+the hero (a pale wash on a cream page), the quick tiles (they sit on the page),
+and `.ah-strip`/`.ah-split` via `--hero-panel`.
+
+**The contrast gate was itself wrong** and was hiding this class of palette: it
+measured accents against a hardcoded WHITE card. With a near-black card it
+reported two failures that did not exist — and would have missed real ones. It
+now reads each palette's own `--surface`.
+
+All three gates pass. Jade/Dusk/Rouge/Orchid re-screenshotted and unchanged.
+Backup: `archive/backup-pre-palette-v3_2026-08-05_0036`.
+
+---
+
+## 2026-08-05 (palettes v3 — six ship, four retire)
+
+The six pairings from `design/palette-pairings.html` are now the app's palette
+set. **Jade keeps `:root`** (default, no attribute, no first-paint flash).
+**Indigo, Sky, Terra and Neon are gone.** Lagoon was reviewed and cut.
+
+**Nobody is reset.** `PALETTE_MIGRATE` maps every retired id to its nearest
+survivor — indigo/sky → dusk, terra → ember, neon → rouge, plus the older
+v1 ids. One trap worth keeping: **`dusk` was a retired v1 id and is now a REAL
+palette**, so it must never appear as a migration KEY, or choosing Dusk would
+rewrite itself on every boot. Verified: all five retired ids land correctly.
+
+**Two shapes of palette now exist, deliberately.** Amber and Ember keep the app
+WHITE and spend the colour in one place — the hero block — with black doing the
+accent work. The other four tint every surface. The first shape did not fit the
+token system and needed five new tokens:
+
+| token | why |
+|---|---|
+| `--hero-ink` | Ember's block is dark enough to need WHITE type; "ink is always dark" could not express it |
+| `--hero-ink-2` | `--ink-2` is unreadable on saturated red |
+| `--hero-solid` | in glass the hero faded to transparent at 70% and the white page bled through, turning a poster red into pastel |
+| `--hero-veil` | a strong block takes a 16% veil, not the standard 62% |
+| `--hero-panel` / `--hero-panel-ink` | the stat strip stays OPAQUE over a block hero |
+
+**A pre-existing bug the work surfaced.** `.accent-hero` was listed in the generic
+glass card rule, whose flat `background:var(--lg-fill)` wiped `--hero-bg` out
+entirely — so in glass mode EVERY palette's hero was plain white glass over the
+page field, not its own wash. The comment three hundred lines above it said the
+hero "keeps a little of its own wash"; it had not for some time. The hero now has
+its own complete rule, placed after the generic one.
+
+**Two more found by measuring, not looking:**
+- Jade's DARK hero sat at **1.13:1** against the dark page — the light-mode fix
+  yesterday never touched dark. It was also the wrong hue: `#1B1B30`, an indigo
+  left over from before Jade was the default. Now `#152F1F`, a deep jade, 1.32:1.
+- Ember's stat figures were **1.38:1** in light glass: `.ah-strip` goes
+  translucent there, so the red showed through and the page ink vanished. Switching
+  to the hero ink only reached 4.07 — there is no winning alpha over saturated red
+  — so block heroes keep an opaque panel. Now 15.9:1.
+
+**The v3 dark palettes carry their own ground** rather than sharing one, so each
+dark block also moves `--surface`, `--cream`, `--glass-bg` and `--bar-bg`. That is
+why those blocks are long: a warm card on a blue-grey page looks broken.
+
+**iOS icons:** the four retired `.appiconset`s deleted, five generated by
+`scratchpad/make_icons.py`, and BOTH build configurations' alternate-icon lists
+updated. Amber and Ember take their colour BLOCK rather than `--forest`, which is
+near-black for them — otherwise both icons are a black tile with a black tree.
+**Not verified: the alternate icons need a device build.**
+
+**Gates** (all passing)
+| script | checks |
+|---|---|
+| `scratchpad/verify_palette_contrast.mjs` | every token pair vs its bar, read from the shipped stylesheet |
+| `scratchpad/verify_hero_stats.py` | hero stat figures vs their panel, all 24 palette x theme x surface combos, by rendered PIXEL |
+| `scratchpad/verify_palettes_v3.py` (scratch) | live switching, token resolution, migration, console errors |
+
+`design/PALETTES.md` is now GENERATED from the stylesheet by
+`scratchpad/gen_palettes_md.mjs`, so it cannot drift from what ships.
+Backup before the change: `archive/backup-pre-palette-v3_2026-08-05_0036`.
+
+---
+
+## 2026-08-04 (onboarding keyboard bug, step 9/13)
+
+Reported from device: on **"Let's make it yours" (`ai_intro`, 9/13)** the free-text
+field was crushed to a sliver with its placeholder clipped in half, and with the
+keyboard open the card looked half-empty.
+
+**Cause, and it is a subtle one.** `.onb-body` is both a flex COLUMN and the
+scroll container. A flex item's automatic minimum size (`min-height:auto`)
+normally stops it shrinking below its own content — which is why every other
+child held its height — **but that protection does not apply to an item whose own
+`overflow` is anything other than `visible`**, and a `<textarea>` defaults to
+`overflow:auto`. So the textarea was the single child `flex-shrink` could crush.
+
+Measured at a keyboard-sized viewport (`--vv-h: 420px`): textarea **52px natural
+→ 22px actual**, under one line, while `.onb-choices` (230px) and the note (88px)
+were untouched. Fix is one rule — `.onb-body>*{flex-shrink:0}` — because a scroll
+container's children must never shrink; the container must scroll. After: the
+textarea holds 64px and the body scrolls (618 > 215).
+
+Related to, but NOT the same as, the `40vh` sheet bug earlier today: that was a
+large-viewport unit ignoring the keyboard, this is flex-shrink inside a correctly
+sized box. `.onb` itself tracks `--vv-h` properly and always did.
+
+Audited for the same hazard: `.rcpt-items` is the only other flex-column scroll
+container and none of its children have non-visible overflow, so it is clean.
+
+Gate: `scratchpad/verify_onb_keyboard.py` — asserts no child of `.onb-body` is
+shorter than its natural height at a keyboard-sized viewport, and that the body
+scrolls.
+
+---
+
+## 2026-08-04 (hidden demo door)
+
+`app.html?demo=1` is the full app on canned data at **tier max** — every paid
+feature on, AI responses canned so they are instant, free and work with no
+signal, and dates derived from TODAY so it never rots. It is the right thing to
+hand someone who asks what the app does. But the native app has no URL bar and
+`index.html` offers only Apple/Google/email, so on a phone that mode was
+**unreachable**.
+
+Added: **five taps on the brandmark** on the login screen → `app.html?demo=1`.
+Deliberately invisible rather than a "Try the demo" button — this is a
+presentation tool, not a product surface, and the login screen stays a login
+screen. The tap window resets after 1.2s so ordinary mis-taps cannot accumulate
+into it, and it is five rather than three because the brandmark sits where a
+thumb lands while reaching for Continue with Apple.
+
+Verified on a touch-emulated WebKit device by `scratchpad/verify_demo_door.py`:
+4 taps do nothing, 6 SLOW taps do nothing, 5 quick taps land in demo at
+`ENT.tier === 'max'`.
+
+Demo deep links (browser only, no door needed): `?demo=1&flow=onboarding |
+story | portfolio | history`, plus `?demo=1&onb=1` to preview onboarding over
+demo data.
+
+---
+
+## 2026-08-04 (colour round + "What moved it")
+
+Four things, three of them colour.
+
+**1. The chart palette was never ours.** `--sec-1..8` was the dataviz skill's
+*brand-neutral placeholder* set copied verbatim (#2a78d6 / #eb6834 / #eda100 /
+#e34948). That set is explicitly documented as a placeholder to swap for the
+product's own, and at OKLCH chroma .14–.19 it was the loudest thing on a page
+built from .03–.12 accents. Replaced with Jade's own family: hues re-anchored on
+the app's blue-green key, chroma down to .11–.12, and a deliberate lightness
+spread (deep jade → pale sky) taken from Origin's asset-allocation donut in
+`design/Mobbin Ideas`.
+
+**Muting cost nothing, which was the surprise.** The new family measures *better*
+separated than the one it replaces, because the lightness spread does the work
+the chroma used to:
+
+| | adjacent normal-vision ΔE | adjacent CVD ΔE |
+|---|---|---|
+| placeholder | 19.6 light / 19.3 dark | 9.1 light / 8.4 dark |
+| **Jade family** | **22.5 light / 19.4 dark** | **9.4 light / 11.6 dark** |
+
+Slot order is the CVD mechanism, not cosmetics: all 40320 orderings were
+enumerated and the best of the 2408 that pass every gate was taken. The spending
+categories (`CATS`), the custom-category picker (`CAT_COLORS`) and the sector
+donut all now draw from the same eight slots, so the two donuts read as one
+system. `fixed_costs` deliberately takes a reserved NEUTRAL — it is usually the
+largest slice and it is the one category that is not a choice.
+
+**Colour was only half of "harsh".** Both donuts also gained the mark spec: solid
+fills (the old `.78` alpha over a full-strength 1px rim read as chalky and
+outlined), a 2px surface-coloured gap between slices, and 4px rounded ends. The
+gap is what stops adjacent wedges vibrating.
+
+**2. "More contrast" was mostly not about the accents.** Measured first, and the
+instinct was half right. Jade's `forest-2` is 5.22:1 on white — fine. What was
+broken in *every* palette was SURFACE separation: `hero-bg` vs the page sat at
+**1.11–1.21:1**, i.e. the hero card and the page behind it were almost the same
+tone. That is the flatness. All five are now ≥1.32.
+
+Sky and terra did have genuinely failing accents (`forest-2` 3.94 and 3.63 on
+white, against a 4.5 bar; `forest-3` below the 3.0 mark bar in indigo/sky/terra)
+and were darkened.
+
+**One trap worth keeping.** The first pass darkened the hero washes at fixed
+chroma, which measured correctly and looked *worse* — indigo went from
+periwinkle to slate. Darkening at fixed chroma is what makes a pale tint go grey.
+Every wash now RAISES chroma as it drops lightness (indigo .023 → .037, sky
+.031 → .047, terra .037 → .059), so it separates and is more saturated than
+before. Screenshots caught this; the numbers did not.
+
+**3. The white cards in glass mode.** The previous round fixed the outer
+containers; the things *inside* them were still opaque. `--glass-bg-soft` is
+`rgba(255,255,255,.93)` in light mode — white in all but name — which is the white
+detail card you get from Overview → Spending → Fixed costs. Fixed at the TOKEN
+(verified: `--glass-bg-soft` is a background everywhere, never a `color:`), which
+carries `.fixed-item`, `.add-btn`, `.rcpt-item`, `.chat-tool`, `.set-chip` and
+`.pw-head` at once. `--cream` could not get the same treatment — it IS a text
+colour in two places — so its background-only consumers are listed explicitly.
+No nested `backdrop-filter`: these already sit behind a blurred parent.
+
+**4. "What moved it" — the read now answers "what happened?"** A single 3-month
+percentage cannot answer "it jumped $100 this week, why?", which is the question
+people open the sheet with. So:
+
+- `trendShape()` (client, **no API call**) turns the already-cached daily series
+  into the features that describe a move: 1w/1m/3m in percent AND currency, the
+  individual sessions that moved it most **with their dates**, position in the
+  3-month range, whether it got choppier, and the current up/down streak.
+- A session is only listed if it clears a notability floor (≥1.5% and ≥2× the
+  typical daily swing), so a steady grind correctly reports **no** standout day
+  instead of offering a 0.2% move as the culprit.
+- New `news` op on `market` supplies dated headlines, cached 6h and shared
+  across users.
+- `stock-read` returns two parts, `moved` and `reading`.
+
+**History moved off Alpha Vantage too — the bigger win.** An audit of every AV
+call site found `history` was the worst offender in the app: `ensureMarketHistory()`
+asks for up to 25 symbols and AV bills **one call per symbol** against a **25/day**
+quota, so a single portfolio render could spend the entire day's allowance — the
+same allowance that is the only way non-US holdings get priced. It now routes
+exactly like `quotes`: **Alpaca → Twelve Data → Alpha Vantage** for US listings
+(one batched call, 200/min), AV only for non-US. A portfolio of US symbols now
+spends **zero** AV calls where it used to spend one per symbol.
+
+`adjustment=all` on the Alpaca bars call is not optional: without it a split
+renders as a cliff mid-chart and the 3-month change is simply wrong.
+
+**No provider pinning here, unlike `quotes`** — and the reason is worth keeping.
+Pinning exists there because two providers quoting one instrument disagree, and a
+price alternating between sources reads as volatility that is not real. A history
+series is refetched WHOLE every 20h, so a provider change replaces the entire line
+at once rather than splicing two sources into one line. The artifact pinning
+prevents cannot arise.
+
+**What is still AV-first, and why it has to be.** `fundamentals` (OVERVIEW +
+SYMBOL_SEARCH). There is no alternative on these plans: Alpaca is a brokerage data
+API with no fundamentals endpoint at all, and Twelve Data's `/statistics` and
+`/profile` sit above its free Basic tier. It is at least the cheapest thing to
+leave there — cached **7 days** and shared across all users, so a symbol costs one
+call a week. Also still AV: the `mcp.alphavantage.co` MCP server used by
+`ask-finly` and `analyze-portfolio`, which is a tool the MODEL calls rather than a
+REST fetch — a different mechanism with its own budget, not a routing decision.
+`market` now only hard-fails on a missing AV key for the fundamentals op.
+
+Routing logic is covered by `scratchpad/verify_history_routing.mjs` (stubbed
+providers; asserts an all-US request touches AV zero times, that only the gap
+falls through each hop, and that a dead provider degrades rather than drops
+symbols).
+
+**Why Alpaca and not Alpha Vantage.** The first cut used AV's NEWS_SENTIMENT
+purely because `market` was already an AV-only function. That was wrong, and the
+quota table in `quotes` is the argument: AV is **25 requests per DAY** and is the
+only provider on these free tiers that covers non-US listings, so those 25 calls
+are what keep European holdings priced at all. Alpaca is **200/minute**, already
+keyed (the same secrets as `quotes`), and takes every symbol in ONE call, so news
+is effectively free. It is also the better source for the job: Alpaca tags each
+story with the tickers it is about, making relevance an exact set-membership test
+instead of AV's fuzzy `relevance_score`. `market` is now a two-provider function
+— AV for history/fundamentals, Alpaca for news — and only demands the AV key for
+the ops that actually spend it.
+
+**The one hard rule: headlines are the ONLY licence to state a cause.** With none
+supplied, the data block itself instructs the model to say so and stop. A
+confident invented reason about a stock someone actually holds is the worst
+output this feature can produce, and it is worse than saying nothing.
+
+Privacy unchanged: the trend block is computed on-device and describes the
+INSTRUMENT, not the position — no quantity, cost basis, or P/L ever leaves.
+
+**Verification.** `scratchpad/verify_colour_round.py` (WebKit, end-to-end: console
+clean, donut mark spec, tokens, the two-part read rendering, and the glass fix
+measured in PIXELS because `getComputedStyle` lies about these elements — see the
+keyboard round below). `scratchpad/verify_palette_contrast.mjs` reads the shipped
+tokens out of the stylesheet and gates all five palettes. `trendShape` was tested
+against a synthetic +$100-in-a-week series and a 3-month slide.
+
+**Pending / not verified**
+- **`market` and `stock-read` both need redeploying.**
+- **The `news` op has NOT been run against live Alpaca** — the response shape is
+  coded defensively from the documented schema, but the field names (`news`,
+  `headline`, `created_at`, `symbols`, `source`) need one real call to confirm.
+  Demo mode returns canned headlines in the same shape, so the client path is
+  exercised; only the Alpaca parsing is unproven.
+- Non-US listings will usually get NO headlines: Alpaca's feed is Benzinga and
+  US-focused. That is the honest no-cause path, and it is the right trade against
+  spending non-US PRICE quota. Global news needs a paid tier, same as the note in
+  `quotes` about Twelve Data Grow.
+- A stray `stash@{0}` exists (a snapshot of the working tree). Harmless, and the
+  tree is intact; drop it when convenient.
+
+---
+
+## 2026-08-04 (Jade is the default palette)
+
+The TIDE-derived eucalyptus is now called **Jade** and is the app's default. The product and the
+palette finally share a name.
+
+**It is the BASE, not just the first option.** The default palette has to be what `:root` and
+`[data-theme="dark"]` carry, with **no `data-palette` attribute** — otherwise the first paint
+happens in whatever `:root` holds and then flips. So the values were swapped: Jade moved into the
+root blocks, and **indigo gained a `[data-palette="indigo"]` block of its own** with its values
+completely unchanged, only relocated. `applyPalette()` now removes the attribute for `jade`.
+
+**Nobody loses their choice.** `PALETTE_MIGRATE` maps `olive → jade` (and `forest`/`tide` too).
+Verified: a browser with `finly_cloud_palette=olive` in storage lands on `jade`, rewrites the key,
+and renders **byte-identical tokens** to the default — the palette they were already looking at.
+
+Also moved with it: the picker order (Jade first), the `theme-color` meta in all three pages
+(`#3F5147`), the Capacitor splash background (`#F4F2ED`), and the app icons — **Jade is now the
+primary `AppIcon`**, `AppIcon-Olive` is gone, `AppIcon-Jade` added, and both build configurations'
+`ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES` updated.
+
+**Deliberately not renamed:** the CSS variable `--indigo-soft`. It is a functional name — "the
+pale tint of whatever the accent currently is" — used in ~40 places across the stylesheet, and
+renaming it is pure churn for something no user can see. Same reasoning as the `finly_*` keys in
+`CLAUDE.md`.
+
+`design/PALETTES.md` and `design/STITCH_PALETTE_PROMPT.md` both regenerated from the live
+stylesheet.
+
+---
+
+## 2026-08-04 (keyboard + glass card fixes)
+
+**The search sheet climbing off the top, again.** One concrete defect found and fixed: the
+inner list in `openManageTxModal` was capped at **`40vh`** — a *large*-viewport unit that does
+not shrink when the keyboard opens. The sheet's own cap follows `--vv-h` correctly, but the list
+inside it kept demanding ~370px while the whole sheet had ~400px to live in. Now
+`min(40vh, calc(var(--vv-h,100dvh) * .34))`. Two hardening changes alongside it: `trackViewport`
+re-publishes on `focusin`/`focusout` (four times over 420ms — iOS reports the new height a beat
+late, and moving between two fields in one sheet sometimes fires no resize at all), and a
+search-led sheet is scrolled back to its own top once the keyboard settles.
+**Measured** at four keyboard heights (none / 420 / 320 / 260px of remaining viewport): the sheet
+stays inside the backdrop and the search field stays visible at every one. **Not reproduced on
+device** — the fix addresses the vh unit that provably ignores the keyboard.
+
+**The white block inside glass cards.** Swipe rows sat on `--surface-solid` (pure white) inside an
+already-glass `.group`, so the Recent and holdings lists looked like a second card dropped into
+the first.
+
+First attempt was wrong: tinting the white toward the accent (`74%` white) is still white. The
+real fix is that the face only has to cover the Remove action *while that action exists*. So at
+rest the actions are `visibility:hidden` and the face is **fully transparent** — the group's own
+glass shows through and the card is one material, dividers and all. The instant a row starts
+moving it gets `.revealed`: the actions appear and the face takes an opaque fill, under the
+finger, masked by the motion. `.revealed` is cleared only once the row has come fully to rest, so
+the face never turns transparent mid-slide and lets the red show through.
+
+Two traps found on the way, both worth knowing:
+- **`background:transparent` does not clear a background-color in WebKit.** The shorthand is
+  stored image-only (it serialises back as `none`) and leaves `background-color` untouched. Use
+  the longhands.
+- **`getComputedStyle().backgroundColor` lied about this element** — it kept reporting white long
+  after screenshots showed otherwise, even against an inline style and an `!important` rule. The
+  assertion is therefore **pixel-based**: screenshot the card, compare the header pixel to a row
+  pixel. Glass passes at delta ≤ 8 (measured 3), solid at ≤ 4 (measured 0). Measure what the user
+  sees, not what the engine says it computed.
+
+**The nav's hard edge.** The glass rule was *replacing* `.bottom-nav`'s `box-shadow:var(--e2)`
+with the rim, which flattened the floating capsule onto the page. The rim is now added to the
+elevation, not written over it.
+
+**New:** `design/STITCH_PALETTE_PROMPT.md` — a self-contained prompt for Stitch that defines the
+ten-token system, all five palettes in both themes, the component set, and the four liquid-glass
+rules, so colour combinations can be explored visually and brought back here.
+
+---
+
+## 2026-08-04 (polish round) — six fixes, and a regression I caused
+
+**1. One CTA system, no dashed borders.** Three tiers and nothing else: `.btn-primary` (the one
+committing action), `.add-btn` (additive/secondary — now a solid hairline over a soft fill), and
+`.btn-sec` (dismissal). Same radius, height and weight so a mixed row lines up. The **import
+drop-zone keeps its dashed edge** — it is the only place where "drop something here" is true.
+
+**2. Opaque cards in glass mode — omission, not decision.** Only `.glass`, `.glass-soft`,
+`.accent-hero` and `.chart-card` had been wired up, so anything painting its own surface stayed
+stark white: `.group` (the Settings list, Recent, ledger, holdings), `.chat-input` and the AI's
+Ask cards. All now take the glass treatment. **One surface stays opaque on purpose:** a swipe row
+cannot be see-through because the Remove action sits directly behind the face — it takes the
+glass *fill* over an opaque base so it matches the tint and rim without exposing what it covers.
+
+**3. Nothing is selectable any more.** A long press on a chart raised iOS's Copy / Look Up /
+Translate bar over a bar chart. `user-select:none` + `-webkit-touch-callout:none` on `body`, with
+inputs, textareas, selects and `.chat-text` opting back in.
+
+**4. The clipped 'g'.** `.page-title` had `line-height:1.1` with `overflow:hidden` (needed for the
+ellipsis), which cut the descender off "Settings" and "Budget". Line box raised to 1.35 with a
+-2px block margin so the bar's optical height is unchanged.
+
+**5. Tide became Olive.** The original yellow-green olive is gone and the TIDE-derived eucalyptus
+took its `olive` id — so anyone already on olive migrates silently, with `tide:'olive'` added to
+`PALETTE_MIGRATE` for anyone who tried it under the old name. Five palettes again.
+**`design/PALETTES.md`** lists every token for all five in both themes, with contrast ratios and
+the gradients already in use — generated from the live stylesheet, so it cannot drift from the CSS.
+
+**6. The brandmark is the jade tree, not a leaf.** `ICONS.tree` — three round canopy clusters on a
+forked trunk in a footed pot, drawn for 17px first (clusters are plain circles because anything
+finer turns to mush at brandmark size). Replaces the leaf in the topbar, the onboarding hero, the
+personalisation beat, the login and landing pages, and all five app icons (regenerated filled,
+since a 1.5px stroke scaled to 1024 is either hairline or clumsy).
+
+### The regression: two rows revealed at once
+
+Reported as "flickering on the tile", with a screen recording. Frames extracted from it show
+**Nvidia and Apple both revealed simultaneously**, so the Remove button appeared to jump between
+tiles. Entirely my doing, from this morning's work.
+
+**Cause.** The open row was tracked as an **element reference**. A list rebuild replaces every
+row, so that reference went stale — `close(open)` then shut a *detached ghost* while the row
+actually on screen kept its inline `translateX(-74px)` and stayed revealed forever. Each
+subsequent swipe added another stuck row.
+
+**Fix.** No element is tracked at all any more — only `data-swipe-key`, resolved to a live node on
+demand. Every commit runs `closeOthers(keep)`, a sweep of the DOM that guarantees **at most one
+row is ever revealed**, and the restore observer repairs strays after any rebuild.
+
+**Verified** — `scratchpad/verify_swipe_single.py` swipes several rows in turn with a rebuild
+between each and asserts the invariant after every step. With the sweep disabled it fails with
+`rows_open: 2` at exactly the point the video shows.
+
+---
+
+## 2026-08-04 (swipe jitter) — the list was rebuilding under the finger
+
+**Symptom:** swiping a watchlist row flickered and jumped repeatedly between swiped and
+un-swiped states, during the gesture and on release.
+
+**Cause.** There is no reconciliation anywhere in this app — every render replaces the whole
+list's `innerHTML` — so when async data landed mid-gesture the row being dragged was *destroyed*.
+The pointer handlers carried on writing `transform` to a detached node while a freshly-built row
+appeared wherever the restore observer put it. **Five paths can land while a finger is down:**
+`ensureMarketHistory`, `ensureMarketFundamentals`, `refreshWatchQuotes`, `runDiscover`, and the
+AI add-to-watchlist action. Timing-dependent, which is why it never showed up in the earlier
+synthetic drags — those ran after the demo's market data had already resolved.
+
+**Three fixes, one per cause:**
+
+1. **Renders are HELD for the duration of a committed horizontal drag** and flushed on release.
+   `GESTURE`/`whenIdle`, with `renderWatchlist`, `renderPortfolio` and `renderCycle` wrapped at
+   the definition so every call site — present and future — is covered without knowing about it.
+   Keyed by name, so a burst of arrivals collapses to **one** rebuild rather than three. A
+   watchdog force-releases after 6s: a gesture that never ended would otherwise hold every list
+   update for the rest of the session.
+2. **Transform writes are batched to one per frame** (`paint()` → `requestAnimationFrame`).
+   `pointermove` outruns the compositor on a 120Hz screen, and writing `transform` several times
+   per frame is work the browser throws away. `flushPaint()` lands the final frame before the
+   settle so the release never starts from a stale position.
+3. **The restore observer stands down while dragging.** If a rebuild still slips through (a
+   synchronous render from a tap elsewhere), writing `translateX(-74)` onto the row under the
+   finger is precisely the jitter this exists to prevent.
+
+The `data-swipe-key` per row (added earlier today) is what lets the restore find the right row
+after a rebuild — the equivalent of a stable list key here, since the DOM is thrown away wholesale
+rather than diffed.
+
+**Verified** — `scratchpad/verify_swipe_rerender.py` drives a real drag and fires
+`renderWatchlist()` three times *in the middle of it*. Post-fix: zero rebuilds during the drag,
+the row keeps tracking the finger, one rebuild on release, and it stays open. **A/B with the hold
+disabled fails on all of it** — the list rebuilds under the finger, the row stops tracking and
+ends at `translateX(0)`, i.e. un-swiped. That is the reported bug, reproduced and then fixed.
+
+---
+
+## 2026-08-04 (TIDE round) — liquid glass, a sixth palette, TIDE's onboarding
+
+`design/REVIEW_2026-08-04_tide.md` — **all 257 screens reviewed** (contact-sheeted 24 at a time,
+~20 read at full resolution, pixel values sampled off the originals rather than eyeballed).
+
+**All three of these are opt-in and reversible**, because two of them reverse decisions this repo
+made deliberately: cards went opaque on 2026-08-03 ("glass is the functional layer, cards are
+content") and light-mode ambient blobs were switched off because a tinted blob behind a
+translucent card shifted both card and page off-spec. Both were correct *for opaque cards*.
+Glass needs the opposite, so it is a switch, not a replacement.
+
+| | How to try it |
+|---|---|
+| **Liquid glass** | Settings → Appearance → Surface → *Liquid glass* (`data-surface="glass"`) |
+| **Tide palette** | Settings → Appearance → *Tide* |
+| **Onboarding tiles + the beat** | `?demo=1` then `demoReplayOnboarding()` |
+
+### The glass recipe (four rules, measured not guessed)
+
+1. **There is always a FIELD.** Glass over a flat colour is just a lighter flat colour. This was
+   the first thing I got wrong: at 15% over a near-white page the field is invisible and white
+   glass on a near-white page reads as nothing. TIDE's *lightest* screens sit around `#888F94` —
+   a mid-tone. The page has to come down to meet the glass, so glass mode paints `body` with a
+   palette-derived diagonal wash and raises the blobs to ~40%.
+2. **The RIM is the effect.** Sampling down the leading edge of TIDE's Focus sheet: background
+   `#7E736C`, rim `#796F67`, fill `#786E66` — the glass barely lightens the page at all. What
+   reads as glass is a 1px rim brighter than the fill plus a soft shadow under the same edge.
+   Rim-to-fill contrast is the trick; overall lightness is not.
+3. **The FILL is a gradient, not a tint** — ~8% → ~4% white on a 150° diagonal. Flat alpha reads
+   as plastic; the tilt reads as a surface catching light.
+4. **Selection INVERTS.** The chosen thing stops being glass and becomes an opaque panel. No
+   accent ring, no tick. Applied to the onboarding tiles and the palette swatches.
+
+**Cost, and the rule that follows from it:** backdrop-filter recomputes whenever what is behind
+it changes, so **glass goes on things that do not move**. Everything learned this morning about
+the sheet drag applies — `.modal.dragging/.snapback` still switch their blur off.
+
+### Tide palette
+Sampled from the source and **translated, not copied**: TIDE's fields are night-dark (`#2C3025`
+forest, `#29343B` slate, `#654C4C` rose); the same hues taken up to page tint give a desaturated
+eucalyptus that is unlike anything already in the set — olive is yellow-green and warm, this is
+blue-green and cool. Accents are TIDE's own: sky `#7AC6DD` for actions, coral for commit.
+Measured: every text pair beats every shipping palette (forest-2 on white 5.22 vs indigo's 4.47;
+weakest shipping figure is terra at 3.27).
+
+### Onboarding
+- **The goal step is now a 2×2 of tall tiles** — icon, title, consequence — instead of a stacked
+  list. Jade already had the situation+consequence copy; TIDE's contribution is giving each
+  choice room and an icon so the screen reads as four things to weigh rather than a form.
+- **A personalisation beat before the payoff** (`building`). TIDE's `#5–#7` are not loading
+  screens — they are three staged moments that make the setup feel like it produced something,
+  and they are why its payoff lands. Jade's version names steps that **actually run**, which is
+  the difference between a moment and a fake progress bar. The CTA is disabled until it finishes.
+
+### Not taken
+TIDE's darkness (it is a night app; Jade is opened in daylight to check a number), its
+photographic backgrounds (megabytes, and they would fight the jade tree), and its paywall four
+screens in before any value has been delivered — same objection as Acorns.
+
+**Worth stealing later:** TIDE's Home Card Sorting has a **Smart Sorting** toggle above the
+manual list — auto-order by time of day and usage. That is the answer to "most people will never
+open the editor" and it applies directly to the Customise Overview shipped earlier today.
+
+---
+
+## 2026-08-04 (on-device round) — four things that only showed up on a phone
+
+**1. The numeral face is reverted.** Space Grotesk is gone entirely. The figures read
+better in the app's own face; what they were actually missing was weight, not a different
+alphabet. Display figures now step 700 → **800** via `--num-weight` (DM Sans 800 added to the
+font request). One token to put back: set it to 700. Same seven selectors as before, so row
+amounts and table cells are untouched.
+
+**2. Both snap-backs chopped instead of flowing — same root cause, in two places.**
+Adding the transition class (`.snap`, `.snapback`) and setting the new transform **in the same
+task** means the browser's *before-change style* still says `transition:none`, so no transition
+ever starts. Forcing a style recalc between the two (`void el.offsetWidth`) is the fix —
+`settle()` in `swipeRows`, an inline flush in `sheetDrag`. Durations retuned: rows `.42s → .34s`,
+sheets `.28s → .32s`, and the dismiss teardown moved 210 → 300 ms so it no longer cuts its own
+animation off.
+
+**3. The sheet had a second, worse chop.** `.modal` carries the `sheetUp` entry animation and
+`.dragging` suppresses it — so dropping `.dragging` on release **re-ran `sheetUp` from
+`translateY(100%)`**: the sheet fell to the bottom of the screen and climbed back up underneath
+the snap-back. `.modal.snapback` now also sets `animation:none`. Once a sheet has been dragged,
+its entrance is over. Related: the upward rubber-band (`d*.18`) is gone — `dy=Math.max(0,d)`, a
+sheet only moves down. That band was what "lifted the whole card" on a scroll-up.
+
+**4. An open swipe row would not stay open.** Nothing to do with the gesture: the lists that
+carry swipe rows re-render when async data lands (`ensureMarketHistory` and
+`ensureMarketFundamentals` both call `renderWatchlist()` on arrival), replacing the open row
+with a fresh closed one. Rows now carry `data-swipe-key` (`tx-<id>` / `wl-<id>`) and a
+`MutationObserver` inside the swipe IIFE re-opens the matching row after any rebuild —
+instantly, not animated, because a row that was already open should come back open. Delegated
+on purpose: the render functions must not have to know the feature exists.
+
+Also fixed while in there: the explainer list rendered as **bold blue iOS links**. `.set-row` is
+a `<div>` everywhere else; used as a `<button>` (for keyboard reachability) it picked up the UA
+button text style. `button.set-row` now resets `font:inherit` and `color:var(--ink)`.
+
+**5. It was still rough after all that — the easing was wrong.** A transition that *runs* can
+still look choppy. `--spring` is `cubic-bezier(.22,1,.36,1)`, easeOutQuint: over 74px at 60fps
+it moves **16px in one frame** and then spends **8 of its 20 frames moving under half a pixel**.
+That is a lurch followed by nothing, which is exactly what "choppy" describes. New token
+**`--snap: cubic-bezier(.25,.46,.45,.94)`** for the two things that actually cover ground
+(rows, sheets): 7px max per frame, one near-still frame, nothing over 8px. `--spring` stays
+everywhere else — it is right for a press or a hover, wrong for travel.
+
+**6. Two compositing costs that only bite on a phone.** `.modal` carries its own
+`backdrop-filter: blur(28px) saturate(160%)`; while the sheet moves, that blur is recomputed
+against everything behind it **every frame**. It is now switched off for the ~300ms the sheet
+is in motion (`--glass-bg` is .97/.90–.94 alpha, so the sheet is opaque in all but name and the
+change is invisible) and restored on `transitionend`. And `will-change:transform` came off the
+base `.swipe-face` and `.modal` rules — promoting every row in a list to its own layer for a
+gesture that touches one is how a long list gets slow. It is now applied only while an element
+is actually moving. Both `transitionend` handlers are target- and property-checked: rows and
+sheets are full of children that transition `transform` on press, and their events bubble.
+
+`scratchpad/verify_motion.py` drives a real drag and **asserts smoothness numerically**, not by
+eye: no single frame may move more than 20% of the travel, and no more than a quarter of the
+frames may be effectively still. Re-running it with `--snap` set back to `--spring` fails with
+"one frame moves 21.5% of the travel / 9 of 22 frames barely move" — so the guard is real. It
+also checks the row opens to −74 and **holds** −74 across a `renderWatchlist()`, that the sheet
+does not move on an upward drag, follows a downward one, and never replays its entry animation.
+
+**Noticed, not changed:** `setView('cycle')` does not re-render Overview — it is the only tab
+that doesn't (history, ai, settings and every module do). Nothing is stale, because
+`refreshData()` re-renders on any data change, but it does mean the pace curve's draw-on lands
+at boot rather than on every visit to the tab. Left alone deliberately: re-rendering Overview on
+every tab arrival would also reset the open category accordion under the user.
+
+---
+
+## 2026-08-04 (later) — Pass 2: the twelve items, client-only
+
+Built from `design/REVIEW_2026-08-04_pass2.md`. Everything except item #3 was taken as
+written; #3 (skeletons) was **replaced** at your direction with a jade-tree loading
+illustration, and two things were added that were not in the review: page transitions and
+the flicker fix.
+
+### The flicker — it was never the nav
+
+The previous entry "fixed" a nav-pill flicker. That fix was real but it was not the bug you
+were seeing. The actual symptom was **the lilac highlight on the stock list**, and the cause
+was `.group .cat-row.lift:hover{background:var(--indigo-soft)}`: **a touch device fires
+`:hover` on TAP and holds it until you tap something else.** The tapped row stayed filled and
+blinked as the touch state churned.
+
+**Fix:** every one of the 32 `:hover` rules in `app.html` (and 11 in `index.html`) is now
+wrapped in `@media (hover:hover)`. Press feedback is `:active`, which behaves correctly on
+touch. `.drop-zone.drag-over` was split out of its shared rule so real drag state survives.
+
+**Verified by A/B** (`scratchpad/verify_hover.py`, WebKit + a real touch context): pre-fix a
+tapped watchlist row latches `rgb(238,239,253)` and holds it; post-fix it stays white, while a
+mouse context still gets the hover affordance. This is the script to re-run if it ever comes
+back.
+
+The earlier nav work was kept and improved anyway: `renderTabs()` no longer rewrites
+`#tabs-row.innerHTML` at all unless the tab set actually changes (signature compare), so the
+five buttons and the pill are never destroyed. Zero childList mutations across repeated
+renders and a real tab switch, on both WebKit and Chromium.
+
+### What shipped
+
+| # | Item | Where |
+|---|---|---|
+| 1 | `toast(msg,kind)` + `toastErr`/`toastWarn` replace **all 83 `alert()` calls** | own `#toast-root`, never `#modal-root` |
+| 2 | Numeral display face (Space Grotesk) on hero figures only | `--font-n`, one token to revert |
+| 3 | **Jade-tree loader** (your call, not skeletons) | `jadeTreeLoader()` |
+| 4 | "pace" reserved for budget; history says "usual" | `pace.projected` (EN only — DE already split) |
+| 5 | Five app icons, one per palette | `Assets.xcassets` + `AppIconPlugin.swift` |
+| 6 | Tinted insight cards, one shared tone vocabulary | `[data-tone]` → `--tone-bg`/`--tone-ink` |
+| 7 | Live password rules + Face ID opt-in screen | `index.html`, `askBiometricOptIn()` |
+| 8 | Chart draw-on, two hero charts only | `drawOnCls()` |
+| 9 | Customise Overview (show/hide + reorder) | `cycleCardDefs()` |
+| 10 | Explainer library, 6 topics, EN + DE | `LEARN`, zero tokens, offline |
+| 11 | The pause moment before a large planned outflow | `openPauseMoment()` |
+| 12 | Post-recap reflection, fed to the coach | `saveMood()`, `finly_mood` |
+| 13 | **Neon** — the vivid fifth palette | measured, beats all four on every text pair |
+| — | Page slide transitions between tabs | `playPageTransition()` |
+
+### Decisions worth knowing
+
+- **Tone vocabulary is now shared.** The recap and the Overview insight feed read one
+  `[data-tone]` map (`good/warn/bad/info/pop/neutral`). The recap's own look is unchanged —
+  its under-budget card moved from `good` to `pop`, which is the same fill it always had.
+- **The Face ID gate used to be silent.** `storeSecret()` put the device key in the Keychain
+  behind a biometric check and never told anyone; `acc.bioTitle`/`acc.bioDesc` existed as
+  strings but were never rendered. There is now an explicit opt-in screen, and declining
+  keeps the key in local storage. For a privacy-first app this was the one thing that should
+  never have been implicit.
+- **App icons are NOT wired to the palette.** iOS shows its own unsuppressable "You have
+  changed the icon" alert on every change, so it is a separate deliberate choice in Settings,
+  never a side effect of picking a theme colour.
+- **The draw-on is gated by an arrival *window*, not a flag.** The render functions run again
+  a few hundred ms after you arrive (entitlements, market history, the FX pass); a one-shot
+  flag gets spent on a render nobody sees, and a class added to the element is thrown away
+  with it. 700 ms window instead.
+- **The pause threshold** is `max(€50, 25% of the cycle budget)` — a floor so a small budget
+  doesn't ceremonialise every coffee, a share so a large one doesn't wave through the rent.
+- **`overflow-x:clip` on `#app`** (not `hidden`): `clip` does not create a scroll container,
+  so the sticky topbar keeps sticking.
+- **Item #9 did not get a `/journey` pass.** The review asks for one and it is the right call
+  before this grows (per-cycle layouts, a card gallery, drag handles). What shipped is
+  deliberately the small version: show/hide and reorder six blocks that already existed,
+  nothing new invented. Up/down buttons rather than drag, because the app has no
+  drag-and-drop anywhere else.
+
+### Verification
+
+`scratchpad/verify_pass2.py` — **53 assertions, all holding**, on WebKit (iOS's engine, which
+matters: the hover bug does not reproduce in a desktop mouse context). Covers the flicker A/B,
+nav DOM churn, transition direction + cleanup + no horizontal overflow + sticky topbar, zero
+remaining `alert(` calls in source, toast stacking/tones/escaping, numeral-face scoping, the
+loader, the tone map, draw-on gating, card reorder + reset, explainer strings in both locales,
+pause thresholds, the reflection card, all five palettes in light and dark, and all eleven
+views rendering with no page errors.
+`scratchpad/verify_hover.py` holds the flicker A/B. `scratchpad/make_icons.py` regenerates the
+icon set.
+
+### NOT verified — needs you
+
+**The iOS alternate-icon plumbing has never been built.** I added
+`ios/App/App/AppIconPlugin.swift`, registered it in `project.pbxproj` (file ref, build file,
+group, Sources phase), and set `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES` on both build
+configurations. The JS half is verified (hidden on web, five options on native, correct asset
+name sent, choice persisted) but the Swift half, the pbxproj edit and the asset catalog can
+only be confirmed by `npm run device` and a real build. **Also note: the default `AppIcon` was
+still the blue Capacitor placeholder** — it is now the Jade leaf, and `web/icons/icon-*.png`
+were regenerated off the current indigo brand (they were still the old forest green).
+
+### Next step
+
+Run `npm run device`, confirm the app icon picker works in Settings → Appearance on a real
+phone, and give the pass a look on-device — none of this has been seen outside a headless
+browser.
+
+---
+
+## 2026-08-04 — Presentation pass (Fey / GO Club / Acorns), client-only
+
+Two design reviews sit in `design/`: `REVIEW_2026-08-04_mobbin.md` (what to take, plus the
+Origin originality assessment) and `REVIEW_2026-08-04_pass2.md` (what is still missing after
+this build, tiered by value). **Nothing below touches an edge function or the schema.**
+
+**Shared maths (new).** `cycleDailyTotals()`, `typicalCurve()`, `usualByNow()`,
+`cycleCatDaily()`, `usualCats()`. All derive "what a normal cycle looks like by day N" from
+raw `TX` the same way `cycleRail` does, so every figure built on them agrees. `typicalCurve`
+returns **null below two completed cycles** — one cycle is an anecdote — and every consumer
+degrades to hidden rather than guessing. `usualCats` reads the same **day index**, never a
+pro-rated cycle total: subscriptions all land in the first days, so a linear pro-rate would
+claim you were over on Netflix every mid-cycle day.
+
+**Overview.** `statStrip()` replaces the two icon tiles in both hero variants (Fey's stat
+strip: caption over value on hairlines, no chrome). New **pace card** (`paceCardHtml`) —
+cumulative spend this cycle drawn over the typical curve, sentence headline, this-cycle vs
+usual as two figures, dot on today, dotted projection to cycle end. Inline SVG, not Chart.js,
+so it re-renders with the HTML string and its strokes read live CSS vars. Placed after the
+quick tiles, deliberately apart from the budget card's rail: the rail answers "which days
+were heavy", the curve answers "is this cycle unusual".
+
+**History.** `CYCLE BREAKDOWN` and the `NET SAVINGS` table are **gone** — every figure in
+them was already a chart (per-cycle categories = the donut, which has a cycle picker, plus
+the compare lines; per-cycle saving = the gap in Income vs spending). The one number that
+existed nowhere else, total saved, is now Income-vs-spending's verdict line, and it counts
+**complete cycles only** (the running cycle's spending is partial, so including it flattered
+the figure). Every chart card now carries a verdict line under its title. The donut legend
+gained **usual-vs-actual bars** — solid fill this cycle, dashed marker at the usual, all on
+one shared scale — plus a pinned annotation for the biggest move. The compare-categories
+checkbox legend is replaced by **end-of-line value pills** (`endLabels` Chart.js plugin,
+de-collided vertically, `layout.padding.right`) and a light filter-chip row.
+
+**Portfolio.** `portfolioLineHtml`/`drawPortfolioLine` — Σ(qty × close) per day off the
+90-day series already fetched for the sparklines (no extra request), with a dashed
+cost-basis reference; the shaded gap is the P/L. Caption states it values *today's* holdings
+over the window, since we cannot produce a trade-by-trade record. `returnBarsHtml` — every
+holding's return on one shared baseline with the portfolio's own return as the dashed
+reference. The zero line only centres when returns actually straddle it.
+
+**Recap story.** `renderRecap` gained a tone per card (`data-tone` → palette-derived
+background), tap-left/right zones, and auto-advance with the segment dots filling on a
+timer. **No share button, by decision.** Reduced motion disables the timer entirely.
+Fixed while in there: `.btn-primary` is `flex:1` for button rows, which had been stretching
+the recap's Continue button into a full-height slab.
+
+**Onboarding.** Acorns' persistent trust line under every step (`onb-trust`, and Jade's
+version is the stronger claim), and `first_look` now ends on a projection — cycle set-aside
+× 12, with bars. Deliberately no growth rate: this is money set aside, not a return.
+
+**Modules.** All four remaining `.ah-split` heroes (subscriptions, smart shop, debt, plan)
+converted to stat strips; savings gained one (bank / portfolio / other / total — the hero
+said "bank accounts + portfolio + other savings" and never showed the split).
+
+### Bugs found and fixed along the way
+
+- **Nav highlight flicker** (see the entry below) — `renderTabs()` was destroying the pill.
+- **Demo data had rotted.** `makeDemoSb` pinned transactions to May–June 2026, so by August
+  `?demo=1` rendered an empty app. Every demo date is now derived from today, and the demo
+  cycle day is computed so the demo always sits ~20 days into a cycle whichever morning it
+  is opened. Subscriptions are never scaled by the per-cycle factor (a subscription costs
+  what it costs, and the detector needs a stable amount).
+- **`detectSubscriptions()` counted `excluded` rows.** Every other cycle figure filters them;
+  this one did not, so a recurring debt repayment — or any self-transfer or card-bill
+  payment — was reported as a subscription. Surfaced by adding repayments to the demo:
+  recurring spend read €286/mo instead of €36. One-line fix, real-user impact.
+- **"pace" meant two things.** The AI header says "ahead of pace" (budget); the new card said
+  "your usual pace" (history). Same word, opposite valence, two screens apart. The history
+  side now says "what you usually spend".
+
+### Verification
+
+`scratchpad/verify_all.py` (Playwright, 20 assertions): all 11 views render with no page
+errors; strip/pace/verdict/bars/pills/portfolio surfaces present and carrying real numbers;
+breakdown and savings table gone; subscriptions detect 4 items totalling €35.96; the nav
+pill never drops below opacity 1 across a burst of renders; dark mode plus olive/terra/sky
+palettes switch clean; reduced motion stops the story auto-advancing. `scratchpad/verify_pill.py`
+holds the flicker A/B. **Not yet run on device** (`npm run device`).
+
+### Demo mode is now presentable
+
+`?demo=1` has all seven modules and `max` tier. Deep links for a walkthrough:
+`&flow=onboarding`, `&flow=story`, `&flow=portfolio`, `&flow=history`. A **Demo controls**
+card at the foot of Settings (DEMO-only, never rendered in a real account) replays onboarding
+and the cycle story, both of which otherwise fire once and never again.
+
+---
+
+## 2026-08-04 — Bottom-nav highlight flickered on every render
+
+**Symptom.** The accent-coloured pill behind the active tab blinked out and faded back in
+constantly — at boot, on every tab tap, and after any settings save, AI action or entitlement
+refresh.
+
+**Cause.** `.bnav-slider` is a child of `#tabs-row`, and `renderTabs()` rewrote
+`#tabs-row.innerHTML` — destroying the pill. `positionNavSlider()` then re-created it at
+`opacity:0` and re-ran the `.ready` fade-in, once per `renderTabs()` call (three at boot alone).
+The comment claiming "the pill travels between tabs rather than cutting" was never true either:
+a fresh node can't animate `left`, so it only ever faded in at the new position.
+
+**Fix** (client-only, `web/app.html`):
+- `renderTabs()` detaches the existing `.bnav-slider` before the `innerHTML` rebuild and
+  re-inserts the *same node* afterwards.
+- `positionNavSlider()` now only re-measures. It tracks whether it just created the node; a
+  fresh pill is placed with `transition:none` for one frame (so it doesn't visibly travel from
+  `left:0`) and only then fades in. An existing pill keeps `.ready` and slides.
+
+**Verified** (`scratchpad/verify_pill.py`, playwright, A/B against a reconstructed pre-fix build):
+post-fix the pill node survives three `renderTabs()` calls and a real tab switch, minimum
+computed opacity across 87 sampled frames is **1**, and `left` animates 10px → 311px. Pre-fix the
+same script reports node destroyed and minimum opacity **0**. No page errors either way.
+
+---
+
+## 2026-08-04 — Discover: add to watchlist from the card
+
+Discover suggested instruments but gave you no way to keep one, so acting on a suggestion meant
+retyping the ticker into the add-to-watchlist modal. Each card now carries an **Add to watchlist**
+button that flips to an "On your watchlist" state once added.
+
+- `addDiscoverToWatch(i)` takes the **index**, not the fields. `name` and `why` are model-written
+  free text, and threading those through an inline `onclick` is the attribute-injection path the
+  conventions warn about. Reuses the existing `watchlist` upsert (`onConflict:'user_id,symbol'`),
+  so re-adding cannot duplicate a row.
+- The note is the model's `why` (a factual relation to what they already track), matching the
+  `add_watchlist` AI-action convention of a takeaway, never a recommendation.
+- The card is itself a tap target that opens the detail sheet, so the button calls
+  `event.stopPropagation()` first.
+- The on/off state reads from `WATCH` rather than a separate flag, so it stays correct if the
+  symbol is added or removed anywhere else.
+- Client-only. No edge-function or schema change; rides `npm run copy` / `npm run device`.
+- Strings `disc.add` / `disc.added` (EN+DE); the `disc.footnote` interaction hint now mentions
+  both actions. Not-advice framing unchanged.
+
+**Verified** (`scratchpad/verify-discover-add.js`, 18 checks against the functions extracted from
+`web/app.html`): buttons render per card, index passed not text, click does not bubble, model HTML
+in a name is escaped, note carries the `why`, card flips to the on-state, re-add does not duplicate,
+a DB error surfaces and leaves the list untouched, out-of-range index is a no-op.
+
+---
+
+## 2026-08-04 — Stocks were being classified as ETFs
+
+**Symptom.** Non-US holdings showed "Fundamentals aren't published for funds and ETFs" and sat in
+the ETF slice of the diversification donut, so their stats could never be viewed.
+
+**Cause.** `market` treated an empty Alpha Vantage `OVERVIEW` as proof of fund-ness. AV's OVERVIEW
+is US-only, so every European listing (`SAP.DE`, `ASML.AS`, …) answered empty and was cached as a
+fund for 7 days. A second bug amplified it: a transient failure (rate limit) was flattened to `null`
+on the wire, and the client stored that too — a rate-limited stock read as a fund for the session.
+
+**Fix.**
+- `_shared/venues.ts` — NEW. The suffix→MIC table moved out of `quotes` so both functions decide
+  "is this US-listed" the same way. **`quotes` must be redeployed** because of this import.
+- `market` now returns a *tagged* record per symbol: `equity` | `etf` | `fund` | `unsupported`
+  (real instrument, no published fundamentals) | `unknown`. Nothing is called a fund without
+  positive evidence from `SYMBOL_SEARCH`. Unresolved symbols are **omitted** from the response,
+  which is how the client is told to retry rather than cache a guess.
+- Cross-listing rescue: an intl equity borrows company fundamentals (sector, P/E, margins) from the
+  same company's US line, gated by a name match — `MC.PA` is LVMH but a bare `MC` is Moelis & Co,
+  and showing Moelis's margins under LVMH is worse than showing nothing. Listing-specific figures
+  (52-week range, moving averages) are dropped, since they'd be in the wrong currency next to the
+  price. Surfaced via `sd.viaListing`.
+- Legacy cached `null` rows are treated as a cache miss, so old wrong answers re-resolve instead of
+  sitting out their TTL. No migration needed.
+- Client: `fundType()` / `isFundLike()` / `hasStats()` replace every `f===null` test. A stock with
+  no known sector is now **Unclassified**, never ETF.
+- `stock-read` no longer tells the model "this is a fund/ETF" whenever fundamentals are absent.
+
+**Verified** (headless Chrome against the real app + `web/app.html` sources, not copies): demo mode
+classifies AAPL/NVDA as equities with stats, VWCE/VUSA as ETFs, donut Technology 50% / ETFs 50%;
+the name guard accepts SAP·SAP, ASML·ASML, Airbus·Airbus, Nestlé·Nestlé and refuses LVMH·Moelis,
+BMW·Bausch, L'Oréal·Oracle, Danone·Danaher.
+
+**Known limit.** `unsupported` symbols with no US twin still show no stats — AV free tier publishes
+none for them. They are now labelled honestly instead of being called funds.
+
+### Keyboard hid the transaction search field
+
+`.modal` capped at `88vh` — the *layout* viewport, which does not shrink for the keyboard, while
+`.modal-backdrop` correctly tracks the visual viewport. Being `align-items:flex-end`, the oversized
+sheet overflowed off the **top**, taking the search field with it. Measured on a 390×844 device with
+380px visible: search field at **−292px**, i.e. off-screen, exactly as reported.
+
+- `.modal` is now capped by `min(88vh, var(--vv-h, 88vh))` — fixes every sheet with inputs.
+- New `.sheet-stick` class pins a search field (and its live result count) to the top of a
+  search-led sheet; applied to Find & edit. After: search at **+71px**, still visible (+21px)
+  scrolled to the bottom.
+
+---
+
+## ⚠️ NEW — run this migration
+
+`db/migrations/migration_2026-08-02_cycle_history.sql` — the `cycle_history` table for Flow 06.
+Run by hand in the Supabase SQL editor. Until it exists, `closeCycle()` fails silently into the
+local fallback and the streak survives only in memory.
+
+**Do not add a trigger, view or analytics hook to that table.** The streak is the success signal
+and is observable on-device only; that constraint is what makes measuring it legitimate.
+
+---
+
+## 2026-08-02 — Flows 04, 05, 06, 07
+
+### Flow 04 · trust and correct (gap G6)
+The correction loop was already good — what was missing is anything bringing the actor to it.
+- `uncategorisedSummary()` — pure derivation, nothing stored
+- `renderReviewCard()` — thresholds **≥5 rows OR ≥10% of cycle spend**; the share test catches the single large unclassified row that actually distorts the number. Dismissible until the next import (it's a queue, not an alarm)
+- `openCategorizeModal({onlyUnplaced:true})` — pre-filtered, **amount descending**, batched by merchant so 40 rows from one supermarket is one decision
+- `review.stuck` toast — the promise that the second correction won't be needed
+- **`classify()` untouched.** Inserting anything above the user's own correction would silently override them — the one unforgivable bug in this flow
+- **Verified 7/7** threshold cases
+- **Not done:** §5 `detectInternalTransfers()` (card-repayment double-count)
+
+### Flow 05 · ask Jade (gaps G7, G9)
+- `chatEmptyState()` — opener + 3 questions + 2 tasks, **computed locally, zero network**. Rendering it must never spend one of five free monthly chats; that was a monetisation bug, not a design one
+- Questions and tasks are styled as visibly different kinds of thing — questions get answers, tasks change the app, and that difference *is* the differentiator
+- `AI_UNDO` snapshot taken at the `updateProfileFields()` choke point — one place, not per handler. One deep, session-lived. A failed write leaves it untouched; a no-op write offers no undo
+- `aiDiffLines()` before→after per changed field, `aiUndo()` posts `chat.action.reverted` into the thread so the transcript stays true
+- Persistent disclaimer under the input
+- **Not done:** the `ask-finly` system prompt needs a before→after instruction **and a redeploy**; demo canned action; `CHAT_SUGGESTIONS` is now dead code
+
+### Flow 06 · cycle close and recap (gap G8)
+- `cycle_history` registered in all three required places (`emptyDB()`, boot `Promise.all` + `CYCHIST` global, destructure)
+- `closeCycle()` — idempotent on `start`, **verdict frozen at close**. A late bank sync must not retroactively break a streak the user was already told they'd won
+- `streak()` — current + best; the best survives a reset, which is what makes a reset bearable. **6/6 tests**
+- `renderRecap()` — four dot-paced full-screen cards. The surprise card is **skipped entirely** when there's nothing notable: three honest cards beat four padded ones
+- `RECAP_MIN_TX = 4` — a verdict on three transactions is not a verdict
+- Opening three cycles late shows **one** recap; all three still enter history
+- **Not done:** demo DB rows, AI check-in prose on card 1, harvest offer on card 4
+
+### Flow 07 · lapse and return (gaps G1, G2, G10)
+- `dataFreshness()` **extended, not duplicated** — one definition of stale in the codebase, or the banner and hero eventually disagree in front of a user
+- `lapseState()` — the third rung. >30 days **or** ≥1 closed cycle missed
+- `renderWelcomeBack()` — replaces the hero, because a hero built on six-week-old data is the lie this flow exists to prevent. `back.anyway` restores it; `back.fresh` appears past six months
+- `cyclesMissed()` — reuses `cycleBoundsOffset`, ISO strings compared lexically, no new date maths
+- `consent_expiring` — sixth `NOTIF_RULES` entry, T-14 and T-3 at 09:00, **earliest date only**, suppressed once expired. Appended; the scheduler never learns about it
+- **Slot priority now: welcome-back > setup > consent > stale > review.** Exactly one shows
+- **Verified 11/11** ladder + priority cases
+
+**Nothing moralises about the absence.** The actor is defined as not in crisis, and a return screen that tuts is the fastest way to make a lapse permanent.
+
+### Across all four
+133 new i18n keys, **every one with a DE pair** (checked programmatically). `classify()`, `cycleRail()` and the whole consent round-trip verified byte-intact.
+
+---
+
+## 2026-08-02 — Flow 02 · the trust screen
+
+`flows/02-connect-data.html` → `web/app.html`. Gap G4. The four rails were already built and working; what was missing is the screen every competitor has and Jade didn't — **and it's the one screen where Jade can say something none of them can.**
+
+All four apps studied make the identical four promises about *custody*. Jade states an architectural *fact*, and it's one sentence long, so it leads alone:
+
+> **Your transactions stay on this phone. {app} has no copy of them.**
+
+**Built:**
+- `trustScreenHtml()` — lead claim, then the category quartet in plain sentences (read-only · PSD2/Enable Banking named, no logo to borrow · the 90 days framed as renewable, which pre-sells the Flow 07 notification · disconnect any time)
+- `trustHowSheet()` — the sceptic's door (Cleo's pattern). Four paragraphs, no diagram, **including the trade-off stated plainly** — lose the phone with no backup and the data is gone. A user who finds that out later feels misled
+- `trustEscapeToFile()` — never a dead end. Wired into the trust screen, the free-tier paywall pane, and the no-match search state (which previously said "No banks match." and stopped)
+- `TRUST_PASSED` gates the **first connect only**, in `renderBankPane()` — so all three entry points (onboarding step 8, import modal bank tab, setup checklist) are covered by one implementation. Adding a second bank is not re-gated; re-asking reads as the app having forgotten
+- `BANK_PENDING_KEY` — the bank name survives the Safari round-trip in localStorage so `finalizeBankConnect()` can fill the 30–90s wait with "Getting your accounts from {bank}…" instead of a blank pane
+
+**Closed the loop from Flow 01:** the setup checklist's bank row now routes to the bank tab (and therefore the trust screen) instead of straight to `openImportModal()`.
+
+**Untouched, and verified untouched** — load-bearing for live consents: `window.open(url,'_system')`, `com.karan.finly://bank-callback`, the `/functions/v1/bank-callback` 302. `bank-callback` must stay `--no-verify-jwt`.
+
+**Verified: 10/10** gate-ordering cases + full EN/DE parity on 20 new keys + no hardcoded "Jade" in any string.
+
+### Flow 02 — closed 2026-08-02
+Both remaining gaps fixed:
+- **`onb.connect.bankDesc` now states the tier.** There was a real asymmetry: the file door ended `"…Auto-sorted. Free."` while the bank door gave no price signal at all — only an `Autopilot` chip, which means nothing to someone eleven minutes into the app. A free-tier user read a neutral description, tapped, and met a paywall. Now ends `"Part of Autopilot, the paid plan."` (DE: `"Teil von Autopilot, dem kostenpflichtigen Plan."`)
+- **"Bank returned no accounts" is a pane state, not an `alert()`.** `bank.noAccounts` via `bkStatus(…, true)`, naming that nothing was connected and offering the statement rail. An alert dead-ends; the free rail is right there.
+
+### Flow 01 — G13 closed as WON'T DO
+Karan's call, 2026-08-02: the Settings notification re-request path is not needed. Flow 01 is closed.
+
+---
+
+## 2026-08-02 — Flow 01 · onboarding: the leak is closed
+
+`flows/01-onboarding.html` → `web/app.html`. The eleven steps are **not** rebuilt — this fixes the funnel leak and tightens two steps, as the spec scopes it.
+
+**The leak (G5).** Every onboarding in the research lets you skip the data step; not one leaves a trace that brings you back. That made the resumable deferral a category-level differentiator rather than a repair. Cost: one local key, one card, one screen, one notification rule.
+
+- `SETUP_KEY = 'finly_setup_v1'` — `finly_*` prefix retained deliberately (renaming orphans the store family)
+- `setupDefer()` written in `onbFinish()` when no rail completed. **First deferral only** — the nudge fires once
+- `renderSetupCard()` — above the hero, because a hero built on no data isn't worth reading. Appears on a **fact** (`TX.length === 0`), never a timer. No percentage, no countdown, never blocks
+- `setupDismiss()` — a "not now", not a "never": returns at the next cycle boundary
+- `openSetupChecklist()` / `setupRails()` — four rows, each carrying its **current value on the right** (Telegram's convention). That one convention is what makes it a checklist rather than a menu
+- `NOTIF_RULES` gains `setup_nudge` — appended, scheduler untouched. Fires once at deferral + 48h, self-cancels if a rail lands or the window passes
+
+**Step 4 · income** now computes a live per-day line under the field as you type (Tomorrow's pattern) — `onbIncomePreview()`, mirroring `onbFixedPreview()`. Suppressed until income > 0, because a flickering €0 anchors nothing.
+
+**Step 3 · goal** rewritten from labels to **situations with a consequence** (Cleo's pattern, matching what `ONB_SITUATIONS` already does at step 9). The German runs ~20% longer and wraps to two lines *by design* — `.onb-choice.sit` is a column with no fixed height.
+
+**Verified: 12/12** state-machine cases pass — deferral, persistence across restart, dismissal + boundary return, rail-completion removal, nudge window open/passed/cancelled, demo guard, double-defer idempotency.
+
+### Flow 01 — what is NOT done
+- **G13, the notification re-request path.** Settings must be able to re-ask after a denial, and `notifyAPI.request()` must be called from the tap itself, never on boot. Not built — it touches Settings→Notifications UI I hadn't read, and guessing there risks the boot-prompt bug the spec explicitly warns against. **This is the last item before Flow 01 is closed.**
+- Bank door routing through a dedicated trust screen — that screen is Flow 02's deliverable.
+
+---
+
+## 2026-08-02 — Flow 03 · the verdict, built
+
+`product/journeys/stay-in-control-this-cycle/flows/03-verdict.html` → `web/app.html`. Pass 1: no new data, no new endpoint, `cycleRail()` untouched as the spec demands.
+
+**New pure functions** (both trivially testable, which is why they're pure):
+- `heroMood(d, remaining)` → `'shape' | 'verdict' | 'over'`. Decided by day-in-cycle, headroom sign and a per-day floor — never by a user control. **9/9 cases from the spec's §7 edge table pass.**
+- `dataFreshness()` → `{state, since, source, bank}`. **One** definition of staleness in the codebase; Flow 07 consumes the same call. Uses the *stalest* connection — one bank syncing today doesn't make another's five-week-old data current.
+- `staleBanner(fresh)` — dates the number, offers one action, never blocks.
+
+**Constants:** `HERO_PERDAY_FLOOR = 3` (below it a per-day figure is correct and useless, so the hero falls back to Form A), `HERO_EVENING_HOUR = 17` (the till/sofa tilt).
+
+**Two heroes exist in this code** — a bank-balance one and a budget one. Flow 03's Form A/B describes the **budget** hero, so that's what changed; the balance hero answers "what's in my account", a different question, and keeps its figure. They share the banner slot.
+
+**i18n:** 18 keys × EN/DE, all token-based, verified rendering in both languages across 6 scenarios. German number-first ordering holds in every form.
+
+**Deliberately not done:** the fixed-costs *toggle* (Sumeria's honesty control) — the line renders, but persisting a per-user preference is its own decision. Suppressed entirely when over budget, per spec.
+
+**Reused, not recomputed:** `perDay` was already derived at the top of `renderCycle()`. The spec warns "two derivations of the same figure will diverge" — mine was deleted in favour of the existing one.
+
+---
+
+## 2026-08-02 — Figma design system + motion layer II
+
+### Figma — `Jade — Design System`
+https://www.figma.com/design/KKhtHA4aew0b4QsAyFkTNz
+
+Built code→design from `web/app.html`. **Done: Phases 0–2 and 42 of ~90 planned components.**
+
+| Built | Detail |
+|---|---|
+| `Primitives` (152 vars) | every raw hex from **all 8 themes** (4 palettes × light/dark). `scopes=[]`, hidden |
+| `Color` (44 vars) | semantic, 100% aliases, real `--forest`/`--ink-2` code syntax |
+| `Scale` (18) · `Typography` (17) | spacing (authored), radius, 10-step type ramp |
+| 16 text styles · 12 effect styles | incl. the 4-layer elevation ramp, light **and** dark |
+| Foundations page | 7 documented sections — colour ×8 themes, neutrals, status, sector, type, scale, elevation |
+| 21 icon components | `Icon/*`, 24×24, stroke bound to `color/icon/default` |
+
+Validation passed: 231 variables, 0 broken aliases, 0 raw values in the semantic layer, 0 missing scopes or code syntax.
+
+### ⛔ BLOCKED — three Figma Starter ceilings, hit in this order
+
+1. **1 variable mode per collection.** Jade needs 8 (4 palettes × light/dark). Worked around: all 8 themes live in `Primitives`; the semantic layer resolves to `Light · Indigo`. Upgrading later is `addMode` + repoint — **no rebuild**.
+2. **3 pages maximum.** So `Foundations` / `Components` / `Screens`, with Sections as the organising unit instead of one page per component.
+3. **6 MCP tool calls per _month_** (Starter + View seat). ← **this is the hard stop.**
+
+**To continue, the seat must be Professional + Full/Dev (200 calls/day).** Nothing else unblocks it; the quota is monthly.
+
+**Resume protocol:** state ledger is at
+`/private/tmp/claude-501/-Users-karanmody-Documents-Finance-finly-cloud/c8660cb3-79e6-45f7-babd-1c2a0e3b5e14/scratchpad/design-system-state-jade-2026-08-02.json`
+(copy it somewhere durable — that path is session-scoped). Load the `figma-generate-library` + `figma-use` skills, run ID `jade-ds-2026-08-02`, resume at **Phase 3.a(2): the remaining 21 icons** (`plus, chev, spark, camera, receipt, doc, alert, bell, check, info, trend, wallet, debt, target, x, search, eye, palette, grid, shield, user`), then atoms → molecules → the eleven flow screens.
+
+### `docs/TOKEN_DISCREPANCIES.md` — new
+
+Every off-scale value in `app.html` with line numbers and its snapped token. **Review this as a diff, don't act on it wholesale.** Headline numbers:
+
+- `font-size` — **153 of 340** off the 10-step ramp
+- `border-radius` — **36 of 92** off the `5/9/12/16` scale
+- `gap` — **50 of 132** off scale (no `--space-*` tokens exist in the code at all)
+- **`font-weight:800` is used 4× but DM Sans is only loaded at `wght@400;500;700`** (line 16) — the browser fakes it. Figma has real ExtraBold, so design and app will not match until this is fixed. One-line fix either way.
+
+Also corrected: `.hero-amount` is **DM Sans Bold 54px** (44px at breakpoint), not Tenor Sans. Tenor Sans (`--font-d`) is used in exactly 3 places.
+
+### Motion layer II — `web/app.html`, shipped
+
+Extends the 2026-07-28 Direction D layer. All of it off under `prefers-reduced-motion`.
+
+- **Pressure** — `.glass`/`.quick-tile`/`.mod-card` drop an elevation rung on `:active`, so a press reads as being pushed into the page rather than squashed
+- **`revealOnScroll()`** — `staggerIn()` caps at 8 children, so everything below the fold arrived already-visible. Further sections now enter as you reach them. IntersectionObserver + a 1600ms force-reveal belt so content is never left invisible
+- **`animateRail()`** — cycle-rail bars rise from the baseline, ≤40ms apart. Guard is **module-level** (`_railAnimated`, reset in `setView`) because `renderCycle()` replaces its own markup on every accordion toggle and a per-element flag would re-fire under the thumb
+- **Sheets** — `.modal` springs, `.modal-backdrop` only fades
+- **`.skel`** shimmer primitive · **`.ico-attn`/`.ico-spark`/`.ico-draw`** icon micro-motion, applied by class only
+- **`markDelta()`** — defined, tested for syntax, **not wired.** It needs a previous-cycle value that isn't stored anywhere; wiring it is a deliberate call, not a guess to make inside the money display
+
+---
+
+## ⚠️ OUTSTANDING — do this first
+
+**`market` and `quotes` are DEPLOYED (2026-08-04)** — both bundled the new `_shared/venues.ts`, and
+both boot (they answer their own `{"error":"Not signed in"}` rather than a module error). The ETF
+classification fix is live server-side; the client half rides `npm run copy` / `npm run device`.
+Not yet exercised end-to-end with a real Max session — see below.
+
+**Five edge functions are still edited but not deployed.** Until they land, the UI says Jade while
+the assistant introduces itself as Finly — the exact partial-rename state the frame warned against.
+
+```
+supabase functions deploy ask-finly
+supabase functions deploy analyze-portfolio
+supabase functions deploy stock-read      # ← also carries the "don't call it a fund" fix
+supabase functions deploy discover
+supabase functions deploy bank-callback --no-verify-jwt
+```
+
+`bank-callback` **must** stay public — the bank redirect arrives with no Jade JWT. Then
+`npm run copy` and, for the iOS home-screen label + Face ID prompt, a reinstall via `npm run device`.
+
+**Still to verify on-device** (needs a signed-in Max session, which no test here could stand in for):
+open a European holding and confirm it shows stats or the "not published for this listing" note
+rather than the funds-and-ETFs note, and that the donut no longer lumps it into ETFs.
+
+No migration is needed for the ETF fix: `market` now treats a cached `null` as a miss, so poisoned
+rows re-resolve on their own. To purge them immediately instead:
+`delete from public.market_cache where kind='fundamentals' and data='null'::jsonb;`
+
+---
+
+## 2026-07-30 — RENAME: Finly → Jade, and the journey work
+
+**The product and the assistant are both Jade.** Decided 2026-07-29 in the frame, executed in code
+2026-07-30. `window.APP_NAME` in `web/config.js` flipped all client UI in both languages; the
+client needed nothing else because every i18n string already used the `{app}` token.
+
+**Changed:** `config.js` `APP_NAME` · `manifest.webmanifest` name + short_name · `capacitor.config.json`
+appName · `package.json` name + description · `sw.js` comment and `SHELL` cache name (`jade-shell-v1`,
+a harmless one-time shell refresh) · iOS `Info.plist` `CFBundleDisplayName` and the Face ID prompt ·
+44 prose occurrences across `landing.html`, `privacy.html`, `terms.html` · the four AI system prompts
+(`ask-finly`, `analyze-portfolio`, `stock-read`, `discover`) · the user-visible `bank-callback` bridge
+page · header comments across all 20 edge functions · `onbAskFinly()` → `onbAskJade()`.
+
+**Deliberately NOT changed** — these are functional identifiers and a "tidy-up" of any one of them is
+a breakage: `com.karan.finly://` (live bank-consent redirects), `app.finly.mobile` (appId — changing it
+is a new App Store app), `window.FINLY_CONFIG`, every `finly_*` localStorage key (renaming orphans
+every existing user's encrypted store and their learned merchant corrections), the `ask-finly`
+function name (it is a URL), and the `.finlybackup` extension (backups already exist on disks).
+This list is now also in `CLAUDE.md` so it doesn't get rediscovered.
+
+**Verified:** both `app.html` `<script>` blocks `node --check` clean; landing/index script blocks clean;
+all three JSON files parse; no user-visible "Finly" remains anywhere in `web/`, `supabase/functions/`,
+the plist or the config files.
+
+### Journey work — phases 3 and 4 written, research folded in
+
+`product/journeys/stay-in-control-this-cycle/` now holds all four phases plus a `flows/` folder of
+eleven per-flow build specs, and `product/research/mobbin-patterns.html` (36 competitor screens,
+24 apps) is folded into Phase 2 as a **Market says** row on the map plus a patterns section.
+
+- **02-journey-map.html** — updated: market row, patterns fold-in table, the five wedges, what not to copy.
+- **03-blueprint.html** — new: four bands and three lines per stage, 31 steps, failure modes, edge states, friction ledger. Every ⚠ leaves-device cell is marked; there are exactly five and this plan adds none.
+- **04-build-plan.html** — new: 14-item gap list, screen inventory, state matrix, data/backend inventory, **the deploy list above**, five build passes, six open decisions, risks, verification checklist.
+- **flows/** — 01 onboarding · 02 connect-data · 03 verdict · 04 trust-and-correct · 05 ask-jade · 06 cycle-close · 07 lapse-return · 08 invest · 09 paywall · 10 identity · 11 adjacent.
+
+**The build order that came out of it.** Pass 1 stops the number lying: stale-data detection, the
+`consent_expiring` notification rule, and a mood-led hero (per-day headroom at the till, month's shape
+at payday). Pass 2 gets people in: the missing bank trust screen, a resumable "later", the uncategorised
+count. Pass 3 makes it worth returning to: chat empty state, undo for AI actions, per-cycle recap +
+streak on a new local `cycle_history`. Pass 4 is the welcome-back state. Pass 5 is the real paywall and
+the identity page, both gated on Apple enrolment.
+
+**Three things the blueprint exposed that the map hadn't:** there is no bank trust screen at all —
+the most standardised screen in the category; four of the seven fixes need no new support band, being
+pure computation over data already local; and `runAIActions()` can write but cannot undo, which turns
+the strongest wedge into a liability the first time it writes something unwanted.
+
+**Open decisions needing Karan** (D1–D6 in the build plan): staleness threshold (rec: 7 days), what
+decides the hero's mood (rec: cycle position + hour, implicit), whether the recap interrupts (rec:
+full-screen once per cycle), where the AI gate fires (rec: first chat of each cycle always free), pricing
+(rec: **hold** — the research surfaced no DACH comparables at all), and whether a streak survives a bad
+cycle (rec: resets, best run kept).
+
+**Docs are generated:** edit `.src/<name>-body.html` and run `python3 .src/build-all.py`. Never edit the
+built HTML. All 18 pages pass the skill's validator — self-contained, no external resources, no unstyled
+classes, no tag mismatches, no dead internal links.
+
+---
+
+**DESIGN PASS A + D — BUILT into `app.html`, client-only, rides `npm run device` (2026-07-28):** Karan picked Directions A (Refined) + D (Fluid) off the `mockups/` exploration; **Nocturne is explicitly stage 2** (dark-mode overhaul, not started). **A1 — token layer (global, every screen):** added a 4-layer elevation ramp `--e0..--e3` (measured off `4 levels.fig` Level 4: y1 b2 @.05 · y5 b4 @.05 · y12 b16 @.05 · y40 b27 @.07) with a dark variant that shifts weight onto the 1px contact layer (a wide soft shadow on a dark page reads as fog). `--glass-shadow`/`--glass-shadow-sm` were **repointed at the ramp rather than renamed**, so every existing consumer upgraded with no find-and-replace. Added a nested radius scale `--r-lg:16 / --r-md:12 / --r-sm:9 / --r-xs:5` and `--spring:cubic-bezier(.22,1,.36,1)`. `.glass` 26→`--r-lg`, `.glass-soft` 18→`--r-md`, bottom-nav 28→18, modals/onboarding/chat-input 26/24/22→18, `.txn-ic`/`.cat-ic` 38px neumorphic circles→32px tinted `--r-sm` squircles, `.insight-ic` 32→28 `--r-xs`. 99px pills deliberately untouched. **A2 — hero:** `.ah-amount` 42→38px with the currency mark one rung down (`.ah-cur`, new `heroAmt()`); **new `cycleRail(d)`** replaces the flat progress bar on the current cycle — one bar per cycle day built from the same TX the totals use, heights normalised to the heaviest day, `heavy` class on any day >1.8× the mean spend day, a `today` marker positioned by real day index (suppressed outside 18–82% so it can't collide with the end labels), 62-day guard on the range loop. **Zero-spend cycles fall back to the old flat bar** — a rail of identical stubs is noise. New i18n `cycle.rail.today` EN+DE. **A3 — grouping (Cycle screen only):** new `.group` primitive (one card, hairline-separated children, `.group-head`/`.group-body`); the category list, Recent, and income+fixed strips went from **eleven separately floating `.glass-soft` panels to three grouped cards** — the single biggest visual gain. **D — motion layer:** `staggerIn()` (children rise 45ms apart, capped at 8, replaces the flat `.view-enter` fade, fires **only from `setView` so a data re-render never re-animates under the thumb**), `countUp()` on the hero figure, `positionNavSlider()` (sliding bottom-nav pill; re-inserted + re-measured after every `renderTabs()` innerHTML rebuild), and **drag-to-reveal Recent rows** (delete behind the row) implemented as a **single document-level delegated pointer handler** — per-row listeners would die on every `renderCycle()` innerHTML replacement. Vertical intent wins the gesture so the list still scrolls; rubber-banding at both ends; commit threshold 42%. **Two real bugs caught during verification and fixed:** (1) `countUp` wrote to the DOM synchronously, so if `requestAnimationFrame` is throttled (backgrounded tab / low-power) the balance stuck at **0** — it now only ever overwrites from *inside* a rAF callback (markup already carries the true figure) with a `setTimeout` belt to force-settle; (2) `.swipe-face` used the translucent `--glass-bg`, so in dark mode (.62 alpha) the red action layer **bled through every Recent row** — new opaque `--surface-solid` token (#FFFFFF / #1A1A29 = glass-bg composited over bg). Also avoided the known `t`-shadowing trap: the Recent `.map()` param is `tx`, never `t`. Reduced-motion guards extended to cover stagger, nav slider, rail growth, swipe snap and the hint nudge. **Verified:** both `<script>` blocks `node --check` clean; headless Chrome DOM assertions 10/10 (rail bars with real `spent`/`heavy`/`today` classes, `cat-list group`, grouped Recent, slider positioned, swipe rows + action, count-up settles at target, no undefined icons); light + dark + History + Settings + Portfolio screenshots show no regressions. **EXTENDED APP-WIDE same session (2026-07-28):** grouping is no longer Cycle-only. New helper **`listGroup(html)`** wraps a rendered row list in the grouped card *only when it actually contains rows* (`html.includes('cat-row')`) so empty states, which render their own `.glass-soft` panel, never end up double-carded — that one predicate replaced a per-screen emptiness test in every render function. Converted: **Cycle, Subscriptions, Portfolio, Watchlist, Savings, Debt, Plan, Discover, the Review-categories modal, the Settings hub, Settings→Categories, and the Smart Shop pantry.** `grep 'cat-row glass-soft'` / `'set-row glass-soft'` / `'pantry-item glass-soft'` all return **0**. Supporting CSS: `.group .cat-row,.group .fixed-strip,.group .set-row` flatten inside a group, and `.set-list.group,.cat-list.group,.pantry-list.group{gap:0}` (the old inter-row gaps would otherwise fight the hairlines). **Pantry needed a real fix, not just a class swap:** its overdue/soon state was signalled by `border-color`, which only existed because the row was a `.glass-soft` — flattening would have silently deleted the status signal. Replaced with a 3px left accent bar via `.pantry-item.overdue/.soon::before`, the same idiom `.insight::before` already uses. **Onboarding `.mod-card` was deliberately left alone** — it is a grid of cards, not a list, and grouping a grid is wrong. **Watchlist swipe-to-delete added:** rows are wrapped in `.swipe-row` with the Remove action behind and the `.cat-row` itself as `.swipe-face`; **the ✕ button was kept** — swipe is an accelerator, not the only route (mouse and keyboard still need a target). Two follow-on fixes this required: (1) `.group .cat-row` (0,2,0) out-specified `.swipe-face` (0,1,0) and reintroduced the dark-mode bleed, so `.group .cat-row.swipe-face` restores `--surface-solid`; (2) **watchlist and holding rows open the stock-detail sheet on tap**, so without a guard every swipe ended in a full-screen sheet — the drag handler now installs a one-shot capture-phase click swallow when the pointer actually moved >4px horizontally. **NOT done / next:** ~~swipe-to-delete is untested on a real touch device~~ — **tested on device by Karan 2026-08-03, works.** Swipe is still on Recent + Watchlist only, not Portfolio/Plan/Debt. **`app.html?demo=1` demo data is dated June/May 2026 against a July system date, so the current cycle is empty** and neither the rail nor the grouped category list show anything in demo mode; verification used a date-shifted scratchpad copy. Worth reseeding the demo relative to `todayStr`. **Verified after the extension:** both `<script>` blocks `node --check` clean; **all 11 views rendered with 0 JS errors** (cycle, history, ai, settings, shop, subscriptions, savings, debt, plan, portfolio, watchlist); light + dark screenshots of Settings, Smart Shop, Watchlist, Subscriptions, Savings and Plan show grouped cards with hairlines and no bleed.
+**Design directions exploration (2026-07-28, `mockups/` folder — unchanged, kept as reference):**
+
+**Design directions from `Design elements/*.fig` — MOCKUPS ONLY, `app.html` UNTOUCHED (2026-07-28, new `mockups/` folder):** Karan added 12 Figma files and asked for mockups of how finly could look less "raw" and more fluid. **`.fig` files are readable offline without any connector** — each is a zip of `canvas.fig` (Figma's `fig-kiwi` binary) + `thumbnail.png` + `meta.json` + `images/`; the kiwi schema is embedded so the document is self-describing. Parser lives in the session scratchpad (`figparse.js`/`figlib.js`/`figtext.js`/`figspec.js`/`figlevel.js`, node stdlib only) — **two gotchas if it gets rebuilt: the schema block is raw-deflate but the data block is zstd (`zlib.zstdDecompressSync`), and these files span schema versions 87–106.** All 12 parsed clean (33.6k nodes in the largest). **Key finding — `4 levels.fig` is the same landing page rebuilt at four escalating polish levels**, so diffing Level 1 vs Level 4 gives a measured raw→refined recipe: radii 18-flat → 3/4/5/8/9/12/16/20 nested; zero shadows → 4-layer stacks at .04–.07 alpha; type ramp 16–32 → 7/9/10/11/13/14/18; 94 nodes → 3,366 (density rises, it doesn't thin out). **finly scores as Level 1 on radius, elevation and grouping** (26px on every card, one diffuse shadow at .20, eleven separate `.glass-soft` panels); the palette is already strong. **Deliverable — `mockups/index.html`** (diagnosis + evidence table + previews) plus five standalone screens of the Cycle view, all showing the identical cycle (€842.30 left of €1,850, 11 days, eating out €28.90 over) so design is the only variable: `00-baseline` (control, current app), **`01-refined`** (Level-4 recipe on finly's exact palette — no hue changes, nested radii, elevation ramp, 11 panels → 3 grouped cards, 30-day rhythm rail), `02-ledger` (from `Kill boring designs.fig`: zero shadows, 1.5px black rules, acid `#BAFEB5`, mono figures), `03-nocturne` (from the `Mobile App UI.fig` iPhone kit: `#131316`/`#1D1D21`, 5px house radius, `.09` hairlines, 70px background blur), **`04-fluid`** (from `Swipe Anims.fig` — interactive: count-up, 55ms staggered entry, snap category deck, drag-to-reveal rows, morphing FAB→sheet, sliding tab indicator). All render-checked headless in Chrome. **Recommendation: A + D are token/CSS-level and low risk** (radius + shadow vars in `:root`, grouping is markup in `renderCycle()` only); B and C are product-personality bets, kept as evidence. **NOTHING IS WIRED INTO THE APP — next step is Karan picking a direction.**
+
+**Country education layer — PLANNED, nothing built (2026-07-27, `PLAN_country_education.md`):** Karan's brief — a backend country-level knowledge base (investing basics, capital gains, holdings tax, savings, government bonds, tax-advantaged instruments, pensions) the AI refers to; **education only, never a suggestion**; hooks into the monthly check-in. Plan: human-curated **sourced + dated** entries authored in git (`supabase/functions/_shared/country_kb/at.ts`), numbers isolated in a `figures[]` array so review is a short table not prose; a keyword selector injects ≤3 entries into `ask-finly`; **the model may never state a country-specific figure that isn't in the KB** (that rule is the whole design). Surfaces: chat, a no-cost rotating card in `maybeMonthlyCheckin()`, a `tax_context` section in Pulse, optional Learn page. AT first, then DE/CH, everything else explicitly "no verified rules for your country". **Updated same day after Karan's push-back (plan revised, both points folded in):** (a) **Refresh pipeline** — agents draft/refresh the corpus, but output a **git diff + review sheet, never a write**; each figure must carry a primary-source URL *and the quoted source line* (bare "source: bmf.gv.at" is unverifiable), drafter + independent verifier must agree, cadence is per-entry via `review_every_days`, not annual. Run it as a **Claude Code session Karan runs himself** (subscription covers a human running an agent; unattended cron would need metered API billing + is overkill for ~40 entries/yr). (b) **Tax calculator — Karan is right in principle and the earlier "no computing liability" line was too blunt.** Revised line: transparency + honest refusal, not whether a number is computed. **Deterministic code computes, the model never does arithmetic.** Constraint is *inputs, not legality*: bank statements have no tax lots / depot type / fund domicile, so securities-KESt liability is not computable → explain the mechanism instead. **Build the deduction finder first** (Werbungskosten etc. off categorised transactions) — the app genuinely has that data and it's the strongest version of the idea. Every calculator shows its inputs, formula, exclusions, and rate `as_of` dates, and refuses (naming the missing input) rather than assuming. **STEP 1 BUILT + GREEN (2026-07-27, no deploys yet, nothing user-visible):** `supabase/functions/_shared/country_kb/` — `types.ts` (KBEntry/KBFigure, 7 fixed topics, numbers live only in `figures[]`), `select.ts` (deterministic EN+DE keyword routing, ≤3 entries, per-entry staleness flagging, and `renderKBBlock()` — the single prompt block all call sites share so the model's rules can't drift between functions), `validate.ts` (the mechanical gate: rejects a figure with no source / no ISO date / **no `source_quote`**, and a unit-carrying number in body prose), `index.ts` (registry — **deliberately empty**; with no country registered `selectKB()` returns `[]` and the model is told it has no verified local rules, which is true). Tests: `node supabase/functions/_shared/country_kb/kb.test.mjs` → **52/52**, incl. negative cases proving the gate actually fires (so the registry checks aren't vacuous while it's empty) and word-boundary discipline ('bond' ≠ 'bonded', 'kest' ≠ 'kestrel') with a substring escape for 8+ char German compounds. Runs under Node 26 type-stripping — no Deno, no build step. **Still awaiting Karan: (1) confirm the revised advice line, (2) free on all tiers?, (3) go-ahead for step 2 — the AT corpus via the refresh pipeline, reviewed as a git diff + figure table.**
+
+**Legacy passphrase prompt REMOVED — zero passphrase surface (2026-07-26, client-only, app.html + landing/index/privacy copy):** Karan was locked out on device by the `legacy` unlock screen (correct-looking passphrase rejected) and called it: no passphrase on any platform, ever. **What went:** `lockScreen`'s `legacy` mode + `lk-pass` input, the "Enter your passphrase instead" alt link, and `migrateToSecret()` (its only caller was that flow). **What replaced it:** `lockScreen(mode)` now has `'bio'` (Face ID retry, unchanged) and **`'stuck'`** — "Can't open this device's data", shown when the blob can't be decrypted with this device's secret (pre-2026-07 passphrase store, or a lost Keychain entry). Stuck screen offers: **Restore from a backup file** (primary), **Save a copy of the locked data first** (exports the raw encrypted blob via `exportText` so a later-remembered passphrase can still open it — the reset is otherwise irreversible), and **Start fresh on this device** (`resetLocalStore()` behind a `confirm()`: drops `finly_store_/finly_k_/finly_bio_` + session key + Keychain creds, then `localCreate` a new store). **Retry vs. wipe are kept strictly apart:** `tryUnlock()` returns `'ok' | 'stuck'`, and a *throw* (biometric cancelled/failed) means `'retry'` — a cancelled Face ID can never reach the destructive path. `loadSecret()` no longer throws on an empty Keychain; it falls through to `localStorage`. Passphrase wording also scrubbed from `privacy.html` (3 paras — now "a key derived from a random secret generated on that device"), `landing.html` + `index.html` (EN+DE marketing copy), and the dead `acc.bioDesc` i18n strings. Verified headless (`scratchpad/gate.test.mjs`, 3/3): a real legacy-passphrase blob → stuck screen with **no** passphrase field + save + reset works; device-secret store → silent unlock, no screen; new account → created silently. Both `<script>` blocks pass `node --check`. **Karan's data in the locked store is NOT recoverable** without the original passphrase — AES-GCM, no backdoor. **NEXT: `npm run device` (rebuild + reinstall), then on the stuck screen either Restore a `.finlybackup` or Start fresh.**
+
+**Passphrase gate REMOVED → biometric-only unlock (2026-07-25, client-only, app.html):** Karan's call: the typed passphrase is gone; Face ID / fingerprint is the only gate. **The passphrase used to BE the AES key input** (PBKDF2), so it's replaced by an auto-generated random **256-bit device secret** (`genSecret()`), never shown to the user. Storage (`storeSecret`/`loadSecret`): native w/ biometrics enrolled → OS **Keychain**, released only by a Face ID / fingerprint check (`bioEnabled` flag set); otherwise (web, or native w/o biometrics) → `localStorage` `finly_k_<uid>`, no gate. **`localGate` rewritten:** fresh account → mint secret + create store silently (no prompt); returning + biometric gate → `lockScreen()` is now a **biometric-only** screen (auto-fires the OS prompt, "Unlock with Face ID / fingerprint" retry button, keeps "Restore from a backup file"); returning w/o a gate → **silent** unlock. `localCreate(uid,profile)` (dropped the `pass` arg). **REMOVED:** the passphrase create/unlock UI + confirm field, `enableBiometric`/`disableBiometric`/`biometricUnlock`, the Settings **Account → biometrics toggle** (`bio-row` HTML + `wireBiometricRow`/`toggleBiometric` + its `wireSettingsPage` call) — biometrics are now automatic, not opt-in. `acc.bioTitle`/`acc.bioDesc` i18n keys are now **dead** (left in, not rendered). **Decisions Karan made:** web isn't a concern (silent localStorage key), and **device-bound — NO cross-device restore** (secret never leaves this device). **Consequences to know:** (a) a `.finlybackup` only restores on the **same device** (different device = different secret = won't decrypt); backup strings updated to say so (EN+DE `bak.restoreDesc`). (b) On **web**, the secret lives in the same `localStorage` as the store, so **clearing browser data wipes both** — a backup taken beforehand then can't be decrypted either (accepted: "web isn't a concern"). (c) **Legacy migration (HANDLED):** a store encrypted under the OLD typed passphrase has no device secret. If biometrics were already enabled the Keychain still holds that passphrase → decrypts seamlessly. Otherwise `localGate` shows a **one-time `legacy` unlock screen** (`lockScreen('legacy')`) that takes the old passphrase, unlocks, then `migrateToSecret()` re-keys the decrypted store onto a fresh device secret (Keychain-stored if biometrics are available) → every future launch is Face ID / silent. **This was a real lockout Karan hit on device** (native, biometrics never enabled → biometric-only screen had no way in, "Could not unlock"); the legacy path is the fix. Lock-screen "Restore from a backup file" now just `location.reload()`s so the gate re-runs cleanly for either scheme. Both inline `<script>` blocks pass `node --check` (0 errors). **Needs `npm run device` to retest on the device that was locked out — Karan must remember the original passphrase (else Restore-from-backup, or reset by clearing app data).**
+
 
 **Onboarding — config-driven engine (2026-07-22, client-only, app.html — PLAN_onboarding.md):** Replaced the one-shot `openJourney` modal with a **step engine**: `ONB_STEPS` is an ordered array of self-contained descriptors (`id/render/wire/validate/commit/leave/showIf/canBack/nextKey`) — add/reorder/gate a step = one array entry. Engine = `startOnboarding`→`onbRender`(slide transitions via `--set-dur`/`setInRight/Left`)→`onbNext`(async, supports a `leave` hook)/`onbBack`. Draft in `ONB={idx,draft}`, **persisted to `finly_onb_<uid>` every step** (resumable; survives the bank-connect Safari round-trip — `boot()` bankCode path now resumes). Onboarding renders into a new **`#onb-root`** layer (z-index 90) so modals stack above it. 10 steps: welcome, name+country, goal, income+payday, stability, fixed-costs(live budget preview), gap, **connect_data** (bank/import doors reuse existing flows + "add later"), **ai_intro** (situation chips + optional live `ask-finly` "Get Finly's take" w/ 9s timeout + fallback), **modules** (AI-proposed grid, **confirmable** — no more silent auto-assign; writes profile on `leave`), **first_look** (real cycle "€X · ~€Y/day"), **nudges** (notif opt-in → `finly_notify_<uid>`). Boot gate → `startOnboarding()`. **Preview: `app.html?demo=1&onb=1`** (demo-only hook). `openJourney`/`saveJourney` removed; `journeyPreset` kept. i18n `onb.*` EN+DE, `checkStrings()` clean.
 
@@ -35,6 +2233,8 @@ _Last updated: 2026-07-23 (finly Finance P3 — educational watchlist discovery;
 **finly Finance — sector diversification view (2026-07-23, client-only, rides `npm run device`):** Users can now see how their money/attention splits by sector. **Portfolio:** a collapsible **value-weighted sector donut** (Chart.js doughnut) + legend (sector · % · value) at the top of the tab, `S.divOpen` toggle (default open, shown only when `marketEnabled()` && ≥2 holdings). **ETFs/funds are their own "ETFs" bucket** (not classified, per Karan) alongside single-stock sectors; not-yet-fetched symbols fall into a recessive "Unclassified" slice that drives an honest **"Sector known for {a} of {b} holdings"** footnote (free-tier rate limits mean it fills in progressively). Pure client math over cached fundamentals — no AI call, no new privacy surface (only public sector labels come in; holdings never leave). Colours = the **dataviz skill's validated 8-hue categorical palette** as new `--sec-1..8` + neutral `--sec-etf`/`--sec-nc` tokens (light + dark scopes), reserving the semantic pos/neg red-green. `DIV_CHART` destroyed on every re-render (no leak). **Watchlist:** a **sector chip per row** (+ in future the detail sheet) and a compact **"By sector" count strip** ("1 Technology · 1 ETFs") — no donut there since watchlist items have no weight. New helpers `ensureMarketFundamentals()` (prefetch, 7-day cache), `sectorSplit()`, `secLabel()` (title-cases AV's uppercase sectors), `divCardHtml()`/`drawDivChart()`, `secChip()`/`watchSectorStrip()`. Strings `pf.diversification/divEtf/divOther/divUnclassified/divPartial/divNote`, `wl.bySector` (EN+DE), `checkStrings()` clean. Max-only. Verified headless (12/12, `scratchpad/verify_div.js`): donut + legend, Technology+ETFs buckets, real swatch colours, collapse destroys chart, no leak after repeated renders, watchlist chips + strip, DE label, 0 errors.
 
 **Jade tree redesign (2026-07-23, client-only, rides `npm run device`):** Replaced the flat coin-leaf money-tree SVG with a **3D-stylized jade plant** — fleshy radial-gradient leaves (restrained gloss: soft specular + shaded underside), thin gradient branches, a clean modern terracotta pot with a specular strip, ground shadow. **No coins on the plant** (Karan: tacky) — coins now live ONLY in the harvest celebration as the transient arcing-coin moment. Leaf density still tracks `treeHealth()` 0–1 (min 3 leaves; `TREE_LAYOUT` = 5 fixed clusters × 8 leaves, revealed lower/inner first). **Motion:** stronger whole-canopy sway (±2°/7s) PLUS a per-cluster layered breeze (`.tree-cluster`, each cluster its own `--a/--d/--dl` phase) so it reads as wind not a metronome; growth moment keeps the shimmer and now **sprouts the newest leaf** (`.tree-sprout`) instead of popping a coin. No SVG filters (mobile perf); reduced-motion guard covers all tree animations. `moneyTree(h,o)` signature unchanged, so `renderSavings` + `harvestHtml` pick it up. Fixed jade/terracotta colours (theme- and palette-independent, as before). Preview reviewed + approved by Karan (artifact). Verified headless (8/8, `scratchpad/verify_tree.js`): density scales, zero coins on plant, sprout on grew, clusters render, 0 errors. **Deferred: a photoreal AI render for a hero/onboarding splash** (Karan wants to see that route separately — static asset, not the live widget).
+
+**Three tweaks (2026-07-23, client-only, ride `npm run device`):** (1) **Investment currency decoupled** — the Invest module (portfolio, watchlist, stock-detail, diversification, holding modal) now uses `INVCUR` ($, defined once near `setCurrency`), independent of the app's `CUR`. Fixes the "€ symbol on USD amounts" bug. Rest of the app (spending, savings, onboarding) still uses `CUR`. Per-instrument native currency (e.g. VWCE in EUR) is a future refinement; today it's flat USD. (2) **App name centralised** — the display name lives ONCE in `config.js` as `window.APP_NAME='Finly'` (loaded by both app.html + index.html). app.html: `const APP_NAME=window.APP_NAME||'App'`, `t()` now substitutes an `{app}` token (all i18n strings tokenised), and ~24 literal spots use `${APP_NAME}`/concat; static `<title>`/meta set from APP_NAME at boot. index.html: `{app}` token + a DOM `subTok()` pass in `apply()` + `T()` substitution. **Nothing user-facing hardcodes "Finly" anymore.** NOT changed (intentional): the `com.karan.finly://` deep-link scheme + `window.FINLY_CONFIG` identifier + code comments (functional/internal, not the display name), and **the AI edge-fn prompts still say "Finly"** (Karan deferred AI prompts — if he renames, edge fns need updating + redeploy). (3) **Settings icons** — Categories was sharing Appearance's `palette` icon; Categories is now `fork`. Verified headless (9/9 app.html refactor, 9/9 both-pages, portfolio $ visual): name renders from config on both pages, no leftover `{app}` tokens, `$` throughout Invest, distinct icons, 0 errors.
 
 **PENDING DEPLOY (Karan):** **`supabase functions deploy market stock-read discover analyze-portfolio`** (market = cache bugfix; stock-read + discover = NEW; analyze-portfolio = fundamentals_read) + run **`migration_2026-07-22_market_cache.sql`** if not already. **Clear the poisoned cache rows once:** `delete from public.market_cache where kind='fundamentals' and data='null'::jsonb;`. Client rides `npm run device`. `_shared/entitlements.ts` change is additive (adds `discover`). **NEXT: the jade-tree fluidity/animation UI pass** (the finly Finance feature set P1→P3 is complete).
 
@@ -137,7 +2337,7 @@ No edge functions, tables, or migrations touched; nothing to deploy for this par
 
 **Next step:** deploy the two functions, sanity-test treat flow on real data, then commit. Consider whether the treat card should also appear when insights are viewed on past cycles (currently it can, since insights are always c4-based).
 
-Single-file web app (`app.html`) + Supabase edge functions, wrapped as a native iOS app via Capacitor 8 (SPM). **Local-first**: all financial data is AES-GCM encrypted on-device (passphrase-derived key); Supabase is used only for login + edge functions (AI, bank, prices, crowd dictionary). Base currency EUR, user in Austria. Test in a browser with `app.html?demo=1` (no login, canned data, canned AI responses).
+Single-file web app (`app.html`) + Supabase edge functions, wrapped as a native iOS app via Capacitor 8 (SPM). **Local-first**: all financial data is AES-GCM encrypted on-device (key derived from a random per-device secret, gated by Face ID / fingerprint on native — see the 2026-07-25 note; no typed passphrase); Supabase is used only for login + edge functions (AI, bank, prices, crowd dictionary). Base currency EUR, user in Austria. Test in a browser with `app.html?demo=1` (no login, canned data, canned AI responses).
 
 ## Layout
 
@@ -207,6 +2407,7 @@ Plugins: `@capacitor/app`, `@capacitor/browser`, `@capacitor/filesystem`, `@capa
 - Per-row writes re-encrypt the full local DB → large imports do O(n) encryptions; batch them.
 - `salaryDueDate()` ignores Austrian public holidays.
 - Demo-mode `upsert` is a plain insert.
+- **Bank connect stalls at the bank's final page in Chrome — third-party cookies (CONFIRMED 2026-07-27).** Bank Austria's PSD2 consent hops between the bank's domain and Enable Banking's before the final "redirect to TPP" leg; with Chrome blocking third-party cookies that last hop silently no-ops, so the bank says "authorisation completed, the TPP should be redirected" and nothing happens — the manual return link is dead too. Revolut has fewer cross-domain hops and works regardless, which is why it looked bank-specific. **Not a Finly bug** (our return is a top-level GET and the Supabase session lives in localStorage, not cookies), but the app gives the user zero guidance in this state — see "flows to fix" below.
 
 ## Product/strategy notes
 
@@ -221,4 +2422,4 @@ Plugins: `@capacitor/app`, `@capacitor/browser`, `@capacitor/filesystem`, `@capa
 - Pulse "needs attention" → Overview insight card: proposed.
 - Sources/citations for AI answers (web-search citations passed through to chat): proposed.
 - Move `ask-finly` actions to native tool-use instead of regex-parsed json blocks (recommended before adding more actions).
-- Face ID: works via `@capgo/capacitor-native-biometric`; Settings shows a diagnostic if the plugin isn't in the build.
+- Face ID: works via `@capgo/capacitor-native-biometric`; as of 2026-07-25 it is the **only** unlock gate (no passphrase) — see the top-of-file note. The old Settings biometrics toggle/diagnostic was removed; if the plugin is missing from the build, native falls back to a localStorage device secret (no gate).

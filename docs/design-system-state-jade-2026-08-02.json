@@ -1,0 +1,63 @@
+{
+  "runId": "jade-ds-2026-08-02",
+  "phase": "phase2",
+  "step": "starting-file-structure",
+  "figma": {
+    "fileKey": "KKhtHA4aew0b4QsAyFkTNz",
+    "fileUrl": "https://www.figma.com/design/KKhtHA4aew0b4QsAyFkTNz",
+    "planKey": "team::1504793149806171782",
+    "tier": "starter",
+    "maxModesPerCollection": 1,
+    "writeAccessConfirmed": true
+  },
+  "decisions": {
+    "theming": "Single mode 'Light · Indigo' on semantic Color. ALL 8 themes' raw hex live in Primitives. Upgrade path = addMode + repoint, no rebuild.",
+    "fidelity": "Rationalise, document deltas. Figma is the target; discrepancy report lists every off-token value in app.html."
+  },
+  "fonts": {
+    "DM Sans": ["Regular", "Medium", "SemiBold", "Bold", "ExtraBold"],
+    "Tenor Sans": ["Regular"],
+    "note": "DM Sans style strings have NO space: 'SemiBold', 'ExtraBold'"
+  },
+  "entities": {
+    "collections": {
+      "Primitives": "VariableCollectionId:2:2 (mode 2:0 'Value', 152 vars)",
+      "Color": "VariableCollectionId:2:3 (mode 2:1 'Light · Indigo', 44 vars)",
+      "Scale": "VariableCollectionId:2:4 (mode 2:2 'Value', 18 vars)",
+      "Typography": "VariableCollectionId:2:5 (mode 2:3 'Value', 17 vars)"
+    },
+    "effectStyles": [
+      "Elevation/Light/0-3", "Elevation/Dark/0-3",
+      "Inset/Light/Default", "Inset/Light/Small", "Inset/Dark/Default", "Inset/Dark/Small"
+    ],
+    "textStyles": [
+      "Display/Page Title", "Display/Modal", "Numeric/Hero", "Numeric/Hero Compact",
+      "Title/L", "Title/M", "Title/S",
+      "Label/L", "Label/M", "Label/S", "Label/Caps",
+      "Body/L", "Body/M", "Body/S", "Caption", "Micro"
+    ],
+    "pages": {},
+    "components": {}
+  },
+  "typeRamp": {
+    "final": [10, 11, 12, 13, 14, 16, 20, 24, 40, 54],
+    "sourceDistinctSizes": 27,
+    "buckets": {
+      "10": [9, 9.5, 10, 10.5], "11": [11, 11.5], "12": [12, 12.5], "13": [13, 13.5],
+      "14": [14, 14.5, 15], "16": [16, 17, 18], "20": [19, 20],
+      "24": [22, 23, 24, 25, 26], "40": [38, 40, 44], "54": [54]
+    }
+  },
+  "findings": {
+    "fontWeight800": "font-weight:800 used 4x but DM Sans loaded at 400;500;700 only - browser synthesizes",
+    "radiusDrift": "92 border-radius decls: 29 on-token, 27 pills, 36 OFF-token (2,3,6,7,8,10,11,14,15,18,20)",
+    "noSpacingScale": "no --space-* tokens exist; gap runs 1-14px ad hoc. spacing/* in Figma is AUTHORED, needs adding to app.html",
+    "heroAmountCorrection": ".hero-amount is DM Sans Bold 54px (44px at breakpoint), NOT Tenor Sans 40px",
+    "tenorSansUsage": "--font-d used only 3 places: page-title 23, onb-title 24, modal h3 20"
+  },
+  "phase1Validation": {
+    "status": "PASS", "totalVariables": 231, "aliases": 44, "brokenAliases": 0,
+    "rawValuesInSemanticLayer": 0, "textStyles": 16, "effectStyles": 12
+  },
+  "completedSteps": ["P0.a","P0.b","P0.c","P0.d","P0.e","P0.f","P1.a","P1.b","P1.c","P1.d","P1.e","P1.f","P1.g","P1.h"]
+}

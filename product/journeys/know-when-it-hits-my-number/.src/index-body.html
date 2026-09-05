@@ -1,0 +1,36 @@
+<h1>Know when it hits my number</h1>
+<p class="lede">Price targets on holdings and watchlist rows, delivered while the app is closed, and explained on arrival. Plus purchase-date stamps on holdings, folded in as a prerequisite. Four phases, all drafted — the decisions in Phase 3 §5 are yours to make.</p>
+<p class="meta">Hybrid mode &middot; drafted 2026-08-25 &middot; covers Karan’s investment ideas 1–3 &middot; 7 gaps, 1 of them structural</p>
+
+<h2>The frame, in brief</h2>
+<div class="grid">
+  <div class="card"><h3><span class="n">01</span> Actor</h3><p>Small mostly-ETF portfolio, EUR, Austria. Opens Jade a few times a week; the broker app almost never.</p></div>
+  <div class="card"><h3><span class="n">02</span> Job</h3><p>Tell me when it reaches the number I picked, and why it got there — so I can decide without checking daily.</p></div>
+  <div class="card"><h3><span class="n">03</span> Trigger</h3><p>The moment they form a price intention — usually seconds after reading about the stock.</p></div>
+  <div class="card"><h3><span class="n">04</span> Done</h3><p>Found out while it still mattered, understood why, decided. Jade never places the trade.</p></div>
+  <div class="card"><h3><span class="n">05</span> Scope</h3><p>Targets, the watch, delivery, the arrival insight, purchase dates. Not trading, not advice, not indicator alerts.</p></div>
+  <div class="card"><h3><span class="n">06</span> Success</h3><p>A target fires within the session it is crossed, and gets opened. Real but unmeasurable — Jade has no telemetry and must not gain any.</p></div>
+</div>
+
+<h2>Phase status</h2>
+<div class="tw"><table>
+  <thead><tr><th>Phase</th><th>Document</th><th>State</th><th>What it settled</th></tr></thead>
+  <tbody>
+    <tr><td>0 · Frame</td><td><a href="01-frame.html">01-frame.html</a></td><td><span class="b b-built">drafted</span></td><td>The six. Plus the four-rung delivery ladder and the 25/day constraint.</td></tr>
+    <tr><td>1 · Journey map</td><td><a href="02-journey-map.html">02-journey-map.html</a></td><td><span class="b b-built">drafted</span></td><td>Eight stages, moment of truth at “gets told, in time”, eight ranked frictions.</td></tr>
+    <tr><td>2 · Blueprint</td><td><a href="03-blueprint.html">03-blueprint.html</a></td><td><span class="b b-built">drafted</span></td><td>Six service steps. All eight frictions owned or explicitly accepted.</td></tr>
+    <tr><td>3 · Build plan</td><td><a href="04-build-plan.html">04-build-plan.html</a></td><td><span class="b b-built">drafted</span></td><td>Four passes, 5 open decisions, 14-line verification checklist.</td></tr>
+  </tbody>
+</table></div>
+
+<h2>The one thing to read if you read nothing else</h2>
+<div class="callout c-warn"><span class="ct">The built notification rail cannot express a price alert</span>
+  <p><code>rescheduleNotifications()</code> pre-schedules notifications whose fire time is computable now — cycle start, a bill in two days, harvest evening. A price target has no computable fire time. Something must be awake while the app is closed, and that is the entire architectural question of this journey. The four rungs in the frame are the answer space; my recommendation is ship rung A now, design so rung C is a switch rather than a rewrite, and keep rung D opt-in because it is the only one that transmits an intention rather than a ticker.</p></div>
+
+<div class="callout c-warn"><span class="ct">And the number that shapes everything: 25 calls a day</span>
+  <p>US listings quote through Alpaca at 200/minute, batched — polling them is free. Every non-US listing shares a single Alpha Vantage allowance of <strong>25 calls per day, across all users</strong>. Checking one European ETF every fifteen minutes would need 96. Your own demo portfolio holds <code>VWCE</code>. European targets are therefore a few-checks-a-day feature until global data is paid for, and the UI has to say so.</p></div>
+
+<h2>Gap count</h2>
+<p>Seven gaps, one structural (above), one already built and needing only wiring (<code>stock-read</code> writes exactly the explanation this journey needs, on Haiku, without the web-search billing that Pulse carries). Full list in <a href="04-build-plan.html">the build plan, §0</a>.</p>
+
+FOOTER: product/journeys/know-when-it-hits-my-number/index.html &middot; /journey skill &middot; cover

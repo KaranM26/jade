@@ -1,12 +1,12 @@
 // ════════════════════════════════════════════════════════════
-// FINLY CLOUD - "parse-receipt" Edge Function
+// JADE CLOUD - "parse-receipt" Edge Function
 // Turns the OCR'd text of a shop receipt into clean, structured
 // line items so the Smart Shop / pantry can learn what the user
 // actually buys (not just the total). The image never leaves the
 // device - only the already-on-device OCR text is sent here.
 //
 // Holds the Anthropic API key SERVER-SIDE. Verifies the caller is
-// a logged-in Finly user.
+// a logged-in Jade user.
 //
 // Redeploy after changes:  supabase functions deploy parse-receipt
 // Secret (already set):    ANTHROPIC_API_KEY

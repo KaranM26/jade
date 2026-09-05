@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flow 08 · Invest — Jade</title>
+<style>
+/* journey skill — self-contained document styles. No external deps.
+   Inline this whole file into a style element in every generated page.
+   Never write an angle-bracket tag name in a comment here: the string that
+   closes a style element would terminate the stylesheet and break the page. */
+
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --r:10px; --r-sm:6px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}}
+:root[data-theme="dark"]{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}
+:root[data-theme="light"]{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 80px}
+
+/* ── header ── */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-bottom:26px}
+.top-in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.crumb{font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.top nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.top nav a{font:600 12.5px/1 var(--sans);color:var(--ink-2);text-decoration:none;
+  padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
+.top nav a:hover{border-color:var(--accent);color:var(--accent)}
+.top nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.top nav a[aria-current]{color:#0E1512}}
+:root[data-theme="dark"] .top nav a[aria-current]{color:#0E1512}
+
+h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:26px 0 6px;font-weight:680}
+h2{font-size:19px;letter-spacing:-.01em;margin:38px 0 12px;font-weight:660;
+  padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:14.5px;margin:22px 0 8px;font-weight:640}
+.lede{color:var(--ink-2);font-size:16px;max-width:70ch;margin:0 0 4px}
+.meta{color:var(--ink-3);font-size:12.5px;font-family:var(--mono);margin:8px 0 0}
+p{max-width:78ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:var(--surface-2);
+  border:1px solid var(--line-2);border-radius:var(--r-sm);padding:1px 5px}
+
+/* ── cards ── */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:16px 17px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 7px;display:flex;align-items:baseline;gap:8px}
+.card .n{font:700 11px/1 var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:99px;padding:4px 7px;letter-spacing:.04em}
+.card p{margin:0;font-size:14px;color:var(--ink-2)}
+.card p+p{margin-top:9px}
+.quote{border-left:3px solid var(--accent);padding:2px 0 2px 13px;margin:10px 0 0;
+  font-size:15px;color:var(--ink);font-style:italic}
+
+/* ── badges ── */
+.b{display:inline-block;font:600 10.5px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;
+  padding:4px 7px;border-radius:5px;white-space:nowrap;vertical-align:middle}
+.b-built{background:var(--built-bg);color:var(--built)}
+.b-partial{background:var(--partial-bg);color:var(--partial)}
+.b-missing{background:var(--missing-bg);color:var(--missing)}
+.b-drift{background:var(--drift-bg);color:var(--drift)}
+.b-neutral{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.assumption{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--ink);
+  border-radius:var(--r-sm);padding:2px 6px;font-size:13px}
+
+/* ── callouts ── */
+.callout{border-radius:var(--r);padding:13px 15px;margin:16px 0;font-size:14px;border:1px solid}
+.callout p{margin:0;max-width:none}.callout p+p{margin-top:8px}
+.callout .ct{font-weight:660;display:block;margin-bottom:4px}
+.c-warn{background:var(--warn-bg);border-color:var(--warn-line)}
+.c-note{background:var(--note-bg);border-color:var(--note-line)}
+
+/* ── tables ── */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
+th{background:var(--surface-2);font:640 11.5px/1.3 var(--sans);letter-spacing:.03em;
+  text-transform:uppercase;color:var(--ink-3);white-space:nowrap;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface-2)}
+td.num{font-family:var(--mono);color:var(--ink-3);white-space:nowrap}
+
+/* ── journey map: sticky row labels, stages scroll ── */
+.map{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.map-in{display:grid;min-width:max-content}
+.map-in>div{border-bottom:1px solid var(--line-2);padding:11px 13px;font-size:13px;
+  min-width:220px;background:var(--surface)}
+.map-in>.rl{position:sticky;left:0;z-index:2;min-width:132px;width:132px;
+  background:var(--surface-2);border-right:1px solid var(--line);
+  font:640 11px/1.3 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.map-in>.st{background:var(--surface-2);border-bottom:1px solid var(--line);padding:13px}
+.st .sn{font:700 10.5px/1 var(--mono);color:var(--ink-3);display:block;margin-bottom:5px}
+.st .sl{font-weight:660;font-size:14px;display:block;line-height:1.3}
+.st.mot{background:var(--accent-soft);box-shadow:inset 0 -2px 0 var(--accent)}
+.st.mot .sl{color:var(--accent)}
+.map-in>.feels{color:var(--ink-2);font-style:italic}
+.map-in>.fail{color:var(--missing)}
+.map-in>.opp{color:var(--accent)}
+
+/* ── blueprint: bands + the three lines ── */
+.bp{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.bp-in{display:grid;min-width:max-content}
+.bp-in>div{padding:11px 13px;font-size:13px;min-width:210px;border-bottom:1px solid var(--line-2)}
+.bp-in>.bl{position:sticky;left:0;z-index:2;min-width:124px;width:124px;background:var(--surface-2);
+  border-right:1px solid var(--line);font:640 11px/1.3 var(--sans);letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-3)}
+.bp-in>.hd{background:var(--surface-2);border-bottom:1px solid var(--line);font-weight:660;font-size:13.5px}
+.bp-in>.sep{grid-column:1/-1;min-width:0;padding:5px 13px;background:var(--bg);
+  border-top:1px dashed var(--accent);border-bottom:1px dashed var(--accent);
+  font:600 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  position:sticky;left:0}
+.bp-in>.evi{background:var(--surface-2)}
+.bp-in>.fail{color:var(--missing)}
+.bp-in>.edge{color:var(--ink-3);font-size:12.5px}
+
+/* ── flow diagram (pure CSS boxes + SVG connectors) ── */
+.flow{margin:18px 0;overflow-x:auto;padding:4px}
+.flow svg{display:block;min-width:min-content;max-width:100%;height:auto}
+.flow .nd{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.flow .nd-acc{fill:var(--accent-soft);stroke:var(--accent)}
+.flow .nd-bad{fill:var(--missing-bg);stroke:var(--missing)}
+.flow text{font:13px var(--sans);fill:var(--ink)}
+.flow text.sm{font-size:11px;fill:var(--ink-3);font-family:var(--mono)}
+.flow .ln{stroke:var(--ink-3);stroke-width:1.4;fill:none}
+.flow .ln-bad{stroke:var(--missing);stroke-dasharray:4 3}
+.flow .ar{fill:var(--ink-3)}
+
+/* ── ranked list ── */
+.rank{list-style:none;counter-reset:r;padding:0;margin:14px 0}
+.rank li{counter-increment:r;position:relative;padding:12px 14px 12px 46px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px}
+.rank li::before{content:counter(r);position:absolute;left:13px;top:12px;width:22px;height:22px;
+  border-radius:50%;background:var(--accent);color:#fff;font:700 12px/22px var(--mono);text-align:center}
+@media (prefers-color-scheme:dark){.rank li::before{color:#0E1512}}
+:root[data-theme="dark"] .rank li::before{color:#0E1512}
+.rank .rt{font-weight:640;display:block;margin-bottom:3px}
+.rank .rw{color:var(--ink-2);font-size:13.5px}
+
+/* ── checklist ── */
+.chk{list-style:none;padding:0;margin:14px 0}
+.chk li{padding:9px 0 9px 28px;border-bottom:1px solid var(--line-2);position:relative;font-size:14px}
+.chk li::before{content:"";position:absolute;left:2px;top:12px;width:13px;height:13px;
+  border:1.5px solid var(--ink-3);border-radius:3px}
+
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
+  color:var(--ink-3);font-size:12.5px;font-family:var(--mono)}
+
+@media (max-width:640px){
+  h1{font-size:24px}.wrap{padding:0 14px 60px}.top-in{padding:10px 14px}
+}
+@media print{
+  .top{position:static;backdrop-filter:none}.map,.bp,.tw,.flow{overflow:visible}
+  body{background:#fff}.card{break-inside:avoid}
+}
+
+</style>
+</head><body>
+<header class="top"><div class="top-in">
+  <span class="crumb">Jade &middot; stay in control this cycle</span>
+  <nav>
+    <a href="../index.html">Overview</a>
+    <a href="../01-frame.html">1 · Frame</a>
+    <a href="../02-journey-map.html">2 · Map</a>
+    <a href="../../../research/mobbin-patterns.html">Patterns</a>
+    <a href="../03-blueprint.html">3 · Blueprint</a>
+    <a href="../04-build-plan.html">4 · Build plan</a>
+    <a href="index.html">Flows</a>
+  </nav>
+</div></header>
+<div class="wrap">
+<h1>Flow 08 · Invest</h1>
+<p class="lede">Built, gated, and off the spine. Portfolio, Watchlist, Discover, Portfolio Pulse and the per-stock read all work. The risk here is not that it is unfinished — it is that it is the most enjoyable part of the codebase to work on and the least connected to the job the product is for. This flow specifies the changes worth making, and marks the boundary that keeps it from eating Passes 1–4.</p>
+<p class="meta">Journey J5 · Pass 5 · code: <code>renderPortfolio()</code>, <code>renderWatchlist()</code>, <code>renderStockDetail()</code> · fns: <code>quotes</code>, <code>market</code>, <code>stock-read</code>, <code>discover</code>, <code>analyze-portfolio</code></p>
+
+<div class="callout c-warn">
+  <span class="ct">Scope boundary</span>
+  <p>Invest is <strong>module-gated and its own journey</strong>. Nothing in this flow may be built before Pass 4 closes. The frame put it out of scope on purpose: a user who can’t trust their cycle number does not need a portfolio, and the spine is where trust is won. If an invest item arrives early in a pass, that is the drift signal named in the build plan’s risk table.</p>
+</div>
+
+<h2>1 · The job</h2>
+<div class="grid">
+  <div class="card"><h3>Who</h3><p>Someone whose cycle is under control and who has money sitting still. Retail saver, not a trader — every prompt in the codebase says so, and that framing is what keeps this legal and honest.</p></div>
+  <div class="card"><h3>Needs to know</h3><p class="quote">“Should I be doing something with what’s left? Is this holding doing anything? What does this number mean?”</p></div>
+  <div class="card"><h3>Done</h3><p>They understand what they hold and why it moved, without being sold anything.</p></div>
+  <div class="card"><h3>Never</h3><p>A recommendation to buy or sell. The terms say Jade gives no investment advice — <strong>that is a product constraint, not a disclaimer to route around</strong>.</p></div>
+</div>
+
+<h2>2 · What exists</h2>
+<div class="tw"><table>
+<thead><tr><th>Surface</th><th>What it does</th><th>Tier</th><th>Function</th></tr></thead>
+<tbody>
+<tr><td>Portfolio</td><td>Holdings, invested, P/L, row sparklines</td><td>Plus / Max — hidden on Free via <code>tierModules()</code>, not teased</td><td>—</td></tr>
+<tr><td>Live prices</td><td>Refresh quotes</td><td><strong>Max only</strong></td><td><code>quotes</code> (Alpha Vantage proxy)</td></tr>
+<tr><td>Jade Finance data</td><td>3-month charts, fundamentals, cached server-side</td><td><strong>Max only</strong>, tier check with no metering</td><td><code>market</code></td></tr>
+<tr><td>Portfolio Pulse</td><td>AI review of the whole portfolio</td><td>Max, 4/month</td><td><code>analyze-portfolio</code></td></tr>
+<tr><td>Jade’s read</td><td>On-demand per-stock AI reading of that instrument’s numbers</td><td>Max, 60/month</td><td><code>stock-read</code></td></tr>
+<tr><td>Discover</td><td>Watchlist-driven educational discovery</td><td>Max, 20/month</td><td><code>discover</code></td></tr>
+<tr><td>Watchlist</td><td>Tracked instruments, quotes on refresh</td><td>Free to keep; live prices Max</td><td><code>quotes</code></td></tr>
+</tbody></table></div>
+
+<h2>3 · Patterns borrowed</h2>
+<p>The research covered no investing screens directly — the AI and paywall sections are what transfer.</p>
+<div class="tw"><table>
+<thead><tr><th>Source</th><th>What they do</th><th>What Jade takes</th><th>What Jade refuses</th></tr></thead>
+<tbody>
+<tr><td><strong>Public</strong></td><td>Persistent disclaimer under the input: “AI-generated. Not investment advice. Review for accuracy.”</td><td>Exactly this, on Pulse, on Jade’s read, and on Discover — <strong>persistent, not a one-time modal</strong>. This is the highest-liability surface in the app.</td><td>Burying it in Terms.</td></tr>
+<tr><td><strong>Origin</strong></td><td>Empty state as a menu of named tasks rather than a blank surface</td><td>The empty Portfolio should say what it will do once there is a holding, and offer one way to add one.</td><td>Suggesting <em>what</em> to hold.</td></tr>
+<tr><td><strong>Revolut Business</strong></td><td>Analytics as stacked, independently-filterable cards rather than one dashboard</td><td>The per-holding read as its own card is already this shape. Keep it.</td><td>Adding filters nobody asked for.</td></tr>
+<tr><td><strong>Rocket Money</strong></td><td>Paywall leads with ROI</td><td>Nothing.</td><td><strong>ROI framing, emphatically.</strong> “Pays for itself” next to an investing feature is close to a return promise. Sell the explanation, not the outcome.</td></tr>
+</tbody></table></div>
+
+<h2>4 · Changes worth making</h2>
+<div class="tw"><table>
+<thead><tr><th>#</th><th>Change</th><th>Why</th><th>Size</th></tr></thead>
+<tbody>
+<tr><td>I1</td><td><strong>Persistent disclaimer</strong> on every AI-generated investing surface</td><td>Public’s pattern; the highest-liability text in the product and currently the least visible</td><td>S</td></tr>
+<tr><td>I2</td><td><strong>Rename in the prompts is live</strong> — the three investing functions all say “Jade’s …” and none are deployed</td><td>The read is titled “Jade’s read” in the UI while the model says Finly. <a href="../04-build-plan.html#deploys">Pass 0.</a></td><td>XS</td></tr>
+<tr><td>I3</td><td><strong>Gate copy separation</strong>: <code>'upgrade'</code> opens the paywall, <code>'limit'</code> shows a reset date with no price</td><td>Already correct server-side; the client calls <code>openPaywall()</code> on upgrade and should never do so on limit</td><td>S</td></tr>
+<tr><td>I4</td><td><strong>Empty Portfolio state</strong> that explains what it becomes</td><td>Today an empty holdings list is just empty</td><td>S</td></tr>
+<tr><td>I5</td><td><strong>Blank-price auto-fill must never pop the paywall</strong></td><td>Already guarded by <code>FETCHQ_GATE=null</code>. <strong>Keep the guard</strong> — it is easy to lose in a refactor and produces a paywall nobody asked for.</td><td>none</td></tr>
+<tr><td>I6</td><td><strong>Connect Invest to the spine at one point only</strong>: the cycle recap’s harvest offer may mention that money moved to savings can be invested. One sentence, one place.</td><td>Ties J5 to the journey without pulling it onto the spine</td><td>S</td></tr>
+</tbody></table></div>
+
+<h2>5 · What leaves the device</h2>
+<div class="callout c-note">
+  <span class="ct">Tickers, not holdings — with one exception</span>
+  <p><code>quotes</code> and <code>market</code> send <strong>instrument symbols only</strong> and verify the caller is a signed-in user; no user data is read or stored. <code>stock-read</code> sends one instrument’s <em>public</em> market data. <code>analyze-portfolio</code> is the exception: Portfolio Pulse necessarily sends the holdings summary, which is personal. That is disclosed in the privacy policy under AI features, and it is the reason Pulse is an explicit action the user takes rather than something that runs on open. <strong>Keep it that way.</strong></p>
+</div>
+
+<h2>6 · Copy</h2>
+<div class="tw"><table>
+<thead><tr><th>Key</th><th>English</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td><code>inv.disclaimer</code></td><td>“Generated by {app} from public market data. Educational, not investment advice.”</td><td>Persistent under every AI investing output, both languages.</td></tr>
+<tr><td><code>pf.empty.title</code></td><td>“Nothing tracked yet”</td><td>—</td></tr>
+<tr><td><code>pf.empty.body</code></td><td>“Add a holding and {app} will track what it’s worth and explain what moved it.”</td><td>Explains, never suggests.</td></tr>
+<tr><td><code>inv.limit</code></td><td>“You’ve used this month’s reads. They reset on {date}.”</td><td><strong>No price.</strong> This is a soft cap, not a sales moment.</td></tr>
+</tbody></table></div>
+
+<h2>7 · Edge and failure</h2>
+<div class="tw"><table>
+<thead><tr><th>State</th><th>What shows</th></tr></thead>
+<tbody>
+<tr><td><em>Free tier</em></td><td>Portfolio is hidden, not teased — <code>tierModules()</code> filters it out. Correct: a locked module in the nav is an advert in a product whose tone is calm.</td></tr>
+<tr><td><em>Plus tier</em></td><td>Portfolio visible, live prices and reads are not. The refresh button opens the paywall, which is the right place for it.</td></tr>
+<tr><td><em>Market data unavailable</em></td><td>Alpha Vantage rate limits. Show the last cached figure with its date rather than a blank — same principle as <a href="03-verdict.html">Flow 03</a>: date it, don’t hide it.</td></tr>
+<tr><td><em>Offline</em></td><td>Holdings and cost basis are local and show. Prices don’t. Say which.</td></tr>
+<tr><td><em>Symbol not found</em></td><td>Say so on the row; never silently store a holding that can never be priced.</td></tr>
+<tr><td><em>Demo</em></td><td><code>entTier()</code> returns <code>max</code>, canned AI responses. Keep the canned invest responses in sync when prompts change.</td></tr>
+</tbody></table></div>
+
+<h2>8 · Done when</h2>
+<ul class="chk">
+  <li>Every AI-generated investing output carries a visible, persistent disclaimer in both languages.</li>
+  <li>After the Pass 0 deploys, Pulse, the per-stock read and Discover all refer to the assistant as Jade.</li>
+  <li>A <code>'limit'</code> denial on any invest feature shows a reset date and no price; an <code>'upgrade'</code> denial opens the paywall.</li>
+  <li>An empty Portfolio explains what it becomes and offers one way to start.</li>
+  <li>Auto-filling a blank price never opens the paywall.</li>
+  <li>A rate-limited market call shows the cached figure with its date, not a blank.</li>
+  <li>Free tier sees no Portfolio tab at all.</li>
+  <li>With the inspector open, a portfolio refresh sends symbols only; Pulse is the sole call carrying holdings, and only when explicitly requested.</li>
+</ul>
+</div>
+<footer>product/journeys/stay-in-control-this-cycle/flows/08-invest.html &middot; /journey skill</footer>
+</body></html>

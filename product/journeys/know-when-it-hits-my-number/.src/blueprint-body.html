@@ -1,0 +1,100 @@
+<h1>Service blueprint — “Know when it hits my number”</h1>
+<p class="lede">Six service steps, covering journey stages 3–8. Stages 1 and 2 are pre-product and appear here only as the hook that pulls the intention in at step 1. Every one of the eight friction points from Phase 1 is owned by a band below, or named as knowingly unaddressed at the bottom — none are silently dropped.</p>
+<p class="meta">Hybrid mode &middot; drafted 2026-08-25 &middot; six steps &middot; sources: web/app.html &middot; supabase/functions/{quotes,market,stock-read} &middot; PLAN_notifications.md</p>
+
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(6,minmax(240px,1fr))">
+
+  <div class="bl hd"></div>
+  <div class="hd">1 · Set the target</div>
+  <div class="hd">2 · Choose the rung</div>
+  <div class="hd">3 · Watch while closed</div>
+  <div class="hd">4 · Deliver the crossing</div>
+  <div class="hd">5 · Explain the move</div>
+  <div class="hd">6 · Keep the list honest</div>
+
+  <div class="bl">Evidence</div>
+  <div class="evi">Target marker on the row; “€12.40 to go (−11%)” under it.</div>
+  <div class="evi">One sentence naming exactly what leaves the device, stated back permanently in Settings.</div>
+  <div class="evi">“Watching since 3 Aug · last checked 14:20” on the row.</div>
+  <div class="evi">The notification; plus an in-app card that outlives a swiped-away banner.</div>
+  <div class="evi">A read that names dates and headlines — checkable against reality.</div>
+  <div class="evi">A targets list: live / fired / expired, each with its date.</div>
+
+  <div class="bl">Actor action</div>
+  <div>From a read or a row: taps “Alert me at a price”, types a number, picks above/below.</div>
+  <div>Reads the ladder once, picks a rung, grants or refuses the OS permission.</div>
+  <div>Nothing. Closes the app and lives their life.</div>
+  <div>Sees the banner. Taps it — or ignores it and finds the card later.</div>
+  <div>Reads. Decides. Leaves for the broker, or does nothing on purpose.</div>
+  <div>Revisits, edits, deletes, or lets one expire.</div>
+
+  <div class="sep">line of interaction</div>
+
+  <div class="bl">Frontstage</div>
+  <div>Target editor on the <strong>shared</strong> stock detail sheet (<code>openStockDetail</code>) — one surface serving Portfolio and Watchlist. Live distance-to-target as they type, and a sanity check when the number is &gt;30% away or on the wrong side of today’s price.</div>
+  <div>A consent step modelled on the bank trust screen (Flow 02): rung A pre-selected and fully functional, faster rungs each with a one-line “this tells the server …”. Non-US symbols carry an honest cadence line here.</div>
+  <div>Deliberately nothing — except the row’s “last checked” line, which is the only proof the watch is alive.</div>
+  <div>Notification body carries <strong>both</strong> the crossing price and the price at send time, plus how late it is. Its own iOS channel, separate from cycle nudges. In-app card on next open regardless.</div>
+  <div>Stock detail sheet, pre-warmed so the tap opens something already written. If no headlines exist, it says so plainly instead of reaching for a cause.</div>
+  <div>Targets section in the detail sheet and a roll-up in Settings → Notifications; expiry prompt before firing anything older than the user’s chosen horizon.</div>
+
+  <div class="sep">line of visibility</div>
+
+  <div class="bl">Backstage</div>
+  <div>Validate and clamp: positive finite number, direction required, symbol must resolve, cap targets per symbol. Persist through the local-first shim — <strong><code>eq</code>/<code>in</code> filters only</strong>.</div>
+  <div>Store the rung per user locally. Request OS permission only inside the explicit enable gesture, reusing <code>notifyAPI.request()</code>.</div>
+  <div><strong>Rung A:</strong> evaluate on boot after data load. <strong>Rung B/C:</strong> the same evaluator, run from a background wake. <strong>Rung D:</strong> server cron. One evaluator, three callers.</div>
+  <div>Fire via the existing <code>notifyAPI</code> seam. Mark the target fired so it never repeats. Write the card into local state.</div>
+  <div>Call <code>stock-read</code> with the trend shape already computed client-side by <code>trendShape()</code> — no new maths, no new endpoint.</div>
+  <div>Sweep on boot: expire past-horizon targets, reconcile fired ones, keep the pending-notification count under the iOS ceiling.</div>
+
+  <div class="sep">line of internal interaction</div>
+
+  <div class="bl">Support</div>
+  <div>New <code>price_targets</code> table + local shim table + demo fixtures. New <code>buy_date</code> column on <code>holdings</code> (the prerequisite).</div>
+  <div>Nothing new server-side for rungs A/B. Rungs C/D need APNs, which needs <strong>paid Apple enrollment</strong>.</div>
+  <div><code>quotes</code> — unchanged, stateless, symbol-only. Venue routing decides the achievable cadence: Alpaca 200/min for US, Alpha Vantage <strong>25/day</strong> for everything else.</div>
+  <div>Capacitor <code>LocalNotifications</code> (already a dependency, v8.2.1). Rungs C/D additionally need APNs and a push token registry.</div>
+  <div><code>stock-read</code> (Haiku, 60/month Max cap) + <code>market</code> op <code>news</code> (Alpaca, batched, 6h cache — effectively free).</div>
+  <div>Local storage only. No server state on rungs A–C.</div>
+
+  <div class="bl">Fails when</div>
+  <div class="fail">Direction inverted or a decimal slipped → a target that can never fire. <em>Owned: friction 3.</em></div>
+  <div class="fail">Consent copy too heavy → everyone stays on rung A and the feature under-delivers; too light → Jade becomes what it promises not to be. <em>Owned: friction 7.</em></div>
+  <div class="fail">Non-US symbol: price crosses and reverts between two checks a day. Permission revoked in iOS Settings without the app knowing. <em>Owned: frictions 1, 2.</em></div>
+  <div class="fail">Fires at 03:00; fires stale; fires twice; or one noisy week mutes the whole channel including cycle nudges. <em>Owned: frictions 5, 6.</em></div>
+  <div class="fail">No news coverage for the ticker — disproportionately non-US — so the payload degrades to a bare fact. <em>Owned: friction 8.</em></div>
+  <div class="fail">A five-month-old target fires on an intention long abandoned. <em>Owned: friction 3.</em></div>
+
+  <div class="bl">Edge states</div>
+  <div class="edge">Symbol held <em>and</em> watched; target equal to today’s price; a second target on the same symbol in the opposite direction; user has no live-prices entitlement.</div>
+  <div class="edge">Permission denied at OS level; notifications disabled globally in Jade; web build where the plugin is absent entirely.</div>
+  <div class="edge">Market closed; symbol delisted or renamed; provider returns a stale <code>asOf</code>; every provider rate-limited at once; device in Low Power Mode.</div>
+  <div class="edge">Crossed while inside quiet hours; several targets cross in one sweep; app open at the moment of crossing; target fired then price reverses before they look.</div>
+  <div class="edge">Read gate exhausted (60/month); free/Plus tier with no <code>stock-read</code> access; headlines exist but none are near the crossing date.</div>
+  <div class="edge">Holding deleted while a target is live; symbol removed from the watchlist; user downgrades from Max mid-watch.</div>
+
+</div></div>
+
+<h2>Two decisions this blueprint forces</h2>
+
+<div class="callout c-warn"><span class="ct">The alert channel must be separate from the cycle nudges</span>
+  <p>Friction 5 is the highest-blast-radius item on the list: the built <code>NOTIF_RULES</code> rail carries payday, bill and harvest nudges that took a whole plan to earn a place on someone’s lock screen. A price alert is a fundamentally noisier thing — it fires on market behaviour, not on a schedule you control — and one bad week of it would cost Jade the entire notification relationship.</p>
+  <p>So: its own iOS notification category, its own toggle, and its own numeric id range outside <code>NOTIF_ID_BASE</code>’s cycle allocations. Muting alerts must never mute payday.</p></div>
+
+<div class="callout c-warn"><span class="ct">One evaluator, three callers — or this becomes three features</span>
+  <p>The temptation is to write rung A as a boot-time check, then write rung C again inside a background handler, then write rung D again in Deno. Three implementations of “has this crossed?” will drift, and the one that drifts is the one nobody can test.</p>
+  <p>Write <code>evaluateTargets(quotes) → crossings[]</code> as a pure function over current targets and a quote map. Boot calls it. The background wake calls it. The server, if rung D ever ships, ports that one function and nothing else. It is also then the only thing that needs a test.</p></div>
+
+<h2>Knowingly unaddressed</h2>
+<p>Named here so they are decisions rather than oversights.</p>
+<ul>
+  <li><strong>Friction 4 — the intention leaving for the broker app.</strong> Mitigated at step 1 by putting target-setting one tap from the read, but Jade cannot compete with an alert set inside the app that also executes the trade. Accepted: the win condition is “Jade is where the <em>reasoning</em> lives”, not “Jade replaces the broker”.</li>
+  <li><strong>Real-time delivery for non-US listings.</strong> Not solvable at the current data spend. The honest response is a cadence line in the UI, not a better algorithm. One line in <code>chainFor()</code> fixes it the day global data is paid for.</li>
+  <li><strong>Intraday targets and volatility-aware alerts</strong> (“tell me if it drops 5% in a day”). Deliberately out of scope: a different job, and a much noisier one.</li>
+  <li><strong>Proving the success signal.</strong> Per the frame, measuring open-rates would require the telemetry Jade forbids. Verification stays a by-hand checklist.</li>
+</ul>
+
+<p class="meta">Gate: the build plan derives mechanically from this page — every screen traces to a frontstage cell, every table and endpoint to a support cell.</p>
+
+FOOTER: product/journeys/know-when-it-hits-my-number/03-blueprint.html &middot; /journey skill &middot; Phase 2 of 4

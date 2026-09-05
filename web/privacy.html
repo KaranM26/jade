@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jade - Privacy Policy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Tenor+Sans&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#F3ECDC;color:#1F2A1B;font-family:'DM Sans',-apple-system,sans-serif;font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 600px at 12% -8%,rgba(46,107,63,.15),transparent 60%),radial-gradient(700px 500px at 95% 110%,rgba(94,70,48,.12),transparent 60%);}
+.wrap{max-width:680px;margin:0 auto;padding:48px 24px 80px;}
+.card{background:linear-gradient(150deg,rgba(255,252,244,.78),rgba(255,252,244,.55));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.62);border-radius:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 12px 34px -14px rgba(62,50,32,.25);padding:40px;}
+h1{font-family:'Tenor Sans',Georgia,serif;font-size:30px;font-weight:600;color:#1C4726;margin-bottom:6px;}
+.sub{font-size:13px;color:#868C77;margin-bottom:28px;}
+h2{font-family:'Tenor Sans',Georgia,serif;font-size:19px;font-weight:600;color:#1C4726;margin:28px 0 10px;}
+p{margin-bottom:12px;color:#3A4533;}
+a{color:#2E6B3F;}
+.back{display:inline-block;margin-bottom:18px;font-size:13px;font-weight:600;color:#2E6B3F;text-decoration:none;}
+@media(max-width:600px){.card{padding:28px 22px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="index.html">← Back to Jade</a>
+<div class="card">
+<h1>Privacy Policy</h1>
+<div class="sub">Jade · Last updated June 15, 2026 · Beta service</div>
+
+<p>Jade is a personal finance application currently operated as a beta project by its developer, based in Vienna, Austria. This policy explains what data Jade handles and how. The short version: your financial data stays on your own device, encrypted with a key that never leaves that device. It leaves your device only momentarily - when you ask the AI a question or sync a bank - and even then we never store it. It is never sold or shared for advertising.</p>
+
+<h2>What we collect</h2>
+<p>The only thing held on our servers is your login account: your email address and a password hash (or your Google sign-in identity), used to authenticate you. Everything else stays on your device: your profile (country, currency, optional age band, money goals, budget figures) and all financial data you add or import - transactions, income entries, pantry items, investment holdings, and any connected-bank account identifiers and transactions.</p>
+
+<h2>Where data lives</h2>
+<p>Your financial data is stored only on the device where you use Jade, inside your browser, encrypted with AES-256 using a key derived from a random secret generated on that device and kept there - in the device keychain, released by Face ID / fingerprint, in the mobile app. We never receive that key and cannot reset it. The only thing on our servers is your login account, held by Supabase Auth in the European Union (Frankfurt, Germany). Receipt photos you scan are processed entirely on your device and are never uploaded. Because your data is local, clearing your browser or switching devices will remove it unless you keep an encrypted backup, which you can export at any time from Settings.</p>
+
+<h2>Bank connections</h2>
+<p>Bank data is accessed through Enable Banking Oy, a licensed account-information service provider under PSD2, only after you grant consent directly with your bank. Access is read-only: Jade can never move money or see your bank login credentials. Consent expires automatically after 90 days and you can revoke it at any time in the app or with your bank. Retrieved transactions (date, amount, counterparty, currency) and masked account identifiers are stored only on your device, encrypted - never in our database.</p>
+
+<h2>AI features</h2>
+<p>When you use Jade's AI features, a summary of the relevant financial data (budget figures, category totals, pantry items, holdings) is sent from your device to Anthropic's API to generate the response. This happens per request, is not stored by us, and is not used by Anthropic to train models. Your chat history is stored only on your own device.</p>
+
+<h2>What we never do</h2>
+<p>We do not sell your data. We do not share it with advertisers. We do not use it for marketing. We do not train AI models on it. There are no analytics trackers or third-party advertising scripts in the app.</p>
+
+<h2>Your rights (GDPR)</h2>
+<p>You can access, correct, export, or delete your data at any time. Most of this is possible directly in the app; for full account deletion or a data export, contact us at the address below and we will action it within 30 days. You also have the right to lodge a complaint with the Austrian Data Protection Authority (dsb.gv.at).</p>
+
+<h2>Beta notice</h2>
+<p>Jade is in active development. Features may change, and while we apply standard security practices (on-device AES-256 encryption of your financial data, encrypted transport, hashed credentials, server-side API secrets), you use a beta service at your own discretion. Note that because your data is encrypted with a key held only on your device, we cannot recover it if that device or its keychain entry is lost and you have no backup.</p>
+
+<h2>Contact</h2>
+<p>Data controller: Karan Mody (Jade), Vienna, Austria · <a href="mailto:modykaran079@gmail.com">modykaran079@gmail.com</a></p>
+</div>
+</div>
+</body>
+</html>

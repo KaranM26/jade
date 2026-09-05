@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flow 02 · Get the money in — Jade</title>
+<style>
+/* journey skill — self-contained document styles. No external deps.
+   Inline this whole file into a style element in every generated page.
+   Never write an angle-bracket tag name in a comment here: the string that
+   closes a style element would terminate the stylesheet and break the page. */
+
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --r:10px; --r-sm:6px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}}
+:root[data-theme="dark"]{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}
+:root[data-theme="light"]{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 80px}
+
+/* ── header ── */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-bottom:26px}
+.top-in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.crumb{font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.top nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.top nav a{font:600 12.5px/1 var(--sans);color:var(--ink-2);text-decoration:none;
+  padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
+.top nav a:hover{border-color:var(--accent);color:var(--accent)}
+.top nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.top nav a[aria-current]{color:#0E1512}}
+:root[data-theme="dark"] .top nav a[aria-current]{color:#0E1512}
+
+h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:26px 0 6px;font-weight:680}
+h2{font-size:19px;letter-spacing:-.01em;margin:38px 0 12px;font-weight:660;
+  padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:14.5px;margin:22px 0 8px;font-weight:640}
+.lede{color:var(--ink-2);font-size:16px;max-width:70ch;margin:0 0 4px}
+.meta{color:var(--ink-3);font-size:12.5px;font-family:var(--mono);margin:8px 0 0}
+p{max-width:78ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:var(--surface-2);
+  border:1px solid var(--line-2);border-radius:var(--r-sm);padding:1px 5px}
+
+/* ── cards ── */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:16px 17px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 7px;display:flex;align-items:baseline;gap:8px}
+.card .n{font:700 11px/1 var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:99px;padding:4px 7px;letter-spacing:.04em}
+.card p{margin:0;font-size:14px;color:var(--ink-2)}
+.card p+p{margin-top:9px}
+.quote{border-left:3px solid var(--accent);padding:2px 0 2px 13px;margin:10px 0 0;
+  font-size:15px;color:var(--ink);font-style:italic}
+
+/* ── badges ── */
+.b{display:inline-block;font:600 10.5px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;
+  padding:4px 7px;border-radius:5px;white-space:nowrap;vertical-align:middle}
+.b-built{background:var(--built-bg);color:var(--built)}
+.b-partial{background:var(--partial-bg);color:var(--partial)}
+.b-missing{background:var(--missing-bg);color:var(--missing)}
+.b-drift{background:var(--drift-bg);color:var(--drift)}
+.b-neutral{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.assumption{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--ink);
+  border-radius:var(--r-sm);padding:2px 6px;font-size:13px}
+
+/* ── callouts ── */
+.callout{border-radius:var(--r);padding:13px 15px;margin:16px 0;font-size:14px;border:1px solid}
+.callout p{margin:0;max-width:none}.callout p+p{margin-top:8px}
+.callout .ct{font-weight:660;display:block;margin-bottom:4px}
+.c-warn{background:var(--warn-bg);border-color:var(--warn-line)}
+.c-note{background:var(--note-bg);border-color:var(--note-line)}
+
+/* ── tables ── */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
+th{background:var(--surface-2);font:640 11.5px/1.3 var(--sans);letter-spacing:.03em;
+  text-transform:uppercase;color:var(--ink-3);white-space:nowrap;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface-2)}
+td.num{font-family:var(--mono);color:var(--ink-3);white-space:nowrap}
+
+/* ── journey map: sticky row labels, stages scroll ── */
+.map{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.map-in{display:grid;min-width:max-content}
+.map-in>div{border-bottom:1px solid var(--line-2);padding:11px 13px;font-size:13px;
+  min-width:220px;background:var(--surface)}
+.map-in>.rl{position:sticky;left:0;z-index:2;min-width:132px;width:132px;
+  background:var(--surface-2);border-right:1px solid var(--line);
+  font:640 11px/1.3 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.map-in>.st{background:var(--surface-2);border-bottom:1px solid var(--line);padding:13px}
+.st .sn{font:700 10.5px/1 var(--mono);color:var(--ink-3);display:block;margin-bottom:5px}
+.st .sl{font-weight:660;font-size:14px;display:block;line-height:1.3}
+.st.mot{background:var(--accent-soft);box-shadow:inset 0 -2px 0 var(--accent)}
+.st.mot .sl{color:var(--accent)}
+.map-in>.feels{color:var(--ink-2);font-style:italic}
+.map-in>.fail{color:var(--missing)}
+.map-in>.opp{color:var(--accent)}
+
+/* ── blueprint: bands + the three lines ── */
+.bp{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.bp-in{display:grid;min-width:max-content}
+.bp-in>div{padding:11px 13px;font-size:13px;min-width:210px;border-bottom:1px solid var(--line-2)}
+.bp-in>.bl{position:sticky;left:0;z-index:2;min-width:124px;width:124px;background:var(--surface-2);
+  border-right:1px solid var(--line);font:640 11px/1.3 var(--sans);letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-3)}
+.bp-in>.hd{background:var(--surface-2);border-bottom:1px solid var(--line);font-weight:660;font-size:13.5px}
+.bp-in>.sep{grid-column:1/-1;min-width:0;padding:5px 13px;background:var(--bg);
+  border-top:1px dashed var(--accent);border-bottom:1px dashed var(--accent);
+  font:600 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  position:sticky;left:0}
+.bp-in>.evi{background:var(--surface-2)}
+.bp-in>.fail{color:var(--missing)}
+.bp-in>.edge{color:var(--ink-3);font-size:12.5px}
+
+/* ── flow diagram (pure CSS boxes + SVG connectors) ── */
+.flow{margin:18px 0;overflow-x:auto;padding:4px}
+.flow svg{display:block;min-width:min-content;max-width:100%;height:auto}
+.flow .nd{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.flow .nd-acc{fill:var(--accent-soft);stroke:var(--accent)}
+.flow .nd-bad{fill:var(--missing-bg);stroke:var(--missing)}
+.flow text{font:13px var(--sans);fill:var(--ink)}
+.flow text.sm{font-size:11px;fill:var(--ink-3);font-family:var(--mono)}
+.flow .ln{stroke:var(--ink-3);stroke-width:1.4;fill:none}
+.flow .ln-bad{stroke:var(--missing);stroke-dasharray:4 3}
+.flow .ar{fill:var(--ink-3)}
+
+/* ── ranked list ── */
+.rank{list-style:none;counter-reset:r;padding:0;margin:14px 0}
+.rank li{counter-increment:r;position:relative;padding:12px 14px 12px 46px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px}
+.rank li::before{content:counter(r);position:absolute;left:13px;top:12px;width:22px;height:22px;
+  border-radius:50%;background:var(--accent);color:#fff;font:700 12px/22px var(--mono);text-align:center}
+@media (prefers-color-scheme:dark){.rank li::before{color:#0E1512}}
+:root[data-theme="dark"] .rank li::before{color:#0E1512}
+.rank .rt{font-weight:640;display:block;margin-bottom:3px}
+.rank .rw{color:var(--ink-2);font-size:13.5px}
+
+/* ── checklist ── */
+.chk{list-style:none;padding:0;margin:14px 0}
+.chk li{padding:9px 0 9px 28px;border-bottom:1px solid var(--line-2);position:relative;font-size:14px}
+.chk li::before{content:"";position:absolute;left:2px;top:12px;width:13px;height:13px;
+  border:1.5px solid var(--ink-3);border-radius:3px}
+
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
+  color:var(--ink-3);font-size:12.5px;font-family:var(--mono)}
+
+@media (max-width:640px){
+  h1{font-size:24px}.wrap{padding:0 14px 60px}.top-in{padding:10px 14px}
+}
+@media print{
+  .top{position:static;backdrop-filter:none}.map,.bp,.tw,.flow{overflow:visible}
+  body{background:#fff}.card{break-inside:avoid}
+}
+
+</style>
+</head><body>
+<header class="top"><div class="top-in">
+  <span class="crumb">Jade &middot; stay in control this cycle</span>
+  <nav>
+    <a href="../index.html">Overview</a>
+    <a href="../01-frame.html">1 · Frame</a>
+    <a href="../02-journey-map.html">2 · Map</a>
+    <a href="../../../research/mobbin-patterns.html">Patterns</a>
+    <a href="../03-blueprint.html">3 · Blueprint</a>
+    <a href="../04-build-plan.html">4 · Build plan</a>
+    <a href="index.html">Flows</a>
+  </nav>
+</div></header>
+<div class="wrap">
+<h1>Flow 02 · Get the money in</h1>
+<p class="lede">Four rails — bank, statement, receipt, manual — all built and working. What is missing is the screen every competitor has and Jade doesn’t: the one that decides whether someone hands over their bank. It is also the one screen where Jade can say something none of them can.</p>
+<p class="meta">Stage 2 · gap G4 · Pass 2 · code: <code>renderBankPane()</code>, <code>connectBank()</code>, <code>finalizeBankConnect()</code>, <code>bank</code> + <code>bank-callback</code> fns</p>
+
+<h2>1 · The job</h2>
+<div class="grid">
+  <div class="card"><h3>Who</h3><p>Someone who has just been asked to log into their bank inside an app they installed eleven minutes ago. Wary. Reasonably so.</p></div>
+  <div class="card"><h3>Needs to know</h3><p class="quote">“Is my bank supported? Can this move money? Where does this data actually go? Do I have to do this every month?”</p></div>
+  <div class="card"><h3>Done</h3><p>Transactions are in and visibly theirs — the merchant names they recognise, the amounts they remember.</p></div>
+  <div class="card"><h3>The wedge</h3><p><strong>Wedge #1.</strong> Every competitor promises careful custody. Jade states an architectural fact. This flow is where that fact gets said out loud, or doesn’t.</p></div>
+</div>
+
+<h2>2 · Patterns borrowed</h2>
+<p>The bank-connection trust screen is the most standardised screen in consumer finance. All four apps studied make the identical four promises. That uniformity is the opportunity: a screen everybody writes the same way is a screen where a different sentence is immediately visible.</p>
+
+<div class="tw"><table>
+<thead><tr><th>Source</th><th>What they do</th><th>What Jade takes</th><th>What Jade refuses</th></tr></thead>
+<tbody>
+<tr><td><strong>Cleo</strong></td><td>Trust bullets as chat bubbles in the product’s own voice, plus a second button: “I need more info on security”</td><td><strong>The second door.</strong> Privacy-motivated users are exactly the ones who tap it — and they are Jade’s users.</td><td>The chat-bubble framing. Jade’s trust screen is a statement, not a conversation.</td></tr>
+<tr><td><strong>Cleo AI</strong></td><td>Five ticked guarantees, including “she can’t move money in or out unless you ask her to”</td><td>The plainness. “Jade cannot move money” is a sentence, not a compliance clause.</td><td>—</td></tr>
+<tr><td><strong>Betterment</strong></td><td>Three icon promises, then the full data-sharing disclosure in body text rather than behind a link</td><td>Disclosure in body text. The people reading this screen are the people who read.</td><td>The icon triptych — decorative, and it makes claims look like features.</td></tr>
+<tr><td><strong>Ubank</strong></td><td>One illustration, one claim — “read-only view of your money” — and a Learn more</td><td>The restraint of leading with one claim.</td><td>Making that claim the <em>strongest</em> one available. Jade has a better one.</td></tr>
+<tr><td><strong>3 of 4</strong></td><td>Name Plaid explicitly, borrowing a brand the user may already trust</td><td>Nothing.</td><td><strong>Credibility borrowing.</strong> Wrong region, and Enable Banking has no consumer recognition to borrow. Name the PSD2 licence and let the architecture carry the rest.</td></tr>
+<tr><td><strong>Plum</strong> (precedent)</td><td>Presents the 90-day consent as a renewable thing you control</td><td>Exactly this framing, and it pays off again in <a href="07-lapse-return.html">Flow 07</a> when the renewal comes due.</td><td>Hiding the 90 days until it expires — which is what Jade does today.</td></tr>
+</tbody></table></div>
+
+<div class="callout c-note">
+  <span class="ct">The structural point</span>
+  <p>Every one of those four screens is a <strong>promise about custody</strong>. The data does reach their servers; the user is asked to trust the handling. None of them can say the strongest sentence available in this category, because none of their architectures allow it. Jade’s trust screen should be short, because the strongest thing it has to say is one sentence long.</p>
+</div>
+
+<h2>3 · Screen by screen</h2>
+
+<h3>3.1 · Rail chooser</h3>
+<p>Exists, at <code>ONB_STEPS[connect_data]</code> and again in the import modal’s three tabs. One change: <strong>the bank door must state its tier before the tap</strong>, not after. Today a free-tier user taps “Connect a bank” and meets a paywall; the door already carries an “Autopilot” tag, and the description should carry the consequence too.</p>
+
+<h3>3.2 · Trust screen <span class="b b-missing">new</span></h3>
+<div class="tw"><table>
+<thead><tr><th>Element</th><th>Content</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Lead claim</td><td>“Your transactions stay on this phone. {app} has no copy of them.”</td><td>The one sentence no competitor can write. It goes first, alone.</td></tr>
+<tr><td>Four facts</td><td>Read-only — {app} cannot move money · Your bank login is never seen by {app} · The connection runs through Enable Banking, licensed under PSD2 · You can disconnect at any time, here or at your bank</td><td>The category quartet, in plain sentences. Being the same as everyone here is correct — this is the part users check for.</td></tr>
+<tr><td>The 90 days</td><td>“Your bank grants access for 90 days at a time. {app} will remind you before it runs out.”</td><td>Plum’s framing — a renewable thing you control. It also pre-sells the Flow 07 notification, so that one arrives as a kept promise rather than an interruption.</td></tr>
+<tr><td>Primary</td><td>“Continue to your bank”</td><td>Names where they are going. The next screen is the bank’s, not Jade’s.</td></tr>
+<tr><td>Second door</td><td>“How can the data stay on my phone?”</td><td>Cleo’s sceptic button.</td></tr>
+<tr><td>Escape</td><td>“Import a statement instead”</td><td>Never let this screen be a dead end. The free rail is right there.</td></tr>
+</tbody></table></div>
+
+<h3>3.3 · “How is this possible?” sheet <span class="b b-missing">new</span></h3>
+<p>Four short paragraphs, no diagram: where the data sits (encrypted on this device, key in the keychain), what the server holds (a login and a subscription tier — nothing financial), what leaves during a sync (a request to the bank via the licensed provider, returned straight to the device), and what happens if the phone is lost (an encrypted backup, or nothing — say it plainly). Links to the privacy policy. <strong>This is also the honest place to state the trade-off</strong>, because a user who finds out later feels misled.</p>
+
+<h3>3.4 · Consent round-trip</h3>
+<p>Built and subtle. Native opens the <em>real</em> system Safari via <code>window.open(url,'_system')</code> — the in-app <code>SFSafariViewController</code> blocks the pop-up some banks use for the final auth step. Enable Banking accepts only HTTPS redirects, so native returns through the public <code>bank-callback</code> function, which 302s into <code>com.karan.finly://bank-callback</code>. <strong>None of that may change</strong>; the scheme in particular is load-bearing for live consents.</p>
+<p>The only change: the return currently lands on a bridge page saying “Return to Jade” and then an app that shows nothing for several seconds while <code>finalize</code> runs. Fill the wait — say which bank, say what is being fetched.</p>
+
+<h3>3.5 · Data lands</h3>
+<p>Built. Per-row de-dup via <code>existingTxKeys()</code>, classification through <code>classify()</code>, and the review sheet. Flow 04 picks up from here.</p>
+
+<h2>4 · Copy</h2>
+<div class="tw"><table>
+<thead><tr><th>Key</th><th>English</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td><code>trust.lead</code></td><td>“Your transactions stay on this phone. {app} has no copy of them.”</td><td>Two short sentences. DE runs long — the layout must not depend on one line.</td></tr>
+<tr><td><code>trust.readonly</code></td><td>“Read-only. {app} cannot move money, and never sees your bank login.”</td><td>Merges two of the quartet — they are the same worry.</td></tr>
+<tr><td><code>trust.licence</code></td><td>“The connection runs through Enable Banking, licensed under PSD2 in the EU.”</td><td>Named, not hidden. No logo — nothing to borrow.</td></tr>
+<tr><td><code>trust.consent90</code></td><td>“Banks grant access 90 days at a time. {app} reminds you before it runs out — renewing takes about a minute.”</td><td>Sets up Flow 07. The estimate must stay true.</td></tr>
+<tr><td><code>trust.how</code></td><td>“How can the data stay on my phone?”</td><td>The sceptic’s door, phrased as their question.</td></tr>
+<tr><td><code>trust.instead</code></td><td>“Import a statement instead — free, and nothing connects.”</td><td>The escape hatch earns its place: it converts a refusal into a rail.</td></tr>
+<tr><td><code>bank.finalizing</code></td><td>“Getting your accounts from {bank}…”</td><td>Fills the 30–90s wait. Names the bank so it reads as progress.</td></tr>
+</tbody></table></div>
+
+<h2>5 · Code that changes</h2>
+<div class="tw"><table>
+<thead><tr><th>Where</th><th>Change</th><th>Kind</th></tr></thead>
+<tbody>
+<tr><td>New <code>renderTrustScreen()</code></td><td>Reachable from onboarding, the import modal’s bank tab, and the setup checklist. One implementation, three entry points.</td><td>new</td></tr>
+<tr><td><code>renderBankPane()</code></td><td>Route the first-connect path through the trust screen; keep the existing free-tier branch, which correctly <em>lists</em> existing connections rather than hiding them</td><td>edit</td></tr>
+<tr><td><code>connectBank()</code></td><td>Status copy during the round-trip. Redirect logic untouched.</td><td>edit</td></tr>
+<tr><td><code>finalizeBankConnect()</code></td><td>Progress state while accounts are fetched and upserted</td><td>edit</td></tr>
+<tr><td><code>bank-callback/index.ts</code></td><td>Already says “Return to Jade”. <strong>Needs redeploy, and must stay <code>--no-verify-jwt</code></strong> — the bank sends the user here with no token.</td><td>deploy</td></tr>
+<tr><td>i18n</td><td>~10 new keys × 2 languages</td><td>new</td></tr>
+<tr><td>Demo shim</td><td>Trust screen must render in demo without attempting a real connection</td><td>edit</td></tr>
+</tbody></table></div>
+
+<div class="callout c-warn">
+  <span class="ct">Do not widen what leaves the device</span>
+  <p>This flow touches the two paths that already cross off-device: Enable Banking, and the AI parse of statements and receipts. <strong>Receipt photos are OCR’d on-device and never uploaded</strong> — the privacy policy says so, so any change that uploads an image is a policy breach as well as a product one. Nothing in this flow adds a destination.</p>
+</div>
+
+<h2>6 · Edge and failure</h2>
+<div class="tw"><table>
+<thead><tr><th>State</th><th>What shows</th></tr></thead>
+<tbody>
+<tr><td><em>Free tier</em></td><td>The door states “Autopilot” before the tap; tapping opens the paywall with the statement rail offered beside it.</td></tr>
+<tr><td><em>Bank not in the list</em></td><td>Search returns nothing → offer the statement rail in the empty state. Today it says “no match” and stops.</td></tr>
+<tr><td><em>Consent bounces / user cancels</em></td><td>Return to the trust screen, not to a blank pane. Say nothing was connected.</td></tr>
+<tr><td><em>Bank returns no accounts</em></td><td>Handled — explicit alert. Should become a state on the pane rather than an <code>alert()</code>.</td></tr>
+<tr><td><em>Partial import</em></td><td>Some accounts imported: list what landed. The de-dup already reports per row.</td></tr>
+<tr><td><em>History window</em></td><td>Banks allow deep history only in the first hour after consent — already surfaced as <code>bank.historyHint</code>. Keep it <em>above</em> the connect action, since the choice is irreversible.</td></tr>
+<tr><td><em>Offline</em></td><td>Bank and AI rails unavailable; manual entry still works. Say which is which.</td></tr>
+<tr><td><em>Lapsed subscription with existing connections</em></td><td>Connections stay listed; the server gates the sync. <strong>Never hide the user’s own data behind a paywall.</strong> Already correct.</td></tr>
+</tbody></table></div>
+
+<h2>7 · Done when</h2>
+<ul class="chk">
+  <li>The bank rail cannot be entered from any of the three entry points without passing the trust screen.</li>
+  <li>The trust screen leads with the on-device sentence, and the four facts sit under it in plain language, in both EN and DE.</li>
+  <li>The second door opens the architecture explanation, and returning from it lands back on the trust screen.</li>
+  <li>The escape hatch reaches the statement import in one tap.</li>
+  <li>Free tier sees the tier stated on the door, and the paywall offers the free rail alongside.</li>
+  <li>A real consent round-trip on device still works: system Safari, bridge page reading “Return to Jade”, deep link back, accounts saved.</li>
+  <li>During <code>finalize</code> the screen names the bank and says what it is doing — no blank pane.</li>
+  <li>Searching for a bank that isn’t supported offers the statement rail rather than a dead “no match”.</li>
+  <li>With the network inspector open through the whole flow, the only destinations are the <code>bank</code> function and the bank’s own domain.</li>
+</ul>
+</div>
+<footer>product/journeys/stay-in-control-this-cycle/flows/02-connect-data.html &middot; /journey skill</footer>
+</body></html>

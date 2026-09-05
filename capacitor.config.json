@@ -1,6 +1,6 @@
 {
   "appId": "app.finly.mobile",
-  "appName": "Finly",
+  "appName": "Jade",
   "webDir": "www",
   "server": {
     "androidScheme": "https",
@@ -9,7 +9,14 @@
   "plugins": {
     "SplashScreen": {
       "launchShowDuration": 600,
-      "backgroundColor": "#F1F1FB"
+      "backgroundColor": "#F4F2ED"
+    }
+  },
+  "experimental": {
+    "ios": {
+      "spm": {
+        "swiftToolsVersion": "6.2"
+      }
     }
   }
 }

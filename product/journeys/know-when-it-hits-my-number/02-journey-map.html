@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>02 · Journey map — Know when it hits my number · Jade</title>
+<style>
+/* journey skill — self-contained document styles. No external deps.
+   Inline this whole file into a style element in every generated page.
+   Never write an angle-bracket tag name in a comment here: the string that
+   closes a style element would terminate the stylesheet and break the page. */
+
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --r:10px; --r-sm:6px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}}
+:root[data-theme="dark"]{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}
+:root[data-theme="light"]{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 80px}
+
+/* ── header ── */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-bottom:26px}
+.top-in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.crumb{font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.top nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.top nav a{font:600 12.5px/1 var(--sans);color:var(--ink-2);text-decoration:none;
+  padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
+.top nav a:hover{border-color:var(--accent);color:var(--accent)}
+.top nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.top nav a[aria-current]{color:#0E1512}}
+:root[data-theme="dark"] .top nav a[aria-current]{color:#0E1512}
+
+h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:26px 0 6px;font-weight:680}
+h2{font-size:19px;letter-spacing:-.01em;margin:38px 0 12px;font-weight:660;
+  padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:14.5px;margin:22px 0 8px;font-weight:640}
+.lede{color:var(--ink-2);font-size:16px;max-width:70ch;margin:0 0 4px}
+.meta{color:var(--ink-3);font-size:12.5px;font-family:var(--mono);margin:8px 0 0}
+p{max-width:78ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:var(--surface-2);
+  border:1px solid var(--line-2);border-radius:var(--r-sm);padding:1px 5px}
+
+/* ── cards ── */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:16px 17px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 7px;display:flex;align-items:baseline;gap:8px}
+.card .n{font:700 11px/1 var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:99px;padding:4px 7px;letter-spacing:.04em}
+.card p{margin:0;font-size:14px;color:var(--ink-2)}
+.card p+p{margin-top:9px}
+.quote{border-left:3px solid var(--accent);padding:2px 0 2px 13px;margin:10px 0 0;
+  font-size:15px;color:var(--ink);font-style:italic}
+
+/* ── badges ── */
+.b{display:inline-block;font:600 10.5px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;
+  padding:4px 7px;border-radius:5px;white-space:nowrap;vertical-align:middle}
+.b-built{background:var(--built-bg);color:var(--built)}
+.b-partial{background:var(--partial-bg);color:var(--partial)}
+.b-missing{background:var(--missing-bg);color:var(--missing)}
+.b-drift{background:var(--drift-bg);color:var(--drift)}
+.b-neutral{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.assumption{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--ink);
+  border-radius:var(--r-sm);padding:2px 6px;font-size:13px}
+
+/* ── callouts ── */
+.callout{border-radius:var(--r);padding:13px 15px;margin:16px 0;font-size:14px;border:1px solid}
+.callout p{margin:0;max-width:none}.callout p+p{margin-top:8px}
+.callout .ct{font-weight:660;display:block;margin-bottom:4px}
+.c-warn{background:var(--warn-bg);border-color:var(--warn-line)}
+.c-note{background:var(--note-bg);border-color:var(--note-line)}
+
+/* ── tables ── */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
+th{background:var(--surface-2);font:640 11.5px/1.3 var(--sans);letter-spacing:.03em;
+  text-transform:uppercase;color:var(--ink-3);white-space:nowrap;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface-2)}
+td.num{font-family:var(--mono);color:var(--ink-3);white-space:nowrap}
+
+/* ── journey map: sticky row labels, stages scroll ── */
+.map{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.map-in{display:grid;min-width:max-content}
+.map-in>div{border-bottom:1px solid var(--line-2);padding:11px 13px;font-size:13px;
+  min-width:220px;background:var(--surface)}
+.map-in>.rl{position:sticky;left:0;z-index:2;min-width:132px;width:132px;
+  background:var(--surface-2);border-right:1px solid var(--line);
+  font:640 11px/1.3 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.map-in>.st{background:var(--surface-2);border-bottom:1px solid var(--line);padding:13px}
+.st .sn{font:700 10.5px/1 var(--mono);color:var(--ink-3);display:block;margin-bottom:5px}
+.st .sl{font-weight:660;font-size:14px;display:block;line-height:1.3}
+.st.mot{background:var(--accent-soft);box-shadow:inset 0 -2px 0 var(--accent)}
+.st.mot .sl{color:var(--accent)}
+.map-in>.feels{color:var(--ink-2);font-style:italic}
+.map-in>.fail{color:var(--missing)}
+.map-in>.opp{color:var(--accent)}
+
+/* ── blueprint: bands + the three lines ── */
+.bp{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.bp-in{display:grid;min-width:max-content}
+.bp-in>div{padding:11px 13px;font-size:13px;min-width:210px;border-bottom:1px solid var(--line-2)}
+.bp-in>.bl{position:sticky;left:0;z-index:2;min-width:124px;width:124px;background:var(--surface-2);
+  border-right:1px solid var(--line);font:640 11px/1.3 var(--sans);letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-3)}
+.bp-in>.hd{background:var(--surface-2);border-bottom:1px solid var(--line);font-weight:660;font-size:13.5px}
+.bp-in>.sep{grid-column:1/-1;min-width:0;padding:5px 13px;background:var(--bg);
+  border-top:1px dashed var(--accent);border-bottom:1px dashed var(--accent);
+  font:600 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  position:sticky;left:0}
+.bp-in>.evi{background:var(--surface-2)}
+.bp-in>.fail{color:var(--missing)}
+.bp-in>.edge{color:var(--ink-3);font-size:12.5px}
+
+/* ── flow diagram (pure CSS boxes + SVG connectors) ── */
+.flow{margin:18px 0;overflow-x:auto;padding:4px}
+.flow svg{display:block;min-width:min-content;max-width:100%;height:auto}
+.flow .nd{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.flow .nd-acc{fill:var(--accent-soft);stroke:var(--accent)}
+.flow .nd-bad{fill:var(--missing-bg);stroke:var(--missing)}
+.flow text{font:13px var(--sans);fill:var(--ink)}
+.flow text.sm{font-size:11px;fill:var(--ink-3);font-family:var(--mono)}
+.flow .ln{stroke:var(--ink-3);stroke-width:1.4;fill:none}
+.flow .ln-bad{stroke:var(--missing);stroke-dasharray:4 3}
+.flow .ar{fill:var(--ink-3)}
+
+/* ── ranked list ── */
+.rank{list-style:none;counter-reset:r;padding:0;margin:14px 0}
+.rank li{counter-increment:r;position:relative;padding:12px 14px 12px 46px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px}
+.rank li::before{content:counter(r);position:absolute;left:13px;top:12px;width:22px;height:22px;
+  border-radius:50%;background:var(--accent);color:#fff;font:700 12px/22px var(--mono);text-align:center}
+@media (prefers-color-scheme:dark){.rank li::before{color:#0E1512}}
+:root[data-theme="dark"] .rank li::before{color:#0E1512}
+.rank .rt{font-weight:640;display:block;margin-bottom:3px}
+.rank .rw{color:var(--ink-2);font-size:13.5px}
+
+/* ── checklist ── */
+.chk{list-style:none;padding:0;margin:14px 0}
+.chk li{padding:9px 0 9px 28px;border-bottom:1px solid var(--line-2);position:relative;font-size:14px}
+.chk li::before{content:"";position:absolute;left:2px;top:12px;width:13px;height:13px;
+  border:1.5px solid var(--ink-3);border-radius:3px}
+
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
+  color:var(--ink-3);font-size:12.5px;font-family:var(--mono)}
+
+@media (max-width:640px){
+  h1{font-size:24px}.wrap{padding:0 14px 60px}.top-in{padding:10px 14px}
+}
+@media print{
+  .top{position:static;backdrop-filter:none}.map,.bp,.tw,.flow{overflow:visible}
+  body{background:#fff}.card{break-inside:avoid}
+}
+
+</style>
+</head><body>
+<header class="top"><div class="top-in">
+  <span class="crumb">Jade &middot; know when it hits my number</span>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="01-frame.html">1 · Frame</a>
+    <a href="02-journey-map.html" aria-current="page">2 · Map</a>
+    <a href="03-blueprint.html">3 · Blueprint</a>
+    <a href="04-build-plan.html">4 · Build plan</a>
+  </nav>
+</div></header>
+<div class="wrap">
+<h1>Journey map — “Know when it hits my number”</h1>
+<p class="lede">Eight stages, from the moment someone forms a price opinion to the moment they either build a habit or quietly mute the channel. The map starts outside the product and ends after it, because the two places this journey actually breaks are both outside the app: the weeks of waiting, and the decision made in a broker.</p>
+<p class="meta">Hybrid mode &middot; drafted 2026-08-25 &middot; badges mark what the code does today &middot; sources: web/app.html &middot; supabase/functions/*</p>
+
+<div class="grid">
+  <div class="card"><h3>Actor</h3><p>Small mostly-ETF portfolio, EUR, Austria. Opens Jade a few times a week; the broker app almost never.</p></div>
+  <div class="card"><h3>Trigger</h3><p>Forms a price intention — usually seconds after reading about the stock.</p></div>
+  <div class="card"><h3>Done</h3><p>Found out while it still mattered, understood why, decided.</p></div>
+  <div class="card"><h3>Scope</h3><p>Target-setting, the watch, delivery, the arrival insight. Not trading, not advice.</p></div>
+</div>
+
+<h2>The map</h2>
+<div class="map"><div class="map-in" style="grid-template-columns:132px repeat(8,minmax(224px,1fr))">
+
+  <div class="rl st"></div>
+  <div class="st"><span class="sn">STAGE 1</span><span class="sl">forms a price opinion</span></div>
+  <div class="st"><span class="sn">STAGE 2</span><span class="sl">keeps it in their head</span></div>
+  <div class="st"><span class="sn">STAGE 3</span><span class="sl">writes the number down in Jade</span></div>
+  <div class="st"><span class="sn">STAGE 4</span><span class="sl">decides how badly they want to know</span></div>
+  <div class="st"><span class="sn">STAGE 5</span><span class="sl">waits — app closed, for weeks</span></div>
+  <div class="st mot"><span class="sn">STAGE 6 · MOMENT OF TRUTH</span><span class="sl">gets told, in time</span></div>
+  <div class="st"><span class="sn">STAGE 7</span><span class="sl">reads why, and decides</span></div>
+  <div class="st"><span class="sn">STAGE 8</span><span class="sl">sets the next one — or goes quiet</span></div>
+
+  <div class="rl">Does</div>
+  <div><span class="b b-built">built</span> Finishes a Jade read or a Pulse review, or sees a headline elsewhere, and forms a view: “under €95 I’d buy.” <code>web/app.html:7366</code> is where that read happens.</div>
+  <div><span class="b b-missing">missing</span> Nothing to write it on. Mental note, a notes app, or a broker alert set in a different app — which is where the intention leaves Jade for good.</div>
+  <div><span class="b b-missing">missing</span> Opens the stock’s detail sheet and sets a target price and a direction (above / below).</div>
+  <div><span class="b b-missing">missing</span> Chooses a delivery rung and sees, in plain words, what each one tells the server.</div>
+  <div><span class="b b-partial">partial</span> Lives their life. Jade is closed. The watch — whatever rung — is the only thing working.</div>
+  <div><span class="b b-missing">missing</span> Phone buzzes. Notification names the symbol, the price, and that it crossed.</div>
+  <div><span class="b b-built">built</span> Taps through to the stock read: trend shape, the sessions that did the damage, headlines. <code>supabase/functions/stock-read</code> already writes exactly this.</div>
+  <div><span class="b b-missing">missing</span> Either sets a fresh target on the same or another symbol, or leaves stale ones sitting untouched.</div>
+
+  <div class="rl">Needs to know / decide</div>
+  <div>“Is this a number I’d really act on, or am I just reacting to a headline?”</div>
+  <div>“Will I actually remember this in three weeks?”</div>
+  <div>“Above or below? And is this price realistic — how far is it from here?”</div>
+  <div>“What am I giving up to be told quickly? Who learns what about me?”</div>
+  <div>“Is this thing even still watching? Did I set it up right?”</div>
+  <div>“Is this real, is it now, and how far past my number has it gone?”</div>
+  <div>“Why did it move — and is the reason one that changes my mind?”</div>
+  <div>“Are my old targets still what I think? Is this app going to keep buzzing me?”</div>
+
+  <div class="rl">Feels</div>
+  <div class="feels">Decisive — briefly. <span class="assumption">ASSUMPTION: not evidenced.</span></div>
+  <div class="feels">Slightly resigned — they know they’ll forget.</div>
+  <div class="feels">In control. This is the satisfying bit.</div>
+  <div class="feels">Wary — a privacy question asked at the wrong depth reads as a catch.</div>
+  <div class="feels">Nothing at all. Which is the design goal, and also the risk.</div>
+  <div class="feels">Alert, then immediately sceptical: “is this stale?”</div>
+  <div class="feels">Either informed, or annoyed at a notification that told them nothing.</div>
+  <div class="feels">Trusting, or mildly harassed.</div>
+
+  <div class="rl">Touchpoint</div>
+  <div>Stock detail sheet (<code>openStockDetail</code>), Pulse card, or something outside Jade entirely.</div>
+  <div>Their memory. A broker app. A note. <strong>Not Jade.</strong></div>
+  <div>Stock detail sheet — <strong>shared by Portfolio and Watchlist</strong>, so this is one surface, not two.</div>
+  <div>A consent step at first target, then Settings → Notifications.</div>
+  <div>None. Deliberately invisible.</div>
+  <div>iOS notification — lock screen or banner.</div>
+  <div>Stock detail sheet, opened from the notification tap.</div>
+  <div>Detail sheet, a targets list, and the notification toggles.</div>
+
+  <div class="rl">Evidence</div>
+  <div>—</div>
+  <div>—</div>
+  <div>The row now shows a target marker and the distance to it (“€12.40 to go”).</div>
+  <div>The chosen rung is stated back in one sentence, in settings, permanently.</div>
+  <div>A “watching since” line and a last-checked timestamp on the row.</div>
+  <div>The notification itself, and a matching card in-app that survives a dismissed banner.</div>
+  <div>The read names dates and headlines, so it is checkable against reality.</div>
+  <div>Targets list showing which are live, which fired, which went stale.</div>
+
+  <div class="rl">Fails when</div>
+  <div class="fail">The opinion forms outside Jade and never comes back to it.</div>
+  <div class="fail">They set the alert in the broker app instead — the journey leaves and does not return.</div>
+  <div class="fail">Target typed in the wrong direction, or a fat-fingered decimal, and nothing ever fires.</div>
+  <div class="fail">The privacy choice is buried, or so heavy it scares people off the useful rung.</div>
+  <div class="fail"><strong>Non-US symbol on a 25/day provider: the price crosses and comes back before anything looks.</strong> Or permission was silently revoked in iOS settings.</div>
+  <div class="fail">Arrives hours late; arrives at 03:00; arrives after the price already reversed; or never arrives and they find out by accident.</div>
+  <div class="fail">No headlines exist for the ticker, so the read can only describe the shape — and the alert feels hollow.</div>
+  <div class="fail">Stale targets fire on prices they no longer care about → the whole channel gets muted, taking the cycle nudges down with it.</div>
+
+  <div class="rl">Opportunity</div>
+  <div class="opp">Put “alert me at a price” in the read’s own footer, while the opinion is fresh.</div>
+  <div class="opp">One tap from the read to a pre-filled target — the intention never has to be retyped.</div>
+  <div class="opp">Show distance-to-target and a sanity check (“that’s 38% below today”) as they type.</div>
+  <div class="opp">Ladder the consent: useful default first, faster rungs offered with a one-line trade stated plainly.</div>
+  <div class="opp">Show last-checked on the row, and state the non-US cadence honestly rather than implying real-time.</div>
+  <div class="opp">Put the crossing price <em>and</em> the current price in the body — a late alert that admits it is late still earns trust.</div>
+  <div class="opp">Pre-fetch the read at fire time so the tap opens something already written.</div>
+  <div class="opp">Expire targets on a horizon the user picks; ask before firing something set five months ago.</div>
+
+</div></div>
+
+<h2>The flow</h2>
+<p>Every branch and every dead end. Three of the four dead ends here are the ones that decide whether this feature is worth building — losing the intention to a broker app, muting the channel, and the target that silently never fires.</p>
+
+<div class="flow"><svg viewBox="0 0 1190 408" role="img" aria-label="User flow: forming a price opinion, setting a target, choosing a delivery rung, waiting, being told when the price crosses, reading why it moved, and either looping back or muting the channel">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" class="ar"/></marker></defs>
+
+  <rect class="nd" x="20" y="20" width="180" height="54" rx="9"/>
+  <text x="110" y="42" text-anchor="middle">Forms a price opinion</text>
+  <text x="110" y="59" text-anchor="middle" class="sm">trigger · outside the app</text>
+
+  <rect class="nd" x="250" y="20" width="180" height="54" rx="9"/>
+  <text x="340" y="42" text-anchor="middle">Sets a target in Jade</text>
+  <text x="340" y="59" text-anchor="middle" class="sm">detail sheet</text>
+
+  <rect class="nd" x="480" y="20" width="180" height="54" rx="9"/>
+  <text x="570" y="42" text-anchor="middle">Picks how they’re told</text>
+  <text x="570" y="59" text-anchor="middle" class="sm">the consent ladder</text>
+
+  <rect class="nd" x="710" y="20" width="180" height="54" rx="9"/>
+  <text x="800" y="42" text-anchor="middle">Waits — app closed</text>
+  <text x="800" y="59" text-anchor="middle" class="sm">days to weeks</text>
+
+  <rect class="nd" x="940" y="20" width="180" height="54" rx="9"/>
+  <text x="1030" y="42" text-anchor="middle">Price crosses</text>
+  <text x="1030" y="59" text-anchor="middle" class="sm">the market, not the app</text>
+
+  <rect class="nd nd-bad" x="20" y="112" width="180" height="54" rx="9"/>
+  <text x="110" y="134" text-anchor="middle">Keeps it in their head</text>
+  <text x="110" y="151" text-anchor="middle" class="sm">or sets it in the broker</text>
+
+  <rect class="nd nd-bad" x="480" y="112" width="180" height="54" rx="9"/>
+  <text x="570" y="134" text-anchor="middle">Never fires</text>
+  <text x="570" y="151" text-anchor="middle" class="sm">wrong side · stale</text>
+
+  <rect class="nd" x="710" y="112" width="180" height="54" rx="9"/>
+  <text x="800" y="134" text-anchor="middle">Told on next open</text>
+  <text x="800" y="151" text-anchor="middle" class="sm">rung A — days late</text>
+
+  <rect class="nd nd-acc" x="940" y="112" width="180" height="54" rx="9"/>
+  <text x="1030" y="134" text-anchor="middle">Told within minutes</text>
+  <text x="1030" y="151" text-anchor="middle" class="sm">rungs C/D · in time</text>
+
+  <rect class="nd nd-bad" x="480" y="204" width="180" height="54" rx="9"/>
+  <text x="570" y="226" text-anchor="middle">Mutes Jade entirely</text>
+  <text x="570" y="243" text-anchor="middle" class="sm">cycle nudges go too</text>
+
+  <rect class="nd" x="710" y="204" width="180" height="54" rx="9"/>
+  <text x="800" y="233" text-anchor="middle">Decides — acts in broker</text>
+
+  <rect class="nd" x="940" y="204" width="180" height="54" rx="9"/>
+  <text x="1030" y="233" text-anchor="middle">Reads why it moved</text>
+
+  <path class="ln" d="M200 47 H250" marker-end="url(#a)"/>
+  <path class="ln" d="M430 47 H480" marker-end="url(#a)"/>
+  <path class="ln" d="M660 47 H710" marker-end="url(#a)"/>
+  <path class="ln" d="M890 47 H940" marker-end="url(#a)"/>
+
+  <path class="ln ln-bad" d="M110 74 V112" marker-end="url(#a)"/>
+  <text x="119" y="97" class="sm">never writes it down</text>
+
+  <path class="ln ln-bad" d="M770 74 V104 H570 V112" marker-end="url(#a)"/>
+  <text x="588" y="100" class="sm">price never reaches it</text>
+
+  <path class="ln" d="M1060 74 V112" marker-end="url(#a)"/>
+  <text x="1069" y="97" class="sm">push on</text>
+
+  <path class="ln" d="M980 74 V86 H800 V112" marker-end="url(#a)"/>
+  <text x="812" y="82" class="sm">no push</text>
+
+  <path class="ln" d="M1030 166 V204" marker-end="url(#a)"/>
+  <path class="ln" d="M800 166 V204" marker-end="url(#a)"/>
+  <path class="ln" d="M940 231 H890" marker-end="url(#a)"/>
+
+  <path class="ln ln-bad" d="M740 166 V186 H570 V204" marker-end="url(#a)"/>
+  <text x="614" y="182" class="sm">late or noisy</text>
+
+  <path class="ln" d="M800 258 V296 H340 V74" marker-end="url(#a)"/>
+  <text x="490" y="290" class="sm">sets the next one — the habit loop</text>
+</svg></div>
+
+<h2>Friction, ranked</h2>
+<p>Ranked by (how many hit it) × (how completely it ends the journey). Each of these is a contract with Phase 2: addressed, deferred with a reason, or explicitly accepted.</p>
+
+<ol class="rank">
+  <li><span class="rt">Nothing can fire while the app is closed</span>
+    <span class="rw">Stage 5 · hits <strong>every single user, every time</strong> · without it the feature does not exist, only a nicer place to write a number down. The built <code>NOTIF_RULES</code> rail cannot express an event with an unknown fire time.</span></li>
+
+  <li><span class="rt">Non-US symbols cannot be watched at a useful cadence</span>
+    <span class="rw">Stage 5 · hits the <em>primary</em> user — this is an Austrian, EUR-denominated app and the demo portfolio holds VWCE · 25 provider calls per day, shared across all users, versus 96/day to check one European symbol every 15 minutes. Silently under-delivering here is worse than saying so.</span></li>
+
+  <li><span class="rt">A target that quietly never fires</span>
+    <span class="rw">Stages 3 and 5 · wrong direction, a decimal slip, or an intention that expired months ago · fails invisibly, and the person only learns the feature was broken by missing something. Worse than an error, because it looks like success.</span></li>
+
+  <li><span class="rt">The intention is formed and then leaves for the broker app</span>
+    <span class="rw">Stage 2 · hits everyone who has ever set a broker alert · a lost user never comes back to set the second one. This is the stage the whole feature is competing for, and it is won by being one tap from the read.</span></li>
+
+  <li><span class="rt">Muting the channel takes the cycle nudges with it</span>
+    <span class="rw">Stage 8 · one noisy week costs Jade its entire notification relationship, including payday and bill nudges that took a plan to earn · the blast radius is the built rail, not just this feature.</span></li>
+
+  <li><span class="rt">A late alert that does not admit it is late</span>
+    <span class="rw">Stage 6 · rungs A and B by construction, and every rung for European symbols · a stale price presented as current is the one failure that damages trust in the <em>numbers</em>, which is the product’s core claim.</span></li>
+
+  <li><span class="rt">The privacy choice asked at the wrong depth</span>
+    <span class="rw">Stage 4 · everyone, once · too heavy and people refuse the useful rung; too light and Jade quietly becomes the thing it promises not to be. The existing bank trust screen (Flow 02) is the pattern to copy.</span></li>
+
+  <li><span class="rt">An alert with no explanation available</span>
+    <span class="rw">Stage 7 · tickers with no Alpaca news coverage, disproportionately non-US · degrades the payload from decision aid to bare fact, but the journey still completes. <code>stock-read</code> already refuses to invent a cause, which is the right behaviour and should stay.</span></li>
+</ol>
+
+<p class="meta">Gate: stage names and this ranking are the things most likely to be wrong. Phase 3 blueprints only the stages you agree to build.</p>
+</div>
+<footer>product/journeys/know-when-it-hits-my-number/02-journey-map.html &middot; /journey skill &middot; Phase 1 of 4</footer>
+</body></html>

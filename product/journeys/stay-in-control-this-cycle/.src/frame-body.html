@@ -1,0 +1,148 @@
+<header class="top"><div class="top-in">
+  <span class="crumb">Jade · stay in control this cycle</span>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="01-frame.html" aria-current="page">1 · Frame</a>
+    <a href="02-journey-map.html">2 · Map</a>
+    <a href="03-blueprint.html">3 · Blueprint</a>
+    <a href="04-build-plan.html">4 · Build plan</a>
+  </nav>
+</div></header>
+
+<div class="wrap">
+<h1>Frame — “Stay in control this cycle”</h1>
+<p class="lede">Six things pinned before any map gets drawn. <strong>All six are now decided</strong> — this page is the agreed basis for Phases 2–4, not a proposal.</p>
+<p class="meta">Reverse mode · drafted 2026-07-29 · decided 2026-07-29 · sources: web/app.html · supabase/functions/* · HANDOFF.md</p>
+
+<div class="callout c-note">
+  <span class="ct">The product is called Jade</span>
+  <p>Decided 2026-07-29. <strong>Jade</strong> is the app <em>and</em> the AI — the assistant is Jade, not a separately-named companion. App Store listing name and domain may differ; the in-product name will not. Every document from here on says Jade. The code rename is scoped at the bottom of this page and is <span class="b b-missing">not done</span>.</p>
+</div>
+
+<h2>The six</h2>
+<div class="grid">
+
+  <div class="card">
+    <h3><span class="n">01</span> Actor <span class="b b-built">decided</span></h3>
+    <p>A salaried person in <strong>Austria or Germany</strong>, paid once a month on a fixed day, with a current account, a couple of fixed bills, and no system beyond checking their banking app and hoping.</p>
+    <p>They are not in crisis and not a spreadsheet person — they just never quite know where they stand mid-month.</p>
+    <p style="margin-top:10px"><span class="assumption">ASSUMPTION: “not in crisis, no existing system” — the product’s shape implies it; no research states it.</span></p>
+  </div>
+
+  <div class="card">
+    <h3><span class="n">02</span> Job <span class="b b-built">decided</span></h3>
+    <p>In their words, with no product nouns in it:</p>
+    <p class="quote">“I want to know if I can spend this, without doing the maths — and get to payday without a nasty surprise.”</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="n">03</span> Trigger — <em>both</em> <span class="b b-built">decided</span></h3>
+    <p><strong>A · Payday.</strong> Money lands and for about three days it feels like plenty. Mood: planning, low urgency, open to being told the shape of the month.</p>
+    <p><strong>B · The tight moment.</strong> At the till, or week three feeling thin. Mood: checking, high urgency, wants one number and no lecture.</p>
+    <p style="margin-top:10px">Two entry points into one spine. They are not averaged — <strong>the same screen has to serve opposite emotional states</strong>, which is the central design tension of this map.</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="n">04</span> Done <span class="b b-built">decided</span></h3>
+    <p>They reach the next payday having spent roughly what they intended, with no moment of “where did it all go”.</p>
+    <p>Nothing was budgeted in a spreadsheet. Nothing was categorised by hand.</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="n">05</span> Scope line <span class="b b-built">decided</span></h3>
+    <p><strong>In:</strong> the money-control spine end to end — payday → <strong>getting the money in (J2, folded in)</strong> → sees the number → believes it → corrects course → cycle close → lapse → return.</p>
+    <p><strong>Out, catalogued below:</strong> Invest, Debt, Smart Shop, monetisation, the country education layer, acquisition. Each is its own run.</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="n">06</span> Success signal <span class="b b-built">accepted</span></h3>
+    <p>The user opens Jade on a day they were <em>not</em> prompted to, mid-cycle. That is unprompted trust.</p>
+    <p>Observable <strong>on-device only</strong> — it must never be transmitted. If it can’t be measured privately, it doesn’t get measured.</p>
+  </div>
+
+</div>
+
+<div class="callout c-warn">
+  <span class="ct">Jade structurally cannot measure its own success</span>
+  <p>No analytics, no telemetry — that is the product, not an oversight. The accepted signal above is therefore a <em>local</em> counter the user could be shown, never a metric that reaches a server. Corroborating evidence has to come from outside the app:</p>
+</div>
+
+<div class="tw"><table>
+  <thead><tr><th>Layer</th><th>Signal</th><th>Available today?</th></tr></thead>
+  <tbody>
+    <tr><td>On-device, shown to the user</td><td>Unprompted mid-cycle opens · cycles closed at or under the number</td><td><span class="b b-built">buildable</span> all data is already local</td></tr>
+    <tr><td>Store-level, zero telemetry</td><td>App Store retention curve (D1 / D7 / D30)</td><td><span class="b b-neutral">free</span> from Apple once shipped</td></tr>
+    <tr><td>Qualitative</td><td>Karan + TestFlight users describing the mid-cycle moment</td><td><span class="b b-partial">cheapest real signal now</span></td></tr>
+  </tbody>
+</table></div>
+
+<h2>Journey portfolio</h2>
+<p><strong>Score</strong> = how much of the primary journey breaks if this one is wrong. This is what stops the secondary ground being quietly dropped.</p>
+
+<div class="tw"><table>
+  <thead><tr><th>#</th><th>Journey</th><th>The actor’s job</th><th>Score</th><th>State today</th><th>Attach point</th></tr></thead>
+  <tbody>
+    <tr style="background:var(--accent-soft)">
+      <td class="num">J1</td><td><strong>Stay in control this cycle</strong> ← this pass</td><td>“Can I spend this?”</td>
+      <td><strong>Spine</strong></td><td><span class="b b-built">largely built</span></td><td>—</td></tr>
+    <tr style="background:var(--accent-soft)">
+      <td class="num">J2</td><td><strong>Get my money in here</strong> ← folded in</td><td>“Make it know what I spent, without me typing”</td>
+      <td><strong>Critical</strong></td><td><span class="b b-built">4 rails</span> bank · statement · receipt · manual</td><td>Now Stage 2 of the map</td></tr>
+    <tr><td class="num">J3</td><td>Trust the number</td><td>“Is this right? Why is this in Groceries?”</td>
+      <td>Critical</td><td><span class="b b-built">loop closes</span> <code>setMerchantCategory()</code> teaches <code>classify()</code></td><td>Stage 4 — the moment of truth</td></tr>
+    <tr><td class="num">J4</td><td>Ask Jade something</td><td>“Tell me what to do about this”</td>
+      <td>High</td><td><span class="b b-built">built</span> <code>ask-finly</code> + <code>runAIActions()</code></td><td>Branch off Stage 5</td></tr>
+    <tr><td class="num">J5</td><td>Grow what’s left (Invest)</td><td>“Should I be doing something with this?”</td>
+      <td>Medium</td><td><span class="b b-built">built</span> Portfolio · Watchlist · Discover · Alpha Vantage</td><td>Own journey; module-gated</td></tr>
+    <tr><td class="num">J6</td><td>Owe and be owed (Debt)</td><td>“Track what I lent my sister”</td>
+      <td>Medium</td><td><span class="b b-built">built</span> incl. send-to-debt linking</td><td>Own journey; module-gated</td></tr>
+    <tr><td class="num">J7</td><td>Stop wasting on subscriptions</td><td>“What am I paying for that I forgot?”</td>
+      <td>Medium</td><td><span class="b b-built">built</span> subs audit</td><td>Sub-journey of Stage 6</td></tr>
+    <tr><td class="num">J8</td><td>Shop without waste</td><td>“What do I need before I run out?”</td>
+      <td>Low</td><td><span class="b b-built">built</span> Smart Shop</td><td>Own journey</td></tr>
+    <tr><td class="num">J9</td><td>Learn my country’s rules</td><td>“What does this mean for my tax?”</td>
+      <td>Medium</td><td><span class="b b-missing">not built</span> KB scaffold green (52/52), registry deliberately empty</td><td>Monthly check-in + chat</td></tr>
+    <tr><td class="num">J10</td><td>Decide to pay</td><td>“Is this worth money?”</td>
+      <td>High</td><td><span class="b b-partial">half</span> webhook built, client half not; Apple enrolment parked</td><td>Wherever a gate fires</td></tr>
+    <tr><td class="num">J11</td><td>Find out Jade exists</td><td>“What is this?”</td>
+      <td><strong>High, and cold</strong></td><td><span class="b b-drift">drift</span> <code>landing.html</code> unlinked, absent from the build until 2026-07-29</td><td>Precedes every journey</td></tr>
+    <tr><td class="num">J12</td><td>Speak my language, see my theme</td><td>“This feels like it’s mine”</td>
+      <td>Support</td><td><span class="b b-built">EN+DE complete</span> palettes + dark built; Nocturne parked</td><td>Cuts across all stages</td></tr>
+  </tbody>
+</table></div>
+
+<div class="callout c-note">
+  <span class="ct">Cross-cutting, and deliberately not journeys</span>
+  <p>The 13 Supabase edge functions, Alpha Vantage, Enable Banking, entitlements, and the rename are <strong>support-band material</strong>. They surface in Phase 2 underneath the stages they serve, which is where infrastructure belongs. Giving them their own maps would produce org charts, not journeys.</p>
+</div>
+
+<h2>Rename: Finly → Jade</h2>
+<p>Scoped here so it isn’t discovered halfway through a build. The client was designed for this — <code>window.APP_NAME</code> in <code>web/config.js</code> is the single switch and every i18n string uses an <code>{app}</code> token — but three surfaces sit outside that switch, and a partial rename is worse than none: the UI would say Jade while the assistant introduces itself as Finly.</p>
+
+<div class="tw"><table>
+  <thead><tr><th>Surface</th><th>Change</th><th>Cost</th></tr></thead>
+  <tbody>
+    <tr><td><code>web/config.js</code> → <code>APP_NAME</code></td><td>One string. Flips all client UI, both languages, both pages.</td><td><span class="b b-built">one line</span></td></tr>
+    <tr><td>Edge-function AI prompts</td><td>Prompts hardcode “Finly” — the assistant’s own name. Needs edit <em>and</em> redeploy.</td><td><span class="b b-partial">redeploy</span> you run it</td></tr>
+    <tr><td><code>manifest.webmanifest</code>, <code>capacitor.config.json</code> appName, <code>package.json</code></td><td>Install name, home-screen label.</td><td><span class="b b-partial">rebuild</span></td></tr>
+    <tr><td>Marketing copy in <code>landing.html</code> / <code>index.html</code></td><td>Prose beyond the token — taglines, meta description, OG tags.</td><td><span class="b b-partial">copy pass</span></td></tr>
+    <tr><td><code>com.karan.finly://</code> scheme · <code>window.FINLY_CONFIG</code> · <code>app.finly.mobile</code></td><td><strong>Leave alone.</strong> Functional identifiers. Changing the scheme breaks live bank-consent redirects; changing appId is a new App Store app.</td><td><span class="b b-neutral">do not touch</span></td></tr>
+  </tbody>
+</table></div>
+
+<h2>Decided</h2>
+<ol class="rank">
+  <li><span class="rt">Trigger — both, modelled as two entry points</span>
+    <span class="rw">Payday (planning, abundance) and the tight moment (checking, urgency). The map carries both arrows into one spine; the tension between them is called out at Stage 3.</span></li>
+  <li><span class="rt">Scope — J2 folded into this map</span>
+    <span class="rw">Getting the money in is inside the spine, not beside it. A cycle number nobody trusts is usually a number built on data that never arrived.</span></li>
+  <li><span class="rt">Actor — AT/DE salaried</span>
+    <span class="rw">Confirmed. Matches what the code already assumes: EUR, <code>de-AT</code>, Enable Banking’s EU-only PSD2 rail, EN+DE.</span></li>
+  <li><span class="rt">Success signal — unprompted mid-cycle open, accepted</span>
+    <span class="rw">On-device only. Never transmitted.</span></li>
+  <li><span class="rt">Name — Jade, for the app and the assistant</span>
+    <span class="rw">Store listing and domain may differ. Code rename scoped above, not yet executed.</span></li>
+</ol>
+
+</div>
+<footer>product/journeys/stay-in-control-this-cycle/01-frame.html · /journey skill · phase 1 of 4 · decided</footer>

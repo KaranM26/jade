@@ -1,0 +1,224 @@
+<h1>Journey map — “Stay in control this cycle”</h1>
+<p class="lede">Eight stages from payday to lapse and back. Reverse mode: every stage is badged against what the code actually does today, with the file and line that proves it. The <a href="../../research/mobbin-patterns.html">Mobbin pattern research</a> is folded in as a <strong>Market says</strong> row on the map and a section below — so every stage carries both what Jade does and what the category does.</p>
+<p class="meta">Drafted 2026-07-29 · research folded in 2026-07-30 · 8 stages · moment of truth at 4 · 3 gaps · 36 competitor screens</p>
+
+<div class="grid">
+  <div class="card"><h3>Actor</h3><p>Salaried, AT/DE, paid monthly on a fixed day. No system beyond the banking app.</p></div>
+  <div class="card"><h3>Triggers</h3><p><strong>A · Payday</strong> — planning mood, feels rich.<br><strong>B · The tight moment</strong> — at the till, week three. Checking mood, wants a verdict.</p></div>
+  <div class="card"><h3>Done</h3><p>Reaches next payday having spent roughly what they intended. No spreadsheet, no manual categorising.</p></div>
+  <div class="card"><h3>Scope</h3><p>Spine, with getting-the-data-in folded in as Stage 2. Invest, Debt, Shop, monetisation, education are separate runs.</p></div>
+</div>
+
+<h2>The map</h2>
+<p>Scroll sideways — the row labels stay put. <span class="b b-built">built</span> <span class="b b-partial">partial</span> <span class="b b-missing">missing</span> <span class="b b-drift">drift</span> describe <em>what exists today</em>, not what should.</p>
+
+<div class="map"><div class="map-in" style="grid-template-columns:132px repeat(8,minmax(232px,1fr))">
+
+  <div class="rl st"></div>
+  <div class="st"><span class="sn">STAGE 1 · TRIGGER A</span><span class="sl">Money lands</span></div>
+  <div class="st"><span class="sn">STAGE 2 · FOLDED J2</span><span class="sl">Gets the money in</span></div>
+  <div class="st"><span class="sn">STAGE 3 · TRIGGER B</span><span class="sl">Looks for the number</span></div>
+  <div class="st mot"><span class="sn">STAGE 4 · MOMENT OF TRUTH</span><span class="sl">Believes it, or doesn’t</span></div>
+  <div class="st"><span class="sn">STAGE 5</span><span class="sl">Corrects course</span></div>
+  <div class="st"><span class="sn">STAGE 6</span><span class="sl">Cycle closes</span></div>
+  <div class="st"><span class="sn">STAGE 7 · LAPSE</span><span class="sl">Drifts away</span></div>
+  <div class="st"><span class="sn">STAGE 8 · RETURN</span><span class="sl">Comes back, or doesn’t</span></div>
+
+  <div class="rl">Does</div>
+  <div><span class="b b-built">built</span> Salary hits the account. Opens the <em>banking</em> app, not Jade. Maybe moves something to savings.</div>
+  <div><span class="b b-built">4 rails</span> Connects the bank via consent in system Safari, or imports a statement, or snaps a receipt, or types it. <code>app.html:6313</code></div>
+  <div><span class="b b-built">built</span> Opens Jade at the till, or in week three, or off the weekly pace nudge. Wants one number.</div>
+  <div><span class="b b-built">loop closes</span> Scans recent rows, spots something in the wrong category, taps it, fixes it. <code>setMerchantCategory()</code></div>
+  <div><span class="b b-built">built</span> Cuts something, moves money, asks Jade, or sends a transfer to a debt. <code>ask-finly</code> + <code>runAIActions()</code></div>
+  <div><span class="b b-built">built</span> Cycle rolls. Monthly check-in appears; harvest to savings; subscription audit. <code>maybeMonthlyCheckin()</code></div>
+  <div><span class="b b-missing">gap</span> Stops opening. At day 90 the bank consent expires and sync silently stops.</div>
+  <div><span class="b b-missing">gap</span> Opens after weeks. Data is stale, the cycle looks wrong, and fixing it means re-consenting.</div>
+
+  <div class="rl">Needs to know</div>
+  <div>“How much of this is actually mine to spend?”</div>
+  <div>“Is my bank supported? Is this safe? Do I have to do this every month?”</div>
+  <div>“Can I spend this €40 — yes or no?”</div>
+  <div>“Why is the number <em>this</em>? What’s inside it?”</div>
+  <div>“What do I actually <em>do</em> about it?”</div>
+  <div>“Did I do OK? Better or worse than last time?”</div>
+  <div>Nothing — they aren’t looking.</div>
+  <div>“Is this still worth it? How much work to fix?”</div>
+
+  <div class="rl">Feels</div>
+  <div class="feels">Relief. Briefly rich. Open to a plan.</div>
+  <div class="feels">Wary at the bank login, then either relief or resentment at the effort.</div>
+  <div class="feels">Tense. Wants a verdict, not a lecture.</div>
+  <div class="feels">Suspicious — the deciding emotion of the whole product.</div>
+  <div class="feels">Wants a lever, not a chart.</div>
+  <div class="feels">Closure, or guilt.</div>
+  <div class="feels">Nothing, then vague guilt.</div>
+  <div class="feels">Friction. Mild embarrassment.</div>
+
+  <div class="rl">Touchpoint</div>
+  <div>Bank push · <code>cycle_start</code> notification · Overview</div>
+  <div>Onboarding <code>connect_data</code> step · bank pane · import modal · receipt scan</div>
+  <div>Overview hero amount · <code>cycleRail()</code> · Plan’s safe-to-spend</div>
+  <div>Category drill-down · Find &amp; edit · transaction modal</div>
+  <div>Plan · Jade chat · send-to-debt · savings</div>
+  <div>Check-in card · <code>harvest</code> notification · subs audit</div>
+  <div>Local notifications only — the sole remaining contact</div>
+  <div>Overview showing stale data · Settings → bank pane</div>
+
+  <div class="rl">Evidence</div>
+  <div>New cycle, rail resets, budget restated</div>
+  <div>Transactions appear; per-row de-dup reports what landed</div>
+  <div>The hero number and the rail</div>
+  <div>The correction sticks — next import auto-applies it</div>
+  <div>The number visibly moves</div>
+  <div>Cycle summary; money actually moved to savings</div>
+  <div>None</div>
+  <div>None — nothing says “here’s what you missed”</div>
+
+  <div class="rl">Fails when</div>
+  <div class="fail">Cycle day is wrong, or income is irregular, so the boundary doesn’t match reality. Notifications declined at onboarding = no payday contact at all.</div>
+  <div class="fail">Bank unsupported · consent bounces · CSV unrecognised · PDF parse fails · <strong>or they tap “later” and nothing ever brings them back</strong>.</div>
+  <div class="fail">Data is stale and the screen doesn’t say so. The number is confidently wrong.</div>
+  <div class="fail">A big “other” pile. A transfer counted as spending. A card payment double-counted.</div>
+  <div class="fail">Free tier’s 5 chats/month runs out at exactly the moment of need.</div>
+  <div class="fail">The check-in is dismissable and is the only retrospective. Nothing accumulates across cycles.</div>
+  <div class="fail"><strong>Consent expiry is invisible.</strong> Rendered only in Settings → bank pane, <code>app.html:6250</code>. No notification rule. Nothing on Overview.</div>
+  <div class="fail">No re-onboarding. The returning user meets a broken-looking app and closes it.</div>
+
+  <div class="rl">Market says</div>
+  <div>Nobody anchors on payday. Every app in the sample uses the calendar month, because the calendar is the only boundary their data model has.</div>
+  <div>The trust screen is the most standardised in consumer finance — <strong>4/4</strong> make the identical four promises, and 3/4 borrow Plaid’s credibility. All four skip; none leave a trace.</div>
+  <div>Backward-looking in <strong>4/5</strong>: donut plus category list, “spent so far”. Only Quicken divides by remaining time, and it sits below the fold.</div>
+  <div>Copilot lists excluded items rather than hiding them; Sumeria lets the user decide whether recurring payments count. Honesty controls, not just totals.</div>
+  <div><strong>4/4</strong> AI assistants answer questions. None of them <em>act</em>. Nobody ships a blank prompt box either — Origin’s empty state is a menu.</div>
+  <div>Recaps are annual (Spotify Wrapped, Goodreads Year in Books) and end in a shareable card. Commons is the only finance app using the story format.</div>
+  <div>Not covered by the research — no app in the sample surfaces a data-freshness failure at all. <span class="assumption">ASSUMPTION: absence in a 36-screen sample is not proof of absence in market.</span></div>
+  <div>No return path appeared in any of the 8 searches. Re-engagement in this category is push notifications, not an in-app repair route.</div>
+
+  <div class="rl">Opportunity</div>
+  <div class="opp">Payday is the one calm moment. Set the plan here, not in week three.</div>
+  <div class="opp">Make “later” a real, resumable state instead of a dead end.</div>
+  <div class="opp">Answer the mood, not just the question: shape at payday, verdict at the till.</div>
+  <div class="opp">Bring the uncategorised pile to them — “6 need a category” — instead of waiting to be found.</div>
+  <div class="opp">Never let the gate fire at the highest-value moment (see J10).</div>
+  <div class="opp">Show the accepted success signal here: cycles closed at or under, in a row.</div>
+  <div class="opp">Warn before expiry, on the screen they actually look at. Highest-leverage fix in the map.</div>
+  <div class="opp">“Welcome back — here’s the gap, one tap to close it.”</div>
+
+</div></div>
+
+<h2>The flow</h2>
+<p>Both triggers, every branch, and the two ways this journey dies.</p>
+
+<div class="flow"><svg viewBox="0 0 1140 394" role="img" aria-label="User flow: payday or a tight moment leads to opening Jade; if data is stale or consent expired the user falls back to their banking app; if the number is visible they either believe it and correct course, looping to the next cycle, or doubt it and quietly stop opening the app.">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" class="ar"/></marker></defs>
+
+  <rect class="nd" x="20" y="44" width="180" height="54" rx="9"/>
+  <text x="110" y="68" text-anchor="middle">Payday lands</text>
+  <text x="110" y="85" text-anchor="middle" class="sm">trigger A · planning</text>
+
+  <rect class="nd" x="20" y="228" width="180" height="54" rx="9"/>
+  <text x="110" y="252" text-anchor="middle">Money feels tight</text>
+  <text x="110" y="269" text-anchor="middle" class="sm">trigger B · checking</text>
+
+  <rect class="nd nd-acc" x="250" y="136" width="180" height="54" rx="9"/>
+  <text x="340" y="168" text-anchor="middle">Opens Jade</text>
+
+  <rect class="nd" x="480" y="136" width="180" height="54" rx="9"/>
+  <text x="570" y="168" text-anchor="middle">Is the data fresh?</text>
+
+  <rect class="nd nd-bad" x="480" y="320" width="180" height="54" rx="9"/>
+  <text x="570" y="341" text-anchor="middle">Never connected, or</text>
+  <text x="570" y="358" text-anchor="middle">consent expired</text>
+
+  <rect class="nd nd-bad" x="710" y="320" width="180" height="54" rx="9"/>
+  <text x="800" y="352" text-anchor="middle">Back to the banking app</text>
+
+  <rect class="nd nd-acc" x="710" y="136" width="180" height="54" rx="9"/>
+  <text x="800" y="161" text-anchor="middle">Sees the number</text>
+  <text x="800" y="178" text-anchor="middle" class="sm">moment of truth</text>
+
+  <rect class="nd" x="940" y="44" width="180" height="54" rx="9"/>
+  <text x="1030" y="65" text-anchor="middle">Believes it —</text>
+  <text x="1030" y="82" text-anchor="middle">corrects course</text>
+
+  <rect class="nd nd-bad" x="940" y="228" width="180" height="54" rx="9"/>
+  <text x="1030" y="249" text-anchor="middle">Doubts it —</text>
+  <text x="1030" y="266" text-anchor="middle">quietly stops opening</text>
+
+  <path class="ln" d="M200 71 H225 V163 H250" marker-end="url(#a)"/>
+  <path class="ln" d="M200 255 H225 V163 H250" marker-end="url(#a)"/>
+  <path class="ln" d="M430 163 H480" marker-end="url(#a)"/>
+  <path class="ln" d="M660 163 H710" marker-end="url(#a)"/>
+  <text x="685" y="155" text-anchor="middle" class="sm">yes</text>
+  <path class="ln ln-bad" d="M570 190 V320" marker-end="url(#a)"/>
+  <text x="578" y="262" class="sm">no</text>
+  <path class="ln ln-bad" d="M660 347 H710" marker-end="url(#a)"/>
+  <path class="ln" d="M890 163 H915 V71 H940" marker-end="url(#a)"/>
+  <path class="ln ln-bad" d="M890 163 H915 V255 H940" marker-end="url(#a)"/>
+  <path class="ln" d="M1030 44 V16 H110 V44" marker-end="url(#a)"/>
+  <text x="570" y="11" text-anchor="middle" class="sm">next cycle</text>
+</svg></div>
+
+<h2>Friction, ranked</h2>
+<p>Ranked by how many hit it × how badly it ends the journey. This list is the contract with Phase 2 — every item is addressed, deferred with a reason, or explicitly accepted.</p>
+
+<ol class="rank">
+  <li><span class="rt">Bank consent expires invisibly at day 90 <span class="b b-missing">missing</span></span>
+    <span class="rw"><strong>Stage 7.</strong> Every connected user hits this, on a timer, and the failure is silent: sync stops, the number quietly goes stale, and the only indication lives in Settings → bank pane (<code>app.html:6250</code>). No notification rule covers it — the five are <code>cycle_start</code>, <code>weekly</code>, <code>harvest</code>, <code>edge</code>, <code>upcoming</code>. A confidently wrong number is worse than no number.</span></li>
+  <li><span class="rt">“Later” at the data step is a dead end <span class="b b-partial">partial</span></span>
+    <span class="rw"><strong>Stage 2.</strong> Onboarding offers bank or file, and <code>onb.connect.later</code> lets them skip. Nothing ever brings them back. A user with no data has no product — they simply never see value.</span></li>
+  <li><span class="rt">The returning user has no path back <span class="b b-missing">missing</span></span>
+    <span class="rw"><strong>Stage 8.</strong> After a lapse, the app looks broken rather than resumable. No “here’s the gap, one tap to close it”. This is where lapsed users are lost for good.</span></li>
+  <li><span class="rt">One screen, two opposite moods <span class="b b-drift">drift</span></span>
+    <span class="rw"><strong>Stage 3.</strong> Payday wants the shape of the month; the till wants a yes/no. Overview currently answers the first, which is the wrong answer at the moment of highest urgency.</span></li>
+  <li><span class="rt">The AI gate fires at the moment of need <span class="b b-built">by design</span></span>
+    <span class="rw"><strong>Stage 5.</strong> Free tier is 5 chats/month. The 6th question is the one they most needed answered — the denial reason is <code>'upgrade'</code>, so it is an upsell at peak anxiety. Deliberate, but worth re-examining in J10.</span></li>
+  <li><span class="rt">Nothing accumulates across cycles <span class="b b-missing">missing</span></span>
+    <span class="rw"><strong>Stage 6.</strong> The check-in is per-cycle and dismissable. There is no “third cycle in a row under budget” — which is both the retention mechanic and the agreed success signal.</span></li>
+  <li><span class="rt">The uncategorised pile must be discovered <span class="b b-partial">partial</span></span>
+    <span class="rw"><strong>Stage 4.</strong> Corrections work well once found, but nothing surfaces “6 transactions need a category”. Trust erodes quietly while the fix sits one tap away.</span></li>
+</ol>
+
+<div class="callout c-note">
+  <span class="ct">What this map says about the product</span>
+  <p>The middle of the journey — stages 3 to 6, the part you look at every day — is <strong>built and good</strong>. All three <span class="b b-missing">missing</span> items sit at the <em>ends</em>: getting in (Stage 2’s dead end) and staying in (Stages 7–8). That is the signature of a product built from the inside out, which is the right order. The ends are now the work.</p>
+</div>
+
+<h2>Patterns folded in</h2>
+<p>The <a href="../../research/mobbin-patterns.html">competitive research</a> was run after this map was drafted, against the same eight stages. It changed nothing about the <em>gaps</em> — it changed what the <em>fixes</em> should look like, and it added one wedge the map had not named. Each row below ends in the flow document that specifies the fix.</p>
+
+<div class="tw"><table>
+<thead><tr><th>Research section</th><th>Stage</th><th>Convergence in the sample</th><th>What it changes here</th><th>Specified in</th></tr></thead>
+<tbody>
+<tr><td><strong>1 · Onboarding</strong></td><td>2</td><td>No number ever asked cold (Rocket Money anchors to “6% of your income”, Tomorrow computes live under the field); options written as situations, not labels (Cleo); skip is a visible button (Satispay)</td><td>Jade already anchors — the fixed-costs step computes a live preview. The unfilled gap is that <strong>nobody makes the skip resumable</strong>, which is exactly friction #2. Confirms the fix and raises it from repair to differentiator.</td><td><a href="flows/01-onboarding.html">Flow 01</a></td></tr>
+<tr><td><strong>1b · Bank trust screen</strong></td><td>2</td><td><strong>4/4</strong> identical: read-only · never store credentials · bank-level encryption · unlink anytime. 3/4 name Plaid. Cleo adds a second button for the sceptic.</td><td>Every one is a <em>promise about custody</em>. Jade can state an architectural fact instead — the data never leaves the device. No Plaid to borrow from in the EU: name the PSD2 licence and present 90-day consent as renewable, not as a limit. Keep the sceptic’s second door.</td><td><a href="flows/02-connect-data.html">Flow 02</a></td></tr>
+<tr><td><strong>2 · Dashboards</strong></td><td>3</td><td>Donut + category list is near-universal; <strong>4/5</strong> lead with spent-so-far. Only Quicken divides by remaining time, below the fold. Apple Wallet wins on restraint.</td><td>Names friction #4 precisely: the category answers “what did I spend”, the actor asked “can I spend this”. Lead with per-day headroom at the tight moment, the month’s shape at payday. Copy Sumeria’s include-recurring toggle as an honesty control.</td><td><a href="flows/03-verdict.html">Flow 03</a></td></tr>
+<tr><td><strong>3 · Interactive summaries</strong></td><td>6</td><td>Full-screen story format with progress dots (Spotify, Commons); the payoff is a shareable artefact (Goodreads); every recap is annual.</td><td>The cycle is a recap boundary the calendar apps don’t have — a Wrapped every payday. Sharing is off the table, so the artefact is private: the streak of cycles closed at or under. Fills friction #6 with a mechanic rather than a screen.</td><td><a href="flows/06-cycle-close.html">Flow 06</a></td></tr>
+<tr><td><strong>4 · AI and chat</strong></td><td>5</td><td><strong>4/4</strong> answer; none act. Nobody ships a blank prompt box. Cleo’s assistant speaks first. Public keeps a persistent “AI-generated, not advice” line.</td><td><strong>The sharpest wedge, and the map had not named it.</strong> <code>runAIActions()</code> already executes changes. The rename compounds it: the thing you talk to <em>is</em> the thing you use. Steal the pre-filled empty state and the proactive opener; leave Cleo’s meme persona.</td><td><a href="flows/05-ask-jade.html">Flow 05</a></td></tr>
+<tr><td><strong>5–6 · Settings and themes</strong></td><td>cross-cutting</td><td>Current value on the right of every row (Telegram); identity grouped on one page (Base); device-shaped previews, not swatches (Outlook, Craft). <strong>1/12</strong> finance apps offer any theme choice.</td><td>Jade already ships palettes, full dark mode and EN/DE — and under-sells all three. Upgrade swatches to previews; put theme, language and currency on one identity page. Cheap to copy, but Jade shipped it first.</td><td><a href="flows/10-identity.html">Flow 10</a></td></tr>
+<tr><td><strong>7 · Paywalls</strong></td><td>5</td><td><strong>7/7</strong> pre-select annual with the per-month maths done; trial as a toggle; social proof beside price; Rocket Money leads with ROI and offers “pay what you think is fair”.</td><td>Jade cannot honestly claim ROI — it moves no money. Sell calm and privacy, which are true. Friction #5 is a <em>timing</em> problem, not a layout one: no competitor is doing better on when the gate fires. Take the honesty mechanics (plain billing text, “due today: €0”), leave the urgency theatre.</td><td><a href="flows/09-paywall.html">Flow 09</a></td></tr>
+</tbody></table></div>
+
+<h2>The five wedges</h2>
+<p>From the research’s closing table, re-ordered by how hard each is for a competitor to copy. These are the things this build plan is protecting.</p>
+
+<div class="tw"><table>
+<thead><tr><th class="num">#</th><th>Everyone does</th><th>Jade does instead</th><th>Why they can’t follow</th><th>State</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td>Promise careful custody on their servers</td><td>State that the data never leaves the device — a fact, not a promise</td><td>Requires rebuilding their architecture <em>and</em> their business model</td><td><span class="b b-built">shipped, under-sold</span></td></tr>
+<tr><td class="num">2</td><td>An assistant that answers questions</td><td>An assistant that <strong>executes</strong> changes — <code>runAIActions()</code></td><td>Needs deep write-access to the app’s own state; a bolt-on sub-brand can’t have it</td><td><span class="b b-built">built</span></td></tr>
+<tr><td class="num">3</td><td>Calendar-month budgets, December recaps</td><td>Payday-anchored cycles, and a recap every cycle</td><td>Their entire data model is the calendar month</td><td><span class="b b-partial">cycles built · recap missing</span></td></tr>
+<tr><td class="num">4</td><td>Dashboards that report what you spent</td><td>A verdict: can I spend this, right now</td><td>Copyable — but nobody has, in five years of these apps</td><td><span class="b b-drift">drift</span></td></tr>
+<tr><td class="num">5</td><td>One fixed look</td><td>Palettes, full dark mode, EN/DE as an identity surface</td><td>Easily copied; the advantage is that Jade already shipped it</td><td><span class="b b-built">shipped, under-sold</span></td></tr>
+</tbody></table></div>
+
+<div class="callout c-warn">
+  <span class="ct">What not to copy, however well it works elsewhere</span>
+  <p><strong>Cleo’s meme persona</strong> — superbly executed, wrong for an AT/DE salaried user at an anxious moment, and it does not survive translation into German, which Jade ships at parity. <strong>ROI claims</strong> — “pays for itself” needs a savings mechanism Jade doesn’t have. <strong>Shareable recap cards</strong> — the standard Wrapped payoff is posting it; for Jade that is a privacy contradiction, not a growth loop. <strong>Plaid-style credibility borrowing</strong> — wrong region, and Enable Banking has no consumer recognition to borrow.</p>
+</div>
+
+<div class="callout c-note">
+  <span class="ct">Honest limits of the research</span>
+  <p>36 screens, 8 queries, iOS only, ~12 finance apps, curated by Mobbin for visual interest. Percentages describe that sample, not the market. <strong>No DACH apps surfaced</strong> — N26, Trade Republic, Erste/George, Bunq — which for an AT/DE product is the most significant gap in it. Nothing in this map is gated on that pass, but the paywall pricing in <a href="flows/09-paywall.html">Flow 09</a> should not be finalised without it.</p>
+</div>
+FOOTER: product/journeys/stay-in-control-this-cycle/02-journey-map.html &middot; /journey skill &middot; phase 2 of 4 &middot; research folded in

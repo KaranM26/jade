@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════
-// FINLY - "parse-statement" Edge Function
+// JADE - "parse-statement" Edge Function
 // Turns the raw text of a bank / credit-card statement (extracted from a PDF or OCR'd
 // from an image on-device) into a clean list of transactions. Uses Sonnet 5 for accuracy.
 //

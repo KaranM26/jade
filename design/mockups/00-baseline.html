@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>finly — baseline (current app)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Tenor+Sans&display=swap" rel="stylesheet">
+<style>
+/* Faithful extraction of app.html's Verdant Glass tokens — this is finly TODAY.
+   Kept here as the control so every other mockup can be diffed against it. */
+:root{
+  --bg:#F7F7F8; --ink:#20222B; --ink-2:#565B67; --ink-3:#8B8F9C;
+  --forest:#4F46E5; --forest-2:#6366F1; --cream:#FFFFFF; --walnut-2:#8B8F9C;
+  --pos:#247B51; --pos-soft:#E4F4EB; --neg:#BF412B; --neg-soft:#FBEBE7;
+  --warn:#8D6623; --warn-soft:#F7EFDD;
+  --indigo-soft:#EEEFFD; --hero-brd:#DBDDF8; --hero-bg:#E9EAFB;
+  --glass-bg:rgba(255,255,255,.97); --glass-bg-soft:rgba(255,255,255,.93);
+  --glass-brd:#E6E7EC; --hairline:#E6E7EC; --track:rgba(40,44,60,.11);
+  --glass-shadow:0 10px 30px -14px rgba(40,40,90,.20), 0 2px 8px -3px rgba(40,40,90,.10);
+  --glass-shadow-sm:0 4px 14px -8px rgba(40,40,90,.16);
+  --chip-bg:linear-gradient(145deg,rgba(99,102,241,.17),rgba(99,102,241,.09));
+  --neu-in:inset 2px 2px 5px rgba(84,80,140,.18), inset -2px -2px 5px rgba(255,255,255,.85);
+  --neu-in-sm:inset 1.5px 1.5px 3px rgba(84,80,140,.15), inset -1.5px -1.5px 3px rgba(255,255,255,.8);
+  --font-d:'Tenor Sans',Georgia,serif; --font-u:'DM Sans',-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#22242E;font-family:var(--font-u);display:flex;flex-direction:column;align-items:center;gap:18px;padding:34px 16px 60px;min-height:100vh}
+.stage-h{color:#B9BCC9;font:600 12px/1.4 var(--font-u);letter-spacing:.16em;text-transform:uppercase}
+.phone{width:393px;height:852px;border-radius:46px;background:var(--bg);overflow:hidden;position:relative;
+  box-shadow:0 0 0 11px #35373F,0 0 0 12px #4A4C56,0 50px 90px -30px rgba(0,0,0,.7);}
+.scroll{height:100%;overflow-y:auto;padding-bottom:110px}
+.scroll::-webkit-scrollbar{display:none}
+.statusbar{display:flex;justify-content:space-between;padding:14px 26px 2px;font-size:13px;font-weight:600;color:var(--ink)}
+
+.glass{background:var(--glass-bg);border:1px solid var(--glass-brd);border-radius:26px;box-shadow:var(--glass-shadow)}
+.glass-soft{background:var(--glass-bg-soft);border:1px solid var(--glass-brd);border-radius:18px;box-shadow:var(--glass-shadow-sm)}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 20px 12px;background:var(--bg);border-bottom:1px solid var(--hairline)}
+.topbar-left{display:flex;align-items:center;gap:11px}
+.brandmark{width:32px;height:32px;border-radius:50%;background:var(--chip-bg);box-shadow:var(--neu-in-sm);color:var(--forest-2);display:flex;align-items:center;justify-content:center}
+.page-title{font-family:var(--font-d);font-size:23px;font-weight:400;letter-spacing:.3px}
+.cycle-badge{background:var(--indigo-soft);border:1px solid var(--hero-brd);border-radius:9px;padding:5px 10px;font-size:11px;font-weight:600;color:var(--forest)}
+.icon-btn{width:36px;height:36px;border:none;border-radius:50%;background:var(--chip-bg);box-shadow:var(--neu-in);color:var(--forest-2);display:flex;align-items:center;justify-content:center}
+
+.section{padding:20px 20px 0}
+.hero{padding:30px 28px 26px;margin-bottom:16px;background:var(--hero-bg);border-color:rgba(99,102,241,.16)}
+.hero-label{font-size:11.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-2);margin-bottom:9px}
+.hero-amount{font-size:54px;font-weight:700;letter-spacing:-1.5px;line-height:1;font-variant-numeric:tabular-nums}
+.hero-sub{font-size:12.5px;color:var(--ink-2);margin-top:6px}
+.progress-track{height:9px;background:var(--track);border-radius:99px;overflow:hidden;margin:14px 0 7px;box-shadow:inset 0 1px 2px rgba(62,50,32,.12)}
+.progress-fill{height:100%;border-radius:99px;background:var(--forest);background-image:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0))}
+.progress-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-3);margin-bottom:12px;font-variant-numeric:tabular-nums}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:6px 13px;border-radius:99px;font-weight:600}
+.pill.green{background:var(--pos-soft);color:var(--pos)}
+
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.stat-box{padding:16px}
+.stat-lbl{font-size:10px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin-bottom:6px}
+.stat-val{font-size:25px;font-weight:700;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+
+.quick-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:16px}
+.quick-tile{background:none;border:none}
+.qt-ic{background:var(--cream);border:.5px solid var(--glass-brd);border-radius:16px;padding:9px 0;color:var(--forest-2);display:flex;align-items:center;justify-content:center}
+.qt-lbl{font-size:11px;color:var(--ink-2);margin-top:5px;text-align:center}
+
+.card-pad{padding:14px 15px;border-radius:18px;margin-bottom:14px}
+.card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.card-head span:first-child{font-size:15px;font-weight:600}
+.card-head span:last-child{font-size:12px;color:var(--forest);font-weight:600}
+.txn-row{display:flex;align-items:center;gap:11px;padding:8px 0}
+.txn-ic{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.txn-name{font-size:13.5px;font-weight:500}
+.txn-date{font-size:11px;color:var(--ink-3)}
+.txn-amt{margin-left:auto;font-size:13.5px;font-weight:600;color:var(--neg);font-variant-numeric:tabular-nums}
+
+.section-label{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--walnut-2);margin:6px 0 10px;display:flex;align-items:center;gap:8px}
+.section-label::after{content:'';flex:1;height:1px;background:var(--hairline)}
+.cat-row{margin-bottom:8px;padding:12px 14px;display:flex;align-items:center;gap:11px}
+.cat-ic{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.cat-name{font-size:13.5px;font-weight:500}
+.cat-sub{font-size:11px;color:var(--ink-3)}
+.cat-amt{margin-left:auto;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+
+.insight{display:flex;gap:13px;padding:13px 16px;margin-bottom:8px;position:relative;overflow:hidden;align-items:flex-start}
+.insight::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3.5px;border-radius:0 4px 4px 0;background:linear-gradient(180deg,var(--warn),rgba(168,116,43,.35))}
+.insight-ic{width:30px;height:30px;border-radius:9px;background:var(--warn-soft);color:var(--warn);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.insight-t{font-size:13px;font-weight:600}
+.insight-b{font-size:11.5px;color:var(--ink-2);margin-top:2px;line-height:1.45}
+
+.bottom-nav{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;width:calc(100% - 24px);display:flex;justify-content:space-around;padding:8px 10px;background:var(--bg);border:1px solid var(--hairline);border-radius:28px;box-shadow:0 10px 30px -12px rgba(62,50,32,.3)}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:var(--ink-3);font:600 11px var(--font-u);padding:5px 2px}
+.bnav-item .bi{padding:5px 15px;border-radius:99px;font-size:17px;line-height:1}
+.bnav-item.active{color:var(--forest)}
+.bnav-item.active .bi{background:var(--chip-bg);box-shadow:var(--neu-in)}
+.note{max-width:393px;color:#9BA0AE;font-size:12.5px;line-height:1.6;text-align:center}
+.note b{color:#DDE0EA;font-weight:600}
+</style></head>
+<body>
+<div class="stage-h">Baseline · finly as it ships today</div>
+<div class="phone"><div class="scroll">
+  <div class="statusbar"><span>9:41</span><span>􀙇 􀙨 􀛨</span></div>
+  <div class="topbar">
+    <div class="topbar-left"><div class="brandmark">🌳</div><div class="page-title">This cycle</div></div>
+    <div style="display:flex;align-items:center;gap:7px"><span class="cycle-badge">Nov 1 – 30</span><button class="icon-btn">⚙</button></div>
+  </div>
+  <div class="section">
+    <div class="hero glass">
+      <div class="hero-label">Left to spend</div>
+      <div class="hero-amount">€842.30</div>
+      <div class="hero-sub">11 days left · €76.57 a day</div>
+      <div class="progress-track"><div class="progress-fill" style="width:54%"></div></div>
+      <div class="progress-meta"><span>€1,007.70 spent</span><span>€1,850.00 budget</span></div>
+      <span class="pill green">✓ On track</span>
+    </div>
+    <div class="stats-row">
+      <div class="stat-box glass-soft"><div class="stat-lbl">Spent</div><div class="stat-val">€1,008</div></div>
+      <div class="stat-box glass-soft"><div class="stat-lbl">Saved</div><div class="stat-val">€420</div></div>
+      <div class="stat-box glass-soft"><div class="stat-lbl">Invested</div><div class="stat-val">€250</div></div>
+    </div>
+    <div class="quick-tiles">
+      <button class="quick-tile"><div class="qt-ic">＋</div><div class="qt-lbl">Add</div></button>
+      <button class="quick-tile"><div class="qt-ic">⤓</div><div class="qt-lbl">Import</div></button>
+      <button class="quick-tile"><div class="qt-ic">◉</div><div class="qt-lbl">Scan</div></button>
+      <button class="quick-tile"><div class="qt-ic">◎</div><div class="qt-lbl">Plan</div></button>
+    </div>
+    <div class="glass-soft card-pad">
+      <div class="card-head"><span>Recent</span><span>See all</span></div>
+      <div class="txn-row"><div class="txn-ic" style="background:rgba(46,107,63,.16);color:#2E6B3F">🛒</div><div><div class="txn-name">Billa</div><div class="txn-date">Today</div></div><div class="txn-amt">−€34.20</div></div>
+      <div class="txn-row"><div class="txn-ic" style="background:rgba(168,86,56,.16);color:#A85638">🍴</div><div><div class="txn-name">Wolt</div><div class="txn-date">Yesterday</div></div><div class="txn-amt">−€18.90</div></div>
+      <div class="txn-row"><div class="txn-ic" style="background:rgba(45,122,112,.16);color:#2D7A70">✈</div><div><div class="txn-name">ÖBB</div><div class="txn-date">17 Nov</div></div><div class="txn-amt">−€29.00</div></div>
+      <div class="txn-row"><div class="txn-ic" style="background:rgba(107,90,138,.16);color:#6B5A8A">↻</div><div><div class="txn-name">Netflix</div><div class="txn-date">16 Nov</div></div><div class="txn-amt">−€13.99</div></div>
+    </div>
+    <div class="insight glass-soft">
+      <div class="insight-ic">⚠</div>
+      <div><div class="insight-t">Eating out is over budget</div><div class="insight-b">€248.90 of €220 — €28.90 above. Three Wolt orders this week.</div></div>
+    </div>
+    <div class="section-label">Spending</div>
+    <div class="cat-row glass-soft"><div class="cat-ic" style="background:rgba(46,107,63,.16);color:#2E6B3F">🛒</div><div><div class="cat-name">Groceries</div><div class="cat-sub">of €380.00</div></div><div class="cat-amt">€312.40</div></div>
+    <div class="cat-row glass-soft"><div class="cat-ic" style="background:rgba(168,86,56,.16);color:#A85638">🍴</div><div><div class="cat-name">Eating out</div><div class="cat-sub">of €220.00</div></div><div class="cat-amt" style="color:var(--neg)">€248.90</div></div>
+    <div class="cat-row glass-soft"><div class="cat-ic" style="background:rgba(154,90,120,.16);color:#9A5A78">👜</div><div><div class="cat-name">Shopping</div><div class="cat-sub">of €250.00</div></div><div class="cat-amt">€207.90</div></div>
+    <div class="cat-row glass-soft"><div class="cat-ic" style="background:rgba(45,122,112,.16);color:#2D7A70">✈</div><div><div class="cat-name">Travel</div><div class="cat-sub">of €180.00</div></div><div class="cat-amt">€142.00</div></div>
+    <div class="cat-row glass-soft"><div class="cat-ic" style="background:rgba(107,90,138,.16);color:#6B5A8A">↻</div><div><div class="cat-name">Subscriptions</div><div class="cat-sub">of €100.00</div></div><div class="cat-amt">€96.50</div></div>
+  </div>
+</div>
+<div class="bottom-nav">
+  <button class="bnav-item active"><span class="bi">◧</span><span>Cycle</span></button>
+  <button class="bnav-item"><span class="bi">↻</span><span>History</span></button>
+  <button class="bnav-item"><span class="bi">◈</span><span>Invest</span></button>
+  <button class="bnav-item"><span class="bi">✦</span><span>Finly</span></button>
+  <button class="bnav-item"><span class="bi">⚙</span><span>Settings</span></button>
+</div>
+</div>
+<div class="note">The control. Every card is a <b>26px-radius glass panel</b> floating on its own diffuse shadow, separated by 8–16px gaps. One elevation, one radius, a 54px hero, and 11 stacked panels — which is what reads as <b>raw</b>: nothing is grouped, so nothing has hierarchy.</div>
+</body></html>

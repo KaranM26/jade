@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════
-// FINLY CLOUD - "merchant-dict" Edge Function
+// JADE CLOUD - "merchant-dict" Edge Function
 // Privacy-preserving crowd dictionary: PUBLIC merchant names → most-common
 // category. Clients check this before spending an AI call; contributions are
 // heavily filtered and only promoted with k-anonymity.
@@ -59,7 +59,7 @@ async function sha256hex(s: string): Promise<string> {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   try {
-    // caller must be a signed-in Finly user
+    // caller must be a signed-in Jade user
     const authed = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_ANON_KEY")!,

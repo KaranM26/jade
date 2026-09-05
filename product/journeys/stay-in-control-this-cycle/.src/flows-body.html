@@ -1,0 +1,41 @@
+<h1>Flow deep dives</h1>
+<p class="lede">Eleven flows, specified one at a time. The four phase documents settle <em>why</em>; these settle <em>what</em> — screen by screen, state by state, with the competitor pattern each one borrows and the exact code that changes. Build from these.</p>
+<p class="meta">Drafted 2026-07-30 · derived from 03-blueprint.html · patterns from <a href="../../../research/mobbin-patterns.html">the research</a></p>
+
+<h2>The eleven</h2>
+<p>Flows 01–07 are the spine, in journey order. Flows 08–11 are the modules that branch off it — each is its own journey in the portfolio, specified here at the depth needed to build, not to re-map.</p>
+
+<div class="tw"><table>
+<thead><tr><th class="num">#</th><th>Flow</th><th>Stage</th><th>The question it answers</th><th>State today</th><th>Pass</th></tr></thead>
+<tbody>
+<tr><td class="num">01</td><td><a href="01-onboarding.html"><strong>Onboarding</strong></a></td><td>2</td><td>“Is this going to fit my money?”</td><td><span class="b b-built">11 steps built</span> · the skip is a dead end</td><td>2</td></tr>
+<tr><td class="num">02</td><td><a href="02-connect-data.html"><strong>Get the money in</strong></a></td><td>2</td><td>“Is my bank supported? Is this safe?”</td><td><span class="b b-partial">4 rails built</span> · no trust screen</td><td>2</td></tr>
+<tr><td class="num">03</td><td><a href="03-verdict.html"><strong>The verdict</strong></a></td><td>3</td><td>“Can I spend this €40 — yes or no?”</td><td><span class="b b-drift">drift</span> · answers the payday mood at every moment</td><td>1</td></tr>
+<tr><td class="num">04</td><td><a href="04-trust-and-correct.html"><strong>Trust and correct</strong></a></td><td>4</td><td>“Why is the number <em>this</em>?”</td><td><span class="b b-partial">loop closes</span> · but must be discovered</td><td>2</td></tr>
+<tr><td class="num">05</td><td><a href="05-ask-jade.html"><strong>Ask Jade</strong></a></td><td>5</td><td>“What do I actually <em>do</em> about it?”</td><td><span class="b b-built">executes</span> · opens on a blank box, no undo</td><td>3</td></tr>
+<tr><td class="num">06</td><td><a href="06-cycle-close.html"><strong>Cycle close and recap</strong></a></td><td>6</td><td>“Did I do OK — better than last time?”</td><td><span class="b b-missing">nothing accumulates</span></td><td>3</td></tr>
+<tr><td class="num">07</td><td><a href="07-lapse-return.html"><strong>Lapse and return</strong></a></td><td>7–8</td><td>“Is this still worth it?”</td><td><span class="b b-missing">missing</span> · both ends of the failure</td><td>1 + 4</td></tr>
+<tr><td class="num">08</td><td><a href="08-invest.html"><strong>Invest</strong></a></td><td>J5</td><td>“Should I be doing something with what’s left?”</td><td><span class="b b-built">built</span> · Portfolio, Watchlist, Discover, Pulse</td><td>5</td></tr>
+<tr><td class="num">09</td><td><a href="09-paywall.html"><strong>Paywall</strong></a></td><td>J10</td><td>“Is this worth money?”</td><td><span class="b b-partial">half</span> · <code>paywallSoon()</code> is a placeholder</td><td>5</td></tr>
+<tr><td class="num">10</td><td><a href="10-identity.html"><strong>Identity</strong></a></td><td>J12</td><td>“Can I make this feel like mine?”</td><td><span class="b b-partial">shipped, scattered</span></td><td>5</td></tr>
+<tr><td class="num">11</td><td><a href="11-adjacent.html"><strong>Adjacent modules</strong></a></td><td>J6–J9</td><td>Debt · Subscriptions · Smart Shop · Learn</td><td><span class="b b-built">three built</span> · Learn is an empty registry</td><td>later</td></tr>
+</tbody></table></div>
+
+<h2>How every flow document is laid out</h2>
+<p>Same seven sections, in the same order, so you can read any of them by skipping to the part you need.</p>
+<div class="grid">
+  <div class="card"><h3><span class="n">01</span> The job</h3><p>Who is here, what triggered it, what state they arrive in, and what “done” looks like from their side.</p></div>
+  <div class="card"><h3><span class="n">02</span> Patterns borrowed</h3><p>The competitor screens this flow takes from — what they do, what Jade takes, and <strong>what Jade refuses</strong>, which is the more important column.</p></div>
+  <div class="card"><h3><span class="n">03</span> Screen by screen</h3><p>Every screen and state, what it answers, its one primary action, and what it must never do.</p></div>
+  <div class="card"><h3><span class="n">04</span> Copy</h3><p>The actual strings, in English, with the German constraint noted where it bites. All user-facing copy runs through the <code>{app}</code> token — never hardcode “Jade”.</p></div>
+  <div class="card"><h3><span class="n">05</span> Code that changes</h3><p>File, function, and the kind of change. Grounded in what is actually there today, not in what would be nice.</p></div>
+  <div class="card"><h3><span class="n">06</span> Edge and failure</h3><p>Empty, first-run, slow, offline, partial, denied, stale. Named, with what shows.</p></div>
+  <div class="card"><h3><span class="n">07</span> Done when</h3><p>A walkable checklist. Written against demo mode wherever demo mode can carry it.</p></div>
+</div>
+
+<div class="callout c-warn">
+  <span class="ct">House rules that bind every flow below</span>
+  <p><strong>Only <code>eq</code> and <code>in</code> are real query filters</strong> in the local shim — any other operator in an update or delete silently does the wrong thing. <strong>Dates are ISO strings compared lexically</strong>; never mix <code>Date</code> objects into stored dates. <strong><code>esc()</code> everything reaching HTML</strong>, and JS-escape before <code>esc()</code> for inline <code>onclick</code> arguments — merchant names are third-party data. <strong>New local tables need three registrations</strong>: <code>emptyDB()</code>, the boot <code>Promise.all</code>, and the demo DB. <strong>Nothing new leaves the device</strong> without an explicit decision.</p>
+</div>
+
+FOOTER: product/journeys/stay-in-control-this-cycle/flows/index.html &middot; /journey skill

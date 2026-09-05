@@ -1,0 +1,74 @@
+<h1>Flow 11 · Adjacent modules</h1>
+<p class="lede">Four journeys that hang off the spine: Debt, Subscriptions, Smart Shop and Learn. Three are built and need connecting rather than building; the fourth is a validated scaffold with a deliberately empty registry. Each is specified here at the depth needed to decide what to do — not re-mapped, because none of them is the job the product is for.</p>
+<p class="meta">Journeys J6–J9 · after Pass 4 · code: debt module, subs audit, Smart Shop, <code>_shared/country_kb/*</code></p>
+
+<div class="callout c-note">
+  <span class="ct">The shared question</span>
+  <p>All four modules are <strong>opt-in and module-gated</strong> — <code>enabled_modules</code>, set by <code>journeyPreset()</code> at onboarding and editable in Settings. The design decision that matters for every one of them is the same: <em>where does it touch the spine?</em> A module with no connection to the cycle number is a feature nobody opens twice.</p>
+</div>
+
+<h2>J6 · Debt <span class="b b-built">built</span></h2>
+<div class="tw"><table>
+<thead><tr><th>Field</th><th>Detail</th></tr></thead>
+<tbody>
+<tr><td>Job</td><td>“Track what I lent my sister” — and what I owe.</td></tr>
+<tr><td>Built</td><td>Debts, balances, and <strong>send-to-debt linking</strong>: a transaction can be attributed to a debt, so paying it down shows up as paying it down rather than as spending.</td></tr>
+<tr><td>Spine connection</td><td><strong>Strong, and already there.</strong> Send-to-debt is one of the actions <code>runAIActions()</code> can execute — Jade can move money at a debt on request, which is wedge #2 applied to the most emotionally loaded money in the app.</td></tr>
+<tr><td>Gap</td><td>A debt never appears on the cycle verdict. Someone with a €5,000 family debt and €253 headroom is being told something incomplete.</td></tr>
+<tr><td>Change</td><td>One line, opt-in per debt: “{amt} owed to {name}” under the verdict, if the user marks it as claiming their headroom. <strong>Opt-in</strong> — for some people this belongs in the number and for others it emphatically doesn’t, and the app doesn’t get to decide.</td></tr>
+<tr><td>Never</td><td>Interest calculations, repayment schedules, or anything resembling debt advice.</td></tr>
+</tbody></table></div>
+
+<h2>J7 · Subscriptions <span class="b b-built">built</span></h2>
+<div class="tw"><table>
+<thead><tr><th>Field</th><th>Detail</th></tr></thead>
+<tbody>
+<tr><td>Job</td><td>“What am I paying for that I forgot about?”</td></tr>
+<tr><td>Built</td><td>Detection from imported transactions — same merchant, stable amount, several months. “More expensive” means the latest charge is &gt;12% above the previous. Dismissable per row for anything that isn’t really a subscription, and Jade can tidy the list on request.</td></tr>
+<tr><td>Spine connection</td><td><strong>Stage 6.</strong> It is a sub-journey of cycle close — the natural moment to ask what is leaking is the moment the cycle is being judged.</td></tr>
+<tr><td>Gap</td><td>The audit has to be found. It is not part of the close.</td></tr>
+<tr><td>Change</td><td>Feed it into <a href="06-cycle-close.html">recap card 3, “the surprise”</a>: a subscription that rose this cycle is exactly the thing the actor didn’t notice. <strong>The module doesn’t need a new surface — it needs a slot in one that already interrupts.</strong></td></tr>
+<tr><td>Never</td><td>Offering to cancel on their behalf. Jade has no such rail, and implying one would be the ROI lie in another form.</td></tr>
+</tbody></table></div>
+
+<h2>J8 · Smart Shop <span class="b b-built">built</span></h2>
+<div class="tw"><table>
+<thead><tr><th>Field</th><th>Detail</th></tr></thead>
+<tbody>
+<tr><td>Job</td><td>“What do I need before I run out?”</td></tr>
+<tr><td>Built</td><td>Pantry items, a shopping list, and pantry actions in <code>runAIActions()</code> — the earliest place the executing assistant was proven, which is worth remembering.</td></tr>
+<tr><td>Spine connection</td><td><strong>Weak, and honestly so.</strong> It touches groceries, the largest discretionary category for this actor, but it is a household-management job rather than a money-control one.</td></tr>
+<tr><td>Change</td><td>None planned. Leave it working and module-gated.</td></tr>
+<tr><td>Watch for</td><td>Scope creep. Smart Shop is fun and it is not the spine. If it starts accruing features while Passes 1–4 are open, that is the drift signal.</td></tr>
+</tbody></table></div>
+
+<h2>J9 · Learn — country education <span class="b b-missing">not built</span></h2>
+<div class="tw"><table>
+<thead><tr><th>Field</th><th>Detail</th></tr></thead>
+<tbody>
+<tr><td>Job</td><td>“What does this mean for my tax? What are the rules where I live?”</td></tr>
+<tr><td>Built</td><td>The <em>scaffold</em>: <code>_shared/country_kb/</code> with types, a mechanical validation gate (52/52 green), and deterministic keyword routing shared by <code>ask-finly</code> and <code>analyze-portfolio</code>, so the facts the model is given are identical everywhere. <strong>The registry is deliberately empty.</strong></td></tr>
+<tr><td>Why empty</td><td>Because wrong tax information in an AT/DE finance app is not a bug, it is a liability — and a half-populated registry is worse than none, since it makes the empty parts look like absence of rules rather than absence of content.</td></tr>
+<tr><td>Spine connection</td><td>Monthly check-in and chat. It answers questions the actor already asks; it does not create a surface.</td></tr>
+<tr><td>To ship</td><td>Populate one country with a small number of entries that are <strong>certainly</strong> true and slow to change, and only for questions users actually ask. Every entry needs a source and a review date. This is a research task, not an engineering one.</td></tr>
+<tr><td>Never</td><td>Model-generated tax content. The whole point of the registry is that the facts are curated and the model only phrases them.</td></tr>
+</tbody></table></div>
+
+<h2>Cross-cutting: the module set</h2>
+<p><code>journeyPreset()</code> proposes modules from income, stability, goal and gap; step 10 of onboarding shows the proposal and lets the user change it — <em>no more silent auto-assign</em>, which was the right call. Two small things:</p>
+<ul class="chk">
+  <li>The Modules settings page should say what each module <em>does to the cycle number</em>, not just what it is. “Debt — track what you owe, and optionally count it against your headroom” is a decision; “Debt” is a label.</li>
+  <li>Turning a module off must never delete its data. Off means hidden. <span class="assumption">ASSUMPTION: this is the current behaviour — worth confirming before the Modules page is touched, because the opposite is unrecoverable.</span></li>
+</ul>
+
+<h2>Done when</h2>
+<ul class="chk">
+  <li>A debt marked as claiming headroom appears as one line under the verdict, and unmarking it removes the line and restores the number.</li>
+  <li>A subscription that rose more than 12% this cycle appears as recap card 3.</li>
+  <li>Smart Shop is unchanged and still works.</li>
+  <li>The country KB registry is either empty or every entry has a source and a review date — no middle state.</li>
+  <li>Each row on the Modules page says what the module changes, not just what it is called.</li>
+  <li>Turning a module off and on again returns all of its data.</li>
+</ul>
+
+FOOTER: product/journeys/stay-in-control-this-cycle/flows/11-adjacent.html &middot; /journey skill
