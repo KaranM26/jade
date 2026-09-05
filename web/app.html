@@ -2391,7 +2391,10 @@ function makeDemoSb(){
     }),
     pantry_items:[{id:uid(),user_id:USERX.id,emoji:'🥛',name:'Milk',freq_days:5,last_bought:plusDays(-3),price:1.39,created_at:iso(dayIn(3,0))},{id:uid(),user_id:USERX.id,emoji:'🍞',name:'Bread',freq_days:4,last_bought:plusDays(-2),price:2.20,created_at:iso(dayIn(3,1))},{id:uid(),user_id:USERX.id,emoji:'🥚',name:'Eggs',freq_days:10,last_bought:plusDays(-9),price:3.49,created_at:iso(dayIn(3,2))},{id:uid(),user_id:USERX.id,emoji:'☕',name:'Coffee beans',freq_days:21,last_bought:plusDays(-19),price:8.99,created_at:iso(dayIn(3,3))}],
     custom_categories:[],
-    holdings:[{id:uid(),user_id:USERX.id,symbol:'VWCE',name:'Vanguard FTSE All-World',qty:12,buy_price:105.2,current_price:118.4,currency:'EUR',created_at:iso(plusDays(-190))},{id:uid(),user_id:USERX.id,symbol:'AAPL',name:'Apple Inc.',qty:5,buy_price:180,current_price:212.5,currency:'EUR',created_at:iso(plusDays(-160))}],
+    // VWCE carries a confirmed purchase date well over a year back, so the annualised
+    // line has something to render; AAPL is deliberately left UNCONFIRMED, which is what
+    // every holding entered before this feature looks like.
+    holdings:[{id:uid(),user_id:USERX.id,symbol:'VWCE',name:'Vanguard FTSE All-World',qty:12,buy_price:105.2,current_price:118.4,currency:'EUR',buy_date:plusDays(-575),buy_date_confirmed:true,created_at:iso(plusDays(-190))},{id:uid(),user_id:USERX.id,symbol:'AAPL',name:'Apple Inc.',qty:5,buy_price:180,current_price:212.5,currency:'EUR',buy_date:null,buy_date_confirmed:false,created_at:iso(plusDays(-160))}],
     bank_connections:[{id:uid(),user_id:USERX.id,session_id:'demo',account_uid:'demo-acc-1',bank_name:'Erste Bank',bank_country:'AT',account_name:'Girokonto',iban_masked:'····4821',currency:'EUR',valid_until:iso(plusDays(60)),last_synced:iso(plusDays(0)),balance:3920.55,balance_at:iso(plusDays(0)),balance_type:'CLBD',balance_all:[{type:'CLBD',amount:3920.55},{type:'ITAV',amount:5920.55}],account_type:'CACC',account_usage:'PRIV',created_at:iso(plusDays(-120))},{id:uid(),user_id:USERX.id,session_id:'demo',account_uid:'demo-acc-2',bank_name:'Erste Bank',bank_country:'AT',account_name:'Kreditkarte',iban_masked:'····7733',currency:'EUR',valid_until:iso(plusDays(60)),last_synced:iso(plusDays(0)),balance:-240.10,balance_at:iso(plusDays(0)),balance_type:'CLBD',balance_all:[{type:'CLBD',amount:-240.10}],account_type:'CARD',account_usage:'PRIV',created_at:iso(plusDays(-119))}],
     subscription_overrides:[],
     watchlist:[{id:uid(),user_id:USERX.id,symbol:'VUSA',name:'Vanguard S&P 500',note:'Tracks the S&P 500, TER 0.07%. Broad US large-cap.',created_at:iso(plusDays(-55))},{id:uid(),user_id:USERX.id,symbol:'NVDA',name:'NVIDIA',note:'Watching after the latest earnings.',created_at:iso(plusDays(-50))}],
@@ -4466,6 +4469,17 @@ const STRINGS={
     'pf.invested':'Invested','pf.pl':'Profit / loss','pf.holdings':'Holdings','pf.refresh':'Refresh prices','pf.livePrices':'Live prices · Grow',
     'pf.addHolding':'Add holding','pf.editHolding':'Edit holding','pf.footnote':'Tap a stock to open its 3-month chart and key stats. {app} tracks and explains, it does not advise.',
     'sd.stats':'Key stats','sd.about':'About','sd.eps':'EPS','sd.pe':'P/E ratio','sd.mktcap':'Market cap','sd.divYield':'Dividend yield','sd.profitMargin':'Profit margin','sd.beta':'Beta','sd.wk52':'52-week range','sd.sector':'Sector','sd.dayChange':'Day','sd.threeMoChange':'3-mo','sd.loading':'Loading market data…','sd.noData':'No market data available right now.','sd.noFundamentals':'Fundamentals aren’t published for funds and ETFs, but the price chart above is live.','sd.viaListing':'Company figures are from the {sym} listing, reported in {cur}. The price and chart above are your own listing.','sd.noFundListing':'Our data provider doesn’t publish per-share fundamentals for this listing, which is common outside US exchanges. The price chart above is live.','sd.editHolding':'Edit holding','sd.delayed':'Prices and fundamentals may be delayed and are for information only, not investment advice.','sd.read':'{app}’s read','sd.moved':'What moved it','sd.reading':'Reading the numbers…','sd.getRead':'Get {app}’s read','sd.readLimit':'That’s all your stock reads for now. Resets {date}.','sd.readError':'Could not load a read right now. Tap to try again.',
+    // ── purchase date · how long a holding has been held, and over what period the return happened ──
+    'hold.since':'Since you bought','hold.dateLbl':'Purchase date',
+    'hold.days.one':'{n} day','hold.days.other':'{n} days',
+    'hold.months.one':'{n} month','hold.months.other':'{n} months',
+    'hold.years.one':'{n} year','hold.years.other':'{n} years','hold.yearsMonths':'{y}y {m}m',
+    'hold.held':'held {d}','hold.bought':'bought {date}','hold.boughtApprox':'added {date}',
+    'hold.annual':'{pct} a year',
+    'hold.annualNote':'Annualised, assuming a single purchase on that date. A position built up over several buys will differ.',
+    'hold.futureDate':'A purchase date in the future is not a holding. Pick today or earlier.',
+    'hold.estimatedHint':'This holding has no purchase date yet, so the date shown is when it was added. Set the real one and the return figure gains a period.',
+    'hold.confirmDate':'Set the real purchase date',
     // ── price targets · "know when it hits my number" ──
     'pt.title':'Price alert','pt.set':'Alert me at a price','pt.addAnother':'Add a second alert','pt.remove':'Remove alert','pt.watching':'Watching for',
     'pt.whichSide':'Which way are you watching?','pt.above':'Rises to','pt.below':'Falls to',
@@ -4987,6 +5001,17 @@ const STRINGS={
     'pf.invested':'Investiert','pf.pl':'Gewinn / Verlust','pf.holdings':'Positionen','pf.refresh':'Kurse aktualisieren','pf.livePrices':'Live-Kurse · Grow',
     'pf.addHolding':'Position hinzufügen','pf.editHolding':'Position bearbeiten','pf.footnote':'Tippe auf eine Aktie für den 3-Monats-Chart und die Kennzahlen. {app} trackt und erklärt, es berät nicht.',
     'sd.stats':'Kennzahlen','sd.about':'Über','sd.eps':'Gewinn/Aktie','sd.pe':'KGV','sd.mktcap':'Marktkap.','sd.divYield':'Dividendenrendite','sd.profitMargin':'Gewinnmarge','sd.beta':'Beta','sd.wk52':'52-Wochen-Spanne','sd.sector':'Sektor','sd.dayChange':'Tag','sd.threeMoChange':'3 Mon.','sd.loading':'Marktdaten werden geladen…','sd.noData':'Momentan keine Marktdaten verfügbar.','sd.noFundamentals':'Für Fonds und ETFs werden keine Fundamentaldaten veröffentlicht, aber der Kursverlauf oben ist live.','sd.viaListing':'Unternehmenskennzahlen stammen von der Notierung {sym} und werden in {cur} ausgewiesen. Kurs und Verlauf oben beziehen sich auf deine Notierung.','sd.noFundListing':'Unser Datenanbieter veröffentlicht für diese Börsennotierung keine Kennzahlen je Aktie, was außerhalb US-Börsen häufig vorkommt. Der Kursverlauf oben ist live.','sd.editHolding':'Position bearbeiten','sd.delayed':'Kurse und Fundamentaldaten können verzögert sein und dienen nur zur Information, keine Anlageberatung.','sd.read':'{app}s Einschätzung','sd.moved':'Was den Kurs bewegt hat','sd.reading':'Analysiere die Zahlen…','sd.getRead':'{app}s Einschätzung holen','sd.readLimit':'Das waren deine Aktien-Einschätzungen für jetzt. Zurückgesetzt am {date}.','sd.readError':'Einschätzung konnte gerade nicht geladen werden. Zum erneuten Versuch tippen.',
+    // ── Kaufdatum · wie lange eine Position gehalten wird und über welchen Zeitraum die Rendite entstand ──
+    'hold.since':'Seit dem Kauf','hold.dateLbl':'Kaufdatum',
+    'hold.days.one':'{n} Tag','hold.days.other':'{n} Tage',
+    'hold.months.one':'{n} Monat','hold.months.other':'{n} Monate',
+    'hold.years.one':'{n} Jahr','hold.years.other':'{n} Jahre','hold.yearsMonths':'{y} J. {m} Mon.',
+    'hold.held':'seit {d}','hold.bought':'gekauft am {date}','hold.boughtApprox':'hinzugefügt am {date}',
+    'hold.annual':'{pct} pro Jahr',
+    'hold.annualNote':'Annualisiert, unter der Annahme eines einzigen Kaufs an diesem Datum. Eine über mehrere Käufe aufgebaute Position weicht davon ab.',
+    'hold.futureDate':'Ein Kaufdatum in der Zukunft ist keine Position. Wähle heute oder früher.',
+    'hold.estimatedHint':'Für diese Position gibt es noch kein Kaufdatum, gezeigt wird daher das Datum der Erfassung. Trage das echte ein, dann bekommt die Rendite einen Zeitraum.',
+    'hold.confirmDate':'Echtes Kaufdatum eintragen',
     // ── Kursziele · "sag mir, wenn es meine Zahl erreicht" ──
     'pt.title':'Kursalarm','pt.set':'Bei einem Kurs benachrichtigen','pt.addAnother':'Zweiten Alarm hinzufügen','pt.remove':'Alarm entfernen','pt.watching':'Beobachtet wird',
     'pt.whichSide':'In welche Richtung beobachtest du?','pt.above':'Steigt auf','pt.below':'Fällt auf',
@@ -7266,6 +7291,76 @@ function holdingCalc(h){
   const val=h.qty*h.current_price, cost=h.qty*h.buy_price, pl=val-cost;
   return{val,cost,pl,plp:cost>0?pl/cost*100:0};
 }
+// ── the purchase date: what makes a return figure mean something ───────────
+// "+18%" is a different fact over five months than over five years. Gap #7 of
+// the price-alert build plan, and a correctness fix in its own right.
+//
+// TWO kinds of date, deliberately not conflated:
+//   confirmed  — the user typed it. Exact; safe to annualise from.
+//   estimated  — no date was ever entered, so we fall back to created_at, which
+//                is when the ROW was made, not when the stock was bought. A
+//                local-first user never runs a migration, so this is the normal
+//                path for every holding that predates this feature, not an edge.
+// An estimated date is labelled as one and is never annualised off.
+function holdBuyDate(h){
+  const raw=h&&h.buy_date?String(h.buy_date).slice(0,10)
+           :(h&&h.created_at?String(h.created_at).slice(0,10):null);
+  if(!raw||!/^\d{4}-\d{2}-\d{2}$/.test(raw))return null;
+  return raw;
+}
+function holdDateConfirmed(h){return !!(h&&h.buy_date&&h.buy_date_confirmed);}
+// Whole days held, or null. A future date is not a holding period — it is a typo
+// or a row edited across a timezone, and either way there is nothing to report.
+function daysHeld(h){
+  const d=holdBuyDate(h); if(!d)return null;
+  const n=Math.floor((new Date(todayStr+'T00:00:00')-new Date(d+'T00:00:00'))/86400000);
+  return n>=0?n:null;
+}
+function heldLabel(days){
+  if(days==null)return'';
+  if(days<31)return plural(days,'hold.days');
+  const mo=Math.round(days/30.44);
+  if(mo<12)return plural(mo,'hold.months');
+  let y=Math.floor(days/365.25), m=Math.round((days-y*365.25)/30.44);
+  if(m>=12){y++;m=0;}                       // 729 days must not render as "1y 12m"
+  return m?t('hold.yearsMonths',{y,m}):plural(y,'hold.years');
+}
+// Annualised return. Only past a full year (below that the figure is arithmetic
+// noise dressed as insight), and only from a CONFIRMED date — annualising off a
+// created_at we invented would produce a confident number built on a guess.
+// Even then it assumes ONE purchase on that date, which a position built up over
+// time breaks; the UI says so rather than hiding it.
+function holdCagr(h){
+  const c=holdingCalc(h), d=daysHeld(h);
+  if(d==null||d<365||!holdDateConfirmed(h)||!(c.cost>0)||!(c.val>0))return null;
+  const r=(Math.pow(c.val/c.cost,365.25/d)-1)*100;
+  return Number.isFinite(r)?r:null;
+}
+// The block on the stock detail sheet: the exact change, and over how long.
+function holdDateLabel(iso){
+  if(!iso)return'';
+  const d=new Date(iso+'T00:00:00');
+  return d.toLocaleDateString(nameLoc(),
+    Object.assign({day:'numeric',month:'short'}, iso.slice(0,4)===todayStr.slice(0,4)?{}:{year:'numeric'}));
+}
+function holdSinceHtml(sym){
+  const h=HOLD.find(x=>String(x.symbol).toUpperCase()===String(sym||'').toUpperCase());
+  if(!h)return'';
+  const c=holdingCalc(h), d=daysHeld(h), date=holdBuyDate(h), conf=holdDateConfirmed(h);
+  const cagr=holdCagr(h), pos=c.pl>=0;
+  const meta=[d!=null?t('hold.held',{d:heldLabel(d)}):'',
+              date?t(conf?'hold.bought':'hold.boughtApprox',{date:holdDateLabel(date)}):''].filter(Boolean).join(' · ');
+  return`<div class="section-label" style="margin-top:14px">${ic('coins',13)}${t('hold.since')}</div>
+    <div class="glass-soft" style="padding:12px 13px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">
+        <span style="font-size:calc(17px * var(--ts));font-weight:800;font-family:var(--font-u);color:${pos?'var(--pos)':'var(--neg)'}">${pos?'+':'−'}${INVCUR}${Math.abs(c.pl).toFixed(2)} (${sPct(c.plp,1)})</span>
+        ${meta?`<span style="font-size:calc(11.5px * var(--ts));color:var(--ink-3)">${meta}</span>`:''}
+      </div>
+      ${cagr!=null?`<div style="font-size:calc(12px * var(--ts));color:var(--ink-2);margin-top:6px">${t('hold.annual',{pct:sPct(cagr,1)})}</div>
+        <div style="font-size:calc(10.5px * var(--ts));color:var(--ink-3);line-height:1.5;margin-top:3px">${t('hold.annualNote')}</div>`:''}
+      ${(!conf&&date)?`<button class="btn-sec" style="width:100%;margin-top:9px" onclick="openHoldingModal('${esc(h.id)}')">${t('hold.confirmDate')}</button>`:''}
+    </div>`;
+}
 // ══ Jade Finance: market data layer (3-month charts + fundamentals, Max-only) ══
 // Data comes from the 'market' edge fn (Alpha Vantage, server-cached, PUBLIC symbols
 // only). Series/fundamentals cached in-memory per session. For fundamentals the server
@@ -7908,6 +8003,7 @@ function renderStockDetail(){
       <button class="del-btn" onclick="closeStockDetail()" title="${t('common.close')}">✕</button>
     </div>
     <div class="sd-hero"><div class="sd-price" style="color:${col}">${price!=null?INVCUR+price.toFixed(2):'—'}</div><div style="text-align:right;line-height:1.7">${chg}</div></div>
+    ${holdSinceHtml(sym)}
     ${body}
     ${ptDetailHtml(sym)}
     ${hold?`<button class="btn-sec" style="width:100%;margin-top:12px" onclick="openHoldingModal('${hold.id}')">${t('sd.editHolding')}</button>`:''}
@@ -8209,7 +8305,7 @@ function renderPortfolio(){
       return`<div class="cat-row lift" onclick="openStockDetail('${esc(String(h.symbol).toUpperCase())}')">
         <div class="cat-main">
           <div class="cat-ic" style="background:var(--indigo-soft);color:var(--forest-2);font-size:calc(10.5px * var(--ts));font-weight:800;font-family:var(--font-u)">${esc(h.symbol.slice(0,5))}</div>
-          <div class="cat-name-wrap"><div class="cat-name">${esc(h.name||h.symbol)}</div><div class="cat-count">${(+h.qty).toLocaleString()} × ${INVCUR}${(+h.current_price).toFixed(2)} · ${t('pf.paid')} ${INVCUR}${(+h.buy_price).toFixed(2)}</div>${ptMarker(h.symbol)}</div>
+          <div class="cat-name-wrap"><div class="cat-name">${esc(h.name||h.symbol)}</div><div class="cat-count">${(+h.qty).toLocaleString()} × ${INVCUR}${(+h.current_price).toFixed(2)} · ${t('pf.paid')} ${INVCUR}${(+h.buy_price).toFixed(2)}${(()=>{const d=daysHeld(h);return d!=null?` · ${t('hold.held',{d:heldLabel(d)})}`:'';})()}</div>${ptMarker(h.symbol)}</div>
           ${sparkCell(h.symbol)}
           <div class="cat-right"><div class="cat-amount">${INVCUR}${c.val.toFixed(2)}</div><div style="font-size:calc(11px * var(--ts));font-weight:700;color:${c.pl>=0?'var(--pos)':'var(--neg)'}">${c.pl>=0?'+':''}${INVCUR}${c.pl.toFixed(2)} (${c.plp>=0?'+':''}${c.plp.toFixed(1)}%)</div></div>
           <div class="cat-chev">${ic('chev',13)}</div>
@@ -8251,7 +8347,11 @@ function openHoldingModal(id){
       <div class="form-group"><label>${t('pf.symbol')}</label><input id="h-sym" placeholder="VWCE" maxlength="8" value="${h?esc(h.symbol):''}" style="text-transform:uppercase"></div>
       <div class="form-group"><label>${t('pf.nameOpt')}</label><input id="h-name" placeholder="Vanguard FTSE All-World" value="${h?esc(h.name):''}"></div>
     </div>
-    <div class="form-group"><label>${t('pf.qty')}</label><input id="h-qty" type="number" step="any" placeholder="10" value="${h?h.qty:''}"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+      <div class="form-group"><label>${t('pf.qty')}</label><input id="h-qty" type="number" step="any" placeholder="10" value="${h?h.qty:''}"></div>
+      <div class="form-group"><label>${t('hold.dateLbl')}</label><input id="h-date" type="date" max="${todayStr}" value="${h?(holdBuyDate(h)||todayStr):todayStr}"></div>
+    </div>
+    ${(h&&!holdDateConfirmed(h))?`<div style="font-size:calc(11px * var(--ts));color:var(--ink-3);margin:-2px 0 2px;line-height:1.5">${t('hold.estimatedHint')}</div>`:''}
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
       <div class="form-group"><label>${t('pf.avgBuy',{cur:INVCUR.trim()})}</label><input id="h-buy" type="number" step="any" placeholder="98.50" value="${h?h.buy_price:''}"></div>
       <div class="form-group"><label>${t('pf.curPrice',{cur:INVCUR.trim()})}</label><input id="h-cur" type="number" step="any" placeholder="${marketEnabled()?t('pf.auto'):'112.30'}" value="${h?h.current_price:''}"></div>
@@ -8268,8 +8368,12 @@ async function saveHolding(id){
     qty:parseFloat(document.getElementById('h-qty').value),
     buy_price:parseFloat(document.getElementById('h-buy').value),
     current_price:curRaw===''?NaN:parseFloat(curRaw),
+    // Typed by hand, so it is a real purchase date, not the created_at estimate.
+    buy_date:(document.getElementById('h-date').value||'').slice(0,10)||todayStr,
+    buy_date_confirmed:true,
   };
   if(!row.symbol||!row.qty||row.qty<=0||isNaN(row.buy_price)){toastWarn(t('pf.alert.fill'));return;}
+  if(row.buy_date>todayStr){toastWarn(t('hold.futureDate'));return;} // ISO strings compare lexically
   // current price left blank → auto-fill the latest quote (Max/live-prices); if that's
   // unavailable (gated/rate-limited) fall back to the buy price (0% P/L until a refresh).
   if(isNaN(row.current_price)){
