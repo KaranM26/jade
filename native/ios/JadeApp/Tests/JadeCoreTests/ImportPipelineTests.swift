@@ -68,6 +68,30 @@ struct ImportPipelineTests {
         #expect(db.transactions.contains { $0.excluded == true }, "the excluded flag has to survive")
     }
 
+    @Test("the bank connection carries both of its dates across")
+    func bankConnectionSurvives() throws {
+        let db = try DeviceStore.decode(portableFile: try Self.portableFileBytes(),
+                                        passphrase: Self.fixture.portable.passphrase).db
+        let bank = try #require(db.bankConnections.first)
+        #expect(bank.bankName == "Erste Bank")
+        #expect(bank.lastSynced == "2026-08-30T07:15:00.000Z", "how old the number is")
+        #expect(bank.validUntil == "2026-09-12T00:00:00.000Z", "when the bank stops answering")
+        // and both dates are READ, not merely stored: one dates the hero, the
+        // other raises the consent banner above it.
+        let now = try #require(Vectors.instant("2026-09-06T10:00:00Z"))
+        let fresh = { (at: Date) in
+            Freshness.evaluate(transactions: db.transactions, banks: db.bankConnections, now: at)
+        }
+        // D1's bank boundary is "past 7 days", so a sync exactly 7 days old is
+        // still current. A day later it is not.
+        #expect(fresh(now).state == .fresh)
+        #expect(fresh(now.addingTimeInterval(86_400)).state == .stale)
+        let consent = try #require(Consent.evaluate(banks: db.bankConnections, now: now))
+        #expect(consent.state == .warning)
+        #expect(consent.days == 6)
+        #expect(consent.bank == "Erste Bank")
+    }
+
     @Test("custom categories reach the total, or their spend disappears")
     func customCategoriesAreSummed() throws {
         let db = try DeviceStore.decode(portableFile: try Self.portableFileBytes(),
