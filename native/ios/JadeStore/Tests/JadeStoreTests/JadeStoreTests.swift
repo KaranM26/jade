@@ -22,6 +22,13 @@ struct JadeStoreTests {
         let plaintext_sha256: String
         let plaintext_utf8_bytes: Int
         let localstorage_keys: LocalStorageKeys
+        /// v2 — the passphrase-sealed backup the native app imports.
+        let portable: Portable
+
+        struct Portable: Decodable {
+            let passphrase: String
+            let store: JadeStore.Envelope
+        }
 
         struct LocalStorageKeys: Decodable {
             let store: String
@@ -267,5 +274,61 @@ struct JadeStoreTests {
         #expect(JadeStore.Keys.store(uid: v.uid) == v.localstorage_keys.store)
         #expect(JadeStore.Keys.secretFallback(uid: v.uid) == v.localstorage_keys.secret_fallback)
         #expect(JadeStore.Keys.biometricFlag(uid: v.uid) == v.localstorage_keys.bio_flag)
+    }
+
+    // ── v2: the portable, passphrase-sealed envelope ──────────────────────
+    // The at-rest store (v1) is sealed with the device secret and opens only on
+    // the device that made it. v2 is what lets the native app read data the
+    // browser build wrote — so these check the format the import flow rests on.
+
+    @Test("a v2 portable envelope opens with its passphrase, to the same bytes")
+    func portableEnvelopeOpens() throws {
+        let v = Self.vectors
+        let plaintext = try JadeStore.open(envelope: v.portable.store, secret: v.portable.passphrase)
+        #expect(Self.sha256Hex(plaintext) == v.plaintext_sha256,
+                "the portable envelope must decrypt to the same bytes as the device store")
+    }
+
+    @Test("a v2 envelope carries its own round count, and it is higher than v1's")
+    func portableRoundsAreExplicit() {
+        let p = Self.vectors.portable
+        #expect(p.store.v == 2)
+        #expect(p.store.it == JadeStore.passphraseRounds)
+        #expect(JadeStore.passphraseRounds > JadeStore.deviceRounds,
+                "a passphrase has far less entropy than a random key; the work factor carries the difference")
+    }
+
+    @Test("a v1 envelope still answers 150,000 rounds, whatever the default becomes")
+    func v1RoundsAreFrozen() {
+        let v1 = JadeStore.Envelope(v: 1, salt: "", iv: "", ct: "")
+        #expect(v1.rounds == JadeStore.deviceRounds)
+        #expect(v1.rounds == 150_000, "every store already on disk depends on this number not moving")
+    }
+
+    @Test("a v2 envelope with an out-of-range round count is refused, not clamped")
+    func junkRoundsAreRefused() {
+        // Clamping would silently derive a different key and surface as an
+        // indistinguishable "wrong passphrase" — a corrupt file must say so.
+        #expect(JadeStore.Envelope(v: 2, it: 10, salt: "", iv: "", ct: "").rounds == nil)
+        #expect(JadeStore.Envelope(v: 2, it: 9_000_000, salt: "", iv: "", ct: "").rounds == nil)
+        #expect(JadeStore.Envelope(v: 2, it: nil, salt: "", iv: "", ct: "").rounds == nil)
+    }
+
+    @Test("a wrong passphrase fails closed on a portable envelope")
+    func portableWrongPassphrase() {
+        let p = Self.vectors.portable
+        #expect(throws: JadeStore.StoreError.decryptionFailed) {
+            _ = try JadeStore.open(envelope: p.store, secret: p.passphrase + "x")
+        }
+    }
+
+    @Test("Swift can seal a portable envelope and open it again")
+    func swiftSealsPortable() throws {
+        let plaintext = Data(#"{"profiles":[],"transactions":[]}"#.utf8)
+        let pass = "a long enough passphrase"
+        let env = try JadeStore.seal(plaintext: plaintext, secret: pass, version: 2)
+        #expect(env.v == 2)
+        #expect(env.it == JadeStore.passphraseRounds)
+        #expect(try JadeStore.open(envelope: env, secret: pass) == plaintext)
     }
 }

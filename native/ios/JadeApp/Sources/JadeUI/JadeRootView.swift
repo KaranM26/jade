@@ -1,0 +1,234 @@
+import SwiftUI
+import JadeCore
+
+/// The shell, and the one place that knows whether there is data yet.
+///
+/// Three states, and the difference between them is the whole reason this file is
+/// careful: no store (import), a store (real numbers), or a deliberate sample
+/// (numbers that are not yours, said so permanently). Phase 2 builds screens in
+/// spine order, so exactly one tab has a screen and the rest name their spec.
+public struct JadeRootView: View {
+    @State private var state: AppState
+    @State private var tab: Tab = .overview
+    /// An import over data that already exists — from Settings, from the stale
+    /// banner, or from a store that will not open. It is a sheet rather than a
+    /// state change because there is something behind it to go back to.
+    @State private var replacing = false
+
+    /// The sample entry point, used by the preview and by a build with no store.
+    public init(sample model: OverviewModel) {
+        _state = State(initialValue: .sample(model))
+    }
+
+    /// The real entry point: ask the device what it has.
+    public init() {
+        _state = State(initialValue: AppState.initial())
+    }
+
+    enum AppState {
+        case needsImport
+        case ready(OverviewModel)
+        case sample(OverviewModel)
+        /// A store exists but will not open. Distinct from `needsImport` on
+        /// purpose — telling someone with data that they have none is the wrong
+        /// sentence and invites them to overwrite it.
+        case broken(String)
+
+        static func initial() -> AppState {
+            do {
+                guard let db = try DeviceStore.load() else { return .needsImport }
+                guard let model = OverviewModel(db: db) else {
+                    return .broken("That store has no profile in it, so there is no budget to show.")
+                }
+                return .ready(model)
+            } catch {
+                return .broken("The data on this device could not be opened. Import a portable backup to replace it.")
+            }
+        }
+    }
+
+    enum Tab: String, CaseIterable, Identifiable {
+        case overview, history, jade, settings
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .overview: return "Overview"
+            case .history: return "History"
+            case .jade: return "Jade"
+            case .settings: return "Settings"
+            }
+        }
+        var icon: String {
+            switch self {
+            case .overview: return "chart.pie"
+            case .history: return "clock.arrow.circlepath"
+            case .jade: return "sparkles"
+            case .settings: return "gearshape"
+            }
+        }
+        /// Which spec builds it, so a placeholder is a pointer and not an apology.
+        var spec: String? {
+            switch self {
+            case .overview, .settings: return nil
+            case .history: return "flows/06-cycle-close.html"
+            case .jade: return "flows/05-ask-jade.html"
+            }
+        }
+    }
+
+    var sampleModel: OverviewModel? {
+        if case .sample(let m) = state { return m }
+        return nil
+    }
+
+    public var body: some View {
+        TabView(selection: $tab) {
+            ForEach(Tab.allCases) { t in
+                NavigationStack {
+                    VStack(spacing: 0) {
+                        if sampleModel != nil { SampleDataBanner() }
+                        content(for: t)
+                    }
+                }
+                .tabItem { Label(t.title, systemImage: t.icon) }
+                .tag(t)
+            }
+        }
+        .tint(Jade.forest)
+        .sheet(isPresented: $replacing) {
+            NavigationStack {
+                ImportFlow(origin: .replacing, onCancel: { replacing = false }) { model in
+                    state = .ready(model)
+                    replacing = false
+                }
+            }
+        }
+    }
+
+    @ViewBuilder func content(for t: Tab) -> some View {
+        switch t {
+        case .overview:
+            switch state {
+            case .ready(let m), .sample(let m):
+                OverviewScreen(model: m) { replacing = true }
+            case .needsImport:
+                // Inline, with no way to dismiss it: there is no screen behind
+                // this one until a file has been opened.
+                ImportFlow { model in state = .ready(model) }
+            case .broken(let why):
+                BrokenStore(why: why) { replacing = true }
+            }
+        case .settings:
+            SettingsScreen(hasStore: DeviceStore.hasStore,
+                           onReplace: { replacing = true },
+                           onClear: { try? DeviceStore.clear(); state = .needsImport })
+        default:
+            NotBuiltYet(tab: t)
+        }
+    }
+}
+
+struct BrokenStore: View {
+    let why: String
+    let onImport: () -> Void
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "lock.trianglebadge.exclamationmark")
+                .font(.system(size: 32)).foregroundStyle(Jade.gold)
+            Text("Can't open the data on this device")
+                .font(.system(size: 16, weight: .semibold)).foregroundStyle(Jade.ink)
+            Text(why).multilineTextAlignment(.center)
+                .font(.system(size: 13)).foregroundStyle(Jade.ink2)
+            Button("Import a backup", action: onImport)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(Jade.forest)
+        }
+        .padding(28)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Jade.bg)
+        .navigationTitle("Overview")
+    }
+}
+
+struct SettingsScreen: View {
+    let hasStore: Bool
+    let onReplace: () -> Void
+    let onClear: () -> Void
+    @State private var confirming = false
+
+    var body: some View {
+        List {
+            Section("Data") {
+                if hasStore {
+                    Button("Replace with another backup", action: onReplace)
+                    Button("Remove data from this device", role: .destructive) { confirming = true }
+                } else {
+                    Text("No data on this device yet.").foregroundStyle(Jade.ink3)
+                }
+            }
+            Section("About") {
+                LabeledContent("Store", value: hasStore ? "On this device, encrypted" : "Empty")
+                LabeledContent("Key", value: "Keychain, this device only")
+                Text("Nothing here is synced, uploaded, or backed up to iCloud. Removing the data removes the key with it.")
+                    .font(.system(size: 12)).foregroundStyle(Jade.ink3)
+            }
+        }
+        .navigationTitle("Settings")
+        .confirmationDialog("Remove all data from this device?", isPresented: $confirming, titleVisibility: .visible) {
+            Button("Remove", role: .destructive, action: onClear)
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("The encrypted store and its key are both deleted. If your only copy is here, it is gone. Export a portable backup first if you are not sure.")
+        }
+    }
+}
+
+/// Says, permanently and at the top, that these are not your numbers.
+struct SampleDataBanner: View {
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 12))
+            Text("Sample data — not your account")
+                .font(.system(size: 12, weight: .semibold))
+            Spacer(minLength: 0)
+        }
+        .foregroundStyle(Jade.warn)
+        .padding(.horizontal, 16).padding(.vertical, 8)
+        .frame(maxWidth: .infinity)
+        .background(Jade.warn.opacity(0.12))
+    }
+}
+
+struct NotBuiltYet: View {
+    let tab: JadeRootView.Tab
+
+    var body: some View {
+        VStack(spacing: 10) {
+            Image(systemName: tab.icon).font(.system(size: 32)).foregroundStyle(Jade.ink3)
+            Text("Not built yet").font(.system(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
+            if let spec = tab.spec {
+                Text("Phase 2 builds screens in spine order.\nThis one is specified in\n\(spec)")
+                    .multilineTextAlignment(.center)
+                    .font(.system(size: 12.5)).foregroundStyle(Jade.ink3)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Jade.bg)
+        .navigationTitle(tab.title)
+    }
+}
+
+#Preview("Overview · mid-cycle") {
+    JadeRootView(sample: OverviewModel(
+        profile: Profile(income: 2600, investGoal: 300, cycleDay: 1,
+                         fixedExpenses: [FixedExpense(label: "Rent", amount: 780),
+                                         FixedExpense(label: "Gym", amount: 35)]),
+        transactions: [
+            JadeCore.Transaction(id: "1", date: "2026-09-03", amount: 220, category: "groceries", merchant: "Billa"),
+            JadeCore.Transaction(id: "2", date: "2026-09-10", amount: 180, category: "eating_out", merchant: "Cafe Central"),
+        ],
+        income: [], banks: [],
+        today: CalendarDay(iso: "2026-09-18")!,
+        now: Date(timeIntervalSince1970: 1_789_000_000)))
+}

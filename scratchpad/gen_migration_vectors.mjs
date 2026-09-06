@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const APP = process.argv[2] || join(here, '../../../../..~/Documents/Finance/finly-cloud/web/app.html');
+const APP = process.argv[2] || join(here, '../web/app.html');   // repo-relative, not machine-relative
 const src = readFileSync(APP, 'utf8');
 
 // ── extract the real functions, by name, from the shipped file ──────────────
@@ -44,8 +44,11 @@ function extractFn(name) {
 const NEEDED = [
   'ab2b64', 'b642u8', 'localStoreKey', 'secretStoreKey', 'bioEnabledKey',
   'genSecret', 'deriveKey', 'emptyDB', 'seedProfile',
+  // v2, the portable passphrase-sealed backup — the format the native app opens
+  'sealPortable', 'envRounds', 'openEnvelope',
 ];
-const extracted = NEEDED.map(extractFn).join('\n');
+const KDF_CONSTS = src.match(/const KDF_DEVICE_ROUNDS=\d+, KDF_PASSPHRASE_ROUNDS=\d+;/)[0];
+const extracted = KDF_CONSTS + '\n' + NEEDED.map(extractFn).join('\n');
 
 // A minimal stand-in for the app's module scope. localEncryptSave/localUnlock touch
 // localStorage and the LOCAL singleton, so we provide exactly those and nothing else —
@@ -72,6 +75,8 @@ ${extracted}
 ${io}
 export { ab2b64, b642u8, localStoreKey, secretStoreKey, bioEnabledKey,
          genSecret, deriveKey, emptyDB, localEncryptSave, localUnlock,
+         sealPortable, envRounds, openEnvelope,
+         KDF_DEVICE_ROUNDS, KDF_PASSPHRASE_ROUNDS,
          localStorage, LOCAL };
 `;
 
@@ -97,10 +102,16 @@ db.transactions = [
   { id: 't2', user_id: UID, date: '2026-08-02', amount: -89.99, merchant: 'BILLA "Plus" \\ Wien', category: 'Groceries', excluded: false },
   { id: 't3', user_id: UID, date: '2026-08-03', amount: -4.2, merchant: '☕️ Kaffee → to go', category: 'Eating out', excluded: true },
   { id: 't4', user_id: UID, date: '2026-08-04', amount: 3200, merchant: 'Gehalt\nAugust', category: 'Income', excluded: false },
+  // in a CUSTOM category: if the native side sums only the built-ins, this
+  // vanishes from the budget and nothing else in the fixture would notice
+  { id: 't5', user_id: UID, date: '2026-08-29', amount: 140, merchant: 'MA 35 Gebühr', category: 'residence_permit', excluded: false },
 ];
+// The shape the app actually inserts — key/label/emoji/color/keywords, NOT
+// `name`. The old fixture here invented a column, so every consumer of it was
+// being checked against a row that has never existed in a real store.
 db.custom_categories = [
-  { id: 'c1', user_id: UID, name: 'Rent', color: '#35AFC9' },
-  { id: 'c2', user_id: UID, name: 'Gym', color: '#01785B' },
+  { id: 'c1', user_id: UID, key: 'residence_permit', label: 'Residence permit', emoji: '🪪', color: '#6F7F93', keywords: ['ma 35', 'aufenthalt'] },
+  { id: 'c2', user_id: UID, key: 'my_boat', label: 'My boat', emoji: '⛵️', color: '#35AFC9', keywords: [] },
 ];
 db.holdings = [{ id: 'h1', user_id: UID, symbol: 'VWCE', qty: 12.5, cost_basis: 118.4 }];
 db.cycle_history = [{ id: 'y1', user_id: UID, cycle_start: '2026-07-28', spent: 1840.22 }];
@@ -144,6 +155,26 @@ check('non-ASCII survives', H.LOCAL.db.transactions[0].merchant === 'Café Grö�
 check('surrogate pair survives', H.LOCAL.db.transactions[2].merchant.startsWith('☕️'));
 check('embedded newline survives', H.LOCAL.db.transactions[3].merchant.includes('\n'));
 
+// ── v2: the PORTABLE backup ─────────────────────────────────────────────────
+// The at-rest envelope above is sealed with the device secret and therefore only
+// ever opens on the device that made it. v2 is sealed with a passphrase, which is
+// what lets the native app read data the browser build wrote. Same AES-GCM, more
+// PBKDF2 rounds, and the count is carried in the envelope.
+const PASSPHRASE = 'correct horse battery staple ölkanne';
+H.LOCAL.db = db;                       // localUnlock() above left it loaded; be explicit
+const portable = await H.sealPortable(PASSPHRASE);
+check('portable envelope is v2', portable.v === 2, String(portable.v));
+check('portable envelope carries its round count', portable.it === H.KDF_PASSPHRASE_ROUNDS, String(portable.it));
+check('portable rounds are higher than the device store\'s',
+  H.KDF_PASSPHRASE_ROUNDS > H.KDF_DEVICE_ROUNDS, `${H.KDF_PASSPHRASE_ROUNDS} vs ${H.KDF_DEVICE_ROUNDS}`);
+check('portable round-trips in JS', JSON.stringify(await H.openEnvelope(portable, PASSPHRASE)) === plaintext);
+check('portable fails closed on a wrong passphrase', (await H.openEnvelope(portable, PASSPHRASE + 'x')) === null);
+// A v1 envelope must keep answering 150k even after the default moves, or every
+// store already on disk stops opening.
+check('v1 rounds are the constant it was written with', H.envRounds({ v: 1 }) === H.KDF_DEVICE_ROUNDS);
+check('a v2 envelope with a junk round count is refused, not clamped',
+  H.envRounds({ v: 2, it: 10 }) === null && H.envRounds({ v: 2, it: 9e9 }) === null);
+
 const vectors = {
   _comment: 'Golden vectors for the Jade native store migration (Phase 0.1). Generated from web/app.html — do not hand-edit.',
   generated_at: new Date().toISOString(),
@@ -167,6 +198,11 @@ const vectors = {
   uid: UID,
   secret,
   store: stored,
+  portable: {
+    _comment: 'v2 — sealed with a passphrase, opens on any device. This is the format the native app imports.',
+    passphrase: PASSPHRASE,
+    store: portable,
+  },
   plaintext_sha256: sha(Buffer.from(plaintext, 'utf8')),
   plaintext_utf8_bytes: ptBytes,
   plaintext: db,

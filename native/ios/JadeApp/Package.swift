@@ -1,0 +1,37 @@
+// swift-tools-version: 6.2
+import PackageDescription
+
+// Phase 2 of PLAN_2026-08-12_native_ios.md — the native iOS app, screen by screen.
+//
+// Two targets, split on one line: JadeCore holds every decision the app makes
+// about money and takes no view on how it looks; JadeUI holds SwiftUI and takes
+// no view on what the numbers mean.
+//
+// That split is not tidiness. JadeCore is a PORT of logic that already runs in
+// web/app.html, and it is checked against vectors generated from that file
+// (scratchpad/gen_hero_vectors.mjs). Keeping it free of SwiftUI is what lets
+// those tests run on the Mac with `swift test` — no simulator, no device, and
+// no Apple Developer account, exactly as JadeStore does.
+//
+// macOS is listed for that reason alone. iOS 26 is the floor: it is what the
+// Capacitor target was moved to in Phase 0.3, and what FoundationModels needs.
+let package = Package(
+    name: "JadeApp",
+    platforms: [.iOS(.v26), .macOS(.v26)],
+    products: [
+        .library(name: "JadeCore", targets: ["JadeCore"]),
+        .library(name: "JadeUI", targets: ["JadeUI"]),
+    ],
+    // Phase 0.1's store package, reused rather than reimplemented: it is already
+    // proven byte-compatible with the web build's envelope in both directions.
+    dependencies: [.package(path: "../JadeStore")],
+    targets: [
+        .target(name: "JadeCore", dependencies: [.product(name: "JadeStore", package: "JadeStore")]),
+        .target(name: "JadeUI", dependencies: ["JadeCore", .product(name: "JadeStore", package: "JadeStore")]),
+        .testTarget(
+            name: "JadeCoreTests",
+            dependencies: ["JadeCore"],
+            resources: [.copy("hero_vectors.json"), .copy("migration_vectors.json")]
+        ),
+    ]
+)
