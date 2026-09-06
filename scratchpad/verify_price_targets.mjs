@@ -130,8 +130,12 @@ is(/PTARG=ptg\.data\|\|\[\]/.test(js), 'the boot result is assigned');
 is(/price_targets:\[\s*\n?\s*\{id:uid\(\)/.test(js), 'the demo DB seeds targets (both shims stay in sync)');
 // Only eq and in are real filters in the local shim; anything else matches every row.
 const writes = [...js.matchAll(/from\('price_targets'\)\.(update|delete)\([^\n]*/g)].map(m => m[0]);
-is(writes.length > 0 && writes.every(w => /\.eq\(/.test(w)),
-   `every price_targets update/delete is filtered with .eq (${writes.length} call sites)`);
+// BOTH real filters count. The rule is "a real filter", not "eq" — the orphan
+// cleanup deletes a set of ids and .in() is implemented for delete in makeLocalSb
+// AND makeDemoSb. Insisting on .eq alone would have pushed that write into a loop
+// of single deletes for no reason.
+is(writes.length > 0 && writes.every(w => /\.(eq|in)\(/.test(w)),
+   `every price_targets update/delete is filtered with .eq or .in (${writes.length} call sites)`);
 is(!writes.some(w => /\.(neq|gte|lte|gt|lt|not|is)\(/.test(w)),
    'no update/delete uses an operator the local shim treats as a no-op (it would match every row)');
 

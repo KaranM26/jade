@@ -27,7 +27,7 @@ a{color:#2E6B3F;}
 <a class="back" href="index.html">← Back to Jade</a>
 <div class="card">
 <h1>Privacy Policy</h1>
-<div class="sub">Jade · Last updated June 15, 2026 · Beta service</div>
+<div class="sub">Jade · Last updated September 5, 2026 · Beta service</div>
 
 <p>Jade is a personal finance application currently operated as a beta project by its developer, based in Vienna, Austria. This policy explains what data Jade handles and how. The short version: your financial data stays on your own device, encrypted with a key that never leaves that device. It leaves your device only momentarily - when you ask the AI a question or sync a bank - and even then we never store it. It is never sold or shared for advertising.</p>
 
@@ -35,13 +35,18 @@ a{color:#2E6B3F;}
 <p>The only thing held on our servers is your login account: your email address and a password hash (or your Google sign-in identity), used to authenticate you. Everything else stays on your device: your profile (country, currency, optional age band, money goals, budget figures) and all financial data you add or import - transactions, income entries, pantry items, investment holdings, and any connected-bank account identifiers and transactions.</p>
 
 <h2>Where data lives</h2>
-<p>Your financial data is stored only on the device where you use Jade, inside your browser, encrypted with AES-256 using a key derived from a random secret generated on that device and kept there - in the device keychain, released by Face ID / fingerprint, in the mobile app. We never receive that key and cannot reset it. The only thing on our servers is your login account, held by Supabase Auth in the European Union (Frankfurt, Germany). Receipt photos you scan are processed entirely on your device and are never uploaded. Because your data is local, clearing your browser or switching devices will remove it unless you keep an encrypted backup, which you can export at any time from Settings.</p>
+<p>Your financial data is stored only on the device where you use Jade, inside your browser, encrypted with AES-256 using a key derived from a random secret generated on that device and kept there - in the device keychain, released by Face ID / fingerprint, in the mobile app. We never receive that key and cannot reset it. The only thing on our servers is your login account, held by Supabase Auth in the European Union (Frankfurt, Germany). Receipt and statement files you scan are processed entirely on your device and are never uploaded; only the extracted text, with account identifiers removed, is sent to be read (see Statements and receipts, below). Because your data is local, clearing your browser or switching devices will remove it unless you keep an encrypted backup, which you can export at any time from Settings.</p>
 
 <h2>Bank connections</h2>
 <p>Bank data is accessed through Enable Banking Oy, a licensed account-information service provider under PSD2, only after you grant consent directly with your bank. Access is read-only: Jade can never move money or see your bank login credentials. Consent expires automatically after 90 days and you can revoke it at any time in the app or with your bank. Retrieved transactions (date, amount, counterparty, currency) and masked account identifiers are stored only on your device, encrypted - never in our database.</p>
 
 <h2>AI features</h2>
 <p>When you use Jade's AI features, a summary of the relevant financial data (budget figures, category totals, pantry items, holdings) is sent from your device to Anthropic's API to generate the response. This happens per request, is not stored by us, and is not used by Anthropic to train models. Your chat history is stored only on your own device.</p>
+<p>The per-stock read is narrower than that. It receives public market data about the instrument, and - only for a stock you actually hold - your percentage return so far and the month you first held it. It never receives how many shares you hold or what the position is worth.</p>
+
+<h2>Statements and receipts</h2>
+<p>PDFs, spreadsheets and photos of statements and receipts are read on your device: text is extracted from PDFs in the browser, and photos are processed by an on-device OCR engine. The file itself is never uploaded.</p>
+<p>Before the extracted text is sent to be turned into transactions, Jade removes account identifiers on your device: IBANs, card numbers (full or masked), account, sort, customer, reference and tax numbers, email addresses, phone numbers, and your own name where it appears as the account holder. Each is replaced with a placeholder such as [IBAN] so the layout survives. The date, the amount and the name of the shop or person you paid are kept, because that is what a transaction is. This runs before anything leaves the device, not after it arrives; identifier formats vary and OCR can garble them, so this removes the identifiers it can recognise rather than guaranteeing that none survive.</p>
 
 <h2>What we never do</h2>
 <p>We do not sell your data. We do not share it with advertisers. We do not use it for marketing. We do not train AI models on it. There are no analytics trackers or third-party advertising scripts in the app.</p>
