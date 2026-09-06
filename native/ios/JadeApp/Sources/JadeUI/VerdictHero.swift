@@ -15,21 +15,27 @@ public struct VerdictHero: View {
     public let perDay: Double
     public let budget: Double
     public let days: CycleDays
+    /// Flow 03 · G3, decided in JadeCore: after 17:00, and on the last day of a
+    /// cycle, the question stops being "what can I spend a day" and becomes
+    /// "what is left for today".
+    public let emphasis: HeroEmphasis
     public let currency: String
     public let asOf: String?
 
     public init(mood: HeroMood, remaining: Double, perDay: Double, budget: Double,
-                days: CycleDays, currency: String, asOf: String? = nil) {
+                days: CycleDays, emphasis: HeroEmphasis = .perDay,
+                currency: String, asOf: String? = nil) {
         self.mood = mood; self.remaining = remaining; self.perDay = perDay
-        self.budget = budget; self.days = days; self.currency = currency; self.asOf = asOf
+        self.budget = budget; self.days = days; self.emphasis = emphasis
+        self.currency = currency; self.asOf = asOf
     }
 
-    var lastDay: Bool { days.isCurrent && days.left <= 1 }
+    var lastDay: Bool { days.isLastDay }
 
     var label: String {
         switch mood {
         case .over: return "Over budget"
-        case .verdict: return lastDay ? "Yours today" : "Yours per day"
+        case .verdict: return emphasis == .today ? "Yours today" : "Yours per day"
         case .shape: return "Left this cycle"
         }
     }

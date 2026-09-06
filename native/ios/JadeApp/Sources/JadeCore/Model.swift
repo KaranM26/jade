@@ -75,8 +75,15 @@ public struct BankConnection: Codable, Sendable, Equatable {
     public var bankName: String?
     /// Full ISO-8601 timestamp, unlike the date-only fields above.
     public var lastSynced: String?
-    enum CodingKeys: String, CodingKey { case bankName = "bank_name", lastSynced = "last_synced" }
-    public init(bankName: String?, lastSynced: String?) { self.bankName = bankName; self.lastSynced = lastSynced }
+    /// When the bank's PSD2 consent runs out — 90 days at a time, granted once
+    /// and then silently expiring. See `Consent`.
+    public var validUntil: String?
+    enum CodingKeys: String, CodingKey {
+        case bankName = "bank_name", lastSynced = "last_synced", validUntil = "valid_until"
+    }
+    public init(bankName: String?, lastSynced: String?, validUntil: String? = nil) {
+        self.bankName = bankName; self.lastSynced = lastSynced; self.validUntil = validUntil
+    }
 }
 
 /// The built-in category keys, in `CATS` order.

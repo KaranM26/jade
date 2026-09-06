@@ -114,6 +114,19 @@ db.custom_categories = [
   { id: 'c2', user_id: UID, key: 'my_boat', label: 'My boat', emoji: '⛵️', color: '#35AFC9', keywords: [] },
 ];
 db.holdings = [{ id: 'h1', user_id: UID, symbol: 'VWCE', qty: 12.5, cost_basis: 118.4 }];
+// One bank connection, carrying the two dates the native Overview reads off it:
+// `last_synced` (how old the number is) and `valid_until` (when the bank stops
+// answering at all — Flow 07 · G1). Fixed dates, like everything else in this
+// fixture: a relative one would rewrite the sealed bytes on every run and the
+// sha256 assertions would churn for no reason.
+db.bank_connections = [{
+  id: 'b1', user_id: UID, session_id: 'sess-1', account_uid: 'acct-1',
+  bank_name: 'Erste Bank', bank_country: 'AT', account_name: 'Girokonto',
+  iban_masked: '····4821', currency: 'EUR',
+  last_synced: '2026-08-30T07:15:00.000Z', valid_until: '2026-09-12T00:00:00.000Z',
+  balance: 2410.55, balance_at: '2026-08-30T07:15:00.000Z', balance_type: 'CLBD',
+  account_type: 'CACC', account_usage: 'PRIV', created_at: '2026-06-14T10:02:00.000Z',
+}];
 db.cycle_history = [{ id: 'y1', user_id: UID, cycle_start: '2026-07-28', spent: 1840.22 }];
 
 // ── encrypt exactly the way the app does ────────────────────────────────────

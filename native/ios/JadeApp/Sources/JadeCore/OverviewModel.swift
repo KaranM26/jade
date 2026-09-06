@@ -13,6 +13,10 @@ public struct OverviewModel: Sendable {
     public let days: CycleDays
     public let totals: CycleTotals
     public let freshness: Freshness
+    /// Flow 07 · G1. Nil unless there is something worth saying — see `Consent`.
+    public let consent: Consent?
+    /// Flow 03 · G3. Which noun the verdict's headline uses at this hour.
+    public let emphasis: HeroEmphasis
     public let cyclesMissed: Int
     public let currency: String
 
@@ -27,9 +31,12 @@ public struct OverviewModel: Sendable {
     /// `Transaction` (the animation one) and an unqualified name here is
     /// ambiguous. Renaming ours would be worse: the domain word is the right
     /// word, and the JS calls it the same thing.
+    /// `calendar` is here for one reason: the evening tilt reads the hour off
+    /// `now`, and a test that cannot say which hour it means is testing the
+    /// machine it runs on.
     public init(profile: Profile, transactions: [Transaction], income: [IncomeEntry],
                 banks: [BankConnection], today: CalendarDay, now: Date, currency: String = "€",
-                categoryKeys: [String] = Categories.builtIn) {
+                categoryKeys: [String] = Categories.builtIn, calendar: Calendar = .current) {
         let budget = Budget(profile: profile)
         let bounds = CycleBounds.offset(0, cycleDay: budget.cycleDay, today: today)
         self.budget = budget
@@ -37,6 +44,8 @@ public struct OverviewModel: Sendable {
         self.totals = Cycle.totals(transactions: transactions, income: income,
                                    bounds: bounds, budget: budget, categoryKeys: categoryKeys)
         self.freshness = Freshness.evaluate(transactions: transactions, banks: banks, now: now)
+        self.consent = Consent.evaluate(banks: banks, now: now)
+        self.emphasis = HeroEmphasis.of(days: self.days, hour: calendar.component(.hour, from: now))
         self.cyclesMissed = Lapse.cyclesMissed(since: self.freshness.since,
                                                cycleDay: budget.cycleDay, today: today)
         self.currency = currency
@@ -44,10 +53,11 @@ public struct OverviewModel: Sendable {
 
     /// From a real store. Nil when the store has no profile — there is no budget
     /// without one, and inventing a zero would render a confident €0 hero.
-    public init?(db: JadeDB, today: CalendarDay = .today(), now: Date = Date()) {
+    public init?(db: JadeDB, today: CalendarDay = .today(), now: Date = Date(),
+                 calendar: Calendar = .current) {
         guard let profile = db.profile else { return nil }
         self.init(profile: profile, transactions: db.transactions, income: db.incomes,
                   banks: db.bankConnections, today: today, now: now,
-                  categoryKeys: db.categoryKeys)
+                  categoryKeys: db.categoryKeys, calendar: calendar)
     }
 }

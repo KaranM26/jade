@@ -19,6 +19,7 @@
       "why": "ordinary day 18: per-day figure leads (form B)",
       "input": {
         "today": "2026-09-18",
+        "now": "2026-09-18T12:00:00Z",
         "profile": {
           "income": 2600,
           "invest_goal": 300,
@@ -105,7 +106,10 @@
           "source": "file",
           "bank": null
         },
-        "cyclesMissed": 0
+        "cyclesMissed": 0,
+        "lastDay": false,
+        "emphasis": "perDay",
+        "consent": null
       }
     },
     {
@@ -113,6 +117,7 @@
       "why": "day 2 of the cycle leads with the shape of the month (form A)",
       "input": {
         "today": "2026-09-02",
+        "now": "2026-09-02T12:00:00Z",
         "profile": {
           "income": 2600,
           "invest_goal": 300,
@@ -185,7 +190,10 @@
           "source": "file",
           "bank": null
         },
-        "cyclesMissed": 0
+        "cyclesMissed": 0,
+        "lastDay": false,
+        "emphasis": "perDay",
+        "consent": null
       }
     },
     {
@@ -193,6 +201,7 @@
       "why": "remaining below zero takes the over form, no adjective",
       "input": {
         "today": "2026-09-20",
+        "now": "2026-09-20T12:00:00Z",
         "profile": {
           "income": 2600,
           "invest_goal": 300,
@@ -272,7 +281,10 @@
           "source": "file",
           "bank": null
         },
-        "cyclesMissed": 0
+        "cyclesMissed": 0,
+        "lastDay": false,
+        "emphasis": "perDay",
+        "consent": null
       }
     },
     {
@@ -280,6 +292,7 @@
       "why": "a per-day figure under the floor is not worth leading with, so form A returns",
       "input": {
         "today": "2026-09-27",
+        "now": "2026-09-27T12:00:00Z",
         "profile": {
           "income": 2600,
           "invest_goal": 300,
@@ -359,7 +372,10 @@
           "source": "file",
           "bank": null
         },
-        "cyclesMissed": 0
+        "cyclesMissed": 0,
+        "lastDay": false,
+        "emphasis": "perDay",
+        "consent": null
       }
     },
     {
@@ -367,6 +383,7 @@
       "why": "cycle_day 15 means the cycle straddles the month boundary",
       "input": {
         "today": "2026-09-18",
+        "now": "2026-09-18T12:00:00Z",
         "profile": {
           "income": 2600,
           "invest_goal": 300,
@@ -439,7 +456,10 @@
           "source": "file",
           "bank": null
         },
-        "cyclesMissed": 0
+        "cyclesMissed": 0,
+        "lastDay": false,
+        "emphasis": "perDay",
+        "consent": null
       }
     },
     {
@@ -447,6 +467,7 @@
       "why": "today earlier than cycle_day rolls the cycle back a month",
       "input": {
         "today": "2026-09-03",
+        "now": "2026-09-03T12:00:00Z",
         "profile": {
           "income": 2600,
           "invest_goal": 300,
@@ -519,7 +540,10 @@
           "source": "file",
           "bank": null
         },
-        "cyclesMissed": 0
+        "cyclesMissed": 0,
+        "lastDay": false,
+        "emphasis": "perDay",
+        "consent": null
       }
     },
     {
@@ -527,6 +551,7 @@
       "why": "a profile predating fixed_expenses falls back to rent/gym/phone",
       "input": {
         "today": "2026-09-18",
+        "now": "2026-09-18T12:00:00Z",
         "profile": {
           "income": 2600,
           "invest_goal": 300,
@@ -592,7 +617,10 @@
           "source": "file",
           "bank": null
         },
-        "cyclesMissed": 0
+        "cyclesMissed": 0,
+        "lastDay": false,
+        "emphasis": "perDay",
+        "consent": null
       }
     },
     {
@@ -600,6 +628,7 @@
       "why": "charts_include_fixed changes BOTH the budget and the total",
       "input": {
         "today": "2026-09-18",
+        "now": "2026-09-18T12:00:00Z",
         "profile": {
           "income": 2600,
           "invest_goal": 300,
@@ -673,7 +702,10 @@
           "source": "file",
           "bank": null
         },
-        "cyclesMissed": 0
+        "cyclesMissed": 0,
+        "lastDay": false,
+        "emphasis": "perDay",
+        "consent": null
       }
     },
     {
@@ -681,6 +713,7 @@
       "why": "self-transfers and card bills are real but are not spending",
       "input": {
         "today": "2026-09-18",
+        "now": "2026-09-18T12:00:00Z",
         "profile": {
           "income": 2600,
           "invest_goal": 300,
@@ -761,7 +794,10 @@
           "source": "file",
           "bank": null
         },
-        "cyclesMissed": 0
+        "cyclesMissed": 0,
+        "lastDay": false,
+        "emphasis": "perDay",
+        "consent": null
       }
     },
     {
@@ -769,6 +805,7 @@
       "why": "a key not in CATS is skipped by getCycleTotals — deleteCategory() reassigns to \"other\" so this should never occur, but both implementations must agree if it does",
       "input": {
         "today": "2026-09-18",
+        "now": "2026-09-18T12:00:00Z",
         "profile": {
           "income": 2600,
           "invest_goal": 300,
@@ -848,7 +885,10 @@
           "source": "file",
           "bank": null
         },
-        "cyclesMissed": 0
+        "cyclesMissed": 0,
+        "lastDay": false,
+        "emphasis": "perDay",
+        "consent": null
       }
     },
     {
@@ -856,6 +896,7 @@
       "why": "no bank connection: the file rail tolerates 14 days",
       "input": {
         "today": "2026-09-18",
+        "now": "2026-09-18T12:00:00Z",
         "profile": {
           "income": 2600,
           "invest_goal": 300,
@@ -928,7 +969,10 @@
           "source": "file",
           "bank": null
         },
-        "cyclesMissed": 0
+        "cyclesMissed": 0,
+        "lastDay": false,
+        "emphasis": "perDay",
+        "consent": null
       }
     },
     {
@@ -936,6 +980,7 @@
       "why": "a file rail past 14 days dates the hero",
       "input": {
         "today": "2026-09-30",
+        "now": "2026-09-30T12:00:00Z",
         "profile": {
           "income": 2600,
           "invest_goal": 300,
@@ -1008,7 +1053,10 @@
           "source": "file",
           "bank": null
         },
-        "cyclesMissed": 0
+        "cyclesMissed": 0,
+        "lastDay": true,
+        "emphasis": "today",
+        "consent": null
       }
     },
     {
@@ -1016,6 +1064,7 @@
       "why": "a bank rail past 7 days is stale even though the file rail would not be",
       "input": {
         "today": "2026-09-18",
+        "now": "2026-09-18T12:00:00Z",
         "profile": {
           "income": 2600,
           "invest_goal": 300,
@@ -1093,7 +1142,10 @@
           "source": "bank",
           "bank": "Erste"
         },
-        "cyclesMissed": 0
+        "cyclesMissed": 0,
+        "lastDay": false,
+        "emphasis": "perDay",
+        "consent": null
       }
     },
     {
@@ -1101,6 +1153,7 @@
       "why": "one bank syncing today does not make a second bank current",
       "input": {
         "today": "2026-09-18",
+        "now": "2026-09-18T12:00:00Z",
         "profile": {
           "income": 2600,
           "invest_goal": 300,
@@ -1182,7 +1235,10 @@
           "source": "bank",
           "bank": "Revolut"
         },
-        "cyclesMissed": 0
+        "cyclesMissed": 0,
+        "lastDay": false,
+        "emphasis": "perDay",
+        "consent": null
       }
     },
     {
@@ -1190,6 +1246,7 @@
       "why": "a connection with no sync date is stale, not fresh",
       "input": {
         "today": "2026-09-18",
+        "now": "2026-09-18T12:00:00Z",
         "profile": {
           "income": 2600,
           "invest_goal": 300,
@@ -1267,7 +1324,10 @@
           "source": "bank",
           "bank": null
         },
-        "cyclesMissed": 0
+        "cyclesMissed": 0,
+        "lastDay": false,
+        "emphasis": "perDay",
+        "consent": null
       }
     },
     {
@@ -1275,6 +1335,7 @@
       "why": "no transactions at all is its own state, not \"stale\"",
       "input": {
         "today": "2026-09-18",
+        "now": "2026-09-18T12:00:00Z",
         "profile": {
           "income": 2600,
           "invest_goal": 300,
@@ -1339,7 +1400,10 @@
           "source": null,
           "bank": null
         },
-        "cyclesMissed": 0
+        "cyclesMissed": 0,
+        "lastDay": false,
+        "emphasis": "perDay",
+        "consent": null
       }
     },
     {
@@ -1347,6 +1411,7 @@
       "why": "the gap is counted in whole cycles; the open one is not missed",
       "input": {
         "today": "2026-09-18",
+        "now": "2026-09-18T12:00:00Z",
         "profile": {
           "income": 2600,
           "invest_goal": 300,
@@ -1419,7 +1484,10 @@
           "source": "file",
           "bank": null
         },
-        "cyclesMissed": 2
+        "cyclesMissed": 2,
+        "lastDay": false,
+        "emphasis": "perDay",
+        "consent": null
       }
     },
     {
@@ -1427,6 +1495,7 @@
       "why": "on the last day per-day IS per-cycle, and left is 1",
       "input": {
         "today": "2026-09-30",
+        "now": "2026-09-30T12:00:00Z",
         "profile": {
           "income": 2600,
           "invest_goal": 300,
@@ -1506,7 +1575,10 @@
           "source": "file",
           "bank": null
         },
-        "cyclesMissed": 0
+        "cyclesMissed": 0,
+        "lastDay": true,
+        "emphasis": "today",
+        "consent": null
       }
     },
     {
@@ -1514,6 +1586,7 @@
       "why": "a cycle starting on the 31st: JS rolls the start into the next month in short months, and the port must roll the same way",
       "input": {
         "today": "2026-09-18",
+        "now": "2026-09-18T12:00:00Z",
         "profile": {
           "income": 2600,
           "invest_goal": 300,
@@ -1593,7 +1666,10 @@
           "source": "file",
           "bank": null
         },
-        "cyclesMissed": 0
+        "cyclesMissed": 0,
+        "lastDay": false,
+        "emphasis": "perDay",
+        "consent": null
       }
     },
     {
@@ -1601,6 +1677,7 @@
       "why": "the same rollover across February, the shortest month there is",
       "input": {
         "today": "2027-03-05",
+        "now": "2027-03-05T12:00:00Z",
         "profile": {
           "income": 2600,
           "invest_goal": 300,
@@ -1673,7 +1750,10 @@
           "source": "file",
           "bank": null
         },
-        "cyclesMissed": 0
+        "cyclesMissed": 0,
+        "lastDay": false,
+        "emphasis": "perDay",
+        "consent": null
       }
     },
     {
@@ -1681,6 +1761,7 @@
       "why": "a cycle spanning 29 February in a leap year",
       "input": {
         "today": "2028-02-20",
+        "now": "2028-02-20T12:00:00Z",
         "profile": {
           "income": 2600,
           "invest_goal": 300,
@@ -1753,7 +1834,10 @@
           "source": "file",
           "bank": null
         },
-        "cyclesMissed": 0
+        "cyclesMissed": 0,
+        "lastDay": false,
+        "emphasis": "perDay",
+        "consent": null
       }
     },
     {
@@ -1761,6 +1845,7 @@
       "why": "income totals come from INC, not from negative transactions",
       "input": {
         "today": "2026-09-18",
+        "now": "2026-09-18T12:00:00Z",
         "profile": {
           "income": 2600,
           "invest_goal": 300,
@@ -1844,7 +1929,847 @@
           "source": "file",
           "bank": null
         },
-        "cyclesMissed": 0
+        "cyclesMissed": 0,
+        "lastDay": false,
+        "emphasis": "perDay",
+        "consent": null
+      }
+    },
+    {
+      "name": "eveningTilt",
+      "why": "at 17:00 the label sharpens from \"a day\" to \"today\" — same numbers, different question",
+      "input": {
+        "today": "2026-09-18",
+        "now": "2026-09-18T17:00:00Z",
+        "profile": {
+          "income": 2600,
+          "invest_goal": 300,
+          "cycle_day": 1,
+          "fixed_expenses": [
+            {
+              "label": "Rent",
+              "amount": 780
+            },
+            {
+              "label": "Gym",
+              "amount": 35
+            }
+          ]
+        },
+        "tx": [
+          {
+            "id": "tx2026-09-03220",
+            "date": "2026-09-03",
+            "amount": 220,
+            "category": "groceries",
+            "merchant": "M"
+          },
+          {
+            "id": "tx2026-09-10180",
+            "date": "2026-09-10",
+            "amount": 180,
+            "category": "eating_out",
+            "merchant": "M"
+          }
+        ],
+        "income": [],
+        "banks": [],
+        "lapsedSince": null
+      },
+      "expected": {
+        "bounds": [
+          {
+            "start": "2026-09-01",
+            "end": "2026-09-30"
+          },
+          {
+            "start": "2026-08-01",
+            "end": "2026-08-31"
+          },
+          {
+            "start": "2026-07-01",
+            "end": "2026-07-31"
+          },
+          {
+            "start": "2026-06-01",
+            "end": "2026-06-30"
+          }
+        ],
+        "days": {
+          "total": 30,
+          "passed": 18,
+          "left": 13,
+          "isCurrent": true,
+          "start": "2026-09-01",
+          "end": "2026-09-30"
+        },
+        "budget": {
+          "income": 2600,
+          "fixed": 815,
+          "investGoal": 300,
+          "ccBudget": 1485,
+          "viewBudget": 1485
+        },
+        "ccTotal": 400,
+        "remaining": 1085,
+        "incomeTotal": 0,
+        "mood": "verdict",
+        "freshness": {
+          "state": "fresh",
+          "since": "2026-09-10",
+          "source": "file",
+          "bank": null
+        },
+        "cyclesMissed": 0,
+        "lastDay": false,
+        "emphasis": "today",
+        "consent": null
+      }
+    },
+    {
+      "name": "oneMinuteBeforeEvening",
+      "why": "the boundary is >=17, so 16:59 is still the sofa",
+      "input": {
+        "today": "2026-09-18",
+        "now": "2026-09-18T16:59:00Z",
+        "profile": {
+          "income": 2600,
+          "invest_goal": 300,
+          "cycle_day": 1,
+          "fixed_expenses": [
+            {
+              "label": "Rent",
+              "amount": 780
+            },
+            {
+              "label": "Gym",
+              "amount": 35
+            }
+          ]
+        },
+        "tx": [
+          {
+            "id": "tx2026-09-03220",
+            "date": "2026-09-03",
+            "amount": 220,
+            "category": "groceries",
+            "merchant": "M"
+          },
+          {
+            "id": "tx2026-09-10180",
+            "date": "2026-09-10",
+            "amount": 180,
+            "category": "eating_out",
+            "merchant": "M"
+          }
+        ],
+        "income": [],
+        "banks": [],
+        "lapsedSince": null
+      },
+      "expected": {
+        "bounds": [
+          {
+            "start": "2026-09-01",
+            "end": "2026-09-30"
+          },
+          {
+            "start": "2026-08-01",
+            "end": "2026-08-31"
+          },
+          {
+            "start": "2026-07-01",
+            "end": "2026-07-31"
+          },
+          {
+            "start": "2026-06-01",
+            "end": "2026-06-30"
+          }
+        ],
+        "days": {
+          "total": 30,
+          "passed": 18,
+          "left": 13,
+          "isCurrent": true,
+          "start": "2026-09-01",
+          "end": "2026-09-30"
+        },
+        "budget": {
+          "income": 2600,
+          "fixed": 815,
+          "investGoal": 300,
+          "ccBudget": 1485,
+          "viewBudget": 1485
+        },
+        "ccTotal": 400,
+        "remaining": 1085,
+        "incomeTotal": 0,
+        "mood": "verdict",
+        "freshness": {
+          "state": "fresh",
+          "since": "2026-09-10",
+          "source": "file",
+          "bank": null
+        },
+        "cyclesMissed": 0,
+        "lastDay": false,
+        "emphasis": "perDay",
+        "consent": null
+      }
+    },
+    {
+      "name": "lastDayMorning",
+      "why": "on the last day per-day IS per-cycle, so the sharper label leads at 09:00 too",
+      "input": {
+        "today": "2026-09-30",
+        "now": "2026-09-30T09:00:00Z",
+        "profile": {
+          "income": 2600,
+          "invest_goal": 300,
+          "cycle_day": 1,
+          "fixed_expenses": [
+            {
+              "label": "Rent",
+              "amount": 780
+            },
+            {
+              "label": "Gym",
+              "amount": 35
+            }
+          ]
+        },
+        "tx": [
+          {
+            "id": "tx2026-09-05400",
+            "date": "2026-09-05",
+            "amount": 400,
+            "category": "groceries",
+            "merchant": "M"
+          },
+          {
+            "id": "tx2026-09-2920",
+            "date": "2026-09-29",
+            "amount": 20,
+            "category": "travel",
+            "merchant": "M"
+          }
+        ],
+        "income": [],
+        "banks": [],
+        "lapsedSince": null
+      },
+      "expected": {
+        "bounds": [
+          {
+            "start": "2026-09-01",
+            "end": "2026-09-30"
+          },
+          {
+            "start": "2026-08-01",
+            "end": "2026-08-31"
+          },
+          {
+            "start": "2026-07-01",
+            "end": "2026-07-31"
+          },
+          {
+            "start": "2026-06-01",
+            "end": "2026-06-30"
+          }
+        ],
+        "days": {
+          "total": 30,
+          "passed": 30,
+          "left": 1,
+          "isCurrent": true,
+          "start": "2026-09-01",
+          "end": "2026-09-30"
+        },
+        "budget": {
+          "income": 2600,
+          "fixed": 815,
+          "investGoal": 300,
+          "ccBudget": 1485,
+          "viewBudget": 1485
+        },
+        "ccTotal": 420,
+        "remaining": 1065,
+        "incomeTotal": 0,
+        "mood": "verdict",
+        "freshness": {
+          "state": "fresh",
+          "since": "2026-09-29",
+          "source": "file",
+          "bank": null
+        },
+        "cyclesMissed": 0,
+        "lastDay": true,
+        "emphasis": "today",
+        "consent": null
+      }
+    },
+    {
+      "name": "consentWarnWindow",
+      "why": "inside T-14 the banner names the bank and the date",
+      "input": {
+        "today": "2026-09-18",
+        "now": "2026-09-18T12:00:00Z",
+        "profile": {
+          "income": 2600,
+          "invest_goal": 300,
+          "cycle_day": 1,
+          "fixed_expenses": [
+            {
+              "label": "Rent",
+              "amount": 780
+            },
+            {
+              "label": "Gym",
+              "amount": 35
+            }
+          ]
+        },
+        "tx": [
+          {
+            "id": "tx2026-09-17100",
+            "date": "2026-09-17",
+            "amount": 100,
+            "category": "groceries",
+            "merchant": "M"
+          }
+        ],
+        "income": [],
+        "banks": [
+          {
+            "bank_name": "Erste",
+            "last_synced": "2026-09-17T08:00:00Z",
+            "valid_until": "2026-10-01T00:00:00Z"
+          }
+        ],
+        "lapsedSince": null
+      },
+      "expected": {
+        "bounds": [
+          {
+            "start": "2026-09-01",
+            "end": "2026-09-30"
+          },
+          {
+            "start": "2026-08-01",
+            "end": "2026-08-31"
+          },
+          {
+            "start": "2026-07-01",
+            "end": "2026-07-31"
+          },
+          {
+            "start": "2026-06-01",
+            "end": "2026-06-30"
+          }
+        ],
+        "days": {
+          "total": 30,
+          "passed": 18,
+          "left": 13,
+          "isCurrent": true,
+          "start": "2026-09-01",
+          "end": "2026-09-30"
+        },
+        "budget": {
+          "income": 2600,
+          "fixed": 815,
+          "investGoal": 300,
+          "ccBudget": 1485,
+          "viewBudget": 1485
+        },
+        "ccTotal": 100,
+        "remaining": 1385,
+        "incomeTotal": 0,
+        "mood": "verdict",
+        "freshness": {
+          "state": "fresh",
+          "since": "2026-09-17",
+          "source": "bank",
+          "bank": "Erste"
+        },
+        "cyclesMissed": 0,
+        "lastDay": false,
+        "emphasis": "perDay",
+        "consent": {
+          "expired": false,
+          "bank": "Erste",
+          "date": "2026-10-01",
+          "days": 13
+        }
+      }
+    },
+    {
+      "name": "consentExactly14",
+      "why": "T-14 is inside the window, not outside it",
+      "input": {
+        "today": "2026-09-18",
+        "now": "2026-09-18T12:00:00Z",
+        "profile": {
+          "income": 2600,
+          "invest_goal": 300,
+          "cycle_day": 1,
+          "fixed_expenses": [
+            {
+              "label": "Rent",
+              "amount": 780
+            },
+            {
+              "label": "Gym",
+              "amount": 35
+            }
+          ]
+        },
+        "tx": [
+          {
+            "id": "tx2026-09-17100",
+            "date": "2026-09-17",
+            "amount": 100,
+            "category": "groceries",
+            "merchant": "M"
+          }
+        ],
+        "income": [],
+        "banks": [
+          {
+            "bank_name": "Erste",
+            "last_synced": "2026-09-17T08:00:00Z",
+            "valid_until": "2026-10-02T12:00:00Z"
+          }
+        ],
+        "lapsedSince": null
+      },
+      "expected": {
+        "bounds": [
+          {
+            "start": "2026-09-01",
+            "end": "2026-09-30"
+          },
+          {
+            "start": "2026-08-01",
+            "end": "2026-08-31"
+          },
+          {
+            "start": "2026-07-01",
+            "end": "2026-07-31"
+          },
+          {
+            "start": "2026-06-01",
+            "end": "2026-06-30"
+          }
+        ],
+        "days": {
+          "total": 30,
+          "passed": 18,
+          "left": 13,
+          "isCurrent": true,
+          "start": "2026-09-01",
+          "end": "2026-09-30"
+        },
+        "budget": {
+          "income": 2600,
+          "fixed": 815,
+          "investGoal": 300,
+          "ccBudget": 1485,
+          "viewBudget": 1485
+        },
+        "ccTotal": 100,
+        "remaining": 1385,
+        "incomeTotal": 0,
+        "mood": "verdict",
+        "freshness": {
+          "state": "fresh",
+          "since": "2026-09-17",
+          "source": "bank",
+          "bank": "Erste"
+        },
+        "cyclesMissed": 0,
+        "lastDay": false,
+        "emphasis": "perDay",
+        "consent": {
+          "expired": false,
+          "bank": "Erste",
+          "date": "2026-10-02",
+          "days": 14
+        }
+      }
+    },
+    {
+      "name": "consentOutsideWindow",
+      "why": "further out than 14 days says nothing at all — a permanent warning is one nobody reads",
+      "input": {
+        "today": "2026-09-18",
+        "now": "2026-09-18T12:00:00Z",
+        "profile": {
+          "income": 2600,
+          "invest_goal": 300,
+          "cycle_day": 1,
+          "fixed_expenses": [
+            {
+              "label": "Rent",
+              "amount": 780
+            },
+            {
+              "label": "Gym",
+              "amount": 35
+            }
+          ]
+        },
+        "tx": [
+          {
+            "id": "tx2026-09-17100",
+            "date": "2026-09-17",
+            "amount": 100,
+            "category": "groceries",
+            "merchant": "M"
+          }
+        ],
+        "income": [],
+        "banks": [
+          {
+            "bank_name": "Erste",
+            "last_synced": "2026-09-17T08:00:00Z",
+            "valid_until": "2026-11-20T00:00:00Z"
+          }
+        ],
+        "lapsedSince": null
+      },
+      "expected": {
+        "bounds": [
+          {
+            "start": "2026-09-01",
+            "end": "2026-09-30"
+          },
+          {
+            "start": "2026-08-01",
+            "end": "2026-08-31"
+          },
+          {
+            "start": "2026-07-01",
+            "end": "2026-07-31"
+          },
+          {
+            "start": "2026-06-01",
+            "end": "2026-06-30"
+          }
+        ],
+        "days": {
+          "total": 30,
+          "passed": 18,
+          "left": 13,
+          "isCurrent": true,
+          "start": "2026-09-01",
+          "end": "2026-09-30"
+        },
+        "budget": {
+          "income": 2600,
+          "fixed": 815,
+          "investGoal": 300,
+          "ccBudget": 1485,
+          "viewBudget": 1485
+        },
+        "ccTotal": 100,
+        "remaining": 1385,
+        "incomeTotal": 0,
+        "mood": "verdict",
+        "freshness": {
+          "state": "fresh",
+          "since": "2026-09-17",
+          "source": "bank",
+          "bank": "Erste"
+        },
+        "cyclesMissed": 0,
+        "lastDay": false,
+        "emphasis": "perDay",
+        "consent": null
+      }
+    },
+    {
+      "name": "consentExpired",
+      "why": "past the date it is a different sentence: the data stopped arriving",
+      "input": {
+        "today": "2026-09-18",
+        "now": "2026-09-18T12:00:00Z",
+        "profile": {
+          "income": 2600,
+          "invest_goal": 300,
+          "cycle_day": 1,
+          "fixed_expenses": [
+            {
+              "label": "Rent",
+              "amount": 780
+            },
+            {
+              "label": "Gym",
+              "amount": 35
+            }
+          ]
+        },
+        "tx": [
+          {
+            "id": "tx2026-09-01100",
+            "date": "2026-09-01",
+            "amount": 100,
+            "category": "groceries",
+            "merchant": "M"
+          }
+        ],
+        "income": [],
+        "banks": [
+          {
+            "bank_name": "Erste",
+            "last_synced": "2026-09-01T08:00:00Z",
+            "valid_until": "2026-09-10T00:00:00Z"
+          }
+        ],
+        "lapsedSince": null
+      },
+      "expected": {
+        "bounds": [
+          {
+            "start": "2026-09-01",
+            "end": "2026-09-30"
+          },
+          {
+            "start": "2026-08-01",
+            "end": "2026-08-31"
+          },
+          {
+            "start": "2026-07-01",
+            "end": "2026-07-31"
+          },
+          {
+            "start": "2026-06-01",
+            "end": "2026-06-30"
+          }
+        ],
+        "days": {
+          "total": 30,
+          "passed": 18,
+          "left": 13,
+          "isCurrent": true,
+          "start": "2026-09-01",
+          "end": "2026-09-30"
+        },
+        "budget": {
+          "income": 2600,
+          "fixed": 815,
+          "investGoal": 300,
+          "ccBudget": 1485,
+          "viewBudget": 1485
+        },
+        "ccTotal": 100,
+        "remaining": 1385,
+        "incomeTotal": 0,
+        "mood": "verdict",
+        "freshness": {
+          "state": "stale",
+          "since": "2026-09-01",
+          "source": "bank",
+          "bank": "Erste"
+        },
+        "cyclesMissed": 0,
+        "lastDay": false,
+        "emphasis": "perDay",
+        "consent": {
+          "expired": true,
+          "bank": "Erste",
+          "date": "2026-09-10",
+          "days": -8
+        }
+      }
+    },
+    {
+      "name": "consentEarliestWins",
+      "why": "the soonest expiry names its own bank — \"one of your banks\" is not actionable",
+      "input": {
+        "today": "2026-09-18",
+        "now": "2026-09-18T12:00:00Z",
+        "profile": {
+          "income": 2600,
+          "invest_goal": 300,
+          "cycle_day": 1,
+          "fixed_expenses": [
+            {
+              "label": "Rent",
+              "amount": 780
+            },
+            {
+              "label": "Gym",
+              "amount": 35
+            }
+          ]
+        },
+        "tx": [
+          {
+            "id": "tx2026-09-17100",
+            "date": "2026-09-17",
+            "amount": 100,
+            "category": "groceries",
+            "merchant": "M"
+          }
+        ],
+        "income": [],
+        "banks": [
+          {
+            "bank_name": "Erste",
+            "last_synced": "2026-09-17T08:00:00Z",
+            "valid_until": "2026-11-01T00:00:00Z"
+          },
+          {
+            "bank_name": "Revolut",
+            "last_synced": "2026-09-17T08:00:00Z",
+            "valid_until": "2026-09-25T00:00:00Z"
+          }
+        ],
+        "lapsedSince": null
+      },
+      "expected": {
+        "bounds": [
+          {
+            "start": "2026-09-01",
+            "end": "2026-09-30"
+          },
+          {
+            "start": "2026-08-01",
+            "end": "2026-08-31"
+          },
+          {
+            "start": "2026-07-01",
+            "end": "2026-07-31"
+          },
+          {
+            "start": "2026-06-01",
+            "end": "2026-06-30"
+          }
+        ],
+        "days": {
+          "total": 30,
+          "passed": 18,
+          "left": 13,
+          "isCurrent": true,
+          "start": "2026-09-01",
+          "end": "2026-09-30"
+        },
+        "budget": {
+          "income": 2600,
+          "fixed": 815,
+          "investGoal": 300,
+          "ccBudget": 1485,
+          "viewBudget": 1485
+        },
+        "ccTotal": 100,
+        "remaining": 1385,
+        "incomeTotal": 0,
+        "mood": "verdict",
+        "freshness": {
+          "state": "fresh",
+          "since": "2026-09-17",
+          "source": "bank",
+          "bank": "Erste"
+        },
+        "cyclesMissed": 0,
+        "lastDay": false,
+        "emphasis": "perDay",
+        "consent": {
+          "expired": false,
+          "bank": "Revolut",
+          "date": "2026-09-25",
+          "days": 7
+        }
+      }
+    },
+    {
+      "name": "consentMissingDate",
+      "why": "a connection with no valid_until is not a connection about to expire",
+      "input": {
+        "today": "2026-09-18",
+        "now": "2026-09-18T12:00:00Z",
+        "profile": {
+          "income": 2600,
+          "invest_goal": 300,
+          "cycle_day": 1,
+          "fixed_expenses": [
+            {
+              "label": "Rent",
+              "amount": 780
+            },
+            {
+              "label": "Gym",
+              "amount": 35
+            }
+          ]
+        },
+        "tx": [
+          {
+            "id": "tx2026-09-17100",
+            "date": "2026-09-17",
+            "amount": 100,
+            "category": "groceries",
+            "merchant": "M"
+          }
+        ],
+        "income": [],
+        "banks": [
+          {
+            "bank_name": "Erste",
+            "last_synced": "2026-09-17T08:00:00Z"
+          }
+        ],
+        "lapsedSince": null
+      },
+      "expected": {
+        "bounds": [
+          {
+            "start": "2026-09-01",
+            "end": "2026-09-30"
+          },
+          {
+            "start": "2026-08-01",
+            "end": "2026-08-31"
+          },
+          {
+            "start": "2026-07-01",
+            "end": "2026-07-31"
+          },
+          {
+            "start": "2026-06-01",
+            "end": "2026-06-30"
+          }
+        ],
+        "days": {
+          "total": 30,
+          "passed": 18,
+          "left": 13,
+          "isCurrent": true,
+          "start": "2026-09-01",
+          "end": "2026-09-30"
+        },
+        "budget": {
+          "income": 2600,
+          "fixed": 815,
+          "investGoal": 300,
+          "ccBudget": 1485,
+          "viewBudget": 1485
+        },
+        "ccTotal": 100,
+        "remaining": 1385,
+        "incomeTotal": 0,
+        "mood": "verdict",
+        "freshness": {
+          "state": "fresh",
+          "since": "2026-09-17",
+          "source": "bank",
+          "bank": "Erste"
+        },
+        "cyclesMissed": 0,
+        "lastDay": false,
+        "emphasis": "perDay",
+        "consent": null
       }
     }
   ]

@@ -40,6 +40,11 @@ public struct CycleDays: Sendable, Equatable {
     /// `left` counts TODAY as still available — `total - passed + 1`. That is
     /// deliberate and it is what makes the per-day figure spendable rather than
     /// theoretical: on the last day you have one day left, not zero.
+    /// The last day of the current cycle, where per-day IS per-cycle. It changes
+    /// how two of the hero's three forms read, so it is decided here rather than
+    /// re-derived in each view that needs it.
+    public var isLastDay: Bool { isCurrent && left <= 1 }
+
     public static func of(_ bounds: CycleBounds, isCurrent: Bool, today: CalendarDay) -> CycleDays {
         let total = bounds.end.serial - bounds.start.serial + 1
         guard isCurrent else {

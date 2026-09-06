@@ -28,11 +28,20 @@ public struct OverviewScreen: View {
                     .font(.system(size: 12.5, weight: .medium))
                     .foregroundStyle(Jade.ink3)
 
-                StaleBanner(freshness: model.freshness,
-                            actionTitle: "Import again", onRefresh: onImportAgain)
+                // The slot above the hero holds EXACTLY ONE occupant, in the
+                // order Flow 07 §8 sets: consent before staleness. A consent
+                // that has run out is why the data went stale, so saying both
+                // is saying the same thing twice and burying the cause.
+                if let consent = model.consent {
+                    ConsentBanner(consent: consent)
+                } else {
+                    StaleBanner(freshness: model.freshness,
+                                actionTitle: "Import again", onRefresh: onImportAgain)
+                }
 
                 VerdictHero(mood: model.mood, remaining: model.remaining, perDay: model.perDay,
                             budget: model.budget.viewBudget, days: model.days,
+                            emphasis: model.emphasis,
                             currency: model.currency, asOf: model.heroAsOf)
 
                 SpentRow(spent: model.totals.spent, budget: model.budget.viewBudget,

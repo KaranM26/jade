@@ -399,7 +399,19 @@ file protection — **cannot** pass on a simulator (it has no data protection) a
 (`TEST_RUNNER_JADE_SEED_STORE=1 … -only-testing:JadeTests/StoreSeeding`), so checking a screen's
 pixels no longer means driving the document picker by hand.
 
-**Next:** the rest of Pass 1 (G1 consent expiry, G3's evening tilt), then Pass 2's screens.
+**Pass 1 is closed on the native side (2026-09-06).** G1 (consent expiry) and G3 (the evening
+tilt) are ported into `JadeCore` and checked against the same generated vectors — 31 scenarios
+now. Two notes worth carrying:
+
+- G3 is **not a function** in `app.html`; it is three lines inside `renderCycle()`. The generator
+  lifts those lines verbatim rather than restating the rule, and throws if they change.
+- `Math.round` rounds .5 up; Swift's `rounded()` rounds away from zero. The consent port uses
+  `floor(x + 0.5)` and a vector lands exactly on the boundary.
+
+**G1 has one channel natively, not two:** the banner is there, the T-14/T-3 notification is not —
+it needs a native notifications screen, because the permission must be asked from a tap.
+
+**Next:** Pass 2's screens.
 
 **Previous next-step, still true:** enrolment closes 1.3 (widgets), rung B of the price-alert
 ladder, and Siri — all three wait on the same gate.

@@ -20,13 +20,21 @@ struct Vectors: Decodable {
         let ccBudget: Double; let viewBudget: Double
     }
     struct Fresh: Decodable { let state: String; let since: String?; let source: String?; let bank: String? }
+    /// `consentWarning()` returns a flag rather than a state name, so the vector
+    /// carries the flag and the test maps it — reshaping it in the generator
+    /// would be the generator having an opinion about the JS.
+    struct ConsentV: Decodable { let expired: Bool; let bank: String?; let date: String; let days: Int }
     struct Expected: Decodable {
         let bounds: [Bounds]; let days: Days; let budget: BudgetV
         let ccTotal: Double; let remaining: Double; let incomeTotal: Double
         let mood: String; let freshness: Fresh; let cyclesMissed: Int
+        let lastDay: Bool; let emphasis: String; let consent: ConsentV?
     }
     struct Input: Decodable {
         let today: String
+        /// The instant the scenario was generated at — midday UTC unless the
+        /// scenario is about the clock (the evening tilt) or a deadline (consent).
+        let now: String
         let profile: Profile
         let tx: [Transaction]
         let income: [IncomeEntry]
@@ -54,7 +62,7 @@ func categoryKeysMatch() throws {
 @Test("every scenario matches the shipping JS")
 func heroVectors() throws {
     let v = try loadVectors()
-    #expect(v.vectors.count >= 19)
+    #expect(v.vectors.count >= 31)
     for c in v.vectors {
         let today = try #require(CalendarDay(iso: c.input.today), "\(c.name): bad today")
         let budget = Budget(profile: c.input.profile)
@@ -91,8 +99,8 @@ func heroVectors() throws {
         let mood = HeroMood.of(days: days, remaining: remaining)
         #expect(mood.rawValue == c.expected.mood, "\(label): hero mood")
 
-        // The vectors freeze "now" at midday UTC on the scenario's day.
-        let now = Date(timeIntervalSince1970: Double(today.serial) * 86_400 + 43_200)
+        // The vectors freeze "now" at the instant named in the scenario.
+        let now = try #require(Vectors.instant(c.input.now), "\(c.name): bad now")
         let fresh = Freshness.evaluate(transactions: c.input.tx, banks: c.input.banks, now: now)
         #expect(fresh.state.rawValue == c.expected.freshness.state, "\(label): freshness state")
         #expect(fresh.since == c.expected.freshness.since, "\(label): as-of date")
@@ -101,6 +109,35 @@ func heroVectors() throws {
 
         let missed = Lapse.cyclesMissed(since: c.input.lapsedSince, cycleDay: budget.cycleDay, today: today)
         #expect(missed == c.expected.cyclesMissed, "\(label): cycles missed")
+
+        // Flow 03 · G3 — the evening tilt. The vectors' hour is UTC, and the
+        // generator runs under TZ=UTC, so the two clocks are the same clock.
+        #expect(days.isLastDay == c.expected.lastDay, "\(label): last day")
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(identifier: "UTC")!
+        let hour = utc.component(.hour, from: now)
+        let emphasis = HeroEmphasis.of(days: days, hour: hour)
+        #expect(emphasis.rawValue == c.expected.emphasis, "\(label): hero label at \(hour):00")
+
+        // Flow 07 · G1 — consent expiry
+        let consent = Consent.evaluate(banks: c.input.banks, now: now)
+        if let want = c.expected.consent {
+            let got = try #require(consent, "\(label): expected a consent warning")
+            #expect((got.state == .expired) == want.expired, "\(label): consent expired flag")
+            #expect(got.bank == want.bank, "\(label): which bank")
+            #expect(got.date == want.date, "\(label): consent date")
+            #expect(got.days == want.days, "\(label): days to expiry")
+        } else {
+            #expect(consent == nil, "\(label): nothing should be said about consent yet")
+        }
+    }
+}
+
+extension Vectors {
+    static func instant(_ iso: String) -> Date? {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime]
+        return f.date(from: iso)
     }
 }
 

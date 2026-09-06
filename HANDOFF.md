@@ -2,18 +2,22 @@
 
 _Last updated: 2026-09-06._
 
-> **▶ NEXT (after 2026-09-06).** **The native app reads your real data.**
-> The sample is gone: `native/ios/JadeDevice/Jade.xcodeproj` launches into an import screen, opens
-> a **portable** `.finlybackup` with its passphrase, re-seals it under a Keychain key that never
-> leaves the phone, and every launch after that draws the Overview from it. Verified on a
-> simulator, screenshotted, and covered by tests on both sides of the device line.
+> **▶ NEXT (after 2026-09-06).** **The native app reads your real data, and Pass 1 is closed.**
+> `native/ios/JadeDevice/Jade.xcodeproj` launches into an import screen, opens a **portable**
+> `.finlybackup` with its passphrase, re-seals it under a Keychain key that never leaves the
+> phone, and draws the Overview from it on every launch after that. The spine's Pass 1 — the
+> stale banner (G2), the consent warning (G1) and the evening tilt (G3) — is now ported and
+> checked against 31 vectors generated from `web/app.html`.
 >
-> **Next:** the rest of the spine's Pass 1 (G1 consent expiry, G3's evening tilt), then Pass 2's
-> screens — History and Ask Jade still name their flow doc and nothing else.
+> **Next:** Pass 2's screens. History and Ask Jade still name their flow doc and nothing else.
 >
-> **Nothing to deploy.** No SQL pending.
+> **Nothing to deploy.** Three edge functions are still pending redeploy from d04a4f5:
+> `parse-statement`, `parse-receipt`, `stock-read`. No SQL.
 >
 > **Still open, none of it blocking:**
+> - **G1 has one channel natively, not two.** The web build warns in a banner AND at T-14/T-3
+>   through `NOTIF_RULES`. The native app has the banner; the notification waits on a native
+>   notifications screen, because the permission must be asked from a tap and never on boot.
 > - **One assertion cannot pass on a simulator:** file protection. The simulator has no data
 >   protection, so `.protectionKey` reads back nil there; that test is `.enabled(if: !isSimulator)`
 >   and is **unproven until a device run**.
@@ -23,6 +27,63 @@ _Last updated: 2026-09-06._
 >   only the narrow server backstop.
 > - The web build stays the shipping product while Phase 2 is built beside it.
 > - Alpha Vantage's 25 calls/day is shared across all users for non-US listings.
+
+---
+
+## 2026-09-06 (tenth) — Pass 1 closed on the native side: consent expiry and the evening tilt ✅
+
+Both gaps were already shipping in `web/app.html`; what was missing was the port. Both are now in
+`JadeCore`, and both are checked against vectors **generated from the shipping functions** — the
+generator grew from 22 scenarios to **31**.
+
+### G1 · consent expiry (Flow 07)
+A bank grants access 90 days at a time. `Consent.evaluate` is `consentWarning()` ported: the
+**earliest** expiry wins and names its own bank, T-14 opens the window, and past the date it
+becomes a different sentence — the data stopped arriving, which is the cause of the staleness
+rather than another symptom of it.
+
+The banner takes the slot above the hero, and the slot holds **exactly one** occupant in Flow 07
+§8's order: consent before staleness. It offers **no Reconnect button** — renewing is a bank
+redirect and this build has no bank rail, so it says where the work actually happens instead.
+
+**Rounding is not a detail here:** the JS uses `Math.round`, which rounds .5 **up**, not away from
+zero. Swift's `rounded()` disagrees for a consent that expired exactly twelve hours ago, so the
+port uses `floor(x + 0.5)`. One of the new vectors lands exactly on .5 (12.5 days → 13).
+
+### G3 · the evening tilt (Flow 03)
+`HeroEmphasis.of(days:hour:)`: from 17:00 the headline stops asking "what can I spend a day" and
+asks "what is left for **today**". The last day of a cycle takes the same label for a different
+reason — per-day and per-cycle are the same number by then.
+
+**The tilt is not a function in the JS** — it is three lines inside `renderCycle()`. So the
+generator **lifts those three lines verbatim** out of `app.html` and evaluates them; it never
+states the rule itself. Edit any of the three and the generator throws instead of drifting
+quietly. New vectors pin 16:59 vs 17:00 and a last day at 09:00.
+
+### The fixture now carries a bank connection
+It had none, so `bank_connections` had never actually crossed the wire. One row, with both dates
+the Overview reads off it, which also pinned a boundary worth knowing: a sync **exactly** 7 days
+old is still fresh — D1's rule is "past 7 days".
+
+### On screen, from the real store
+Seeded simulator, screenshotted: *"Erste Bank access runs out on 2026-09-12 · 6 days left.
+Renewing takes about a minute. · Renew the connection in Jade on the web, then bring the data over
+again."* above the hero.
+
+### Not done, and why
+**The second channel.** The web build says this twice — the banner and a T-14/T-3 local
+notification (`NOTIF_RULES.consent_expiring`, and the two must fire the same day). The native app
+has no notifications screen yet, and the permission has to be asked from a tap rather than on
+boot, so scheduling it now would mean building the prompt in the wrong place.
+
+### Changed
+- `native/ios/JadeApp/Sources/JadeCore/` — `Consent.swift` (new), `Model.swift` (`valid_until`),
+  `Cycle.swift` (`isLastDay`), `OverviewModel.swift`
+- `native/ios/JadeApp/Sources/JadeUI/` — `ConsentBanner.swift` (new), `OverviewScreen.swift`,
+  `VerdictHero.swift`
+- `scratchpad/gen_hero_vectors.mjs` — consent + the lifted tilt lines, 9 new scenarios
+- `scratchpad/gen_migration_vectors.mjs` — one bank connection in the fixture
+- tests: `HeroVectorTests.swift`, `ImportPipelineTests.swift`, all four `migration_vectors.json`
 
 ---
 

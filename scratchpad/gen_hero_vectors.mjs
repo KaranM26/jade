@@ -9,7 +9,7 @@
 // Covers the decision logic of Flow 03 (which form of the verdict leads) and
 // Flow 07 (is this number still about now):
 //   cycleBoundsOffset · cycleDaysInfo · getCycleTotals · heroMood · dataFreshness
-//   · cyclesMissed
+//   · cyclesMissed · consentWarning · the evening tilt
 //
 // Output: native/ios/JadeApp/Tests/JadeCoreTests/hero_vectors.json
 // Usage:  node scratchpad/gen_hero_vectors.mjs [path/to/app.html]
@@ -52,27 +52,54 @@ const CATS_SRC = (() => {
 
 const PIECES = ['cycleBoundsOffset', 'computeCycles', 'cycleDaysInfo', 'getCycleTotals',
                 'getIncomeTotals', 'heroMood', 'dataFreshness', 'cyclesMissed', 'fixedExpensesList',
-                'buildB', 'getAllCats']
+                'buildB', 'getAllCats', 'consentWarning']
   .map(n => extractFn(n)).join('\n');
 // FIXED_CAT is a const object, not a function — getCycleTotals reaches for it
 // whenever the blend is on, so it comes out of the file too rather than being
 // retyped here.
 const FIXED_CAT_SRC = js.match(/const FIXED_CAT=\{[^}]*\};/)[0];
 
+// The evening tilt is not a function — it is three lines inside renderCycle(),
+// so there is nothing to extract by name. Lifting the lines VERBATIM is the
+// next best thing and keeps the property that matters: this file never states
+// the rule itself. If someone edits any of the three in app.html, the match
+// fails loudly here rather than drifting quietly in Swift.
+const grab = (re, what) => {
+  const m = js.match(re);
+  if (!m) throw new Error(`could not lift ${what} out of ${APP} — has renderCycle() changed?`);
+  return m[0];
+};
+const TILT_SRC = [
+  grab(/const lastDay=d\.isCurrent&&d\.left<=1;/, 'lastDay'),
+  grab(/const evening=new Date\(\)\.getHours\(\)>=HERO_EVENING_HOUR;/, 'evening'),
+  grab(/vd\.label=\(evening\|\|lastDay\)\?t\('hero\.label\.today'\):t\('hero\.label\.perDay'\);/, 'the label ternary'),
+].join('\n');
+
 // ── the harness ───────────────────────────────────────────────────────────
 // Every global the extracted functions reach for, and nothing else. If a
 // function grows a new dependency this throws instead of silently reading
 // undefined, which is the point.
+// Midday unless a scenario cares about the clock — which the evening tilt does,
+// and nothing else in here should.
+const nowISO = (s) => s.now || (s.today + 'T12:00:00Z');
+
 function run(scenario) {
   const ctx = vm.createContext({
     console,
     HERO_PERDAY_FLOOR: Number(js.match(/const HERO_PERDAY_FLOOR=(\d+)/)[1]),
-    today: new Date(scenario.today + 'T12:00:00Z'),
+    HERO_EVENING_HOUR: Number(js.match(/const HERO_EVENING_HOUR=(\d+)/)[1]),
+    today: new Date(nowISO(scenario)),
     todayStr: scenario.today,
-    Date: class extends Date {                       // freeze "now" for dataFreshness()
-      constructor(...a) { super(...(a.length ? a : [scenario.today + 'T12:00:00Z'])); }
-      static now() { return Date.parse(scenario.today + 'T12:00:00Z'); }
+    // Frozen "now" — for dataFreshness(), for consentWarning(), and for the
+    // clock the evening tilt reads. TZ is UTC (top of file), so getHours() here
+    // is the hour in the scenario's own timestamp.
+    Date: class extends Date {
+      constructor(...a) { super(...(a.length ? a : [nowISO(scenario)])); }
+      static now() { return Date.parse(nowISO(scenario)); }
     },
+    // the lifted tilt lines write into these
+    vd: {},
+    t: (k) => k,
     P: scenario.profile,
     TX: scenario.tx,
     INC: scenario.income || [],
@@ -89,6 +116,7 @@ function run(scenario) {
     var d = cycleDaysInfo('c4');
     var totals = getCycleTotals('c4');
     var remaining = B.viewBudget - totals.ccTotal;
+    ${TILT_SRC}
     globalThis.__out = {
       bounds: [0,1,2,3].map(o => { const b = cycleBoundsOffset(o); return { start: b.start, end: b.end }; }),
       days:   { total: d.total, passed: d.passed, left: d.left, isCurrent: d.isCurrent, start: d.startStr, end: d.endStr },
@@ -99,6 +127,10 @@ function run(scenario) {
       mood: heroMood(d, remaining),
       freshness: dataFreshness(),
       cyclesMissed: cyclesMissed(${JSON.stringify(scenario.lapsedSince || null)}),
+      lastDay: lastDay,
+      // straight off the shipped ternary: which of the two labels it chose
+      emphasis: vd.label === 'hero.label.today' ? 'today' : 'perDay',
+      consent: consentWarning(),
     };`, ctx);
   return ctx.__out;
 }
@@ -185,6 +217,45 @@ const SCENARIOS = [
   { name: 'incomeInWindow', why: 'income totals come from INC, not from negative transactions',
     today: '2026-09-18', profile: P(), tx: [tx('2026-09-05', 200)],
     income: [{ id: 'i1', date: '2026-09-01', amount: 2600 }, { id: 'i2', date: '2026-08-01', amount: 2600 }] },
+
+  // ── Flow 03 · the evening tilt (G3) ────────────────────────────────────
+  { name: 'eveningTilt', why: 'at 17:00 the label sharpens from "a day" to "today" — same numbers, different question',
+    today: '2026-09-18', now: '2026-09-18T17:00:00Z', profile: P(),
+    tx: [tx('2026-09-03', 220), tx('2026-09-10', 180, 'eating_out')] },
+
+  { name: 'oneMinuteBeforeEvening', why: 'the boundary is >=17, so 16:59 is still the sofa',
+    today: '2026-09-18', now: '2026-09-18T16:59:00Z', profile: P(),
+    tx: [tx('2026-09-03', 220), tx('2026-09-10', 180, 'eating_out')] },
+
+  { name: 'lastDayMorning', why: 'on the last day per-day IS per-cycle, so the sharper label leads at 09:00 too',
+    today: '2026-09-30', now: '2026-09-30T09:00:00Z', profile: P(),
+    tx: [tx('2026-09-05', 400), tx('2026-09-29', 20, 'travel')] },
+
+  // ── Flow 07 · G1 · consent expiry ──────────────────────────────────────
+  { name: 'consentWarnWindow', why: 'inside T-14 the banner names the bank and the date',
+    today: '2026-09-18', profile: P(), tx: [tx('2026-09-17', 100)],
+    banks: [{ bank_name: 'Erste', last_synced: '2026-09-17T08:00:00Z', valid_until: '2026-10-01T00:00:00Z' }] },
+
+  { name: 'consentExactly14', why: 'T-14 is inside the window, not outside it',
+    today: '2026-09-18', profile: P(), tx: [tx('2026-09-17', 100)],
+    banks: [{ bank_name: 'Erste', last_synced: '2026-09-17T08:00:00Z', valid_until: '2026-10-02T12:00:00Z' }] },
+
+  { name: 'consentOutsideWindow', why: 'further out than 14 days says nothing at all — a permanent warning is one nobody reads',
+    today: '2026-09-18', profile: P(), tx: [tx('2026-09-17', 100)],
+    banks: [{ bank_name: 'Erste', last_synced: '2026-09-17T08:00:00Z', valid_until: '2026-11-20T00:00:00Z' }] },
+
+  { name: 'consentExpired', why: 'past the date it is a different sentence: the data stopped arriving',
+    today: '2026-09-18', profile: P(), tx: [tx('2026-09-01', 100)],
+    banks: [{ bank_name: 'Erste', last_synced: '2026-09-01T08:00:00Z', valid_until: '2026-09-10T00:00:00Z' }] },
+
+  { name: 'consentEarliestWins', why: 'the soonest expiry names its own bank — "one of your banks" is not actionable',
+    today: '2026-09-18', profile: P(), tx: [tx('2026-09-17', 100)],
+    banks: [{ bank_name: 'Erste', last_synced: '2026-09-17T08:00:00Z', valid_until: '2026-11-01T00:00:00Z' },
+            { bank_name: 'Revolut', last_synced: '2026-09-17T08:00:00Z', valid_until: '2026-09-25T00:00:00Z' }] },
+
+  { name: 'consentMissingDate', why: 'a connection with no valid_until is not a connection about to expire',
+    today: '2026-09-18', profile: P(), tx: [tx('2026-09-17', 100)],
+    banks: [{ bank_name: 'Erste', last_synced: '2026-09-17T08:00:00Z' }] },
 ];
 
 // The category key list is itself a vector. `getCycleTotals()` sums over exactly
@@ -197,8 +268,8 @@ const catKeys = (() => {
 })();
 
 const vectors = SCENARIOS.map(s => ({ name: s.name, why: s.why, input: {
-  today: s.today, profile: s.profile, tx: s.tx, income: s.income || [], banks: s.banks || [],
-  lapsedSince: s.lapsedSince || null,
+  today: s.today, now: nowISO(s), profile: s.profile, tx: s.tx,
+  income: s.income || [], banks: s.banks || [], lapsedSince: s.lapsedSince || null,
 }, expected: run(s) }));
 
 const out = 'native/ios/JadeApp/Tests/JadeCoreTests/hero_vectors.json';
@@ -209,4 +280,4 @@ writeFileSync(out, JSON.stringify({
   vectors,
 }, null, 2) + '\n');
 console.log(`wrote ${out} — ${vectors.length} scenarios`);
-for (const v of vectors) console.log(`  ${v.name.padEnd(22)} mood=${v.expected.mood.padEnd(8)} fresh=${v.expected.freshness.state.padEnd(6)} remaining=${v.expected.remaining}`);
+for (const v of vectors) console.log(`  ${v.name.padEnd(24)} mood=${v.expected.mood.padEnd(8)} fresh=${v.expected.freshness.state.padEnd(6)} label=${v.expected.emphasis.padEnd(6)} consent=${v.expected.consent ? (v.expected.consent.expired ? 'expired' : v.expected.consent.days + 'd') : '–'}`);
