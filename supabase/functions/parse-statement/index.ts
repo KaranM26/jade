@@ -3,10 +3,18 @@
 // Turns the raw text of a bank / credit-card statement (extracted from a PDF or OCR'd
 // from an image on-device) into a clean list of transactions. Uses Sonnet 5 for accuracy.
 //
+// PRIVACY: the caller strips account identifiers BEFORE sending — see redactPII()
+// in web/app.html. What arrives here should already carry [IBAN] / [CARD] /
+// [ACCOUNT HOLDER] placeholders instead of the real values. redactBackstop()
+// below is a second, narrower pass for clients that have not ported the
+// device-side scrubber yet; it cannot un-send anything, it only keeps the
+// forgotten case out of the request to Anthropic.
+//
 // Deploy:  supabase functions deploy parse-statement
 // ════════════════════════════════════════════════════════════
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { gate, gateDenial } from "../_shared/entitlements.ts";
+import { redactBackstop, REDACTION_NOTE } from "../_shared/redact.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -44,6 +52,8 @@ Deno.serve(async (req) => {
       });
     }
     const loc = country ? ` The statement is from ${country}; interpret its date and number formats accordingly (e.g. 1.234,56 means 1234.56).` : "";
+    // backstop only — the device is expected to have done this already
+    const safeText = redactBackstop(String(text)).text;
 
     const system =
       "You extract transactions from the raw text of a bank or credit-card statement. The text may be messy, " +
@@ -54,6 +64,7 @@ Deno.serve(async (req) => {
       "IGNORE non-transaction lines: opening/closing balance, totals, subtotals, 'amount due', interest-rate lines, " +
       "headers, page numbers, and the statement's own summary. Do not invent transactions. If a line's amount or date is " +
       "unreadable, skip it.\n\n" +
+      REDACTION_NOTE + "\n\n" +
       "Respond with STRICT JSON only, no prose or markdown:\n" +
       '{"transactions":[{"date":"2026-03-14","merchant":"Billa","amount":23.90,"direction":"out"}]}';
 
@@ -68,7 +79,7 @@ Deno.serve(async (req) => {
         model: "claude-sonnet-5",
         max_tokens: 16000,
         system,
-        messages: [{ role: "user", content: String(text).slice(0, 45000) }],
+        messages: [{ role: "user", content: safeText.slice(0, 45000) }],
       }),
     });
     const data = await resp.json();
@@ -93,7 +104,9 @@ Deno.serve(async (req) => {
         amount: Math.abs(Number(t.amount) || 0),
         direction: t.direction === "in" ? "in" : "out",
       }))
-      .filter((t) => t.amount > 0 && t.merchant);
+      // a row whose payee is only a placeholder is a redacted identifier the model
+      // put back, not a transaction the user made
+      .filter((t) => t.amount > 0 && t.merchant && !/^\[[A-Z ]+\]$/.test(t.merchant.trim()));
 
     return new Response(JSON.stringify({ transactions }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

@@ -21,11 +21,27 @@
 // written into the data block rather than left to the system prompt alone.
 //
 // Cheap by design: Haiku 4.5, no tools. Max-only, metered (soft cap).
-// PRIVACY: only the public symbol + public market metrics + public headlines are
-// sent — never any user financial data (no holdings, amounts, budget). Notably
-// the trend block is computed ON DEVICE from the already-cached series, and it
-// describes the INSTRUMENT, not the user's position in it: no quantity, no cost
-// basis, no profit or loss ever reaches this function.
+//
+// ── PRIVACY: what this function receives, exactly ────────────────────────────
+// Public data: the symbol, market metrics, headlines, and a TREND block computed
+// on device from the already-cached daily closes. All of it describes the
+// INSTRUMENT.
+//
+// One user fact, added 2026-09-05 with explicit sign-off, and only when the user
+// HOLDS the symbol: an optional `position` block of {basis, month, months_held,
+// pct}. That is the smallest payload that supports the line the build plan asks
+// for ("up 12% since you bought in March"), and it is deliberately not one field
+// larger:
+//   · pct is a PERCENTAGE against the average buy price — never an amount
+//   · month is YYYY-MM — never the day
+//   · there is no quantity, no position value, no cost basis, no budget
+// So this function still cannot tell how much anyone owns. It can tell what a
+// share cost them, since that follows from the percentage and the public price;
+// that is the whole of what the widening gives away, and it is written here
+// rather than left for someone to discover.
+//
+// A read on a symbol the user only WATCHES carries no `position` at all, so the
+// watchlist path is byte-for-byte what it was before this change.
 //
 // Deploy:  supabase functions deploy stock-read
 // Secret:  ANTHROPIC_API_KEY (already set)
@@ -99,6 +115,31 @@ function dataBlock(b: Record<string, unknown>, cur: string): string {
     lines.push("");
     lines.push("NO HEADLINES ARE AVAILABLE for this ticker. Describe the shape of the move, and say plainly that you cannot see what drove it. Do NOT guess at a cause.");
   }
+  // ── the user's own position, when they hold it. The read's job here is to
+  // ANCHOR the move against what it did to them, not to restate a number the
+  // sheet already prints two inches above. Sizes are absent by construction, so
+  // the instruction says so outright: a model told nothing about size will
+  // otherwise reach for "a significant holding".
+  const po = b.position as Record<string, unknown> | null;
+  if (po && typeof po === "object" && po.pct != null && po.month) {
+    const pct = Number(po.pct);
+    const bought = po.basis === "bought";
+    const mo = Number(po.months_held);
+    lines.push("");
+    lines.push("THE USER'S OWN POSITION IN THIS INSTRUMENT:");
+    lines.push(`  They have held it since ${String(po.month).slice(0, 7)}${
+      Number.isFinite(mo) && mo > 0 ? `, about ${mo} month${mo === 1 ? "" : "s"}` : ""
+    }.`);
+    lines.push(`  Their holding is ${pct >= 0 ? "up" : "down"} ${Math.abs(pct)}% against their average buy price.`);
+    lines.push(bought
+      // "bought" is a date the user typed. "added" is when the row was created,
+      // which is NOT a purchase date — saying "since you bought" off it would put
+      // a fact in Jade's mouth that nobody ever gave it.
+      ? "  That date is one the user entered, so you may say 'since you bought'."
+      : "  IMPORTANT: no purchase date was ever entered. This is only when the holding was ADDED to the app. Say 'since you added it' and never 'since you bought' — you do not know when they bought.");
+    lines.push("  You do NOT know how many shares they hold or what the position is worth, and you never will. Never state, estimate or imply a size, and never call it large, small or significant.");
+  }
+
   const f = b.fundamentals as Record<string, unknown> | null;
   // The client sends the tagged record from the 'market' fn. "No fundamentals" is
   // NOT the same claim as "this is a fund" — saying the latter about someone's
@@ -160,7 +201,14 @@ Deno.serve(async (req) => {
       "then attribute it plainly ('the drop lines up with reports that...'). If no headlines are supplied, or none line up " +
       "with the move, say so in as many words ('nothing in the recent headlines explains this one') and stop. A confident " +
       "wrong reason about someone's real holding is the worst thing you can produce here. Never say a headline CAUSED a " +
-      "move; say it coincided with it. Markets move for reasons no headline records, and it is fine to say that.\n\n" +
+      "move; say it coincided with it. Markets move for reasons no headline records, and it is fine to say that. " +
+      "IF, and only if, a position block is supplied, close PART 1 by anchoring the move against the user's own return: " +
+      "'that week gave back about a third of what you were up since you bought in March'. Use the exact verb the block " +
+      "tells you to ('bought' or 'added'), and the month it gives, never a day. This is a FRAME for the move, not a " +
+      "restatement: the exact figure is already printed on the screen directly above your text, so repeating it alone " +
+      "wastes the sentence. Never mention or guess the size of the holding in shares or money, never tell them what to " +
+      "do about it, never congratulate or commiserate, and never say what they should have done. With no position block, " +
+      "say nothing at all about the user owning it.\n\n" +
       "PART 2 — \"reading\": what the numbers MEAN. Translate metrics into meaning (e.g. 'a P/E of 30 means investors pay 30x " +
       "current earnings, high vs the ~18-20 typical for its sector'). For a fund/ETF with no per-share fundamentals, explain " +
       "what it tracks and its expense ratio if given. Only call something a fund or ETF when the data block says it is one: " +

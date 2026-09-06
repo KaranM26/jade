@@ -910,6 +910,14 @@ body::after{
 .div-leg-c{font-weight:500;color:var(--ink-3);}
 .div-foot{font-size:calc(10.5px * var(--ts));color:var(--ink-3);line-height:1.5;margin-top:9px;}
 .sec-chip{display:inline-block;font-size:calc(10px * var(--ts));font-weight:700;padding:2px 7px;border-radius:99px;letter-spacing:.02em;white-space:nowrap;margin-top:4px;}
+/* A newly set price target announces itself on its row, once. It scales up hard
+   and settles — but it does NOT overshoot: the chip is a money figure, and a
+   bouncing price reads as playful where it should read as exact. Overshoot is
+   reserved for the loading tree (see the delight allowlist in
+   scratchpad/verify_money_motion.mjs), so this rides the app's own --spring. */
+@keyframes ptMarkIn{from{transform:scale(.62);opacity:0;}to{transform:scale(1);opacity:1;}}
+.pt-mark-in{animation:ptMarkIn .38s var(--spring) both;}
+@media (prefers-reduced-motion:reduce){.pt-mark-in{animation:none;}}
 @media(max-width:360px){.div-body{flex-direction:column;align-items:stretch;}.div-donut{align-self:center;}}
 .sd-read{background:var(--chip-bg,var(--glass-bg-soft));border-radius:var(--r-md);padding:11px 13px;margin-top:4px;}
 .sd-read p{font-size:calc(12.5px * var(--ts));line-height:1.6;color:var(--ink-2);margin:0;}
@@ -2404,6 +2412,8 @@ function makeDemoSb(){
       {id:uid(),user_id:USERX.id,symbol:'AAPL',target_price:210,direction:'above',note:'Trim if it gets here.',created_at:iso(plusDays(-12)),expires_at:iso(plusDays(78)),fired_at:null,fired_price:null,ack_at:null},
       {id:uid(),user_id:USERX.id,symbol:'NVDA',target_price:118,direction:'below',note:'Would start a position here.',created_at:iso(plusDays(-9)),expires_at:iso(plusDays(81)),fired_at:null,fired_price:null,ack_at:null},
       {id:uid(),user_id:USERX.id,symbol:'VUSA',target_price:105,direction:'above',note:'',created_at:iso(plusDays(-4)),expires_at:iso(plusDays(86)),fired_at:null,fired_price:null,ack_at:null},
+      // ran out of time without ever being reached — this is what draws the stale prompt
+      {id:uid(),user_id:USERX.id,symbol:'VWCE',target_price:132,direction:'above',note:'Only adding more above this.',created_at:iso(plusDays(-96)),expires_at:iso(plusDays(-6)),fired_at:null,fired_price:null,ack_at:null},
     ],
     debts:[{id:sisterId,user_id:USERX.id,label:'Sister',principal:5800,balance:5800,currency:'EUR',note:'Covering monthly shortfall',linked_keys:['marius adam uhrig'],link_repay:true,created_at:iso(plusDays(-185))}],
     upcoming:[{id:uid(),user_id:USERX.id,kind:'in',label:'13th salary',amount:1200,date:plusDays(9),note:'',created_at:iso(plusDays(-25))},{id:uid(),user_id:USERX.id,kind:'out',label:'Zadar weekend trip',amount:250,date:plusDays(5),note:'',created_at:iso(plusDays(-22))}],
@@ -2501,7 +2511,17 @@ function makeDemoSb(){
           VWCE:'Up about 1.8% over three months, drifting rather than jumping, with no single session moving it more than 1%. That is what a fund holding roughly 3,900 companies tends to look like, and nothing in the recent headlines explains the drift.',
           VUSA:'Broadly flat over the past month after a firmer quarter, sitting near the middle of its three-month range. There are no ticker headlines for a fund like this, so there is nothing to attribute the move to beyond the broad US market it tracks.'
         };
-        return{data:{moved:M[sym]||'',read:R[sym]||('A quick read of '+sym+': the figures shown are recent and for information only, not advice. (Demo mode: sign in for a live read.)')},error:null};
+        // Pass 2: the read is allowed to anchor the move against YOUR position when
+        // you hold the symbol. The demo mirrors the live contract exactly — including
+        // the 'added' wording for AAPL, whose demo row has no confirmed buy date, so
+        // demo mode shows the honest case rather than only the flattering one.
+        const po=(opts&&opts.body&&opts.body.position)||null;
+        let mv=M[sym]||'';
+        if(po&&mv){
+          const dir=po.pct>=0?'up':'down', mn=new Date(po.month+'-01T00:00:00').toLocaleDateString('en',{month:'long'});
+          mv+=` Set against your own holding, that leaves you ${dir} about ${Math.abs(po.pct)}% since you ${po.basis==='bought'?'bought in':'added it in'} ${mn}.`;
+        }
+        return{data:{moved:mv,read:R[sym]||('A quick read of '+sym+': the figures shown are recent and for information only, not advice. (Demo mode: sign in for a live read.)')},error:null};
       }
       if(name==='discover'){
         return{data:{discover:[
@@ -2651,9 +2671,46 @@ async function loadSecret(uid){
 }
 function localExists(uid){return !!localStorage.getItem(localStoreKey(uid));}
 function emptyDB(){return {profiles:[],transactions:[],incomes:[],pantry_items:[],custom_categories:[],holdings:[],bank_connections:[],subscription_overrides:[],watchlist:[],debts:[],upcoming:[],pf_reviews:[],cycle_history:[],price_targets:[]};}
-async function deriveKey(pass,salt){
+// ── the envelope, and its two versions ────────────────────────────────────
+// v1  sealed with the DEVICE SECRET (32 random bytes). 150,000 PBKDF2 rounds is
+//     ample against a key with that much entropy. This is the at-rest store and
+//     what exportBackup() writes — and it is why that file only ever opens on
+//     the device that made it: the secret never leaves the Keychain.
+// v2  sealed with a PASSPHRASE the user chose, so it opens anywhere. A passphrase
+//     has a tiny fraction of the entropy of a random key, so the work factor has
+//     to carry the difference: 600,000 rounds (OWASP's PBKDF2-SHA256 figure), and
+//     the count is written INTO the envelope so it can be raised later without
+//     orphaning files already on people's disks.
+const KDF_DEVICE_ROUNDS=150000, KDF_PASSPHRASE_ROUNDS=600000;
+async function deriveKey(pass,salt,iterations){
   const mat=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),{name:'PBKDF2'},false,['deriveKey']);
-  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},mat,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iterations||KDF_DEVICE_ROUNDS,hash:'SHA-256'},mat,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+// Rounds an envelope was sealed with. v1 predates the field, so its answer is the
+// constant it was written with — never a guess and never the current default.
+function envRounds(env){
+  if(!env||env.v===1||env.v==null)return KDF_DEVICE_ROUNDS;
+  const n=+env.it;
+  if(!Number.isFinite(n)||n<50000||n>5000000)return null;   // refuse, do not clamp: a bad count is a corrupt file
+  return n;
+}
+// Seal the CURRENT plaintext under a passphrase, portable to any device.
+async function sealPortable(passphrase){
+  const salt=crypto.getRandomValues(new Uint8Array(16));
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const key=await deriveKey(passphrase,salt,KDF_PASSPHRASE_ROUNDS);
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(LOCAL.db)));
+  return{v:2,it:KDF_PASSPHRASE_ROUNDS,salt:ab2b64(salt),iv:ab2b64(iv),ct:ab2b64(ct)};
+}
+// Open any envelope with the right secret. Returns the parsed db, or null.
+async function openEnvelope(env,secret){
+  const rounds=envRounds(env);
+  if(rounds==null)return null;
+  try{
+    const key=await deriveKey(secret,b642u8(env.salt),rounds);
+    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b642u8(env.iv)},key,b642u8(env.ct));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }catch(e){return null;}
 }
 async function localEncryptSave(){
   if(!LOCAL.key)return;
@@ -2821,7 +2878,30 @@ async function localGate(user){
 function restoreBackupFlow(user,after){
   const inp=document.createElement('input');inp.type='file';inp.accept='.finlybackup,.json,application/json';
   inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();
-    r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||!o.salt||!o.iv||!o.ct)throw 0;localStorage.setItem(localStoreKey(user.id),JSON.stringify(o));after();}catch(e){toastWarn('That does not look like a '+APP_NAME+' backup file.');}};
+    r.onload=async()=>{
+      let o=null;
+      try{o=JSON.parse(r.result);}catch(e){}
+      if(!o||!o.salt||!o.iv||!o.ct){toastWarn('That does not look like a '+APP_NAME+' backup file.');return;}
+      // v1 is device-sealed: drop it in and let the normal unlock gate try the
+      // device secret, exactly as before.
+      if(envRounds(o)===KDF_DEVICE_ROUNDS&&o.v!==2){
+        localStorage.setItem(localStoreKey(user.id),JSON.stringify(o));after();return;
+      }
+      // v2 is passphrase-sealed and therefore portable. Open it here, then
+      // RE-SEAL under this device's own secret — so from now on it behaves like
+      // any other local store and the passphrase is not needed again.
+      const pass=await askPassphrase('open');
+      if(!pass)return;
+      const db=await openEnvelope(o,pass);
+      if(!db){toastWarn(t('bak.pass.wrong'));return;}
+      let secret=await loadSecret(user.id).catch(()=>null);
+      if(!secret){secret=genSecret();await storeSecret(user.id,secret);}
+      const salt=crypto.getRandomValues(new Uint8Array(16));
+      LOCAL.key=await deriveKey(secret,salt);LOCAL.userId=user.id;LOCAL.salt=salt;LOCAL.db=db;
+      await localEncryptSave();
+      rememberSession(user.id,secret);
+      after();
+    };
     r.readAsText(f);};
   inp.click();
 }
@@ -2830,6 +2910,58 @@ function exportBackup(){
   const blob=localStorage.getItem(localStoreKey(USER.id));
   if(!blob){toastWarn('Nothing to back up yet.');return;}
   exportText(blob,'jade-backup-'+new Date().toISOString().slice(0,10)+'.finlybackup','application/json');
+}
+// ── the portable backup ───────────────────────────────────────────────────
+// exportBackup() above writes the at-rest envelope, which is sealed with the
+// DEVICE SECRET — so it restores only on the device that made it. That is a fine
+// safety net against clearing your browser and useless for the two things people
+// actually want a backup for: a new phone, and reading your own data in another
+// build of Jade.
+//
+// This one is sealed with a passphrase YOU choose, so it opens anywhere that
+// knows it — including the native app. Same envelope, same AES-GCM, more PBKDF2
+// rounds because a passphrase is not a random 32-byte key.
+//
+// The passphrase is never stored, never sent, and cannot be recovered. That is
+// stated on the screen, not buried here.
+async function exportPortableBackup(){
+  if(DEMO){toastWarn(t('bak.demoOff'));return;}
+  if(!LOCAL.db){toastWarn(t('bak.nothing'));return;}
+  const pass=await askPassphrase('export');
+  if(!pass)return;
+  try{
+    const env=await sealPortable(pass);
+    exportText(JSON.stringify(env),'jade-portable-'+new Date().toISOString().slice(0,10)+'.finlybackup','application/json');
+  }catch(e){toastErr(t('bak.sealFailed'));}
+}
+// One passphrase sheet, two modes. `export` confirms twice because a typo is
+// unrecoverable; `open` asks once and the caller reports a wrong one.
+function askPassphrase(mode){
+  return new Promise(resolve=>{
+    const root=document.getElementById('modal-root');
+    const exporting=mode==='export';
+    root.innerHTML=`<div class="modal-backdrop"><div class="modal" style="max-width:380px">
+      <h3>${ic('shield',18)}${t(exporting?'bak.pass.exportTitle':'bak.pass.openTitle')}</h3>
+      <p style="font-size:calc(12.5px * var(--ts));color:var(--ink-2);line-height:1.6;margin:2px 0 14px">${t(exporting?'bak.pass.exportBody':'bak.pass.openBody')}</p>
+      <input id="pp-1" type="password" autocomplete="new-password" placeholder="${t('bak.pass.ph')}" style="width:100%">
+      ${exporting?`<input id="pp-2" type="password" autocomplete="new-password" placeholder="${t('bak.pass.ph2')}" style="width:100%;margin-top:8px">`:''}
+      <div id="pp-err" style="color:var(--neg);font-size:calc(12px * var(--ts));min-height:16px;margin-top:8px"></div>
+      <div class="modal-actions">
+        <button class="btn-sec" id="pp-cancel">${t('btn.cancel')}</button>
+        <button class="btn-primary" id="pp-go">${t(exporting?'bak.pass.seal':'bak.pass.open')}</button>
+      </div>
+    </div></div>`;
+    const done=v=>{root.innerHTML='';resolve(v);};
+    const err=m=>{const e=document.getElementById('pp-err');if(e)e.textContent=m||'';};
+    document.getElementById('pp-cancel').onclick=()=>done(null);
+    document.getElementById('pp-go').onclick=()=>{
+      const a=document.getElementById('pp-1').value||'';
+      if(a.length<8){err(t('bak.pass.tooShort'));return;}
+      if(exporting&&a!==(document.getElementById('pp-2').value||'')){err(t('bak.pass.mismatch'));return;}
+      done(a);
+    };
+    const i=document.getElementById('pp-1');if(i)setTimeout(()=>{try{i.focus();}catch(e){}},60);
+  });
 }
 // Save text as a file. On the web this triggers a normal download. In the native app,
 // blob: downloads fail in WKWebView, so we write a real file and open the iOS share sheet
@@ -2971,8 +3103,16 @@ const CATS=[
      Category colour also carries an ICON everywhere it appears (legend, drill
      sheet, trend lines), which is the secondary encoding the last three slots
      lean on: only ~8 slices ever render — the donut folds everything under 3%
-     into "smaller categories" — so 9-11 are edge cases, and the two most
-     colour-neutral categories deliberately take reserved neutrals. */
+     into "smaller categories" — so 9-10 are edge cases, and the most
+     colour-neutral category deliberately takes a reserved neutral.
+
+     What is NOT here is as deliberate as what is: this list is the set of
+     categories a stranger would recognise as their own. 'residence permit' used
+     to sit here (2026-09-05) — it had no keywords, nothing ever routed to it
+     automatically, and it was one person's category living in everyone's list.
+     A category that specific belongs in custom_categories, which exists for
+     exactly this. #6F7F93 is free again if a genuinely neutral one is ever
+     needed. */
   {key:'eating_out',label:'Eating out',icon:'fork',color:'#BB6546'},     // terracotta
   {key:'groceries',label:'Groceries',icon:'cart',color:'#749742'},       // moss
   {key:'subscriptions',label:'Subscriptions',icon:'repeat',color:'#9862A4'}, // plum
@@ -2982,7 +3122,6 @@ const CATS=[
   {key:'gambling',label:'Gambling',icon:'dice',color:'#C5953B'},         // ochre
   {key:'gaming',label:'Gaming',icon:'gamepad',color:'#35AFC9'},          // sky
   {key:'gifting',label:'Gifting',icon:'gift',color:'#8F5F7E'},           // plum, deeper step
-  {key:'residence permit',label:'Residence permit',icon:'idcard',color:'#6F7F93'}, // reserved neutral
   {key:'other',label:'Other',icon:'box',color:'#8494A8'},                // reserved neutral
 ];
 const KEYWORD_MAP={
@@ -4044,7 +4183,13 @@ function cycleDaysInfo(cid){
   const start=new Date(c.start+'T00:00:00'),end=new Date(c.end+'T00:00:00');
   const total=Math.round((end-start)/86400000)+1;
   if(cid!=='c4')return{total,passed:total,left:0,isCurrent:false,startStr:c.start,endStr:c.end,period:c.period};
-  const passed=Math.max(1,Math.min(total,Math.round((today-start)/86400000)+1));
+  // `today` is `new Date()` — a full timestamp. Subtracting a midnight `start`
+  // from it and ROUNDING made the fraction of the current day tip the result at
+  // 12:00, so "Day 18/30" became "Day 19/30" at lunchtime and `left` dropped by
+  // one with it — which moved the per-day hero figure ~9% every day at noon.
+  // Normalise to local midnight first, so this is whole days between two days.
+  const t0=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+  const passed=Math.max(1,Math.min(total,Math.round((t0-start)/86400000)+1));
   return{total,passed,left:Math.max(0,total-passed+1),isCurrent:true,startStr:c.start,endStr:c.end,period:c.period};
 }
 function getIncomeTotals(cid){
@@ -4371,7 +4516,7 @@ const STRINGS={
     'cycle.fixed.title':'Fixed costs','cycle.fixed.perMo':'{amt}/mo','cycle.fixed.none':'No fixed costs set','cycle.fixed.investGoal':'Invest goal',
     'cycle.add.expense':'Add expense','cycle.add.income':'Add income',
     // category display names — keys stay English; custom categories keep their free-text label
-    'cat.eating_out':'Eating out','cat.groceries':'Groceries','cat.subscriptions':'Subscriptions','cat.shopping':'Shopping','cat.travel':'Travel','cat.fitness':'Fitness','cat.gambling':'Gambling','cat.gaming':'Gaming','cat.gifting':'Gifting','cat.residence permit':'Residence permit','cat.other':'Other','cat.fixed_costs':'Fixed costs',
+    'cat.eating_out':'Eating out','cat.groceries':'Groceries','cat.subscriptions':'Subscriptions','cat.shopping':'Shopping','cat.travel':'Travel','cat.fitness':'Fitness','cat.gambling':'Gambling','cat.gaming':'Gaming','cat.gifting':'Gifting','cat.other':'Other','cat.fixed_costs':'Fixed costs',
     // History screen
     'common.done':'Done',
     'history.reviewCats':'Review categories','history.findEdit':'Find & edit',
@@ -4469,8 +4614,10 @@ const STRINGS={
     'pf.invested':'Invested','pf.pl':'Profit / loss','pf.holdings':'Holdings','pf.refresh':'Refresh prices','pf.livePrices':'Live prices · Grow',
     'pf.addHolding':'Add holding','pf.editHolding':'Edit holding','pf.footnote':'Tap a stock to open its 3-month chart and key stats. {app} tracks and explains, it does not advise.',
     'sd.stats':'Key stats','sd.about':'About','sd.eps':'EPS','sd.pe':'P/E ratio','sd.mktcap':'Market cap','sd.divYield':'Dividend yield','sd.profitMargin':'Profit margin','sd.beta':'Beta','sd.wk52':'52-week range','sd.sector':'Sector','sd.dayChange':'Day','sd.threeMoChange':'3-mo','sd.loading':'Loading market data…','sd.noData':'No market data available right now.','sd.noFundamentals':'Fundamentals aren’t published for funds and ETFs, but the price chart above is live.','sd.viaListing':'Company figures are from the {sym} listing, reported in {cur}. The price and chart above are your own listing.','sd.noFundListing':'Our data provider doesn’t publish per-share fundamentals for this listing, which is common outside US exchanges. The price chart above is live.','sd.editHolding':'Edit holding','sd.delayed':'Prices and fundamentals may be delayed and are for information only, not investment advice.','sd.read':'{app}’s read','sd.moved':'What moved it','sd.reading':'Reading the numbers…','sd.getRead':'Get {app}’s read','sd.readLimit':'That’s all your stock reads for now. Resets {date}.','sd.readError':'Could not load a read right now. Tap to try again.',
+    'sd.readUsesPosition':'Because you hold this, the read also sends your return so far and the month you bought in — never how much you hold or what it is worth.',
+    'sd.readUsesPositionAdded':'Because you hold this, the read also sends your return so far and the month you added it — never how much you hold or what it is worth.',
     // ── purchase date · how long a holding has been held, and over what period the return happened ──
-    'hold.since':'Since you bought','hold.dateLbl':'Purchase date',
+    'hold.since':'Since you bought','hold.sinceAdded':'Since you added it','hold.dateLbl':'Purchase date',
     'hold.days.one':'{n} day','hold.days.other':'{n} days',
     'hold.months.one':'{n} month','hold.months.other':'{n} months',
     'hold.years.one':'{n} year','hold.years.other':'{n} years','hold.yearsMonths':'{y}y {m}m',
@@ -4495,15 +4642,50 @@ const STRINGS={
     'pt.errPrice':'Enter a price above zero.','pt.noPrice':'No live price for {sym} right now, so the distance is hidden. The target still saves.',
     'pt.howA':'{app} checks your targets when you open the app, so an alert arrives then — not the second the price moves.',
     'pt.cadenceNonUs':'{sym} is not a US listing. Its price can only be checked a few times a day, so an alert on it may arrive late.',
-    'pt.expiryNote':'Expires in {n} days unless you set it again.',
+    'pt.ladder.title':'How {app} watches','pt.ladder.sub':'Faster costs you privacy. Pick the rung you are comfortable with — the first one gives nothing away.',
+    'pt.ladder.learns':'The server learns:','pt.ladder.on':'on',
+    'pt.ladder.foot':'Whichever you pick, a crossing is also waiting for you as a card the next time you open {app}. You can change this any time in Settings.',
+    'pt.ladder.enable':'Turn on alerts','pt.ladder.asking':'Asking…','pt.ladder.notNow':'Not now','pt.ladder.done':'Done',
+    'pt.ladder.permOff':'Notifications are off, so a crossing will wait as a card until you next open {app}. Turning them on lets it reach you sooner.',
+    'pt.ladder.permDenied':'Notifications are blocked for {app} in your device settings. Alerts still work — a crossing waits as a card the next time you open the app.',
+    'pt.ladder.denied':'No problem. You are on “when you open {app}”, which needs no permission at all, and a crossing will be waiting as a card.',
+    'pt.ladder.drift':'You chose {chosen}, but that is not running right now, so {app} is doing {eff}.',
+    'pt.rung.a':'When you open {app}','pt.rung.b':'While {app} is closed','pt.rung.c':'{app} pings your device','pt.rung.d':'{app} watches on the server',
+    'pt.rung.aBody':'Your targets are checked each time you open the app. Slowest, and the only one that needs nothing from anyone.',
+    'pt.rung.aLearns':'nothing new. A list of public ticker symbols, with no target price and nothing tying it to you.',
+    'pt.rung.bBody':'Your device checks in the background a few times a day, so a crossing can reach you without opening the app.',
+    'pt.rung.bLearns':'nothing new — exactly the same request as above. The checking still happens on your device.',
+    'pt.rung.bWhy':'Not available yet. It is being built into {app}’s iOS app, where your targets can be checked while the app is closed without keeping a second copy of them outside the encrypted store.',
+    'pt.rung.cBody':'The server sends a silent ping when the market moves; your device does the checking and decides.',
+    'pt.rung.cLearns':'that this device wants market wake-ups. Not which symbols, and never a target price.',
+    'pt.rung.cWhy':'Not available yet. Silent pushes need an Apple developer account {app} does not have.',
+    'pt.rung.dBody':'The server holds your targets and watches them for you. The fastest, and the only one that leaves your device.',
+    'pt.rung.dLearns':'the symbols you are watching AND the prices you are waiting for — what you intend to do with your money.',
+    'pt.rung.dWhy':'Not built, and never switched on for you. If it ever ships it will be its own separate question.',
+    'pt.howB':'{app} checks your targets when you open the app and a few times a day in the background, so an alert can arrive while the app is closed.',
+    'pt.expiryLbl':'How long to watch',
+    'pt.hz30':'30 days','pt.hz90':'90 days','pt.hz180':'6 months','pt.hz365':'1 year',
+    'pt.expiryNote':'Watches for {when} unless you set it again.',
+    'pt.staleTitle':'{sym} stopped being watched',
+    'pt.staleBody':'You were waiting for it to {clause}. It never got there, and the alert ran out on {date}.',
+    'pt.staleNow':'It is at {price} now.',
+    'pt.staleKeep':'Keep watching ({when})','pt.staleDrop':'Let it go','pt.staleLater':'Ask me later',
+    'pt.renewed':'Watching {sym} again for {when}.',
     'pt.checked':'checked {when}','pt.neverChecked':'not checked yet','pt.hit':'hit',
     'pt.crossed':'{sym} hit your number','pt.crossedMore':'{sym} and {n} more hit their numbers',
     'pt.crossedBody':'{sym} reached {price}. You were watching for it to {clause}.',
+    'pt.crossedBodyMore':'{sym} reached {price}, and {n} more crossed as well. You were watching for it to {clause}.',
+    'pt.crossedBodyHeld':'{sym} reached {price} at {time}, while notifications were quiet. You were watching for it to {clause}.',
+    'pt.crossedBodyHeldMore':'{sym} reached {price} at {time}, while notifications were quiet, and {n} more crossed as well.',
     'pt.crossedCard':'You were watching for it to {clause}. It crossed at {price}.',
     'pt.dismiss':'Dismiss','pt.openRead':'What moved it?',
     'pt.saved':'Watching {sym} for {price}.','pt.removed':'Alert removed.',
     'pt.alertsLabel':'Price alerts','pt.alertsDesc':'When a stock or ETF you follow hits a price you set. Separate from the nudges above — turning this off leaves those on.',
     'pt.none':'No price targets yet. Set one from a stock’s detail sheet.',
+    'pt.emptyHint':'No alert on this one. Set a price and {app} tells you when it gets there, so you do not have to keep looking.',
+    'pt.paused':'Watching is paused. Price alerts need live prices, which are part of Max — your targets are kept exactly as you left them and start being checked again the moment it is back.',
+    'pt.cleaned.one':'{sym} is gone, so its price alert went with it.',
+    'pt.cleaned.other':'{n} price alerts were removed along with the symbols they were watching.',
     'pt.stateLive':'watching · expires {date}','pt.stateHit':'hit {date}','pt.stateExpired':'expired',
     'pf.symbol':'Symbol','pf.nameOpt':'Name (optional)','pf.qty':'Quantity','pf.avgBuy':'Avg buy price ({cur})','pf.curPrice':'Current price ({cur})',
     'pf.auto':'auto','pf.curPriceHint':'Leave blank and {app} fills in the latest price for you.',
@@ -4570,7 +4752,15 @@ const STRINGS={
     'plan.manage.comp':'Founder account - full access, no billing.','plan.manage.iap':'Managed through the App Store.','plan.manage.store':'Managed through your store subscription.',
     'plan.yearly':'Yearly: €41.99 / €71.99 · cancel anytime.',
     'bak.encTitle':'Encrypted backup','bak.encDesc':'Your data is stored only on this device, encrypted. Save a backup to move it or restore after clearing your browser.','bak.export':'Export…',
-    'bak.restoreTitle':'Restore from a backup','bak.restoreDesc':'Load a .finlybackup file made on this device. The app reloads and restores it.','bak.restore':'Restore…','bak.restored':'Backup loaded. {app} will reload to unlock it.',
+    'bak.restoreTitle':'Restore from a backup','bak.restoreDesc':'Load a .finlybackup file. A device backup only opens on the device that made it; a portable one opens anywhere with its passphrase.','bak.restore':'Restore…','bak.restored':'Backup loaded. {app} will reload to unlock it.',
+    'bak.portTitle':'Portable backup','bak.portDesc':'Sealed with a passphrase you choose, so it opens on a new phone or in another build of {app}. The plain backup above only ever opens on this device.','bak.portBtn':'Export…',
+    'bak.pass.exportTitle':'Choose a passphrase','bak.pass.openTitle':'Passphrase',
+    'bak.pass.exportBody':'This passphrase is the only thing that can open the file. It is never stored, never sent anywhere, and cannot be recovered — if you lose it the backup is gone. Use something long.',
+    'bak.pass.openBody':'The passphrase this backup was sealed with.',
+    'bak.pass.ph':'Passphrase','bak.pass.ph2':'Type it again','bak.pass.seal':'Export','bak.pass.open':'Open',
+    'bak.pass.tooShort':'At least 8 characters. Longer is better than cleverer.',
+    'bak.pass.mismatch':'Those do not match.','bak.pass.wrong':'That passphrase does not open this file.',
+    'bak.demoOff':'Backups are disabled in demo mode.','bak.nothing':'Nothing to back up yet.','bak.sealFailed':'Could not seal the backup.',
     'bak.reviewTitle':'Export data for review','bak.reviewDesc':'A plain CSV of your transactions and budget - copy it to share for a data review.','bak.copySave':'Copy / save…',
     'acc.signedIn':'Signed in','acc.signOut':'Sign out',
     'acc.dictTitle':'Community merchant dictionary','acc.dictDesc':'Improve categorisation for everyone by sharing only anonymised business names and their category - never amounts, dates, or anything personal. A name only goes public once many separate users agree on it.',
@@ -4648,9 +4838,13 @@ const STRINGS={
     // ── import / receipt ──
     'imp.title':'Import','imp.tab.bank':'Bank sync','imp.tab.file':'File','imp.tab.receipt':'Receipt',
     'imp.stmt.desc':'Drop a CSV, XLS, or XLSX export from your bank. {app} auto-classifies each transaction.',
+    'imp.stmt.privacy':'IBANs, card and account numbers, references and your own name are removed on this device before any text is sent to be read. The shop or person you paid is kept — that is the part {app} needs.',
+    'imp.redacted.one':'{n} identifier removed on your device.','imp.redacted.other':'{n} identifiers removed on your device.',
+    'imp.redactedNone':'No account identifiers found to remove.',
+    'imp.reading':'Reading the transactions…',
     'imp.dropFiles':'Drop files here or click to browse','imp.dropFilesHint':'CSV · XLS · XLSX · PDF · image - pick several statements at once',
     'imp.importTxns':'Import transactions',
-    'imp.rcpt.desc':'Drop a photo or PDF of a receipt. OCR runs in your browser - the image never leaves your device. To name the items for Smart Shop, the scanned text (not the photo) is sent to {app} AI. Only the expense and any items you tick are saved.',
+    'imp.rcpt.desc':'Drop a photo or PDF of a receipt. OCR runs in your browser - the image never leaves your device. To name the items for Smart Shop, the scanned text (not the photo) is sent to {app} AI, with card, account and tax numbers stripped out first on this device. Only the expense and any items you tick are saved.',
     'imp.dropReceipt':'Drop receipt here or click to browse','imp.dropReceiptHint':'JPG · PNG · screenshot · PDF',
     'imp.alert.readFile':'Could not read file. Try CSV format.',
     'imp.alert.oneSheet':'Spreadsheets import one at a time - I loaded the first. Statements (PDF/image) can be selected several at once.',
@@ -4911,7 +5105,7 @@ const STRINGS={
     'cycle.section.spending':'Ausgaben',
     'cycle.fixed.title':'Fixkosten','cycle.fixed.perMo':'{amt}/Mon.','cycle.fixed.none':'Keine Fixkosten festgelegt','cycle.fixed.investGoal':'Anlageziel',
     'cycle.add.expense':'Ausgabe hinzufügen','cycle.add.income':'Einnahme hinzufügen',
-    'cat.eating_out':'Essen gehen','cat.groceries':'Lebensmittel','cat.subscriptions':'Abos','cat.shopping':'Shopping','cat.travel':'Reisen','cat.fitness':'Fitness','cat.gambling':'Glücksspiel','cat.gaming':'Gaming','cat.gifting':'Geschenke','cat.residence permit':'Aufenthaltstitel','cat.other':'Sonstiges','cat.fixed_costs':'Fixkosten',
+    'cat.eating_out':'Essen gehen','cat.groceries':'Lebensmittel','cat.subscriptions':'Abos','cat.shopping':'Shopping','cat.travel':'Reisen','cat.fitness':'Fitness','cat.gambling':'Glücksspiel','cat.gaming':'Gaming','cat.gifting':'Geschenke','cat.other':'Sonstiges','cat.fixed_costs':'Fixkosten',
     'common.done':'Fertig',
     'history.reviewCats':'Kategorien prüfen','history.findEdit':'Suchen & bearbeiten',
     'history.spendingOverTime':'Ausgaben im Zeitverlauf',
@@ -5001,8 +5195,10 @@ const STRINGS={
     'pf.invested':'Investiert','pf.pl':'Gewinn / Verlust','pf.holdings':'Positionen','pf.refresh':'Kurse aktualisieren','pf.livePrices':'Live-Kurse · Grow',
     'pf.addHolding':'Position hinzufügen','pf.editHolding':'Position bearbeiten','pf.footnote':'Tippe auf eine Aktie für den 3-Monats-Chart und die Kennzahlen. {app} trackt und erklärt, es berät nicht.',
     'sd.stats':'Kennzahlen','sd.about':'Über','sd.eps':'Gewinn/Aktie','sd.pe':'KGV','sd.mktcap':'Marktkap.','sd.divYield':'Dividendenrendite','sd.profitMargin':'Gewinnmarge','sd.beta':'Beta','sd.wk52':'52-Wochen-Spanne','sd.sector':'Sektor','sd.dayChange':'Tag','sd.threeMoChange':'3 Mon.','sd.loading':'Marktdaten werden geladen…','sd.noData':'Momentan keine Marktdaten verfügbar.','sd.noFundamentals':'Für Fonds und ETFs werden keine Fundamentaldaten veröffentlicht, aber der Kursverlauf oben ist live.','sd.viaListing':'Unternehmenskennzahlen stammen von der Notierung {sym} und werden in {cur} ausgewiesen. Kurs und Verlauf oben beziehen sich auf deine Notierung.','sd.noFundListing':'Unser Datenanbieter veröffentlicht für diese Börsennotierung keine Kennzahlen je Aktie, was außerhalb US-Börsen häufig vorkommt. Der Kursverlauf oben ist live.','sd.editHolding':'Position bearbeiten','sd.delayed':'Kurse und Fundamentaldaten können verzögert sein und dienen nur zur Information, keine Anlageberatung.','sd.read':'{app}s Einschätzung','sd.moved':'Was den Kurs bewegt hat','sd.reading':'Analysiere die Zahlen…','sd.getRead':'{app}s Einschätzung holen','sd.readLimit':'Das waren deine Aktien-Einschätzungen für jetzt. Zurückgesetzt am {date}.','sd.readError':'Einschätzung konnte gerade nicht geladen werden. Zum erneuten Versuch tippen.',
+    'sd.readUsesPosition':'Da du diesen Wert hältst, wird auch deine bisherige Rendite und der Kaufmonat mitgesendet — nie, wie viel du hältst oder was es wert ist.',
+    'sd.readUsesPositionAdded':'Da du diesen Wert hältst, wird auch deine bisherige Rendite und der Monat des Hinzufügens mitgesendet — nie, wie viel du hältst oder was es wert ist.',
     // ── Kaufdatum · wie lange eine Position gehalten wird und über welchen Zeitraum die Rendite entstand ──
-    'hold.since':'Seit dem Kauf','hold.dateLbl':'Kaufdatum',
+    'hold.since':'Seit dem Kauf','hold.sinceAdded':'Seit dem Hinzufügen','hold.dateLbl':'Kaufdatum',
     'hold.days.one':'{n} Tag','hold.days.other':'{n} Tage',
     'hold.months.one':'{n} Monat','hold.months.other':'{n} Monate',
     'hold.years.one':'{n} Jahr','hold.years.other':'{n} Jahre','hold.yearsMonths':'{y} J. {m} Mon.',
@@ -5025,15 +5221,50 @@ const STRINGS={
     'pt.errPrice':'Gib einen Kurs über null ein.','pt.noPrice':'Für {sym} gibt es gerade keinen Live-Kurs, deshalb ist der Abstand ausgeblendet. Das Ziel wird trotzdem gespeichert.',
     'pt.howA':'{app} prüft deine Ziele, wenn du die App öffnest. Ein Alarm kommt also dann — nicht in der Sekunde, in der sich der Kurs bewegt.',
     'pt.cadenceNonUs':'{sym} ist keine US-Notierung. Der Kurs kann nur ein paar Mal am Tag geprüft werden, ein Alarm dafür kann also verspätet kommen.',
-    'pt.expiryNote':'Läuft in {n} Tagen ab, wenn du es nicht neu setzt.',
+    'pt.ladder.title':'Wie {app} beobachtet','pt.ladder.sub':'Schneller kostet Privatsphäre. Wähle die Stufe, mit der du dich wohlfühlst — die erste gibt nichts preis.',
+    'pt.ladder.learns':'Der Server erfährt:','pt.ladder.on':'aktiv',
+    'pt.ladder.foot':'Egal welche Stufe: Eine erreichte Zahl wartet auch als Karte, wenn du {app} das nächste Mal öffnest. Änderbar jederzeit in den Einstellungen.',
+    'pt.ladder.enable':'Alarme aktivieren','pt.ladder.asking':'Frage an…','pt.ladder.notNow':'Jetzt nicht','pt.ladder.done':'Fertig',
+    'pt.ladder.permOff':'Mitteilungen sind aus, eine erreichte Zahl wartet daher als Karte, bis du {app} öffnest. Mit Mitteilungen erreicht sie dich früher.',
+    'pt.ladder.permDenied':'Mitteilungen für {app} sind in den Geräteeinstellungen blockiert. Alarme funktionieren weiterhin — eine erreichte Zahl wartet als Karte beim nächsten Öffnen.',
+    'pt.ladder.denied':'Kein Problem. Du bist auf „wenn du {app} öffnest“, das braucht überhaupt keine Berechtigung, und eine erreichte Zahl wartet als Karte.',
+    'pt.ladder.drift':'Du hast {chosen} gewählt, das läuft gerade aber nicht, deshalb macht {app} {eff}.',
+    'pt.rung.a':'Wenn du {app} öffnest','pt.rung.b':'Während {app} geschlossen ist','pt.rung.c':'{app} weckt dein Gerät','pt.rung.d':'{app} beobachtet auf dem Server',
+    'pt.rung.aBody':'Deine Ziele werden bei jedem Öffnen der App geprüft. Am langsamsten — und das Einzige, das von niemandem etwas braucht.',
+    'pt.rung.aLearns':'nichts Neues. Eine Liste öffentlicher Kürzel, ohne Zielkurs und ohne Bezug zu dir.',
+    'pt.rung.bBody':'Dein Gerät prüft mehrmals täglich im Hintergrund, sodass dich eine erreichte Zahl auch ohne Öffnen der App erreicht.',
+    'pt.rung.bLearns':'nichts Neues — exakt dieselbe Anfrage wie oben. Geprüft wird weiterhin auf deinem Gerät.',
+    'pt.rung.bWhy':'Noch nicht verfügbar. Das entsteht gerade in {app}s iOS-App, wo deine Ziele bei geschlossener App geprüft werden können, ohne eine zweite Kopie außerhalb des verschlüsselten Speichers zu halten.',
+    'pt.rung.cBody':'Der Server schickt einen stillen Impuls, wenn sich der Markt bewegt; dein Gerät prüft und entscheidet.',
+    'pt.rung.cLearns':'dass dieses Gerät Markt-Weckrufe möchte. Nicht welche Werte, und niemals einen Zielkurs.',
+    'pt.rung.cWhy':'Noch nicht verfügbar. Stille Push-Nachrichten brauchen einen Apple-Entwicklerzugang, den {app} nicht hat.',
+    'pt.rung.dBody':'Der Server hält deine Ziele und beobachtet sie für dich. Am schnellsten — und das Einzige, das dein Gerät verlässt.',
+    'pt.rung.dLearns':'welche Werte du beobachtest UND zu welchen Kursen — also was du mit deinem Geld vorhast.',
+    'pt.rung.dWhy':'Nicht gebaut und wird nie für dich aktiviert. Falls es je kommt, wird es eine eigene, separate Frage.',
+    'pt.howB':'{app} prüft deine Ziele beim Öffnen der App und mehrmals täglich im Hintergrund, ein Alarm kann dich also auch bei geschlossener App erreichen.',
+    'pt.expiryLbl':'Beobachtungsdauer',
+    'pt.hz30':'30 Tage','pt.hz90':'90 Tage','pt.hz180':'6 Monate','pt.hz365':'1 Jahr',
+    'pt.expiryNote':'Die Beobachtung läuft {when}, wenn du sie nicht neu setzt.',
+    'pt.staleTitle':'{sym} wird nicht mehr beobachtet',
+    'pt.staleBody':'Du hast darauf gewartet, dass der Kurs {clause}. Er kam nie dort an, und der Alarm ist am {date} ausgelaufen.',
+    'pt.staleNow':'Aktuell steht er bei {price}.',
+    'pt.staleKeep':'Weiter beobachten ({when})','pt.staleDrop':'Sein lassen','pt.staleLater':'Später fragen',
+    'pt.renewed':'{sym} wird wieder beobachtet, {when} lang.',
     'pt.checked':'geprüft {when}','pt.neverChecked':'noch nicht geprüft','pt.hit':'erreicht',
     'pt.crossed':'{sym} hat deine Zahl erreicht','pt.crossedMore':'{sym} und {n} weitere haben ihre Zahl erreicht',
     'pt.crossedBody':'{sym} steht bei {price}. Du hast darauf gewartet, dass der Kurs {clause}.',
+    'pt.crossedBodyMore':'{sym} steht bei {price}, und {n} weitere haben ihre Zahl erreicht. Du hast darauf gewartet, dass der Kurs {clause}.',
+    'pt.crossedBodyHeld':'{sym} stand um {time} bei {price}, während die Ruhezeit lief. Du hast darauf gewartet, dass der Kurs {clause}.',
+    'pt.crossedBodyHeldMore':'{sym} stand um {time} bei {price}, während die Ruhezeit lief, und {n} weitere haben ihre Zahl erreicht.',
     'pt.crossedCard':'Du hast darauf gewartet, dass der Kurs {clause}. Erreicht bei {price}.',
     'pt.dismiss':'Ausblenden','pt.openRead':'Was hat den Kurs bewegt?',
     'pt.saved':'{sym} wird auf {price} beobachtet.','pt.removed':'Alarm entfernt.',
     'pt.alertsLabel':'Kursalarme','pt.alertsDesc':'Wenn eine Aktie oder ein ETF, den du verfolgst, einen von dir gesetzten Kurs erreicht. Getrennt von den Hinweisen oben — hier ausschalten lässt jene an.',
     'pt.none':'Noch keine Kursziele. Setze eines im Detailblatt einer Aktie.',
+    'pt.emptyHint':'Für diesen Wert gibt es keinen Alarm. Setze einen Kurs und {app} sagt dir Bescheid, wenn er erreicht ist — dann musst du nicht ständig nachsehen.',
+    'pt.paused':'Die Beobachtung ist pausiert. Kursalarme brauchen Live-Kurse, die zu Max gehören — deine Ziele bleiben unverändert erhalten und werden wieder geprüft, sobald Max zurück ist.',
+    'pt.cleaned.one':'{sym} ist weg, der zugehörige Kursalarm damit auch.',
+    'pt.cleaned.other':'{n} Kursalarme wurden zusammen mit den beobachteten Werten entfernt.',
     'pt.stateLive':'aktiv · läuft ab am {date}','pt.stateHit':'erreicht am {date}','pt.stateExpired':'abgelaufen',
     'pf.symbol':'Symbol','pf.nameOpt':'Name (optional)','pf.qty':'Anzahl','pf.avgBuy':'Ø Kaufpreis ({cur})','pf.curPrice':'Aktueller Kurs ({cur})',
     'pf.auto':'auto','pf.curPriceHint':'Leer lassen, dann trägt {app} den aktuellen Kurs für dich ein.',
@@ -5097,7 +5328,15 @@ const STRINGS={
     'plan.manage.comp':'Founder-Konto – voller Zugang, keine Abrechnung.','plan.manage.iap':'Über den App Store verwaltet.','plan.manage.store':'Über dein Store-Abo verwaltet.',
     'plan.yearly':'Jährlich: 41,99 € / 71,99 € · jederzeit kündbar.',
     'bak.encTitle':'Verschlüsseltes Backup','bak.encDesc':'Deine Daten liegen nur verschlüsselt auf diesem Gerät. Sichere ein Backup, um sie umzuziehen oder nach dem Leeren des Browsers wiederherzustellen.','bak.export':'Exportieren…',
-    'bak.restoreTitle':'Aus Backup wiederherstellen','bak.restoreDesc':'Lade eine auf diesem Gerät erstellte .finlybackup-Datei. Die App lädt neu und stellt sie wieder her.','bak.restore':'Wiederherstellen…','bak.restored':'Backup geladen. {app} lädt neu, um es zu entsperren.',
+    'bak.restoreTitle':'Aus Backup wiederherstellen','bak.restoreDesc':'Lade eine .finlybackup-Datei. Ein Geräte-Backup öffnet sich nur auf dem Gerät, das es erstellt hat; ein portables überall mit seiner Passphrase.','bak.restore':'Wiederherstellen…','bak.restored':'Backup geladen. {app} lädt neu, um es zu entsperren.',
+    'bak.portTitle':'Portables Backup','bak.portDesc':'Mit einer selbst gewählten Passphrase versiegelt, öffnet sich also auf einem neuen Handy oder in einem anderen {app}-Build. Das einfache Backup oben öffnet sich nur auf diesem Gerät.','bak.portBtn':'Exportieren…',
+    'bak.pass.exportTitle':'Passphrase wählen','bak.pass.openTitle':'Passphrase',
+    'bak.pass.exportBody':'Diese Passphrase ist das Einzige, was die Datei öffnen kann. Sie wird nicht gespeichert, nirgendwohin gesendet und kann nicht wiederhergestellt werden — geht sie verloren, ist das Backup weg. Nimm etwas Langes.',
+    'bak.pass.openBody':'Die Passphrase, mit der dieses Backup versiegelt wurde.',
+    'bak.pass.ph':'Passphrase','bak.pass.ph2':'Nochmal eingeben','bak.pass.seal':'Exportieren','bak.pass.open':'Öffnen',
+    'bak.pass.tooShort':'Mindestens 8 Zeichen. Lang schlägt raffiniert.',
+    'bak.pass.mismatch':'Die stimmen nicht überein.','bak.pass.wrong':'Diese Passphrase öffnet die Datei nicht.',
+    'bak.demoOff':'Backups sind im Demo-Modus deaktiviert.','bak.nothing':'Noch nichts zum Sichern.','bak.sealFailed':'Backup konnte nicht versiegelt werden.',
     'bak.reviewTitle':'Daten zur Prüfung exportieren','bak.reviewDesc':'Eine einfache CSV deiner Transaktionen und deines Budgets – zum Teilen für eine Datenprüfung.','bak.copySave':'Kopieren / speichern…',
     'acc.signedIn':'Angemeldet','acc.signOut':'Abmelden',
     'acc.dictTitle':'Gemeinschafts-Händlerverzeichnis','acc.dictDesc':'Verbessere die Kategorisierung für alle, indem du nur anonymisierte Firmennamen und deren Kategorie teilst – nie Beträge, Daten oder Persönliches. Ein Name wird erst öffentlich, wenn viele verschiedene Nutzer übereinstimmen.',
@@ -5169,9 +5408,13 @@ const STRINGS={
     'cats.alert.name':'Gib der Kategorie einen Namen.','cats.alert.delete':'Diese Kategorie löschen? Ihre Transaktionen wandern zu „Sonstiges“.',
     'imp.title':'Importieren','imp.tab.bank':'Bank-Sync','imp.tab.file':'Datei','imp.tab.receipt':'Beleg',
     'imp.stmt.desc':'Lade einen CSV-, XLS- oder XLSX-Export deiner Bank hoch. {app} kategorisiert jede Transaktion automatisch.',
+    'imp.stmt.privacy':'IBANs, Karten- und Kontonummern, Referenzen und dein eigener Name werden auf diesem Gerät entfernt, bevor irgendein Text zum Auslesen gesendet wird. Wo oder an wen du gezahlt hast, bleibt erhalten — genau das braucht {app}.',
+    'imp.redacted.one':'{n} Kennung auf deinem Gerät entfernt.','imp.redacted.other':'{n} Kennungen auf deinem Gerät entfernt.',
+    'imp.redactedNone':'Keine Kontokennungen zum Entfernen gefunden.',
+    'imp.reading':'Transaktionen werden ausgelesen…',
     'imp.dropFiles':'Dateien hierher ziehen oder klicken','imp.dropFilesHint':'CSV · XLS · XLSX · PDF · Bild - mehrere Auszüge gleichzeitig möglich',
     'imp.importTxns':'Transaktionen importieren',
-    'imp.rcpt.desc':'Lade ein Foto oder PDF eines Belegs hoch. Die OCR läuft in deinem Browser - das Bild verlässt dein Gerät nie. Zum Benennen der Artikel für Smart Shop wird der erkannte Text (nicht das Foto) an {app} AI gesendet. Gespeichert werden nur die Ausgabe und die von dir angehakten Artikel.',
+    'imp.rcpt.desc':'Lade ein Foto oder PDF eines Belegs hoch. Die OCR läuft in deinem Browser - das Bild verlässt dein Gerät nie. Zum Benennen der Artikel für Smart Shop wird der erkannte Text (nicht das Foto) an {app} AI gesendet — Karten-, Konto- und Steuernummern werden zuvor auf diesem Gerät entfernt. Gespeichert werden nur die Ausgabe und die von dir angehakten Artikel.',
     'imp.dropReceipt':'Beleg hierher ziehen oder klicken','imp.dropReceiptHint':'JPG · PNG · Screenshot · PDF',
     'imp.alert.readFile':'Datei konnte nicht gelesen werden. Versuche das CSV-Format.',
     'imp.alert.oneSheet':'Tabellen werden einzeln importiert - die erste wurde geladen. Auszüge (PDF/Bild) können mehrere gleichzeitig gewählt werden.',
@@ -5751,7 +5994,12 @@ function cyclesMissed(sinceISO){
   if(!sinceISO)return 0;
   let n=0;
   try{
-    for(let off=0;off>-24;off--){
+    // Offsets are POSITIVE into the past (0 = current, 1 = previous). This loop
+    // used to run 0, -1, -2 … which walks FORWARD, never finds a cycle that
+    // started before `sinceISO`, and so returned 23 for every lapse. Worse, that
+    // made lapseState() fire for merely-stale data too — taking the whole hero
+    // over at day 8, where Flow 03's banner was supposed to sit.
+    for(let off=0;off<24;off++){
       const b=cycleBoundsOffset(off);
       const start=typeof b.start==='string'?b.start:fmtISO(b.start);
       if(start<=sinceISO)break;
@@ -7343,6 +7591,33 @@ function holdDateLabel(iso){
   return d.toLocaleDateString(nameLoc(),
     Object.assign({day:'numeric',month:'short'}, iso.slice(0,4)===todayStr.slice(0,4)?{}:{year:'numeric'}));
 }
+// The ONE user fact the stock-read function is allowed to receive.
+//
+// Signed off 2026-09-05: build-plan Pass 2 wants the read to say "up 12% since
+// you bought in March", and it cannot without knowing when and by how much. The
+// payload is cut to exactly that sentence and no further:
+//   · a PERCENTAGE against the average buy price, never an amount of money
+//   · a MONTH, never a day
+//   · a rounded number of months held
+// So `stock-read` still never learns how many shares you own, what the position
+// is worth, or what any of it cost. A buy price per share IS derivable from the
+// percentage and the public current price — that is stated here rather than
+// glossed, because it is the one thing this change gives away.
+//
+// `basis` carries the honesty from holdBuyDate(): an unconfirmed date is when the
+// row was ADDED, and the prompt is told to say "added", never "bought".
+// Returns null for a symbol you do not hold, which is what keeps a watchlist read
+// exactly as clean as it was before this change.
+function holdSincePayload(sym){
+  const h=HOLD.find(x=>String(x.symbol).toUpperCase()===String(sym||'').toUpperCase());
+  if(!h)return null;
+  const c=holdingCalc(h), d=daysHeld(h), date=holdBuyDate(h);
+  if(!date||d==null||!(c.cost>0)||!Number.isFinite(c.plp))return null;
+  return{basis:holdDateConfirmed(h)?'bought':'added',
+         month:date.slice(0,7),
+         months_held:Math.max(0,Math.round(d/30.44)),
+         pct:Math.round(c.plp*10)/10};
+}
 function holdSinceHtml(sym){
   const h=HOLD.find(x=>String(x.symbol).toUpperCase()===String(sym||'').toUpperCase());
   if(!h)return'';
@@ -7350,7 +7625,10 @@ function holdSinceHtml(sym){
   const cagr=holdCagr(h), pos=c.pl>=0;
   const meta=[d!=null?t('hold.held',{d:heldLabel(d)}):'',
               date?t(conf?'hold.bought':'hold.boughtApprox',{date:holdDateLabel(date)}):''].filter(Boolean).join(' · ');
-  return`<div class="section-label" style="margin-top:14px">${ic('coins',13)}${t('hold.since')}</div>
+  // The heading has to agree with the date under it. An estimated date renders as
+  // "added 29 Mar", and a "Since you bought" heading directly above that is the
+  // app asserting a purchase date it does not have.
+  return`<div class="section-label" style="margin-top:14px">${ic('coins',13)}${t(conf?'hold.since':'hold.sinceAdded')}</div>
     <div class="glass-soft" style="padding:12px 13px">
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">
         <span style="font-size:calc(17px * var(--ts));font-weight:800;font-family:var(--font-u);color:${pos?'var(--pos)':'var(--neg)'}">${pos?'+':'−'}${INVCUR}${Math.abs(c.pl).toFixed(2)} (${sPct(c.plp,1)})</span>
@@ -7434,9 +7712,17 @@ function hasStats(f){return fundType(f)==='equity';}
 // symbols only, exactly as the watchlist refresh already does. Keeping the
 // server ignorant of the number is what makes rungs A–C private by construction.
 const PT_MAX_PER_SYMBOL=2, PT_HORIZON_DAYS=90, PT_FAR_PCT=50;
+// Build-plan decision #4: the horizon is user-picked, defaulting to 90 days, and
+// "never" is not on the list. A target that never expires is how a number you
+// stopped believing in keeps firing two years later — friction 3, made permanent.
+const PT_HORIZONS=[30,90,180,365];
 const ALERT_ID_BASE=900000; // cycle nudges own 770000–859999 (NOTIF_ID_BASE + %90000)
 let PT_EDIT=null;           // the open editor's working state; null when closed
 let PT_SWEEPING=false;
+// The symbol whose target was just saved, so its row marker can animate in ONCE.
+// Consumed by the first ptMarker() that draws it, which is why it is a symbol and
+// not a boolean: a re-render for any other reason must not replay the motion.
+let PT_JUST_SET=null;
 
 function ptUid(){return (USER&&USER.id)||'x';}
 // "last checked" is per SYMBOL, not global: a sweep that resolves 3 of 4 symbols
@@ -7448,6 +7734,107 @@ function ptCheckedAt(sym){return ptCheckedMap()[String(sym||'').toUpperCase()]||
 // alert silences the budget nudges too, and that trust cannot be won back after.
 function ptAlertsOn(){return localStorage.getItem('finly_alerts_'+ptUid())!=='0';}
 function ptSetAlerts(on){try{localStorage.setItem('finly_alerts_'+ptUid(),on?'1':'0');}catch(e){}}
+// Which horizon this target was set with, read back out of the two timestamps it
+// already has. A stored column would be a second source of truth for the same
+// fact — and a migration for something arithmetic can recover.
+function ptHorizonOf(x){
+  if(!x||!x.expires_at||!x.created_at)return PT_HORIZON_DAYS;
+  const d=Math.round((new Date(x.expires_at)-new Date(x.created_at))/86400000);
+  if(!Number.isFinite(d)||d<=0)return PT_HORIZON_DAYS;
+  return PT_HORIZONS.reduce((best,h)=>Math.abs(h-d)<Math.abs(best-d)?h:best,PT_HORIZONS[0]);
+}
+// "Asked about this expired target already" is a per-device UI fact, not a
+// financial one, so it lives beside the per-symbol check times rather than in a
+// column. Renewing and removing ARE writes; only the shrug is local.
+function ptStaleSeen(){try{return JSON.parse(localStorage.getItem('finly_pt_stale_'+ptUid())||'[]')||[];}catch(e){return[];}}
+function ptStaleDismiss(id){
+  const l=ptStaleSeen(); if(!l.includes(id))l.push(id);
+  try{localStorage.setItem('finly_pt_stale_'+ptUid(),JSON.stringify(l.slice(-50)));}catch(e){}
+  ptRerender();
+}
+
+// ══════════════════════════════════════════════════════
+// THE DELIVERY LADDER (Pass 3) — how fast, and at what cost
+// ══════════════════════════════════════════════════════
+// Four rungs. Each is faster than the one below it, and each tells the server one
+// more thing. That is the whole shape of the choice, and the sheet says it in
+// those terms rather than in terms of technology:
+//
+//   A  checked when you open Jade      server learns: nothing new
+//   B  checked while Jade is closed    server learns: nothing new
+//   C  server pings, device checks     server learns: this device wants wakeups
+//   D  server watches for you          server learns: your symbols AND your prices
+//
+// A and B are identical from the server's side — both call `quotes` with a list
+// of public tickers and no target price — which is exactly why the evaluator was
+// built to take its quotes as an argument. C adds one bit about the device. D is
+// the only rung that transmits a financial INTENTION, which is why it is last,
+// opt-in, separately consented, and never pre-selected. The named risk on the
+// build plan is D quietly becoming the default because it works best; the guard
+// is that nothing in this file can select it for you.
+const PT_RUNGS=['A','B','C','D'];
+function ptRung(){const v=localStorage.getItem('finly_pt_rung_'+ptUid());return PT_RUNGS.includes(v)?v:'A';}
+function ptSetRung(r){try{localStorage.setItem('finly_pt_rung_'+ptUid(),PT_RUNGS.includes(r)?r:'A');}catch(e){}}
+function ptLadderSeen(){return localStorage.getItem('finly_pt_ladder_'+ptUid())==='1';}
+function ptSetLadderSeen(){try{localStorage.setItem('finly_pt_ladder_'+ptUid(),'1');}catch(e){}}
+
+// Rung B needs something OUTSIDE the web view to wake Jade while it is closed.
+// Nothing in this build does, so B is offered, described in full, and disabled
+// with the reason — an alert rung that cannot fire is worse than one that is
+// missing, because the user would believe they were being watched.
+//
+// One hook, not a rewrite: a provider registers `window.JadeBackgroundWake` and
+// calls backgroundWake(). See the note there for why it is empty.
+function ptWakeProvider(){return window.JadeBackgroundWake||null;}
+// {ok} — selectable now. {ok:false, why} — shown, explained, not selectable.
+function ptRungState(r){
+  if(r==='A')return{ok:true};
+  if(r==='B')return ptWakeProvider()?{ok:true}:{ok:false,why:'pt.rung.bWhy'};
+  if(r==='C')return{ok:false,why:'pt.rung.cWhy'};   // APNs — same paid-enrollment gate as widgets and Siri
+  return{ok:false,why:'pt.rung.dWhy'};              // designed, not built; opt-in only, never here
+}
+// The rung actually in force, which is not always the one that was chosen: a
+// provider can go away (a plugin removed, background refresh switched off in iOS
+// Settings) and the honest answer then is A, not the stored letter.
+function ptRungEffective(){const r=ptRung();return ptRungState(r).ok?r:'A';}
+// Rung strings are reached through literal keys, one branch each, never built by
+// concatenation. A constructed key is invisible to the i18n coverage scan in
+// verify_price_targets.mjs, and a key no gate can see is one that goes missing in
+// a single language unnoticed.
+function ptRungName(r){return r==='B'?t('pt.rung.b'):r==='C'?t('pt.rung.c'):r==='D'?t('pt.rung.d'):t('pt.rung.a');}
+function ptRungBody(r){return r==='B'?t('pt.rung.bBody'):r==='C'?t('pt.rung.cBody'):r==='D'?t('pt.rung.dBody'):t('pt.rung.aBody');}
+function ptRungLearns(r){return r==='B'?t('pt.rung.bLearns'):r==='C'?t('pt.rung.cLearns'):r==='D'?t('pt.rung.dLearns'):t('pt.rung.aLearns');}
+
+// ── the background caller ─────────────────────────────────────────────────
+// Rung B. Same order of operations as the boot sweep and the SAME evaluator,
+// minus every piece of UI: a background context has no DOM to re-render, no
+// toast, and nobody watching. It returns a plain result so a native caller — or
+// the gate — can assert on what happened.
+//
+// ⚠️ NOTHING CALLS THIS YET, by decision (Karan, 2026-09-05) rather than by
+// omission. Jade's targets live inside the AES-GCM blob whose key sits in the
+// Keychain behind Face ID — the same wall that already stops the Siri intent
+// writing an expense in the background. A background JS context cannot open that
+// blob, so firing rung B from here would mean keeping a SECOND copy of the
+// target list (symbol, price, direction, expiry) in a plain device store outside
+// the encrypted one. The call was: don't. Rung B gets built in the Swift app,
+// where the targets are already native and no second copy is needed.
+//
+// So this stays for two reasons, both real: it is the shape that port copies —
+// the same evaluator, the same order of operations — and it is what lets the gate
+// run a whole sweep in a context with no `document` and no `window` at all. If a
+// native bridge ever does appear on this side, it registers as
+// window.JadeBackgroundWake and calls this; nothing else has to change.
+async function backgroundWake(io){
+  const now=Date.now();
+  return await sweepPass(Object.assign({
+    now,
+    targets:()=>ptLive(),
+    quotes:syms=>fetchQuotes(syms),
+    markFired:ptMarkFired,
+    notify:notifyCrossings,
+  },io||{}));
+}
 
 const ptExpired=x=>!!(x&&x.expires_at&&new Date(x.expires_at).getTime()<=Date.now());
 // still watching: not fired, not expired. `sym` optional.
@@ -7458,6 +7845,14 @@ function ptLive(sym){
 function ptForSymbol(sym){const S_=String(sym||'').toUpperCase();return PTARG.filter(x=>x&&String(x.symbol).toUpperCase()===S_);}
 // crossings the user has not seen off yet — these draw the card
 function ptUnacked(){return PTARG.filter(x=>x&&x.fired_at&&!x.ack_at).sort((a,b)=>String(b.fired_at).localeCompare(String(a.fired_at)));}
+// ran out of time without ever being reached, and not yet shrugged off on this
+// device. The build plan's test: "a target past its horizon does not fire; it
+// asks first." evaluateTargets() already refuses to fire it — this is the asking.
+function ptStale(){
+  const seen=ptStaleSeen();
+  return PTARG.filter(x=>x&&!x.fired_at&&ptExpired(x)&&!seen.includes(x.id))
+              .sort((a,b)=>String(a.expires_at||'').localeCompare(String(b.expires_at||'')));
+}
 
 // Best price we already hold, for DISTANCE and VALIDATION only. Never used to
 // decide a crossing — that is evaluateTargets(), and it is handed fresh quotes.
@@ -7518,39 +7913,86 @@ function evaluateTargets(targets,quotes,nowMs){
 }
 
 // ── rung A: the sweep ─────────────────────────────────────────────────────
+// ── THE SWEEP, with every side effect injected ────────────────────────────
+// evaluateTargets() being pure was never the whole guard. The ORDER OF
+// OPERATIONS around it — read targets, fetch, evaluate, record, then and only
+// then notify — is the part that actually decides whether an alert repeats, and
+// writing that order out a second time inside a background handler is how the
+// two drift. So it is written once, and its three callers hand it their own io:
+//   sweepTargets()   boot, in the app, with UI
+//   backgroundWake() a background wake, with no DOM at all
+//   the gate         fakes, asserting on what came out
+//
+// The recording comes BEFORE the notification on purpose. A crossing that was
+// announced but not written down fires again on the next sweep, and an alert
+// that repeats is the one that gets the whole channel muted.
+async function sweepPass(io){
+  const now=io.now, out={checked:[],hits:[],quotes:null};
+  const live=(io.targets()||[]).filter(x=>x&&!x.fired_at&&!(x.expires_at&&new Date(x.expires_at).getTime()<=now));
+  if(!live.length)return out;
+  const syms=[...new Set(live.map(x=>String(x.symbol).toUpperCase()))];
+  const q=await io.quotes(syms);              // symbols only — see the header note
+  const got=Object.keys(q||{});
+  if(!got.length)return out;                  // provider miss: say nothing, retry next wake
+  out.quotes=q; out.checked=got;
+  const fired=[];
+  for(const h of evaluateTargets(live,q,now)){
+    // not fired if not recorded — better a late alert than a repeating one
+    if(await io.markFired(h))fired.push(h);
+  }
+  if(fired.length)await io.notify(fired);
+  out.hits=fired;
+  return out;
+}
+// Writes a crossing down. Shared by both real callers so "fired" means the same
+// thing in the foreground and the background.
+async function ptMarkFired(h){
+  const patch={fired_at:new Date(h.at).toISOString(),fired_price:h.price};
+  const{error}=await sb.from('price_targets').update(patch).eq('id',h.id);
+  if(error)return false;
+  const row=PTARG.find(x=>x.id===h.id); if(row)Object.assign(row,patch);
+  return true;
+}
 async function sweepTargets(){
   if(PT_SWEEPING||!marketEnabled())return;   // Max-only; a target without live prices is a promise Jade cannot keep
-  const live=ptLive(); if(!live.length)return;
   PT_SWEEPING=true;
   try{
-    const syms=[...new Set(live.map(x=>String(x.symbol).toUpperCase()))];
-    const q=await fetchQuotes(syms);          // symbols only — see the header note
-    const got=Object.keys(q);
-    if(!got.length){FETCHQ_GATE=null;return;} // provider miss: say nothing, retry next open
-    const now=Date.now();
-    ptSetChecked(got,now);
+    const r=await sweepPass({
+      now:Date.now(),
+      targets:()=>ptLive(),
+      quotes:syms=>fetchQuotes(syms),
+      markFired:ptMarkFired,
+      notify:notifyCrossings,
+    });
+    if(!r.checked.length){FETCHQ_GATE=null;return;}
+    ptSetChecked(r.checked,Date.now());
     // the quotes are worth keeping: the detail sheet and the row markers can now
     // show a distance for symbols the user has not opened yet
-    WATCH_QUOTES={...WATCH_QUOTES,...q};
-    const hits=evaluateTargets(live,q,now);
-    for(const h of hits){
-      const patch={fired_at:new Date(h.at).toISOString(),fired_price:h.price};
-      const{error}=await sb.from('price_targets').update(patch).eq('id',h.id);
-      if(error)continue;                      // not fired if not recorded — better a late alert than a repeating one
-      const row=PTARG.find(x=>x.id===h.id); if(row)Object.assign(row,patch);
-    }
-    if(hits.length)await notifyCrossings(hits.filter(h=>PTARG.some(x=>x.id===h.id&&x.fired_at)));
+    WATCH_QUOTES={...WATCH_QUOTES,...r.quotes};
   }finally{PT_SWEEPING=false;ptRerender();}
 }
 // Several crossings in one sweep become ONE notification. Three banners in a row
 // is how the channel gets muted, taking every future alert with it.
+// Clock time in the user's own locale. A crossing held overnight has to arrive
+// carrying the time it ACTUALLY happened.
+function ptTime(ms){try{return new Date(ms).toLocaleTimeString(nameLoc(),{hour:'2-digit',minute:'2-digit'});}catch(e){return'';}}
 async function notifyCrossings(hits){
   if(!hits.length||!notifMasterOn()||!ptAlertsOn())return;
   if(!await notifyAPI.granted())return;
-  const h=hits[0], clause=ptClause(h.direction,h.target);
-  const title=hits.length>1?t('pt.crossedMore',{sym:h.symbol,n:hits.length-1}):t('pt.crossed',{sym:h.symbol});
-  const body=t('pt.crossedBody',{sym:h.symbol,price:INVCUR+h.price.toFixed(2),clause});
-  await notifyAPI.alert(title,body);
+  const h=hits[0], clause=ptClause(h.direction,h.target), n=hits.length-1;
+  const title=n?t('pt.crossedMore',{sym:h.symbol,n}):t('pt.crossed',{sym:h.symbol});
+  // Quiet hours defer the BANNER, not the crossing. One arriving at 08:00 saying
+  // "AAPL reached 214.30" reads as "just now" and is five hours wrong, so a held
+  // alert names the clock time it happened at.
+  const soon=Date.now()+1200, at=applyQuiet(soon), held=at>soon+6e4;
+  // …and where the platform cannot defer (the web Notification API fires
+  // immediately or not at all), quiet means quiet: the banner is dropped rather
+  // than fired at 3am. Nothing is lost — the crossing card is already waiting.
+  if(held&&!notifyAPI.canDefer())return;
+  const v={sym:h.symbol,price:INVCUR+h.price.toFixed(2),clause,n,time:ptTime(h.at||soon)};
+  const body=t(held?(n?'pt.crossedBodyHeldMore':'pt.crossedBodyHeld')
+                   :(n?'pt.crossedBodyMore':'pt.crossedBody'),v);
+  await notifyAPI.alert(title,body,at);
 }
 // re-render whatever is on screen that shows a target
 function ptRerender(){
@@ -7572,18 +8014,27 @@ async function ptSave(){
   if(now!=null&&((e.dir==='above'&&price<=now)||(e.dir==='below'&&price>=now))){
     e.flip=true;ptEditRender();return;
   }
+  // Saving RESETS the clock, including on an edit: "set it again" is exactly what
+  // the expiry note offers, so an edited target that kept its old end date would
+  // contradict the sentence the user just read.
+  const days=PT_HORIZONS.includes(+e.days)?+e.days:PT_HORIZON_DAYS;
   const row={user_id:USER.id,symbol:e.sym,target_price:price,direction:e.dir,
     note:String(e.note||'').slice(0,200),
-    expires_at:new Date(Date.now()+PT_HORIZON_DAYS*86400000).toISOString()};
+    expires_at:new Date(Date.now()+days*86400000).toISOString()};
   let data,error;
   if(e.id)({data,error}=await sb.from('price_targets').update(row).eq('id',e.id).select().single());
   else({data,error}=await sb.from('price_targets').insert(row).select().single());
   if(error){ptEditErr(error.message);return;}
   PTARG=PTARG.filter(x=>x.id!==(e.id||(data&&data.id))).concat(data?[data]:[]);
   PT_EDIT=null;
+  PT_JUST_SET=e.sym;   // the row marker animates in the next time that list draws
   toast(t('pt.saved',{sym:e.sym,price:INVCUR+price.toFixed(2)}));
   if(S.detailSym===e.sym)renderStockDetail();else{closeModal();ptRerender();}
   ensureMarketFundamentals([e.sym]); // so the cadence line can be honest next time
+  // The ladder is asked ONCE, here — at the first target, which is the first
+  // moment "how fast do you want to know?" is a real question. Asking it at
+  // install is asking about nothing.
+  if(!ptLadderSeen())ptLadderOpen();
 }
 async function ptRemove(id){
   const row=PTARG.find(x=>x.id===id); if(!row)return;
@@ -7594,6 +8045,22 @@ async function ptRemove(id){
   if(PT_EDIT&&PT_EDIT.id===id)PT_EDIT=null;
   if(S.detailSym)renderStockDetail();else ptRerender();
 }
+// A target for a symbol that is in NEITHER list has nowhere left to show itself
+// and would still fire — an alert about a holding you deleted. Only LIVE targets
+// are removed: a fired crossing is left alone, because its card is deliberately
+// built to survive an orphaned row (see ptCrossingHtml's `owned` check).
+// `in` is one of the two filters the local shim actually implements.
+async function ptCleanupOrphans(){
+  const own=new Set([...HOLD.map(h=>h.symbol),...WATCH.map(w=>w.symbol)].map(v=>String(v||'').toUpperCase()));
+  const gone=PTARG.filter(x=>x&&!x.fired_at&&!own.has(String(x.symbol).toUpperCase()));
+  if(!gone.length)return 0;
+  const ids=gone.map(x=>x.id);
+  const{error}=await sb.from('price_targets').delete().in('id',ids);
+  if(error)return 0;                       // left dangling beats deleted-but-not-recorded
+  PTARG=PTARG.filter(x=>!ids.includes(x.id));
+  toast(plural(gone.length,'pt.cleaned',{sym:String(gone[0].symbol).toUpperCase()}));
+  return gone.length;
+}
 // Dismissing the CARD, not the target: the target stays in the Settings roll-up
 // with its fired date, so "did that alert actually happen?" stays answerable.
 async function ptAck(id){
@@ -7602,6 +8069,24 @@ async function ptAck(id){
   const{error}=await sb.from('price_targets').update({ack_at:at}).eq('id',id);
   if(error){toastErr(error.message);return;}
   row.ack_at=at;ptRerender();
+}
+
+// Renew a target that ran out of time WITHOUT being reached. It keeps its own
+// horizon: the user picked 30 days or a year for a reason, and quietly promoting
+// everything to 90 would be a second decision made on their behalf.
+async function ptRenew(id){
+  const row=PTARG.find(x=>x.id===id); if(!row)return;
+  const days=ptHorizonOf(row);
+  const at=new Date(Date.now()+days*86400000).toISOString();
+  // created_at moves with it, so ptHorizonOf() still reads back the same horizon
+  // next time; leaving it behind would make a renewed 30-day target look like a
+  // 400-day one and re-label it in the roll-up.
+  const patch={expires_at:at,created_at:new Date().toISOString()};
+  const{error}=await sb.from('price_targets').update(patch).eq('id',id);
+  if(error){toastErr(error.message);return;}
+  Object.assign(row,patch);
+  ptStaleDismiss(id);
+  toast(t('pt.renewed',{sym:String(row.symbol).toUpperCase(),when:ptHorizonLabel(days)}));
 }
 
 // ── the editor ────────────────────────────────────────────────────────────
@@ -7618,6 +8103,7 @@ function openTargetEditor(sym,id){
     // Default to the side the number is actually on. Guessing wrong is the
     // failure the wrong-side check catches, and pre-selecting it is rude.
     dir:ex?ex.direction:(now!=null?'below':'above'),
+    days:ex?ptHorizonOf(ex):PT_HORIZON_DAYS,
     note:ex?ex.note||'':'',err:'',far:false,flip:false};
   ptEditRender();
 }
@@ -7631,6 +8117,18 @@ function ptEditSync(){
 }
 // clamped: a direction that is neither 'above' nor 'below' can never fire, so it is never stored
 function ptEditDir(d){ptEditSync();if(!PT_EDIT)return;PT_EDIT.dir=d==='above'?'above':'below';PT_EDIT.flip=false;PT_EDIT.err='';ptEditRender();}
+// clamped to the offered list, so a hand-edited value can never store a horizon
+// the roll-up has no label for
+function ptEditDays(n){ptEditSync();if(!PT_EDIT)return;PT_EDIT.days=PT_HORIZONS.includes(+n)?+n:PT_HORIZON_DAYS;ptEditRender();}
+// Written out branch by branch rather than building the key by concatenation: a
+// constructed key is invisible to the i18n coverage scan in
+// verify_price_targets.mjs, and a key no gate can see is one that can go missing
+// in a single language unnoticed. (The scan reads comments too, so this note
+// deliberately does not spell the constructed form out either.)
+function ptHorizonLabel(n){
+  n=PT_HORIZONS.includes(+n)?+n:PT_HORIZON_DAYS;
+  return n===30?t('pt.hz30'):n===180?t('pt.hz180'):n===365?t('pt.hz365'):t('pt.hz90');
+}
 function ptEditFlip(){ptEditSync();if(!PT_EDIT)return;PT_EDIT.dir=PT_EDIT.dir==='above'?'below':'above';PT_EDIT.flip=false;PT_EDIT.err='';ptEditRender();}
 function ptEditInput(){ // live distance + far-warning, without rebuilding the sheet under the cursor
   ptEditSync(); if(!PT_EDIT)return;
@@ -7679,8 +8177,12 @@ function ptEditRender(){
     <div id="pt-dist" style="font-size:calc(11.5px * var(--ts));line-height:1.55;margin-top:6px">${ptDistanceHtml()}</div>
     <div class="section-label" style="margin-top:14px">${ic('doc',13)}${t('pt.note')}</div>
     <input id="pt-note" type="text" maxlength="200" value="${esc(e.note)}" placeholder="${t('pt.notePh')}" style="width:100%">
+    <div class="section-label" style="margin-top:14px">${ic('calendar',13)}${t('pt.expiryLbl')}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      ${PT_HORIZONS.map(n=>`<button type="button" class="btn-sec" onclick="ptEditDays(${esc(n)})" style="flex:1;min-width:64px;padding-left:4px;padding-right:4px;${e.days===n?'background:var(--forest-2);color:#fff;border-color:var(--forest-2)':''}">${ptHorizonLabel(n)}</button>`).join('')}
+    </div>
     <div style="font-size:calc(11px * var(--ts));color:var(--ink-3);line-height:1.55;margin-top:12px">
-      ${t('pt.howA')}${isUS===false?`<br><span style="color:var(--gold)">${t('pt.cadenceNonUs',{sym:esc(e.sym)})}</span>`:''}<br>${t('pt.expiryNote',{n:PT_HORIZON_DAYS})}
+      ${t(ptRungEffective()==='B'?'pt.howB':'pt.howA')}${isUS===false?`<br><span style="color:var(--gold)">${t('pt.cadenceNonUs',{sym:esc(e.sym)})}</span>`:''}<br>${t('pt.expiryNote',{when:ptHorizonLabel(e.days)})}
     </div>
     ${e.err?`<div style="color:var(--neg);font-size:calc(12px * var(--ts));margin-top:10px">${esc(e.err)}</div>`:''}
     <div class="modal-actions">
@@ -7691,12 +8193,114 @@ function ptEditRender(){
   const inp=document.getElementById('pt-price'); if(inp&&!e.id)setTimeout(()=>{try{inp.focus();inp.select();}catch(_e){}},60);
 }
 
+// ── the consent sheet ─────────────────────────────────────────────────────
+// Modelled on the bank trust screen (Flow 02): the safe option is pre-selected
+// and fully functional, and every faster option states what it gives up BEFORE
+// it can be chosen. Shown once, at the first target — not at install, when the
+// question means nothing yet — and afterwards from Settings.
+//
+// The permission ask lives inside the explicit enable gesture, never on open.
+// Refusing it is a real answer: rung A keeps working, the crossing card still
+// appears on next open, and the sheet says exactly that instead of nagging.
+let PT_LADDER=null;   // {perm:'granted'|'prompt'|'denied'|'unsupported', note:''} while open
+async function ptLadderOpen(){
+  PT_LADDER={perm:await notifyAPI.state(),note:''};
+  ptSetLadderSeen();
+  ptLadderRender();
+}
+function ptLadderClose(){PT_LADDER=null;if(S.detailSym)renderStockDetail();else{closeModal();ptRerender();}}
+// Picking a rung. A rung that is not selectable cannot be stored — the sheet
+// disables it, and this refuses it again, because a stored 'C' would make
+// ptRungEffective() lie the moment APNs did arrive.
+async function ptLadderPick(r){
+  if(!PT_LADDER)return;
+  // The storage guard, kept even though the UI no longer offers a blocked rung:
+  // a stored 'C' would make ptRungEffective() lie the moment APNs arrived.
+  if(!ptRungState(r).ok)return;
+  ptSetRung(r);
+  PT_LADDER.note='';
+  ptLadderRender();
+}
+// The one place Jade may prompt for notification permission on this journey.
+async function ptLadderEnable(){
+  if(!PT_LADDER)return;
+  PT_LADDER.perm='requesting';ptLadderRender();
+  const ok=await notifyAPI.request();
+  PT_LADDER.perm=await notifyAPI.state();
+  if(ok){notifSetMaster(true);ptSetAlerts(true);PT_LADDER.note='';}
+  // Refused. Do NOT ask again and do NOT disable the feature: fall back to the
+  // rung that needs no permission at all, and say what will happen instead.
+  else{ptSetRung('A');PT_LADDER.note=t('pt.ladder.denied');}
+  ptLadderRender();
+}
+// A blocked rung is rendered as a plain row, NOT a button. Its reason is already
+// printed underneath it, so a tap could only repeat that sentence — a dead tap
+// and a duplicate at once. Shown in full and greyed is the honest state.
+function ptLadderRow(r,cur){
+  const st=ptRungState(r), sel=cur===r&&st.ok;
+  const inner=`<span class="set-chip" style="${sel?'background:var(--forest-2);color:#fff':''}">${sel?ic('check',16):ic(st.ok?'bell':'shield',16)}</span>
+    <span class="set-txt">
+      <span class="set-title">${ptRungName(r)}${sel?` · ${t('pt.ladder.on')}`:''}</span>
+      <span class="set-sub">${ptRungBody(r)}<br><b>${t('pt.ladder.learns')}</b> ${ptRungLearns(r)}${st.ok?'':`<br><span style="color:var(--gold)">${t(st.why)}</span>`}</span>
+    </span>`;
+  return st.ok
+    ?`<button class="set-row" onclick="ptLadderPick('${esc(r)}')">${inner}</button>`
+    :`<div class="set-row" style="opacity:.6;cursor:default">${inner}</div>`;
+}
+function ptLadderRender(){
+  const L=PT_LADDER; if(!L)return;
+  const cur=ptRungEffective(), chosen=ptRung();
+  // The stored letter and the letter in force can differ — say so rather than
+  // showing a tick next to something that is not happening.
+  const drift=chosen!==cur?`<div style="font-size:calc(11.5px * var(--ts));color:var(--gold);line-height:1.55;margin-top:10px">${t('pt.ladder.drift',{chosen:ptRungName(chosen),eff:ptRungName(cur)})}</div>`:'';
+  const needPerm=L.perm!=='granted';
+  document.getElementById('modal-root').innerHTML=`<div class="modal-backdrop" onclick="if(event.target===event.currentTarget)ptLadderClose()"><div class="modal" style="max-height:88vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+      <div style="min-width:0"><h3 style="margin:0">${ic('shield',18)}${t('pt.ladder.title')}</h3>
+      <div style="font-size:calc(12px * var(--ts));color:var(--ink-3);line-height:1.5">${t('pt.ladder.sub')}</div></div>
+      <button class="del-btn" onclick="ptLadderClose()" title="${t('common.close')}">✕</button>
+    </div>
+    <div class="set-list group" style="margin-top:14px">${PT_RUNGS.map(r=>ptLadderRow(r,cur)).join('')}</div>
+    ${drift}
+    <div style="font-size:calc(11px * var(--ts));color:var(--ink-3);line-height:1.55;margin-top:12px">${t('pt.ladder.foot')}</div>
+    ${L.note?`<div style="font-size:calc(11.5px * var(--ts));color:var(--gold);line-height:1.55;background:var(--chip-bg,var(--glass-bg-soft));border-radius:var(--r-md);padding:10px 12px;margin-top:10px">${esc(L.note)}</div>`:''}
+    ${(needPerm&&L.perm!=='requesting'&&!L.note)?`<div style="font-size:calc(11.5px * var(--ts));color:var(--ink-2);line-height:1.55;margin-top:12px">${t(L.perm==='denied'?'pt.ladder.permDenied':'pt.ladder.permOff')}</div>`:''}
+    <div class="modal-actions">
+      ${needPerm&&L.perm!=='denied'
+        ?`<button class="btn-sec" onclick="ptLadderClose()">${t('pt.ladder.notNow')}</button>
+          <button class="btn-primary" onclick="ptLadderEnable()" ${L.perm==='requesting'?'disabled':''}>${L.perm==='requesting'?t('pt.ladder.asking'):t('pt.ladder.enable')}</button>`
+        :`<button class="btn-primary" style="width:100%" onclick="ptLadderClose()">${t('pt.ladder.done')}</button>`}
+    </div>
+  </div></div>`;
+}
+
+// ── watching paused ───────────────────────────────────────────────────────
+// Watching is Max-only, because a target without live prices is a promise Jade
+// cannot keep. But a target belongs to the user, not to the plan. On a downgrade
+// the old code returned '' from every renderer, so the targets did not pause —
+// they DISAPPEARED, which reads as "deleted" and is the wrong one of the two
+// things that actually happened. They are preserved; the watch stops; and the
+// UI now says exactly that.
+function ptPausedHtml(){
+  return`<div style="font-size:calc(11.5px * var(--ts));color:var(--gold);line-height:1.55;background:var(--chip-bg,var(--glass-bg-soft));border-radius:var(--r-md);padding:10px 12px;margin-top:8px">${t('pt.paused')}</div>`;
+}
 // ── the target line on the stock detail sheet ─────────────────────────────
 function ptDetailHtml(sym){
   sym=String(sym||'').toUpperCase();
-  if(!marketEnabled())return'';
+  if(!marketEnabled()){
+    const mine=ptForSymbol(sym).filter(x=>!x.fired_at);
+    if(!mine.length)return'';
+    // read-only: tapping through would only hit the paywall, and a row that
+    // exists to say "this is preserved" should not behave like a live control
+    const rows=mine.map(x=>`<div class="set-row" style="opacity:.6;cursor:default">
+      <span class="set-chip">${ic('target',16)}</span>
+      <span class="set-txt"><span class="set-title">${t(x.direction==='below'?'pt.dirBelow':'pt.dirAbove')} ${INVCUR}${(+x.target_price).toFixed(2)}</span></span></div>`).join('');
+    return`<div class="section-label" style="margin-top:14px">${ic('target',13)}${t('pt.watching')}</div><div class="set-list group">${rows}</div>${ptPausedHtml()}`;
+  }
   const live=ptLive(sym), now=ptPriceNow(sym), checked=ptCheckedAt(sym);
-  if(!live.length)return`<button class="btn-sec" style="width:100%;margin-top:10px" onclick="openTargetEditor('${esc(sym)}')">${ic('target',15)}${t('pt.set')}</button>`;
+  // The first target anywhere is the one that needs explaining. After that the
+  // button says enough on its own, so the line does not become permanent furniture.
+  if(!live.length)return`${PTARG.length?'':`<div style="font-size:calc(11.5px * var(--ts));color:var(--ink-3);line-height:1.55;margin-top:12px">${t('pt.emptyHint')}</div>`}<button class="btn-sec" style="width:100%;margin-top:10px" onclick="openTargetEditor('${esc(sym)}')">${ic('target',15)}${t('pt.set')}</button>`;
   const rows=live.map(x=>{
     const tp=+x.target_price, dir=t(x.direction==='below'?'pt.dirBelow':'pt.dirAbove');
     const gap=now!=null?`${t('pt.toGo',{amt:INVCUR+Math.abs(tp-now).toFixed(2),pct:sPct((tp/now-1)*100,1)})}`:'';
@@ -7712,14 +8316,20 @@ function ptDetailHtml(sym){
 // A chip, not a screen: "which of these am I watching, and is it still watching?"
 function ptMarker(sym){
   sym=String(sym||'').toUpperCase();
-  if(!marketEnabled())return'';
+  if(!marketEnabled()){
+    // paused, not gone: the row still shows the number, greyed, so a downgraded
+    // user can see what they had rather than wondering where it went
+    const mine=ptForSymbol(sym).filter(x=>!x.fired_at);
+    return mine.length?`<span class="sec-chip" style="background:var(--chip-bg);color:var(--ink-3);opacity:.7">${INVCUR}${(+mine[0].target_price).toFixed(2)}</span>`:'';
+  }
   const fired=ptUnacked().filter(x=>String(x.symbol).toUpperCase()===sym);
   if(fired.length)return`<span class="sec-chip" style="background:rgba(36,123,81,.14);color:var(--pos)">${t('pt.hit')}</span>`;
   const live=ptLive(sym); if(!live.length)return'';
   const x=live[0], tp=+x.target_price, now=ptPriceNow(sym);
   const muted=ptCheckedAt(sym)==null; // never checked yet — a marker that claims nothing
   const gap=now!=null?` ${sPct((tp/now-1)*100,0)}`:'';
-  return`<span class="sec-chip" style="background:var(--chip-bg);color:${muted?'var(--ink-3)':'var(--ink-2)'}">${INVCUR}${tp.toFixed(2)}${gap}</span>`;
+  const fresh=PT_JUST_SET===sym; if(fresh)PT_JUST_SET=null;
+  return`<span class="sec-chip${fresh?' pt-mark-in':''}" style="background:var(--chip-bg);color:${muted?'var(--ink-3)':'var(--ink-2)'}">${INVCUR}${tp.toFixed(2)}${gap}</span>`;
 }
 // ── the crossing card ─────────────────────────────────────────────────────
 // Survives a dismissed OS banner, because the banner is the part the user is
@@ -7751,6 +8361,37 @@ function ptCrossingHtml(scope){
         <button class="del-btn" onclick="ptAck('${esc(x.id)}')" title="${t('pt.dismiss')}">✕</button>
       </div>
       <button class="ai-cta" style="width:100%;margin-top:10px" onclick="ptOpenRead('${esc(sym)}')">${ic('spark',15)}${t('pt.openRead')}</button>
+    </div>`;}).join('');
+}
+// ── the stale-target prompt ───────────────────────────────────────────────
+// A horizon that passes is not a silent delete. The target stopped watching, the
+// user was never told, and the thing they were waiting for may still be worth
+// waiting for — so it asks, once, with the number and the reason it was set
+// still attached. Three answers: keep going, let it go, or not now (local).
+function ptStaleHtml(scope){
+  if(!marketEnabled())return'';
+  const inSet=(scope||[]).map(v=>String(v).toUpperCase());
+  const owned=v=>HOLD.some(h=>String(h.symbol).toUpperCase()===v)||WATCH.some(w=>String(w.symbol).toUpperCase()===v);
+  const rows=ptStale().filter(x=>{const v=String(x.symbol).toUpperCase();return !scope||inSet.includes(v)||!owned(v);});
+  if(!rows.length)return'';
+  return rows.map(x=>{
+    const sym=String(x.symbol).toUpperCase(), tp=+x.target_price, now=ptPriceNow(sym);
+    const days=ptHorizonOf(x);
+    return`<div class="glass-soft" style="padding:14px;margin-bottom:10px;border-left:3px solid var(--ink-3)">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+        <div style="min-width:0">
+          <div style="font-weight:800;font-size:calc(13.5px * var(--ts))">${ic('calendar',15)} ${t('pt.staleTitle',{sym:esc(sym)})}</div>
+          <div style="font-size:calc(12px * var(--ts));color:var(--ink-2);line-height:1.55;margin-top:4px">
+            ${t('pt.staleBody',{clause:ptClause(x.direction,tp),date:x.expires_at?fmtDate(String(x.expires_at).slice(0,10)):'—'})}${now!=null?` ${t('pt.staleNow',{price:INVCUR+now.toFixed(2)})}`:''}
+          </div>
+          ${x.note?`<div style="font-size:calc(11.5px * var(--ts));color:var(--ink-3);line-height:1.5;margin-top:4px">${esc(x.note)}</div>`:''}
+        </div>
+        <button class="del-btn" onclick="ptStaleDismiss('${esc(x.id)}')" title="${t('pt.staleLater')}">✕</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn-sec" style="flex:1" onclick="ptRemove('${esc(x.id)}')">${t('pt.staleDrop')}</button>
+        <button class="btn-primary" style="flex:1" onclick="ptRenew('${esc(x.id)}')">${t('pt.staleKeep',{when:ptHorizonLabel(days)})}</button>
+      </div>
     </div>`;}).join('');
 }
 // Tapping the card goes straight to the explanation, not to a list. The read is
@@ -7943,7 +8584,9 @@ async function getStockRead(sym){
   const news=Array.isArray(MARKET_NEWS[sym])?MARKET_NEWS[sym].slice(0,8):null;
   const payload={symbol:sym,name:stockDisplayName(sym),currency:(f&&f.currency)||P.currency||'EUR',
     price,change_3mo_pct:chg3!=null?Math.round(chg3*10)/10:null,fundamentals:f||null,lang:LANG,
-    trend:trendShape(s),news};
+    trend:trendShape(s),news,
+    // null unless you hold this symbol — see holdSincePayload() for what it is and is not
+    position:holdSincePayload(sym)};
   let data,error;
   try{({data,error}=await sb.functions.invoke('stock-read',{body:payload}));}catch(e){error=e;}
   SD_READING=false;
@@ -7985,7 +8628,11 @@ function renderStockDetail(){
     (movedTxt?`<div class="section-label" style="margin-top:14px">${ic('trend',13)}${t('sd.moved')}</div><div class="sd-read"><p>${esc(movedTxt)}</p></div>`:'')
     +(readTxt?`<div class="section-label" style="margin-top:${movedTxt?12:14}px">${ic('spark',13)}${t('sd.read')}</div><div class="sd-read"><p>${esc(readTxt)}</p></div>`:'');
   else if(SD_READING)readHtml=`<div class="sd-read" style="text-align:center;color:var(--ink-3);margin-top:14px"><span class="ai-spinner"></span> ${t('sd.reading')}</div>`;
-  else if(marketEnabled())readHtml=`<button class="ai-cta" style="width:100%;margin-top:14px" onclick="getStockRead('${esc(sym)}')">${ic('spark',15)}${t('sd.getRead')}</button>${SD_READ_NOTE?`<div style="font-size:calc(11px * var(--ts));color:var(--ink-3);margin-top:6px;text-align:center;line-height:1.5">${esc(SD_READ_NOTE)}</div>`:''}`;
+  else if(marketEnabled())readHtml=`<button class="ai-cta" style="width:100%;margin-top:14px" onclick="getStockRead('${esc(sym)}')">${ic('spark',15)}${t('sd.getRead')}</button>`
+    // A read on a stock you HOLD sends your return and the month you bought in.
+    // The button that does it is the only honest place to say so.
+    +`${(()=>{const hp=holdSincePayload(sym);return hp?`<div style="font-size:calc(11px * var(--ts));color:var(--ink-3);margin-top:6px;text-align:center;line-height:1.5">${t(hp.basis==='bought'?'sd.readUsesPosition':'sd.readUsesPositionAdded')}</div>`:'';})()}`
+    +`${SD_READ_NOTE?`<div style="font-size:calc(11px * var(--ts));color:var(--ink-3);margin-top:6px;text-align:center;line-height:1.5">${esc(SD_READ_NOTE)}</div>`:''}`;
   let body;
   if(loadingH)body=`<div style="text-align:center;color:var(--ink-3);font-size:calc(12.5px * var(--ts));padding:26px 0">${t('sd.loading')}</div>`;
   else if(!s||!s.length)body=`<div style="text-align:center;color:var(--ink-3);font-size:calc(12.5px * var(--ts));padding:26px 0">${t('sd.noData')}</div>`;
@@ -8314,6 +8961,7 @@ function renderPortfolio(){
   document.getElementById('view-mod_portfolio').innerHTML=`
     <div class="section">
       ${ptCrossingHtml(HOLD.map(h=>h.symbol))}
+      ${ptStaleHtml(HOLD.map(h=>h.symbol))}
       <div class="accent-hero">
         <div class="ah-row"><span class="ah-label">${t('pf.value')}</span>${HOLD.length?`<span class="ah-badge" style="${pl>=0?'background:var(--grn);color:#fff':'background:var(--neg);color:#fff'}">${pl>=0?'+':''}${plp.toFixed(1)}%</span>`:''}</div>
         <div class="ah-amount">${INVCUR}${totals.val.toFixed(0)}</div>
@@ -8398,7 +9046,9 @@ async function deleteHolding(id){
   if(!confirm(t('pf.alert.remove')))return;
   const{error}=await sb.from('holdings').delete().eq('id',id);
   if(error){toastErr(error.message);return;}
-  HOLD=HOLD.filter(h=>h.id!==id);closeModal();renderPortfolio();
+  HOLD=HOLD.filter(h=>h.id!==id);closeModal();
+  await ptCleanupOrphans();   // nothing dangles: a target on a symbol you no longer track
+  renderPortfolio();
 }
 
 // ══════════════════════════════════════════════════════
@@ -9371,8 +10021,12 @@ const notifyAPI={
     if(ns.length)await L.cancel({notifications:ns.map(n=>({id:n.id}))});}catch(e){} },
   // price alerts: own id range, own toggle, fired now (or held to the end of quiet
   // hours natively — the web Notification API cannot defer, so there it fires now).
-  async alert(title,body){
-    const L=this._L(), at=applyQuiet(Date.now()+1200);
+  // Only the native scheduler can hold a notification until quiet hours end. The
+  // caller needs to know BEFORE it writes the body, because "while notifications
+  // were quiet" is a lie on a platform that just fired it anyway.
+  canDefer(){return !!this._L();},
+  async alert(title,body,when){
+    const L=this._L(), at=when||applyQuiet(Date.now()+1200);
     if(L){try{await L.schedule({notifications:[{id:ALERT_ID_BASE+Math.floor(Math.random()*90000),title,body,schedule:{at:new Date(at)}}]});return true;}catch(e){return false;}}
     if(typeof Notification!=='undefined'&&Notification.permission==='granted'){try{new Notification(title,{body});return true;}catch(e){}}
     return false;
@@ -9517,7 +10171,8 @@ function pageNotifications(){
 // price target's is not. Sharing the switch is also the muting risk on the build
 // plan — turn alerts off here and the cycle nudges above stay scheduled.
 function ptSettingsHtml(master){
-  if(!marketEnabled())return'';
+  if(!marketEnabled()&&!PTARG.length)return'';
+  const paused=!marketEnabled();
   const dim=master?'':' style="opacity:.5;pointer-events:none"';
   const on=ptAlertsOn();
   const rows=PTARG.slice().sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))).map(x=>{
@@ -9532,6 +10187,11 @@ function ptSettingsHtml(master){
       <span class="set-chev">${ic('chev',14)}</span></button>`;}).join('');
   return`<div class="settings-card glass-soft"${dim}>
     <label class="fixed-item" style="justify-content:space-between;padding:12px 13px"><span style="font-size:calc(12.5px * var(--ts));flex:1"><b>${t('pt.alertsLabel')}</b><br><span style="font-size:calc(11px * var(--ts));color:var(--ink-3)">${t('pt.alertsDesc')}</span></span><input type="checkbox" ${on?'checked':''} onchange="ptToggleAlerts(this.checked)" style="width:20px;height:20px;accent-color:var(--forest-2)"></label>
+    ${paused?ptPausedHtml():`<div class="set-list group" style="margin:2px 0 0"><button class="set-row" onclick="ptLadderOpen()">
+      <span class="set-chip">${ic('shield',16)}</span>
+      <span class="set-txt"><span class="set-title">${t('pt.ladder.title')}</span>
+      <span class="set-sub">${ptRungName(ptRungEffective())}</span></span>
+      <span class="set-chev">${ic('chev',14)}</span></button></div>`}
     ${PTARG.length?`<div class="set-list group" style="margin:2px 0 0">${rows}</div>`
       :`<div style="font-size:calc(11.5px * var(--ts));color:var(--ink-3);padding:0 13px 12px">${t('pt.none')}</div>`}
   </div>`;
@@ -9752,6 +10412,7 @@ function pagePlan(){
 function pageBackup(){
   return `<div class="settings-card glass-soft">
       <div class="fixed-item" style="justify-content:space-between;padding:11px 13px"><span style="font-size:calc(12.5px * var(--ts))"><b>${t('bak.encTitle')}</b><br><span style="font-size:calc(11px * var(--ts));color:var(--ink-3)">${t('bak.encDesc')}</span></span><button type="button" class="btn-sec" onclick="exportBackup()">${t('bak.export')}</button></div>
+      <div class="fixed-item" style="justify-content:space-between;padding:11px 13px;margin-top:7px"><span style="font-size:calc(12.5px * var(--ts))"><b>${t('bak.portTitle')}</b><br><span style="font-size:calc(11px * var(--ts));color:var(--ink-3)">${t('bak.portDesc')}</span></span><button class="btn-sec" onclick="exportPortableBackup()">${t('bak.portBtn')}</button></div>
       <div class="fixed-item" style="justify-content:space-between;padding:11px 13px;margin-top:7px"><span style="font-size:calc(12.5px * var(--ts))"><b>${t('bak.restoreTitle')}</b><br><span style="font-size:calc(11px * var(--ts));color:var(--ink-3)">${t('bak.restoreDesc')}</span></span><button type="button" class="btn-sec" onclick="restoreBackupFlow(USER,()=>{toast(t('bak.restored'));location.reload();})">${t('bak.restore')}</button></div>
       <div class="fixed-item" style="justify-content:space-between;padding:11px 13px;margin-top:7px"><span style="font-size:calc(12.5px * var(--ts))"><b>${t('bak.reviewTitle')}</b><br><span style="font-size:calc(11px * var(--ts));color:var(--ink-3)">${t('bak.reviewDesc')}</span></span><button type="button" class="btn-sec" onclick="exportDataForReview()">${t('bak.copySave')}</button></div>
     </div>`;
@@ -9961,7 +10622,8 @@ function openImportModal(){
     </div>
     <div id="imp-pane-bank"></div>
     <div id="imp-pane-stmt" style="display:none">
-      <p style="font-size:calc(12.5px * var(--ts));color:var(--ink-2);margin-bottom:12px">${t('imp.stmt.desc')}</p>
+      <p style="font-size:calc(12.5px * var(--ts));color:var(--ink-2);margin-bottom:6px">${t('imp.stmt.desc')}</p>
+      <p style="font-size:calc(11.5px * var(--ts));color:var(--ink-3);line-height:1.55;margin-bottom:12px">${ic('shield',12)} ${t('imp.stmt.privacy')}</p>
       <div class="drop-zone" id="dz" onclick="document.getElementById('fi').click()"><div class="dz-ic">${ic('doc',26,1.5)}</div>${t('imp.dropFiles')}<div class="dz-hint">${t('imp.dropFilesHint')}</div><input id="fi" type="file" accept=".csv,.xls,.xlsx,.pdf,image/*" multiple style="display:none" onchange="routeImportFiles(this.files)"></div>
       <div id="import-preview"></div>
       <div class="modal-actions" id="import-actions" style="display:none"><button class="btn-sec" onclick="closeModal()">${t('btn.cancel')}</button><button class="btn-primary" id="import-confirm-btn">${t('imp.importTxns')}</button></div>
@@ -10008,6 +10670,101 @@ function handleImportFile(file){
   };
   if(ext==='csv')reader.readAsText(file);else reader.readAsArrayBuffer(file);
 }
+// ══════════════════════════════════════════════════════════════════════════
+// REDACTION — what the statement parser is never allowed to see
+// ══════════════════════════════════════════════════════════════════════════
+// A bank statement is not a list of transactions with some noise around it. It
+// is a document ABOUT YOU: your name in the header, your IBAN, your card number,
+// your customer reference — and on every transfer line the OTHER party's account
+// details sitting right next to their name. The parser needs three things per
+// row: the date, the amount, and who. Every identifier on that page is payload
+// it never asked for.
+//
+// So identifiers are stripped ON DEVICE, before parse-statement is called. That
+// placement is the whole point: a server-side filter runs after the data has
+// already arrived, which is the moment the privacy claim was supposed to prevent.
+// The counterparty NAME deliberately survives — it is the merchant, and removing
+// it would remove the feature.
+//
+// Placeholders are TYPED and kept in place rather than deleted. A statement is
+// column-aligned text; collapsing a field to nothing is how a parser starts
+// reading the next column's number as this row's amount.
+//
+// Pure and total: same input, same output, no globals — the holder name is
+// passed in. That is what makes it testable (scratchpad/verify_redaction.mjs).
+//
+// Two things this cannot do, stated rather than implied: OCR of a scanned page
+// can mangle an IBAN into something no pattern matches, and a merchant name that
+// happens to look like an identifier will be redacted. It removes the identifiers
+// it can recognise; it is not a guarantee that none survive.
+function rxEsc(s){return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+// Labels are matched case-insensitively; the VALUE is only redacted when it
+// actually looks like an identifier (see the digit check in the replacer), so
+// "Account number not shown" keeps its words.
+const REDACT_LABELS='IBAN|BIC|SWIFT(?:[ -]?code)?|Kontonummer|Konto-?Nr\\.?|Kto\\.?-?Nr\\.?|BLZ|Bankleitzahl|Bank ?account|Account ?(?:number|no\\.?|nr\\.?)|Acct\\.? ?no\\.?|Sort ?code|Steuer-?(?:nummer|Nr\\.?|ID)|USt-?IdNr\\.?|UID-?Nr\\.?|VAT ?(?:no\\.?|number|ID)|Tax ?(?:ID|number)|Kundennummer|Kunden-?Nr\\.?|Customer ?(?:number|no\\.?|ID)|Karten-?(?:nummer|Nr\\.?)|Card ?(?:number|no\\.?)|Telefon|Tel\\.?|Phone|Mobil(?:funk)?';
+// each whitespace-separated token of an identifier VALUE must itself contain a
+// digit, so the run stops at the first real word — "Kontonummer 12345678 REWE
+// Filiale" loses the number and keeps the shop.
+const REDACT_VALUE='((?:[A-Za-z0-9./+-]*\\d[A-Za-z0-9./+-]*)(?:[ -]+(?:[A-Za-z0-9./+-]*\\d[A-Za-z0-9./+-]*))*)';
+function redactPII(text,holder){
+  let s=String(text||'');
+  const c={holder:0,email:0,iban:0,card:0,labelled:0,phone:0,id:0};
+  // 1) the account holder. The FULL name only — redacting single name parts
+  // would eat "Bäckerei Müller" for a user called Müller, quietly corrupting a
+  // merchant instead of protecting anything.
+  const nm=String(holder||'').trim().replace(/\s+/g,' ');
+  if(nm.length>=5&&nm.indexOf(' ')>0){
+    const parts=nm.split(' ').filter(x=>x.length>1).map(rxEsc);
+    if(parts.length>=2){
+      const both=[parts.join('[\\s,]+'),parts.slice().reverse().join('[\\s,]+')]; // statements print "SURNAME, First" too
+      // Explicit boundaries, not \b. A name can end in a non-word character —
+      // "Karan (Demo)" is one, and so is any name with a suffix in brackets — and
+      // \b between ')' and a space is not a boundary at all, so the whole rule
+      // silently matched nothing. Caught by rendering, not by the gate.
+      both.forEach(pat=>{s=s.replace(new RegExp('(^|[^A-Za-z0-9])'+pat+'(?![A-Za-z0-9])','gi'),
+        (m,pre)=>{c.holder++;return pre+'[ACCOUNT HOLDER]';});});
+    }
+  }
+  // 2) email addresses
+  s=s.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,()=>{c.email++;return'[EMAIL]';});
+  // 3) IBANs, spaced or not. Two letters + two digits is what keeps this off
+  // amounts and dates; it cannot start with a digit. The optional short tail is
+  // for the countries whose length does not divide into fours (NL91 ABNA 0417
+  // 1643 00) — without it the last pair was left lying next to the placeholder.
+  s=s.replace(/\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{3,4}){2,8}(?:\s?[A-Z0-9]{1,2})?\b/g,()=>{c.iban++;return'[IBAN]';});
+  // 4) card numbers, plain or masked. Four groups of four, so a masked
+  // "4571 **** **** 1234" goes the same way as a full PAN.
+  s=s.replace(/\b[\dXx*]{4}[ -]?[\dXx*]{4}[ -]?[\dXx*]{4}[ -]?[\dXx*]{4}\b/g,m=>{
+    if(!/\d/.test(m))return m; c.card++; return'[CARD]';});
+  // 5) anything sitting behind a label that names it as an identifier
+  // REDACT_VALUE already requires a digit in every token, which is what keeps
+  // "Account number not available" a sentence. A second digit-count guard on top
+  // of it was unfalsifiable — no mutation of it changed any output — so it is not
+  // here; the value pattern is the guard, and verify_redaction.mjs mutates it.
+  s=s.replace(new RegExp('\\b('+REDACT_LABELS+')\\s*[:.#]?\\s*'+REDACT_VALUE,'gi'),(m,lab)=>{
+    c.labelled++; return lab+': [REDACTED]';});
+  // 5b) BIC / SWIFT codes. These are pure letters, so the labelled-value rule
+  // above (which requires a digit in every token) structurally cannot see them —
+  // and a BIC names the bank, which is exactly the kind of detail that has no
+  // business in a transaction list. Label-anchored on purpose: eight to eleven
+  // bare uppercase letters is also what a shouted merchant name looks like.
+  s=s.replace(/\b(BIC|SWIFT(?:[ -]?code)?)\s*[:.#]?\s*([A-Z]{6}[A-Z0-9]{2}(?:[A-Z0-9]{3})?)\b/g,
+    (m,lab)=>{c.labelled++;return lab+': [REDACTED]';});
+  // 6) international phone numbers (the labelled ones are already gone above).
+  // The separator class is a literal space, NOT \s: a phone number never spans a
+  // line, and \s let this run past a newline and swallow the date starting the
+  // next row.
+  s=s.replace(/(^|[^\d])(?:\+|00)\d{1,3}[ \-/().]{0,2}(?:\d[ \-/().]{0,2}){7,13}\d(?!\d)/g,(m,pre)=>{c.phone++;return pre+'[PHONE]';});
+  // 7) any remaining long digit run: customer numbers, references, EANs. Nine is
+  // the floor because an eight-digit run is a date (20260305) and a decimal
+  // amount is excluded by the boundaries, so money and dates come through whole.
+  s=s.replace(/(^|[^\d.,])(\d{9,})(?![\d.,])/g,(m,pre)=>{c.id++;return pre+'[ID]';});
+  let total=0; for(const k in c)total+=c[k];
+  return{text:s,counts:c,total};
+}
+// The name Jade knows you by, for rule 1. Never the email — that is already
+// covered by the address rule and does not belong in a name matcher.
+function redactHolder(){return (P&&P.display_name)||'';}
 function importStatus(msg,err){const el=document.getElementById('import-preview');if(el)el.innerHTML=`<div class="ocr-status" style="margin-top:14px${err?';color:var(--neg)':''}">${err?'':'<span class="ai-spinner"></span> '}${esc(msg)}</div>`;}
 // route picked files: spreadsheets go the column-mapping way (one at a time); any PDFs/images
 // go together through the AI statement reader as a single batch.
@@ -10038,11 +10795,15 @@ async function handleStatementFiles(files){
   if(!files.length){importStatus('No PDF or image files selected.',true);return;}
   try{
     // 1) extract text from every file
-    const texts=[];
+    const texts=[];let redacted=0;
     for(let i=0;i<files.length;i++){
       importStatus(`Reading ${files.length>1?`file ${i+1} of ${files.length}`:'your statement'}… (${esc(files[i].name)})`);
-      const t=await extractFileText(files[i]);
-      if((t||'').trim().length>=20)texts.push(t);
+      const raw=await extractFileText(files[i]);
+      if((raw||'').trim().length<20)continue;
+      // Strip identifiers HERE, one file at a time, so the batch packed below has
+      // never held them and the only copy that ever existed is this local string.
+      const r=redactPII(raw,redactHolder());
+      redacted+=r.total;texts.push(r.text);
     }
     if(!texts.length)throw new Error('No readable text found in the selected files');
     // 2) pack the statements into as few AI calls as possible (~40k chars per call)
@@ -10055,7 +10816,7 @@ async function handleStatementFiles(files){
     const countryName=(typeof COUNTRIES!=='undefined'&&COUNTRIES[P.country])||P.country||null;
     let allTx=[];
     for(let b=0;b<batches.length;b++){
-      importStatus(`Letting AI pull out the transactions…${batches.length>1?` (batch ${b+1} of ${batches.length})`:''}`);
+      importStatus(`${redacted?plural(redacted,'imp.redacted'):t('imp.redactedNone')} ${t('imp.reading')}${batches.length>1?` (batch ${b+1} of ${batches.length})`:''}`);
       const{data,error}=await sb.functions.invoke('parse-statement',{body:{text:batches[b].slice(0,45000),country:countryName}});
       if(data&&data.gate){
         loadEntitlement(true);
@@ -10237,7 +10998,11 @@ async function handleReceiptFile(file){
     ocrProgress(1,'Identifying items…');
     let items=[];
     try{
-      const{data,error}=await withTimeout(sb.functions.invoke('parse-receipt',{body:{text:rawText,currency:P.currency,categories:getAllCats().map(c=>c.key)}}),45000);
+      // the LOCAL parse above reads rawText; only the redacted copy is sent. A till
+      // receipt carries a card's last four, a loyalty number and a tax ID, none of
+      // which name an item.
+      const sent=redactPII(rawText,redactHolder()).text;
+      const{data,error}=await withTimeout(sb.functions.invoke('parse-receipt',{body:{text:sent,currency:P.currency,categories:getAllCats().map(c=>c.key)}}),45000);
       if(data&&data.gate)loadEntitlement(true); // degrade quietly: the expense still saves, just without line items
       else if(!error&&data&&Array.isArray(data.items))items=sanitizeReceiptItems(data.items);
     }catch(e){}
@@ -10298,6 +11063,7 @@ function sanitizeReceiptItems(arr){
     if(!it||typeof it!=='object')continue;
     const name=String(it.name||'').replace(/\s+/g,' ').trim().slice(0,40);
     if(name.length<2)continue;
+    if(/\[[A-Z ]+\]/.test(name))continue; // a redaction placeholder is not a product
     const key=name.toLowerCase();if(seen.has(key))continue;seen.add(key);
     const emoji=[...String(it.emoji||'').trim()].slice(0,2).join('')||'🛒';
     let price=parseFloat(it.price);if(!isFinite(price)||price<0||price>1000)price=0;price=Math.round(price*100)/100;
@@ -10698,6 +11464,7 @@ function renderWatchlist(){
   document.getElementById('view-mod_watchlist').innerHTML=`
     <div class="section">
       ${ptCrossingHtml(WATCH.map(w=>w.symbol))}
+      ${ptStaleHtml(WATCH.map(w=>w.symbol))}
       <div class="accent-hero">
         <div class="ah-row"><span class="ah-label">${t('wl.stocksToWatch')}</span>${WATCH.length?`<span class="ah-badge">${t('wl.tracked',{n:WATCH.length})}</span>`:''}</div>
         <div class="ah-amount">${WATCH.length||'–'}</div>
@@ -10753,7 +11520,9 @@ async function saveWatch(){
 async function removeWatch(id){
   const{error}=await sb.from('watchlist').delete().eq('id',id);
   if(error){toastErr(error.message);return;}
-  WATCH=WATCH.filter(w=>w.id!==id);renderWatchlist();
+  WATCH=WATCH.filter(w=>w.id!==id);
+  await ptCleanupOrphans();
+  renderWatchlist();
 }
 
 // ══════════════════════════════════════════════════════
