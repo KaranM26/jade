@@ -1,0 +1,53 @@
+import Foundation
+
+// Lives in JadeCore, not JadeUI, and the test is the argument: this is money
+// arithmetic with no SwiftUI anywhere in it, so it belongs on the side that runs
+// under `swift test` on a Mac. A view model that can only be exercised by
+// launching a simulator is a view model whose numbers nobody checks.
+
+/// Everything the screen needs, derived once. Deliberately a plain value: the
+/// store, the network and the clock all stay outside it, which is what lets a
+/// preview and a test build one by hand.
+public struct OverviewModel: Sendable {
+    public let budget: Budget
+    public let days: CycleDays
+    public let totals: CycleTotals
+    public let freshness: Freshness
+    public let cyclesMissed: Int
+    public let currency: String
+
+    public var remaining: Double { ((budget.viewBudget - totals.spent) * 100).rounded() / 100 }
+    public var perDay: Double { remaining / Double(max(days.left, 1)) }
+    public var mood: HeroMood { HeroMood.of(days: days, remaining: remaining) }
+    /// Only a stale number gets dated. A fresh one saying "as of today" is noise.
+    public var heroAsOf: String? { freshness.state == .stale ? freshness.since : nil }
+    public var cycleLabel: String { "\(days.start.iso) – \(days.end.iso)" }
+
+    /// `JadeCore.Transaction` is spelled out because SwiftUI ships its own
+    /// `Transaction` (the animation one) and an unqualified name here is
+    /// ambiguous. Renaming ours would be worse: the domain word is the right
+    /// word, and the JS calls it the same thing.
+    public init(profile: Profile, transactions: [Transaction], income: [IncomeEntry],
+                banks: [BankConnection], today: CalendarDay, now: Date, currency: String = "€",
+                categoryKeys: [String] = Categories.builtIn) {
+        let budget = Budget(profile: profile)
+        let bounds = CycleBounds.offset(0, cycleDay: budget.cycleDay, today: today)
+        self.budget = budget
+        self.days = CycleDays.of(bounds, isCurrent: true, today: today)
+        self.totals = Cycle.totals(transactions: transactions, income: income,
+                                   bounds: bounds, budget: budget, categoryKeys: categoryKeys)
+        self.freshness = Freshness.evaluate(transactions: transactions, banks: banks, now: now)
+        self.cyclesMissed = Lapse.cyclesMissed(since: self.freshness.since,
+                                               cycleDay: budget.cycleDay, today: today)
+        self.currency = currency
+    }
+
+    /// From a real store. Nil when the store has no profile — there is no budget
+    /// without one, and inventing a zero would render a confident €0 hero.
+    public init?(db: JadeDB, today: CalendarDay = .today(), now: Date = Date()) {
+        guard let profile = db.profile else { return nil }
+        self.init(profile: profile, transactions: db.transactions, income: db.incomes,
+                  banks: db.bankConnections, today: today, now: now,
+                  categoryKeys: db.categoryKeys)
+    }
+}

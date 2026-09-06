@@ -1,36 +1,564 @@
 # Jade — project handoff / current state
 
-_Last updated: 2026-09-05._
+_Last updated: 2026-09-06._
 
-> **▶ NEXT (after 2026-09-05).** Pass 1 of the price-alert journey is built, gated and
-> **watched running in a browser**. The next move is Pass 2 — or the native fork, still open.
+> **▶ NEXT (after 2026-09-06).** **The native app reads your real data.**
+> The sample is gone: `native/ios/JadeDevice/Jade.xcodeproj` launches into an import screen, opens
+> a **portable** `.finlybackup` with its passphrase, re-seals it under a Keychain key that never
+> leaves the phone, and every launch after that draws the Overview from it. Verified on a
+> simulator, screenshotted, and covered by tests on both sides of the device line.
 >
-> **Pass 2 of `know-when-it-hits-my-number`** (spec: `04-build-plan.html` §4). `holdings.buy_date`
-> is **done** (gap #7, below). What is left: the user-picked expiry horizon (the 90-day default
-> already ships and is honoured); the stale-target prompt; and **"since you bought" inside the
-> AI read**, which is the one item needing your sign-off — see the decision at the end of the
-> 2026-09-05 buy-date entry. The non-US cadence line and the Settings roll-up were pulled
-> **forward into Pass 1** — the build plan's own risk list says the cadence line ships with the
-> feature, not after it.
+> **Next:** the rest of the spine's Pass 1 (G1 consent expiry, G3's evening tilt), then Pass 2's
+> screens — History and Ask Jade still name their flow doc and nothing else.
 >
-> **The native fork is still not decided.** Pass 1 went into `web/app.html` on the argument that
-> `evaluateTargets()` is a pure, argument-taking function that a Swift port copies rather than
-> replaces, and that rung A needs no native capability at all. That argument does not extend to
-> **rung B (background wake), which is genuinely native** — Pass 3 is where the fork actually
-> bites. Phase 2 is still **0 lines of SwiftUI**; nothing in this repo imports it.
+> **Nothing to deploy.** No SQL pending.
 >
 > **Still open, none of it blocking:**
-> - Native Phase 1 (through Phase B, `categorize` on-device) builds clean, gate green,
->   **never run on a device.** First device run should be a statement import read row by row:
->   the failure mode is a plausible wrong category saved as a permanent merchant rule.
-> - Widgets and Siri are complete and correct, both blocked on **paid Apple enrollment**
->   (App Groups, `com.apple.developer.siri`). Alert rungs C/D need APNs — same gate.
-> - **Two migrations have not been run**: `migration_2026-09-05_price_targets.sql` and
->   `migration_2026-09-05_holdings_buy_date.sql`. Local-first means nothing breaks until a real
->   (non-demo) account uses them — and the buy-date client code works without the column at all,
->   because the fallback path is the normal one.
-> - Alpha Vantage's 25 calls/day is shared across all users for non-US listings. The editor
->   now says so; the guard is never polling non-US symbols on a timer.
+> - **One assertion cannot pass on a simulator:** file protection. The simulator has no data
+>   protection, so `.protectionKey` reads back nil there; that test is `.enabled(if: !isSimulator)`
+>   and is **unproven until a device run**.
+> - **Enrolment gates three things at once:** widgets (1.3), Siri (1.4), and rung B of the
+>   price-alert ladder. Rung C needs it too (APNs).
+> - The Capacitor build has still **never run on a device**, and has **no redaction scrubber** —
+>   only the narrow server backstop.
+> - The web build stays the shipping product while Phase 2 is built beside it.
+> - Alpha Vantage's 25 calls/day is shared across all users for non-US listings.
+
+---
+
+## 2026-09-06 (ninth) — the native app reads the real store, and the device leg has a test home ✅
+
+### 1. Sample data is gone; the app opens your own backup
+`JadeStore` is wired to the screen. The launch path is now: ask the device what it has, and pick
+the screen from the answer — **import**, the **Overview** on real numbers, or an honest *"this
+will not open"* (a store that exists but will not decrypt is deliberately NOT the same state as
+"you have not imported yet"; telling someone with data that they have none invites them to
+overwrite it).
+
+| New in `JadeCore` | |
+|---|---|
+| `JadeDB` | decodes the plaintext `JadeStore.open()` returns — the tables the Overview needs, no more. One unreadable row is **skipped and counted**, never fatal, and the count reaches the UI |
+| `DeviceStore` | the passphrase opens the file **once**; the plaintext is re-sealed under a random 32-byte Keychain secret (`AfterFirstUnlockThisDeviceOnly`) and written to Application Support with file protection. The passphrase is never stored |
+| `OverviewModel(db:)` | nil when the store has no profile, rather than a confident €0 hero |
+
+Decode happens **before** anything is written, so a wrong passphrase or a file that is not a Jade
+store leaves the device exactly as it was. `clear()` takes the file **and** the key — an orphaned
+key is not "removed".
+
+### 2. The Keychain now has somewhere it can actually be tested
+`swift test` could never touch it: a host-less test bundle has no application identity, so every
+Keychain call fails `errSecMissingEntitlement (-34018)` — on the Mac **and** on a simulator. So
+`Jade.xcodeproj` gained a **unit-test target hosted in Jade.app**, and the split is now explicit:
+
+| Where | What | How |
+|---|---|---|
+| `JadeApp/Tests/JadeCoreTests` | envelope, decode, totals, the model — **16 tests** | `swift test`, no simulator, no Apple account |
+| `JadeDevice/JadeTests` | Keychain, file protection, adopt→relaunch→load — **8** | `xcodebuild test -scheme Jade -destination 'platform=iOS Simulator,name=iPhone 17 Pro'` |
+
+Both suites read the **same** `migration_vectors.json` — bytes the real `sealPortable()` in
+`web/app.html` produced — so they prove two halves of one continuous path.
+
+**Found by running it:** the simulator implements no data protection at all, so the
+`.protectionKey` assertion passes nowhere and proves nothing there. It is now gated
+`.enabled(if: !isSimulator)` and is **still unverified**; the first device run is its test.
+
+### 3. Seeding a simulator is one command
+Driving the document picker by hand to check a screen is the kind of tax that stops screens being
+checked. `JadeTests/StoreSeeding` (off unless asked for) writes the fixture store into the app's
+own container and Keychain:
+
+```
+TEST_RUNNER_JADE_SEED_STORE=1 xcodebuild test -scheme Jade \
+  -only-testing:JadeTests/StoreSeeding -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
+xcrun simctl launch booted app.finly.mobile.preview
+```
+
+`TEST_RUNNER_JADE_WIPE_STORE=1` puts it back to first-run. Screenshotted both ways: the Overview
+renders `Day 10/31 · YOURS PER DAY €78 · for each of the 22 days left · €1706 left in total`, with
+`Spent €140 of €1,846` beneath — €3,200 income less €954 fixed less €400 invested, and the €140 is
+in a **custom** category, so the category-key concatenation is load-bearing on screen and not just
+in a test.
+
+### 4. Three UI defects fixed while wiring it
+- **`OverviewScreen` copied its model into `@State`** — captured on first build and never updated,
+  so replacing the store would have left the OLD numbers under the new data. Now a plain `let`.
+- **The stale banner's button did nothing.** `refreshRequested` was set and read by no one. The
+  import flow was also trapped in the root view, so only first-run could reach the passphrase
+  sheet. Import is now one self-contained `ImportFlow` reached from three places: first run,
+  Settings → Replace, and the banner. Its label is a parameter — "Reconnect" is a promise this
+  build cannot keep, because there is no bank rail in it.
+- **Importing over existing data now says so.** `adopt` overwrites; the two stores are not merged.
+
+### Changed
+- `native/ios/JadeApp/Sources/JadeCore/` — `JadeDB.swift`, `DeviceStore.swift`, `OverviewModel.swift`
+- `native/ios/JadeApp/Sources/JadeUI/` — `ImportScreen.swift` (+ `ImportFlow`), `JadeRootView.swift`,
+  `OverviewScreen.swift`, `StaleBanner.swift`
+- `native/ios/JadeApp/Tests/JadeCoreTests/` — `ImportPipelineTests.swift`, `DeviceStoreTests.swift`,
+  `migration_vectors.json`
+- `native/ios/JadeDevice/` — `JadeTests/` (new hosted target), `Jade.xcodeproj`, `Jade.xcscheme`
+
+---
+
+## 2026-09-05 (eighth) — it runs on a phone, and one category left the built-in set ✅
+
+### 1. `residence permit` is now a custom category, not a built-in
+Karan's call, and the evidence agreed: it had **no `KEYWORD_MAP` entry**, so nothing was ever
+classified into it automatically — it was a manual, personal category sitting in the list every
+user sees. Out of `CATS`, out of `cat.*` in EN and DE, out of `JadeCore.Categories.builtIn`,
+vectors regenerated, all gates green.
+
+The comment above `CATS` now says what the list is *for* — the set a stranger would recognise as
+their own — so the next addition has a bar to clear.
+
+**Consequence, stated:** `newCatKey('Residence permit')` produces `residence_permit`, not the old
+`residence permit`, so a recreated custom category will not adopt old rows. Demo data has none
+and the store is disposable, so nothing was migrated.
+
+### 2. There is now an app target, and it installs
+`native/ios/JadeDevice/Jade.xcodeproj` — a hand-written project (no XcodeGen on this machine),
+verified the only way that counts: **built, installed on a simulator, launched, screenshotted.**
+
+Deliberately a **separate project from the package**: `JadeApp` stays buildable and testable with
+no project at all (`swift test`, no simulator, no Apple account), and this adds the one thing SPM
+cannot — an iOS target that can be signed.
+
+| | |
+|---|---|
+| Bundle ID | `app.finly.mobile.preview` — **not** `app.finly.mobile`, so it installs **beside** the Capacitor build instead of replacing it |
+| Display name | "Jade Native", for the same reason |
+| Team | left **empty** on purpose; Xcode's Signing tab is a one-time dropdown |
+| Deployment target | iOS 26.0 |
+
+### 🔴 It shows SAMPLE data, and says so permanently
+`JadeStore` opens the encrypted blob, but nothing hands it to this screen yet. So the app builds
+a worked example — and `SampleDataBanner` sits at the top of every tab saying **"Sample data —
+not your account"**. That banner is not optional and not dismissible: a finance app showing
+plausible numbers that are not yours is the worst thing this build could do before the store is
+wired in.
+
+**Found by running it:** the first sample dated its transactions relative to *today* (12, 7, 4, 2
+days ago), and on the 5th of the month two of the four landed in the previous cycle — quietly
+halving the sample's spend to €171. They are now spread across the elapsed part of the **current**
+cycle, so the example is a fair one on any day it is opened. A sample that misrepresents the
+screen is worse than no sample.
+
+### What is on screen
+Overview renders `Day 5/30 · YOURS PER DAY €40 · for each of the 26 days left · €1031 left in
+total`, with `Spent €454 of €1,485` beneath it — the verdict form, chosen by `JadeCore`, from the
+same arithmetic the 22 vectors check. Three tabs are placeholders naming their flow doc.
+
+### Changed
+| File | What |
+|---|---|
+| `native/ios/JadeDevice/` | **new.** `Jade.xcodeproj` + scheme + `JadeDeviceApp.swift` |
+| `native/ios/JadeApp/Sources/JadeUI/JadeRootView.swift` | `isSample` + `SampleDataBanner` |
+| `native/ios/JadeApp/Sources/JadeCore/Model.swift` | category list |
+| `web/app.html` | `CATS`, both dictionaries |
+| `scratchpad/verify_native_spine.mjs` | asserts no stale copy of the removed key on either side |
+
+### Verify
+```
+node scratchpad/verify_native_spine.mjs
+cd native/ios/JadeApp   && swift test
+cd native/ios/JadeDevice && xcodebuild -scheme Jade -destination 'generic/platform=iOS Simulator' build
+```
+
+---
+
+## 2026-09-05 (seventh) — Phase 2 begins: the native spine, and the two bugs it found ✅
+
+Karan asked whether we had moved to the SwiftUI build. We had not — Phase 2 was **0 lines**. It
+is no longer.
+
+### Where it lives, and why it is not an Xcode project
+`native/ios/JadeApp/`, an SPM package, for exactly the reason `JadeStore` is one: **`swift test`
+runs on the Mac with no simulator, no device and no Apple Developer account.** SwiftUI still
+compiles against the real iOS SDK —
+`xcodebuild -scheme JadeUI -destination 'generic/platform=iOS Simulator'` — so nothing is being
+validated against a macOS approximation.
+
+| Target | Holds | Checked by |
+|---|---|---|
+| `JadeCore` | every decision about money; **imports no SwiftUI** | `swift test` — 22 scenarios + 4 property tests |
+| `JadeUI` | SwiftUI; takes no view on what the numbers mean | `xcodebuild … iOS Simulator` |
+
+Both of the plan's open decisions are closed: **SwiftUI** (Karan's own request), and **iOS 26.0**
+— what Phase 0.3 already moved the Capacitor target to. The 26.4/27 argument died with the
+`LanguageModel` protocol and PCC, so nothing needs a higher floor.
+
+### The method is the point
+`scratchpad/gen_hero_vectors.mjs` pulls the **real** `cycleBoundsOffset` · `cycleDaysInfo` ·
+`getCycleTotals` · `heroMood` · `dataFreshness` · `cyclesMissed` out of `web/app.html`, drives
+them through 22 scenarios, and writes the answers as the Swift fixture. Same technique as Phase
+0.1's store envelope, same reason: **a port checked against a reimplementation proves nothing.**
+
+Scenarios pin all three hero forms, all three freshness states, the fixed-cost blend, the
+pre-`fixed_expenses` legacy profile, a cycle day of 31 across February, a leap day, an
+already-fired lapse, and a category key that is not in `CATS`. The **category key list itself is
+a vector** — a Swift copy that drifts changes every total without failing any one scenario.
+
+### 🔴 What that immediately found
+Both measured before and after, not argued:
+
+```
+cycleDaysInfo, cycle 1–30 Sept, on the 18th        BEFORE          AFTER
+  09:00   day 18/30, left 13, €300 → €23.08/day    €23.08          €23.08
+  12:00   day 19/30, left 12, €300 → €25.00/day    €25.00   ←bug   €23.08
+  23:00   day 19/30, left 12, €300 → €25.00/day    €25.00   ←bug   €23.08
+
+cyclesMissed(since)                                 BEFORE          AFTER
+  8 days ago, crossing the cycle boundary          23  ←bug        0
+  3 cycles ago                                     23  ←bug        2
+  13 months ago                                    23  ←bug        12
+```
+
+**1. The day counter stepped at noon.** `today` is `new Date()` — a full timestamp — and it was
+subtracted from a midnight `start` and **rounded**, so the fraction of the current day tipped the
+result at 12:00. The badge, `days.left`, and therefore the per-day hero figure all moved ~8% at
+lunchtime for no reason. Now normalised to local midnight first: whole days between two days.
+
+**2. `cyclesMissed()` walked the wrong way.** Offsets are positive into the past, and the loop ran
+`0, -1, -2 …` — forwards. It never found a cycle starting before the lapse date, ran out at 24,
+and returned 23 every time. Worse: `lapseState()` returns null only when `days<=30 && missed<1`,
+so with `missed` permanently 23 the **welcome-back screen replaced the hero for merely-stale
+data** whenever the staleness crossed a cycle boundary. Flow 03's stale banner — G2, the whole
+point of Pass 1 — could not appear in that case at all.
+
+Neither is caught by any existing gate, and neither would show up in a demo (`lapseState()`
+returns null in demo mode). They surfaced because a second implementation had to agree.
+
+### Built
+- **The shell** — four tabs. One has a screen; the other three name the flow doc that specifies
+  them rather than hiding until they exist, because a shell that grows tabs one at a time hides
+  how much is left.
+- **Flow 03's verdict hero**, all three forms (shape / verdict / over) with the mood chosen by
+  `JadeCore`, the day badge, the as-of date on a stale number, the spent-vs-budget row.
+- **Flow 03 / G2's stale banner**, above the hero, "where the lie would otherwise be told".
+- **Flow 07's welcome-back card**, which states the gap and says nothing about where they were.
+
+### Changed
+| File | What |
+|---|---|
+| `native/ios/JadeApp/` | **new.** `Package.swift` · `JadeCore`: `Model` · `CalendarDay` · `Cycle` · `Budget` · `Verdict` · `JadeUI`: `JadePalette` · `VerdictHero` · `StaleBanner` · `OverviewScreen` · `JadeRootView` |
+| `scratchpad/gen_hero_vectors.mjs` | **new.** the vector generator |
+| `scratchpad/verify_native_spine.mjs` | **new.** the seam gate |
+| `web/app.html` | the two date fixes above |
+| `docs/plans/PLAN_2026-08-12_native_ios.md` | §8 Phase 2 status |
+
+### Verify
+```
+node scratchpad/verify_native_spine.mjs                     # 15 checks — the JS↔Swift seam
+cd native/ios/JadeApp && swift test                         # 22 scenarios + 4 property tests
+xcodebuild -scheme JadeUI -destination 'generic/platform=iOS Simulator' build
+```
+`verify_native_spine.mjs` checks the one thing `swift test` structurally cannot: that
+regenerating from the **current** `web/app.html` reproduces the committed vectors byte for byte.
+If the web build moves, that check fails and the vectors have to be regenerated — which is the
+only way a port stays a port.
+
+### Two things carried deliberately rather than tidied
+- **`residence permit`** is a real category key, with a space in it, and its i18n key is
+  `cat.residence permit` to match. Copied verbatim.
+- **JS date rollover.** `new Date(y, m, 31)` in a 30-day month rolls into the next month, and
+  `cycleBoundsOffset()` *relies* on the day-0 form of that to end a cycle. `CalendarDay.rolled()`
+  reproduces it exactly. Clamping would be more defensible in isolation and would silently move
+  the boundary for anyone whose cycle starts on the 31st — pinned by the `cycleDay31` vectors.
+  Worth knowing: a cycle day of 31 produces a cycle that **starts on 3 March** in a non-leap
+  year. That is existing behaviour, not new, and changing it is its own decision.
+
+### Not done, and named
+`JadeUI`'s strings are **English-only**. The web build carries every one in EN and DE; porting
+the dictionary is its own step and was not smuggled in as a handful of literals. The screen also
+takes a hand-built `OverviewModel` — wiring it to a real store through `JadeStore` is the next
+piece, not a missing one.
+
+---
+
+## 2026-09-05 (sixth) — Pass 4: the edges where the app would otherwise say something untrue ✅
+
+"Polish" turned out to be mostly honesty. Three of the five items were places where the app
+either said something false or made something disappear, and two of them were not on the Pass 4
+list at all — they were **verification-checklist items from the build plan that had never been
+built** (Stage 8, downgrade and delete).
+
+### 1. A crossing held overnight no longer reads as "just now" 🔴
+Quiet hours deferred the *banner* to 08:00 but the body still said "AAPL reached $214.30" — a
+sentence that reads as **now** and was five hours wrong. There are now four bodies, chosen by
+whether the banner is held and whether more than one thing crossed:
+
+```
+[14:05] AAPL reached $214.30. You were watching for it to rise to $210.00.
+[14:05] AAPL reached $214.30, and 2 more crossed as well. …
+[08:00] AAPL reached $214.30 at 03:12, while notifications were quiet. …
+[08:00] AAPL reached $214.30 at 03:12, while notifications were quiet, and 1 more crossed …
+```
+
+The time is the **crossing** time (`h.at` from the evaluator), not the delivery time, and the
+same computed instant is what the notification is scheduled for — one value, not two.
+
+**And a second bug behind it:** only the native scheduler can defer. On the web the banner fires
+immediately, so choosing the "while notifications were quiet" copy there would have been a flat
+lie. `notifyAPI.canDefer()` now reports the truth, and where it is false the banner is
+**dropped** rather than fired at 3am. Quiet means quiet; the crossing card is already waiting.
+
+### 2. A downgrade paused watching. The UI said "deleted." 🔴
+Every renderer opened with `if(!marketEnabled())return'';`, so dropping below Max did not pause
+the targets — it made them **vanish**, which is the wrong one of the two things that happened.
+`ptDetailHtml`, `ptMarker` and `ptSettingsHtml` now keep showing them, read-only and greyed,
+above one shared notice: *"Watching is paused… your targets are kept exactly as you left them
+and start being checked again the moment it is back."* An already-fired crossing card was
+already un-gated and still is.
+
+### 3. A target on a deleted symbol kept firing from nowhere
+Deleting a holding or a watchlist row left its target live, invisible everywhere but Settings,
+and still able to fire — an alert about a holding you deleted. `ptCleanupOrphans()` removes the
+**live** ones (via `.in`, the shim's other real filter) and deliberately leaves **fired** ones,
+because the crossing card is built to outlive an orphaned row. A failed delete leaves the target
+in place rather than dropping it locally.
+
+### 4. Empty-state copy, and the marker's motion
+The detail sheet explains what an alert *is* only until the user has set their first one
+anywhere — after that the button says enough and the line does not become permanent furniture.
+The row marker gets a single entrance when its target is saved, armed by symbol and consumed by
+the first row that draws it, so a re-render cannot replay it. Off under `prefers-reduced-motion`.
+
+**`verify_money_motion.mjs` rejected my first curve** — a `cubic-bezier(.34,1.4,.5,1)` overshoot,
+outside the delight allowlist. The rule is right and I had not thought about it: the chip is a
+**money figure**, and a bouncing price reads as playful where it should read as exact. Overshoot
+stays reserved for the loading tree; the marker now rides the app's own `--spring`.
+
+### Changed
+| File | What |
+|---|---|
+| `web/app.html` | `ptTime()` · `notifyAPI.canDefer()` · rewritten `notifyCrossings()` · `ptPausedHtml()` · paused branches in `ptDetailHtml`/`ptMarker`/`ptSettingsHtml` · `ptCleanupOrphans()` wired into `deleteHolding`/`removeWatch` · `PT_JUST_SET` + `.pt-mark-in` · 8 strings in en **and** de |
+
+### Verify
+```
+node scratchpad/verify_pass4_polish.mjs   # 33 checks
+```
+`applyQuiet` is **executed** (03:00 held to 08:00, 14:00 untouched, off means off) alongside the
+body-selection logic, because the two live in different places and have to agree.
+`ptCleanupOrphans()` is executed against a fake store: only the live orphan goes, the fired one
+stays, and a failed write changes nothing.
+
+### One gate was wrong, not the code
+`verify_price_targets.mjs` asserted every `price_targets` write uses `.eq`. The actual rule —
+CLAUDE.md's and the shim's own comment — is **`eq` *or* `in`**, both of which `makeLocalSb` and
+`makeDemoSb` really implement. Insisting on `.eq` would have pushed a set-delete into a loop of
+single deletes for no reason. The check now allows both and keeps the part that matters: no
+write may use an operator the shim treats as a no-op.
+
+---
+
+## 2026-09-05 (fifth) — Pass 3: the delivery ladder, and a second caller for the sweep ✅
+
+### The ladder is the feature; the rungs are just its rows
+Four rungs, each faster than the last, each telling the server one more thing. The sheet is
+written in those terms rather than in terms of technology, because "background fetch" is not a
+thing anyone has an opinion about and "the server learns your target prices" is.
+
+| Rung | | The server learns | State |
+|---|---|---|---|
+| **A** | when you open Jade | **nothing new** — public tickers, no target price, nothing tying it to you | **live, default** |
+| **B** | while Jade is closed | **nothing new** — the identical request | deferred to the Swift app, see above |
+| **C** | server pings, device checks | that this device wants market wake-ups | blocked on Apple enrollment |
+| **D** | server watches for you | your symbols **and your prices** — what you intend to do with your money | designed, not built |
+
+A and B are **identical from the server's side**, which is exactly why the evaluator was built
+to take its quotes as an argument. D is the only rung that transmits an intention.
+
+Shown **once, at the first target** — asking at install is asking about nothing — and reachable
+afterwards from Settings → Notifications → *How Jade watches*.
+
+### Three guards, each with a test
+- **Nothing can opt you up.** `ptSetRung('D')` appears nowhere; a stored `D` or `C` still
+  reports A through `ptRungEffective()`, so a rung that is not running cannot show a tick.
+- **A provider can vanish** (plugin removed, Background App Refresh switched off in iOS
+  Settings). The stored letter and the letter *in force* are separate, and the sheet says so
+  rather than claiming a watch Jade is not performing.
+- **Refusing the OS permission is a real answer.** It falls back to rung A — which needs no
+  permission at all — and says the crossing will be waiting as a card. It never re-asks and
+  never disables the feature.
+
+### The refactor that was the actual risk
+`evaluateTargets()` being pure was never the whole guard. **The order of operations around it**
+— read, fetch, evaluate, **record**, then notify — is what decides whether an alert repeats,
+and writing that order a second time inside a background handler is how the two drift. It is
+now written once as `sweepPass(io)` with every side effect injected, and has three callers:
+
+| Caller | io |
+|---|---|
+| `sweepTargets()` | boot, real deps, plus the UI bits (last-checked, quote merge, re-render) |
+| `backgroundWake()` | a background wake — **no DOM, no toast, nobody watching** |
+| the gate | fakes, asserting on the sequence that came out |
+
+Recording comes **before** notifying on purpose: a crossing announced but not written down
+fires again on the next sweep, and a repeating alert is what gets the whole channel muted.
+
+### Changed
+| File | What |
+|---|---|
+| `web/app.html` | `sweepPass()` · `ptMarkFired()` · `backgroundWake()` · `PT_RUNGS` · `ptRung/ptSetRung` · `ptWakeProvider()` · `ptRungState/Effective()` · `ptRungName/Body/Learns()` · `ptLadderOpen/Render/Pick/Enable/Close()`; the Settings row; `pt.howB`; 29 strings in en **and** de |
+
+### Verify
+```
+node scratchpad/verify_pass3_ladder.mjs   # 40 checks
+```
+The sweep is executed in a context with **no `document` and no `window`** — the honest form of
+"without the app being opened". It asserts the sequence (`quotes → mark → notify`), that a
+failed write is **not** announced, that three crossings become **one** notification call, and
+that two targets on one symbol cost one quote. `evaluateTargets(` is counted over **code only**,
+not comments, so "one evaluator" cannot pass for the wrong reason.
+
+A simulated wake in the running app: `background asked quotes for ["NVDA","VUSA","AAPL"]` →
+**1 crossing, 1 notification, target marked fired, second wake fires nothing.**
+
+### Found by rendering, not by the gate
+Tapping a blocked rung set a note that was **the same sentence already printed inside that
+row** — a dead tap and a duplicate at once. Blocked rungs are now plain rows, not buttons
+(4 rungs shown, 1 tappable). The permission-refused state also printed two messages that both
+ended "…waits as a card"; the fallback note now suppresses the status line.
+
+---
+
+## 2026-09-05 (fourth) — on-device redaction before any statement is parsed ✅
+
+Karan's question: when we read a PDF, spreadsheet or photo, are we sending the user's own
+banking details along with the transactions? We were. **A statement is not a list of
+transactions with noise around it — it is a document about you**: your name in the header,
+your IBAN, your card number, your customer reference, and on every transfer line the other
+party's account details sitting next to their name.
+
+The parser needs three things per row: **the date, the amount, and who**. Everything else on
+the page was payload it never asked for.
+
+### Where it runs, and why that is the whole point
+`redactPII(text, holder)` in `web/app.html` runs **on the device**, before `parse-statement`
+or `parse-receipt` is invoked. A server-side filter runs after the data has already arrived,
+which is the moment the privacy claim was supposed to prevent. The counterparty **name**
+deliberately survives — it is the merchant, and removing it would remove the feature.
+
+| Removed | How it is found |
+|---|---|
+| IBANs (spaced, unspaced, letters in the body) | two letters + two digits, plus a short tail for lengths that do not divide by four |
+| card numbers, full or masked | four groups of four, so `4571 **** **** 6677` goes the same way as a PAN |
+| BIC / SWIFT | label-anchored **only** — eight bare uppercase letters is also what a shouted merchant looks like |
+| account, sort, customer, reference, tax numbers | a label list, where every token of the value must contain a digit |
+| email addresses, international phone numbers | pattern |
+| the account holder's own name | the **full** name only |
+| any remaining run of nine or more digits | the floor is nine because eight is a date |
+
+Placeholders are **typed and kept in place** (`[IBAN]`, `[CARD]`, `[ACCOUNT HOLDER]`…), not
+deleted: a statement is column-aligned text, and collapsing a field to nothing is how a parser
+starts reading the next column's number as this row's amount. `REDACTION_NOTE` tells every
+prompt what the placeholders are, and both functions plus `sanitizeReceiptItems()` refuse a
+row whose payee is only a placeholder.
+
+### The full name only, on purpose
+Redacting single name parts would eat "Bäckerei Müller" for a user called Müller — quietly
+corrupting a merchant instead of protecting anything. So only the whole name matches, in
+both `First Last` and `SURNAME, First` order.
+
+### Changed
+| File | What |
+|---|---|
+| `web/app.html` | `rxEsc` · `REDACT_LABELS` · `REDACT_VALUE` · `redactPII()` · `redactHolder()`; wired into `handleStatementFiles()` and `handleReceiptFile()`; the count is shown while importing; a privacy line in the statement pane; placeholder guard in `sanitizeReceiptItems()`; 5 strings in en **and** de |
+| `supabase/functions/_shared/redact.ts` | **new.** `redactBackstop()` (IBAN/card/email only) + `REDACTION_NOTE` |
+| `supabase/functions/parse-statement/index.ts` | backstop pass, the note in the prompt, placeholder payees dropped |
+| `supabase/functions/parse-receipt/index.ts` | same |
+| `web/privacy.html` | a new "Statements and receipts" section; the old line claiming photos are never uploaded now says what *is* sent |
+
+The backstop is **deliberately narrower** than the device's, and is there for the native app,
+which calls these functions and has not ported the scrubber. It cannot un-send anything; it
+only shortens the reach.
+
+### Verify
+```
+node scratchpad/verify_redaction.mjs     # 50 checks · 15 mutants · 6 backstop
+```
+Both halves are asserted — every identifier gone, **and** every amount, date, merchant and
+transfer counterparty intact, on Austrian, UK and receipt fixtures.
+
+### 🔴 Three defects the gate could not see, found by rendering the app
+1. **The holder rule matched nothing for a name ending in a non-word character.** `\b` between
+   `)` and a space is not a boundary, so `Karan (Demo)` — and any name with a bracketed
+   suffix — slipped the whole rule. Now explicit boundaries.
+2. **A BIC survived.** It is pure letters, and the labelled-value rule requires a digit in every
+   token, so it structurally could not see one. Now its own label-anchored rule.
+3. **The phone rule redacted across a newline.** `\s` in the separator class let it run past the
+   line end and swallow the next row's date — a redaction that silently deletes a transaction,
+   which is worse than one that misses an identifier. Separator is now a literal space.
+
+All three are pinned by mutants. One of my own guards was **removed** rather than tested: a
+digit-count check on labelled values was unfalsifiable, because `REDACT_VALUE` already
+requires a digit per token — the same vacuous-check lesson as the buy-date gate.
+
+### What this cannot do, stated rather than implied
+OCR can mangle an IBAN into something no pattern matches, and a merchant name shaped like an
+identifier will be redacted. It removes the identifiers it can recognise. That sentence is in
+the code comment and in the privacy policy, not only here.
+
+---
+
+## 2026-09-05 (third) — Pass 2: "since you bought" in the read, user-picked horizon, stale prompt ✅
+
+Pass 2 of `know-when-it-hits-my-number` is complete. Two of its five rows were already done
+(buy-date, and the non-US cadence line pulled forward into Pass 1); the other three landed here.
+
+### 1. "Since you bought" inside the AI read — the decision Karan signed off
+`stock-read` now receives **one user fact**, and only for a symbol you actually hold:
+
+```
+position: { basis: 'bought' | 'added', month: 'YYYY-MM', months_held: int, pct: number }
+```
+
+That is the smallest payload that supports the line the build plan asks for, and deliberately
+not one field larger: **a percentage, never an amount; a month, never a day; no quantity, no
+position value, no cost basis.** A watchlist read carries no `position` at all, so that path is
+byte-for-byte what it was.
+
+**What it does give away, said plainly:** a buy price per share is derivable from the
+percentage and the public current price. That is the whole of the widening, and it is written
+in the function header rather than left to be discovered.
+
+`basis` carries the buy-date honesty through to the model: an unconfirmed date is when the row
+was **added**, and the prompt is told to say "since you added it" and never "since you bought".
+The read's job is to **anchor** the move against your own return ("that week gave back about a
+third of what you were up"), not to restate a figure printed two inches above it. It is
+forbidden to state or guess a size, to advise, or to congratulate.
+
+### 2. Expiry horizon, user-picked (decision #4)
+30 / 90 / 180 / 365 days, defaulting to 90, picked in the editor. **"Never" is not offered** —
+that is how a number you stopped believing in keeps firing two years later. The chosen horizon
+is read back out of `created_at` → `expires_at` (`ptHorizonOf`) rather than stored in a new
+column, so **no migration was needed**. Saving resets the clock, on edit as well as create.
+
+### 3. The stale-target prompt
+`evaluateTargets()` already refused to fire an expired target. It never *said* so. Now an
+expired, never-reached target draws a card on Portfolio and Watchlist with the number and the
+note still attached: **Keep watching ({its own horizon}) · Let it go · Ask me later**. Renewing
+keeps the target's own horizon rather than promoting everything to 90 days, and moves
+`created_at` with it so the horizon still reads back correctly. "Ask me later" is device-local
+(`finly_pt_stale_<uid>`) — renewing and removing are real writes; only the shrug is local.
+
+### Changed
+| File | What |
+|---|---|
+| `web/app.html` | `holdSincePayload()` · `PT_HORIZONS` · `ptHorizonOf()` · `ptHorizonLabel()` · `ptEditDays()` · `ptStale()` · `ptStaleSeen/Dismiss()` · `ptRenew()` · `ptStaleHtml()`; the horizon picker; the disclosure under the read button; an expired demo fixture; 14 strings in en **and** de |
+| `supabase/functions/stock-read/index.ts` | the position block, the prompt rules, and a rewritten privacy header |
+
+### Verify
+```
+node scratchpad/verify_pass2_alerts.mjs   # 60 checks
+```
+The load-bearing one asserts the payload's **exact key set** — `{basis, month, months_held,
+pct}` and nothing else — so a field added later without a second sign-off fails there and
+nowhere else.
+
+### Found by rendering, not by the gate
+The detail sheet printed the heading **"SINCE YOU BOUGHT"** over a date that read "added 29
+Mar" — the app asserting a purchase date it does not have, in the one feature built around not
+doing that. The heading and the read-button disclosure now both follow `basis`.
 
 ---
 
@@ -97,6 +625,9 @@ Build-plan Pass 2 wants the read to say "up 12% since you bought in March". That
 public data about a ticker. CLAUDE.md requires explicit sign-off to widen what an edge function
 receives, so **this was not built.** `analyze-portfolio` already sends holdings, so there is a
 precedent — but `stock-read` is currently clean and that is worth keeping on purpose.
+
+> **Resolved 2026-09-05 (third): Karan signed this off, and it is built.** The payload was cut
+> to a percentage and a month — no size, ever. See the Pass 2 entry above.
 
 ---
 

@@ -1,0 +1,144 @@
+import Testing
+import Foundation
+@testable import JadeCore
+
+// The Swift port of the Overview spine, checked against vectors generated from
+// the REAL functions in web/app.html (scratchpad/gen_hero_vectors.mjs).
+//
+// The point of driving the JS rather than writing expectations by hand is the
+// same one Phase 0.1 made for the store: a reimplementation that agrees with
+// itself proves nothing. Every number below came out of the shipping app.
+
+struct Vectors: Decodable {
+    struct Bounds: Decodable { let start: String; let end: String }
+    struct Days: Decodable {
+        let total: Int; let passed: Int; let left: Int
+        let isCurrent: Bool; let start: String; let end: String
+    }
+    struct BudgetV: Decodable {
+        let income: Double; let fixed: Double; let investGoal: Double
+        let ccBudget: Double; let viewBudget: Double
+    }
+    struct Fresh: Decodable { let state: String; let since: String?; let source: String?; let bank: String? }
+    struct Expected: Decodable {
+        let bounds: [Bounds]; let days: Days; let budget: BudgetV
+        let ccTotal: Double; let remaining: Double; let incomeTotal: Double
+        let mood: String; let freshness: Fresh; let cyclesMissed: Int
+    }
+    struct Input: Decodable {
+        let today: String
+        let profile: Profile
+        let tx: [Transaction]
+        let income: [IncomeEntry]
+        let banks: [BankConnection]
+        let lapsedSince: String?
+    }
+    struct Case: Decodable { let name: String; let why: String; let input: Input; let expected: Expected }
+    let catKeys: [String]
+    let vectors: [Case]
+}
+
+private func loadVectors() throws -> Vectors {
+    let url = try #require(Bundle.module.url(forResource: "hero_vectors", withExtension: "json"))
+    return try JSONDecoder().decode(Vectors.self, from: Data(contentsOf: url))
+}
+
+@Test("the category key list has not drifted from CATS in web/app.html")
+func categoryKeysMatch() throws {
+    let v = try loadVectors()
+    // A quiet divergence here changes every cycle total without failing any one
+    // scenario, because a key missing from both sides is simply never summed.
+    #expect(Categories.builtIn == v.catKeys)
+}
+
+@Test("every scenario matches the shipping JS")
+func heroVectors() throws {
+    let v = try loadVectors()
+    #expect(v.vectors.count >= 19)
+    for c in v.vectors {
+        let today = try #require(CalendarDay(iso: c.input.today), "\(c.name): bad today")
+        let budget = Budget(profile: c.input.profile)
+        let label = "\(c.name) — \(c.why)"
+
+        // budget
+        #expect(budget.income == c.expected.budget.income, "\(label): income")
+        #expect(budget.fixed == c.expected.budget.fixed, "\(label): fixed costs")
+        #expect(budget.investGoal == c.expected.budget.investGoal, "\(label): invest goal")
+        #expect(budget.ccBudget == c.expected.budget.ccBudget, "\(label): ccBudget")
+        #expect(budget.viewBudget == c.expected.budget.viewBudget, "\(label): viewBudget")
+
+        // four cycles back, because a boundary bug usually shows one cycle out
+        for (i, want) in c.expected.bounds.enumerated() {
+            let b = CycleBounds.offset(i, cycleDay: budget.cycleDay, today: today)
+            #expect(b.start.iso == want.start, "\(label): cycle -\(i) start")
+            #expect(b.end.iso == want.end, "\(label): cycle -\(i) end")
+        }
+
+        let bounds = CycleBounds.offset(0, cycleDay: budget.cycleDay, today: today)
+        let days = CycleDays.of(bounds, isCurrent: true, today: today)
+        #expect(days.total == c.expected.days.total, "\(label): total days")
+        #expect(days.passed == c.expected.days.passed, "\(label): days passed")
+        #expect(days.left == c.expected.days.left, "\(label): days left")
+
+        let totals = Cycle.totals(transactions: c.input.tx, income: c.input.income,
+                                  bounds: bounds, budget: budget)
+        #expect(totals.spent == c.expected.ccTotal, "\(label): cycle total")
+        #expect(totals.income == c.expected.incomeTotal, "\(label): income total")
+
+        let remaining = ((budget.viewBudget - totals.spent) * 100).rounded() / 100
+        #expect(remaining == c.expected.remaining, "\(label): remaining")
+
+        let mood = HeroMood.of(days: days, remaining: remaining)
+        #expect(mood.rawValue == c.expected.mood, "\(label): hero mood")
+
+        // The vectors freeze "now" at midday UTC on the scenario's day.
+        let now = Date(timeIntervalSince1970: Double(today.serial) * 86_400 + 43_200)
+        let fresh = Freshness.evaluate(transactions: c.input.tx, banks: c.input.banks, now: now)
+        #expect(fresh.state.rawValue == c.expected.freshness.state, "\(label): freshness state")
+        #expect(fresh.since == c.expected.freshness.since, "\(label): as-of date")
+        #expect(fresh.source?.rawValue == c.expected.freshness.source, "\(label): rail")
+        #expect(fresh.bank == c.expected.freshness.bank, "\(label): which bank")
+
+        let missed = Lapse.cyclesMissed(since: c.input.lapsedSince, cycleDay: budget.cycleDay, today: today)
+        #expect(missed == c.expected.cyclesMissed, "\(label): cycles missed")
+    }
+}
+
+// ── properties the vectors cannot state ───────────────────────────────────
+@Test("a day is its own serial round trip, across month and leap boundaries")
+func calendarDayRoundTrips() {
+    for iso in ["2026-01-01", "2026-02-28", "2028-02-29", "2028-03-01",
+                "2026-12-31", "2027-01-01", "1999-12-31", "2100-02-28"] {
+        let d = CalendarDay(iso: iso)!
+        #expect(CalendarDay(serial: d.serial).iso == iso, "round trip \(iso)")
+    }
+}
+
+@Test("a malformed date is rejected rather than parsed into a plausible one")
+func calendarDayRejectsJunk() {
+    #expect(CalendarDay(iso: "") == nil)
+    #expect(CalendarDay(iso: "not-a-date") == nil)
+    #expect(CalendarDay(iso: "2026-13-01") == nil)
+    #expect(CalendarDay(iso: "2026-00-10") == nil)
+    // a timestamp is fine: the date part is what a stored day means
+    #expect(CalendarDay(iso: "2026-09-05T09:00:00Z")?.iso == "2026-09-05")
+}
+
+@Test("days left counts today, so the per-day figure is spendable")
+func daysLeftIncludesToday() {
+    let today = CalendarDay(iso: "2026-09-30")!
+    let b = CycleBounds.offset(0, cycleDay: 1, today: today)
+    let d = CycleDays.of(b, isCurrent: true, today: today)
+    #expect(d.left == 1, "on the last day you have one day left, not zero")
+    #expect(HeroMood.of(days: d, remaining: 30) == .verdict)
+}
+
+@Test("a past cycle never leads with a per-day figure")
+func pastCycleIsAlwaysShape() {
+    let today = CalendarDay(iso: "2026-09-18")!
+    let b = CycleBounds.offset(1, cycleDay: 1, today: today)
+    let d = CycleDays.of(b, isCurrent: false, today: today)
+    #expect(d.left == 0)
+    // "spend €900 over the next 0 days" is not a sentence anyone should read
+    #expect(HeroMood.of(days: d, remaining: 900) == .shape)
+}

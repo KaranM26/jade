@@ -344,8 +344,65 @@ backends behind Apple's protocol" design is replaced by our own seam
 
 **Phase 1 is complete except 1.3 (widgets), which needs enrollment.**
 
-**Next concrete step:** either enroll and close 1.3, or begin **Phase 2** — the native shell and
-screens, in spine order from `product/journeys/stay-in-control-this-cycle/flows/`.
+### Phase 2 — STARTED 2026-09-05
+
+`native/ios/JadeApp/` — an SPM package, deliberately not an Xcode project yet, for the same
+reason `JadeStore` is one: **`swift test` runs on the Mac with no simulator, no device and no
+Apple Developer account.** SwiftUI still compiles for real iOS via
+`xcodebuild -scheme JadeUI -destination 'generic/platform=iOS Simulator'`, so nothing is being
+checked against a macOS approximation.
+
+Two targets, split on one line:
+
+| Target | Holds | Verified by |
+|---|---|---|
+| `JadeCore` | every decision about money; imports no SwiftUI | `swift test` — 22 scenarios against vectors generated from `web/app.html` |
+| `JadeUI` | SwiftUI; takes no view on what the numbers mean | `xcodebuild … iOS Simulator` |
+
+**Open decision #1 (SwiftUI vs UIKit) is settled: SwiftUI.** **#2 (minimum iOS)** is taken as
+**26.0** — what Phase 0.3 already moved the Capacitor target to; the 26.4/27 argument died with
+the `LanguageModel` protocol and PCC, so nothing in the app needs a higher floor.
+
+Built: the shell (four tabs, one screen behind it and the rest naming the flow doc that
+specifies them), and **Flow 03's verdict hero** in all three forms plus the stale banner.
+
+**The method, and it is the point:** `scratchpad/gen_hero_vectors.mjs` extracts the REAL
+`cycleBoundsOffset` / `cycleDaysInfo` / `getCycleTotals` / `heroMood` / `dataFreshness` /
+`cyclesMissed` out of `web/app.html`, drives them through 22 scenarios, and writes the answers
+as the Swift test fixture — the same technique Phase 0.1 used for the store envelope. A port
+checked against a reimplementation proves nothing.
+
+**It immediately found two real bugs in the shipping web app** (both fixed, both measured — see
+the 2026-09-05 HANDOFF entry): the day counter stepped at **noon**, moving the headline per-day
+figure ~8% every lunchtime, and `cyclesMissed()` walked **forwards** in time, so it returned 23
+for every lapse and let the welcome-back screen replace the hero for merely-stale data.
+
+**Reading a real store is DONE (2026-09-06).** `DeviceStore` opens a portable backup with its
+passphrase once, re-seals the plaintext under a random Keychain secret
+(`AfterFirstUnlockThisDeviceOnly`), and every launch after that draws the Overview from the
+device's own encrypted file. The sample data and its banner are gone.
+
+That forced a second test home. A host-less test bundle has no application identity, so the
+Keychain refuses it with `errSecMissingEntitlement (-34018)` — on the Mac **and** on a simulator.
+So the line is now drawn by what a test needs, not by convenience:
+
+| Suite | Covers | Runs with |
+|---|---|---|
+| `JadeApp/Tests/JadeCoreTests` (16) | envelope, decode, totals, model | `swift test` — no simulator, no account |
+| `JadeDevice/JadeTests` (8, hosted in Jade.app) | Keychain, protection, adopt → relaunch → load | `xcodebuild test -scheme Jade -destination 'platform=iOS Simulator,…'` |
+
+Both read the same `migration_vectors.json`, so they are two halves of one path. One assertion —
+file protection — **cannot** pass on a simulator (it has no data protection) and is gated
+`.enabled(if: !isSimulator)`: the first device run is its test.
+
+`JadeTests/StoreSeeding` puts the fixture store on a simulator in one command
+(`TEST_RUNNER_JADE_SEED_STORE=1 … -only-testing:JadeTests/StoreSeeding`), so checking a screen's
+pixels no longer means driving the document picker by hand.
+
+**Next:** the rest of Pass 1 (G1 consent expiry, G3's evening tilt), then Pass 2's screens.
+
+**Previous next-step, still true:** enrolment closes 1.3 (widgets), rung B of the price-alert
+ladder, and Siri — all three wait on the same gate.
 
 ⚠️ Nothing in 1.1/1.2/1.4 has been exercised at runtime — it compiles and passes
 `scratchpad/verify_widget_bridge.mjs`, but no intent has been spoken and no blob has been read

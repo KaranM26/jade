@@ -1,0 +1,24 @@
+import SwiftUI
+import JadeUI
+
+/// The device app: the thinnest possible wrapper whose only job is to exist so
+/// `JadeUI` can be run on a phone.
+///
+/// It is a SEPARATE Xcode project from the package on purpose. The package stays
+/// buildable and testable with no project at all (`swift test` on the Mac, no
+/// simulator, no Apple account), and this adds the one thing SPM cannot: an iOS
+/// app target that can be signed and installed. Nothing but wiring lives here —
+/// if a screen needs a decision made, that decision belongs in JadeCore.
+///
+/// It reads your REAL data, imported once from a portable backup and kept from
+/// then on in an encrypted file on this device with its key in the Keychain. The
+/// no-argument `JadeRootView()` asks the device what it has and picks the screen
+/// from the answer: import, the Overview, or an honest "this will not open".
+@main
+struct JadeDeviceApp: App {
+    var body: some Scene {
+        WindowGroup {
+            JadeRootView()
+        }
+    }
+}

@@ -1,0 +1,116 @@
+import SwiftUI
+import JadeCore
+
+/// Flow 03's hero, in its three forms. One render path, and the app decides which
+/// form leads — not a control the user has to operate.
+///
+/// The copy lives here rather than in JadeCore on purpose: JadeCore decides WHICH
+/// sentence is true, this decides how it reads. The strings are English-only for
+/// now and are the one thing in this file that is knowingly unfinished — the web
+/// build carries every one of them in EN and DE, and porting the dictionary is
+/// its own step rather than a handful of literals smuggled in here.
+public struct VerdictHero: View {
+    public let mood: HeroMood
+    public let remaining: Double
+    public let perDay: Double
+    public let budget: Double
+    public let days: CycleDays
+    public let currency: String
+    public let asOf: String?
+
+    public init(mood: HeroMood, remaining: Double, perDay: Double, budget: Double,
+                days: CycleDays, currency: String, asOf: String? = nil) {
+        self.mood = mood; self.remaining = remaining; self.perDay = perDay
+        self.budget = budget; self.days = days; self.currency = currency; self.asOf = asOf
+    }
+
+    var lastDay: Bool { days.isCurrent && days.left <= 1 }
+
+    var label: String {
+        switch mood {
+        case .over: return "Over budget"
+        case .verdict: return lastDay ? "Yours today" : "Yours per day"
+        case .shape: return "Left this cycle"
+        }
+    }
+
+    var amount: Double {
+        switch mood {
+        case .over: return abs(remaining)
+        case .verdict: return max(0, perDay)
+        case .shape: return max(0, remaining)
+        }
+    }
+
+    var line: String {
+        switch mood {
+        case .over:
+            return lastDay ? "on the last day of this cycle" : "with \(days.left) days still to go"
+        case .verdict:
+            return lastDay ? "the last day of this cycle" : "for each of the \(days.left) days left"
+        case .shape:
+            return "across the \(days.left) days left"
+        }
+    }
+
+    var sub: String? {
+        switch mood {
+        case .over: return "of a \(money(budget)) budget"
+        case .verdict: return "\(money(remaining)) left in total"
+        case .shape: return days.left > 0 ? "about \(money(max(0, perDay))) a day" : nil
+        }
+    }
+
+    /// The colour is a fact about the number, not a mood: over is negative, a
+    /// thin per-day figure warns, everything else is fine. No adjective anywhere
+    /// in the copy does this job — the number says it.
+    var tint: Color {
+        switch mood {
+        case .over: return Jade.negative
+        case .verdict: return perDay < heroPerDayFloor * 3 ? Jade.warn : Jade.positive
+        case .shape: return remaining > 60 ? Jade.positive : remaining > 0 ? Jade.warn : Jade.negative
+        }
+    }
+
+    func money(_ v: Double) -> String { "\(currency)\(Int(v.rounded()))" }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(label.uppercased())
+                    .font(.system(size: 12, weight: .semibold)).kerning(0.8)
+                    .foregroundStyle(Jade.ink3)
+                Spacer()
+                Text("Day \(days.passed)/\(days.total)")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(Jade.ink3)
+                    .padding(.horizontal, 8).padding(.vertical, 3)
+                    .background(Jade.hairline, in: Capsule())
+            }
+            Text(money(amount))
+                .font(.system(size: 44, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(tint)
+                .contentTransition(.numericText())
+            HStack(spacing: 6) {
+                Text(line).font(.system(size: 13)).foregroundStyle(Jade.ink2)
+                if let asOf {
+                    // Flow 03: a stale number is dated in the hero itself, not only
+                    // in a banner above it. The banner can be scrolled past.
+                    Text("· as of \(asOf)")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Jade.gold)
+                }
+            }
+            if let sub {
+                Text(sub).font(.system(size: 12.5)).foregroundStyle(Jade.ink3)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(18)
+        .background(Jade.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Jade.hairline))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(label), \(money(amount)), \(line)")
+    }
+}
