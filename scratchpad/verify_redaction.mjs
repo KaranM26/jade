@@ -219,7 +219,10 @@ console.log(`  ${noteOk ? '\x1b[32m✔\x1b[0m' : '\x1b[31m✘\x1b[0m'} every pla
 if (!noteOk) fail++;
 for (const fn of ['parse-statement', 'parse-receipt']) {
   const f = readFileSync(`supabase/functions/${fn}/index.ts`, 'utf8');
-  const wired = /redactBackstop\(/.test(f) && /REDACTION_NOTE/.test(f) && /safeText/.test(f);
+  // parse-statement's prompt lives in _shared/parse_prompt.ts (shared with the harness); the
+  // note must be in whichever file builds the system prompt this function actually imports
+  const promptSrc = /from "\.\.\/_shared\/parse_prompt\.ts"/.test(f) ? readFileSync('supabase/functions/_shared/parse_prompt.ts', 'utf8') : f;
+  const wired = /redactBackstop\(/.test(f) && /REDACTION_NOTE/.test(promptSrc) && /safeText/.test(f);
   const sendsRaw = /content: `Receipt text:\\n\$\{text\./.test(f) || /content: String\(text\)\.slice/.test(f);
   console.log(`  ${wired && !sendsRaw ? '\x1b[32m✔\x1b[0m' : '\x1b[31m✘\x1b[0m'} ${fn} sends the scrubbed text, not the raw body`);
   if (!wired || sendsRaw) fail++;

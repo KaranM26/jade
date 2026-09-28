@@ -124,6 +124,9 @@ Deno.serve(async (req) => {
     // ── call Anthropic with the server-held key ──
     // attach web search only for research-flavoured questions (keeps cost + latency down)
     const wantsResearch = /stock|etf|share|ticker|market|invest|fund|index|crypto|bitcoin|news|research|price of|quote|dividend|msci|s&p|nasdaq/i.test(String(question));
+    // Free never searches: the $10/1,000 search fee is flat, and the free tier's whole cost case
+    // rests on not paying it. Paid tiers research as before.
+    const research = wantsResearch && g.tier !== "free";
     const avKey = Deno.env.get("ALPHAVANTAGE_API_KEY");
     const callAnthropic = (withSearch: boolean, extra: { role: string; content: string }[] = []) => {
       // For research questions, also connect Alpha Vantage's MCP server so Claude can
@@ -150,7 +153,7 @@ Deno.serve(async (req) => {
         // generous cap: with server-side web search the tool loop consumes output
         // budget before the final text, and a low cap truncates answers mid-word.
         // max_tokens only bills what is actually used, so headroom is free insurance.
-        max_tokens: wantsResearch ? 3000 : 2000,
+        max_tokens: research ? 3000 : 2000,
         // Two blocks, in this order on purpose. The breakpoint sits on the END of the static
         // block, so tools + that block are cached together; `langLine` follows it and can
         // vary per user without costing the cache. Instructions later in `system` are still
@@ -185,10 +188,10 @@ Deno.serve(async (req) => {
     });
     };
 
-    let resp = await callAnthropic(wantsResearch);
+    let resp = await callAnthropic(research);
     let data = await resp.json();
     // graceful fallback if the search tool is ever rejected for this model/account
-    if (data.error && wantsResearch && /tool|web_search/i.test(data.error.message ?? "")) {
+    if (data.error && research && /tool|web_search/i.test(data.error.message ?? "")) {
       resp = await callAnthropic(false);
       data = await resp.json();
     }
@@ -198,7 +201,7 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    logUsage(wantsResearch ? "ask-finly:research" : "ask-finly:chat", data);
+    logUsage(research ? "ask-finly:research" : "ask-finly:chat", data);
 
     const joinText = (d: { content?: { text?: string }[] }) =>
       (d.content ?? []).map((b) => b.text ?? "").join("\n").trim();

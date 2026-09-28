@@ -2546,6 +2546,17 @@ function makeDemoSb(){
         watchlist:[{symbol:'VUSA',note:'Tracks the S&P 500; nothing new relevant to your note.'}],
         changes_since_last:'',nothing_urgent:true}},error:null};
       if(name==='ask-finly')return{data:{text:"You've spent about €610 of your cycle budget and you're under pace, so there's room this month. (Demo mode: this is a fixed sample in the real "+APP_NAME+" AI's style.) The €5,000 you owe your sister comes first - point spare room or one-off income like your 13th salary at it before extra spending. Sign in to get this on your own numbers. Want the detail?"},error:null};
+      if(name==='parse-statement'){
+        const d=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
+        return{data:{transactions:[
+          {date:d(1),merchant:'Billa',amount:23.90,direction:'out'},
+          {date:d(2),merchant:'Spar',amount:41.15,direction:'out'},
+          {date:d(3),merchant:'ÖBB',amount:8.90,direction:'out'},
+          {date:d(4),merchant:'Cafe Central',amount:12.40,direction:'out'},
+          {date:d(6),merchant:'Netflix',amount:12.99,direction:'out'},
+          {date:d(8),merchant:'Gehalt Arbeitgeber GmbH',amount:2600.00,direction:'in'}
+        ]},error:null};
+      }
       if(name==='parse-receipt')return{data:{items:[
         {name:'Fresh Milk',emoji:'🥛',price:1.29,freq_days:5,category:'groceries'},
         {name:'Whole Wheat Bread',emoji:'🍞',price:2.20,freq_days:4,category:'groceries'},
@@ -10813,20 +10824,19 @@ async function handleStatementFiles(files){
       cur+=(cur?'\n\n----- NEXT STATEMENT -----\n\n':'')+t;
     }
     if(cur)batches.push(cur);
+    if(batches.length>4)throw new Error('Too many pages for one import - try fewer files at a time');
     const countryName=(typeof COUNTRIES!=='undefined'&&COUNTRIES[P.country])||P.country||null;
-    let allTx=[];
-    for(let b=0;b<batches.length;b++){
-      importStatus(`${redacted?plural(redacted,'imp.redacted'):t('imp.redactedNone')} ${t('imp.reading')}${batches.length>1?` (batch ${b+1} of ${batches.length})`:''}`);
-      const{data,error}=await sb.functions.invoke('parse-statement',{body:{text:batches[b].slice(0,45000),country:countryName}});
-      if(data&&data.gate){
-        loadEntitlement(true);
-        if(data.gate.reason==='upgrade'){importStatus("This month's free AI statement import is used - CSV import below stays free, always.",true);openPaywall('parse');}
-        else importStatus(gateMsg(data.gate),true);
-        return;
-      }
-      if(error||(data&&data.error))throw new Error(await fnErr(error,data));
-      allTx=allTx.concat((data.transactions||[]).filter(t=>t&&t.amount&&t.direction!=='in'));
+    // one request carries every batch of this import so the entitlement is gated once, not once per batch
+    importStatus(`${redacted?plural(redacted,'imp.redacted'):t('imp.redactedNone')} ${t('imp.reading')}${batches.length>1?` (${batches.length} batches)`:''}`);
+    const{data,error}=await sb.functions.invoke('parse-statement',{body:{texts:batches.map(b=>b.slice(0,45000)),country:countryName}});
+    if(data&&data.gate){
+      loadEntitlement(true);
+      if(data.gate.reason==='upgrade'){importStatus("This month's free AI statement import is used - CSV import below stays free, always.",true);openPaywall('parse');}
+      else importStatus(gateMsg(data.gate),true);
+      return;
     }
+    if(error||(data&&data.error))throw new Error(await fnErr(error,data));
+    const allTx=(data.transactions||[]).filter(t=>t&&t.amount&&t.direction!=='in');
     if(!allTx.length)throw new Error('No purchases found in the selected statements');
     const rows=[['Date','Merchant','Amount'],...allTx.map(t=>[t.date||todayStr,String(t.merchant||'').slice(0,80),String(t.amount)])];
     showImportMapper(rows,{date:0,merch:1,amt:2});
