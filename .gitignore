@@ -35,3 +35,6 @@ native/ios/**/.build/
 *.mp4
 # vendored MCP server, has its own git repo
 claude-talk-to-figma-mcp/
+
+# real statements/receipts used by scratchpad/parse_harness — personal data, never committed
+scratchpad/fixtures_private/

@@ -1,0 +1,10 @@
+{
+  "name": "parse-harness",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Deterministic harness for the statement-import path: extract -> redact -> truth -> run (model comparison). See README.md.",
+  "dependencies": {
+    "pdfjs-dist": "3.11.174"
+  }
+}

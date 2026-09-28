@@ -10,6 +10,7 @@
 // ════════════════════════════════════════════════════════════
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { gate, gateDenial } from "../_shared/entitlements.ts";
+import { logUsage } from "../_shared/usage.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -104,13 +105,14 @@ Deno.serve(async (req) => {
         "anthropic-version": "2023-06-01",
       },
       body: JSON.stringify({
-        model: "claude-sonnet-5", // accuracy matters here more than cost; ~2-3c per full statement ($2/$10 per M)
+        model: g.tier === "free" ? "claude-haiku-4-5" : "claude-sonnet-5", // free: Haiku (structured extraction, ~2.5x cheaper); paid: Sonnet for accuracy
         max_tokens: 8000,
         system,
         messages: [{ role: "user", content: JSON.stringify({ merchants: items }) }],
       }),
     });
     const data = await resp.json();
+    logUsage("categorize", data);
     if (data.error) {
       return new Response(JSON.stringify({ error: data.error.message ?? "AI error" }), {
         status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" },
