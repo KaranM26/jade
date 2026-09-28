@@ -1,8 +1,40 @@
 # Jade — project handoff / current state
 
-_Last updated: 2026-09-06._
+_Last updated: 2026-09-28 (twelfth)._
 
-> **▶ NEXT (after 2026-09-06).** **The native app reads your real data, and Pass 1 is closed.**
+> **▶ NEXT (after 2026-09-28, twelfth).** **The Enable Banking quote is in hand (since 2026-08-12) and
+> decides the tier structure: live bank sync cannot be free.** The startup offer is €500/mo in year 1
+> for 1,000 accounts, which comes to the same €0.50/account as list price. What it lowers is the monthly
+> minimum (€500 → €750 → €1,000, instead of €1,500). At the one recorded price (€3/mo → €2.13 net),
+> **235 paying users** cover year 1's minimum. Six questions go back to Enable Banking before signing (below).
+>
+> **Blocked on Karan:** (1) `! sudo xcodebuild -license accept`, because git is dead until then and the
+> **2026-09-11 session (native bank rail) has no HANDOFF entry**. Rebuild it from `git log` first.
+> (2) The parse-harness run and the five pending deploys, both unchanged from the previous NEXT.
+>
+> **Decided today:** the Ask bar replaces the Jade tab (Flow 05 amended). LangGraph is **not** adopted.
+> "Bring your own Enable Banking key" as a free beta is **not** pursued.
+
+> **▶ previous NEXT (after 2026-09-06, eleventh).** **Free-first launch: scenario D is in the code, unproven on a model.**
+> Karan decided to launch free-only. Free chat stays Sonnet (cached) but **never web-searches**;
+> free statement parsing and categorisation run on **Haiku 4.5**; the parse prompt returns compact
+> rows; a multi-batch import is now ONE request and ONE gate hit. Demo mode has a canned statement
+> import. All static gates green (`node scratchpad/verify_free_tier_parse.mjs`, A–H + 4 mutants).
+>
+> **Blocked on Karan:** the parse harness (`scratchpad/parse_harness/`) has extracted, redacted and
+> ground-truthed the real fixture (109 rows) but **has not called a model** — no `ANTHROPIC_API_KEY`
+> on this machine. Run `ANTHROPIC_API_KEY=… node scratchpad/parse_harness/run.mjs …` (see its
+> README) and read `scratchpad/fixtures_private/runs/report.md` **before** deploying
+> `parse-statement`: Haiku on free is a cost decision that still needs the accuracy number.
+>
+> **To deploy once the harness says yes:** `parse-statement`, `ask-finly`, `categorize` (plus the
+> two still pending from d04a4f5: `parse-receipt`, `stock-read`). No SQL.
+>
+> **Decided, not built:** Pulse's AI report is to be retired and replaced by locally computed
+> cards (concentration, currency split) in **Plus**. Fee drag cannot be computed — holdings carry no
+> TER. Goes through `/journey` (flow 08) before it is built.
+
+> **▶ previous NEXT (after 2026-09-06, tenth).** **The native app reads your real data, and Pass 1 is closed.**
 > `native/ios/JadeDevice/Jade.xcodeproj` launches into an import screen, opens a **portable**
 > `.finlybackup` with its passphrase, re-seals it under a Keychain key that never leaves the
 > phone, and draws the Overview from it on every launch after that. The spine's Pass 1 — the
@@ -27,6 +59,145 @@ _Last updated: 2026-09-06._
 >   only the narrow server backstop.
 > - The web build stays the shipping product while Phase 2 is built beside it.
 > - Alpha Vantage's 25 calls/day is shared across all users for non-US listings.
+
+---
+
+## 2026-09-28 (twelfth) — the Enable Banking quote, the Ask bar, two ideas declined
+
+### Enable Banking: the startup offer
+Source: `Enable+Banking+-+Startup+Offer.pdf` (repo root, file dated 2026-08-12, slide 13; contact
+Fadi Pola, Open Banking Integration Specialist). It supersedes the July line below that says
+"per-account pricing is unquoted".
+
+| | Monthly | Included accounts | = per account |
+|---|---|---|---|
+| Startup ramp, year 1 | 500 | 1,000 | €0.50 |
+| Startup ramp, year 2 | 750 | 1,500 | €0.50 |
+| Startup ramp, year 3 | 1,000 | 2,000 | €0.50 |
+| Standard AISP, minimum invoicing €1,500 | — | 0–5,000 | €0.50 |
+| | | 5,001–15,000 | €0.30 |
+| | | 15,000+ | €0.20 |
+
+**Reading it:** the ramp is not a discount per account. It is €0.50 in every year, the same as list
+price. **What it buys is a lower minimum** (€500 instead of €1,500). Break-even on the minimum at the
+only recorded price (€3/mo App Store → €2.13 net, from the 2026-07-04 unit-economics note):
+**Y1 235 · Y2 353 · Y3 470 paying users** (list minimum: 705). This assumes every paying user brings
+revenue and ignores AI and other fixed costs, so it is a floor, not a plan.
+
+**Consequences:**
+- **Bank sync cannot be free.** A free user who links an account uses up paid capacity and brings in
+  nothing. The current gate (`bank` plus 3 / max 5 connections, none on free) is consistent with this.
+- **Scenario D stands.** Free uses statement import (PDF/CSV) as its way in, and the live bank
+  connection is the paid feature.
+- **Tension with 2026-09-11:** the native app's first-run screen was decided as the *live bank rail*.
+  On a free-first launch, the first screen a free user sees would then be a paid feature. That needs
+  a call: either first run offers both doors, or the bank rail opens with the paywall.
+
+**Ask Enable Banking before signing** (the PDF does not say):
+1. Currency of the ramp figures. The slide prints "500/month" with no € sign.
+2. The overage rate above the included accounts during the ramp.
+3. What counts as an "account": a bank account with an active consent in the month, or a
+   connection that may hold several accounts?
+4. Commitment: must all 3 years be signed up front, and what are the exit terms?
+5. Does the ramp replace the €1,500 minimum, or sit on top of it?
+6. Is a small closed pilot allowed on the current application before signing? Also check whether
+   Jade's application is in *restricted* mode. If it is, today's rail works only for accounts linked
+   in Karan's own dashboard.
+
+**Housekeeping:** the PDF has been tracked in git since August. Karan confirmed that is fine
+(2026-09-28).
+
+### Declined: a "bring your own Enable Banking key" free beta
+The idea came from r/actualbudgeting's `enable-actual`: each user registers their own Enable Banking
+application and pastes in its ID and key. Declined for three reasons:
+- Enable Banking's free access is "for personal use", and a commercial app routing users through it
+  is what that clause prevents. (Their actual terms were not read: the FAQ page returned 404.)
+- The setup takes 15+ minutes in a developer dashboard.
+- It would measure setup tolerance, not willingness to pay.
+
+**Kept from it:** signing the Enable Banking request on the device (key in the Keychain) would keep
+bank data off Jade's servers entirely. Worth a look for the native rail.
+
+### Decided: the Ask bar (Flow 05 amended)
+Jade stops being a tab. A floating bar sits above the tab bar and opens a sheet over the current
+screen, and the tab becomes the **Log** (Changes + Conversations, both local). The bar is **search
+or ask**:
+- Merchant, category, amount and date lookups are answered on the phone for 0 chats.
+- Questions go to `ask-finly`.
+- The submit button names the mode before anything is spent, so the bar never spends a chat silently.
+- Natively this is `.tabViewBottomAccessory`, checked in the iOS 27.0 SDK and available from iOS 26.
+  `TabRole.search` was rejected because it makes Ask a tab again.
+
+Undo stays for the session only; **Karan confirmed** there is no undo across sessions. The flow doc
+states that behaviour but does not yet carry the dated decision note (the edit was interrupted).
+Source: `.src/f05-body.html`. Pages rebuilt.
+
+### Declined: LangGraph
+Jade makes one call per question and needs no agent loop. The system prompt is already cached, history
+is capped at 8 turns (`ask-finly/index.ts:162,172`), and the context is a summary. LangGraph's
+server-side state and LangSmith traces would break "chat history stays local" and the no-telemetry
+rule. Revisit only if one question ever needs several dependent tool calls. The cheaper wins are to
+summarise older turns instead of dropping them, and to send a smaller context on simple questions.
+
+### Not done
+- git unusable (Xcode licence), so this entry was written without `git log`/`status`.
+- Nothing built, nothing to deploy from this session.
+
+---
+
+## 2026-09-06 (eleventh) — free-first launch: scenario D, the parse-batch bug, and a parsing harness
+
+Karan's call: **launch as a free-only app**, lowest AI cost that keeps the free features honest.
+The tier table itself did not change — a fresh install with no `entitlements` row already IS the
+free tier, and there is no billing client, so "free-only" is the default state of the app. What
+changed is what the free calls cost.
+
+### The numbers (`scratchpad/free_tier_scenarios.py`, prices verified live 2026-09-06)
+Per active free user per month, realistic use | at every cap:
+A as-is €0.113 | 0.222 · B no search on free €0.096 | 0.194 · C + Haiku parse/categorise
+€0.074 | 0.139 · **D + compact parse rows €0.072 | 0.134** ← chosen · E all-Haiku €0.055 | 0.104.
+Two facts behind them: web search is a **flat** $10/1,000 no cheaper model removes, so free must
+never search; and Sonnet 5 tokenises ~30% denser than Haiku 4.5 (pricing page), so Haiku saves
+more than the headline 2×. The weekly free cycle check had never been in the cost model; it is now.
+
+### Changed
+| File | What |
+|---|---|
+| `supabase/functions/_shared/parse_prompt.ts` | **new** — `parseStatementSystem(country)`, the parse prompt as a pure module (no Deno globals) so the harness and production run the same bytes. Output is compact rows `{"rows":[[date,merchant,amount,direction]]}` — output tokens are 80% of a parse call |
+| `supabase/functions/parse-statement/index.ts` | accepts `{texts:[…]}` (legacy `{text}` still works), caps 4 × 45k chars, **gates once per import** (was once per batch — a free user's one import failed on batch 2), Haiku on free / Sonnet on paid, batches in `Promise.all`, one failed batch = 502 (no partial import), accepts both `rows` and legacy `transactions` shapes, `logUsage` |
+| `supabase/functions/ask-finly/index.ts` | `research = wantsResearch && g.tier !== "free"` at every decision site; system-prompt blocks byte-identical (cache order untouched) |
+| `supabase/functions/categorize/index.ts` | model by tier; `logUsage` added |
+| `web/app.html` | `handleStatementFiles` sends all batches in one invoke, refuses >4; demo shim gains `parse-statement` (6 rows, 5 out 1 in, dates relative to today) |
+| `scratchpad/verify_free_tier_parse.mjs` | **new gate**, A–H, 4 mutants; `verify_redaction.mjs` now follows the prompt into `parse_prompt.ts` |
+| `scratchpad/parse_harness/` | **new** — `extract` (pdf.js 3.11.174, the client's exact join) → `redact` (lifts `redactPII` from app.html) → `truth` (deterministic parser for the Austrian Umsatzliste layout) → `run` (sonnet/haiku × compact/legacy, cached responses, P/R/F1, ±1-day pass, merchant match, cost, latency). `all.mjs` chains them |
+| `.gitignore` | `scratchpad/fixtures_private/` — real statements never enter history |
+
+### What the harness found before any model was called
+- **The client sends one line per page.** `extractPdfText` joins pdf.js items with spaces, so the
+  6-page fixture reaches the model as 13,325 chars on **7 lines** — every row boundary is gone.
+  `pdftotext -layout` of the same file is 452 lines. This is the single biggest parsing hazard
+  and the harness will now measure what it costs in recall. If recall is poor, the fix is in
+  extraction (use item y-coordinates to break lines), not in the model.
+- Redaction on the real file: 92 redactions, **0** IBAN-shaped leaks, **0** bare 9+-digit runs, holder
+  name absent. But **the holder rule only catches "First Last" or its reverse** — a three-token
+  header name in "Surname First Middle" order leaves the middle token standing. `redactPII` is
+  unchanged (needs sign-off); flagged.
+- Ground truth: 109 rows, equal to the count printed on the statement. Two rows are genuine €0.00
+  lines that production's `amount > 0` filter always drops, so max recall is 107/109.
+
+### Pulse — answered, not built
+Karan: "if we retire the AI today, can we not give this feature in Plus?" Yes. Concentration
+(value share per holding) and currency split are arithmetic on `holdings` (symbol, qty, prices,
+currency) — zero marginal cost, no data leaves the device, so it belongs in Plus next to the
+portfolio table that is Plus already. **Fee drag cannot be computed** — holdings carry no TER —
+so that line is dropped rather than faked. Per-stock Jade's read and discover stay Max. Not built
+this session; it is a card replacement inside flow 08 and goes through `/journey` first.
+
+### Not done
+- **No model has run.** No `ANTHROPIC_API_KEY` on this machine. `run.mjs` exits 2 with the exact
+  command. The Haiku switch stays undeployed until the report exists.
+- `deno check` unavailable here (no deno; `npx deno` cannot resolve the jsr supabase chain — same
+  error on HEAD, so not a defect of the diff).
 
 ---
 

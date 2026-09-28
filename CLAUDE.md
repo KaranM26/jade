@@ -67,6 +67,16 @@ competitive pattern research folded into Phase 2. **Anything on the spine should
 the matching flow doc.** Pages are generated: edit `.src/<name>-body.html` and run
 `python3 .src/build-all.py`, never the built HTML.
 
+## Orchestration mode (optional)
+
+For a session where Fable 5.1 makes the calls and Sonnet 5 does the work: put the
+main session on Fable (`/model fable`) and run `/orchestrate <task>`. The
+orchestrator frames the task, delegates recon to the `explorer` agent, writes a
+tight spec, hands it to the `implementer` agent, then has the `verifier` agent
+build the checklist/repro-script FIRST and run it before anything is called done.
+All three workers are pinned to Sonnet 5 in `.claude/agents/`. Skip this for
+small changes — it is overhead you only want on multi-step work.
+
 ## Session end
 
 Before wrapping up (or on /wrap), update HANDOFF.md's current-state section: what changed, what is deployed vs pending, known issues touched, next step. Do this without being asked.
