@@ -1,0 +1,112 @@
+import Foundation
+
+// ══════════════════════════════════════════════════════════════════════
+// Flow 02 · the live bank rail — every decision the connect screens make,
+// kept here so they are testable without a view, a network, or a bank.
+//
+// The round trip: `bank` op `connect` returns the bank's consent URL →
+// the phone opens it in a web-auth session → the bank redirects to the
+// https `bank-callback` edge function → which 302s to
+// `com.karan.finly://bank-callback?code=…` → the session hands that URL
+// back → `finalize` turns the code into accounts.
+// ══════════════════════════════════════════════════════════════════════
+
+public enum BankRail {
+    /// The scheme `supabase/functions/bank-callback` bounces into. Carries
+    /// live bank-consent redirects, so it keeps the old name (see CLAUDE.md).
+    public static let callbackScheme = "com.karan.finly"
+
+    /// What the bank's redirect carried back, once it reaches the app.
+    public enum Callback: Equatable, Sendable {
+        case code(String)
+        /// The user declined at the bank, or the bank refused. Carries the
+        /// bank's own description when it sent one.
+        case denied(String?)
+        /// Not a bank callback at all — never finalize on this.
+        case invalid
+    }
+
+    /// Parses `com.karan.finly://bank-callback?code=…` (or `?error=…`).
+    /// The bridge forwards only `code`, `state`, `error`, `error_description`.
+    public static func parse(callback url: URL) -> Callback {
+        guard url.scheme?.lowercased() == callbackScheme,
+              url.host?.lowercased() == "bank-callback",
+              let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
+        else { return .invalid }
+        func value(_ name: String) -> String? {
+            items.first(where: { $0.name == name })?.value.flatMap { $0.isEmpty ? nil : $0 }
+        }
+        if let error = value("error") { return .denied(value("error_description") ?? error) }
+        if let code = value("code") { return .code(code) }
+        return .invalid
+    }
+
+    /// `COUNTRIES` in web/app.html minus `OTHER` — the list `list_banks` takes.
+    public static let countries: [(code: String, name: String)] = [
+        ("AT", "Austria"), ("BE", "Belgium"), ("BG", "Bulgaria"), ("HR", "Croatia"), ("CY", "Cyprus"),
+        ("CZ", "Czechia"), ("DK", "Denmark"), ("EE", "Estonia"), ("FI", "Finland"), ("FR", "France"),
+        ("DE", "Germany"), ("GR", "Greece"), ("HU", "Hungary"), ("IS", "Iceland"), ("IE", "Ireland"),
+        ("IT", "Italy"), ("LV", "Latvia"), ("LI", "Liechtenstein"), ("LT", "Lithuania"), ("LU", "Luxembourg"),
+        ("MT", "Malta"), ("NL", "Netherlands"), ("NO", "Norway"), ("PL", "Poland"), ("PT", "Portugal"),
+        ("RO", "Romania"), ("SK", "Slovakia"), ("SI", "Slovenia"), ("ES", "Spain"), ("SE", "Sweden"),
+        ("GB", "United Kingdom"), ("CH", "Switzerland"), ("US", "United States"), ("CA", "Canada"),
+        ("AU", "Australia"), ("IN", "India"),
+    ]
+
+    /// Flow 02: the trust screen gates the FIRST connect only. Someone adding a
+    /// second bank has already decided — re-asking reads as forgetting.
+    public static func needsTrustScreen(existing: [BankConnection]) -> Bool { existing.isEmpty }
+
+    /// `filterBanks()`: case-insensitive substring on the name, first 30.
+    public static func filter(_ banks: [BankListing], query: String) -> [BankListing] {
+        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
+        let hits = q.isEmpty ? banks : banks.filter { $0.name.lowercased().contains(q) }
+        return Array(hits.prefix(30))
+    }
+
+    /// Web: `autoSyncIfStale()` — sync silently when the NEWEST connection's
+    /// data is older than 6h. Never-synced connections count as infinitely old.
+    public static func isStale(_ connections: [BankConnection], now: Date, after seconds: TimeInterval = 6 * 3600) -> Bool {
+        guard !connections.isEmpty else { return false }
+        let newest = connections.compactMap { $0.lastSynced.flatMap(BankSync.parseISO) }.max()
+        guard let newest else { return true }
+        return now.timeIntervalSince(newest) >= seconds
+    }
+
+    /// Web `removeBankConn`: free the server-side cap slot only when the LAST
+    /// account of a consent session is removed. Returns the session to forget.
+    public static func sessionToForget(removing id: String, from connections: [BankConnection]) -> String? {
+        guard let session = connections.first(where: { $0.id == id })?.sessionID else { return nil }
+        let stillUsed = connections.contains { $0.id != id && $0.sessionID == session }
+        return stillUsed ? nil : session
+    }
+
+    /// One sentence for a failure, in the voice of the screen. A gate is never
+    /// an error: `upgrade` is the paid feature (no price — the paywall is not
+    /// built natively, G11), `limit` is the bank cap.
+    public static func message(for error: Error) -> String {
+        guard let cloud = error as? CloudError else { return error.localizedDescription }
+        switch cloud {
+        case .gate(let denial):
+            if denial.reason == "limit" || denial.feature == "bank_cap" {
+                return "You're at your plan's bank limit. Disconnect one to make room for another."
+            }
+            return "Bank auto-sync is part of a paid plan. Statement import stays free, and nothing you have is touched."
+        case .notSignedIn: return "Sign in first — the bank connection runs through your Jade account."
+        case .auth(let message): return message
+        case .network: return "No connection. Nothing was changed — try again when you're online."
+        case .server(let message): return message
+        case .http(let code, _): return "The bank service answered with an error (\(code)). Nothing was changed."
+        case .decoding: return "The bank service sent something unexpected. Nothing was changed."
+        }
+    }
+}
+
+extension SupabaseConfig {
+    /// The same project `web/config.js` points at. The key is the PUBLISHABLE
+    /// one — safe to ship, row-level security does the guarding — so it lives
+    /// in code exactly as it does in the web build.
+    public static let production = SupabaseConfig(
+        url: URL(string: "https://agdzhjmtainufezpgamx.supabase.co")!,
+        anonKey: "sb_publishable_7Bel1_phInNB6KsQ2oSW_Q_apXG2B9_")
+}

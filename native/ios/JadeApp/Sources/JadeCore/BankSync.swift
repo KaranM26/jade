@@ -19,7 +19,7 @@ public enum BankSync {
     /// Fresh instances per call, deliberately — `ISO8601DateFormatter` and
     /// `DateFormatter` are not `Sendable`, and `JadeDB.isoNow` (`StoreWrite.swift`)
     /// makes the same choice for the same reason.
-    private static func parseISO(_ s: String) -> Date? {
+    static func parseISO(_ s: String) -> Date? {
         let withFraction = ISO8601DateFormatter()
         withFraction.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         if let d = withFraction.date(from: s) { return d }
