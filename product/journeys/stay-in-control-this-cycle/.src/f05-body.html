@@ -1,6 +1,6 @@
 <h1>Flow 05 · Ask Jade</h1>
-<p class="lede">The sharpest wedge in the product. Four assistants were studied; all four answer questions, none of them act. Jade already executes changes from a fenced JSON block — and now shares its name with the app, so the thing you talk to <em>is</em> the thing you use. Two things stand between that and a product claim: the chat opens on a blank box, and an action that writes cannot be undone.</p>
-<p class="meta">Stage 5 · gaps G7, G9 · Pass 3 · code: <code>runAIActions()</code>, <code>buildAIContext()</code>, <code>ask-finly</code> fn, <code>gate(…,'chat')</code></p>
+<p class="lede">The sharpest wedge in the product. Four assistants were studied; all four answer questions, none of them act. Jade already executes changes from a fenced JSON block — and now shares its name with the app, so the thing you talk to <em>is</em> the thing you use. Three things stand between that and a product claim: the chat opens on a blank box, an action that writes cannot be undone, and Jade lives behind a tab — a place you go to, rather than something that is always there.</p>
+<p class="meta">Stage 5 · gaps G7, G9 · Pass 3 · amended 2026-09-28: the Ask bar · code: <code>runAIActions()</code>, <code>buildAIContext()</code>, <code>ask-finly</code> fn, <code>gate(…,'chat')</code></p>
 
 <h2>1 · The job</h2>
 <div class="grid">
@@ -25,8 +25,38 @@
   <p>The free tier is 5 chats a month. If the first two are spent on “what can you do?” and “how does this work?”, the gate fires on the third real question. <strong>A pre-filled empty state gives back two free chats without changing the meter</strong> — which is a better answer to friction #5 than moving the limit.</p>
 </div>
 
-<h2>3 · The empty state <span class="b b-drift">G7</span></h2>
-<p>Three parts, all computed locally, none costing a call.</p>
+<h2>3 · Where Jade lives: the Ask bar <span class="b b-missing">new</span></h2>
+<div class="callout c-note">
+  <span class="ct">Decided 2026-09-28</span>
+  <p>Jade stops being a tab. <strong>A floating bar sits above the tab bar on every screen</strong>; tapping it opens Jade over the screen you are on. The tab becomes the <strong>Log</strong> — the conversations, and the record of every change Jade has made. If the thing you talk to <em>is</em> the app, it should be reachable from everywhere, not from one place out of four.</p>
+</div>
+
+<h3>The three surfaces</h3>
+<div class="tw"><table>
+<thead><tr><th>Surface</th><th>What it is</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td><strong>The bar</strong></td><td>One line above the tab bar on Overview, History and Settings: “Search or ask {app}”. Hidden during modal flows (onboarding, connecting a bank, paywall) — never two inputs competing.</td><td>Reachable with a thumb from wherever the question comes up. Natively this is <code>.tabViewBottomAccessory</code> — present in the installed iOS 27.0 SDK, <code>@available(iOS 26.0)</code> — not a custom overlay.</td></tr>
+<tr><td><strong>The sheet</strong></td><td>Opens over the current screen. Holds the empty state (§4), the answer, the diff and Undo (§5). Dismissing it returns to the screen as it was — plus whatever changed, now visible.</td><td>The user watches the number move <em>on the screen it lives on</em>. That is the “Done” in §1 made literal.</td></tr>
+<tr><td><strong>The Log tab</strong></td><td>Replaces the Jade tab. Two lists: <em>Changes</em> (every executed action: time, before→after, applied / reverted) and <em>Conversations</em>. Stays on the device.</td><td>A record of what Jade <em>did</em> is worth more than a transcript of what was said — it is the trust half of the wedge, made visible.</td></tr>
+</tbody></table></div>
+<p>Not <code>TabRole.search</code>, although it exists in the same SDK: that makes search a <em>tab</em> — a place again — which is exactly what this amendment removes.</p>
+
+<h3>Search or ask — the routing rule</h3>
+<p>A bar shaped like search invites searches. People will type “Billa” or “coffee”. On free (5 chats a month) each one would spend a chat on something a filter answers. So <strong>the bar is two things, and says which before anything is spent</strong>.</p>
+<div class="tw"><table>
+<thead><tr><th>Input</th><th>Goes to</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Matches a known merchant or category (word-boundary, against the same dictionaries <code>classify()</code> uses), or parses as an amount or a date — and is not phrased as a question</td><td>Local search — the filtered transaction list, in the sheet</td><td><strong>0 chats</strong>, no network</td></tr>
+<tr><td>Phrased as a question or an instruction (“why”, “how much”, “set”, “move”, a trailing “?”, EN and DE), or longer than a lookup</td><td><code>ask-finly</code></td><td>1 chat</td></tr>
+<tr><td>Matches nothing and is not a question</td><td>“Nothing matches ‘{q}’.” with an explicit <em>Ask {app} instead</em> button</td><td>0 until tapped</td></tr>
+</tbody></table></div>
+<p><strong>The submit button names the mode as you type</strong> — “Search” or “Ask {app}” — so the user sees which one they are about to use. <strong>The bar never spends a chat silently</strong>: a misrouted question costs a tap, never a chat.</p>
+
+<h3>Screen awareness — without widening the context</h3>
+<p>The screen the bar was opened from picks the empty state’s questions <em>locally</em>: from History, “Why is {category} up?”; from a holding, that holding. The screen name is <strong>not</strong> sent to the model — only the question the user chooses, as today. §6 still holds.</p>
+
+<h2>4 · The empty state <span class="b b-drift">G7</span></h2>
+<p>Shown in the sheet when the bar is tapped with nothing typed. Three parts, all computed locally, none costing a call.</p>
 <div class="tw"><table>
 <thead><tr><th>Part</th><th>Content</th><th>Source</th></tr></thead>
 <tbody>
@@ -36,7 +66,7 @@
 </tbody></table></div>
 <p>The distinction between a question and a task is the whole differentiator made visible: <em>questions get answers, tasks change the app</em>. Naming the tasks separately is what tells the user that the second kind exists.</p>
 
-<h2>4 · Actions, and the missing undo <span class="b b-missing">G9</span></h2>
+<h2>5 · Actions, the missing undo, and the Log <span class="b b-missing">G9</span></h2>
 <p>The model emits one fenced JSON block, executed by <code>runAIActions()</code>. Every new action needs three things or it doesn’t exist: the handler, a numbered entry in the <code>ask-finly</code> system prompt, and guardrails that validate and clamp every field. That contract stays.</p>
 <p>What is missing is what happens after. Today the write lands and the conversation moves on. <strong>The first time Jade changes something the user didn’t expect, the wedge becomes the reason they uninstall.</strong></p>
 
@@ -48,15 +78,16 @@
 <tr><td>Undo</td><td>One tap, available for the rest of the session. Restores the snapshot, re-renders, and posts “Reverted” into the thread so the record stays honest.</td></tr>
 <tr><td>Multi-field actions</td><td>Each changed field on its own line. If the confirmation can’t be written in one line per field, <strong>the action is too broad and should be split</strong>.</td></tr>
 <tr><td>Failed action</td><td>Show the reply text, name what failed, change nothing. A partial write is never acceptable.</td></tr>
+<tr><td>The Log</td><td>Every applied action is appended to a local <code>ai_log</code>: time, the question, one before→after per field, status. Reverting updates the status; nothing is deleted. Undo stays <strong>session-lived</strong> — older entries say “Undo no longer available” rather than offering it.</td></tr>
 </tbody></table></div>
 
-<h2>5 · What leaves the device</h2>
+<h2>6 · What leaves the device</h2>
 <div class="callout c-warn">
   <span class="ct">The one place this product sends financial data anywhere</span>
-  <p><code>buildAIContext()</code> assembles budget figures, category totals, pantry items and holdings — <strong>a computed summary, never the raw ledger</strong> — and sends it with the question to <code>ask-finly</code>, which calls Anthropic with the key server-side. It is not stored by Jade and not used for training; the chat history stays local. This is stated in the privacy policy, so <strong>any widening of the context is a policy change, not a refactor</strong>. If a feature here needs more context than the summary carries, that is a decision for Karan.</p>
+  <p><code>buildAIContext()</code> assembles budget figures, category totals, pantry items and holdings — <strong>a computed summary, never the raw ledger</strong> — and sends it with the question to <code>ask-finly</code>, which calls Anthropic with the key server-side. It is not stored by Jade and not used for training; the chat history and the Log stay local. This is stated in the privacy policy, so <strong>any widening of the context is a policy change, not a refactor</strong>. If a feature here needs more context than the summary carries, that is a decision for Karan.</p>
 </div>
 
-<h2>6 · Copy</h2>
+<h2>7 · Copy</h2>
 <div class="tw"><table>
 <thead><tr><th>Key</th><th>English</th><th>Note</th></tr></thead>
 <tbody>
@@ -67,10 +98,16 @@
 <tr><td><code>chat.action.diff</code></td><td>“{field}: {before} → {after}”</td><td>One line per changed field.</td></tr>
 <tr><td><code>chat.action.undo</code></td><td>“Undo”</td><td>Present until the session ends.</td></tr>
 <tr><td><code>chat.action.reverted</code></td><td>“Reverted. {field} is back to {before}.”</td><td>Posted into the thread — the transcript stays true.</td></tr>
+<tr><td><code>bar.placeholder</code></td><td>“Search or ask {app}”</td><td>The bar, empty.</td></tr>
+<tr><td><code>bar.submit.search</code> / <code>bar.submit.ask</code></td><td>“Search” / “Ask {app}”</td><td>Switches live as the input is typed. The mode is always visible before submit.</td></tr>
+<tr><td><code>bar.nomatch</code></td><td>“Nothing matches ‘{q}’.” · “Ask {app} instead”</td><td>The only path from a failed search to a chat — a tap, never automatic.</td></tr>
+<tr><td><code>log.title</code></td><td>“Log”</td><td>The tab that replaces Jade.</td></tr>
+<tr><td><code>log.changes.empty</code></td><td>“Nothing changed yet. When {app} changes something, it shows up here — with what it was before.”</td><td>Explains the tab by its promise.</td></tr>
+<tr><td><code>log.undo.expired</code></td><td>“Undo no longer available”</td><td>On entries from earlier sessions.</td></tr>
 <tr><td><code>chat.gate.limit</code></td><td>“You’ve used this month’s {app} chats. They reset on {date}.”</td><td><strong>No price.</strong> A <code>'limit'</code> denial is an abuse brake, not a sales moment.</td></tr>
 </tbody></table></div>
 
-<h2>7 · Code that changes</h2>
+<h2>8 · Code that changes</h2>
 <div class="tw"><table>
 <thead><tr><th>Where</th><th>Change</th><th>Kind</th></tr></thead>
 <tbody>
@@ -80,10 +117,15 @@
 <tr><td><code>ask-finly</code> system prompt</td><td>Already renamed to Jade — <strong>needs redeploy</strong>. While there: instruct the model to state changes as before→after, so the model’s prose and the client’s diff agree.</td><td>edit + deploy</td></tr>
 <tr><td>Chat input area</td><td>Persistent disclaimer line</td><td>edit</td></tr>
 <tr><td>Gate handling</td><td>Already distinguishes <code>'upgrade'</code> from <code>'limit'</code> server-side. The client must render two visibly different things — see <a href="09-paywall.html">Flow 09</a>.</td><td>edit</td></tr>
+<tr><td>Ask bar + sheet (web: above <code>.bnav</code>; native: <code>.tabViewBottomAccessory</code> on the <code>TabView</code> in <code>JadeRootView</code>)</td><td>The bar, the sheet, hidden during modal flows</td><td>new</td></tr>
+<tr><td>New <code>routeQuery()</code></td><td>The §3 rule. Pure function, input → <code>search | ask | nomatch</code>. Must be testable without the UI — its vectors go in the native port too</td><td>new</td></tr>
+<tr><td>Local search in the sheet</td><td>Reuses the existing merchant filter (<code>mtx-search</code> in <code>app.html</code>) rather than a second implementation</td><td>edit</td></tr>
+<tr><td>Chat page → Log</td><td>Web chat page and native <code>Tab.jade</code> become the Log: <em>Changes</em> from <code>ai_log</code>, <em>Conversations</em> from the existing local history</td><td>edit</td></tr>
+<tr><td>New local table <code>ai_log</code></td><td><code>emptyDB()</code>, the boot <code>Promise.all</code>, the demo DB; <code>JadeDB</code> natively</td><td>new</td></tr>
 <tr><td>Demo shim</td><td>Canned responses must include one action so the wedge is visible in demo</td><td>edit</td></tr>
 </tbody></table></div>
 
-<h2>8 · Edge and failure</h2>
+<h2>9 · Edge and failure</h2>
 <div class="tw"><table>
 <thead><tr><th>State</th><th>What shows</th></tr></thead>
 <tbody>
@@ -94,10 +136,14 @@
 <tr><td><em>Unknown action in the JSON</em></td><td>Ignore it silently in the executor, show the prose. An unimplemented action must never surface as an error to the user.</td></tr>
 <tr><td><em>Gate: upgrade</em></td><td>Paywall — but never at the anxious moment. See decision D4.</td></tr>
 <tr><td><em>Gate: limit</em></td><td>A kind “resets on {date}” note. <strong>No price, ever.</strong></td></tr>
+<tr><td><em>Offline</em> (the bar)</td><td>Search still works in full. <em>Ask</em> shows the offline line before submit, not after.</td></tr>
+<tr><td><em>Free chats used up</em></td><td>The bar stays — search is free. <em>Ask</em> shows the limit note <strong>before</strong> submit, so a question is never typed in vain.</td></tr>
+<tr><td><em>Keyboard open</em></td><td>The bar rides the keyboard; the sheet opens on submit, never under it.</td></tr>
+<tr><td><em>Bar tapped during a modal flow</em></td><td>Not possible — the bar is hidden there.</td></tr>
 <tr><td><em>Undo after the session ends</em></td><td>Not available. Say so on the confirmation line rather than offering a button that will vanish.</td></tr>
 </tbody></table></div>
 
-<h2>9 · Done when</h2>
+<h2>10 · Done when</h2>
 <ul class="chk">
   <li>Opening chat for the first time shows an observation about the real cycle, three questions drawn from real data, and two named tasks — with the chat counter unmoved.</li>
   <li>The two tasks are visibly a different kind of thing from the three questions.</li>
@@ -109,6 +155,11 @@
   <li>Exhausting the free chats shows a denial with no price; the paid soft cap shows a reset date with no price.</li>
   <li>The assistant calls itself Jade — verified after the <code>ask-finly</code> redeploy, in EN and DE.</li>
   <li><code>?demo=1</code> shows at least one executed action with its diff.</li>
+  <li>The bar is on Overview, History and Settings, and absent during onboarding, bank connection and the paywall.</li>
+  <li>Typing a known merchant shows its transactions with the chat counter unmoved; typing a question shows “Ask {app}” on the button before submit.</li>
+  <li>No input ever reaches <code>ask-finly</code> without the user having seen “Ask {app}” on the button — including the no-match path.</li>
+  <li>Dismissing the sheet after an action shows the changed number on the screen underneath.</li>
+  <li>The Log lists every applied action with its before→after, and reverted ones say so; it survives a restart.</li>
 </ul>
 
 FOOTER: product/journeys/stay-in-control-this-cycle/flows/05-ask-jade.html &middot; /journey skill
