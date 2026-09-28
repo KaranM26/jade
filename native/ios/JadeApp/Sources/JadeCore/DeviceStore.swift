@@ -141,6 +141,26 @@ public enum DeviceStore {
         return try JadeDB(plaintext: plaintext)
     }
 
+    /// Seals `db.plaintext` under the SAME device secret `load()` uses, and
+    /// writes it the way `persist(plaintext:secret:)` does. Throws `noSecret`
+    /// when there is none yet — a store must have been adopted (or created with
+    /// `createEmpty()`) before anything can be saved to it.
+    public static func save(_ db: JadeDB) throws {
+        guard let secret = try readSecret() else { throw StoreError.noSecret }
+        try persist(plaintext: db.plaintext, secret: secret)
+    }
+
+    /// Generates a fresh device secret the same way `adopt` does, persists
+    /// `JadeDB.empty()`'s plaintext under it, and returns the decoded DB — the
+    /// on-device equivalent of `localCreate()` in `web/app.html`, for a device
+    /// that has never adopted a backup.
+    @discardableResult
+    public static func createEmpty() throws -> JadeDB {
+        let db = JadeDB.empty()
+        try persist(plaintext: db.plaintext, secret: try secret())
+        return db
+    }
+
     /// Removes the store AND the key. Both, always: leaving the key behind is how
     /// "remove my data" turns into "the data is still there, just orphaned".
     public static func clear() throws {

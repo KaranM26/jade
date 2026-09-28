@@ -1,0 +1,102 @@
+import Foundation
+
+// Typed wrappers over `CloudClient.invoke("bank", …)`, decoding exactly what
+// `supabase/functions/bank/index.ts` returns for each op.
+
+public struct BankListing: Codable, Sendable, Equatable {
+    public let name: String
+    public let country: String
+    public let logo: String?
+}
+
+/// One row of `fetch_tx`'s response. `mcc` sometimes arrives as a JSON number
+/// rather than a string, depending on the bank — decoded leniently either way.
+public struct FetchedTransaction: Codable, Sendable, Equatable {
+    public let externalID: String?
+    public let date: String
+    public let merchant: String
+    public let amount: Double
+    public let currency: String?
+    public let side: String
+    public let mcc: String?
+
+    enum CodingKeys: String, CodingKey {
+        case externalID = "external_id"
+        case date, merchant, amount, currency, side, mcc
+    }
+
+    public init(externalID: String?, date: String, merchant: String, amount: Double,
+                currency: String?, side: String, mcc: String?) {
+        self.externalID = externalID; self.date = date; self.merchant = merchant
+        self.amount = amount; self.currency = currency; self.side = side; self.mcc = mcc
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        externalID = try c.decodeIfPresent(String.self, forKey: .externalID)
+        date = try c.decode(String.self, forKey: .date)
+        merchant = try c.decode(String.self, forKey: .merchant)
+        amount = try c.decode(Double.self, forKey: .amount)
+        currency = try c.decodeIfPresent(String.self, forKey: .currency)
+        side = try c.decode(String.self, forKey: .side)
+        if let s = try? c.decode(String.self, forKey: .mcc) { mcc = s }
+        else if let i = try? c.decode(Int.self, forKey: .mcc) { mcc = String(i) }
+        else { mcc = nil }
+    }
+}
+
+public struct BankAPI: Sendable {
+    private let client: CloudClient
+    public init(client: CloudClient) { self.client = client }
+
+    public func listBanks(country: String) async throws -> [BankListing] {
+        struct Resp: Decodable { let banks: [BankListing] }
+        let data = try await client.invoke("bank", body: ["op": "list_banks", "country": country])
+        return try Self.decode(Resp.self, from: data).banks
+    }
+
+    public func connect(bankName: String, country: String, redirectURL: URL) async throws -> URL {
+        struct Resp: Decodable { let url: String }
+        let data = try await client.invoke("bank", body: [
+            "op": "connect", "bank_name": bankName, "country": country, "redirect_url": redirectURL.absoluteString,
+        ])
+        let resp = try Self.decode(Resp.self, from: data)
+        guard let url = URL(string: resp.url) else { throw CloudError.decoding("connect: not a URL: \(resp.url)") }
+        return url
+    }
+
+    public func finalize(code: String) async throws -> [BankConnection] {
+        struct Resp: Decodable { let accounts: [BankConnection] }
+        let data = try await client.invoke("bank", body: ["op": "finalize", "code": code])
+        return try Self.decode(Resp.self, from: data).accounts
+    }
+
+    public func fetchTransactions(accountUID: String, dateFrom: String) async throws -> (rows: [FetchedTransaction], from: String) {
+        struct Resp: Decodable { let transactions: [FetchedTransaction]; let from: String }
+        let data = try await client.invoke("bank", body: ["op": "fetch_tx", "account_uid": accountUID, "date_from": dateFrom])
+        let resp = try Self.decode(Resp.self, from: data)
+        return (resp.transactions, resp.from)
+    }
+
+    public func forgetSession(_ sessionID: String) async throws {
+        struct Resp: Decodable { let ok: Bool? }
+        let data = try await client.invoke("bank", body: ["op": "forget_session", "session_id": sessionID])
+        _ = try Self.decode(Resp.self, from: data)
+    }
+
+    // MARK: - The error envelope every op shares
+
+    private struct GateEnvelope: Decodable { let error: String; let gate: GateDenial }
+    private struct ErrorEnvelope: Decodable { let error: String? }
+
+    private static func decode<T: Decodable>(_ type: T.Type, from data: Data) throws -> T {
+        if let g = try? JSONDecoder().decode(GateEnvelope.self, from: data), g.error == "gate" {
+            throw CloudError.gate(g.gate)
+        }
+        if let e = try? JSONDecoder().decode(ErrorEnvelope.self, from: data), let message = e.error {
+            throw CloudError.server(message)
+        }
+        do { return try JSONDecoder().decode(T.self, from: data) }
+        catch { throw CloudError.decoding("\(T.self): \(error)") }
+    }
+}

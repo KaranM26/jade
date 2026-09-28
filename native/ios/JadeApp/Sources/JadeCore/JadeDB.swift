@@ -13,6 +13,12 @@ public struct JadeDB: Sendable {
     public let bankConnections: [BankConnection]
     public let customCategories: [CustomCategory]
 
+    /// The exact bytes this DB was decoded from. Writes (`StoreWrite`) edit these
+    /// bytes directly rather than re-deriving JSON from the nine tables JadeDB
+    /// does not decode — that is what lets an unrelated table round-trip
+    /// unchanged through a write this type has no model for.
+    public let plaintext: Data
+
     /// Rows that could not be decoded, per table.
     ///
     /// They are skipped rather than fatal — one malformed row must not cost the
@@ -35,7 +41,10 @@ public struct JadeDB: Sendable {
 public struct CustomCategory: Codable, Sendable, Equatable {
     public var key: String
     public var label: String
-    public init(key: String, label: String) { self.key = key; self.label = label }
+    public var keywords: [String]?
+    public init(key: String, label: String, keywords: [String]? = nil) {
+        self.key = key; self.label = label; self.keywords = keywords
+    }
 }
 
 extension JadeDB {
@@ -54,6 +63,19 @@ extension JadeDB {
             "bank_connections": (raw.bank_connections?.count ?? 0) - bankConnections.count,
             "custom_categories": (raw.custom_categories?.count ?? 0) - customCategories.count,
         ].filter { $0.value > 0 }
+        self.plaintext = plaintext
+    }
+
+    /// The shape `emptyDB()` writes in `web/app.html` — all fourteen tables
+    /// present as empty arrays, decoding to a JadeDB with no profile.
+    public static func empty() -> JadeDB {
+        let json = """
+        {"profiles":[],"transactions":[],"incomes":[],"pantry_items":[],"custom_categories":[],\
+        "holdings":[],"bank_connections":[],"subscription_overrides":[],"watchlist":[],"debts":[],\
+        "upcoming":[],"pf_reviews":[],"cycle_history":[],"price_targets":[]}
+        """
+        // A hand-written literal that must decode — a failure here is a bug in this file, not runtime input.
+        return try! JadeDB(plaintext: Data(json.utf8))
     }
 
     struct Raw: Decodable {

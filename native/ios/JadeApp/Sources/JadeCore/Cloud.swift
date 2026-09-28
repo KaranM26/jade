@@ -1,0 +1,297 @@
+import Foundation
+import Security
+
+// ══════════════════════════════════════════════════════════════════════
+// A dependency-free client for Supabase Auth (GoTrue) and edge functions,
+// so the native app can call `bank` the same way `web/app.html` does —
+// no third-party SDK, `URLSession` only.
+// ══════════════════════════════════════════════════════════════════════
+
+public struct SupabaseConfig: Sendable {
+    public let url: URL
+    public let anonKey: String
+    public init(url: URL, anonKey: String) { self.url = url; self.anonKey = anonKey }
+
+    /// The exact address `connectBank()` in `web/app.html` hands Enable Banking
+    /// on native (Safari cannot land on a custom scheme, so the bank redirects
+    /// here first, and this function bounces into the app via a deep link).
+    public var bankCallbackURL: URL { url.appendingPathComponent("functions/v1/bank-callback") }
+}
+
+public struct CloudSession: Codable, Sendable, Equatable {
+    public var accessToken: String
+    public var refreshToken: String
+    public var expiresAt: Date
+    public var userID: String
+    public var email: String?
+
+    public init(accessToken: String, refreshToken: String, expiresAt: Date, userID: String, email: String?) {
+        self.accessToken = accessToken; self.refreshToken = refreshToken
+        self.expiresAt = expiresAt; self.userID = userID; self.email = email
+    }
+
+    public func isExpiring(within seconds: TimeInterval = 60, now: Date = Date()) -> Bool {
+        expiresAt.timeIntervalSince(now) <= seconds
+    }
+}
+
+public protocol SessionStore: Sendable {
+    func load() throws -> CloudSession?
+    func save(_ s: CloudSession) throws
+    func clear() throws
+}
+
+/// A session store that lives only for the life of the process — the default
+/// for tests, and for callers that supply their own persistence.
+public final class InMemorySessionStore: SessionStore, @unchecked Sendable {
+    private let lock = NSLock()
+    private var session: CloudSession?
+    public init(_ session: CloudSession? = nil) { self.session = session }
+    public func load() throws -> CloudSession? { lock.lock(); defer { lock.unlock() }; return session }
+    public func save(_ s: CloudSession) throws { lock.lock(); defer { lock.unlock() }; session = s }
+    public func clear() throws { lock.lock(); defer { lock.unlock() }; session = nil }
+}
+
+/// One generic-password Keychain item holding the JSON-encoded session.
+///
+/// A DIFFERENT service/account from `DeviceStore`'s device secret, so the two
+/// Keychain items never collide — this one is the cloud session, that one is
+/// the local store's encryption key, and losing one must never touch the other.
+public final class KeychainSessionStore: SessionStore, @unchecked Sendable {
+    static let service = "app.finly.mobile.cloud"
+    static let account = "session"
+    public init() {}
+
+    public func load() throws -> CloudSession? {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: Self.service,
+            kSecAttrAccount as String: Self.account,
+            kSecReturnData as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne,
+        ]
+        var out: CFTypeRef?
+        let status = SecItemCopyMatching(query as CFDictionary, &out)
+        if status == errSecItemNotFound { return nil }
+        guard status == errSecSuccess, let data = out as? Data else {
+            throw CloudError.network("keychain load failed (\(status))")
+        }
+        do { return try JSONDecoder().decode(CloudSession.self, from: data) }
+        catch { throw CloudError.decoding("stored session: \(error)") }
+    }
+
+    public func save(_ s: CloudSession) throws {
+        let data = try JSONEncoder().encode(s)
+        let base: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: Self.service,
+            kSecAttrAccount as String: Self.account,
+        ]
+        SecItemDelete(base as CFDictionary)
+        var add = base
+        add[kSecValueData as String] = data
+        add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        let status = SecItemAdd(add as CFDictionary, nil)
+        guard status == errSecSuccess else { throw CloudError.network("keychain save failed (\(status))") }
+    }
+
+    public func clear() throws {
+        SecItemDelete([
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: Self.service,
+            kSecAttrAccount as String: Self.account,
+        ] as CFDictionary)
+    }
+}
+
+public struct GateDenial: Codable, Sendable, Equatable {
+    public let reason: String
+    public let tier: String?
+    public let remaining: Int?
+    public let feature: String?
+}
+
+public enum CloudError: Error, Equatable {
+    case notSignedIn
+    case http(Int, String)
+    case auth(String)
+    case gate(GateDenial)
+    case server(String)
+    case decoding(String)
+    case network(String)
+}
+
+public actor CloudClient {
+    private let config: SupabaseConfig
+    private let store: SessionStore
+    private let session: URLSession
+    private let now: @Sendable () -> Date
+
+    private var cachedSession: CloudSession?
+    private var loadedFromStore = false
+
+    public init(config: SupabaseConfig, store: SessionStore, session: URLSession = .shared,
+                now: @escaping @Sendable () -> Date = Date.init) {
+        self.config = config; self.store = store; self.session = session; self.now = now
+    }
+
+    /// Loads from `store` on first call, then answers from the actor's own
+    /// cache — the store is the source of truth, not something re-read on
+    /// every call.
+    public func currentSession() -> CloudSession? {
+        if !loadedFromStore {
+            cachedSession = try? store.load()
+            loadedFromStore = true
+        }
+        return cachedSession
+    }
+
+    public func signIn(email: String, password: String) async throws -> CloudSession {
+        let req = try tokenRequest(grantType: "password", body: ["email": email, "password": password])
+        let (data, http) = try await send(req)
+        let s = try decodeSession(data: data, http: http)
+        cachedSession = s
+        loadedFromStore = true
+        try store.save(s)
+        return s
+    }
+
+    /// Clears the session everywhere first — a failed logout call must never
+    /// leave the app looking signed in. Best-effort: the token is one-time use
+    /// on the wire either way once the store is cleared.
+    public func signOut() async {
+        let token = currentSession()?.accessToken
+        cachedSession = nil
+        loadedFromStore = true
+        try? store.clear()
+        guard let token else { return }
+        var req = URLRequest(url: config.url.appendingPathComponent("auth/v1/logout"))
+        req.httpMethod = "POST"
+        req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        req.setValue(config.anonKey, forHTTPHeaderField: "apikey")
+        _ = try? await send(req)
+    }
+
+    /// Refreshes when the cached token is expiring within 60s. Throws
+    /// `.notSignedIn` when there is no session to refresh.
+    public func validAccessToken() async throws -> String {
+        guard let s = currentSession() else { throw CloudError.notSignedIn }
+        if !s.isExpiring(now: now()) { return s.accessToken }
+        return try await refresh(using: s).accessToken
+    }
+
+    /// `POST {url}/functions/v1/{function}`. A single retry after a forced
+    /// refresh on 401 — never more than one, so a function that is simply
+    /// broken cannot spin the client in a refresh loop.
+    public func invoke(_ function: String, body: [String: Any]) async throws -> Data {
+        let token = try await validAccessToken()
+        let (data, http) = try await send(try functionRequest(function: function, body: body, token: token))
+        if http.statusCode == 401 {
+            guard let s = currentSession() else { throw CloudError.notSignedIn }
+            let refreshed = try await refresh(using: s)
+            let (data2, http2) = try await send(try functionRequest(function: function, body: body, token: refreshed.accessToken))
+            guard (200..<300).contains(http2.statusCode) else {
+                throw CloudError.http(http2.statusCode, String(data: data2, encoding: .utf8) ?? "")
+            }
+            return data2
+        }
+        guard (200..<300).contains(http.statusCode) else {
+            throw CloudError.http(http.statusCode, String(data: data, encoding: .utf8) ?? "")
+        }
+        return data
+    }
+
+    // MARK: - GoTrue plumbing
+
+    @discardableResult
+    private func refresh(using s: CloudSession) async throws -> CloudSession {
+        let req = try tokenRequest(grantType: "refresh_token", body: ["refresh_token": s.refreshToken])
+        let (data, http) = try await send(req)
+        do {
+            let new = try decodeSession(data: data, http: http)
+            cachedSession = new
+            loadedFromStore = true
+            try store.save(new)
+            return new
+        } catch let e as CloudError {
+            if case .auth = e {
+                cachedSession = nil
+                loadedFromStore = true
+                try? store.clear()
+            }
+            throw e
+        }
+    }
+
+    private func tokenRequest(grantType: String, body: [String: String]) throws -> URLRequest {
+        var comps = URLComponents(url: config.url.appendingPathComponent("auth/v1/token"), resolvingAgainstBaseURL: false)!
+        comps.queryItems = [URLQueryItem(name: "grant_type", value: grantType)]
+        var req = URLRequest(url: comps.url!)
+        req.httpMethod = "POST"
+        req.setValue(config.anonKey, forHTTPHeaderField: "apikey")
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = try JSONSerialization.data(withJSONObject: body)
+        return req
+    }
+
+    private func functionRequest(function: String, body: [String: Any], token: String) throws -> URLRequest {
+        var req = URLRequest(url: config.url.appendingPathComponent("functions/v1/\(function)"))
+        req.httpMethod = "POST"
+        req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        req.setValue(config.anonKey, forHTTPHeaderField: "apikey")
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = try JSONSerialization.data(withJSONObject: body)
+        return req
+    }
+
+    private func send(_ req: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        do {
+            let (data, resp) = try await session.data(for: req)
+            guard let http = resp as? HTTPURLResponse else { throw CloudError.network("no HTTP response") }
+            return (data, http)
+        } catch let e as CloudError { throw e }
+        catch { throw CloudError.network(error.localizedDescription) }
+    }
+
+    private struct GoTrueUser: Decodable { let id: String; let email: String? }
+    private struct GoTrueTokenResponse: Decodable {
+        let access_token: String
+        let refresh_token: String
+        let expires_in: Double?
+        let expires_at: Double?
+        let user: GoTrueUser?
+    }
+    private struct GoTrueAuthError: Decodable {
+        let error: String?
+        let error_description: String?
+        let code: Int?
+        let error_code: String?
+        let msg: String?
+    }
+
+    private func authErrorMessage(_ data: Data) -> String {
+        guard let e = try? JSONDecoder().decode(GoTrueAuthError.self, from: data) else { return "Sign-in failed" }
+        return e.error_description ?? e.msg ?? e.error ?? "Sign-in failed"
+    }
+
+    /// Decodes a GoTrue token response, or throws `.auth` for the two 400/401
+    /// error shapes GoTrue is known to send, or `.http` for anything else.
+    private func decodeSession(data: Data, http: HTTPURLResponse) throws -> CloudSession {
+        guard (200..<300).contains(http.statusCode) else {
+            if http.statusCode == 400 || http.statusCode == 401 {
+                throw CloudError.auth(authErrorMessage(data))
+            }
+            throw CloudError.http(http.statusCode, String(data: data, encoding: .utf8) ?? "")
+        }
+        let body: GoTrueTokenResponse
+        do { body = try JSONDecoder().decode(GoTrueTokenResponse.self, from: data) }
+        catch { throw CloudError.decoding("token response: \(error)") }
+        guard let user = body.user else { throw CloudError.decoding("token response missing user") }
+        let expiresAt: Date
+        if let at = body.expires_at { expiresAt = Date(timeIntervalSince1970: at) }
+        else if let inSec = body.expires_in { expiresAt = now().addingTimeInterval(inSec) }
+        else { expiresAt = now().addingTimeInterval(3600) }
+        return CloudSession(accessToken: body.access_token, refreshToken: body.refresh_token,
+                             expiresAt: expiresAt, userID: user.id, email: user.email)
+    }
+}

@@ -16,6 +16,11 @@ public struct Profile: Codable, Sendable, Equatable {
     public var rent: Double?
     public var gym: Double?
     public var phone: Double?
+    public var country: String?
+    /// What the user taught `classify()`: a cleaned/lowercased merchant key to
+    /// a category. JSON preserves insertion order; `Dictionary` cannot — see
+    /// `BankSync.classifier(for:)`, which sorts by key for determinism.
+    public var merchantRules: [String: String]?
 
     enum CodingKeys: String, CodingKey {
         case income
@@ -23,15 +28,18 @@ public struct Profile: Codable, Sendable, Equatable {
         case cycleDay = "cycle_day"
         case fixedExpenses = "fixed_expenses"
         case chartsIncludeFixed = "charts_include_fixed"
-        case rent, gym, phone
+        case rent, gym, phone, country
+        case merchantRules = "merchant_rules"
     }
 
     public init(income: Double, investGoal: Double, cycleDay: Int,
                 fixedExpenses: [FixedExpense]? = nil, chartsIncludeFixed: Bool? = nil,
-                rent: Double? = nil, gym: Double? = nil, phone: Double? = nil) {
+                rent: Double? = nil, gym: Double? = nil, phone: Double? = nil,
+                country: String? = nil, merchantRules: [String: String]? = nil) {
         self.income = income; self.investGoal = investGoal; self.cycleDay = cycleDay
         self.fixedExpenses = fixedExpenses; self.chartsIncludeFixed = chartsIncludeFixed
         self.rent = rent; self.gym = gym; self.phone = phone
+        self.country = country; self.merchantRules = merchantRules
     }
 }
 
@@ -53,11 +61,24 @@ public struct Transaction: Codable, Sendable, Equatable {
     /// Self-transfers and credit-card bill payments: real money movements, but
     /// not spending. Excluded from the cycle total on both sides.
     public var excluded: Bool?
+    /// Where the row came from — `"bank"` for anything a sync inserted, nil
+    /// for a manual entry or a file import. `BankSync`'s dedupe only counts
+    /// external ids on `source == "bank"` rows.
+    public var source: String?
+    public var externalID: String?
+    public var currency: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id, date, amount, category, merchant, excluded, source, currency
+        case externalID = "external_id"
+    }
 
     public init(id: String, date: String, amount: Double, category: String,
-                merchant: String = "", excluded: Bool? = nil) {
+                merchant: String = "", excluded: Bool? = nil,
+                source: String? = nil, externalID: String? = nil, currency: String? = nil) {
         self.id = id; self.date = date; self.amount = amount
         self.category = category; self.merchant = merchant; self.excluded = excluded
+        self.source = source; self.externalID = externalID; self.currency = currency
     }
 }
 
@@ -66,12 +87,33 @@ public struct IncomeEntry: Codable, Sendable, Equatable {
     public var date: String
     public var amount: Double
     public var excluded: Bool?
-    public init(id: String, date: String, amount: Double, excluded: Bool? = nil) {
+    public var label: String?
+    public var externalID: String?
+    public var currency: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id, date, amount, excluded, label, currency
+        case externalID = "external_id"
+    }
+
+    public init(id: String, date: String, amount: Double, excluded: Bool? = nil,
+                label: String? = nil, externalID: String? = nil, currency: String? = nil) {
         self.id = id; self.date = date; self.amount = amount; self.excluded = excluded
+        self.label = label; self.externalID = externalID; self.currency = currency
     }
 }
 
 public struct BankConnection: Codable, Sendable, Equatable {
+    public var id: String?
+    public var sessionID: String?
+    public var accountUID: String?
+    public var bankCountry: String?
+    public var accountName: String?
+    public var ibanMasked: String?
+    public var currency: String?
+    public var accountType: String?
+    public var accountUsage: String?
+    public var createdAt: String?
     public var bankName: String?
     /// Full ISO-8601 timestamp, unlike the date-only fields above.
     public var lastSynced: String?
@@ -79,10 +121,69 @@ public struct BankConnection: Codable, Sendable, Equatable {
     /// and then silently expiring. See `Consent`.
     public var validUntil: String?
     enum CodingKeys: String, CodingKey {
+        case id
+        case sessionID = "session_id"
+        case accountUID = "account_uid"
+        case bankCountry = "bank_country"
+        case accountName = "account_name"
+        case ibanMasked = "iban_masked"
+        case currency
+        case accountType = "account_type"
+        case accountUsage = "account_usage"
+        case createdAt = "created_at"
         case bankName = "bank_name", lastSynced = "last_synced", validUntil = "valid_until"
     }
-    public init(bankName: String?, lastSynced: String?, validUntil: String? = nil) {
+    public init(bankName: String?, lastSynced: String?, validUntil: String? = nil,
+                id: String? = nil, sessionID: String? = nil, accountUID: String? = nil,
+                bankCountry: String? = nil, accountName: String? = nil, ibanMasked: String? = nil,
+                currency: String? = nil, accountType: String? = nil, accountUsage: String? = nil,
+                createdAt: String? = nil) {
         self.bankName = bankName; self.lastSynced = lastSynced; self.validUntil = validUntil
+        self.id = id; self.sessionID = sessionID; self.accountUID = accountUID
+        self.bankCountry = bankCountry; self.accountName = accountName; self.ibanMasked = ibanMasked
+        self.currency = currency; self.accountType = accountType; self.accountUsage = accountUsage
+        self.createdAt = createdAt
+    }
+}
+
+/// A transaction the app is about to insert — no `id`, `user_id` or `created_at`:
+/// those are assigned at insert time, mirroring `web/app.html`'s local shim.
+public struct NewTransaction: Codable, Sendable, Equatable {
+    public var date: String
+    public var merchant: String
+    public var amount: Double
+    public var category: String
+    public var source: String
+    public var currency: String?
+    public var externalID: String?
+    public var excluded: Bool?
+    enum CodingKeys: String, CodingKey {
+        case date, merchant, amount, category, source, currency
+        case externalID = "external_id"
+        case excluded
+    }
+    public init(date: String, merchant: String, amount: Double, category: String,
+                source: String = "bank", currency: String? = nil, externalID: String? = nil,
+                excluded: Bool? = nil) {
+        self.date = date; self.merchant = merchant; self.amount = amount; self.category = category
+        self.source = source; self.currency = currency; self.externalID = externalID; self.excluded = excluded
+    }
+}
+
+/// An income entry the app is about to insert — same rule as `NewTransaction`.
+public struct NewIncome: Codable, Sendable, Equatable {
+    public var date: String
+    public var label: String
+    public var amount: Double
+    public var currency: String?
+    public var externalID: String?
+    enum CodingKeys: String, CodingKey {
+        case date, label, amount, currency
+        case externalID = "external_id"
+    }
+    public init(date: String, label: String, amount: Double, currency: String? = nil, externalID: String? = nil) {
+        self.date = date; self.label = label; self.amount = amount
+        self.currency = currency; self.externalID = externalID
     }
 }
 
