@@ -8,9 +8,19 @@ _Last updated: 2026-09-28 (twelfth)._
 > minimum (€500 → €750 → €1,000, instead of €1,500). At the one recorded price (€3/mo → €2.13 net),
 > **235 paying users** cover year 1's minimum. Six questions go back to Enable Banking before signing (below).
 >
-> **Blocked on Karan:** (1) `! sudo xcodebuild -license accept`, because git is dead until then and the
-> **2026-09-11 session (native bank rail) has no HANDOFF entry**. Rebuild it from `git log` first.
-> (2) The parse-harness run and the five pending deploys, both unchanged from the previous NEXT.
+> **Built today (native, all committed):** the bank rail's screens (`ConnectBankFlow`, Settings → Banks,
+> silent launch sync) on top of the Sep 11 core, and the Ask bar's router (`AskBar.route`). 77 tests pass;
+> the iOS app builds. **Not yet run against a real bank.** First device test: Revolut, because the web
+> build sends consent to system Safari (Revolut's final step uses pop-ups), and the native build uses a
+> web-auth session instead. If Revolut stalls there, that choice has to change.
+>
+> **Next build:** the Ask sheet itself: local search results, the `ask-finly` call (port `buildAIContext`),
+> then actions with undo and `ai_log` for the Log tab.
+>
+> **Blocked on Karan:** the parse-harness run and the five pending deploys (unchanged). **Decision needed:**
+> on a free-first launch, the native first screen cannot be the bank rail alone (it is paid). Either offer
+> both doors, or open the rail with the paywall. Until Flow 01 is native, the rail only appears in Settings,
+> once a backup has provided a profile.
 >
 > **Decided today:** the Ask bar replaces the Jade tab (Flow 05 amended). LangGraph is **not** adopted.
 > "Bring your own Enable Banking key" as a free beta is **not** pursued.
@@ -139,9 +149,43 @@ server-side state and LangSmith traces would break "chat history stays local" an
 rule. Revisit only if one question ever needs several dependent tool calls. The cheaper wins are to
 summarise older turns instead of dropping them, and to send a smaller context on simple questions.
 
-### Not done
-- git unusable (Xcode licence), so this entry was written without `git log`/`status`.
-- Nothing built, nothing to deploy from this session.
+### Git: the backlog is committed
+The Xcode licence was accepted mid-session. `git status` showed that **both the 2026-09-06 (eleventh)
+work and the whole 2026-09-11 session had never been committed.** Both are now committed
+(`2742945`, `d1f895c`), with today's docs in `0b1ea12`. The Sep 11 session still has no narrative
+entry of its own; its commit message is the record. It built the native core for the bank rail:
+`Cloud` (GoTrue sign-in + refresh, Keychain session), `BankAPI`, `BankSync` (the `syncBanks()` merge,
+ported), `StoreWrite`, and `Classifier`, checked against `classify_vectors.json`.
+
+### Built: the native bank rail screens (`293c858`)
+- `JadeCore/BankRail.swift` holds the decisions, with 9 tests:
+  - callback parsing (an error beats a code; a wrong scheme or host is invalid)
+  - the trust screen shows before the first bank only
+  - the bank filter (30 results)
+  - 6h staleness
+  - forget the consent session only when its last account is removed
+  - gate copy with no price
+  - `SupabaseConfig.production` (the publishable key, as in `web/config.js`)
+- `JadeUI/BankModel.swift` + `ConnectBankFlow.swift`:
+  - trust → sign-in → country, history and bank search → consent in a web-auth session →
+    finalize → upsert → first import of the new accounts only
+  - Settings → Banks lists connections, Sync now, add, disconnect (swipe) and sign out
+  - the root runs a silent sync on launch when data is 6h+ old
+- **The web-auth session uses `.shared`** (Safari cookies), with the `com.karan.finly` custom-scheme
+  callback. It is untested against Revolut (see NEXT).
+- **No sign-up natively:** sign-in only, using the account made on the web.
+- **Builds on a Mac:** `swift test` fails to codesign under `~/Documents` ("resource fork … detritus").
+  Pass `--scratch-path` outside Documents.
+
+### Built: the Ask bar router (`4f80d67`)
+`JadeCore/AskBar.swift` implements the Flow 05 §3 rule, with 10 tests:
+- **search:** a word-boundary merchant match, a category (key, spaced key, prefix or custom label),
+  an amount (whole input only; `1.234,56` → 1234.56), or a date (ISO, `03.09.`, month names EN/DE)
+- **ask:** a question or instruction opener (EN/DE), a trailing `?`, or more than 4 words
+- **noMatch:** anything else
+
+**Gap:** the German *category* names ("Lebensmittel") are not in the index yet. Only keys and custom
+labels are. Add them when the native app gets DE strings.
 
 ---
 
