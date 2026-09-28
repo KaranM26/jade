@@ -14,6 +14,10 @@ public struct JadeRootView: View {
     /// banner, or from a store that will not open. It is a sheet rather than a
     /// state change because there is something behind it to go back to.
     @State private var replacing = false
+    /// Flow 02 · the live bank rail. One model for the connect sheet and the
+    /// Settings section, so both always show the same connections.
+    @State private var bank = BankModel()
+    @State private var connecting = false
 
     /// The sample entry point, used by the preview and by a build with no store.
     public init(sample model: OverviewModel) {
@@ -95,6 +99,19 @@ public struct JadeRootView: View {
             }
         }
         .tint(Jade.forest)
+        .sheet(isPresented: $connecting) {
+            NavigationStack {
+                ConnectBankFlow(model: bank) { connecting = false }
+            }
+        }
+        .task {
+            // Web `autoSyncIfStale`: a silent sync when the newest bank data is
+            // 6h+ old. Never on sample data — those numbers are not anyone's.
+            guard sampleModel == nil else { return }
+            bank.onStoreChanged = { reloadFromStore() }
+            await bank.refresh()
+            if BankRail.isStale(bank.connections, now: Date()) { await bank.sync(silently: true) }
+        }
         .sheet(isPresented: $replacing) {
             NavigationStack {
                 ImportFlow(origin: .replacing, onCancel: { replacing = false }) { model in
@@ -103,6 +120,12 @@ public struct JadeRootView: View {
                 }
             }
         }
+    }
+
+    /// Rebuilds the Overview from disk after the bank rail wrote to the store.
+    func reloadFromStore() {
+        guard sampleModel == nil else { return }
+        state = AppState.initial()
     }
 
     @ViewBuilder func content(for t: Tab) -> some View {
@@ -119,9 +142,10 @@ public struct JadeRootView: View {
                 BrokenStore(why: why) { replacing = true }
             }
         case .settings:
-            SettingsScreen(hasStore: DeviceStore.hasStore,
+            SettingsScreen(hasStore: DeviceStore.hasStore, bank: bank,
+                           onConnect: { bank.begin(); connecting = true },
                            onReplace: { replacing = true },
-                           onClear: { try? DeviceStore.clear(); state = .needsImport })
+                           onClear: { try? DeviceStore.clear(); state = .needsImport; Task { await bank.refresh() } })
         default:
             NotBuiltYet(tab: t)
         }
@@ -153,12 +177,17 @@ struct BrokenStore: View {
 
 struct SettingsScreen: View {
     let hasStore: Bool
+    let bank: BankModel
+    let onConnect: () -> Void
     let onReplace: () -> Void
     let onClear: () -> Void
     @State private var confirming = false
 
     var body: some View {
         List {
+            // A bank needs a budget to land in: until Flow 01 is native, the
+            // profile comes from an imported backup, so the rail waits for one.
+            if hasStore { BankConnectionsSection(model: bank, onAdd: onConnect) }
             Section("Data") {
                 if hasStore {
                     Button("Replace with another backup", action: onReplace)
@@ -170,7 +199,7 @@ struct SettingsScreen: View {
             Section("About") {
                 LabeledContent("Store", value: hasStore ? "On this device, encrypted" : "Empty")
                 LabeledContent("Key", value: "Keychain, this device only")
-                Text("Nothing here is synced, uploaded, or backed up to iCloud. Removing the data removes the key with it.")
+                Text("Nothing here is uploaded or backed up to iCloud. A connected bank sends transactions to this phone; they go nowhere else. Removing the data removes the key with it.")
                     .font(.system(size: 12)).foregroundStyle(Jade.ink3)
             }
         }
