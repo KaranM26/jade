@@ -7,6 +7,14 @@ not cost** — that framing is settled, see §4.
 
 This plan supersedes the "on-device stays phase 2" line in the 2026-08-12 HANDOFF entry.
 
+> **Amended 2026-10-21 (Karan): full parity.** The native iOS **and** Android apps carry **every**
+> feature of the web app, with as close a look and feel as each platform allows. Android is no longer "a
+> different app". The web app is now the feature spec; the flow docs still decide behaviour where they
+> exist. The checklist is `docs/plans/PARITY_web_to_native.md`, generated from
+> `docs/plans/parity/parity_map.json` by `node scratchpad/verify_parity.mjs`. The script fails if a web
+> function has no row, so a feature cannot drop out of the port unnoticed. Phase 2's "start from the
+> flow docs, not from `web/app.html`" is superseded by this.
+
 ---
 
 ## 1. Three facts that changed since that entry was written
