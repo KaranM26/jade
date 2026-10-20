@@ -2,6 +2,18 @@
 
 _Last updated: 2026-10-21 (thirteenth)._
 
+> **▶ 2026-10-21 (thirteenth, latest): History is built natively, with its inline search.** The search field at
+> the top runs the same `AskBar.route` as the floating bar. A search filters the list in place (no chat). A
+> question becomes an "Ask Jade" row, and tapping it opens the Ask sheet with that question. Below the field
+> there is a cycle picker (current + 3), the cycle's totals, **Where it goes** against what is *usual* by this
+> day of the cycle, and every transaction in the cycle. **Where it goes is checked against
+> `history_vectors.json`** (`scratchpad/gen_history_vectors.mjs`, 10 scenarios, 11 cases), which lifts
+> `renderHistory()`'s slice and verdict lines verbatim. Two mutants fail it. 97 tests pass. Checked on the
+> simulator (`npm run sim -- --fresh`): +€13 groceries, +€59 shopping, "€59 more than usual on Shopping",
+> all hand-checked. **One deliberate difference from the web:** a delta that rounds to €0 is hidden (the
+> web prints "−€0"). **Not built:** the web's four charts, find & edit, category review, and the Flow 06 recap.
+> **No flow doc specifies the History layout:** this is a port of the web's content, not a designed screen.
+
 > **▶ 2026-10-21 (thirteenth, later): the native Ask sheet is built.** On Overview the bar opens a sheet
 > holding the local empty state, free local search, and Ask Jade (sign-in → `ask-finly`), with at most one
 > action applied, a before→after diff and a session-lived Undo. The Jade tab is now the **Log** (Changes,

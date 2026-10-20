@@ -7,6 +7,23 @@ import JadeCore
 /// looked at without importing a backup. Never compiled into a release build,
 /// and never touches a store that already exists.
 enum DebugSeed {
+    /// Three earlier cycles with a steady pattern, so History has a "usual"
+    /// to read the current cycle against.
+    static func earlierCycles(_ today: CalendarDay) -> [NewTransaction] {
+        (1...3).flatMap { back -> [NewTransaction] in
+            var y = today.year, m = today.month - back
+            while m < 1 { m += 12; y -= 1 }
+            func d(_ day: Int) -> String { CalendarDay(year: y, month: m, day: day).iso }
+            return [
+                NewTransaction(date: d(2), merchant: "BILLA DANKT 1234", amount: 38, category: "groceries"),
+                NewTransaction(date: d(4), merchant: "Cafe Central", amount: 52, category: "eating_out"),
+                NewTransaction(date: d(5), merchant: "Spotify AB", amount: 10.99, category: "subscriptions"),
+                NewTransaction(date: d(9), merchant: "Zara", amount: 30, category: "shopping"),
+                NewTransaction(date: d(18), merchant: "HOFER DANKT", amount: 55, category: "groceries"),
+            ]
+        }
+    }
+
     static func runIfRequested() {
         guard ProcessInfo.processInfo.arguments.contains("-JadeSeedDemo"), !DeviceStore.hasStore else { return }
         do {
@@ -25,7 +42,7 @@ enum DebugSeed {
                 NewTransaction(date: day(6), merchant: "HOFER DANKT", amount: 41.8, category: "groceries"),
                 NewTransaction(date: day(8), merchant: "Zara", amount: 89.0, category: "shopping"),
                 NewTransaction(date: day(9), merchant: "Pizza Mari", amount: 26.0, category: "eating_out"),
-            ], incomes: [], userID: nil)
+            ] + earlierCycles(today), incomes: [], userID: nil)
             try DeviceStore.save(db)
         } catch {
             print("DebugSeed failed: \(error)")

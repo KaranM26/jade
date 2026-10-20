@@ -1,0 +1,170 @@
+import Foundation
+
+// ══════════════════════════════════════════════════════════════════════
+// The History tab's numbers: one cycle's summary, its transactions, and
+// "Where it goes" — the category split read against what is USUAL for this
+// point in a cycle. Ported from renderHistory() / usualCats() /
+// cycleCatDaily() in web/app.html and checked against history_vectors.json
+// (scratchpad/gen_history_vectors.mjs), which lifts the web's inline slice
+// and verdict lines verbatim.
+//
+// Offsets match CycleBounds: 0 is the current cycle (the web's c4), 3 the
+// oldest shown (c1).
+// ══════════════════════════════════════════════════════════════════════
+
+public enum History {
+    public static let cyclesShown = 4
+
+    public struct Summary: Sendable, Equatable {
+        public let offset: Int
+        public let bounds: CycleBounds
+        public let days: CycleDays
+        public let spent: Double
+        public let budget: Double
+        public let income: Double
+        /// "Sept 1 – Sept 30", as the web labels a cycle.
+        public var period: String { AskContext.period(bounds) }
+    }
+
+    public static func summary(db: JadeDB, offset: Int, today: CalendarDay) -> Summary? {
+        guard let p = db.profile else { return nil }
+        let b = Budget(profile: p)
+        let bounds = CycleBounds.offset(offset, cycleDay: b.cycleDay, today: today)
+        let t = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds, budget: b, categoryKeys: db.categoryKeys)
+        return Summary(offset: offset, bounds: bounds, days: CycleDays.of(bounds, isCurrent: offset == 0, today: today),
+                       spent: t.spent, budget: b.viewBudget, income: t.income)
+    }
+
+    /// Every row in the cycle's window, newest first — excluded rows included,
+    /// because this is the list of what happened, not the spend total.
+    public static func transactions(db: JadeDB, offset: Int, today: CalendarDay) -> [Transaction] {
+        guard let p = db.profile else { return [] }
+        let bounds = CycleBounds.offset(offset, cycleDay: p.cycleDay, today: today)
+        return AskContext.loadOrder(db.transactions).filter { bounds.contains(iso: $0.date) }
+    }
+
+    // MARK: - Where it goes
+
+    public struct Slice: Sendable, Equatable {
+        /// nil for the merged "Smaller categories" slice, whose members are `keys`.
+        public let key: String?
+        public let keys: [String]?
+        public let label: String
+        public let total: Double
+        /// What this slice usually is by this day of a cycle; nil when unknowable.
+        public let usual: Double?
+    }
+
+    public enum Note: Sendable, Equatable {
+        case more(amount: Double, category: String)
+        case less(amount: Double, category: String)
+        case steady
+
+        public func sentence(currency cur: String) -> String {
+            switch self {
+            case .more(let a, let c): return "\(cur)\(JSNumber.toFixed(a, 0)) more than usual on \(c)"
+            case .less(let a, let c): return "\(cur)\(JSNumber.toFixed(a, 0)) less than usual on \(c)"
+            case .steady: return "Every category is close to its usual."
+            }
+        }
+    }
+
+    public struct WhereItGoes: Sendable, Equatable {
+        public let slices: [Slice]
+        public let total: Double
+        public let usual: [String: Double]?
+        public let note: Note?
+    }
+
+    public static func whereItGoes(db: JadeDB, offset: Int, today: CalendarDay) -> WhereItGoes? {
+        guard let p = db.profile else { return nil }
+        let b = Budget(profile: p)
+        let bounds = CycleBounds.offset(offset, cycleDay: b.cycleDay, today: today)
+        let t = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds, budget: b, categoryKeys: db.categoryKeys)
+        let dTotal = t.spent
+
+        struct Row { let i: Int; let key: String; let label: String; let total: Double }
+        var rows: [Row] = []
+        for (i, c) in AskContext.chartCategories(db: db, budget: b).enumerated() {
+            let v = t.byCategory[c.key] ?? 0
+            if v > 0 { rows.append(Row(i: i, key: c.key, label: c.label, total: v)) }
+        }
+        rows.sort { $0.total != $1.total ? $0.total > $1.total : $0.i < $1.i }     // JS sort is stable
+
+        var raw: [(key: String?, keys: [String]?, label: String, total: Double)] =
+            rows.map { (key: $0.key, keys: nil, label: $0.label, total: $0.total) }
+        let small = raw.filter { $0.total < dTotal * 0.03 }
+        if small.count > 1 {
+            // merge the tail — never as "Other", which is a real category
+            raw = raw.filter { $0.total >= dTotal * 0.03 }
+            raw.append((key: nil, keys: small.compactMap(\.key), label: "Smaller categories",
+                        total: (small.reduce(0) { $0 + $1.total } * 100).rounded() / 100))
+        }
+
+        let u = usual(db: db, offset: offset, today: today)
+        func usualFor(_ s: (key: String?, keys: [String]?, label: String, total: Double)) -> Double? {
+            guard let u else { return nil }
+            let keys = s.keys ?? (s.key.map { [$0] } ?? [])
+            guard !keys.isEmpty else { return nil }
+            return keys.reduce(0) { $0 + (u[$1] ?? 0) }
+        }
+        let slices = raw.map { Slice(key: $0.key, keys: $0.keys, label: $0.label, total: $0.total, usual: usualFor($0)) }
+
+        // the pinned annotation: the single biggest move, only if worth a sentence
+        let devs = slices.compactMap { s -> (Slice, Double, Double)? in
+            guard let us = s.usual, us > 0 else { return nil }
+            return (s, us, s.total - us)
+        }
+        var top: (Slice, Double, Double)?
+        for d in devs where top == nil || abs(d.2) > abs(top!.2) { top = d }   // first of equals wins, as a stable sort does
+        var note: Note?
+        if let (s, us, diff) = top, abs(diff) >= max(12, us * 0.12) {
+            note = diff > 0 ? .more(amount: abs(diff), category: s.label) : .less(amount: abs(diff), category: s.label)
+        } else if u != nil {
+            note = .steady
+        }
+        return WhereItGoes(slices: slices, total: dTotal, usual: u, note: note)
+    }
+
+    /// `usualCats(showCid)`: for each category, the average of the OTHER
+    /// complete cycles' cumulative spend at the same day index. nil when fewer
+    /// than two such cycles exist or none of them has any spending.
+    public static func usual(db: JadeDB, offset: Int, today: CalendarDay) -> [String: Double]? {
+        guard let p = db.profile else { return nil }
+        // c1, c2, c3 in that order (offsets 3, 2, 1), minus the one shown.
+        let ids = [3, 2, 1].filter { $0 != offset }
+        guard ids.count >= 2 else { return nil }
+        let series = ids.map { catDaily(transactions: db.transactions, bounds: CycleBounds.offset($0, cycleDay: p.cycleDay, today: today)) }
+        guard series.contains(where: { !$0.isEmpty }) else { return nil }
+        let shown = CycleDays.of(CycleBounds.offset(offset, cycleDay: p.cycleDay, today: today), isCurrent: offset == 0, today: today)
+        let day = (shown.isCurrent ? shown.passed : shown.total) - 1
+        var out: [String: Double] = [:]
+        var order: [String] = []
+        for s in series {
+            for (k, a) in s.sorted(by: { $0.key < $1.key }) {
+                if out[k] == nil { order.append(k) }
+                out[k, default: 0] += a[max(0, min(day, a.count - 1))]
+            }
+        }
+        for k in order { out[k] = out[k]! / Double(series.count) }
+        return out
+    }
+
+    /// `cycleCatDaily(c)`: per category, the running total of |amount| for
+    /// each day of the cycle (capped at 63 days, as the web is).
+    static func catDaily(transactions: [Transaction], bounds: CycleBounds) -> [String: [Double]] {
+        let n = min(bounds.end.serial - bounds.start.serial + 1, 63)
+        guard n > 0 else { return [:] }
+        var daily: [String: [Double]] = [:]
+        for t in transactions where t.excluded != true && bounds.contains(iso: t.date) {
+            guard let d = CalendarDay(iso: t.date) else { continue }
+            let i = d.serial - bounds.start.serial
+            guard i >= 0 && i < n else { continue }
+            daily[t.category, default: Array(repeating: 0, count: n)][i] += abs(t.amount)
+        }
+        return daily.mapValues { a in
+            var s = 0.0
+            return a.map { s += $0; return s }
+        }
+    }
+}
