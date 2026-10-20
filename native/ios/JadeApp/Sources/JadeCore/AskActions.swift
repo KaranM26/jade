@@ -1,0 +1,418 @@
+import Foundation
+
+// ══════════════════════════════════════════════════════════════════════
+// Flow 05 §4–5 · what Jade is allowed to change, and how it is undone.
+//
+// The model ends a reply with ONE fenced ```json block; `runAIActions()` in
+// web/app.html executes it. This ports the three actions that write the
+// profile (update_profile, set_charts_include_fixed, set_salary_timing) with
+// the web's guardrails field for field. The six others touch tables the
+// native store does not model yet; they are named, not silently dropped, so
+// the transcript never claims a change that did not happen.
+//
+// Every applied change is snapshotted before→after into the store's `ai_log`
+// table: that row is both the Undo and the Log tab's "Changes" list.
+// ══════════════════════════════════════════════════════════════════════
+
+/// Just enough JSON to hold a profile field's value on both sides of a change.
+public enum JSONValue: Codable, Equatable, Sendable {
+    case string(String), number(Double), bool(Bool), null
+    case array([JSONValue]), object([String: JSONValue])
+
+    public init(any: Any?) {
+        switch any {
+        case nil, is NSNull: self = .null
+        case let n as NSNumber where CFGetTypeID(n) == CFBooleanGetTypeID(): self = .bool(n.boolValue)
+        case let n as NSNumber: self = .number(n.doubleValue)
+        case let s as String: self = .string(s)
+        case let a as [Any]: self = .array(a.map { JSONValue(any: $0) })
+        case let o as [String: Any]: self = .object(o.mapValues { JSONValue(any: $0) })
+        default: self = .null
+        }
+    }
+
+    /// The `JSONSerialization` shape, for writing back into the raw store.
+    public var any: Any {
+        switch self {
+        case .string(let s): return s
+        case .number(let n): return n
+        case .bool(let b): return b
+        case .null: return NSNull()
+        case .array(let a): return a.map(\.any)
+        case .object(let o): return o.mapValues(\.any)
+        }
+    }
+
+    public init(from d: Decoder) throws {
+        let c = try d.singleValueContainer()
+        if c.decodeNil() { self = .null }
+        else if let b = try? c.decode(Bool.self) { self = .bool(b) }
+        else if let n = try? c.decode(Double.self) { self = .number(n) }
+        else if let s = try? c.decode(String.self) { self = .string(s) }
+        else if let a = try? c.decode([JSONValue].self) { self = .array(a) }
+        else { self = .object(try c.decode([String: JSONValue].self)) }
+    }
+    public func encode(to e: Encoder) throws {
+        var c = e.singleValueContainer()
+        switch self {
+        case .string(let s): try c.encode(s)
+        case .number(let n): try c.encode(n)
+        case .bool(let b): try c.encode(b)
+        case .null: try c.encodeNil()
+        case .array(let a): try c.encode(a)
+        case .object(let o): try c.encode(o)
+        }
+    }
+
+    /// `+v` in JS, for the guardrails: a number, or a fully numeric string.
+    var jsNumber: Double? {
+        switch self {
+        case .number(let n): return n.isFinite ? n : nil
+        case .string(let s):
+            let t = s.trimmingCharacters(in: .whitespaces)
+            return t.isEmpty ? 0 : Double(t).flatMap { $0.isFinite ? $0 : nil }
+        case .bool(let b): return b ? 1 : 0
+        case .null: return 0
+        default: return nil
+        }
+    }
+
+    /// `parseFloat(v)`: the leading numeric prefix of a string, or NaN → nil.
+    var parseFloat: Double? {
+        switch self {
+        case .number(let n): return n.isFinite ? n : nil
+        case .string(let s):
+            let t = s.trimmingCharacters(in: .whitespaces)
+            guard let r = t.range(of: #"^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?"#, options: .regularExpression) else { return nil }
+            return Double(t[r])
+        default: return nil
+        }
+    }
+
+    var stringValue: String? { if case .string(let s) = self { return s } else { return nil } }
+}
+
+/// One field Jade changed, as it was and as it became.
+public struct FieldChange: Codable, Equatable, Sendable {
+    public let field: String
+    public let before: JSONValue
+    public let after: JSONValue
+}
+
+/// A row of the store's `ai_log` table.
+public struct AILogEntry: Codable, Equatable, Sendable, Identifiable {
+    public let id: String
+    public let createdAt: String
+    public let question: String
+    public let changes: [FieldChange]
+    public var status: String          // "applied" | "reverted"
+
+    enum CodingKeys: String, CodingKey {
+        case id, question, changes, status
+        case createdAt = "created_at"
+    }
+}
+
+public enum AIAction: Equatable, Sendable {
+    case updateProfile(fields: [String: JSONValue], noted: [String])
+    case chartsIncludeFixed(Bool)
+    case salaryTiming(String?)
+    /// A real web action this build cannot run yet. Named in the thread.
+    case notYetOnPhone(String)
+
+    static let webOnly: Set<String> = ["add_pantry_items", "enable_module", "add_holdings",
+                                       "add_watchlist", "clean_subscriptions", "recategorize_merchant"]
+
+    /// `runAIActions()`'s front half: the first ```json block, parsed and
+    /// clamped. nil means "nothing to do" — no block, bad JSON, an unknown
+    /// action, or an update with no valid field. The web ignores those
+    /// silently and so does this (Flow 05 §9).
+    public static func parse(_ raw: String, currency cur: String) -> AIAction? {
+        guard let r = raw.range(of: #"```json\s*([\s\S]*?)```"#, options: .regularExpression) else { return nil }
+        let block = String(raw[r]).replacingOccurrences(of: #"^```json\s*"#, with: "", options: .regularExpression)
+            .replacingOccurrences(of: "```", with: "")
+        guard let obj = try? JSONSerialization.jsonObject(with: Data(block.utf8)) as? [String: Any] else { return nil }
+        let a = obj.mapValues { JSONValue(any: $0) }
+        guard case .string(let name)? = a["action"] else { return nil }
+
+        switch name {
+        case "set_salary_timing":
+            return .salaryTiming(a["timing"]?.stringValue == "month_end" ? "month_end" : nil)
+        case "set_charts_include_fixed":
+            let on = a["enabled"] == .bool(true) || a["enabled"] == .string("true")
+            return .chartsIncludeFixed(on)
+        case "update_profile":
+            var fields: [String: JSONValue] = [:]
+            var noted: [String] = []
+            func money(_ key: String, _ label: String) {
+                guard let v = a[key], v != .null, let n = v.jsNumber, n >= 0, n < 100000 else { return }
+                let cents = (n * 100).rounded() / 100        // Math.round(+v*100)/100
+                fields[key] = .number(cents)
+                noted.append("\(label) \(cur)\(JSNumber.string(cents))")
+            }
+            money("income", "income")
+            money("invest_goal", "invest goal")
+            if case .array(let list)? = a["fixed_expenses"] {
+                let fx: [(String, Double)] = list.prefix(20).compactMap { e in
+                    guard case .object(let o) = e else { return nil }
+                    let label = String(jsString(o["label"]).prefix(40)).trimmingCharacters(in: .whitespaces)
+                    let amount = max(0, min(50000, o["amount"]?.parseFloat ?? 0))
+                    return label.isEmpty ? nil : (label, amount)
+                }
+                fields["fixed_expenses"] = .array(fx.map { .object(["label": .string($0.0), "amount": .number($0.1)]) })
+                let shown = fx.map { "\($0.0) \(cur)\(JSNumber.string($0.1))" }.joined(separator: ", ")
+                noted.append("fixed costs: " + (shown.isEmpty ? "none" : shown))
+            }
+            return fields.isEmpty ? nil : .updateProfile(fields: fields, noted: noted)
+        default:
+            return webOnly.contains(name) ? .notYetOnPhone(name) : nil
+        }
+    }
+
+    /// `String(e.label||'')` for the values a label can arrive as.
+    static func jsString(_ v: JSONValue?) -> String {
+        switch v {
+        case .string(let s)?: return s
+        case .number(let n)?: return n == 0 ? "" : JSNumber.string(n)
+        case .bool(let b)?: return b ? "true" : ""
+        default: return ""
+        }
+    }
+}
+
+/// Prose the user reads: `deDash`, then the action block removed.
+public enum AskReply {
+    public static func prose(_ text: String) -> String {
+        deDash(text.trimmingCharacters(in: .whitespacesAndNewlines))
+            .replacingOccurrences(of: #"```json[\s\S]*?```"#, with: "", options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+    /// `deDash(s)`: an em dash with its surrounding space becomes ", ".
+    public static func deDash(_ s: String) -> String {
+        s.replacingOccurrences(of: #"\s*—\s*"#, with: ", ", options: .regularExpression)
+    }
+}
+
+public enum AskActions {
+    public struct Outcome: Sendable {
+        public let db: JadeDB
+        /// The log row written, when anything actually moved — the Undo handle.
+        public let entry: AILogEntry?
+        public let note: String
+    }
+
+    /// `runAIActions()`'s back half: one write to the store holding the change
+    /// AND its `ai_log` row, so a change can never exist without its undo.
+    public static func apply(_ action: AIAction, question: String, to db: JadeDB,
+                             now: Date = Date(), today: CalendarDay = .today()) throws -> Outcome {
+        let fields: [String: JSONValue]
+        switch action {
+        case .notYetOnPhone:
+            return Outcome(db: db, entry: nil, note: "That change can only be made in the web app for now. Nothing was changed here.")
+        case .salaryTiming(let t): fields = ["salary_timing": t.map(JSONValue.string) ?? .null]
+        case .chartsIncludeFixed(let on): fields = ["charts_include_fixed": .bool(on)]
+        case .updateProfile(let f, _): fields = f
+        }
+        guard db.profile != nil else {
+            return Outcome(db: db, entry: nil, note: "There is no budget on this phone yet, so nothing was changed.")
+        }
+        // runAIActions() keeps the order the fields were set in (income,
+        // invest goal, fixed costs); the revert note names the first one.
+        let order = ["income", "invest_goal", "fixed_expenses"]
+        let keys = order.filter { fields[$0] != nil } + fields.keys.filter { !order.contains($0) }.sorted()
+        let before = db.profileValues(keys)
+        let written = try db.settingProfileFields(fields)
+        let after = written.profileValues(keys)
+        // only fields that actually moved — a no-op write must not offer an undo
+        let moved = keys.filter { before[$0] != after[$0] }
+            .map { FieldChange(field: $0, before: before[$0] ?? .null, after: after[$0] ?? .null) }
+        var entry: AILogEntry?
+        var next = written
+        if !moved.isEmpty {
+            let row = AILogEntry(id: UUID().uuidString.lowercased(), createdAt: JadeDB.isoNow(now),
+                                 question: String(question.prefix(300)), changes: moved, status: "applied")
+            next = try written.appendingAILog(row)
+            entry = row
+        }
+        return Outcome(db: next, entry: entry, note: note(for: action, db: next, today: today))
+    }
+
+    /// Restores every `before` of an applied entry and marks it reverted —
+    /// one write, so the store never holds a reverted value with an
+    /// "applied" log row or the reverse.
+    public static func revert(entryID: String, in db: JadeDB) throws -> (db: JadeDB, note: String) {
+        guard let entry = db.aiLog.first(where: { $0.id == entryID }), entry.status == "applied" else {
+            throw StoreWriteError.rowNotFound(entryID)
+        }
+        var fields: [String: JSONValue] = [:]
+        for c in entry.changes { fields[c.field] = c.before }
+        let restored = try db.settingProfileFields(fields).settingAILogStatus(id: entryID, to: "reverted")
+        let cur = AskContext.currencySymbol(db.profile?.currency)
+        let first = entry.changes[0]
+        return (restored, "Reverted. \(fieldLabel(first.field, cur: cur)) is back to \(format(first.before, field: first.field, cur: cur)).")
+    }
+
+    // MARK: - The confirmation copy, ported from runAIActions()
+
+    static func note(for action: AIAction, db: JadeDB, today: CalendarDay) -> String {
+        let p = db.profile!
+        let b = Budget(profile: p)
+        let cur = AskContext.currencySymbol(p.currency)
+        switch action {
+        case .salaryTiming(let t):
+            guard t != nil else { return "✓ Salary timing reset: income is expected any time in the cycle." }
+            let due = AskContext.lastWorkingDay(year: today.year, month: today.month)
+            return "✓ Noted: your salary lands on the last working day of the month. The overview won’t flag low income before it’s due (this month: \(due.day) \(AskContext.shortMonths[due.month - 1]))."
+        case .chartsIncludeFixed(let on):
+            return on
+                ? "✓ Charts now include your fixed costs (\(cur)\(JSNumber.toFixed(b.fixed, 0))/mo) in cycle totals. The budget bar compares against income minus invest goal (\(cur)\(JSNumber.toFixed(b.viewBudget, 0))). You can flip this back by asking me."
+                : "✓ Charts are back to discretionary spending only; fixed costs are tracked separately again."
+        case .updateProfile(_, let noted):
+            return "✓ Updated your profile: \(noted.joined(separator: "; ")). New discretionary budget: \(cur)\(JSNumber.toFixed(b.ccBudget, 2))/cycle."
+        case .notYetOnPhone:
+            return ""
+        }
+    }
+
+    /// `chat.action.diff`: "{field}: {before} → {after}", one line per field.
+    public static func diffLine(_ c: FieldChange, cur: String) -> String {
+        "\(fieldLabel(c.field, cur: cur)): \(format(c.before, field: c.field, cur: cur)) → \(format(c.after, field: c.field, cur: cur))"
+    }
+
+    public static func fieldLabel(_ key: String, cur: String) -> String {
+        let c = cur.trimmingCharacters(in: .whitespaces)
+        switch key {
+        case "income": return "Monthly income (\(c))"
+        case "invest_goal": return "Investment goal (\(c)/month)"
+        case "cycle_day": return "Cycle starts on"
+        case "fixed_expenses": return "Fixed costs"
+        case "charts_include_fixed": return "Fixed costs in totals"
+        case "salary_timing": return "Salary timing"
+        default: return key.replacingOccurrences(of: "_", with: " ")
+        }
+    }
+
+    /// `aiFmt(v)`, except for lists: the web prints a fixed-cost list as
+    /// "[object Object]"; this names each one.
+    public static func format(_ v: JSONValue, field: String, cur: String) -> String {
+        switch v {
+        case .null: return "—"
+        case .string(let s) where s.isEmpty: return "—"
+        case .string("month_end") where field == "salary_timing": return "end of month"
+        case .string(let s): return s
+        case .bool(let b): return b ? "on" : "off"
+        case .number(let n): return cur + JSNumber.toFixed(n, 0)
+        case .array(let items):
+            let parts = items.compactMap { item -> String? in
+                guard case .object(let o) = item, case .string(let l)? = o["label"] else { return nil }
+                return "\(l) \(cur)\(JSNumber.string(o["amount"]?.jsNumber ?? 0))"
+            }
+            return parts.isEmpty ? "none" : parts.joined(separator: ", ")
+        case .object: return "—"
+        }
+    }
+}
+
+// MARK: - The empty state (G7), all local, never a call
+
+public struct AskEmptyState: Sendable, Equatable {
+    public let opener: String
+    public let questions: [String]
+    /// Things that CHANGE the app. Each one leads to an action this build can
+    /// run — unlike the web's two, which have no handler (see HANDOFF).
+    public let tasks: [String]
+    public let hasData: Bool
+
+    public static func make(db: JadeDB, today: CalendarDay) -> AskEmptyState {
+        guard let p = db.profile else {
+            return AskEmptyState(opener: "Nothing has landed yet this cycle, so there’s nothing to read into.",
+                                 questions: [], tasks: [], hasData: false)
+        }
+        let b = Budget(profile: p)
+        let cur = AskContext.currencySymbol(p.currency)
+        let bounds = CycleBounds.offset(0, cycleDay: b.cycleDay, today: today)
+        let t = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds,
+                             budget: b, categoryKeys: db.categoryKeys)
+        let hasData = !db.transactions.isEmpty
+        var opener = "Nothing has landed yet this cycle, so there’s nothing to read into."
+        if hasData {
+            let d = CycleDays.of(bounds, isCurrent: true, today: today)
+            let fixAdj = b.chartsIncludeFixed ? b.fixed : 0
+            let raw = (t.spent - fixAdj) - (b.viewBudget - fixAdj) * Double(d.passed) / Double(d.total)
+            let pacer = (raw + 0.5).rounded(.down)                     // Math.round
+            let amt = cur + JSNumber.toFixed(abs(pacer), 0)
+            opener = pacer > 0 ? "You’re \(amt) behind pace with \(d.left) days left."
+                               : "You’re \(amt) ahead of pace with \(d.left) days left."
+        }
+        let cats = AskContext.chartCategories(db: db, budget: b)
+        let top = cats.enumerated()
+            .compactMap { i, c -> (Int, String, Double)? in
+                let v = t.byCategory[c.key] ?? 0
+                return v > 0 ? (i, c.label, v) : nil
+            }
+            .sorted { $0.2 != $1.2 ? $0.2 > $1.2 : $0.0 < $1.0 }
+            .first
+        var qs: [String] = []
+        if let top { qs.append("Why is \(top.1) so high this cycle?") }
+        qs.append("What’s still to leave my account this cycle?")
+        qs.append("Am I on track for the rest of this cycle?")
+
+        var tasks: [String] = []
+        tasks.append(b.chartsIncludeFixed ? "Show my spending without fixed costs" : "Include my fixed costs in the totals")
+        if p.salaryTiming != "month_end" { tasks.append("My salary arrives at the end of the month") }
+        tasks.append("Update my income or fixed costs")
+        return AskEmptyState(opener: opener, questions: Array(qs.prefix(3)), tasks: Array(tasks.prefix(2)), hasData: hasData)
+    }
+}
+
+// MARK: - Store edits: raw profile fields and the ai_log table
+
+extension JadeDB {
+    /// The current values of named profile fields, straight from the raw row,
+    /// so a field the app does not model still snapshots exactly.
+    public func profileValues(_ keys: [String]) -> [String: JSONValue] {
+        guard let object = try? JSONSerialization.jsonObject(with: plaintext) as? [String: Any],
+              let row = Self.table(object, "profiles").first else { return [:] }
+        var out: [String: JSONValue] = [:]
+        for k in keys { out[k] = JSONValue(any: row[k]) }
+        return out
+    }
+
+    /// Writes fields into the first profile row. `.null` writes JSON null —
+    /// unlike `settingProfile`, which cannot clear a field.
+    public func settingProfileFields(_ fields: [String: JSONValue]) throws -> JadeDB {
+        let edited = try StoreWrite.apply(to: plaintext) { object in
+            var table = Self.table(object, "profiles")
+            guard !table.isEmpty else { throw StoreWriteError.rowNotFound("profiles[0]") }
+            for (k, v) in fields { table[0][k] = v.any }
+            object["profiles"] = table
+        }
+        return try JadeDB(plaintext: edited)
+    }
+
+    public func appendingAILog(_ entry: AILogEntry) throws -> JadeDB {
+        let row = try Self.asDict(entry)
+        let edited = try StoreWrite.apply(to: plaintext) { object in
+            object["ai_log"] = Self.table(object, "ai_log") + [row]
+        }
+        return try JadeDB(plaintext: edited)
+    }
+
+    public func settingAILogStatus(id: String, to status: String) throws -> JadeDB {
+        let edited = try StoreWrite.apply(to: plaintext) { object in
+            var table = Self.table(object, "ai_log")
+            guard let i = table.firstIndex(where: { ($0["id"] as? String) == id }) else { throw StoreWriteError.rowNotFound(id) }
+            table[i]["status"] = status
+            object["ai_log"] = table
+        }
+        return try JadeDB(plaintext: edited)
+    }
+
+    /// The Log tab's "Changes", newest first. Decoded on demand rather than in
+    /// `init` so a malformed log can never stop the store from opening.
+    public var aiLog: [AILogEntry] {
+        struct Raw: Decodable { let ai_log: [Failable<AILogEntry>]? }
+        let rows = (try? JSONDecoder().decode(Raw.self, from: plaintext))?.ai_log?.compactMap(\.value) ?? []
+        return rows.reversed()
+    }
+}

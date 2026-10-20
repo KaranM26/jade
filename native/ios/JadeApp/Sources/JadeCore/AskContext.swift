@@ -1,0 +1,174 @@
+import Foundation
+
+// ══════════════════════════════════════════════════════════════════════
+// Flow 05 §6 · the one place the product sends financial data anywhere.
+//
+// Port of `buildAIContext()` in web/app.html: a computed SUMMARY, never the
+// ledger. Checked line for line against context_vectors.json, generated from
+// the real JS by scratchpad/gen_context_vectors.mjs.
+//
+// The native store does not decode every table the web reads yet (pantry,
+// holdings, debts, upcoming, watchlist, modules, moods), so those lines are
+// left OUT, which narrows what leaves the device and never widens it. Every
+// line that IS sent is byte-identical to the web's. Any widening of this
+// context is a privacy-policy change, not a refactor: it is Karan's call.
+// ══════════════════════════════════════════════════════════════════════
+
+public enum AskContext {
+
+    /// Lines the web sends that this port deliberately does not, by prefix.
+    /// The vector test removes exactly these from the JS output and then
+    /// demands equality, so a new omission has to be declared here to pass.
+    public static let omittedLinePrefixes = ["Available app modules the assistant can enable:"]
+
+    public static func build(db: JadeDB, today: CalendarDay) -> String? {
+        guard let p = db.profile else { return nil }
+        let b = Budget(profile: p)
+        let cur = currencySymbol(p.currency)
+        var lines: [String] = []
+
+        var demo = "User demographics: country \(countries[p.country ?? ""] ?? p.country ?? "undefined"), currency \(p.currency ?? "undefined")"
+        if let a = p.ageBand, !a.isEmpty { demo += ", age \(a)" }
+        if let g = p.goal, !g.isEmpty { demo += ", primary goal: \(goals[g] ?? g)" }
+        demo += ". Use the \(p.currency ?? "undefined") currency and norms of their country in answers."
+        lines.append(demo)
+
+        let fx = b.fixedExpenses.map { "\($0.label) \(cur)\(JSNumber.string($0.amount))" }.joined(separator: ", ")
+        lines.append("User profile: income \(cur)\(JSNumber.string(b.income))/mo, fixed costs: \(fx.isEmpty ? "none set" : fx) (total \(cur)\(JSNumber.string(b.fixed))), invest goal \(cur)\(JSNumber.string(b.investGoal)). Discretionary cycle budget: \(cur)\(JSNumber.toFixed(b.ccBudget, 2)) (billing cycle starts day \(b.cycleDay)).")
+
+        if b.chartsIncludeFixed {
+            lines.append("Chart setting: fixed costs ARE blended into the cycle totals and charts below (budget shown is income minus invest goal, \(cur)\(JSNumber.toFixed(b.viewBudget, 0))).")
+        } else {
+            lines.append("Chart setting: fixed costs are NOT included in cycle totals/charts (discretionary only). The user can ask you to change this.")
+        }
+        if p.salaryTiming == "month_end" {
+            lines.append("Salary timing: the user is paid on the LAST WORKING DAY of the month (this month: \(lastWorkingDay(year: today.year, month: today.month).iso)). Low income figures before that date are normal and expected, never a concern.")
+        }
+
+        // computeCycles(): c1 (three back) … c4 (current), oldest first.
+        let cats = chartCategories(db: db, budget: b)
+        for offset in stride(from: 3, through: 0, by: -1) {
+            let bounds = CycleBounds.offset(offset, cycleDay: b.cycleDay, today: today)
+            let t = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds,
+                                 budget: b, categoryKeys: db.categoryKeys)
+            let top = breakdown(cats: cats, totals: t.byCategory, cur: cur)
+            lines.append("\(offset == 0 ? "CURRENT cycle" : "Cycle") (\(period(bounds))): spent \(cur)\(JSNumber.toFixed(t.spent, 0)) of \(cur)\(JSNumber.toFixed(b.viewBudget, 0)) budget, income \(cur)\(JSNumber.toFixed(t.income, 0)). Breakdown: \(top.isEmpty ? "none" : top).")
+        }
+        let d = CycleDays.of(CycleBounds.offset(0, cycleDay: b.cycleDay, today: today), isCurrent: true, today: today)
+        lines.append("Today is day \(d.passed) of \(d.total) in the current cycle (\(d.left) days left).")
+
+        // TX is loaded `.order('date', desc)`; the filter is category only — it
+        // does NOT skip excluded rows (a known web quirk, mirrored, see HANDOFF).
+        let groceries = loadOrder(db.transactions).filter { $0.category == "groceries" }.prefix(10)
+            .map { "\($0.merchant) \(cur)\(JSNumber.toFixed($0.amount, 0)) (\($0.date))" }
+            .joined(separator: ", ")
+        if !groceries.isEmpty { lines.append("Recent grocery purchases: \(groceries).") }
+        return lines.joined(separator: "\n")
+    }
+
+    // MARK: - The pieces it reads
+
+    /// `chartCats()`: built-ins, then custom, then Fixed costs when blended.
+    static func chartCategories(db: JadeDB, budget: Budget) -> [(key: String, label: String)] {
+        var out = Categories.builtIn.map { (key: $0, label: Categories.label($0)) }
+        out += db.customCategories.map { (key: $0.key, label: $0.label) }
+        if budget.chartsIncludeFixed { out.append((key: Categories.fixedCostsKey, label: "Fixed costs")) }
+        return out
+    }
+
+    /// `top` in buildAIContext: chart categories with spend, largest first.
+    static func breakdown(cats: [(key: String, label: String)], totals: [String: Double], cur: String) -> String {
+        struct Row { let index: Int; let label: String; let total: Double }
+        var rows: [Row] = []
+        for (i, c) in cats.enumerated() {
+            let total = totals[c.key] ?? 0
+            if total > 0 { rows.append(Row(index: i, label: c.label, total: total)) }
+        }
+        // JS sort is stable: equal totals keep chart order.
+        rows.sort { a, b in a.total != b.total ? a.total > b.total : a.index < b.index }
+        return rows.map { "\($0.label) \(cur)\(JSNumber.toFixed($0.total, 0))" }.joined(separator: ", ")
+    }
+
+    /// Date-descending, stable over the store's own order.
+    static func loadOrder(_ tx: [Transaction]) -> [Transaction] {
+        tx.enumerated().sorted { $0.element.date != $1.element.date ? $0.element.date > $1.element.date : $0.offset < $1.offset }
+            .map(\.element)
+    }
+
+    /// `"Sept 1 – Sept 30"`. The short names are the ones Node's ICU gives for
+    /// `en-AT` (the vectors' source) — Apple's formatter says "Sep", so the list
+    /// is written out rather than formatted.
+    static let shortMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"]
+    static func period(_ b: CycleBounds) -> String {
+        "\(shortMonths[b.start.month - 1]) \(b.start.day) – \(shortMonths[b.end.month - 1]) \(b.end.day)"
+    }
+
+    /// `lastWorkingDay(y,m)`: the month's last day, stepped back off a weekend.
+    static func lastWorkingDay(year: Int, month: Int) -> CalendarDay {
+        var day = CalendarDay.rolled(year: year, month: month + 1, day: 0)
+        while true {
+            // 1970-01-01 (serial of its own) was a Thursday.
+            let weekday = ((day.serial - CalendarDay(year: 1970, month: 1, day: 1).serial) % 7 + 7 + 4) % 7 // 0 = Sunday
+            if weekday != 0 && weekday != 6 { return day }
+            day = CalendarDay(serial: day.serial - 1)
+        }
+    }
+
+    /// `CURRENCY_SYMBOLS[P.currency] || ((P.currency||'EUR')+' ')`.
+    public static func currencySymbol(_ code: String?) -> String {
+        if let code, let s = currencySymbols[code] { return s }
+        return (code ?? "EUR") + " "
+    }
+    static let currencySymbols = ["EUR": "€", "USD": "$", "GBP": "£", "CHF": "CHF ", "SEK": "kr ", "DKK": "kr ",
+                                  "NOK": "kr ", "PLN": "zł ", "CZK": "Kč ", "HUF": "Ft ", "RON": "lei ",
+                                  "ISK": "kr ", "CAD": "$", "AUD": "$", "INR": "₹"]
+    static let goals = ["budgeting": "Get spending under control", "saving": "Build savings",
+                        "debt": "Pay off debt", "investing": "Start investing"]
+    static let countries: [String: String] = Dictionary(uniqueKeysWithValues: BankRail.countries.map { ($0.code, $0.name) } + [("OTHER", "Other")])
+}
+
+extension Categories {
+    /// `CATS[].label` — the English names the context and the chips use.
+    public static func label(_ key: String) -> String {
+        ["eating_out": "Eating out", "groceries": "Groceries", "subscriptions": "Subscriptions",
+         "shopping": "Shopping", "travel": "Travel", "fitness": "Fitness", "gambling": "Gambling",
+         "gaming": "Gaming", "gifting": "Gifting", "other": "Other"][key] ?? key
+    }
+}
+
+/// JavaScript's number-to-string rules, where the context depends on them.
+public enum JSNumber {
+    /// `${n}` — integers print without a fraction; anything else uses the
+    /// shortest round-tripping form, which Swift's `description` shares.
+    public static func string(_ x: Double) -> String {
+        if x == x.rounded(), abs(x) < 1e21 { return x == 0 ? "0" : String(Int64(x)) }
+        return x.description
+    }
+
+    /// `Number.prototype.toFixed`: on an exact tie it picks the LARGER
+    /// magnitude (12.5 → "13"), where printf rounds half-to-even (→ "12").
+    /// Works on the double's exact decimal expansion, so a value like 1.005
+    /// (really 1.00499…) rounds down exactly as the JS does.
+    public static func toFixed(_ x: Double, _ digits: Int) -> String {
+        let neg = x < 0                                      // JS: (-0.4).toFixed(0) is "-0", (-0).toFixed(0) is "0"
+        let exact = String(format: "%.60f", abs(x))          // the binary value, written out
+        let parts = exact.split(separator: ".", omittingEmptySubsequences: false)
+        var intDigits = Array(parts[0]).map { Int(String($0))! }
+        let frac = Array(parts.count > 1 ? parts[1] : "").map { Int(String($0))! }
+        var keep = Array(frac.prefix(digits))
+        let rest = Array(frac.dropFirst(digits))
+        if let first = rest.first, first >= 5 {               // >= half (ties included) → round up
+            var i = keep.count - 1
+            var carry = 1
+            while carry == 1 && i >= 0 { keep[i] += 1; if keep[i] == 10 { keep[i] = 0; i -= 1 } else { carry = 0 } }
+            if carry == 1 {
+                var j = intDigits.count - 1
+                while carry == 1 && j >= 0 { intDigits[j] += 1; if intDigits[j] == 10 { intDigits[j] = 0; j -= 1 } else { carry = 0 } }
+                if carry == 1 { intDigits.insert(1, at: 0) }
+            }
+        }
+        let intStr = intDigits.map(String.init).joined()
+        let body = digits > 0 ? intStr + "." + keep.map(String.init).joined() : intStr
+        return (neg ? "-" : "") + body
+    }
+}
