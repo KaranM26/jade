@@ -1,6 +1,16 @@
 # Jade — project handoff / current state
 
-_Last updated: 2026-09-28 (twelfth)._
+_Last updated: 2026-10-21 (thirteenth)._
+
+> **▶ 2026-10-21 (thirteenth).** **One command installs the native app on the phone:** `npm run phone`
+> (`native/ios/install-on-phone.sh`). It finds the plugged-in iPhone, builds and signs with team
+> `6Q27455MMV` (the one `ios/App` uses; override with `JADE_TEAM`), installs "Jade Native" beside the
+> Capacitor build and opens it. The signed device build is verified. The install itself is **not**: the
+> phone (iOS 27.0.1) was disconnected. **Flow 05 amended:** one rule, two places to type. The floating bar
+> shows on Overview and Invest; History gets an inline `.searchable` field that filters in place.
+> **The native floor is now iOS 26.1**, for `tabViewBottomAccessory(isEnabled:)`. assistant-ui is not
+> adopted: no Swift surface, and its hosted persistence stores threads server-side.
+> **Next build unchanged:** the Ask sheet, then History.
 
 > **▶ NEXT (after 2026-09-28, twelfth).** **The Enable Banking quote is in hand (since 2026-08-12) and
 > decides the tier structure: live bank sync cannot be free.** The startup offer is €500/mo in year 1
