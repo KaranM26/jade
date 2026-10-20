@@ -27,11 +27,17 @@ public enum AskContext {
         let cur = currencySymbol(p.currency)
         var lines: [String] = []
 
-        var demo = "User demographics: country \(countries[p.country ?? ""] ?? p.country ?? "undefined"), currency \(p.currency ?? "undefined")"
-        if let a = p.ageBand, !a.isEmpty { demo += ", age \(a)" }
-        if let g = p.goal, !g.isEmpty { demo += ", primary goal: \(goals[g] ?? g)" }
-        demo += ". Use the \(p.currency ?? "undefined") currency and norms of their country in answers."
-        lines.append(demo)
+        // Only what is set — an unset country or currency is left out rather than
+        // sent as "undefined" (fixed on both sides 2026-10-21). EUR is the same
+        // fallback the currency symbol uses.
+        let curCode = (p.currency?.isEmpty == false ? p.currency : nil) ?? "EUR"
+        let hasCountry = p.country?.isEmpty == false
+        var parts: [String] = []
+        if hasCountry, let c = p.country { parts.append("country \(countries[c] ?? c)") }
+        parts.append("currency \(curCode)")
+        if let a = p.ageBand, !a.isEmpty { parts.append("age \(a)") }
+        if let g = p.goal, !g.isEmpty { parts.append("primary goal: \(goals[g] ?? g)") }
+        lines.append("User demographics: \(parts.joined(separator: ", ")). Use the \(curCode) currency\(hasCountry ? " and norms of their country" : "") in answers.")
 
         let fx = b.fixedExpenses.map { "\($0.label) \(cur)\(JSNumber.string($0.amount))" }.joined(separator: ", ")
         lines.append("User profile: income \(cur)\(JSNumber.string(b.income))/mo, fixed costs: \(fx.isEmpty ? "none set" : fx) (total \(cur)\(JSNumber.string(b.fixed))), invest goal \(cur)\(JSNumber.string(b.investGoal)). Discretionary cycle budget: \(cur)\(JSNumber.toFixed(b.ccBudget, 2)) (billing cycle starts day \(b.cycleDay)).")
@@ -57,9 +63,9 @@ public enum AskContext {
         let d = CycleDays.of(CycleBounds.offset(0, cycleDay: b.cycleDay, today: today), isCurrent: true, today: today)
         lines.append("Today is day \(d.passed) of \(d.total) in the current cycle (\(d.left) days left).")
 
-        // TX is loaded `.order('date', desc)`; the filter is category only — it
-        // does NOT skip excluded rows (a known web quirk, mirrored, see HANDOFF).
-        let groceries = loadOrder(db.transactions).filter { $0.category == "groceries" }.prefix(10)
+        // TX is loaded `.order('date', desc)`. Excluded rows (transfers, card
+        // bills) are not purchases — fixed on both sides 2026-10-21.
+        let groceries = loadOrder(db.transactions).filter { $0.category == "groceries" && $0.excluded != true }.prefix(10)
             .map { "\($0.merchant) \(cur)\(JSNumber.toFixed($0.amount, 0)) (\($0.date))" }
             .joined(separator: ", ")
         if !groceries.isEmpty { lines.append("Recent grocery purchases: \(groceries).") }

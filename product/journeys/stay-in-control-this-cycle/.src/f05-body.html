@@ -68,7 +68,7 @@
 <tbody>
 <tr><td><strong>The opener</strong></td><td>One observation about this cycle: “You’re about €60 ahead of pace with 9 days to go.”</td><td><code>planCalc()</code> + cycle totals. <strong>Zero cost, no network.</strong></td></tr>
 <tr><td><strong>Three questions</strong></td><td>Drawn from the actual state: the largest category, the nearest fixed cost, the biggest change since last cycle</td><td>Local aggregation. Templated, not generated.</td></tr>
-<tr><td><strong>Two tasks</strong></td><td>Named actions rather than questions — “Set a weekly grocery limit”, “Move what’s left to savings”</td><td>Each maps to an existing <code>runAIActions()</code> handler</td></tr>
+<tr><td><strong>Two tasks</strong></td><td>Named actions rather than questions, picked from the cycle’s state — “Include my fixed costs in the totals” (or the reverse), “My salary arrives at the end of the month”, “Update my income or fixed costs”</td><td>Each leads to a <code>runAIActions()</code> handler: <code>set_charts_include_fixed</code>, <code>set_salary_timing</code>, <code>update_profile</code>. <em>Corrected 2026-10-21:</em> the two originally specified here (a weekly category limit, a move to savings) had no handler, so they could only ever produce prose. A real category limit is a new action, and needs a decision first.</td></tr>
 </tbody></table></div>
 <p>The distinction between a question and a task is the whole differentiator made visible: <em>questions get answers, tasks change the app</em>. Naming the tasks separately is what tells the user that the second kind exists.</p>
 
@@ -99,7 +99,9 @@
 <tbody>
 <tr><td><code>chat.opener</code></td><td>“You’re {amt} {ahead|behind} pace with {n} days left.”</td><td>Computed locally. Never a greeting — a fact.</td></tr>
 <tr><td><code>chat.q.category</code></td><td>“Why is {category} so high this cycle?”</td><td>Templated from the actual largest mover.</td></tr>
-<tr><td><code>chat.task.limit</code></td><td>“Set a weekly limit for {category}”</td><td>Task, not question. Maps to an existing handler.</td></tr>
+<tr><td><code>chat.task.fixedOn</code> / <code>.fixedOff</code></td><td>“Include my fixed costs in the totals” / “Show my spending without fixed costs”</td><td>Task, not question. <code>set_charts_include_fixed</code>.</td></tr>
+<tr><td><code>chat.task.salary</code></td><td>“My salary arrives at the end of the month”</td><td>Offered until it is set. <code>set_salary_timing</code>.</td></tr>
+<tr><td><code>chat.task.profile</code></td><td>“Update my income or fixed costs”</td><td><code>update_profile</code>.</td></tr>
 <tr><td><code>chat.disclaimer</code></td><td>“{app} works from your own numbers and can make mistakes. It will always show you what it changes.”</td><td>Persistent, under the input. The second clause is the promise the undo keeps.</td></tr>
 <tr><td><code>chat.action.diff</code></td><td>“{field}: {before} → {after}”</td><td>One line per changed field.</td></tr>
 <tr><td><code>chat.action.undo</code></td><td>“Undo”</td><td>Present until the session ends.</td></tr>

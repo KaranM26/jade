@@ -108,7 +108,7 @@ const SCENARIOS = [
     tx: desc([tx('2026-09-02', 12.5, 'eating_out', 'Kebab'), tx('2026-09-03', 2.5, 'groceries', 'Spar'),
               tx('2026-09-04', 0.5, 'other', 'Kiosk')]) },
 
-  { name: 'excluded', why: 'excluded rows are neither spend nor income, but a grocery row still lists',
+  { name: 'excluded', why: 'excluded rows are neither spend, income, nor a listed purchase (fixed 2026-10-21)',
     today: '2026-09-18', profile: P(),
     tx: desc([tx('2026-09-05', 200), tx('2026-09-06', 900, 'groceries', 'Transfer', { excluded: true })]) },
 ];

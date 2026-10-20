@@ -2,6 +2,20 @@
 
 _Last updated: 2026-10-21 (thirteenth)._
 
+> **▶ 2026-10-21 (thirteenth, final): the five web Ask bugs are fixed, web and native together.** Gate:
+> `node scratchpad/verify_web_ask_bugs.mjs`. It was written first and failed 6 of 10 on the old code; 10/10
+> now. (1) excluded rows no longer listed as grocery purchases in the context; (2) an unset country or
+> currency is left out instead of sent as "undefined" (a complete profile's line is byte-identical);
+> (3) the Undo diff names fixed costs ("Rent €780"), and an empty list reads "none". That one was a sixth
+> bug the gate caught: `aiFmt([])` printed "€0"; (4) `JSON.stringify` instead of `String()` in the
+> moved-fields check, so a same-length fixed-cost edit now gets its undo; (5) the empty state's tasks are
+> ones `runAIActions()` can carry out. New `chat.task.fixedOn/fixedOff/salary/profile` in EN+DE;
+> `chat.task.limit/save` removed. Flow 05 corrected. Native `AskContext` changed in step and the vectors
+> were regenerated from the fixed JS (no "undefined" anywhere). Checked in the browser on `?demo=1`, EN and
+> DE, and `checkStrings()` is clean. Also repaired: `verify_native_spine.mjs`, red since 2026-09-06 because
+> it looked for `JadeCore.Transaction` in a file the code had moved out of.
+> **To ship:** `web/app.html` only. No edge function, no SQL.
+
 > **▶ 2026-10-21 (thirteenth, latest): History is built natively, with its inline search.** The search field at
 > the top runs the same `AskBar.route` as the floating bar. A search filters the list in place (no chat). A
 > question becomes an "Ask Jade" row, and tapping it opens the Ask sheet with that question. Below the field
@@ -20,7 +34,7 @@ _Last updated: 2026-10-21 (thirteenth)._
 > read from the new `ai_log` store table). 95 tests pass, and it was checked on the simulator: bar on
 > Overview only; opener €735 ahead (hand-checked); "billa" → 1 row, no chat; "why is billa…" → "Ask Jade"
 > → sign-in. **Not yet seen:** a real answer or a real action, because that needs Karan signed in.
-> **Web bugs found while porting (not fixed — both sides must change together):**
+> **Web bugs found while porting: ALL FIXED later the same day (see the entry above), both sides together:**
 > 1. `buildAIContext` lists *excluded* rows under "Recent grocery purchases".
 > 2. A profile with no country or currency sends `country undefined, currency undefined`.
 > 3. The web Undo diff prints a fixed-cost list as `[object Object]`.

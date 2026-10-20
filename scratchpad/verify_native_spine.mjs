@@ -9,7 +9,7 @@
 //
 // So this checks the one thing `swift test` structurally cannot: that the
 // committed vectors still match the JS as it stands right now.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
 let fail = 0;
@@ -62,7 +62,10 @@ const core = readFileSync('native/ios/JadeApp/Sources/JadeCore/Model.swift', 'ut
 // only assert the removal did not leave a stale copy behind on either side.
 is(!/residence permit/.test(core) && !v.catKeys.includes('residence permit'),
    'no stale copy of the removed personal category survives in either build');
-const ui = readFileSync('native/ios/JadeApp/Sources/JadeUI/OverviewScreen.swift', 'utf8');
+// Every JadeUI file, not one: the qualified use moved out of OverviewScreen
+// into JadeRootView's preview on 2026-09-06, and this check went red with it.
+const uiDir = 'native/ios/JadeApp/Sources/JadeUI';
+const ui = readdirSync(uiDir).filter(f => f.endsWith('.swift')).map(f => readFileSync(`${uiDir}/${f}`, 'utf8')).join('\n');
 is(/JadeCore\.Transaction/.test(ui), 'the SwiftUI Transaction collision is qualified, not renamed around');
 is(!/import SwiftUI/.test(readFileSync('native/ios/JadeApp/Sources/JadeCore/Verdict.swift', 'utf8')),
    'JadeCore imports no SwiftUI, which is what keeps `swift test` runnable without a simulator');
