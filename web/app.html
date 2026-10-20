@@ -4444,8 +4444,10 @@ const STRINGS={
     'chat.q.category':'Why is {category} so high this cycle?',
     'chat.q.fixed':'What’s still to leave my account this cycle?',
     'chat.q.pace':'Am I on track for the rest of this cycle?',
-    'chat.task.limit':'Set a weekly limit for {category}',
-    'chat.task.save':'Move what’s left to savings',
+    'chat.task.fixedOn':'Include my fixed costs in the totals',
+    'chat.task.fixedOff':'Show my spending without fixed costs',
+    'chat.task.salary':'My salary arrives at the end of the month',
+    'chat.task.profile':'Update my income or fixed costs',
     'chat.disclaimer':'{app} works from your own numbers and can make mistakes. It will always show you what it changes.',
     'chat.action.diff':'{field}: {before} → {after}',
     'chat.action.undo':'Undo',
@@ -5043,8 +5045,10 @@ const STRINGS={
     'chat.q.category':'Warum ist {category} in diesem Zyklus so hoch?',
     'chat.q.fixed':'Was geht in diesem Zyklus noch von meinem Konto ab?',
     'chat.q.pace':'Bin ich für den Rest des Zyklus auf Kurs?',
-    'chat.task.limit':'Wochenlimit für {category} setzen',
-    'chat.task.save':'Was übrig ist aufs Sparkonto legen',
+    'chat.task.fixedOn':'Fixkosten in die Summen einrechnen',
+    'chat.task.fixedOff':'Ausgaben ohne Fixkosten zeigen',
+    'chat.task.salary':'Mein Gehalt kommt am Monatsende',
+    'chat.task.profile':'Einkommen oder Fixkosten aktualisieren',
     'chat.disclaimer':'{app} arbeitet mit deinen eigenen Zahlen und kann sich irren. Was geändert wird, zeigt {app} dir immer.',
     'chat.action.diff':'{field}: {before} → {after}',
     'chat.action.undo':'Rückgängig',
@@ -12175,7 +12179,11 @@ function planWithAI(){
 
 function buildAIContext(){
   const lines=[];
-  lines.push(`User demographics: country ${COUNTRIES[P.country]||P.country}, currency ${P.currency}${P.age_band?', age '+P.age_band:''}${P.goal?', primary goal: '+(GOALS[P.goal]||P.goal):''}. Use the ${P.currency} currency and norms of their country in answers.`);
+  // Only what is set: an unset country or currency used to reach the model as
+  // "undefined". The currency falls back to EUR, the same fallback CUR uses.
+  const curCode=P.currency||'EUR';
+  const demo=[P.country?`country ${COUNTRIES[P.country]||P.country}`:null,`currency ${curCode}`,P.age_band?`age ${P.age_band}`:null,P.goal?`primary goal: ${GOALS[P.goal]||P.goal}`:null].filter(Boolean).join(', ');
+  lines.push(`User demographics: ${demo}. Use the ${curCode} currency${P.country?' and norms of their country':''} in answers.`);
   const fxStr=(B.fixedExpenses||[]).map(e=>`${e.label} ${CUR}${(+e.amount||0)}`).join(', ')||'none set';
   lines.push(`User profile: income ${CUR}${B.income}/mo, fixed costs: ${fxStr} (total ${CUR}${B.fixed}), invest goal ${CUR}${B.investGoal}. Discretionary cycle budget: ${CUR}${B.ccBudget.toFixed(2)} (billing cycle starts day ${B.cycleDay}).`);
   if(chartsFixedOn())lines.push(`Chart setting: fixed costs ARE blended into the cycle totals and charts below (budget shown is income minus invest goal, ${CUR}${B.viewBudget.toFixed(0)}).`);
@@ -12229,7 +12237,7 @@ function buildAIContext(){
     lines.push(`Watchlist: ${WATCH.map(w=>w.symbol+(w.name?' ('+w.name+')':'')).join(', ')}.`);
   }
   lines.push(`Available app modules the assistant can enable: ${Object.keys(MODULES).filter(k=>!enabledModules().includes(k)).join(', ')||'none, all enabled'}.`);
-  const recentGroc=TX.filter(t=>t.category==='groceries').slice(0,10).map(t=>`${t.merchant} ${CUR}${(+t.amount).toFixed(0)} (${t.date})`).join(', ');
+  const recentGroc=TX.filter(t=>t.category==='groceries'&&!t.excluded).slice(0,10).map(t=>`${t.merchant} ${CUR}${(+t.amount).toFixed(0)} (${t.date})`).join(', ');
   if(recentGroc)lines.push(`Recent grocery purchases: ${recentGroc}.`);
   return lines.join('\n');
 }
@@ -12350,8 +12358,13 @@ function chatEmptyState(){
   // Tasks are a DIFFERENT KIND OF THING from questions: questions get answers,
   // tasks change the app. Naming them separately is the differentiator made
   // visible — it is how the user learns the second kind exists at all.
-  if(topCat)tasks.push(t('chat.task.limit',{category:catLabel(topCat)}));
-  tasks.push(t('chat.task.save'));
+  // Each one leads to a runAIActions() handler (set_charts_include_fixed,
+  // set_salary_timing, update_profile). The two this replaced — a weekly
+  // category limit, a move to savings — had no handler at all.
+  tasks.push(t(chartsFixedOn()?'chat.task.fixedOff':'chat.task.fixedOn'));
+  if(!P||P.salary_timing!=='month_end')tasks.push(t('chat.task.salary'));
+  tasks.push(t('chat.task.profile'));
+  tasks=tasks.slice(0,2);
 
   const btn=(s,cls)=>{const j=String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
     return`<button class="${cls}" onclick="askSuggestion('${esc(j)}')">${esc(s)}</button>`;};
@@ -12372,7 +12385,7 @@ function chatEmptyState(){
 let AI_UNDO=null;
 const AI_FIELD_LABELS={income:'bud.income',invest_goal:'bud.investGoal',cycle_day:'bud.cycleStarts'};
 function aiFieldLabel(k){const key=AI_FIELD_LABELS[k];return key?t(key,{cur:CUR}):k.replace(/_/g,' ');}
-function aiFmt(v){return v==null||v===''?'—':(typeof v==='boolean'?(v?'on':'off'):(isFinite(+v)&&typeof v!=='boolean'?CUR+(+v).toFixed(0):String(v)));}
+function aiFmt(v){if(Array.isArray(v))return v.map(e=>`${e.label} ${CUR}${+e.amount||0}`).join(', ')||'none';return v==null||v===''?'—':(typeof v==='boolean'?(v?'on':'off'):(isFinite(+v)&&typeof v!=='boolean'?CUR+(+v).toFixed(0):String(v)));}
 function aiDiffLines(u){return u.fields.map(k=>t('chat.action.diff',{field:aiFieldLabel(k),before:aiFmt(u.before[k]),after:aiFmt(u.after[k])})).join('\n');}
 async function aiUndo(){
   const u=AI_UNDO;if(!u)return;
@@ -12467,7 +12480,7 @@ async function runAIActions(text){
     if(error)return{error};                       // a failed write leaves AI_UNDO untouched
     const after={};for(const k of fields)after[k]=data?data[k]:null;
     // only record fields that actually moved — a no-op write must not offer an undo
-    const moved=fields.filter(k=>String(before[k])!==String(after[k]));
+    const moved=fields.filter(k=>JSON.stringify(before[k])!==JSON.stringify(after[k]));
     AI_UNDO=moved.length?{fields:moved,before,after}:AI_UNDO;
     P=data;B=buildB();refreshData();
     if(S.view==='cycle')renderCycle();else if(S.view==='history')renderHistory();else if(S.view==='settings')renderSettings();

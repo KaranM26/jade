@@ -234,7 +234,7 @@
     },
     "tx": [],
     "lines": [
-      "User demographics: country undefined, currency undefined. Use the undefined currency and norms of their country in answers.",
+      "User demographics: currency EUR. Use the EUR currency in answers.",
       "User profile: income EUR 2100/mo, fixed costs: Rent EUR 650, Gym EUR 30, Phone EUR 19.99 (total EUR 699.99), invest goal EUR 0. Discretionary cycle budget: EUR 1400.01 (billing cycle starts day 1).",
       "Chart setting: fixed costs are NOT included in cycle totals/charts (discretionary only). The user can ask you to change this.",
       "Cycle (Jun 1 – Jun 30): spent EUR 0 of EUR 1400 budget, income EUR 0. Breakdown: none.",
@@ -489,7 +489,7 @@
   },
   {
     "name": "excluded",
-    "why": "excluded rows are neither spend nor income, but a grocery row still lists",
+    "why": "excluded rows are neither spend, income, nor a listed purchase (fixed 2026-10-21)",
     "today": "2026-09-18",
     "profile": {
       "income": 2600,
@@ -535,7 +535,7 @@
       "CURRENT cycle (Sept 1 – Sept 30): spent €200 of €1485 budget, income €0. Breakdown: Groceries €200.",
       "Today is day 18 of 30 in the current cycle (13 days left).",
       "Available app modules the assistant can enable: plan, shop, portfolio, subscriptions, savings, debt, watchlist.",
-      "Recent grocery purchases: Transfer €900 (2026-09-06), BILLA €200 (2026-09-05)."
+      "Recent grocery purchases: BILLA €200 (2026-09-05)."
     ]
   }
 ]
