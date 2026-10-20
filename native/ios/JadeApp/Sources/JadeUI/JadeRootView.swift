@@ -16,17 +16,29 @@ public struct JadeRootView: View {
     @State private var replacing = false
     /// Flow 02 · the live bank rail. One model for the connect sheet and the
     /// Settings section, so both always show the same connections.
-    @State private var bank = BankModel()
+    @State private var bank: BankModel
     @State private var connecting = false
+    /// Flow 05 · the Ask sheet, opened from the bar above the tab bar.
+    @State private var ask: AskModel
+    @State private var asking = false
+    /// Bumped whenever the store changes underneath, so the Log re-reads it.
+    @State private var revision = 0
 
     /// The sample entry point, used by the preview and by a build with no store.
     public init(sample model: OverviewModel) {
         _state = State(initialValue: .sample(model))
+        let b = BankModel()
+        _bank = State(initialValue: b); _ask = State(initialValue: AskModel(bank: b))
     }
 
     /// The real entry point: ask the device what it has.
     public init() {
+        #if DEBUG
+        DebugSeed.runIfRequested()
+        #endif
         _state = State(initialValue: AppState.initial())
+        let b = BankModel()
+        _bank = State(initialValue: b); _ask = State(initialValue: AskModel(bank: b))
     }
 
     enum AppState {
@@ -52,13 +64,13 @@ public struct JadeRootView: View {
     }
 
     enum Tab: String, CaseIterable, Identifiable {
-        case overview, history, jade, settings
+        case overview, history, log, settings
         var id: String { rawValue }
         var title: String {
             switch self {
             case .overview: return "Overview"
             case .history: return "History"
-            case .jade: return "Jade"
+            case .log: return "Log"
             case .settings: return "Settings"
             }
         }
@@ -66,16 +78,15 @@ public struct JadeRootView: View {
             switch self {
             case .overview: return "chart.pie"
             case .history: return "clock.arrow.circlepath"
-            case .jade: return "sparkles"
+            case .log: return "list.bullet.rectangle"
             case .settings: return "gearshape"
             }
         }
         /// Which spec builds it, so a placeholder is a pointer and not an apology.
         var spec: String? {
             switch self {
-            case .overview, .settings: return nil
+            case .overview, .settings, .log: return nil
             case .history: return "flows/06-cycle-close.html"
-            case .jade: return "flows/05-ask-jade.html"
             }
         }
     }
@@ -99,6 +110,15 @@ public struct JadeRootView: View {
             }
         }
         .tint(Jade.forest)
+        // Flow 05 §3: the bar sits on the screens where people ask, not on
+        // History (it gets its own field), Settings or the Log. Never on
+        // sample data, whose numbers are nobody's to ask about.
+        .askAccessory(enabled: tab == .overview && hasRealData) { asking = true }
+        .sheet(isPresented: $asking) {
+            NavigationStack {
+                AskSheet(model: ask) { asking = false }
+            }
+        }
         .sheet(isPresented: $connecting) {
             NavigationStack {
                 ConnectBankFlow(model: bank) { connecting = false }
@@ -109,6 +129,7 @@ public struct JadeRootView: View {
             // 6h+ old. Never on sample data — those numbers are not anyone's.
             guard sampleModel == nil else { return }
             bank.onStoreChanged = { reloadFromStore() }
+            ask.onStoreChanged = { reloadFromStore() }
             await bank.refresh()
             if BankRail.isStale(bank.connections, now: Date()) { await bank.sync(silently: true) }
         }
@@ -126,7 +147,10 @@ public struct JadeRootView: View {
     func reloadFromStore() {
         guard sampleModel == nil else { return }
         state = AppState.initial()
+        revision += 1
     }
+
+    var hasRealData: Bool { if case .ready = state { return true } else { return false } }
 
     @ViewBuilder func content(for t: Tab) -> some View {
         switch t {
@@ -146,6 +170,8 @@ public struct JadeRootView: View {
                            onConnect: { bank.begin(); connecting = true },
                            onReplace: { replacing = true },
                            onClear: { try? DeviceStore.clear(); state = .needsImport; Task { await bank.refresh() } })
+        case .log:
+            LogScreen(revision: revision)
         default:
             NotBuiltYet(tab: t)
         }
@@ -260,4 +286,16 @@ struct NotBuiltYet: View {
         income: [], banks: [],
         today: CalendarDay(iso: "2026-09-18")!,
         now: Date(timeIntervalSince1970: 1_789_000_000)))
+}
+
+private extension View {
+    /// The Ask bar, where the platform has a tab-bar accessory (iOS 26.1+).
+    /// The package also builds for macOS so `swift test` runs there; it has none.
+    @ViewBuilder func askAccessory(enabled: Bool, action: @escaping () -> Void) -> some View {
+        #if os(iOS)
+        self.tabViewBottomAccessory(isEnabled: enabled) { AskBarButton(action: action) }
+        #else
+        self
+        #endif
+    }
 }

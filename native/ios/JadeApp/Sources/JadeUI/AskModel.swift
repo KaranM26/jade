@@ -1,0 +1,148 @@
+import SwiftUI
+import JadeCore
+
+/// The Ask sheet's state (Flow 05). It sequences: route the input, search
+/// locally or ask Jade, apply at most one action, keep the session's undo.
+/// Every decision it applies lives in JadeCore (`AskBar`, `AskContext`,
+/// `AIAction`, `AskActions`); this only holds what the sheet shows.
+@MainActor @Observable
+final class AskModel {
+    struct Message: Identifiable, Equatable {
+        let id = UUID()
+        let role: String          // "user" | "ai"
+        let text: String
+        var isError = false
+        /// The `ai_log` row this message reports, when it reports a change.
+        var entryID: String?
+    }
+
+    let bank: BankModel
+    var input = ""
+    var messages: [Message] = []
+    var inflight = false
+    /// Set while the sheet is showing local results instead of the thread.
+    var searchQuery: String?
+    var needsSignIn = false
+    private var pendingQuestion: String?
+
+    private(set) var db: JadeDB?
+    private var index = AskBar.SearchIndex(merchants: [], categoryNames: [])
+    /// One deep, session-lived (Flow 05 §5): only the latest change made in
+    /// this session can be undone, and only until the app closes.
+    private(set) var undoableID: String?
+
+    var onStoreChanged: () -> Void = {}
+
+    init(bank: BankModel) { self.bank = bank }
+
+    var route: AskBar.Route { AskBar.route(input, index: index) }
+    var currency: String { AskContext.currencySymbol(db?.profile?.currency) }
+    var emptyState: AskEmptyState? { db.map { AskEmptyState.make(db: $0, today: .today()) } }
+    var results: [JadeCore.Transaction] { searchQuery.flatMap { q in db.map { AskBar.results(q, in: $0) } } ?? [] }
+
+    /// Re-read the store each time the sheet opens: a bank sync or an import
+    /// may have changed it since.
+    func reload() {
+        db = try? DeviceStore.load()
+        index = db.map(AskBar.SearchIndex.init(db:)) ?? AskBar.SearchIndex(merchants: [], categoryNames: [])
+    }
+
+    /// The submit button. Its label already told the user which of these runs.
+    func submit() {
+        let q = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        switch route {
+        case .empty: return
+        case .search, .noMatch: searchQuery = q
+        case .ask: Task { await ask(q) }
+        }
+    }
+
+    func clearSearch() { searchQuery = nil }
+
+    func ask(_ question: String) async {
+        let q = question.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty, !inflight else { return }
+        guard bank.session != nil else { pendingQuestion = q; needsSignIn = true; return }
+        reload()
+        guard let db, let context = AskContext.build(db: db, today: .today()) else {
+            messages.append(Message(role: "ai", text: "There is no budget on this phone yet, so there is nothing for Jade to read.", isError: true))
+            return
+        }
+        let history = AskAPI.history(messages.filter { !$0.isError }.map { AskAPI.Turn(role: $0.role, text: $0.text) })
+        messages.append(Message(role: "user", text: q))
+        input = ""; searchQuery = nil; inflight = true
+        defer { inflight = false }
+        do {
+            let raw = try await AskAPI(client: bank.client).ask(question: q, history: history, context: context)
+            // the answer FIRST, so an action that throws can never lose it
+            let prose = AskReply.prose(raw)
+            if !prose.isEmpty { messages.append(Message(role: "ai", text: prose)) }
+            if let action = AIAction.parse(raw, currency: currency) { applyAction(action, question: q) }
+            else if prose.isEmpty { messages.append(Message(role: "ai", text: "Jade returned an empty response. Try asking again.", isError: true)) }
+        } catch CloudError.gate(let denial) {
+            messages.append(Message(role: "ai", text: Self.gateNote(denial)))
+        } catch CloudError.notSignedIn {
+            pendingQuestion = q; needsSignIn = true
+        } catch {
+            messages.append(Message(role: "ai", text: "Could not reach Jade: \(BankRail.message(for: error))", isError: true))
+        }
+    }
+
+    private func applyAction(_ action: AIAction, question: String) {
+        do {
+            guard let fresh = try DeviceStore.load() else { return }
+            let out = try AskActions.apply(action, question: question, to: fresh)
+            if out.db.plaintext != fresh.plaintext {
+                try DeviceStore.save(out.db)
+                db = out.db
+                onStoreChanged()
+            }
+            if let entry = out.entry { undoableID = entry.id }
+            messages.append(Message(role: "ai", text: out.note, entryID: out.entry?.id))
+        } catch {
+            // nothing was saved: the write and its log row are one store write
+            messages.append(Message(role: "ai", text: "The change could not be made, so nothing was changed. (\(error.localizedDescription))", isError: true))
+        }
+    }
+
+    func undo() {
+        guard let id = undoableID else { return }
+        do {
+            guard let fresh = try DeviceStore.load() else { return }
+            let (restored, note) = try AskActions.revert(entryID: id, in: fresh)
+            try DeviceStore.save(restored)
+            db = restored
+            undoableID = nil
+            messages.append(Message(role: "ai", text: note))
+            onStoreChanged()
+        } catch {
+            messages.append(Message(role: "ai", text: "Could not undo: \(error.localizedDescription)", isError: true))
+        }
+    }
+
+    func signIn(email: String, password: String) async {
+        do {
+            bank.session = try await bank.client.signIn(email: email.trimmingCharacters(in: .whitespaces), password: password)
+            needsSignIn = false
+            if let q = pendingQuestion { pendingQuestion = nil; await ask(q) }
+        } catch {
+            messages.append(Message(role: "ai", text: BankRail.message(for: error), isError: true))
+            needsSignIn = false
+        }
+    }
+
+    func cancelSignIn() { needsSignIn = false; pendingQuestion = nil }
+
+    /// Flow 05 copy: `upgrade` is the free monthly allowance, `limit` the paid
+    /// soft cap. Neither carries a price, ever.
+    static func gateNote(_ d: GateDenial) -> String {
+        let when = d.resets.flatMap { iso -> String? in
+            guard let day = CalendarDay(iso: String(iso.prefix(10))) else { return nil }
+            return "\(day.day) \(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][day.month - 1])"
+        }
+        if d.reason == "upgrade" {
+            return "You’ve used this month’s free Jade chats. Everything else keeps working exactly as before, and they refresh\(when.map { " on \($0)" } ?? " next month")."
+        }
+        return "You’ve reached this month’s Jade limit. It resets\(when.map { " on \($0)" } ?? " next month")."
+    }
+}

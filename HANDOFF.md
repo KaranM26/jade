@@ -2,6 +2,22 @@
 
 _Last updated: 2026-10-21 (thirteenth)._
 
+> **▶ 2026-10-21 (thirteenth, later): the native Ask sheet is built.** On Overview the bar opens a sheet
+> holding the local empty state, free local search, and Ask Jade (sign-in → `ask-finly`), with at most one
+> action applied, a before→after diff and a session-lived Undo. The Jade tab is now the **Log** (Changes,
+> read from the new `ai_log` store table). 95 tests pass, and it was checked on the simulator: bar on
+> Overview only; opener €735 ahead (hand-checked); "billa" → 1 row, no chat; "why is billa…" → "Ask Jade"
+> → sign-in. **Not yet seen:** a real answer or a real action, because that needs Karan signed in.
+> **Web bugs found while porting (not fixed — both sides must change together):**
+> 1. `buildAIContext` lists *excluded* rows under "Recent grocery purchases".
+> 2. A profile with no country or currency sends `country undefined, currency undefined`.
+> 3. The web Undo diff prints a fixed-cost list as `[object Object]`.
+> 4. Its `String(before)!==String(after)` check misses a fixed-cost edit that keeps the item count, so
+>    that edit gets **no undo**.
+> 5. The empty state's two tasks ("weekly limit", "move to savings") have **no action handler**; Flow 05
+>    claims they do.
+> **Next:** History with its inline search field. Then persist conversations, which are session-only natively.
+
 > **▶ 2026-10-21 (thirteenth).** **One command installs the native app on the phone:** `npm run phone`
 > (`native/ios/install-on-phone.sh`). It finds the plugged-in iPhone, builds and signs with team
 > `6Q27455MMV` (the one `ios/App` uses; override with `JADE_TEAM`), installs "Jade Native" beside the

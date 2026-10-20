@@ -86,3 +86,22 @@ struct AskBarTests {
         #expect(AskBar.route("gaming", index: idx) == .search)
     }
 }
+
+struct AskBarResultsTests {
+    static let db = try! JadeDB(plaintext: Data(#"{"transactions":[{"id":"1","date":"2026-09-03","amount":12.5,"category":"groceries","merchant":"BILLA DANKT 1234"},{"id":"2","date":"2026-08-03","amount":40,"category":"eating_out","merchant":"Cafe Central"},{"id":"3","date":"2026-09-10","amount":9.99,"category":"subscriptions","merchant":"Spotify AB"},{"id":"4","date":"2025-09-03","amount":12.5,"category":"other","merchant":"Kiosk"}]}"#.utf8))
+    func ids(_ q: String) -> [String] { AskBar.results(q, in: Self.db).map(\.id) }
+
+    @Test("every input the router calls a search finds its rows, newest first")
+    func finds() {
+        #expect(ids("billa") == ["1"])
+        #expect(ids("eating out") == ["2"])
+        #expect(ids("subscr") == ["3"])
+        #expect(ids("12,50") == ["1", "4"])
+        #expect(ids("2026-09") == ["3", "1"])
+        #expect(ids("03.09.") == ["1", "4"])
+        #expect(ids("3.9.2026") == ["1"])
+        #expect(ids("august") == ["2"])
+        #expect(ids("sept 2025") == ["4"])
+        #expect(ids("") == [])
+    }
+}
