@@ -13,11 +13,13 @@ import PackageDescription
 // those tests run on the Mac with `swift test` — no simulator, no device, and
 // no Apple Developer account, exactly as JadeStore does.
 //
-// macOS is listed for that reason alone. iOS 26 is the floor: it is what the
-// Capacitor target was moved to in Phase 0.3, and what FoundationModels needs.
+// macOS is listed for that reason alone. iOS 26.1 is the floor: 26 is what the
+// Capacitor target was moved to in Phase 0.3 and what FoundationModels needs,
+// and 26.1 adds `tabViewBottomAccessory(isEnabled:)`, which the Ask bar needs
+// to show on some tabs only (Flow 05 §3, decided 2026-10-21).
 let package = Package(
     name: "JadeApp",
-    platforms: [.iOS(.v26), .macOS(.v26)],
+    platforms: [.iOS("26.1"), .macOS(.v26)],
     products: [
         .library(name: "JadeCore", targets: ["JadeCore"]),
         .library(name: "JadeUI", targets: ["JadeUI"]),
