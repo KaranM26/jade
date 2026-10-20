@@ -2,6 +2,18 @@
 
 _Last updated: 2026-10-21 (thirteenth)._
 
+> **▶ 2026-10-21 (thirteenth, parity): DECIDED — the native apps get EVERY web feature.** Karan: iOS and
+> Android with the same features and more or less the same look and feel; "make sure ALL the features are
+> ported". The checklist is **`docs/plans/PARITY_web_to_native.md`**. It is generated from
+> `docs/plans/parity/parity_map.json` by `node scratchpad/verify_parity.mjs`, which proves all **632**
+> functions in `web/app.html` sit in exactly one of **57 feature rows** (it caught one miss,
+> `openTargetEditor`, on its first run). **iOS today:** 4 rows done, 18 partial, 34 to do, 1 blocked; by
+> function that is 41 done + 193 partial out of 632. **Android:** nothing. When a feature lands, update its
+> row in the JSON and re-run the script. **Proposed order:** W0 look and feel (the design pass on the
+> existing screens) → W1 core loop → W2 money modules → W3 invest → W4 platform/enrolment → W5 Android.
+> **Open decision:** the Android stack. Recommended: Kotlin + Jetpack Compose, with the core ported
+> against the same JSON vectors as Swift.
+
 > **▶ 2026-10-21 (thirteenth, final): the five web Ask bugs are fixed, web and native together.** Gate:
 > `node scratchpad/verify_web_ask_bugs.mjs`. It was written first and failed 6 of 10 on the old code; 10/10
 > now. (1) excluded rows no longer listed as grocery purchases in the context; (2) an unset country or
