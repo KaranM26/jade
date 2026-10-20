@@ -1,0 +1,270 @@
+import SwiftUI
+import JadeCore
+
+/// The one line above the tab bar (Flow 05 §3). A button, not a field: the
+/// field lives in the sheet, so the keyboard never covers the screen the
+/// question is about.
+struct AskBarButton: View {
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Image(systemName: "sparkle.magnifyingglass").foregroundStyle(Jade.forest)
+                Text("Search or ask Jade").foregroundStyle(Jade.ink3)
+                Spacer(minLength: 0)
+            }
+            .font(.system(size: 15))
+            .padding(.horizontal, 16)
+            .frame(maxHeight: .infinity)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Search or ask Jade")
+    }
+}
+
+/// Opens over the screen it was called from: the empty state, local search
+/// results, or the thread with its diff and Undo.
+struct AskSheet: View {
+    @Bindable var model: AskModel
+    let onClose: () -> Void
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if model.needsSignIn {
+                SignInForm(footer: "Jade answers through your Jade account. It receives a summary of your numbers with each question, never your transactions, and nothing is stored.") { e, p in
+                    await model.signIn(email: e, password: p)
+                }
+            } else {
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        content.padding(16)
+                        Color.clear.frame(height: 1).id("end")
+                    }
+                    .onChange(of: model.messages.count) { withAnimation { proxy.scrollTo("end") } }
+                }
+                composer
+            }
+        }
+        .background(Jade.bg)
+        .navigationTitle("Jade")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button(model.needsSignIn ? "Cancel" : "Close") { model.needsSignIn ? model.cancelSignIn() : onClose() }
+            }
+        }
+        .onAppear { model.reload(); focused = model.messages.isEmpty }
+    }
+
+    @ViewBuilder var content: some View {
+        if let q = model.searchQuery {
+            SearchResults(query: q, rows: model.results, currency: model.currency,
+                          onAsk: { Task { await model.ask(q) } }, onBack: model.clearSearch)
+        } else if model.messages.isEmpty, let empty = model.emptyState {
+            EmptyStateView(state: empty) { prompt in Task { await model.ask(prompt) } }
+        } else {
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(model.messages) { m in
+                    Bubble(message: m, currency: model.currency,
+                           diff: m.entryID.flatMap { id in model.db?.aiLog.first { $0.id == id } },
+                           canUndo: m.entryID != nil && m.entryID == model.undoableID,
+                           onUndo: model.undo)
+                }
+                if model.inflight {
+                    HStack(spacing: 8) { ProgressView(); Text("Jade is reading your numbers…").foregroundStyle(Jade.ink3) }
+                        .font(.system(size: 13))
+                }
+            }
+        }
+    }
+
+    var composer: some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 8) {
+                TextField("Search or ask Jade", text: $model.input, axis: .vertical)
+                    .lineLimit(1...4)
+                    .focused($focused)
+                    .submitLabel(model.route == .ask ? .send : .search)
+                    .onSubmit(model.submit)
+                    // A vertical field takes Return as a newline; here Return
+                    // means submit, so a newline is never kept in the input.
+                    .onChange(of: model.input) { _, new in
+                        guard new.contains("\n") else { return }
+                        model.input = new.replacingOccurrences(of: "\n", with: "")
+                        model.submit()
+                    }
+                    .padding(.horizontal, 12).padding(.vertical, 9)
+                    .background(Jade.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                // The button names the route BEFORE anything is spent (§3).
+                Button(model.route == .ask ? "Ask Jade" : "Search", action: model.submit)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(model.route == .empty ? Jade.ink3 : Jade.forest)
+                    .disabled(model.route == .empty || model.inflight)
+            }
+            Text("Jade works from your own numbers and can make mistakes. It will always show you what it changes.")
+                .font(.system(size: 11)).foregroundStyle(Jade.ink3)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 16).padding(.vertical, 10)
+        .background(Jade.bg)
+    }
+}
+
+private struct EmptyStateView: View {
+    let state: AskEmptyState
+    let onPick: (String) -> Void
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            Text(state.opener).font(.system(size: 17, weight: .semibold)).foregroundStyle(Jade.ink)
+            if !state.questions.isEmpty {
+                Group_(title: "Ask", items: state.questions, icon: "questionmark.bubble", onPick: onPick)
+            }
+            if !state.tasks.isEmpty {
+                Group_(title: "Do", items: state.tasks, icon: "wand.and.stars", onPick: onPick)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Questions and tasks look like different kinds of thing on purpose:
+    /// questions get answers, tasks change the app (§4).
+    private struct Group_: View {
+        let title: String; let items: [String]; let icon: String; let onPick: (String) -> Void
+        var body: some View {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(title.uppercased()).font(.system(size: 11, weight: .semibold)).foregroundStyle(Jade.ink3)
+                ForEach(items, id: \.self) { item in
+                    Button { onPick(item) } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: icon).foregroundStyle(Jade.forest)
+                            Text(item).foregroundStyle(Jade.ink).multilineTextAlignment(.leading)
+                            Spacer(minLength: 0)
+                        }
+                        .font(.system(size: 14))
+                        .padding(12)
+                        .background(Jade.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+}
+
+private struct SearchResults: View {
+    let query: String
+    let rows: [JadeCore.Transaction]
+    let currency: String
+    let onAsk: () -> Void
+    let onBack: () -> Void
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text(rows.isEmpty ? "Nothing matches “\(query)”." : "\(rows.count) for “\(query)”")
+                    .font(.system(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
+                Spacer()
+                Button("Clear", action: onBack).font(.system(size: 13))
+            }
+            if !rows.isEmpty {
+                let total = rows.reduce(0) { $0 + $1.amount }
+                Text("Total \(currency)\(JSNumber.toFixed(total, 2))").font(.system(size: 13)).foregroundStyle(Jade.ink2)
+            }
+            ForEach(rows.prefix(200), id: \.id) { t in
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(t.merchant).font(.system(size: 14)).foregroundStyle(Jade.ink).lineLimit(1)
+                        Text("\(t.date) · \(Categories.label(t.category))").font(.system(size: 12)).foregroundStyle(Jade.ink3)
+                    }
+                    Spacer()
+                    Text("\(currency)\(JSNumber.toFixed(t.amount, 2))").font(.system(size: 14).monospacedDigit()).foregroundStyle(Jade.ink)
+                }
+                .padding(.vertical, 4)
+                Divider()
+            }
+            // The only way from a search to a chat: a tap, never automatic (§3).
+            Button(action: onAsk) {
+                Label("Ask Jade instead", systemImage: "sparkles").font(.system(size: 14, weight: .semibold))
+            }
+            .foregroundStyle(Jade.forest)
+            .padding(.top, 4)
+        }
+    }
+}
+
+private struct Bubble: View {
+    let message: AskModel.Message
+    let currency: String
+    let diff: AILogEntry?
+    let canUndo: Bool
+    let onUndo: () -> Void
+    var isUser: Bool { message.role == "user" }
+
+    var body: some View {
+        HStack {
+            if isUser { Spacer(minLength: 40) }
+            VStack(alignment: .leading, spacing: 8) {
+                Text(message.text).font(.system(size: 14))
+                    .foregroundStyle(isUser ? .white : (message.isError ? Jade.negative : Jade.ink))
+                    .textSelection(.enabled)
+                if let diff {
+                    // One line per changed field, before → after (§5).
+                    VStack(alignment: .leading, spacing: 3) {
+                        ForEach(diff.changes, id: \.field) { c in
+                            Text(AskActions.diffLine(c, cur: currency)).font(.system(size: 13, weight: .medium).monospacedDigit())
+                        }
+                    }
+                    .foregroundStyle(Jade.ink2)
+                    if canUndo && diff.status == "applied" {
+                        Button("Undo", action: onUndo).font(.system(size: 13, weight: .semibold)).foregroundStyle(Jade.forest)
+                    } else {
+                        Text(diff.status == "reverted" ? "Reverted" : "Undo no longer available")
+                            .font(.system(size: 12)).foregroundStyle(Jade.ink3)
+                    }
+                }
+            }
+            .padding(12)
+            .background(isUser ? Jade.forest : Jade.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            if !isUser { Spacer(minLength: 40) }
+        }
+    }
+}
+
+/// The tab that replaced "Jade" (Flow 05 §3): what Jade has changed, newest
+/// first. Read from the store's `ai_log`, so it survives a restart.
+struct LogScreen: View {
+    let revision: Int
+    @State private var db: JadeDB?
+    var body: some View {
+        let entries = db?.aiLog ?? []
+        let cur = AskContext.currencySymbol(db?.profile?.currency)
+        List {
+            Section {
+                if entries.isEmpty {
+                    Text("Nothing changed yet. When Jade changes something, it shows up here, with what it was before.")
+                        .font(.system(size: 13)).foregroundStyle(Jade.ink3)
+                }
+                ForEach(entries) { e in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(e.question).font(.system(size: 14, weight: .semibold)).foregroundStyle(Jade.ink).lineLimit(2)
+                        ForEach(e.changes, id: \.field) { c in
+                            Text(AskActions.diffLine(c, cur: cur)).font(.system(size: 13).monospacedDigit()).foregroundStyle(Jade.ink2)
+                        }
+                        Text("\(e.createdAt.prefix(10)) · \(e.status == "reverted" ? "reverted" : "applied")")
+                            .font(.system(size: 11)).foregroundStyle(Jade.ink3)
+                    }
+                    .padding(.vertical, 2)
+                }
+            } header: {
+                Text("Changes")
+            } footer: {
+                Text("Conversations are kept for this session only for now; every change Jade makes is kept here.")
+            }
+        }
+        .navigationTitle("Log")
+        .task(id: revision) { db = try? DeviceStore.load() }
+    }
+}

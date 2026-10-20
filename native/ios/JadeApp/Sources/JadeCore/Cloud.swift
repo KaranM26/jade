@@ -109,6 +109,8 @@ public struct GateDenial: Codable, Sendable, Equatable {
     public let tier: String?
     public let remaining: Int?
     public let feature: String?
+    /// ISO date the window reopens — sent on denials only.
+    public var resets: String? = nil
 }
 
 public enum CloudError: Error, Equatable {

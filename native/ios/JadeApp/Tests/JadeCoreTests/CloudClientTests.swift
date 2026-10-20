@@ -232,6 +232,49 @@ struct CloudClientTests {
 /// State is process-global by construction (`URLProtocol` subclasses are
 /// registered, not instantiated, by the caller) — guarded by a lock and
 /// reset at the top of every test in this file.
+// MARK: - ask-finly
+
+extension CloudClientTests {
+    static func signedInClient() -> CloudClient {
+        makeClient(store: InMemorySessionStore(CloudSession(accessToken: "AT", refreshToken: "RT",
+            expiresAt: fixedNow.addingTimeInterval(3600), userID: "u1", email: nil)))
+    }
+
+    @Test("ask-finly receives exactly question, history, context and lang — nothing else")
+    func askSendsOnlyTheFourFields() async throws {
+        StubURLProtocol.reset()
+        StubURLProtocol.handler = { _ in Self.jsonResponse(200, ["text": "  You're on track.  "]) }
+        let api = AskAPI(client: Self.signedInClient())
+        let text = try await api.ask(question: "Am I on track?", history: [AskAPI.Turn(role: "user", text: "hi")], context: "CTX")
+        #expect(text == "You're on track.")
+        let rec = StubURLProtocol.recorded
+        #expect(rec.count == 1)
+        #expect(rec[0].url.path == "/functions/v1/ask-finly")
+        let body = try JSONSerialization.jsonObject(with: rec[0].body!) as! [String: Any]
+        #expect(Set(body.keys) == ["question", "history", "context", "lang"])
+        #expect(body["context"] as? String == "CTX")
+        #expect(body["lang"] as? String == "en")
+    }
+
+    @Test("a gate comes back as HTTP 200 and is thrown as .gate")
+    func askGate() async throws {
+        StubURLProtocol.reset()
+        StubURLProtocol.handler = { _ in Self.jsonResponse(200, ["error": "gate", "gate": ["reason": "upgrade", "tier": "free", "remaining": 0, "feature": "chat"]]) }
+        let api = AskAPI(client: Self.signedInClient())
+        await #expect(throws: CloudError.gate(GateDenial(reason: "upgrade", tier: "free", remaining: 0, feature: "chat"))) {
+            _ = try await api.ask(question: "q", history: [], context: "c")
+        }
+    }
+
+    @Test("history keeps the last eight non-empty turns, each capped at 1500 chars")
+    func askHistory() {
+        let turns = (0..<12).map { AskAPI.Turn(role: $0 % 2 == 0 ? "user" : "ai", text: $0 == 10 ? "  " : String(repeating: "x", count: 2000)) }
+        let h = AskAPI.history(turns)
+        #expect(h.count == 7)
+        #expect(h.allSatisfy { $0.text.count <= 1500 })
+    }
+}
+
 final class StubURLProtocol: URLProtocol {
     struct Recorded: Sendable {
         let url: URL

@@ -134,3 +134,57 @@ public enum AskBar {
         return w.count == 1 || (w.count == 2 && w[1].range(of: #"^\d{4}$"#, options: .regularExpression) != nil)
     }
 }
+
+extension AskBar {
+    /// What a `.search` route shows: the transactions the input names, newest
+    /// first. Same matching as `route`, so a query the button calls "Search"
+    /// always has something to show.
+    public static func results(_ input: String, in db: JadeDB) -> [Transaction] {
+        let text = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return [] }
+        let match: (Transaction) -> Bool
+        if let amount = amount(in: text) {
+            match = { abs(abs($0.amount) - amount) < 0.005 }
+        } else if let day = dateMatcher(text) {
+            match = { day($0.date) }
+        } else {
+            let q = Classifier.cleanMerchant(text)
+            let keys = Set((db.categoryKeys.map { ($0, $0.replacingOccurrences(of: "_", with: " ")) }
+                + db.customCategories.map { ($0.key, $0.label.lowercased()) }
+                + Categories.builtIn.map { ($0, Categories.label($0).lowercased()) })
+                .filter { $0.1 == q || $0.1.hasPrefix(q) }.map(\.0))
+            match = { keys.contains($0.category) || Classifier.keywordMatch(Classifier.cleanMerchant($0.merchant), q) }
+        }
+        return AskContext.loadOrder(db.transactions).filter(match)
+    }
+
+    static let monthNumbers: [String: Int] = [
+        "january": 1, "jan": 1, "januar": 1, "jänner": 1, "jän": 1, "february": 2, "feb": 2, "februar": 2,
+        "march": 3, "mar": 3, "märz": 3, "mär": 3, "april": 4, "apr": 4, "may": 5, "mai": 5,
+        "june": 6, "jun": 6, "juni": 6, "july": 7, "jul": 7, "juli": 7, "august": 8, "aug": 8,
+        "september": 9, "sep": 9, "sept": 9, "october": 10, "oct": 10, "oktober": 10, "okt": 10,
+        "november": 11, "nov": 11, "december": 12, "dec": 12, "dezember": 12, "dez": 12,
+    ]
+
+    /// A predicate over ISO dates for the date shapes `isDate` accepts.
+    static func dateMatcher(_ text: String) -> ((String) -> Bool)? {
+        guard isDate(text) else { return nil }
+        let t = text.trimmingCharacters(in: .whitespaces).lowercased()
+        if t.first?.isNumber == true, t.contains("-") { return { $0.hasPrefix(t) } }       // 2026-09 / 2026-09-03
+        if t.first?.isNumber == true {                                                       // 3.9. / 03.09.2026
+            let parts = t.split(separator: ".").compactMap { Int($0) }
+            guard parts.count >= 2 else { return nil }
+            let md = String(format: "-%02d-%02d", parts[1], parts[0])
+            if parts.count == 3 {
+                let y = parts[2] < 100 ? 2000 + parts[2] : parts[2]
+                return { $0 == String(format: "%04d", y) + md }
+            }
+            return { $0.hasSuffix(md) }
+        }
+        let w = words(t)
+        guard let m = monthNumbers[w[0]] else { return nil }
+        let mm = String(format: "-%02d-", m)
+        if w.count == 2 { return { $0.hasPrefix(w[1] + mm) } }
+        return { $0.dropFirst(4).hasPrefix(mm) }
+    }
+}

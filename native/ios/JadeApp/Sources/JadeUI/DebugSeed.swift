@@ -1,0 +1,35 @@
+import Foundation
+import JadeCore
+
+#if DEBUG
+/// Simulator-only: launched with `-JadeSeedDemo` on a device with no store,
+/// write a small demo budget so the Overview, the Ask bar and the Log can be
+/// looked at without importing a backup. Never compiled into a release build,
+/// and never touches a store that already exists.
+enum DebugSeed {
+    static func runIfRequested() {
+        guard ProcessInfo.processInfo.arguments.contains("-JadeSeedDemo"), !DeviceStore.hasStore else { return }
+        do {
+            let today = CalendarDay.today()
+            func day(_ d: Int) -> String {
+                CalendarDay(year: today.year, month: today.month, day: min(d, max(1, today.day))).iso
+            }
+            var db = try DeviceStore.createEmpty()
+            db = try db.settingProfile(Profile(income: 2600, investGoal: 300, cycleDay: 1,
+                fixedExpenses: [FixedExpense(label: "Rent", amount: 780), FixedExpense(label: "Gym", amount: 35)],
+                country: "AT", currency: "EUR"))
+            db = try db.inserting(transactions: [
+                NewTransaction(date: day(2), merchant: "BILLA DANKT 1234", amount: 64.2, category: "groceries"),
+                NewTransaction(date: day(3), merchant: "Cafe Central", amount: 38.5, category: "eating_out"),
+                NewTransaction(date: day(5), merchant: "Spotify AB", amount: 10.99, category: "subscriptions"),
+                NewTransaction(date: day(6), merchant: "HOFER DANKT", amount: 41.8, category: "groceries"),
+                NewTransaction(date: day(8), merchant: "Zara", amount: 89.0, category: "shopping"),
+                NewTransaction(date: day(9), merchant: "Pizza Mari", amount: 26.0, category: "eating_out"),
+            ], incomes: [], userID: nil)
+            try DeviceStore.save(db)
+        } catch {
+            print("DebugSeed failed: \(error)")
+        }
+    }
+}
+#endif

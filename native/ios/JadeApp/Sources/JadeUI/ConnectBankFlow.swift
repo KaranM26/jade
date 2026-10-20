@@ -78,6 +78,18 @@ private struct TrustStep: View {
 
 private struct SignInStep: View {
     let model: BankModel
+    var body: some View {
+        SignInForm(footer: "The bank connection runs through your Jade account, so the consent can be renewed. Your transactions still stay on this phone.") { email, password in
+            await model.signIn(email: email, password: password)
+        }
+    }
+}
+
+/// Email + password against Supabase Auth. Shared by the bank rail and Ask:
+/// both run through the one Jade account, and only the footer says why.
+struct SignInForm: View {
+    let footer: String
+    let onSubmit: (String, String) async -> Void
     @State private var email = ""
     @State private var password = ""
 
@@ -93,10 +105,10 @@ private struct SignInStep: View {
                     .autocorrectionDisabled()
                 SecureField("Password", text: $password).textContentType(.password)
             } footer: {
-                Text("The bank connection runs through your Jade account, so the consent can be renewed. Your transactions still stay on this phone.")
+                Text(footer)
             }
             Section {
-                Button("Sign in") { Task { await model.signIn(email: email, password: password) } }
+                Button("Sign in") { Task { await onSubmit(email, password) } }
                     .disabled(email.isEmpty || password.isEmpty)
             }
         }
