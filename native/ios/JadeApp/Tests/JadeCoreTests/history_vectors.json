@@ -1,0 +1,1212 @@
+[
+  {
+    "name": "moreThanUsual",
+    "why": "groceries well above what the last three cycles had by day 10",
+    "today": "2026-09-10",
+    "profile": {
+      "income": 2600,
+      "invest_goal": 300,
+      "cycle_day": 1,
+      "currency": "EUR",
+      "fixed_expenses": [
+        {
+          "label": "Rent",
+          "amount": 780
+        }
+      ]
+    },
+    "tx": [
+      {
+        "id": "2026-06-02-60-groceries",
+        "date": "2026-06-02",
+        "amount": 60,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-06-05-40-eating_out",
+        "date": "2026-06-05",
+        "amount": 40,
+        "category": "eating_out",
+        "merchant": "Cafe"
+      },
+      {
+        "id": "2026-06-03-11-subscriptions",
+        "date": "2026-06-03",
+        "amount": 11,
+        "category": "subscriptions",
+        "merchant": "Spotify"
+      },
+      {
+        "id": "2026-06-20-80-groceries",
+        "date": "2026-06-20",
+        "amount": 80,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-07-02-60-groceries",
+        "date": "2026-07-02",
+        "amount": 60,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-07-05-40-eating_out",
+        "date": "2026-07-05",
+        "amount": 40,
+        "category": "eating_out",
+        "merchant": "Cafe"
+      },
+      {
+        "id": "2026-07-03-11-subscriptions",
+        "date": "2026-07-03",
+        "amount": 11,
+        "category": "subscriptions",
+        "merchant": "Spotify"
+      },
+      {
+        "id": "2026-07-20-80-groceries",
+        "date": "2026-07-20",
+        "amount": 80,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-08-02-60-groceries",
+        "date": "2026-08-02",
+        "amount": 60,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-08-05-40-eating_out",
+        "date": "2026-08-05",
+        "amount": 40,
+        "category": "eating_out",
+        "merchant": "Cafe"
+      },
+      {
+        "id": "2026-08-03-11-subscriptions",
+        "date": "2026-08-03",
+        "amount": 11,
+        "category": "subscriptions",
+        "merchant": "Spotify"
+      },
+      {
+        "id": "2026-08-20-80-groceries",
+        "date": "2026-08-20",
+        "amount": 80,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-09-02-150-groceries",
+        "date": "2026-09-02",
+        "amount": 150,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-09-05-40-eating_out",
+        "date": "2026-09-05",
+        "amount": 40,
+        "category": "eating_out",
+        "merchant": "Cafe"
+      },
+      {
+        "id": "2026-09-03-11-subscriptions",
+        "date": "2026-09-03",
+        "amount": 11,
+        "category": "subscriptions",
+        "merchant": "Spotify"
+      }
+    ],
+    "custom": null,
+    "cases": [
+      {
+        "dcid": "c4",
+        "slices": [
+          {
+            "key": "groceries",
+            "keys": null,
+            "label": "Groceries",
+            "total": 150,
+            "usual": 60
+          },
+          {
+            "key": "eating_out",
+            "keys": null,
+            "label": "Eating out",
+            "total": 40,
+            "usual": 40
+          },
+          {
+            "key": "subscriptions",
+            "keys": null,
+            "label": "Subscriptions",
+            "total": 11,
+            "usual": 11
+          }
+        ],
+        "dTotal": 201,
+        "usual": {
+          "groceries": 60,
+          "eating_out": 40,
+          "subscriptions": 11
+        },
+        "note": "history.dev.more|{\"amt\":\"€90\",\"cat\":\"Groceries\"}"
+      },
+      {
+        "dcid": "c3",
+        "slices": [
+          {
+            "key": "groceries",
+            "keys": null,
+            "label": "Groceries",
+            "total": 140,
+            "usual": 140
+          },
+          {
+            "key": "eating_out",
+            "keys": null,
+            "label": "Eating out",
+            "total": 40,
+            "usual": 40
+          },
+          {
+            "key": "subscriptions",
+            "keys": null,
+            "label": "Subscriptions",
+            "total": 11,
+            "usual": 11
+          }
+        ],
+        "dTotal": 191,
+        "usual": {
+          "groceries": 140,
+          "eating_out": 40,
+          "subscriptions": 11
+        },
+        "note": "history.dev.steady"
+      }
+    ]
+  },
+  {
+    "name": "steady",
+    "why": "every category within threshold → the steady sentence",
+    "today": "2026-09-10",
+    "profile": {
+      "income": 2600,
+      "invest_goal": 300,
+      "cycle_day": 1,
+      "currency": "EUR",
+      "fixed_expenses": [
+        {
+          "label": "Rent",
+          "amount": 780
+        }
+      ]
+    },
+    "tx": [
+      {
+        "id": "2026-06-02-60-groceries",
+        "date": "2026-06-02",
+        "amount": 60,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-06-05-40-eating_out",
+        "date": "2026-06-05",
+        "amount": 40,
+        "category": "eating_out",
+        "merchant": "Cafe"
+      },
+      {
+        "id": "2026-06-03-11-subscriptions",
+        "date": "2026-06-03",
+        "amount": 11,
+        "category": "subscriptions",
+        "merchant": "Spotify"
+      },
+      {
+        "id": "2026-06-20-80-groceries",
+        "date": "2026-06-20",
+        "amount": 80,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-07-02-60-groceries",
+        "date": "2026-07-02",
+        "amount": 60,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-07-05-40-eating_out",
+        "date": "2026-07-05",
+        "amount": 40,
+        "category": "eating_out",
+        "merchant": "Cafe"
+      },
+      {
+        "id": "2026-07-03-11-subscriptions",
+        "date": "2026-07-03",
+        "amount": 11,
+        "category": "subscriptions",
+        "merchant": "Spotify"
+      },
+      {
+        "id": "2026-07-20-80-groceries",
+        "date": "2026-07-20",
+        "amount": 80,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-08-02-60-groceries",
+        "date": "2026-08-02",
+        "amount": 60,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-08-05-40-eating_out",
+        "date": "2026-08-05",
+        "amount": 40,
+        "category": "eating_out",
+        "merchant": "Cafe"
+      },
+      {
+        "id": "2026-08-03-11-subscriptions",
+        "date": "2026-08-03",
+        "amount": 11,
+        "category": "subscriptions",
+        "merchant": "Spotify"
+      },
+      {
+        "id": "2026-08-20-80-groceries",
+        "date": "2026-08-20",
+        "amount": 80,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-09-02-64-groceries",
+        "date": "2026-09-02",
+        "amount": 64,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-09-05-40-eating_out",
+        "date": "2026-09-05",
+        "amount": 40,
+        "category": "eating_out",
+        "merchant": "Cafe"
+      },
+      {
+        "id": "2026-09-03-11-subscriptions",
+        "date": "2026-09-03",
+        "amount": 11,
+        "category": "subscriptions",
+        "merchant": "Spotify"
+      }
+    ],
+    "custom": null,
+    "cases": [
+      {
+        "dcid": "c4",
+        "slices": [
+          {
+            "key": "groceries",
+            "keys": null,
+            "label": "Groceries",
+            "total": 64,
+            "usual": 60
+          },
+          {
+            "key": "eating_out",
+            "keys": null,
+            "label": "Eating out",
+            "total": 40,
+            "usual": 40
+          },
+          {
+            "key": "subscriptions",
+            "keys": null,
+            "label": "Subscriptions",
+            "total": 11,
+            "usual": 11
+          }
+        ],
+        "dTotal": 115,
+        "usual": {
+          "groceries": 60,
+          "eating_out": 40,
+          "subscriptions": 11
+        },
+        "note": "history.dev.steady"
+      }
+    ]
+  },
+  {
+    "name": "thresholdEdge",
+    "why": "a diff of exactly 12 crosses max(12, 12% of usual); 11.99 would not",
+    "today": "2026-09-10",
+    "profile": {
+      "income": 2600,
+      "invest_goal": 300,
+      "cycle_day": 1,
+      "currency": "EUR",
+      "fixed_expenses": [
+        {
+          "label": "Rent",
+          "amount": 780
+        }
+      ]
+    },
+    "tx": [
+      {
+        "id": "2026-06-02-60-groceries",
+        "date": "2026-06-02",
+        "amount": 60,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-06-05-40-eating_out",
+        "date": "2026-06-05",
+        "amount": 40,
+        "category": "eating_out",
+        "merchant": "Cafe"
+      },
+      {
+        "id": "2026-06-03-11-subscriptions",
+        "date": "2026-06-03",
+        "amount": 11,
+        "category": "subscriptions",
+        "merchant": "Spotify"
+      },
+      {
+        "id": "2026-06-20-80-groceries",
+        "date": "2026-06-20",
+        "amount": 80,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-07-02-60-groceries",
+        "date": "2026-07-02",
+        "amount": 60,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-07-05-40-eating_out",
+        "date": "2026-07-05",
+        "amount": 40,
+        "category": "eating_out",
+        "merchant": "Cafe"
+      },
+      {
+        "id": "2026-07-03-11-subscriptions",
+        "date": "2026-07-03",
+        "amount": 11,
+        "category": "subscriptions",
+        "merchant": "Spotify"
+      },
+      {
+        "id": "2026-07-20-80-groceries",
+        "date": "2026-07-20",
+        "amount": 80,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-08-02-60-groceries",
+        "date": "2026-08-02",
+        "amount": 60,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-08-05-40-eating_out",
+        "date": "2026-08-05",
+        "amount": 40,
+        "category": "eating_out",
+        "merchant": "Cafe"
+      },
+      {
+        "id": "2026-08-03-11-subscriptions",
+        "date": "2026-08-03",
+        "amount": 11,
+        "category": "subscriptions",
+        "merchant": "Spotify"
+      },
+      {
+        "id": "2026-08-20-80-groceries",
+        "date": "2026-08-20",
+        "amount": 80,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-09-02-60-groceries",
+        "date": "2026-09-02",
+        "amount": 60,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-09-05-52-eating_out",
+        "date": "2026-09-05",
+        "amount": 52,
+        "category": "eating_out",
+        "merchant": "Cafe"
+      }
+    ],
+    "custom": null,
+    "cases": [
+      {
+        "dcid": "c4",
+        "slices": [
+          {
+            "key": "groceries",
+            "keys": null,
+            "label": "Groceries",
+            "total": 60,
+            "usual": 60
+          },
+          {
+            "key": "eating_out",
+            "keys": null,
+            "label": "Eating out",
+            "total": 52,
+            "usual": 40
+          }
+        ],
+        "dTotal": 112,
+        "usual": {
+          "groceries": 60,
+          "eating_out": 40,
+          "subscriptions": 11
+        },
+        "note": "history.dev.more|{\"amt\":\"€12\",\"cat\":\"Eating out\"}"
+      }
+    ]
+  },
+  {
+    "name": "lessThanUsual",
+    "why": "spending less than usual is the other sentence",
+    "today": "2026-09-25",
+    "profile": {
+      "income": 2600,
+      "invest_goal": 300,
+      "cycle_day": 1,
+      "currency": "EUR",
+      "fixed_expenses": [
+        {
+          "label": "Rent",
+          "amount": 780
+        }
+      ]
+    },
+    "tx": [
+      {
+        "id": "2026-06-02-60-groceries",
+        "date": "2026-06-02",
+        "amount": 60,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-06-05-40-eating_out",
+        "date": "2026-06-05",
+        "amount": 40,
+        "category": "eating_out",
+        "merchant": "Cafe"
+      },
+      {
+        "id": "2026-06-03-11-subscriptions",
+        "date": "2026-06-03",
+        "amount": 11,
+        "category": "subscriptions",
+        "merchant": "Spotify"
+      },
+      {
+        "id": "2026-06-20-80-groceries",
+        "date": "2026-06-20",
+        "amount": 80,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-07-02-60-groceries",
+        "date": "2026-07-02",
+        "amount": 60,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-07-05-40-eating_out",
+        "date": "2026-07-05",
+        "amount": 40,
+        "category": "eating_out",
+        "merchant": "Cafe"
+      },
+      {
+        "id": "2026-07-03-11-subscriptions",
+        "date": "2026-07-03",
+        "amount": 11,
+        "category": "subscriptions",
+        "merchant": "Spotify"
+      },
+      {
+        "id": "2026-07-20-80-groceries",
+        "date": "2026-07-20",
+        "amount": 80,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-08-02-60-groceries",
+        "date": "2026-08-02",
+        "amount": 60,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-08-05-40-eating_out",
+        "date": "2026-08-05",
+        "amount": 40,
+        "category": "eating_out",
+        "merchant": "Cafe"
+      },
+      {
+        "id": "2026-08-03-11-subscriptions",
+        "date": "2026-08-03",
+        "amount": 11,
+        "category": "subscriptions",
+        "merchant": "Spotify"
+      },
+      {
+        "id": "2026-08-20-80-groceries",
+        "date": "2026-08-20",
+        "amount": 80,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-09-02-20-groceries",
+        "date": "2026-09-02",
+        "amount": 20,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-09-05-40-eating_out",
+        "date": "2026-09-05",
+        "amount": 40,
+        "category": "eating_out",
+        "merchant": "Cafe"
+      }
+    ],
+    "custom": null,
+    "cases": [
+      {
+        "dcid": "c4",
+        "slices": [
+          {
+            "key": "eating_out",
+            "keys": null,
+            "label": "Eating out",
+            "total": 40,
+            "usual": 40
+          },
+          {
+            "key": "groceries",
+            "keys": null,
+            "label": "Groceries",
+            "total": 20,
+            "usual": 140
+          }
+        ],
+        "dTotal": 60,
+        "usual": {
+          "groceries": 140,
+          "eating_out": 40,
+          "subscriptions": 11
+        },
+        "note": "history.dev.less|{\"amt\":\"€120\",\"cat\":\"Groceries\"}"
+      }
+    ]
+  },
+  {
+    "name": "noHistory",
+    "why": "no prior cycle has data → usual is null and no sentence at all",
+    "today": "2026-09-10",
+    "profile": {
+      "income": 2600,
+      "invest_goal": 300,
+      "cycle_day": 1,
+      "currency": "EUR",
+      "fixed_expenses": [
+        {
+          "label": "Rent",
+          "amount": 780
+        }
+      ]
+    },
+    "tx": [
+      {
+        "id": "2026-09-02-60-groceries",
+        "date": "2026-09-02",
+        "amount": 60,
+        "category": "groceries",
+        "merchant": "BILLA"
+      }
+    ],
+    "custom": null,
+    "cases": [
+      {
+        "dcid": "c4",
+        "slices": [
+          {
+            "key": "groceries",
+            "keys": null,
+            "label": "Groceries",
+            "total": 60,
+            "usual": null
+          }
+        ],
+        "dTotal": 60,
+        "usual": null,
+        "note": ""
+      }
+    ]
+  },
+  {
+    "name": "smallMerge",
+    "why": "two categories under 3% merge into \"Smaller categories\" with their keys",
+    "today": "2026-09-28",
+    "profile": {
+      "income": 2600,
+      "invest_goal": 300,
+      "cycle_day": 1,
+      "currency": "EUR",
+      "fixed_expenses": [
+        {
+          "label": "Rent",
+          "amount": 780
+        }
+      ]
+    },
+    "tx": [
+      {
+        "id": "2026-09-02-900-groceries",
+        "date": "2026-09-02",
+        "amount": 900,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-09-03-12-gaming",
+        "date": "2026-09-03",
+        "amount": 12,
+        "category": "gaming",
+        "merchant": "Steam"
+      },
+      {
+        "id": "2026-09-04-9-gifting",
+        "date": "2026-09-04",
+        "amount": 9,
+        "category": "gifting",
+        "merchant": "Flowers"
+      },
+      {
+        "id": "2026-09-05-300-travel",
+        "date": "2026-09-05",
+        "amount": 300,
+        "category": "travel",
+        "merchant": "OEBB"
+      }
+    ],
+    "custom": null,
+    "cases": [
+      {
+        "dcid": "c4",
+        "slices": [
+          {
+            "key": "groceries",
+            "keys": null,
+            "label": "Groceries",
+            "total": 900,
+            "usual": null
+          },
+          {
+            "key": "travel",
+            "keys": null,
+            "label": "Travel",
+            "total": 300,
+            "usual": null
+          },
+          {
+            "key": null,
+            "keys": [
+              "gaming",
+              "gifting"
+            ],
+            "label": "history.smallerCats",
+            "total": 21,
+            "usual": null
+          }
+        ],
+        "dTotal": 1221,
+        "usual": null,
+        "note": ""
+      }
+    ]
+  },
+  {
+    "name": "singleSmall",
+    "why": "ONE small category is not merged — a merge of one would hide a name for nothing",
+    "today": "2026-09-28",
+    "profile": {
+      "income": 2600,
+      "invest_goal": 300,
+      "cycle_day": 1,
+      "currency": "EUR",
+      "fixed_expenses": [
+        {
+          "label": "Rent",
+          "amount": 780
+        }
+      ]
+    },
+    "tx": [
+      {
+        "id": "2026-09-02-900-groceries",
+        "date": "2026-09-02",
+        "amount": 900,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-09-03-12-gaming",
+        "date": "2026-09-03",
+        "amount": 12,
+        "category": "gaming",
+        "merchant": "Steam"
+      },
+      {
+        "id": "2026-09-05-300-travel",
+        "date": "2026-09-05",
+        "amount": 300,
+        "category": "travel",
+        "merchant": "OEBB"
+      }
+    ],
+    "custom": null,
+    "cases": [
+      {
+        "dcid": "c4",
+        "slices": [
+          {
+            "key": "groceries",
+            "keys": null,
+            "label": "Groceries",
+            "total": 900,
+            "usual": null
+          },
+          {
+            "key": "travel",
+            "keys": null,
+            "label": "Travel",
+            "total": 300,
+            "usual": null
+          },
+          {
+            "key": "gaming",
+            "keys": null,
+            "label": "Gaming",
+            "total": 12,
+            "usual": null
+          }
+        ],
+        "dTotal": 1212,
+        "usual": null,
+        "note": ""
+      }
+    ]
+  },
+  {
+    "name": "blended",
+    "why": "Fixed costs is a slice with no usual (it is not in cc_transactions)",
+    "today": "2026-09-10",
+    "profile": {
+      "income": 2600,
+      "invest_goal": 300,
+      "cycle_day": 1,
+      "currency": "EUR",
+      "fixed_expenses": [
+        {
+          "label": "Rent",
+          "amount": 780
+        }
+      ],
+      "charts_include_fixed": true
+    },
+    "tx": [
+      {
+        "id": "2026-06-02-60-groceries",
+        "date": "2026-06-02",
+        "amount": 60,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-06-05-40-eating_out",
+        "date": "2026-06-05",
+        "amount": 40,
+        "category": "eating_out",
+        "merchant": "Cafe"
+      },
+      {
+        "id": "2026-06-03-11-subscriptions",
+        "date": "2026-06-03",
+        "amount": 11,
+        "category": "subscriptions",
+        "merchant": "Spotify"
+      },
+      {
+        "id": "2026-06-20-80-groceries",
+        "date": "2026-06-20",
+        "amount": 80,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-07-02-60-groceries",
+        "date": "2026-07-02",
+        "amount": 60,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-07-05-40-eating_out",
+        "date": "2026-07-05",
+        "amount": 40,
+        "category": "eating_out",
+        "merchant": "Cafe"
+      },
+      {
+        "id": "2026-07-03-11-subscriptions",
+        "date": "2026-07-03",
+        "amount": 11,
+        "category": "subscriptions",
+        "merchant": "Spotify"
+      },
+      {
+        "id": "2026-07-20-80-groceries",
+        "date": "2026-07-20",
+        "amount": 80,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-08-02-60-groceries",
+        "date": "2026-08-02",
+        "amount": 60,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-08-05-40-eating_out",
+        "date": "2026-08-05",
+        "amount": 40,
+        "category": "eating_out",
+        "merchant": "Cafe"
+      },
+      {
+        "id": "2026-08-03-11-subscriptions",
+        "date": "2026-08-03",
+        "amount": 11,
+        "category": "subscriptions",
+        "merchant": "Spotify"
+      },
+      {
+        "id": "2026-08-20-80-groceries",
+        "date": "2026-08-20",
+        "amount": 80,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-09-02-70-groceries",
+        "date": "2026-09-02",
+        "amount": 70,
+        "category": "groceries",
+        "merchant": "BILLA"
+      }
+    ],
+    "custom": null,
+    "cases": [
+      {
+        "dcid": "c4",
+        "slices": [
+          {
+            "key": "fixed_costs",
+            "keys": null,
+            "label": "Fixed costs",
+            "total": 780,
+            "usual": 0
+          },
+          {
+            "key": "groceries",
+            "keys": null,
+            "label": "Groceries",
+            "total": 70,
+            "usual": 60
+          }
+        ],
+        "dTotal": 850,
+        "usual": {
+          "groceries": 60,
+          "eating_out": 40,
+          "subscriptions": 11
+        },
+        "note": "history.dev.steady"
+      }
+    ]
+  },
+  {
+    "name": "shortCycleClamp",
+    "why": "a 28-day February read at day 30 clamps to its last day",
+    "today": "2026-03-30",
+    "profile": {
+      "income": 2600,
+      "invest_goal": 300,
+      "cycle_day": 1,
+      "currency": "EUR",
+      "fixed_expenses": [
+        {
+          "label": "Rent",
+          "amount": 780
+        }
+      ]
+    },
+    "tx": [
+      {
+        "id": "2025-12-02-50-groceries",
+        "date": "2025-12-02",
+        "amount": 50,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-01-28-30-groceries",
+        "date": "2026-01-28",
+        "amount": 30,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-02-27-40-groceries",
+        "date": "2026-02-27",
+        "amount": 40,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-03-02-90-groceries",
+        "date": "2026-03-02",
+        "amount": 90,
+        "category": "groceries",
+        "merchant": "BILLA"
+      }
+    ],
+    "custom": null,
+    "cases": [
+      {
+        "dcid": "c4",
+        "slices": [
+          {
+            "key": "groceries",
+            "keys": null,
+            "label": "Groceries",
+            "total": 90,
+            "usual": 40
+          }
+        ],
+        "dTotal": 90,
+        "usual": {
+          "groceries": 40
+        },
+        "note": "history.dev.more|{\"amt\":\"€50\",\"cat\":\"Groceries\"}"
+      }
+    ]
+  },
+  {
+    "name": "customAndExcluded",
+    "why": "a custom category gets a usual; an excluded row counts in neither",
+    "today": "2026-09-15",
+    "profile": {
+      "income": 2600,
+      "invest_goal": 300,
+      "cycle_day": 1,
+      "currency": "EUR",
+      "fixed_expenses": [
+        {
+          "label": "Rent",
+          "amount": 780
+        }
+      ]
+    },
+    "tx": [
+      {
+        "id": "2026-06-02-60-groceries",
+        "date": "2026-06-02",
+        "amount": 60,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-06-05-40-eating_out",
+        "date": "2026-06-05",
+        "amount": 40,
+        "category": "eating_out",
+        "merchant": "Cafe"
+      },
+      {
+        "id": "2026-06-03-11-subscriptions",
+        "date": "2026-06-03",
+        "amount": 11,
+        "category": "subscriptions",
+        "merchant": "Spotify"
+      },
+      {
+        "id": "2026-06-20-80-groceries",
+        "date": "2026-06-20",
+        "amount": 80,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-07-02-60-groceries",
+        "date": "2026-07-02",
+        "amount": 60,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-07-05-40-eating_out",
+        "date": "2026-07-05",
+        "amount": 40,
+        "category": "eating_out",
+        "merchant": "Cafe"
+      },
+      {
+        "id": "2026-07-03-11-subscriptions",
+        "date": "2026-07-03",
+        "amount": 11,
+        "category": "subscriptions",
+        "merchant": "Spotify"
+      },
+      {
+        "id": "2026-07-20-80-groceries",
+        "date": "2026-07-20",
+        "amount": 80,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-08-02-60-groceries",
+        "date": "2026-08-02",
+        "amount": 60,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-08-05-40-eating_out",
+        "date": "2026-08-05",
+        "amount": 40,
+        "category": "eating_out",
+        "merchant": "Cafe"
+      },
+      {
+        "id": "2026-08-03-11-subscriptions",
+        "date": "2026-08-03",
+        "amount": 11,
+        "category": "subscriptions",
+        "merchant": "Spotify"
+      },
+      {
+        "id": "2026-08-20-80-groceries",
+        "date": "2026-08-20",
+        "amount": 80,
+        "category": "groceries",
+        "merchant": "BILLA"
+      },
+      {
+        "id": "2026-07-04-30-kids",
+        "date": "2026-07-04",
+        "amount": 30,
+        "category": "kids",
+        "merchant": "Toys"
+      },
+      {
+        "id": "2026-08-04-30-kids",
+        "date": "2026-08-04",
+        "amount": 30,
+        "category": "kids",
+        "merchant": "Toys"
+      },
+      {
+        "id": "2026-09-04-75-kids",
+        "date": "2026-09-04",
+        "amount": 75,
+        "category": "kids",
+        "merchant": "Toys"
+      },
+      {
+        "id": "2026-09-06-500-groceries",
+        "date": "2026-09-06",
+        "amount": 500,
+        "category": "groceries",
+        "merchant": "Transfer",
+        "excluded": true
+      }
+    ],
+    "custom": [
+      {
+        "key": "kids",
+        "label": "Kids"
+      }
+    ],
+    "cases": [
+      {
+        "dcid": "c4",
+        "slices": [
+          {
+            "key": "kids",
+            "keys": null,
+            "label": "Kids",
+            "total": 75,
+            "usual": 20
+          }
+        ],
+        "dTotal": 75,
+        "usual": {
+          "groceries": 60,
+          "eating_out": 40,
+          "subscriptions": 11,
+          "kids": 20
+        },
+        "note": "history.dev.more|{\"amt\":\"€55\",\"cat\":\"Kids\"}"
+      }
+    ]
+  }
+]

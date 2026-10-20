@@ -86,7 +86,8 @@ public struct JadeRootView: View {
         var spec: String? {
             switch self {
             case .overview, .settings, .log: return nil
-            case .history: return "flows/06-cycle-close.html"
+            // History needs a store first; until then it says so.
+            case .history: return "flows/02-connect-data.html"
             }
         }
     }
@@ -172,6 +173,17 @@ public struct JadeRootView: View {
                            onClear: { try? DeviceStore.clear(); state = .needsImport; Task { await bank.refresh() } })
         case .log:
             LogScreen(revision: revision)
+        case .history:
+            switch state {
+            case .ready:
+                // A question typed here opens the same Ask sheet the bar does.
+                HistoryScreen(revision: revision) { q in
+                    asking = true
+                    Task { await ask.ask(q) }
+                }
+            default:
+                NotBuiltYet(tab: t)
+            }
         default:
             NotBuiltYet(tab: t)
         }

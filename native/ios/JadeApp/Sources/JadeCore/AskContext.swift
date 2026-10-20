@@ -99,7 +99,7 @@ public enum AskContext {
     /// `en-AT` (the vectors' source) — Apple's formatter says "Sep", so the list
     /// is written out rather than formatted.
     static let shortMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"]
-    static func period(_ b: CycleBounds) -> String {
+    public static func period(_ b: CycleBounds) -> String {
         "\(shortMonths[b.start.month - 1]) \(b.start.day) – \(shortMonths[b.end.month - 1]) \(b.end.day)"
     }
 

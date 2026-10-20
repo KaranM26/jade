@@ -1,0 +1,171 @@
+import SwiftUI
+import JadeCore
+
+/// History: one cycle at a time — its total, where it went against what is
+/// usual, and every transaction — with the inline search field at the top
+/// (Flow 05 §3). The field runs the same `AskBar.route` as the floating bar;
+/// only where the answer appears differs: a search filters this list in
+/// place, and a question opens the Ask sheet.
+struct HistoryScreen: View {
+    let revision: Int
+    let onAsk: (String) -> Void
+
+    @State private var db: JadeDB?
+    @State private var offset = 0
+    @State private var query = ""
+
+    private var today: CalendarDay { .today() }
+    private var currency: String { AskContext.currencySymbol(db?.profile?.currency) }
+    private var index: AskBar.SearchIndex { db.map(AskBar.SearchIndex.init(db:)) ?? AskBar.SearchIndex(merchants: [], categoryNames: []) }
+    private var route: AskBar.Route { AskBar.route(query, index: index) }
+
+    var body: some View {
+        List {
+            if db?.profile == nil {
+                Text("No budget on this device yet.").foregroundStyle(Jade.ink3)
+            } else if route == .empty {
+                cycleView
+            } else {
+                searchView
+            }
+        }
+        .navigationTitle("History")
+        .searchable(text: $query, prompt: "Search or ask Jade")
+        .onSubmit(of: .search) { if route == .ask { ask(query) } }
+        .task(id: revision) { db = try? DeviceStore.load() }
+    }
+
+    private func ask(_ q: String) {
+        let text = q.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        onAsk(text)
+        query = ""
+    }
+
+    // MARK: - Search, in place
+
+    @ViewBuilder private var searchView: some View {
+        if route == .ask {
+            // A question: nothing is sent until this row is tapped (or Return).
+            Section {
+                Button { ask(query) } label: {
+                    Label("Ask Jade: “\(query.trimmingCharacters(in: .whitespaces))”", systemImage: "sparkles")
+                        .font(.system(size: 15, weight: .semibold)).foregroundStyle(Jade.forest)
+                }
+            } footer: {
+                Text("This reads as a question, so Jade answers it. Searching your own transactions never uses a chat.")
+            }
+        } else if let db {
+            let rows = AskBar.results(query, in: db)
+            Section {
+                if rows.isEmpty {
+                    Text("Nothing matches “\(query)”.").foregroundStyle(Jade.ink3)
+                }
+                ForEach(rows.prefix(300), id: \.id) { TxRow(tx: $0, currency: currency) }
+                Button { ask(query) } label: {
+                    Label("Ask Jade instead", systemImage: "sparkles").foregroundStyle(Jade.forest)
+                }
+            } header: {
+                if !rows.isEmpty {
+                    Text("\(rows.count) · \(currency)\(JSNumber.toFixed(rows.reduce(0) { $0 + $1.amount }, 2))")
+                }
+            }
+        }
+    }
+
+    // MARK: - One cycle
+
+    @ViewBuilder private var cycleView: some View {
+        if let db, let s = History.summary(db: db, offset: offset, today: today) {
+            Section {
+                Picker("Cycle", selection: $offset) {
+                    ForEach(0..<History.cyclesShown, id: \.self) { o in
+                        Text(o == 0 ? "Current" : AskContext.period(CycleBounds.offset(o, cycleDay: db.profile!.cycleDay, today: today))).tag(o)
+                    }
+                }
+                LabeledContent("Spent", value: "\(currency)\(JSNumber.toFixed(s.spent, 0)) of \(currency)\(JSNumber.toFixed(s.budget, 0))")
+                LabeledContent("Income", value: "\(currency)\(JSNumber.toFixed(s.income, 0))")
+                LabeledContent(s.days.isCurrent ? "Day" : "Cycle", value: s.days.isCurrent ? "\(s.days.passed) of \(s.days.total)" : "\(s.period), closed")
+            }
+            if let w = History.whereItGoes(db: db, offset: offset, today: today) {
+                Section {
+                    if w.slices.isEmpty {
+                        Text(offset == 0 ? "Nothing spent yet this cycle." : "No spending in this cycle.").foregroundStyle(Jade.ink3)
+                    }
+                    ForEach(Array(w.slices.enumerated()), id: \.offset) { _, slice in
+                        SliceRow(slice: slice, total: w.total, scale: w.slices.map { max($0.total, $0.usual ?? 0) }.max() ?? 1, currency: currency)
+                    }
+                } header: {
+                    Text("Where it goes")
+                } footer: {
+                    if let note = w.note { Text(note.sentence(currency: currency)) }
+                }
+            }
+            let rows = History.transactions(db: db, offset: offset, today: today)
+            Section("Transactions") {
+                if rows.isEmpty { Text("None in this cycle.").foregroundStyle(Jade.ink3) }
+                ForEach(rows, id: \.id) { TxRow(tx: $0, currency: currency) }
+            }
+        }
+    }
+}
+
+/// One category against its usual: the bar is this cycle, the tick is what
+/// it normally is by this point — on ONE scale across every row, so a full
+/// bar means a big category, not just a full one.
+private struct SliceRow: View {
+    let slice: History.Slice
+    let total: Double
+    let scale: Double
+    let currency: String
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(slice.label).foregroundStyle(Jade.ink)
+                Spacer()
+                // A delta that rounds to €0 says nothing; the web prints "−€0" here.
+                if let u = slice.usual, u > 0, JSNumber.toFixed(abs(slice.total - u), 0) != "0" {
+                    let d = slice.total - u
+                    // spending MORE is the negative direction, as on the web
+                    Text("\(d > 0 ? "+" : "−")\(currency)\(JSNumber.toFixed(abs(d), 0))")
+                        .font(.system(size: 12).monospacedDigit())
+                        .foregroundStyle(d > 0 ? Jade.negative : Jade.positive)
+                }
+                Text("\(currency)\(JSNumber.toFixed(slice.total, 0)) · \(JSNumber.toFixed(slice.total / max(total, 0.01) * 100, 0))%")
+                    .font(.system(size: 14).monospacedDigit()).foregroundStyle(Jade.ink2)
+            }
+            if slice.usual != nil {
+                GeometryReader { g in
+                    let w = g.size.width
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Jade.hairline)
+                        Capsule().fill(Jade.forest).frame(width: w * min(1, slice.total / max(scale, 0.01)))
+                        Rectangle().fill(Jade.ink).frame(width: 2, height: 10)
+                            .offset(x: w * min(1, (slice.usual ?? 0) / max(scale, 0.01)) - 1)
+                    }
+                }
+                .frame(height: 6)
+                .accessibilityLabel("Usually \(currency)\(JSNumber.toFixed(slice.usual ?? 0, 0)) by now")
+            }
+        }
+        .padding(.vertical, 2)
+    }
+}
+
+private struct TxRow: View {
+    let tx: JadeCore.Transaction
+    let currency: String
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(tx.merchant).font(.system(size: 15)).foregroundStyle(Jade.ink).lineLimit(1)
+                Text("\(tx.date) · \(Categories.label(tx.category))\(tx.excluded == true ? " · not counted" : "")")
+                    .font(.system(size: 12)).foregroundStyle(Jade.ink3)
+            }
+            Spacer()
+            Text("\(currency)\(JSNumber.toFixed(tx.amount, 2))")
+                .font(.system(size: 15).monospacedDigit())
+                .foregroundStyle(tx.excluded == true ? Jade.ink3 : Jade.ink)
+        }
+    }
+}
