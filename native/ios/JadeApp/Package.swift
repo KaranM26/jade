@@ -33,7 +33,7 @@ let package = Package(
         .testTarget(
             name: "JadeCoreTests",
             dependencies: ["JadeCore"],
-            resources: [.copy("hero_vectors.json"), .copy("migration_vectors.json"), .copy("classify_vectors.json")]
+            resources: [.copy("hero_vectors.json"), .copy("migration_vectors.json"), .copy("classify_vectors.json"), .copy("context_vectors.json")]
         ),
     ]
 )
