@@ -35,7 +35,7 @@ public struct AskAPI: Sendable {
         if let g = try? JSONDecoder().decode(Gate.self, from: data), g.error == "gate" { throw CloudError.gate(g.gate) }
         if let e = try? JSONDecoder().decode(Err.self, from: data), let m = e.error { throw CloudError.server(m) }
         guard let text = try? JSONDecoder().decode(Resp.self, from: data).text?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !text.isEmpty else { throw CloudError.decoding("Jade returned an empty response") }
+              !text.isEmpty else { throw CloudError.decoding("\(Brand.name) returned an empty response") }
         return text
     }
 }

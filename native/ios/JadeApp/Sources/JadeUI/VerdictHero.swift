@@ -84,32 +84,32 @@ public struct VerdictHero: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text(label.uppercased())
-                    .font(.system(size: 12, weight: .semibold)).kerning(0.8)
+                    .font(.jade(size: 12, weight: .semibold)).kerning(0.8)
                     .foregroundStyle(Jade.ink3)
                 Spacer()
                 Text("Day \(days.passed)/\(days.total)")
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.jade(size: 12, weight: .medium))
                     .foregroundStyle(Jade.ink3)
                     .padding(.horizontal, 8).padding(.vertical, 3)
                     .background(Jade.hairline, in: Capsule())
             }
             Text(money(amount))
-                .font(.system(size: 44, weight: .bold, design: .rounded))
+                .font(.jade(size: 44, weight: .bold))
                 .monospacedDigit()
                 .foregroundStyle(tint)
                 .contentTransition(.numericText())
             HStack(spacing: 6) {
-                Text(line).font(.system(size: 13)).foregroundStyle(Jade.ink2)
+                Text(line).font(.jade(size: 13)).foregroundStyle(Jade.ink2)
                 if let asOf {
                     // Flow 03: a stale number is dated in the hero itself, not only
                     // in a banner above it. The banner can be scrolled past.
                     Text("· as of \(asOf)")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Jade.gold)
+                        .font(.jade(size: 13, weight: .semibold))
+                        .foregroundStyle(Jade.warn)
                 }
             }
             if let sub {
-                Text(sub).font(.system(size: 12.5)).foregroundStyle(Jade.ink3)
+                Text(sub).font(.jade(size: 12.5)).foregroundStyle(Jade.ink3)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

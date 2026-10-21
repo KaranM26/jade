@@ -33,7 +33,7 @@ public struct ImportScreen: View {
 
     var blurb: String {
         origin == .firstRun
-        ? "Jade keeps everything on the device that holds it, so nothing syncs across on its own. Export a portable backup from the app you use now, then open it here."
+        ? "\(Brand.name) keeps everything on the device that holds it, so nothing syncs across on its own. Export a portable backup from the app you use now, then open it here."
         : "Nothing syncs on its own, so a fresher number has to be carried over. Export a portable backup from the app you use now, then open it here."
     }
 
@@ -42,28 +42,28 @@ public struct ImportScreen: View {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(heading)
-                        .font(.system(size: 22, weight: .bold))
+                        .font(.jade(size: 22, weight: .bold))
                         .foregroundStyle(Jade.ink)
                     Text(blurb)
-                        .font(.system(size: 14)).foregroundStyle(Jade.ink2)
+                        .font(.jade(size: 14)).foregroundStyle(Jade.ink2)
                 }
 
                 Steps()
 
                 Button { picking = true } label: {
                     Text("Choose a backup file")
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.jade(size: 15, weight: .semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 13)
-                        .background(Jade.forest, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .foregroundStyle(.white)
+                        .background(Jade.accent, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .foregroundStyle(Jade.onAccent)
                 }
                 .buttonStyle(.plain)
                 .disabled(phase == .opening)
 
                 if case .failed(let why) = phase {
                     Text(why)
-                        .font(.system(size: 13)).foregroundStyle(Jade.negative)
+                        .font(.jade(size: 13)).foregroundStyle(Jade.negative)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 if phase == .opening {
@@ -72,17 +72,17 @@ public struct ImportScreen: View {
                         // Measured at ~80ms for 600,000 rounds, so this is
                         // usually a flash. No claim about it being slow: it is not.
                         Text("Opening…")
-                            .font(.system(size: 13)).foregroundStyle(Jade.ink3)
+                            .font(.jade(size: 13)).foregroundStyle(Jade.ink3)
                     }
                 }
 
                 if origin == .replacing {
                     Text("The data already on this device is replaced by whatever this file holds — the two are not merged. If this phone has the only copy of something, export it before you continue.")
-                        .font(.system(size: 12.5)).foregroundStyle(Jade.warn)
+                        .font(.jade(size: 12.5)).foregroundStyle(Jade.warn)
                 }
 
-                Text("Your passphrase is never stored and never leaves this device. Once the file is open, Jade re-seals the data under a key held in this phone's Keychain, and you will not be asked for the passphrase again.")
-                    .font(.system(size: 12)).foregroundStyle(Jade.ink3)
+                Text("Your passphrase is never stored and never leaves this device. Once the file is open, \(Brand.name) re-seals the data under a key held in this phone's Keychain, and you will not be asked for the passphrase again.")
+                    .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
             }
             .padding(20)
         }
@@ -103,7 +103,7 @@ public struct ImportScreen: View {
 
 private struct Steps: View {
     let steps = [
-        "Open Jade in your browser, and go to Settings → Backup.",
+        "Open \(Brand.name) in your browser, and go to Settings → Backup.",
         "Choose Portable backup → Export, and pick a passphrase.",
         "Save the file somewhere this phone can reach it — Files, iCloud Drive, AirDrop.",
     ]
@@ -113,17 +113,17 @@ private struct Steps: View {
             ForEach(Array(steps.enumerated()), id: \.offset) { i, s in
                 HStack(alignment: .top, spacing: 10) {
                     Text("\(i + 1)")
-                        .font(.system(size: 12, weight: .bold)).monospacedDigit()
-                        .foregroundStyle(.white)
+                        .font(.jade(size: 12, weight: .bold)).monospacedDigit()
+                        .foregroundStyle(Jade.onAccent)
                         .frame(width: 20, height: 20)
-                        .background(Jade.forest, in: Circle())
-                    Text(s).font(.system(size: 13.5)).foregroundStyle(Jade.ink2)
+                        .background(Jade.accent, in: Circle())
+                    Text(s).font(.jade(size: 13.5)).foregroundStyle(Jade.ink2)
                 }
             }
             HStack(alignment: .top, spacing: 8) {
-                Image(systemName: "info.circle").font(.system(size: 12)).foregroundStyle(Jade.gold)
+                Image(systemName: "info.circle").font(.jade(size: 12)).foregroundStyle(Jade.warn)
                 Text("The plain \"Encrypted backup\" export will not open here. It is sealed with a key that never leaves the device that made it — which is the point of it.")
-                    .font(.system(size: 12.5)).foregroundStyle(Jade.ink2)
+                    .font(.jade(size: 12.5)).foregroundStyle(Jade.ink2)
             }
             .padding(.top, 2)
         }
@@ -149,13 +149,13 @@ public struct PassphraseSheet: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 14) {
                 Text("The passphrase you sealed this backup with.")
-                    .font(.system(size: 14)).foregroundStyle(Jade.ink2)
+                    .font(.jade(size: 14)).foregroundStyle(Jade.ink2)
                 SecureField("Passphrase", text: $passphrase)
                     .textFieldStyle(.roundedBorder)
                     .submitLabel(.go)
                     .onSubmit(onOpen)
                 if let error {
-                    Text(error).font(.system(size: 13)).foregroundStyle(Jade.negative)
+                    Text(error).font(.jade(size: 13)).foregroundStyle(Jade.negative)
                 }
                 Spacer()
             }
@@ -283,14 +283,14 @@ public struct ImportFlow: View {
             // sending someone to look for a problem they do not have.
             return "That did not open the file. Either the passphrase is wrong, or the file is damaged — they look the same from here."
         case .malformedEnvelope:
-            return "That is not a Jade backup file. The one you want is Settings → Backup → Portable backup."
+            return "That is not a \(Brand.name) backup file. The one you want is Settings → Backup → Portable backup."
         case .unsupportedVersion(let v):
             return "That backup is version \(v), which this app does not understand yet."
         case .keyDerivationFailed:
             return "The key could not be derived on this device."
         case .none:
             if error is DecodingError {
-                return "The file opened, but the data inside it is not a Jade store."
+                return "The file opened, but the data inside it is not a \(Brand.name) store."
             }
             return "The file could not be opened."
         }

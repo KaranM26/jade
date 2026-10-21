@@ -92,7 +92,7 @@ public enum BankRail {
                 return "You're at your plan's bank limit. Disconnect one to make room for another."
             }
             return "Bank auto-sync is part of a paid plan. Statement import stays free, and nothing you have is touched."
-        case .notSignedIn: return "Sign in first — the bank connection runs through your Jade account."
+        case .notSignedIn: return "Sign in first — the bank connection runs through your \(Brand.name) account."
         case .auth(let message): return message
         case .network: return "No connection. Nothing was changed — try again when you're online."
         case .server(let message): return message

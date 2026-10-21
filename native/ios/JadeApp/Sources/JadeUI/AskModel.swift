@@ -65,7 +65,7 @@ final class AskModel {
         guard bank.session != nil else { pendingQuestion = q; needsSignIn = true; return }
         reload()
         guard let db, let context = AskContext.build(db: db, today: .today()) else {
-            messages.append(Message(role: "ai", text: "There is no budget on this phone yet, so there is nothing for Jade to read.", isError: true))
+            messages.append(Message(role: "ai", text: "There is no budget on this phone yet, so there is nothing for \(Brand.name) to read.", isError: true))
             return
         }
         let history = AskAPI.history(messages.filter { !$0.isError }.map { AskAPI.Turn(role: $0.role, text: $0.text) })
@@ -78,13 +78,13 @@ final class AskModel {
             let prose = AskReply.prose(raw)
             if !prose.isEmpty { messages.append(Message(role: "ai", text: prose)) }
             if let action = AIAction.parse(raw, currency: currency) { applyAction(action, question: q) }
-            else if prose.isEmpty { messages.append(Message(role: "ai", text: "Jade returned an empty response. Try asking again.", isError: true)) }
+            else if prose.isEmpty { messages.append(Message(role: "ai", text: "\(Brand.name) returned an empty response. Try asking again.", isError: true)) }
         } catch CloudError.gate(let denial) {
             messages.append(Message(role: "ai", text: Self.gateNote(denial)))
         } catch CloudError.notSignedIn {
             pendingQuestion = q; needsSignIn = true
         } catch {
-            messages.append(Message(role: "ai", text: "Could not reach Jade: \(BankRail.message(for: error))", isError: true))
+            messages.append(Message(role: "ai", text: "Could not reach \(Brand.name): \(BankRail.message(for: error))", isError: true))
         }
     }
 
@@ -141,8 +141,8 @@ final class AskModel {
             return "\(day.day) \(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][day.month - 1])"
         }
         if d.reason == "upgrade" {
-            return "You’ve used this month’s free Jade chats. Everything else keeps working exactly as before, and they refresh\(when.map { " on \($0)" } ?? " next month")."
+            return "You’ve used this month’s free \(Brand.name) chats. Everything else keeps working exactly as before, and they refresh\(when.map { " on \($0)" } ?? " next month")."
         }
-        return "You’ve reached this month’s Jade limit. It resets\(when.map { " on \($0)" } ?? " next month")."
+        return "You’ve reached this month’s \(Brand.name) limit. It resets\(when.map { " on \($0)" } ?? " next month")."
     }
 }

@@ -40,23 +40,23 @@ public struct StaleBanner: View {
         if freshness.state == .stale {
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: "clock.badge.exclamationmark")
-                    .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(Jade.gold)
+                    .font(.jade(size: 16, weight: .medium))
+                    .foregroundStyle(Jade.warn)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(title).font(.system(size: 13.5, weight: .semibold)).foregroundStyle(Jade.ink)
-                    Text(detail).font(.system(size: 12.5)).foregroundStyle(Jade.ink2)
+                    Text(title).font(.jade(size: 13.5, weight: .semibold)).foregroundStyle(Jade.ink)
+                    Text(detail).font(.jade(size: 12.5)).foregroundStyle(Jade.ink2)
                     Button(action: onRefresh) {
-                        Text(actionTitle).font(.system(size: 13, weight: .semibold))
+                        Text(actionTitle).font(.jade(size: 13, weight: .semibold))
                     }
                     .buttonStyle(.plain)
-                    .foregroundStyle(Jade.forest)
+                    .foregroundStyle(Jade.accent)
                     .padding(.top, 2)
                 }
                 Spacer(minLength: 0)
             }
             .padding(14)
-            .background(Jade.gold.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Jade.gold.opacity(0.35)))
+            .background(Jade.warn.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Jade.warn.opacity(0.35)))
         }
     }
 }

@@ -102,7 +102,7 @@ public final class BankModel {
         switch BankRail.parse(callback: callback) {
         case .code(let code): await finalize(code: code, bankName: bank.name)
         case .denied(let why): step = .failed("\(bank.name) did not grant access\(why.map { " (\($0))" } ?? ""). Nothing was connected.")
-        case .invalid: step = .failed("The bank sent back something Jade can't read. Nothing was connected.")
+        case .invalid: step = .failed("The bank sent back something \(Brand.name) can't read. Nothing was connected.")
         }
     }
 

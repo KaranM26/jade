@@ -30,7 +30,7 @@ struct HistoryScreen: View {
             }
         }
         .navigationTitle("History")
-        .searchable(text: $query, prompt: "Search or ask Jade")
+        .searchable(text: $query, prompt: "Search or ask \(Brand.name)")
         .onSubmit(of: .search) { if route == .ask { ask(query) } }
         .task(id: revision) { db = try? DeviceStore.load() }
     }
@@ -49,11 +49,11 @@ struct HistoryScreen: View {
             // A question: nothing is sent until this row is tapped (or Return).
             Section {
                 Button { ask(query) } label: {
-                    Label("Ask Jade: “\(query.trimmingCharacters(in: .whitespaces))”", systemImage: "sparkles")
-                        .font(.system(size: 15, weight: .semibold)).foregroundStyle(Jade.forest)
+                    Label("Ask \(Brand.name): “\(query.trimmingCharacters(in: .whitespaces))”", systemImage: "sparkles")
+                        .font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.accent)
                 }
             } footer: {
-                Text("This reads as a question, so Jade answers it. Searching your own transactions never uses a chat.")
+                Text("This reads as a question, so \(Brand.name) answers it. Searching your own transactions never uses a chat.")
             }
         } else if let db {
             let rows = AskBar.results(query, in: db)
@@ -63,7 +63,7 @@ struct HistoryScreen: View {
                 }
                 ForEach(rows.prefix(300), id: \.id) { TxRow(tx: $0, currency: currency) }
                 Button { ask(query) } label: {
-                    Label("Ask Jade instead", systemImage: "sparkles").foregroundStyle(Jade.forest)
+                    Label("Ask \(Brand.name) instead", systemImage: "sparkles").foregroundStyle(Jade.accent)
                 }
             } header: {
                 if !rows.isEmpty {
@@ -128,18 +128,18 @@ private struct SliceRow: View {
                     let d = slice.total - u
                     // spending MORE is the negative direction, as on the web
                     Text("\(d > 0 ? "+" : "−")\(currency)\(JSNumber.toFixed(abs(d), 0))")
-                        .font(.system(size: 12).monospacedDigit())
+                        .font(.jade(size: 12).monospacedDigit())
                         .foregroundStyle(d > 0 ? Jade.negative : Jade.positive)
                 }
                 Text("\(currency)\(JSNumber.toFixed(slice.total, 0)) · \(JSNumber.toFixed(slice.total / max(total, 0.01) * 100, 0))%")
-                    .font(.system(size: 14).monospacedDigit()).foregroundStyle(Jade.ink2)
+                    .font(.jade(size: 14).monospacedDigit()).foregroundStyle(Jade.ink2)
             }
             if slice.usual != nil {
                 GeometryReader { g in
                     let w = g.size.width
                     ZStack(alignment: .leading) {
                         Capsule().fill(Jade.hairline)
-                        Capsule().fill(Jade.forest).frame(width: w * min(1, slice.total / max(scale, 0.01)))
+                        Capsule().fill(Jade.accent).frame(width: w * min(1, slice.total / max(scale, 0.01)))
                         Rectangle().fill(Jade.ink).frame(width: 2, height: 10)
                             .offset(x: w * min(1, (slice.usual ?? 0) / max(scale, 0.01)) - 1)
                     }
@@ -158,13 +158,13 @@ private struct TxRow: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(tx.merchant).font(.system(size: 15)).foregroundStyle(Jade.ink).lineLimit(1)
+                Text(tx.merchant).font(.jade(size: 15)).foregroundStyle(Jade.ink).lineLimit(1)
                 Text("\(tx.date) · \(Categories.label(tx.category))\(tx.excluded == true ? " · not counted" : "")")
-                    .font(.system(size: 12)).foregroundStyle(Jade.ink3)
+                    .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
             }
             Spacer()
             Text("\(currency)\(JSNumber.toFixed(tx.amount, 2))")
-                .font(.system(size: 15).monospacedDigit())
+                .font(.jade(size: 15).monospacedDigit())
                 .foregroundStyle(tx.excluded == true ? Jade.ink3 : Jade.ink)
         }
     }
