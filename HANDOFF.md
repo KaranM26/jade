@@ -10,7 +10,7 @@ _Last updated: 2026-10-21 (end of day)._
 > **Decided:** web FROZEN (reference only); one theme, no picker; `finly` identifiers stay (prose renamed); hero stays a
 > plain card; Chats replaces Log; ponytail installed user-wide (skills only).
 > **Waiting on Karan (2 min):** test the AI statement path. Run `npm run sim`, sign in when asked, then import
-> `scratchpad/…/statement.pdf` via Settings → Import a statement (or `-JadeImportFile <path>`). Also still pending from
+> `scratchpad/import_fixtures/statement.pdf` (fake data; CSV + XLSX beside it) via Settings → Import a statement (or `-JadeImportFile <path>`). Also still pending from
 > before: the parse-harness run and the five edge-function deploys.
 > **Next build:** receipt scanning (B5): the Vision OCR it needs now exists in `StatementImportSheet`. Then the
 > core-loop gaps: find & edit + category review (C4–C6), History's charts and recap (E1, E2).
