@@ -56,23 +56,27 @@ struct SetupCard: View {
 }
 
 /// The rails the phone has today, each with its state on the right (Telegram's pattern:
-/// readable without opening anything). Statement import and receipts join with B4/B5.
+/// readable without opening anything). Receipts join with B5.
 struct SetupChecklist: View {
     let bankState: String
     let onBank: () -> Void
     let onManual: () -> Void
+    let onStatement: () -> Void
     let onClose: () -> Void
     @State private var manualCount = 0
+    @State private var importedCount = 0
 
     var body: some View {
         List {
             Group {
                 Section {
                     row("building.columns", "Connect a bank", "Automatic, keeps itself up to date", bankState, onBank)
+                    row("doc.text", "Import a statement", "CSV free, always; PDF or photo read for you",
+                        importedCount > 0 ? "\(importedCount) imported" : "not started", onStatement)
                     row("square.and.pencil", "Add one by hand", "About thirty seconds",
                         manualCount > 0 ? "\(manualCount) added" : "not started", onManual)
                 } footer: {
-                    Text("Either one is enough to make the number real.")
+                    Text("Any one of them is enough to make the number real.")
                 }
             }
             .listRowBackground(Jade.surface)
@@ -80,7 +84,11 @@ struct SetupChecklist: View {
         .jadeList()
         .navigationTitle("Finish setting up")
         .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close", action: onClose) } }
-        .task { manualCount = ((try? DeviceStore.load())??.transactions ?? []).filter { $0.source == "manual" }.count }
+        .task {
+            let tx = (try? DeviceStore.load())??.transactions ?? []
+            manualCount = tx.filter { $0.source == "manual" }.count
+            importedCount = tx.filter { $0.source == "import" }.count
+        }
     }
 
     private func row(_ icon: String, _ name: String, _ desc: String, _ state: String, _ action: @escaping () -> Void) -> some View {

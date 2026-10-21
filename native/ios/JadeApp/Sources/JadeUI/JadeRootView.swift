@@ -23,6 +23,9 @@ public struct JadeRootView: View {
     @State private var asking = false
     @State private var adding = false
     @State private var setupOpen = false
+    @State private var importingStatement = false
+    /// DEBUG: `-JadeImportFile <path>` opens the importer on that file at launch.
+    @State private var importFile: URL? = Self.debugImportFile
     /// Re-read after a dismissal; the card itself is decided by `SetupState.cardNeeded`.
     @State private var setup = SetupStore.load()
     /// Bumped whenever the store changes underneath, so the Log re-reads it.
@@ -131,9 +134,18 @@ public struct JadeRootView: View {
                 SetupChecklist(bankState: bankState,
                                onBank: { setupOpen = false; bank.begin(); connecting = true },
                                onManual: { setupOpen = false; adding = true },
+                               onStatement: { setupOpen = false; importingStatement = true },
                                onClose: { setupOpen = false })
             }
         }
+        .sheet(isPresented: $importingStatement) {
+            NavigationStack {
+                StatementImportSheet(bank: bank, preload: importFile,
+                                     onDone: { _ in importingStatement = false; importFile = nil; reloadFromStore() },
+                                     onCancel: { importingStatement = false; importFile = nil })
+            }
+        }
+        .onAppear { if importFile != nil, case .ready = state { importingStatement = true } }
     }
 
     /// The checklist's bank row: not started · connected · expired.
@@ -143,6 +155,14 @@ public struct JadeRootView: View {
     }
 
     var model: OverviewModel? { if case .ready(let m) = state { return m } else { return nil } }
+
+    static var debugImportFile: URL? {
+        #if DEBUG
+        let a = ProcessInfo.processInfo.arguments
+        if let i = a.firstIndex(of: "-JadeImportFile"), i + 1 < a.count { return URL(fileURLWithPath: a[i + 1]) }
+        #endif
+        return nil
+    }
 
     var tabs: some View {
         TabView(selection: $tab) {
@@ -223,6 +243,7 @@ public struct JadeRootView: View {
         case .settings:
             SettingsScreen(hasStore: DeviceStore.hasStore, bank: bank,
                            onConnect: { bank.begin(); connecting = true },
+                           onImport: { importingStatement = true },
                            onReplace: { replacing = true },
                            onClear: { try? DeviceStore.clear(); SetupStore.clear(); setup = SetupState(); state = .needsImport; Task { await bank.refresh() } })
         case .chats:
@@ -271,6 +292,7 @@ struct SettingsScreen: View {
     let hasStore: Bool
     let bank: BankModel
     let onConnect: () -> Void
+    let onImport: () -> Void
     let onReplace: () -> Void
     let onClear: () -> Void
     @State private var confirming = false
@@ -283,6 +305,7 @@ struct SettingsScreen: View {
                 if hasStore { BankConnectionsSection(model: bank, onAdd: onConnect) }
                 Section("Data") {
                     if hasStore {
+                        Button("Import a statement", action: onImport)
                         Button("Replace with another backup", action: onReplace)
                         Button("Remove data from this device", role: .destructive) { confirming = true }
                     } else {
