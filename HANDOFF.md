@@ -2,6 +2,12 @@
 
 _Last updated: 2026-10-21 (fourteenth)._
 
+> **▶ DECIDED (2026-10-21, final): ONE theme, no picker. Light = Zest, dark = Garden Party, font = Hanken Grotesk.**
+> Karan: "Let's not give more options at the moment. Keep the code light." Ginkgo and the web's five palettes go.
+> Hanken Grotesk is OFL, so there's no licence to manage. Its digits are tabular by default; use tabular figures in money
+> columns, proportional ones for the hero number. **Next:** write the native token set (38 roles × light/dark
+> from `scratchpad/w0_palettes/`) with Hanken bundled, then decide the web side (drop `PALETTES`/picker + DM Sans).
+> Also installed user-wide: the **ponytail** skills (skills only, no hooks), pinned to DietrichGebert/ponytail@09c434a.
 > **▶ UPDATE (same day): the default is a PAIR: Zest in light mode, Garden Party in dark** (it follows the system
 > setting). Karan: Ginkgo is "just a different accent" from Zest, so it is not a real alternate. Font specimen:
 > `design/screenshots/font_specimen_2026-10-21.png` (ignored by git). Schibsted Grotesk's tabular figures widen
