@@ -25,7 +25,7 @@ public struct OverviewScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text(model.cycleLabel)
-                    .font(.system(size: 12.5, weight: .medium))
+                    .font(.jade(size: 12.5, weight: .medium))
                     .foregroundStyle(Jade.ink3)
 
                 // The slot above the hero holds EXACTLY ONE occupant, in the
@@ -71,16 +71,16 @@ struct SpentRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("Spent").font(.system(size: 12.5)).foregroundStyle(Jade.ink3)
+                Text("Spent").font(.jade(size: 12.5)).foregroundStyle(Jade.ink3)
                 Spacer()
                 Text("\(currency)\(Int(spent.rounded())) of \(currency)\(Int(budget.rounded()))")
-                    .font(.system(size: 13.5, weight: .semibold)).monospacedDigit()
+                    .font(.jade(size: 13.5, weight: .semibold)).monospacedDigit()
                     .foregroundStyle(Jade.ink)
             }
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Jade.hairline)
-                    Capsule().fill(over ? Jade.negative : Jade.forest)
+                    Capsule().fill(over ? Jade.negative : Jade.accent)
                         .frame(width: geo.size.width * min(1, fraction))
                 }
             }
@@ -97,11 +97,11 @@ struct WelcomeBackCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Welcome back").font(.system(size: 13.5, weight: .semibold)).foregroundStyle(Jade.ink)
+            Text("Welcome back").font(.jade(size: 13.5, weight: .semibold)).foregroundStyle(Jade.ink)
             Text(cyclesMissed == 1
                  ? "One cycle closed while you were away."
                  : "\(cyclesMissed) cycles closed while you were away.")
-                .font(.system(size: 12.5)).foregroundStyle(Jade.ink2)
+                .font(.jade(size: 12.5)).foregroundStyle(Jade.ink2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)

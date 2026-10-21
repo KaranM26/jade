@@ -29,7 +29,7 @@ let package = Package(
     dependencies: [.package(path: "../JadeStore")],
     targets: [
         .target(name: "JadeCore", dependencies: [.product(name: "JadeStore", package: "JadeStore")]),
-        .target(name: "JadeUI", dependencies: ["JadeCore", .product(name: "JadeStore", package: "JadeStore")]),
+        .target(name: "JadeUI", dependencies: ["JadeCore", .product(name: "JadeStore", package: "JadeStore")], resources: [.copy("Fonts")]),
         .testTarget(
             name: "JadeCoreTests",
             dependencies: ["JadeCore"],

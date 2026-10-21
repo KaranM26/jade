@@ -1,24 +1,26 @@
 import SwiftUI
+import CoreText
 
-/// The palette, taken from the `:root` and `[data-theme="dark"]` token blocks in
-/// `web/app.html`. Values are copied rather than approximated: the two builds are
-/// the same product, and a hero number that is a slightly different green in the
-/// native app is the kind of drift nobody files but everybody sees.
+/// One theme, decided 2026-10-21: light is Zest, dark is Garden Party, the type is
+/// Hanken Grotesk. No palette picker. Values and their contrast checks live in
+/// `scratchpad/w0_palettes/`; `scratchpad/verify_native_palette.mjs` reads THIS file
+/// and fails on any text pair under 4.5:1, so edit a hex here and re-run it.
 ///
 /// Kept as a small explicit set instead of an asset catalogue so it can live in a
 /// package with no Xcode project — the same reason JadeCore is standalone.
 public enum Jade {
-    public static let bg        = dyn(light: 0xF4F2ED, dark: 0x0F0F18)
-    public static let surface   = dyn(light: 0xFFFFFF, dark: 0x1A1A29)
-    public static let ink       = dyn(light: 0x20222B, dark: 0xE8E8F2)
-    public static let ink2      = dyn(light: 0x565B67, dark: 0xA4A4B8)
-    public static let ink3      = dyn(light: 0x8B8F9C, dark: 0x6E6E82)
-    public static let forest    = dyn(light: 0x5A7264, dark: 0x8CAE9B)
-    public static let positive  = dyn(light: 0x3F7047, dark: 0x73B87D)
-    public static let negative  = dyn(light: 0xBF412B, dark: 0xEB8375)
-    public static let warn      = dyn(light: 0x8D6623, dark: 0xE2B65A)
-    public static let gold      = dyn(light: 0xB6892F, dark: 0xD4A94E)
-    public static let hairline  = dyn(light: 0xE6E7EC, dark: 0x2A2A3C)
+    public static let bg        = dyn(light: 0xF3EFE2, dark: 0x13110C)
+    public static let surface   = dyn(light: 0xFFFDF7, dark: 0x232018)
+    public static let ink       = dyn(light: 0x1F241E, dark: 0xF1ECE4)
+    public static let ink2      = dyn(light: 0x525A50, dark: 0xB5AC9C)
+    public static let ink3      = dyn(light: 0x676E64, dark: 0x968E80)
+    public static let accent    = dyn(light: 0x424D40, dark: 0xCDBBE0)
+    /// Text and icons ON an accent fill. White on lavender is unreadable, so dark flips it.
+    public static let onAccent  = dyn(light: 0xFFFFFF, dark: 0x13110C)
+    public static let positive  = dyn(light: 0x3F6B3A, dark: 0x9DC27A)
+    public static let negative  = dyn(light: 0xB0402A, dark: 0xF2846B)
+    public static let warn      = dyn(light: 0x86611F, dark: 0xE2B65A)
+    public static let hairline  = dyn(light: 0xE7E1CF, dark: 0x363126)
 
     static func dyn(light: UInt32, dark: UInt32) -> Color {
         #if canImport(UIKit)
@@ -26,6 +28,22 @@ public enum Jade {
         #else
         Color(rgb: light)
         #endif
+    }
+
+    /// Registers the bundled font once, on first use. A package has no Info.plist to
+    /// list it in, so this is the package's equivalent of `UIAppFonts`.
+    static let fontRegistered: Void = {
+        if let url = Bundle.module.url(forResource: "HankenGrotesk", withExtension: "ttf", subdirectory: "Fonts") {
+            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+        }
+    }()
+}
+
+extension Font {
+    /// Hanken Grotesk. Unlike `.system(size:)`, a custom font scales with Dynamic Type.
+    static func jade(size: CGFloat, weight: Font.Weight = .regular) -> Font {
+        _ = Jade.fontRegistered
+        return .custom("Hanken Grotesk", size: size).weight(weight)
     }
 }
 

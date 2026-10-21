@@ -24,25 +24,25 @@ public struct ConsentBanner: View {
 
     var detail: String {
         consent.state == .expired
-            ? "Jade stopped receiving transactions on \(consent.date), so anything since then is missing from the numbers below."
+            ? "\(Brand.name) stopped receiving transactions on \(consent.date), so anything since then is missing from the numbers below."
             // The days are said out loud as well as the date: "the 1st" is a
             // date, "13 days" is how urgent it is.
             : "\(consent.days) \(consent.days == 1 ? "day" : "days") left. Renewing takes about a minute."
     }
 
-    var tint: Color { consent.state == .expired ? Jade.negative : Jade.gold }
+    var tint: Color { consent.state == .expired ? Jade.negative : Jade.warn }
 
     public var body: some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: consent.state == .expired
                   ? "exclamationmark.triangle.fill" : "calendar.badge.exclamationmark")
-                .font(.system(size: 16, weight: .medium))
+                .font(.jade(size: 16, weight: .medium))
                 .foregroundStyle(tint)
             VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.system(size: 13.5, weight: .semibold)).foregroundStyle(Jade.ink)
-                Text(detail).font(.system(size: 12.5)).foregroundStyle(Jade.ink2)
-                Text("Renew the connection in Jade on the web, then bring the data over again.")
-                    .font(.system(size: 12.5)).foregroundStyle(Jade.ink3)
+                Text(title).font(.jade(size: 13.5, weight: .semibold)).foregroundStyle(Jade.ink)
+                Text(detail).font(.jade(size: 12.5)).foregroundStyle(Jade.ink2)
+                Text("Renew the connection in \(Brand.name) on the web, then bring the data over again.")
+                    .font(.jade(size: 12.5)).foregroundStyle(Jade.ink3)
                     .padding(.top, 1)
             }
             Spacer(minLength: 0)

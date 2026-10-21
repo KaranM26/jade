@@ -2,6 +2,21 @@
 
 _Last updated: 2026-10-21 (fourteenth)._
 
+> **▶ 2026-10-21 (fourteenth, last): native theme APPLIED on iOS; web FROZEN.** Karan: focus on the native builds only.
+> The web gets no new features, no restyle (the review's web cut list is dropped) and no fixes unless they block the
+> port. It stays as the port's reference (the vectors come from its JS) until parity is done; `privacy.html`/`terms.html`
+> stay live for the App Store. **Built:** `JadePalette.swift` now holds Zest (light) / Garden Party (dark): 11 tokens,
+> `forest`→`accent`, `gold` folded into `warn`, new `onAccent` (the label on accent fills, which is dark on lavender).
+> Hanken Grotesk is bundled (`JadeUI/Fonts/`, OFL.txt alongside) and every `.system(size:)` became `.jade(size:)`,
+> which now scales with Dynamic Type. `Brand.name` (JadeCore) is the ONE place the product name lives; all 36
+> user-facing strings read it. Gate: `node scratchpad/verify_native_palette.mjs` reads the Swift file, 28/28 pass, a
+> mutant fails it. 97 tests pass. Seen on the simulator in light and dark.
+> **Build note:** `swift build/test` MUST use `--scratch-path ~/Library/Caches/jade-swiftpm/JadeApp`. ~/Documents is
+> iCloud-synced and codesign rejects the FinderInfo/fileprovider xattrs on bundles built inside it.
+> **Open:** (1) the `finly` identifiers (Karan asked for none anywhere; see the decision below); (2) the hero card stays
+> a plain card with a coloured number (Flow 03), not the mock-ups' dark card, until Karan decides; (3) the
+> nav-bar large titles and tab labels are still SF (they need UIKit appearance); (4) "Jade Native" display name.
+
 > **▶ DECIDED (2026-10-21, final): ONE theme, no picker. Light = Zest, dark = Garden Party, font = Hanken Grotesk.**
 > Karan: "Let's not give more options at the moment. Keep the code light." Ginkgo and the web's five palettes go.
 > Hanken Grotesk is OFL, so there's no licence to manage. Its digits are tabular by default; use tabular figures in money

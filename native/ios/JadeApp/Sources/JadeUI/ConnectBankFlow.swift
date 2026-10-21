@@ -45,17 +45,17 @@ private struct TrustStep: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                Text("Your transactions stay on this phone. Jade has no copy of them.")
-                    .font(.system(size: 20, weight: .bold)).foregroundStyle(Jade.ink)
+                Text("Your transactions stay on this phone. \(Brand.name) has no copy of them.")
+                    .font(.jade(size: 20, weight: .bold)).foregroundStyle(Jade.ink)
                 VStack(alignment: .leading, spacing: 12) {
-                    Fact(icon: "eye", "Read-only. Jade cannot move money, and never sees your bank login.")
+                    Fact(icon: "eye", "Read-only. \(Brand.name) cannot move money, and never sees your bank login.")
                     Fact(icon: "checkmark.shield", "The connection runs through Enable Banking, licensed under PSD2 in the EU.")
-                    Fact(icon: "calendar", "Banks grant access 90 days at a time. Jade reminds you before it runs out — renewing takes about a minute.")
+                    Fact(icon: "calendar", "Banks grant access 90 days at a time. \(Brand.name) reminds you before it runs out — renewing takes about a minute.")
                     Fact(icon: "xmark.circle", "You can disconnect at any time, here or at your bank.")
                 }
                 PrimaryButton("Continue to your bank", action: onContinue)
                 Button("Not now", action: onClose)
-                    .font(.system(size: 14)).foregroundStyle(Jade.ink3)
+                    .font(.jade(size: 14)).foregroundStyle(Jade.ink3)
                     .frame(maxWidth: .infinity)
             }
             .padding(20)
@@ -67,8 +67,8 @@ private struct TrustStep: View {
         init(icon: String, _ text: String) { self.icon = icon; self.text = text }
         var body: some View {
             HStack(alignment: .top, spacing: 10) {
-                Image(systemName: icon).font(.system(size: 15)).foregroundStyle(Jade.forest).frame(width: 20)
-                Text(text).font(.system(size: 14)).foregroundStyle(Jade.ink2)
+                Image(systemName: icon).font(.jade(size: 15)).foregroundStyle(Jade.accent).frame(width: 20)
+                Text(text).font(.jade(size: 14)).foregroundStyle(Jade.ink2)
             }
         }
     }
@@ -79,7 +79,7 @@ private struct TrustStep: View {
 private struct SignInStep: View {
     let model: BankModel
     var body: some View {
-        SignInForm(footer: "The bank connection runs through your Jade account, so the consent can be renewed. Your transactions still stay on this phone.") { email, password in
+        SignInForm(footer: "The bank connection runs through your \(Brand.name) account, so the consent can be renewed. Your transactions still stay on this phone.") { email, password in
             await model.signIn(email: email, password: password)
         }
     }
@@ -132,7 +132,7 @@ private struct PickBankStep: View {
                     ForEach(BankSync.historyOptions, id: \.days) { Text($0.label).tag($0.days) }
                 }
             } footer: {
-                Text("Banks only let apps reach back this far in the first hour after you approve, so choose before connecting. If your bank offers less, Jade imports what it allows.")
+                Text("Banks only let apps reach back this far in the first hour after you approve, so choose before connecting. If your bank offers less, \(Brand.name) imports what it allows.")
             }
             Section {
                 if model.loadingBanks {
@@ -180,7 +180,7 @@ private struct Working: View {
         VStack(spacing: 12) {
             ProgressView()
             Text(text).multilineTextAlignment(.center)
-                .font(.system(size: 14)).foregroundStyle(Jade.ink2)
+                .font(.jade(size: 14)).foregroundStyle(Jade.ink2)
         }
         .padding(28).frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -193,9 +193,9 @@ private struct Outcome: View {
     var body: some View {
         VStack(spacing: 14) {
             Image(systemName: ok ? "checkmark.circle.fill" : "exclamationmark.circle")
-                .font(.system(size: 34)).foregroundStyle(ok ? Jade.positive : Jade.warn)
+                .font(.jade(size: 34)).foregroundStyle(ok ? Jade.positive : Jade.warn)
             Text(text).multilineTextAlignment(.center)
-                .font(.system(size: 14)).foregroundStyle(Jade.ink2)
+                .font(.jade(size: 14)).foregroundStyle(Jade.ink2)
             PrimaryButton(action.0, action: action.1)
         }
         .padding(28).frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -208,10 +208,10 @@ private struct PrimaryButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 15, weight: .semibold))
+                .font(.jade(size: 15, weight: .semibold))
                 .frame(maxWidth: .infinity).padding(.vertical, 13)
-                .background(Jade.forest, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .foregroundStyle(.white)
+                .background(Jade.accent, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .foregroundStyle(Jade.onAccent)
         }
         .buttonStyle(.plain)
     }
@@ -231,10 +231,10 @@ struct BankConnectionsSection: View {
             ForEach(model.connections, id: \.id) { c in
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
-                        Text(c.bankName ?? "Bank").font(.system(size: 15, weight: .semibold))
-                        if let iban = c.ibanMasked { Text(iban).font(.system(size: 12)).foregroundStyle(Jade.ink3) }
+                        Text(c.bankName ?? "Bank").font(.jade(size: 15, weight: .semibold))
+                        if let iban = c.ibanMasked { Text(iban).font(.jade(size: 12)).foregroundStyle(Jade.ink3) }
                     }
-                    Text(Self.status(c)).font(.system(size: 12)).foregroundStyle(Jade.ink3)
+                    Text(Self.status(c)).font(.jade(size: 12)).foregroundStyle(Jade.ink3)
                 }
                 .swipeActions {
                     Button("Disconnect", role: .destructive) { removing = c }

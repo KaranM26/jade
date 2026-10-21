@@ -110,7 +110,8 @@ public struct JadeRootView: View {
                 .tag(t)
             }
         }
-        .tint(Jade.forest)
+        .tint(Jade.accent)
+        .font(.jade(size: 17))
         // Flow 05 §3: the bar sits on the screens where people ask, not on
         // History (it gets its own field), Settings or the Log. Never on
         // sample data, whose numbers are nobody's to ask about.
@@ -197,14 +198,14 @@ struct BrokenStore: View {
     var body: some View {
         VStack(spacing: 12) {
             Image(systemName: "lock.trianglebadge.exclamationmark")
-                .font(.system(size: 32)).foregroundStyle(Jade.gold)
+                .font(.jade(size: 32)).foregroundStyle(Jade.warn)
             Text("Can't open the data on this device")
-                .font(.system(size: 16, weight: .semibold)).foregroundStyle(Jade.ink)
+                .font(.jade(size: 16, weight: .semibold)).foregroundStyle(Jade.ink)
             Text(why).multilineTextAlignment(.center)
-                .font(.system(size: 13)).foregroundStyle(Jade.ink2)
+                .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
             Button("Import a backup", action: onImport)
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(Jade.forest)
+                .font(.jade(size: 14, weight: .semibold))
+                .foregroundStyle(Jade.accent)
         }
         .padding(28)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -238,7 +239,7 @@ struct SettingsScreen: View {
                 LabeledContent("Store", value: hasStore ? "On this device, encrypted" : "Empty")
                 LabeledContent("Key", value: "Keychain, this device only")
                 Text("Nothing here is uploaded or backed up to iCloud. A connected bank sends transactions to this phone; they go nowhere else. Removing the data removes the key with it.")
-                    .font(.system(size: 12)).foregroundStyle(Jade.ink3)
+                    .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
             }
         }
         .navigationTitle("Settings")
@@ -255,9 +256,9 @@ struct SettingsScreen: View {
 struct SampleDataBanner: View {
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 12))
+            Image(systemName: "exclamationmark.triangle.fill").font(.jade(size: 12))
             Text("Sample data — not your account")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.jade(size: 12, weight: .semibold))
             Spacer(minLength: 0)
         }
         .foregroundStyle(Jade.warn)
@@ -272,12 +273,12 @@ struct NotBuiltYet: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            Image(systemName: tab.icon).font(.system(size: 32)).foregroundStyle(Jade.ink3)
-            Text("Not built yet").font(.system(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
+            Image(systemName: tab.icon).font(.jade(size: 32)).foregroundStyle(Jade.ink3)
+            Text("Not built yet").font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
             if let spec = tab.spec {
                 Text("Phase 2 builds screens in spine order.\nThis one is specified in\n\(spec)")
                     .multilineTextAlignment(.center)
-                    .font(.system(size: 12.5)).foregroundStyle(Jade.ink3)
+                    .font(.jade(size: 12.5)).foregroundStyle(Jade.ink3)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
