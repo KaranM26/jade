@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════
--- FINLY — migration: savings / net-worth module
+-- JADE — migration: savings / net-worth module
 -- Run once in: Supabase Dashboard → SQL Editor → New query
 -- ════════════════════════════════════════════════════════════
 

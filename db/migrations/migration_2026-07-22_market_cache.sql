@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════
--- FINLY — market_cache (finly Finance data layer, "market" edge function)
+-- JADE — market_cache (Jade Finance data layer, "market" edge function)
 -- Shared server-side cache of PUBLIC market data (price history + fundamentals)
 -- so the same ticker is fetched from Alpha Vantage at most once per TTL and
 -- reused across all users. Holds NO user data — only public symbols and their

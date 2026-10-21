@@ -4,7 +4,7 @@ Copy everything below the line into Claude Code as the task prompt. Read CLAUDE.
 
 ---
 
-Implement Finly's visual/gamification layer. Five workstreams, in this order (visual layer must be shippable even if the treat engine slips). Test each in `app.html?demo=1`; keep `makeDemoSb` in sync for any new function or table.
+Implement Jade's visual/gamification layer. Five workstreams, in this order (visual layer must be shippable even if the treat engine slips). Test each in `app.html?demo=1`; keep `makeDemoSb` in sync for any new function or table.
 
 ## Design constitution (applies to every workstream)
 

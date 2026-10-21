@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>finly — design directions</title>
+<title>Jade — design directions</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -72,16 +72,16 @@ td .up{color:var(--pos);font-weight:700}
 </style></head>
 <body><div class="page">
 
-<div class="eyebrow">finly · design exploration · 28 Jul 2026</div>
-<h1>Four ways finly could stop reading as raw.</h1>
-<p class="lede">Decoded from the twelve <code>.fig</code> files in <b>Design elements/</b> — not by eye, but by parsing the Figma binaries and measuring what the reference designs actually do with radius, elevation, type and density. Each direction below is a live HTML mockup of finly's Cycle screen.</p>
+<div class="eyebrow">Jade · design exploration · 28 Jul 2026</div>
+<h1>Four ways Jade could stop reading as raw.</h1>
+<p class="lede">Decoded from the twelve <code>.fig</code> files in <b>Design elements/</b> — not by eye, but by parsing the Figma binaries and measuring what the reference designs actually do with radius, elevation, type and density. Each direction below is a live HTML mockup of Jade's Cycle screen.</p>
 
 <div class="sec">
   <h2>The diagnosis</h2>
-  <p class="sec-sub"><b>4 levels.fig</b> turned out to be the same landing page rebuilt at four escalating levels of polish. Measuring Level 1 against Level 4 gives a literal recipe for "raw → refined" — and finly currently scores as Level 1 on three of the four axes.</p>
+  <p class="sec-sub"><b>4 levels.fig</b> turned out to be the same landing page rebuilt at four escalating levels of polish. Measuring Level 1 against Level 4 gives a literal recipe for "raw → refined" — and Jade currently scores as Level 1 on three of the four axes.</p>
 
   <div class="scrollx"><table>
-    <tr><th>Axis</th><th>Level 1 (raw)</th><th>Level 4 (refined)</th><th>finly today</th><th>Verdict</th></tr>
+    <tr><th>Axis</th><th>Level 1 (raw)</th><th>Level 4 (refined)</th><th>Jade today</th><th>Verdict</th></tr>
     <tr><td>Corner radii</td><td class="m">18 · 100 — two values</td><td class="m">3·4·5·8·9·12·16·20 nested</td><td class="m">26 · 18 · 99</td><td>Too round, too uniform</td></tr>
     <tr><td>Elevation</td><td class="m">zero shadows</td><td class="m">4-layer stacks @ .04–.07</td><td class="m">1 diffuse shadow @ .20</td><td>One flat elevation</td></tr>
     <tr><td>Type ramp</td><td class="m">16 · 18 · 20 · 24 · 32</td><td class="m">7 · 9 · 10 · 11 · 13 · 14 · 18</td><td class="m">10 · 11 · 12.5 · 14 · 25 · 54</td><td>Gap at the bottom</td></tr>
@@ -90,10 +90,10 @@ td .up{color:var(--pos);font-weight:700}
   </table></div>
 
   <div class="diag">
-    <div class="d"><h3>Radius is the loudest tell</h3><p>Level 4's most-used radius is <b>5px</b>, used 378 times in the Mobile App UI kit. finly puts 26px on every card, so nothing nests and everything reads as the same object.</p><span class="v">26px → 16 / 12 / 9 / 5</span></div>
-    <div class="d"><h3>One shadow ≠ elevation</h3><p>Refined files never use a single shadow. They stack 4 at 4–7% opacity so the falloff is physical. finly uses one at 20%, which reads as a sticker.</p><span class="v">y1 · y5 · y12 · y40</span></div>
+    <div class="d"><h3>Radius is the loudest tell</h3><p>Level 4's most-used radius is <b>5px</b>, used 378 times in the Mobile App UI kit. Jade puts 26px on every card, so nothing nests and everything reads as the same object.</p><span class="v">26px → 16 / 12 / 9 / 5</span></div>
+    <div class="d"><h3>One shadow ≠ elevation</h3><p>Refined files never use a single shadow. They stack 4 at 4–7% opacity so the falloff is physical. Jade uses one at 20%, which reads as a sticker.</p><span class="v">y1 · y5 · y12 · y40</span></div>
     <div class="d"><h3>Nothing is grouped</h3><p>Eleven separate glass panels means eleven equal-weight objects. Grouped cards with hairline separators create hierarchy for free.</p><span class="v">11 panels → 3 groups</span></div>
-    <div class="d"><h3>Nothing moves</h3><p><b>Swipe Anims.fig</b> is 45 slides of gesture patterns. finly has <code>transition</code> on hover and a <code>scale(.98)</code> on tap — that is the entire motion system.</p><span class="v">→ Direction D</span></div>
+    <div class="d"><h3>Nothing moves</h3><p><b>Swipe Anims.fig</b> is 45 slides of gesture patterns. Jade has <code>transition</code> on hover and a <code>scale(.98)</code> on tap — that is the entire motion system.</p><span class="v">→ Direction D</span></div>
   </div>
 </div>
 
@@ -105,19 +105,19 @@ td .up{color:var(--pos);font-weight:700}
     <a class="card" href="00-baseline.html">
       <div class="prev"><iframe src="00-baseline.html" loading="lazy" title="Baseline"></iframe></div>
       <div class="card-b"><div class="card-k">Control</div><div class="card-t">Baseline</div>
-        <div class="card-d">finly exactly as it ships. The control for every comparison below.</div>
+        <div class="card-d">Jade exactly as it ships. The control for every comparison below.</div>
         <div class="card-s"><span class="tag">26px glass</span><span class="tag">54px hero</span><span class="tag">11 panels</span></div></div>
     </a>
     <a class="card" href="01-refined.html">
       <div class="prev"><iframe src="01-refined.html" loading="lazy" title="Refined"></iframe></div>
       <div class="card-b"><div class="card-k">Direction A</div><div class="card-t">Refined</div>
-        <div class="card-d">The Level-4 recipe applied to finly's own palette. Not one hue changes — only radius, elevation, type ramp and grouping.</div>
+        <div class="card-d">The Level-4 recipe applied to Jade's own palette. Not one hue changes — only radius, elevation, type ramp and grouping.</div>
         <div class="card-s"><span class="tag a">lowest risk</span><span class="tag">nested radii</span><span class="tag">rhythm rail</span></div></div>
     </a>
     <a class="card" href="02-ledger.html">
       <div class="prev"><iframe src="02-ledger.html" loading="lazy" title="Ledger"></iframe></div>
       <div class="card-b"><div class="card-k">Direction B</div><div class="card-t">Ledger</div>
-        <div class="card-d">From <b>Kill boring designs</b>: zero shadows, 1.5px black rules, acid green, and every figure set in mono. finly as a financial instrument.</div>
+        <div class="card-d">From <b>Kill boring designs</b>: zero shadows, 1.5px black rules, acid green, and every figure set in mono. Jade as a financial instrument.</div>
         <div class="card-s"><span class="tag">high contrast</span><span class="tag">mono figures</span><span class="tag">no depth</span></div></div>
     </a>
     <a class="card" href="03-nocturne.html">
@@ -141,7 +141,7 @@ td .up{color:var(--pos);font-weight:700}
     <li><b>Direction A is a token-level change.</b> Radius, shadow and type-ramp variables already exist in <code>app.html</code>'s <code>:root</code>. Swapping <code>--glass-shadow</code> for a 4-layer ramp and <code>border-radius:26px</code> for a nested 16/12/9/5 scale touches the stylesheet, not the render functions.</li>
     <li><b>Then merge the panels.</b> The single largest visual gain is turning eleven <code>.glass-soft</code> panels into three grouped cards with <code>1px var(--hairline)</code> separators. This changes markup in <code>renderCycle()</code> only.</li>
     <li><b>Direction D is where "fluidity" actually lives.</b> The count-up, staggered entry and sliding tab indicator are ~60 lines of CSS plus a small JS helper. Drag-to-reveal on <code>.txn-row</code> is the one genuinely new interaction and would matter most on the native iOS build.</li>
-    <li><b>B and C are strategy, not polish.</b> Ledger is a different product personality; Nocturne is a real answer for dark mode if you decide finly is a dark-first app. Both are worth keeping to argue against.</li>
+    <li><b>B and C are strategy, not polish.</b> Ledger is a different product personality; Nocturne is a real answer for dark mode if you decide Jade is a dark-first app. Both are worth keeping to argue against.</li>
   </ol>
 </div>
 

@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════
--- FINLY — migration: bank connections (Enable Banking)
+-- JADE — migration: bank connections (Enable Banking)
 -- Run once in: Supabase Dashboard → SQL Editor → New query
 -- ════════════════════════════════════════════════════════════
 

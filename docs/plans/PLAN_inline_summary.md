@@ -4,7 +4,7 @@ Copy everything below the line into Claude Code. Read CLAUDE.md and HANDOFF.md f
 
 ---
 
-Replace the Overview's "Ask Finly AI about this cycle" navigation button with an **in-place AI summary**: the user taps once, the answer renders right there on the Overview; a follow-up handoff drops them into a pre-seeded chat only if they want more. Test in `app.html?demo=1`.
+Replace the Overview's "Ask Jade AI about this cycle" navigation button with an **in-place AI summary**: the user taps once, the answer renders right there on the Overview; a follow-up handoff drops them into a pre-seeded chat only if they want more. Test in `app.html?demo=1`.
 
 ## Behaviour
 
@@ -15,7 +15,7 @@ Replace the Overview's "Ask Finly AI about this cycle" navigation button with an
 
 Strip any fenced json block from the reply without executing it (this is a read-only surface — do NOT call `runAIActions` here).
 
-**Result card** (`glass-soft`, replaces the button in place): spark icon + "Finly's read · today", the summary text, then two small actions:
+**Result card** (`glass-soft`, replaces the button in place): spark icon + "Jade's read · today", the summary text, then two small actions:
 - "Continue in chat" → create a NEW conversation in `CHATS` seeded with the exact question as the user turn and the summary as the AI turn (`ts` now), set it active, `setView('ai')`. The user lands mid-conversation and can follow up naturally with full context — this is the whole point of the multi-chat system.
 - "Refresh" (small, muted) → bypasses the cache below.
 

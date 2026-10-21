@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════
--- FINLY — migration: account type (current vs. credit card)
+-- JADE — migration: account type (current vs. credit card)
 -- Run once in: Supabase Dashboard → SQL Editor → New query
 -- Deploy alongside the updated `bank` Edge Function:
 --   supabase functions deploy bank

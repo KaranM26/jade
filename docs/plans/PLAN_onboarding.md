@@ -117,7 +117,7 @@ strings and the descriptor contract from §1.1.
 - `welcome` — expectation-setter ("~2 minutes, guided"). `canSkip:false`, no fields.
 - `name_place` — first name + country (→ currency auto, language already device-driven). *(parity
   with today)*
-- `goal` — "What do you want Finly to help with?" (budgeting/saving/debt/investing). Single tap.
+- `goal` — "What do you want Jade to help with?" (budgeting/saving/debt/investing). Single tap.
   This answer feeds `showIf` on later steps + the module proposal (Phase 4).
 
 **Phase 2 · Money picture** *(all parity with today, re-staged + live feedback)*
@@ -130,7 +130,7 @@ strings and the descriptor contract from §1.1.
 
 **Phase 3 · Bring in the data** — see §4.
 
-**Phase 4 · Meet Finly AI** — see §5-AI (`ai_intro` + `modules`).
+**Phase 4 · Meet Jade AI** — see §5-AI (`ai_intro` + `modules`).
 
 **Phase 5 · Land on value**
 - `first_look` — not a form: `finalizeOnboarding` has run, this step *is* the Overview with a

@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════
--- FINLY — migration: module system + portfolio holdings
+-- JADE — migration: module system + portfolio holdings
 -- Run once in: Supabase Dashboard → SQL Editor → New query
 -- ════════════════════════════════════════════════════════════
 

@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════
--- FINLY — migration: subscription overrides
+-- JADE — migration: subscription overrides
 -- Lets users (and the AI, on their behalf) mark detected
 -- recurring payments as "not a subscription" or force-include.
 -- Run once in: Supabase Dashboard → SQL Editor → New query

@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════
--- FINLY — migration: stocks/ETFs watchlist
+-- JADE — migration: stocks/ETFs watchlist
 -- Run once in: Supabase Dashboard → SQL Editor → New query
 -- ════════════════════════════════════════════════════════════
 create table if not exists public.watchlist (
