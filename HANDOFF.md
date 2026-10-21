@@ -3,6 +3,8 @@
 _Last updated: 2026-10-21 (thirteenth)._
 
 > **▶ NEXT SESSION (decided 2026-10-21, end of day): start W0, beginning with a palette review.**
+> 0. **First, push to the remote. Karan asked for it on 2026-10-21.** Check `git remote -v`; if there is
+>    none, ask him where it should go. Every commit since 1ce56f8 exists only on this Mac.
 > 1. **Android stack is decided: Kotlin + Jetpack Compose.** The money core will be ported and checked
 >    against the same JSON vectors as Swift (not Kotlin Multiplatform). Nothing built yet.
 > 2. **W0 starts with a review, not a port.** Karan: the web styling carries bloat from old styles.
