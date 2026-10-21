@@ -21,14 +21,18 @@ struct HistoryScreen: View {
 
     var body: some View {
         List {
-            if db?.profile == nil {
-                Text("No budget on this device yet.").foregroundStyle(Jade.ink3)
-            } else if route == .empty {
-                cycleView
-            } else {
-                searchView
+            Group {
+                if db?.profile == nil {
+                    Text("No budget on this device yet.").foregroundStyle(Jade.ink3)
+                } else if route == .empty {
+                    cycleView
+                } else {
+                    searchView
+                }
             }
+            .listRowBackground(Jade.surface)
         }
+        .jadeList()
         .navigationTitle("History")
         .searchable(text: $query, prompt: "Search or ask \(Brand.name)")
         .onSubmit(of: .search) { if route == .ask { ask(query) } }

@@ -242,28 +242,32 @@ struct LogScreen: View {
         let entries = db?.aiLog ?? []
         let cur = AskContext.currencySymbol(db?.profile?.currency)
         List {
-            Section {
-                if entries.isEmpty {
-                    Text("Nothing changed yet. When \(Brand.name) changes something, it shows up here, with what it was before.")
-                        .font(.jade(size: 13)).foregroundStyle(Jade.ink3)
-                }
-                ForEach(entries) { e in
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(e.question).font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.ink).lineLimit(2)
-                        ForEach(e.changes, id: \.field) { c in
-                            Text(AskActions.diffLine(c, cur: cur)).font(.jade(size: 13).monospacedDigit()).foregroundStyle(Jade.ink2)
-                        }
-                        Text("\(e.createdAt.prefix(10)) · \(e.status == "reverted" ? "reverted" : "applied")")
-                            .font(.jade(size: 11)).foregroundStyle(Jade.ink3)
+            Group {
+                Section {
+                    if entries.isEmpty {
+                        Text("Nothing changed yet. When \(Brand.name) changes something, it shows up here, with what it was before.")
+                            .font(.jade(size: 13)).foregroundStyle(Jade.ink3)
                     }
-                    .padding(.vertical, 2)
+                    ForEach(entries) { e in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(e.question).font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.ink).lineLimit(2)
+                            ForEach(e.changes, id: \.field) { c in
+                                Text(AskActions.diffLine(c, cur: cur)).font(.jade(size: 13).monospacedDigit()).foregroundStyle(Jade.ink2)
+                            }
+                            Text("\(e.createdAt.prefix(10)) · \(e.status == "reverted" ? "reverted" : "applied")")
+                                .font(.jade(size: 11)).foregroundStyle(Jade.ink3)
+                        }
+                        .padding(.vertical, 2)
+                    }
+                } header: {
+                    Text("Changes")
+                } footer: {
+                    Text("Conversations are kept for this session only for now; every change \(Brand.name) makes is kept here.")
                 }
-            } header: {
-                Text("Changes")
-            } footer: {
-                Text("Conversations are kept for this session only for now; every change \(Brand.name) makes is kept here.")
             }
+            .listRowBackground(Jade.surface)
         }
+        .jadeList()
         .navigationTitle("Log")
         .task(id: revision) { db = try? DeviceStore.load() }
     }

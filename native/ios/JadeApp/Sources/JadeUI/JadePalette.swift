@@ -39,6 +39,36 @@ public enum Jade {
     }()
 }
 
+extension Jade {
+    /// The bars UIKit draws (navigation titles, tab labels) ignore SwiftUI's `.font`,
+    /// so they get Hanken through appearance. Called once, before the first bar exists.
+    static func styleSystemBars() {
+        #if canImport(UIKit)
+        _ = fontRegistered
+        // iOS only exposes a variable font's default instance by name, so the weight is
+        // set on the `wght` axis directly rather than asking for "HankenGrotesk-Bold".
+        func hanken(_ weight: Int, _ size: CGFloat, _ style: UIFont.TextStyle) -> UIFont {
+            let axis = UIFontDescriptor.AttributeName(rawValue: kCTFontVariationAttribute as String)
+            let d = UIFontDescriptor(name: "HankenGrotesk-Regular", size: size)
+                .addingAttributes([axis: [0x77676874: weight]])   // 'wght'
+            return UIFontMetrics(forTextStyle: style).scaledFont(for: UIFont(descriptor: d, size: size))
+        }
+        let nav = UINavigationBar.appearance()
+        nav.largeTitleTextAttributes = [.font: hanken(700, 34, .largeTitle)]
+        nav.titleTextAttributes = [.font: hanken(600, 17, .headline)]
+        UITabBarItem.appearance().setTitleTextAttributes([.font: hanken(500, 11, .caption2)], for: .normal)
+        #endif
+    }
+}
+
+extension View {
+    /// A system List or Form on the theme: the page colour behind it, card-coloured rows.
+    /// Without this a List draws iOS's own grey and ignores `Jade.bg`.
+    func jadeList() -> some View {
+        scrollContentBackground(.hidden).background(Jade.bg)
+    }
+}
+
 extension Font {
     /// Hanken Grotesk. Unlike `.system(size:)`, a custom font scales with Dynamic Type.
     static func jade(size: CGFloat, weight: Font.Weight = .regular) -> Font {
