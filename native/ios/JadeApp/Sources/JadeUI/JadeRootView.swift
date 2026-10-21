@@ -26,6 +26,7 @@ public struct JadeRootView: View {
 
     /// The sample entry point, used by the preview and by a build with no store.
     public init(sample model: OverviewModel) {
+        Jade.styleSystemBars()
         _state = State(initialValue: .sample(model))
         let b = BankModel()
         _bank = State(initialValue: b); _ask = State(initialValue: AskModel(bank: b))
@@ -33,6 +34,7 @@ public struct JadeRootView: View {
 
     /// The real entry point: ask the device what it has.
     public init() {
+        Jade.styleSystemBars()
         #if DEBUG
         DebugSeed.runIfRequested()
         #endif
@@ -224,24 +226,28 @@ struct SettingsScreen: View {
 
     var body: some View {
         List {
-            // A bank needs a budget to land in: until Flow 01 is native, the
-            // profile comes from an imported backup, so the rail waits for one.
-            if hasStore { BankConnectionsSection(model: bank, onAdd: onConnect) }
-            Section("Data") {
-                if hasStore {
-                    Button("Replace with another backup", action: onReplace)
-                    Button("Remove data from this device", role: .destructive) { confirming = true }
-                } else {
-                    Text("No data on this device yet.").foregroundStyle(Jade.ink3)
+            Group {
+                // A bank needs a budget to land in: until Flow 01 is native, the
+                // profile comes from an imported backup, so the rail waits for one.
+                if hasStore { BankConnectionsSection(model: bank, onAdd: onConnect) }
+                Section("Data") {
+                    if hasStore {
+                        Button("Replace with another backup", action: onReplace)
+                        Button("Remove data from this device", role: .destructive) { confirming = true }
+                    } else {
+                        Text("No data on this device yet.").foregroundStyle(Jade.ink3)
+                    }
+                }
+                Section("About") {
+                    LabeledContent("Store", value: hasStore ? "On this device, encrypted" : "Empty")
+                    LabeledContent("Key", value: "Keychain, this device only")
+                    Text("Nothing here is uploaded or backed up to iCloud. A connected bank sends transactions to this phone; they go nowhere else. Removing the data removes the key with it.")
+                        .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
                 }
             }
-            Section("About") {
-                LabeledContent("Store", value: hasStore ? "On this device, encrypted" : "Empty")
-                LabeledContent("Key", value: "Keychain, this device only")
-                Text("Nothing here is uploaded or backed up to iCloud. A connected bank sends transactions to this phone; they go nowhere else. Removing the data removes the key with it.")
-                    .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
-            }
+            .listRowBackground(Jade.surface)
         }
+        .jadeList()
         .navigationTitle("Settings")
         .confirmationDialog("Remove all data from this device?", isPresented: $confirming, titleVisibility: .visible) {
             Button("Remove", role: .destructive, action: onClear)

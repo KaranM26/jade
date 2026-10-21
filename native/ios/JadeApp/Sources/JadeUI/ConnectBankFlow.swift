@@ -95,24 +95,27 @@ struct SignInForm: View {
 
     var body: some View {
         Form {
-            Section {
-                TextField("Email", text: $email)
-                    .textContentType(.username)
-                    #if os(iOS)
-                    .keyboardType(.emailAddress)
-                    .textInputAutocapitalization(.never)
-                    #endif
-                    .autocorrectionDisabled()
-                SecureField("Password", text: $password).textContentType(.password)
-            } footer: {
-                Text(footer)
+            Group {
+                Section {
+                    TextField("Email", text: $email)
+                        .textContentType(.username)
+                        #if os(iOS)
+                        .keyboardType(.emailAddress)
+                        .textInputAutocapitalization(.never)
+                        #endif
+                        .autocorrectionDisabled()
+                    SecureField("Password", text: $password).textContentType(.password)
+                } footer: {
+                    Text(footer)
+                }
+                Section {
+                    Button("Sign in") { Task { await onSubmit(email, password) } }
+                        .disabled(email.isEmpty || password.isEmpty)
+                }
             }
-            Section {
-                Button("Sign in") { Task { await onSubmit(email, password) } }
-                    .disabled(email.isEmpty || password.isEmpty)
-            }
+            .listRowBackground(Jade.surface)
         }
-        .scrollContentBackground(.hidden)
+        .jadeList()
     }
 }
 
@@ -124,36 +127,40 @@ private struct PickBankStep: View {
 
     var body: some View {
         List {
-            Section {
-                Picker("Country", selection: $model.country) {
-                    ForEach(BankRail.countries, id: \.code) { Text($0.name).tag($0.code) }
+            Group {
+                Section {
+                    Picker("Country", selection: $model.country) {
+                        ForEach(BankRail.countries, id: \.code) { Text($0.name).tag($0.code) }
+                    }
+                    Picker("Import history", selection: $model.historyDays) {
+                        ForEach(BankSync.historyOptions, id: \.days) { Text($0.label).tag($0.days) }
+                    }
+                } footer: {
+                    Text("Banks only let apps reach back this far in the first hour after you approve, so choose before connecting. If your bank offers less, \(Brand.name) imports what it allows.")
                 }
-                Picker("Import history", selection: $model.historyDays) {
-                    ForEach(BankSync.historyOptions, id: \.days) { Text($0.label).tag($0.days) }
-                }
-            } footer: {
-                Text("Banks only let apps reach back this far in the first hour after you approve, so choose before connecting. If your bank offers less, \(Brand.name) imports what it allows.")
-            }
-            Section {
-                if model.loadingBanks {
-                    HStack { ProgressView(); Text("Loading banks…").foregroundStyle(Jade.ink3) }
-                } else if let err = model.listError {
-                    Text(err).foregroundStyle(Jade.negative)
-                    Button("Try again") { Task { await model.loadBanks() } }
-                } else if model.filtered.isEmpty {
-                    Text("No banks match.").foregroundStyle(Jade.ink3)
-                } else {
-                    ForEach(model.filtered, id: \.name) { bank in
-                        Button { Task { await model.connect(bank, auth: auth) } } label: {
-                            HStack(spacing: 10) {
-                                BankLogo(url: bank.logo)
-                                Text(bank.name).foregroundStyle(Jade.ink)
+                Section {
+                    if model.loadingBanks {
+                        HStack { ProgressView(); Text("Loading banks…").foregroundStyle(Jade.ink3) }
+                    } else if let err = model.listError {
+                        Text(err).foregroundStyle(Jade.negative)
+                        Button("Try again") { Task { await model.loadBanks() } }
+                    } else if model.filtered.isEmpty {
+                        Text("No banks match.").foregroundStyle(Jade.ink3)
+                    } else {
+                        ForEach(model.filtered, id: \.name) { bank in
+                            Button { Task { await model.connect(bank, auth: auth) } } label: {
+                                HStack(spacing: 10) {
+                                    BankLogo(url: bank.logo)
+                                    Text(bank.name).foregroundStyle(Jade.ink)
+                                }
                             }
                         }
                     }
                 }
             }
+            .listRowBackground(Jade.surface)
         }
+        .jadeList()
         .searchable(text: $model.query, prompt: "Your bank")
         .task(id: model.country) { await model.loadBanks() }
     }
