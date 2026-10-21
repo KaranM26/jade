@@ -3,7 +3,7 @@ import JadeCore
 
 #if DEBUG
 /// Simulator-only: launched with `-JadeSeedDemo` on a device with no store,
-/// write a small demo budget so the Overview, the Ask bar and the Log can be
+/// write a small demo budget so the Overview, the Ask bar and Chats can be
 /// looked at without importing a backup. Never compiled into a release build,
 /// and never touches a store that already exists.
 enum DebugSeed {
@@ -43,6 +43,24 @@ enum DebugSeed {
                 NewTransaction(date: day(8), merchant: "Zara", amount: 89.0, category: "shopping"),
                 NewTransaction(date: day(9), merchant: "Pizza Mari", amount: 26.0, category: "eating_out"),
             ] + earlierCycles(today), incomes: [], userID: nil)
+            // Two saved chats for the Chats tab: a question, and one that made a real
+            // change through AskActions, so its ai_log row and undo are genuine.
+            let q1 = "Why is eating out higher this cycle?"
+            db = try db.savingChat(id: nil, created: nil, messages: [
+                ChatMessage(role: "user", text: q1),
+                ChatMessage(role: "ai", text: "Two visits so far, Cafe Central and Pizza Mari, €64.50 together. Your usual by this day is about €52, so you are €13 ahead of it."),
+            ], now: Date().addingTimeInterval(-86_400))?.db ?? db
+            let q2 = "Include my fixed costs in the charts"
+            // ...then undone, so the demo's numbers stay the ones History was checked against.
+            let out = try AskActions.apply(.chartsIncludeFixed(true), question: q2, to: db)
+            var messages = [ChatMessage(role: "user", text: q2), ChatMessage(role: "ai", text: out.note, entryID: out.entry?.id)]
+            db = out.db
+            if let id = out.entry?.id {
+                let (restored, note) = try AskActions.revert(entryID: id, in: db)
+                db = restored
+                messages.append(ChatMessage(role: "ai", text: note))
+            }
+            db = try db.savingChat(id: nil, created: nil, messages: messages)?.db ?? db
             try DeviceStore.save(db)
         } catch {
             print("DebugSeed failed: \(error)")

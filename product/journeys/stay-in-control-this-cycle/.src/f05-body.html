@@ -28,7 +28,7 @@
 <h2>3 · Where Jade lives: the Ask bar <span class="b b-missing">new</span></h2>
 <div class="callout c-note">
   <span class="ct">Decided 2026-09-28</span>
-  <p>Jade stops being a tab. <strong>A floating bar sits above the tab bar on the screens where people ask</strong>, and History gets the same input inline at the top of its list (amended 2026-10-21, below); either one opens Jade over the screen you are on. The tab becomes the <strong>Log</strong> — the conversations, and the record of every change Jade has made. If the thing you talk to <em>is</em> the app, it should be reachable from everywhere, not from one place out of four.</p>
+  <p>Jade stops being a tab. <strong>A floating bar sits above the tab bar on the screens where people ask</strong>, and History gets the same input inline at the top of its list (amended 2026-10-21, below); either one opens Jade over the screen you are on. The tab becomes <strong>Chats</strong> (amended 2026-10-21; first called the Log) — the conversations, each holding the changes Jade made in it, and the record of every change one tap away. If the thing you talk to <em>is</em> the app, it should be reachable from everywhere, not from one place out of four.</p>
 </div>
 
 <h3>The surfaces</h3>
@@ -38,7 +38,7 @@
 <tr><td><strong>The floating bar</strong></td><td>One line above the tab bar on <strong>Overview and Invest</strong>: “Search or ask {app}”. Off on History (it has its own), Settings and the Log. Hidden during modal flows (onboarding, connecting a bank, paywall) — never two inputs competing.</td><td>These are the screens where people ask (“why am I behind?”), not look things up. Natively this is <code>.tabViewBottomAccessory(isEnabled:)</code> — checked in the installed iOS 27.1 SDK, <code>@available(iOS 26.1)</code> — switched on per selected tab. Not a custom overlay.</td></tr>
 <tr><td><strong>The inline field (History)</strong></td><td>A search field at the top of the History list (<code>.searchable</code>). The same routing rule runs on it, but a search <strong>filters the list in place</strong> rather than opening a sheet. When the input reads as a question, the field’s submit reads “Ask {app}” and opens the sheet.</td><td>History is where lookups happen, and its results <em>are</em> the list — opening a sheet to show a filtered list would be a detour.</td></tr>
 <tr><td><strong>The sheet</strong></td><td>Opens over the current screen. Holds the empty state (§4), the answer, the diff and Undo (§5). Dismissing it returns to the screen as it was — plus whatever changed, now visible.</td><td>The user watches the number move <em>on the screen it lives on</em>. That is the “Done” in §1 made literal.</td></tr>
-<tr><td><strong>The Log tab</strong></td><td>Replaces the Jade tab. Two lists: <em>Changes</em> (every executed action: time, before→after, applied / reverted) and <em>Conversations</em>. Stays on the device.</td><td>A record of what Jade <em>did</em> is worth more than a transcript of what was said — it is the trust half of the wedge, made visible.</td></tr>
+<tr><td><strong>The Chats tab</strong> <em>(amended 2026-10-21; was “the Log tab”)</em></td><td>Replaces the Jade tab. Leads with the saved <em>conversations</em>, newest first; tapping one reopens it in the Ask sheet, swipe deletes, a New chat button starts one. Each change Jade made sits <em>inside the chat where it happened</em>, with its before→after and applied / reverted. <em>Changes by {app}</em> stays one tap away: every executed action in one list. Conversations live in the encrypted store (the web’s are plain localStorage). Same caps as the web: 30 chats, 200 messages each.</td><td>Karan: a chat history is what people come back for. The trust half is kept, not dropped: what Jade <em>did</em> is shown in the conversation that caused it, and still listed on its own.</td></tr>
 </tbody></table></div>
 <p>Not <code>TabRole.search</code>, although it exists in the same SDK: that makes search a <em>tab</em> — a place again — which is exactly what this amendment removes.</p>
 <div class="callout c-note">
@@ -109,7 +109,7 @@
 <tr><td><code>bar.placeholder</code></td><td>“Search or ask {app}”</td><td>The bar, empty.</td></tr>
 <tr><td><code>bar.submit.search</code> / <code>bar.submit.ask</code></td><td>“Search” / “Ask {app}”</td><td>Switches live as the input is typed. The mode is always visible before submit.</td></tr>
 <tr><td><code>bar.nomatch</code></td><td>“Nothing matches ‘{q}’.” · “Ask {app} instead”</td><td>The only path from a failed search to a chat — a tap, never automatic.</td></tr>
-<tr><td><code>log.title</code></td><td>“Log”</td><td>The tab that replaces Jade.</td></tr>
+<tr><td><code>chats.title</code></td><td>“Chats”</td><td>The tab that replaces Jade (amended 2026-10-21; was <code>log.title</code> “Log”). <code>chats.changes</code>: “Changes by {app}”.</td></tr>
 <tr><td><code>log.changes.empty</code></td><td>“Nothing changed yet. When {app} changes something, it shows up here — with what it was before.”</td><td>Explains the tab by its promise.</td></tr>
 <tr><td><code>log.undo.expired</code></td><td>“Undo no longer available”</td><td>On entries from earlier sessions.</td></tr>
 <tr><td><code>chat.gate.limit</code></td><td>“You’ve used this month’s {app} chats. They reset on {date}.”</td><td><strong>No price.</strong> A <code>'limit'</code> denial is an abuse brake, not a sales moment.</td></tr>
@@ -130,7 +130,7 @@
 <tr><td>Native deployment floor</td><td>iOS 26.0 → 26.1 (package <code>platforms</code> and the app target)</td><td>edit</td></tr>
 <tr><td>New <code>routeQuery()</code></td><td>The §3 rule. Pure function, input → <code>search | ask | nomatch</code>. Must be testable without the UI — its vectors go in the native port too</td><td>new</td></tr>
 <tr><td>Local search in the sheet</td><td>Reuses the existing merchant filter (<code>mtx-search</code> in <code>app.html</code>) rather than a second implementation</td><td>edit</td></tr>
-<tr><td>Chat page → Log</td><td>Web chat page and native <code>Tab.jade</code> become the Log: <em>Changes</em> from <code>ai_log</code>, <em>Conversations</em> from the existing local history</td><td>edit</td></tr>
+<tr><td>Chat page → Chats</td><td>Native <code>Tab.chats</code>: conversations from a new encrypted <code>chats</code> store table (<code>JadeCore/Chats.swift</code>), changes from <code>ai_log</code>. The web is frozen (2026-10-21) and keeps its chat page.</td><td>edit</td></tr>
 <tr><td>New local table <code>ai_log</code></td><td><code>emptyDB()</code>, the boot <code>Promise.all</code>, the demo DB; <code>JadeDB</code> natively</td><td>new</td></tr>
 <tr><td>Demo shim</td><td>Canned responses must include one action so the wedge is visible in demo</td><td>edit</td></tr>
 </tbody></table></div>

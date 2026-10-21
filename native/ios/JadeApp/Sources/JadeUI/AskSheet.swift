@@ -56,6 +56,12 @@ struct AskSheet: View {
             ToolbarItem(placement: .cancellationAction) {
                 Button(model.needsSignIn ? "Cancel" : "Close") { model.needsSignIn ? model.cancelSignIn() : onClose() }
             }
+            if !model.needsSignIn && !model.messages.isEmpty {
+                ToolbarItem(placement: .primaryAction) {
+                    Button { model.newChat(); focused = true } label: { Image(systemName: "square.and.pencil") }
+                        .accessibilityLabel("New chat")
+                }
+            }
         }
         .onAppear { model.reload(); focused = model.messages.isEmpty }
     }
@@ -233,9 +239,73 @@ private struct Bubble: View {
     }
 }
 
-/// The tab that replaced "Jade" (Flow 05 §3): what Jade has changed, newest
-/// first. Read from the store's `ai_log`, so it survives a restart.
-struct LogScreen: View {
+/// The tab that replaced "Jade" (Flow 05 §3, amended 2026-10-21): the saved
+/// conversations, newest first, each reopening in the Ask sheet. What Jade changed
+/// stays one tap away in "Changes by Jade", and each change also sits in its chat.
+struct ChatsScreen: View {
+    @Bindable var model: AskModel
+    let revision: Int
+    let onOpen: () -> Void
+
+    var body: some View {
+        List {
+            Group {
+                Section {
+                    if model.threads.isEmpty {
+                        Text("No chats yet. Ask \(Brand.name) something from Overview, and the conversation is kept here, encrypted on this phone.")
+                            .font(.jade(size: 13)).foregroundStyle(Jade.ink3)
+                    }
+                    ForEach(model.threads) { t in
+                        Button { model.open(t); onOpen() } label: { ChatRow(thread: t) }
+                            .buttonStyle(.plain)
+                    }
+                    .onDelete { offsets in
+                        for i in offsets { model.delete(model.threads[i].id) }
+                    }
+                }
+                Section {
+                    NavigationLink("Changes by \(Brand.name)") { ChangesScreen(revision: revision) }
+                }
+            }
+            .listRowBackground(Jade.surface)
+        }
+        .jadeList()
+        .navigationTitle("Chats")
+        .toolbar {
+            Button { model.newChat(); onOpen() } label: { Image(systemName: "square.and.pencil") }
+                .accessibilityLabel("New chat")
+        }
+        .task(id: revision) { model.reload() }
+    }
+}
+
+private struct ChatRow: View {
+    let thread: ChatThread
+    var changes: Int { thread.messages.filter { $0.entryID != nil }.count }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack {
+                Text(thread.title).font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink).lineLimit(1)
+                Spacer()
+                Text(thread.updated.prefix(10)).font(.jade(size: 12).monospacedDigit()).foregroundStyle(Jade.ink3)
+            }
+            if let last = thread.messages.last {
+                Text(last.text).font(.jade(size: 13)).foregroundStyle(Jade.ink2).lineLimit(1)
+            }
+            if changes > 0 {
+                Text(changes == 1 ? "1 change" : "\(changes) changes")
+                    .font(.jade(size: 11, weight: .semibold)).foregroundStyle(Jade.accent)
+            }
+        }
+        .padding(.vertical, 2)
+        .contentShape(Rectangle())
+    }
+}
+
+/// Everything Jade has changed, newest first, from the store's `ai_log`, so it
+/// survives a restart. The trust half of Flow 05: what was done, not what was said.
+struct ChangesScreen: View {
     let revision: Int
     @State private var db: JadeDB?
     var body: some View {
@@ -259,16 +329,12 @@ struct LogScreen: View {
                         }
                         .padding(.vertical, 2)
                     }
-                } header: {
-                    Text("Changes")
-                } footer: {
-                    Text("Conversations are kept for this session only for now; every change \(Brand.name) makes is kept here.")
                 }
             }
             .listRowBackground(Jade.surface)
         }
         .jadeList()
-        .navigationTitle("Log")
+        .navigationTitle("Changes by \(Brand.name)")
         .task(id: revision) { db = try? DeviceStore.load() }
     }
 }

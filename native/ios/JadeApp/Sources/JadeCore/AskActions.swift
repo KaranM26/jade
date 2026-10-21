@@ -296,6 +296,9 @@ public enum AskActions {
     /// "[object Object]"; this names each one.
     public static func format(_ v: JSONValue, field: String, cur: String) -> String {
         switch v {
+        // Unset has a meaning for these two, so say it: "back to —" read as a glitch.
+        case .null where field == "charts_include_fixed": return "off"
+        case .null where field == "salary_timing": return "any time in the cycle"
         case .null: return "—"
         case .string(let s) where s.isEmpty: return "—"
         case .string("month_end") where field == "salary_timing": return "end of month"
