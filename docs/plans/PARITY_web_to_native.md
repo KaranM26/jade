@@ -24,12 +24,12 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 
 | Wave | What | Rows |
 |---|---|---|
-| W0 | Look and feel — the design system, before more screens | H2, I1, I2, I3 |
+| W0 | Look and feel — starts with a review and test of the web palettes to cut old styling bloat (Karan decides the cut list), then the design system before more screens | H2, I1, I2, I3 |
 | W1 | The core loop — get data in, see it, correct it, ask, close the cycle | A1, A2, A3, A4, A5, A6, A7, A8, A10, B1, B2, B3, B4, B5, B6, C1, C2, C3, C4, C5, C6, C7, D1, D2, D3, D4, D5, D6, D7, D8, D9, E1, E2, F1, H1, H4, H5 |
 | W2 | Money modules — Plan, Subscriptions, Debt, Savings, Smart Shop | C8, G1, G2, G9, G10, G11 |
 | W3 | Invest — Portfolio, stock detail, Watchlist, Discover, Pulse, price targets | G3, G4, G5, G6, G7, G8 |
 | W4 | Platform — paywall, widgets and Siri, app icons, on-device AI (most need paid enrolment) | A9, F2, H3, H6 |
-| W5 | Android — every row above, verified against the same JSON vectors | all |
+| W5 | Android (Kotlin + Jetpack Compose, decided 2026-10-21) — every row above, verified against the same JSON vectors | all |
 
 ## A · Foundation: store, security, platform
 

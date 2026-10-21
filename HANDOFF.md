@@ -2,6 +2,20 @@
 
 _Last updated: 2026-10-21 (thirteenth)._
 
+> **▶ NEXT SESSION (decided 2026-10-21, end of day): start W0, beginning with a palette review.**
+> 1. **Android stack is decided: Kotlin + Jetpack Compose.** The money core will be ported and checked
+>    against the same JSON vectors as Swift (not Kotlin Multiplatform). Nothing built yet.
+> 2. **W0 starts with a review, not a port.** Karan: the web styling carries bloat from old styles.
+>    First, inventory what `web/app.html` actually defines and uses (palettes via `applyPalette` /
+>    `palettePickerHTML`, the solid vs liquid-glass surfaces, the CSS variables and leftover classes)
+>    and find the dead or duplicate parts. Then test the survivors in light and dark
+>    (`scratchpad/verify_palette_contrast.mjs` already exists). Bring Karan a cut list and a proposed
+>    native token set. **He decides before anything is ported.**
+> 3. Only then: apply the agreed tokens to the existing native screens (Overview, History, Ask, Log,
+>    Settings, Banks), then the icon set and motion (parity rows H2, I1, I2, I3).
+> **How to run things:** `npm run sim` (simulator, demo data), `npm run phone` (device), `npm run serve`
+> (web). Parity checklist: `node scratchpad/verify_parity.mjs`.
+
 > **▶ 2026-10-21 (thirteenth, parity): DECIDED — the native apps get EVERY web feature.** Karan: iOS and
 > Android with the same features and more or less the same look and feel; "make sure ALL the features are
 > ported". The checklist is **`docs/plans/PARITY_web_to_native.md`**. It is generated from
