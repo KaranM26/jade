@@ -2,6 +2,20 @@
 
 _Last updated: 2026-10-21 (fourteenth)._
 
+> **▶ 2026-10-21 (fourteenth, later): palette direction DECIDED. Default = Zest; alternates = Ginkgo, Garden Party.**
+> They come from Karan's reference screenshots, mapped to the review's 38 roles. Light and dark values are in
+> `scratchpad/w0_palettes/` (`palettes.mjs` light, `dark.mjs` has Zest dark, `dark2.mjs` has Ginkgo + Garden Party dark).
+> Each script exits 1 on a failing text pair; all pass. Mock-ups (Overview + History, palettes, dark, fonts) are on the
+> private canvas https://claude.ai/artifact/3VAY5spf6HZ8h4npHfsrzm. **Watch:** Ginkgo's vermilion and Garden
+> Party's salmon pop are nearly the loss red (1.08 / 1.25), so keep pop decorative there. In dark, the accent is the
+> light colour with a dark label (Zest dark = lemon `#FADD43` + `#111410`).
+> **Font: open.** Karan wants no licence to manage, so the options are OFL Google fonts or the system font
+> (shown on the canvas: Inter + Inter Tight, Schibsted Grotesk, Hanken Grotesk, Instrument Sans, Geist, system).
+> Alte Haas Grotesk is dropped (its licence is silent on app embedding). **Web bug found:** DM Sans (Google
+> build) ignores `tabular-nums` (111111 = 87px vs 888888 = 152px), so web money columns don't align.
+> **Next:** Karan picks the font → write the native token set (Zest + 2 alternates, light + dark) → the web
+> cut list / contrast fixes from the review (its decisions 1–3 are still open).
+
 > **▶ NEXT SESSION (2026-10-21, fourteenth): Karan decides the W0 palette review, then we apply it.**
 > **Pushed:** the repo is on GitHub, private: `KaranM26/jade` (`origin`, `main` tracks it; `checkpoint-2026-07-23` too).
 > **The review is written, and nothing is changed yet:** `design/REVIEW_2026-10-21_w0_palette.md`. Re-run with
