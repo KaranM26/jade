@@ -119,7 +119,7 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 | | Feature | iOS | Android | Wave | Web functions | Notes |
 |---|---|---|---|---|---|---|
 | H1 | Settings hub and pages: profile, budget, fixed costs, about, legal | 🟡 partial | ⬜ to do | W1 | 19 | Data and Banks sections only. Profile and budget cannot be edited except through Jade. |
-| H2 | Appearance: light/dark, palettes, solid vs liquid glass, Dynamic Type | 🟡 partial | ⬜ to do | W0 | 15 | Light/dark colour tokens only (JadePalette). No palettes, no surface choice. Dynamic Type comes free in SwiftUI. |
+| H2 | Appearance: light/dark, palettes, solid vs liquid glass, Dynamic Type | 🟡 partial | ⬜ to do | W0 | 15 | Decided 2026-10-21: ONE theme (Zest light, Garden Party dark, Hanken Grotesk) follows the system; the palette picker and the glass toggle are NOT ported. JadePalette + .jade() fonts with Dynamic Type are done. Left: system List backgrounds (History is iOS grey) and nav-bar / tab-label fonts. |
 | H3 | Alternate app icons | ⬜ to do | ⬜ to do | W4 | 5 | AppIconPlugin.swift exists in the Capacitor app. |
 | H4 | Local notifications: rules, quiet hours, price-alert settings | ⬜ to do | ⬜ to do | W1 | 21 | Includes the T-14/T-3 consent reminders (G1's second channel). |
 | H5 | Reset / start fresh | 🟡 partial | ⬜ to do | W1 | 2 | 'Remove data from this device' exists; the web's guided reset does not. |
