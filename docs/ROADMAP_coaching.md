@@ -1,6 +1,6 @@
-# Finly Roadmap — coaching & cash-flow
+# Jade Roadmap — coaching & cash-flow
 
-> Drafted June 15, 2026. The throughline: **Finly understands your situation and coaches you through it.**
+> Drafted June 15, 2026. The throughline: **Jade understands your situation and coaches you through it.**
 > Deterministic code does the numbers; the AI does narrative, planning, and coaching. Everything local-first and encrypted.
 
 ## Phase A — Know what you owe + a smarter assistant  ✓ DONE

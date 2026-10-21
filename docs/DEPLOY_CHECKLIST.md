@@ -87,7 +87,7 @@ Not part of this deploy. Follow `NATIVE_SETUP.md` when you want Face ID / App St
 ## After deploying — quick test
 - Open the live site → **sign in** (you stay logged in after this).
 - **First load shows "Set your passphrase"** — that's expected. It's a fresh on-device store, so your *old cloud data won't appear* (we chose start-fresh-locally; the cloud tables are dormant). Add/import data fresh, or "Restore from a backup file" if you have one.
-- Walk through: Overview numbers, **Plan** → "safe to spend / week", **Debt** tab, add an expense, import a statement (per-row de-dup), **Finly AI** (should reason over debt + cash flow — that's Sonnet), **Portfolio → Refresh prices** (after `quotes` + AV key), theme + light/dark.
+- Walk through: Overview numbers, **Plan** → "safe to spend / week", **Debt** tab, add an expense, import a statement (per-row de-dup), **Jade AI** (should reason over debt + cash flow — that's Sonnet), **Portfolio → Refresh prices** (after `quotes` + AV key), theme + light/dark.
 - Passphrase feel: **reload → no re-prompt**; fully close & reopen → asks once.
 
 ## Rollback

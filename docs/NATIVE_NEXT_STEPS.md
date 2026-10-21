@@ -1,4 +1,4 @@
-# Finly — native setup: Face ID, Google login, Bank sync
+# Jade — native setup: Face ID, Google login, Bank sync
 
 The code for all three is now in `app.html` / `index.html`. What's left is config you do in **Xcode** and two **dashboards**. Do the common step first, then each feature.
 
@@ -53,7 +53,7 @@ If you'd rather skip this entirely for now: **email + password sign-in already w
 
 Enable Banking only accepts **https** redirect URLs (not custom app schemes — that's the "unsupported scheme" error). So the bank returns to a tiny https **bridge** hosted as a Supabase function, which bounces into the app. No Netlify needed.
 
-1. **Deploy the bridge function** (must be public — the bank redirect carries no Finly login token):
+1. **Deploy the bridge function** (must be public — the bank redirect carries no Jade login token):
    ```bash
    supabase functions deploy bank-callback --no-verify-jwt
    ```
@@ -62,7 +62,7 @@ Enable Banking only accepts **https** redirect URLs (not custom app schemes — 
    https://agdzhjmtainufezpgamx.supabase.co/functions/v1/bank-callback
    ```
    (That's your `SUPABASE_URL` + `/functions/v1/bank-callback`.)
-3. Run the app → connect a bank. The consent page opens in an in-app sheet; afterward you'll briefly see a "Returning to Finly…" page that drops you back into the app to finish.
+3. Run the app → connect a bank. The consent page opens in an in-app sheet; afterward you'll briefly see a "Returning to Jade…" page that drops you back into the app to finish.
 4. Needs Google/email login working first (the bank service checks your signed-in session).
 
 > The custom scheme `com.karan.finly://bank-callback` is still used — but only *inside* the app, by the bridge bouncing back. You do **not** register it with Enable Banking; you register the https bridge URL above.

@@ -28,7 +28,7 @@ On creation, offer backfill: show count + total of existing unprocessed matching
 
 - Debt card: show linked senders as small chips ("↔ marius adam uhrig ✕") — ✕ unlinks (stops future auto-apply; already-consumed rows stay as they are, note this in the confirm text).
 - Rows consumed by a link show a small tag ("→ debt") in Find & edit and drill-downs, alongside the existing "not counted" tag.
-- The AI context (`buildAIContext`) debts line should mention auto-linked senders so Finly can explain the flow.
+- The AI context (`buildAIContext`) debts line should mention auto-linked senders so Jade can explain the flow.
 
 ## Guardrails
 

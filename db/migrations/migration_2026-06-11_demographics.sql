@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════
--- FINLY — migration: demographics & multi-market foundation
+-- JADE — migration: demographics & multi-market foundation
 -- Run once in: Supabase Dashboard → SQL Editor → New query
 -- Safe for existing data: everything defaults to current (AT/EUR) behavior.
 -- ════════════════════════════════════════════════════════════

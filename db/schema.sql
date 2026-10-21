@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════
--- FINLY CLOUD — database schema
+-- JADE CLOUD — database schema
 -- Run this once in: Supabase Dashboard → SQL Editor → New query
 -- ════════════════════════════════════════════════════════════
 

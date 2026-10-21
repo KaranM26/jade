@@ -12,7 +12,7 @@
 
 ## 1 · Usage dashboard (Prio 1)
 
-**Goal:** answer one question at a glance — *are people actually using Finly?* Signups, how many come back, how far they get into the app.
+**Goal:** answer one question at a glance — *are people actually using Jade?* Signups, how many come back, how far they get into the app.
 
 ### How we read everyone's data without breaking RLS
 Today every table is row-level-secured: a logged-in user can only read their own rows. An admin dashboard needs aggregates across *all* users. Two ways to do that safely:
@@ -37,7 +37,7 @@ Today every table is row-level-secured: a logged-in user can only read their own
 
 ### `dashboard.html` (the page)
 - Standalone file, reuses `config.js` + Supabase Auth. Login screen → if email ≠ allowlist, show "Not authorized" (server enforces too).
-- Finly's visual language (glass, forest, Chart.js). KPI cards on top, signups line chart, funnel bars, country bar, recent-signups table, a Reload button.
+- Jade's visual language (glass, forest, Chart.js). KPI cards on top, signups line chart, funnel bars, country bar, recent-signups table, a Reload button.
 - Hosted on the same Netlify site (it's login + email gated). It is never linked from the user app.
 
 ### Migrations / deploy when we build

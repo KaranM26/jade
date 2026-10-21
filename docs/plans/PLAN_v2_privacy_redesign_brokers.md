@@ -26,9 +26,9 @@ So "local-first" is very achievable for the core; the AI and bank sync are the t
 
 ## 1 · Private / local-only data (the big one)
 
-**Current state:** This is "Finly **Cloud**." Everything lives in Supabase Postgres (EU/Frankfurt) with row-level security; the AI Edge Function sends context to Anthropic transiently (not stored by us); bank sync pulls statements through an Edge Function into Supabase. So today *we (the operator) technically can access stored data* via the database — which is exactly what you want to eliminate.
+**Current state:** This is "Jade **Cloud**." Everything lives in Supabase Postgres (EU/Frankfurt) with row-level security; the AI Edge Function sends context to Anthropic transiently (not stored by us); bank sync pulls statements through an Edge Function into Supabase. So today *we (the operator) technically can access stored data* via the database — which is exactly what you want to eliminate.
 
-**What "local-only" changes:** move the data layer from Supabase to **on-device storage (IndexedDB)** in the browser/PWA. The operator's servers store nothing. This is a strategic pivot — it touches every `sb.from(...)` call, auth, and the Edge Functions. Effectively a fork: "Finly **Local**."
+**What "local-only" changes:** move the data layer from Supabase to **on-device storage (IndexedDB)** in the browser/PWA. The operator's servers store nothing. This is a strategic pivot — it touches every `sb.from(...)` call, auth, and the Edge Functions. Effectively a fork: "Jade **Local**."
 
 ### Three architecture options
 
@@ -113,7 +113,7 @@ Researched the [docs](https://www.alphavantage.co/documentation/) and the [MCP s
 
 **Two ways to use it:**
 - **(Recommended) Direct REST via a cached Edge Function `quotes`.** Hold the AV key server-side (same pattern as the Anthropic key), refresh quotes on tab-open, throttle, and **cache** last values. Use **end-of-day prices (`TIME_SERIES_DAILY`)** for a tracker to minimise calls. Deterministic, predictable, fits the free tier with caching; upgrade to premium / `REALTIME_BULK_QUOTES` if usage grows. Only **public tickers** leave the device — no personal financial data — so this is **privacy-safe even in local-only mode**.
-- **(Later/premium) Anthropic MCP connector.** Claude's Messages API can attach a remote MCP server via the `mcp_servers` param (beta header `mcp-client-2025-11-20`), so the AI could autonomously call Alpha Vantage's ~100 tools (indicators, fundamentals, news) during a chat. ([MCP connector docs](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector)). Powerful for the research/AI experience, **but**: one shared free AV key + 25/day makes it impractical at any scale, and it adds token cost. Worth it only with a **premium AV key** and likely gated to a paid Finly tier.
+- **(Later/premium) Anthropic MCP connector.** Claude's Messages API can attach a remote MCP server via the `mcp_servers` param (beta header `mcp-client-2025-11-20`), so the AI could autonomously call Alpha Vantage's ~100 tools (indicators, fundamentals, news) during a chat. ([MCP connector docs](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector)). Powerful for the research/AI experience, **but**: one shared free AV key + 25/day makes it impractical at any scale, and it adds token cost. Worth it only with a **premium AV key** and likely gated to a paid Jade tier.
 
 **Recommendation:** start with the **direct, cached REST `quotes` Edge Function** to power live Portfolio values and Watchlist prices (replacing today's manual `current_price`). Keep the **MCP connector as a Phase-2, premium-gated** enhancement once a paid AV key is justified. The AI's existing web-search already handles ad-hoc research in the meantime.
 

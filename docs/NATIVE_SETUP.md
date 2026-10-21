@@ -1,4 +1,4 @@
-# Finly — Native app (Capacitor) setup
+# Jade — Native app (Capacitor) setup
 
 Wrap the existing web app as a real iOS/Android app, with **Face ID / fingerprint unlock** replacing the passphrase. The web code already contains the biometric hooks (they're inert on the web and switch on automatically inside the native shell), so this is mostly tooling you run on your Mac.
 
@@ -36,7 +36,7 @@ npx cap sync
 In Xcode, open `ios/App/App/Info.plist` and add:
 ```xml
 <key>NSFaceIDUsageDescription</key>
-<string>Unlock Finly with Face ID.</string>
+<string>Unlock Jade with Face ID.</string>
 ```
 
 ## 5. Run it
@@ -45,7 +45,7 @@ npx cap open ios       # then Run on a device/simulator in Xcode
 # or
 npx cap open android   # then Run in Android Studio
 ```
-On device: open Finly → unlock once with your passphrase → **Settings → Account & data → "Unlock with Face ID / fingerprint"** appears (it's hidden on the web). Turn it on. Next cold launch asks for biometrics instead of the passphrase. The passphrase stays as the recovery fallback.
+On device: open Jade → unlock once with your passphrase → **Settings → Account & data → "Unlock with Face ID / fingerprint"** appears (it's hidden on the web). Turn it on. Next cold launch asks for biometrics instead of the passphrase. The passphrase stays as the recovery fallback.
 
 ## 6. Bank sync deep link (do before shipping)
 The bank consent flow redirects out to the bank and back. In the browser that's a normal URL; in the native shell it must return via a **deep link**. Two parts:

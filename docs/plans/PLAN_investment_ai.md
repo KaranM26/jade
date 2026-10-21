@@ -1,4 +1,4 @@
-# PLAN — Investment API × AI insight (the "finly Finance" research surface)
+# PLAN — Investment API × AI insight (the "Jade Finance" research surface)
 
 _Drafted 2026-07-22. **DECISIONS LOCKED (Karan, 2026-07-22):** (1) **Build for the premium AV key** — he buys it in August; code should assume premium throughput but STILL cache server-side (good practice, low latency) and degrade gracefully on the free tier until then. (2) Discovery = **educational framing with balanced pros AND cons**, explicitly "not a suggestion, just information the user acts on at their own risk." (3) Build **P1 (data + charts) this session**; AI reading = P2, discovery = P3._
 
@@ -46,7 +46,7 @@ one `GLOBAL_QUOTE` per symbol on a manual button press.
 
 ### 2. "Recommend shares to watch" vs the app's hard no-advice guardrail
 
-Every AI surface in Finly carries a **strict rule**: _"education only. Never tell the user to buy, sell,
+Every AI surface in Jade carries a **strict rule**: _"education only. Never tell the user to buy, sell,
 hold, or rebalance into a specific security."_ The watchlist footnote already reads _"a reading list, not a
 recommendation."_ In the EU/Austria, **recommending specific securities can constitute regulated investment
 advice (MiFID II).**
