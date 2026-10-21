@@ -2,6 +2,23 @@
 
 _Last updated: 2026-10-21 (fourteenth)._
 
+> **▶ 2026-10-21 (fifteenth): native ONBOARDING (B1) + setup card/checklist (B2) + manual entry (B6).** A fresh install
+> now onboards full screen (no tabs): welcome → name & country → goal (4 situations) → income with the live "≈ €X a day"
+> → stability → fixed costs with a live preview → gap → data step (bank / by hand / "I'll add data later") → first look.
+> "Already use Jade? Import a backup" stays on the welcome screen. `JadeCore/Onboarding.swift` ports journeyPreset +
+> onbFinalizeWrite; it is checked against `onboarding_vectors.json` (`scratchpad/gen_onboarding_vectors.mjs` runs the REAL
+> JS: 450 preset cases + 37 countries; a mutant fails 20). The profile is written in the web's field names (display_name,
+> locale, enabled_modules, onboarded). Deferring leaves `SetupState` (UserDefaults `jade.setup.v1`, cleared with the
+> store): a card above the hero → checklist (bank, by hand), hidden for the cycle on "Not now", gone the moment a
+> transaction lands. Manual entry: expense/income, auto-category via the classifier, the web's duplicate warning.
+> Walked end to end on the simulator: €2,600 + saving goal → "≈ €82 a day"; + Rent €780 → €1,690; first look €1,690,
+> ≈ €154/day × 11, €1,560 a year; card → by hand → BILLA €23.40 (Groceries auto) → card gone, €152/day. 107 tests pass.
+> Fixed on the way: the whole field box now focuses its field; fixed-cost amounts parse per keystroke (live preview).
+> **Not ported:** AI concierge, modules, building beat, nudges (H4). **Not run:** the bank door (needs sign-in), "Not now"
+> on device (unit-tested), the duplicate dialog. Web bug noted only (web frozen): its day suffix prints "21th".
+> **Simulator tip:** `npm run sim` always seeds demo data; to see onboarding, uninstall and launch without `-JadeSeedDemo`.
+> **Next:** statement import (B4) so the checklist gains its third rail, then the rest of W1.
+
 > **▶ 2026-10-21 (fourteenth, very last): the Log tab is now CHATS (Karan), and the restyle pass is done.**
 > Chats = saved conversations in a new ENCRYPTED store table `chats` (`JadeCore/Chats.swift`; the web keeps them
 > in plain localStorage). It keeps the web's caps (30 × 200) and title rule. Tap reopens in the Ask sheet, swipe

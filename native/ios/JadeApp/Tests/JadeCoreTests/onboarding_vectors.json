@@ -1,0 +1,6775 @@
+{
+ "generatedFrom": "web/app.html journeyPreset + COUNTRY_DEFAULTS + COUNTRIES",
+ "presets": [
+  {
+   "goal": null,
+   "stability": "steady",
+   "gap": "no",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": null,
+   "stability": "steady",
+   "gap": "no",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": null,
+   "stability": "steady",
+   "gap": "no",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": null,
+   "stability": "steady",
+   "gap": "no",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": null,
+   "stability": "steady",
+   "gap": "no",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": null,
+   "stability": "steady",
+   "gap": "no",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": null,
+   "stability": "steady",
+   "gap": "no",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": null,
+   "stability": "steady",
+   "gap": "no",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": null,
+   "stability": "steady",
+   "gap": "no",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": null,
+   "stability": "steady",
+   "gap": "no",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": null,
+   "stability": "steady",
+   "gap": "family",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": null,
+   "stability": "steady",
+   "gap": "family",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": null,
+   "stability": "steady",
+   "gap": "family",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": null,
+   "stability": "steady",
+   "gap": "family",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": null,
+   "stability": "steady",
+   "gap": "family",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": null,
+   "stability": "steady",
+   "gap": "family",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": null,
+   "stability": "steady",
+   "gap": "family",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": null,
+   "stability": "steady",
+   "gap": "family",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": null,
+   "stability": "steady",
+   "gap": "family",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": null,
+   "stability": "steady",
+   "gap": "family",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": null,
+   "stability": "steady",
+   "gap": "savings",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": null,
+   "stability": "steady",
+   "gap": "savings",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": null,
+   "stability": "steady",
+   "gap": "savings",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": null,
+   "stability": "steady",
+   "gap": "savings",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": null,
+   "stability": "steady",
+   "gap": "savings",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": null,
+   "stability": "steady",
+   "gap": "savings",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": null,
+   "stability": "steady",
+   "gap": "savings",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": null,
+   "stability": "steady",
+   "gap": "savings",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": null,
+   "stability": "steady",
+   "gap": "savings",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": null,
+   "stability": "steady",
+   "gap": "savings",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": null,
+   "stability": "varies",
+   "gap": "no",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": null,
+   "stability": "varies",
+   "gap": "no",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": null,
+   "stability": "varies",
+   "gap": "no",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": null,
+   "stability": "varies",
+   "gap": "no",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": null,
+   "stability": "varies",
+   "gap": "no",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": null,
+   "stability": "varies",
+   "gap": "no",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": null,
+   "stability": "varies",
+   "gap": "no",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": null,
+   "stability": "varies",
+   "gap": "no",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": null,
+   "stability": "varies",
+   "gap": "no",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": null,
+   "stability": "varies",
+   "gap": "no",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": null,
+   "stability": "varies",
+   "gap": "family",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": null,
+   "stability": "varies",
+   "gap": "family",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": null,
+   "stability": "varies",
+   "gap": "family",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": null,
+   "stability": "varies",
+   "gap": "family",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": null,
+   "stability": "varies",
+   "gap": "family",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": null,
+   "stability": "varies",
+   "gap": "family",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": null,
+   "stability": "varies",
+   "gap": "family",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": null,
+   "stability": "varies",
+   "gap": "family",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": null,
+   "stability": "varies",
+   "gap": "family",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": null,
+   "stability": "varies",
+   "gap": "family",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": null,
+   "stability": "varies",
+   "gap": "savings",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": null,
+   "stability": "varies",
+   "gap": "savings",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": null,
+   "stability": "varies",
+   "gap": "savings",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": null,
+   "stability": "varies",
+   "gap": "savings",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": null,
+   "stability": "varies",
+   "gap": "savings",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": null,
+   "stability": "varies",
+   "gap": "savings",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": null,
+   "stability": "varies",
+   "gap": "savings",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": null,
+   "stability": "varies",
+   "gap": "savings",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": null,
+   "stability": "varies",
+   "gap": "savings",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": null,
+   "stability": "varies",
+   "gap": "savings",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": null,
+   "stability": "irregular",
+   "gap": "no",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": null,
+   "stability": "irregular",
+   "gap": "no",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": null,
+   "stability": "irregular",
+   "gap": "no",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": null,
+   "stability": "irregular",
+   "gap": "no",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": null,
+   "stability": "irregular",
+   "gap": "no",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": null,
+   "stability": "irregular",
+   "gap": "no",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": null,
+   "stability": "irregular",
+   "gap": "no",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": null,
+   "stability": "irregular",
+   "gap": "no",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": null,
+   "stability": "irregular",
+   "gap": "no",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": null,
+   "stability": "irregular",
+   "gap": "no",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": null,
+   "stability": "irregular",
+   "gap": "family",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": null,
+   "stability": "irregular",
+   "gap": "family",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": null,
+   "stability": "irregular",
+   "gap": "family",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": null,
+   "stability": "irregular",
+   "gap": "family",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": null,
+   "stability": "irregular",
+   "gap": "family",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": null,
+   "stability": "irregular",
+   "gap": "family",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": null,
+   "stability": "irregular",
+   "gap": "family",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": null,
+   "stability": "irregular",
+   "gap": "family",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": null,
+   "stability": "irregular",
+   "gap": "family",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": null,
+   "stability": "irregular",
+   "gap": "family",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": null,
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": null,
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": null,
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": null,
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": null,
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": null,
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": null,
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": null,
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": null,
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": null,
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "budgeting",
+   "stability": "steady",
+   "gap": "no",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "budgeting",
+   "stability": "steady",
+   "gap": "no",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "budgeting",
+   "stability": "steady",
+   "gap": "no",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "budgeting",
+   "stability": "steady",
+   "gap": "no",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "budgeting",
+   "stability": "steady",
+   "gap": "no",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "budgeting",
+   "stability": "steady",
+   "gap": "no",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "budgeting",
+   "stability": "steady",
+   "gap": "no",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "budgeting",
+   "stability": "steady",
+   "gap": "no",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "budgeting",
+   "stability": "steady",
+   "gap": "no",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "budgeting",
+   "stability": "steady",
+   "gap": "no",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "budgeting",
+   "stability": "steady",
+   "gap": "family",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "budgeting",
+   "stability": "steady",
+   "gap": "family",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "budgeting",
+   "stability": "steady",
+   "gap": "family",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "budgeting",
+   "stability": "steady",
+   "gap": "family",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "budgeting",
+   "stability": "steady",
+   "gap": "family",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "budgeting",
+   "stability": "steady",
+   "gap": "family",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "budgeting",
+   "stability": "steady",
+   "gap": "family",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "budgeting",
+   "stability": "steady",
+   "gap": "family",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "budgeting",
+   "stability": "steady",
+   "gap": "family",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "budgeting",
+   "stability": "steady",
+   "gap": "family",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "budgeting",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "budgeting",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "budgeting",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "budgeting",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "budgeting",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "budgeting",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "budgeting",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "budgeting",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "budgeting",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "budgeting",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "budgeting",
+   "stability": "varies",
+   "gap": "no",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "budgeting",
+   "stability": "varies",
+   "gap": "no",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "budgeting",
+   "stability": "varies",
+   "gap": "no",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "budgeting",
+   "stability": "varies",
+   "gap": "no",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "budgeting",
+   "stability": "varies",
+   "gap": "no",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "budgeting",
+   "stability": "varies",
+   "gap": "no",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "budgeting",
+   "stability": "varies",
+   "gap": "no",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "budgeting",
+   "stability": "varies",
+   "gap": "no",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "budgeting",
+   "stability": "varies",
+   "gap": "no",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "budgeting",
+   "stability": "varies",
+   "gap": "no",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "budgeting",
+   "stability": "varies",
+   "gap": "family",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "budgeting",
+   "stability": "varies",
+   "gap": "family",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "budgeting",
+   "stability": "varies",
+   "gap": "family",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "budgeting",
+   "stability": "varies",
+   "gap": "family",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "budgeting",
+   "stability": "varies",
+   "gap": "family",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "budgeting",
+   "stability": "varies",
+   "gap": "family",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "budgeting",
+   "stability": "varies",
+   "gap": "family",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "budgeting",
+   "stability": "varies",
+   "gap": "family",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "budgeting",
+   "stability": "varies",
+   "gap": "family",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "budgeting",
+   "stability": "varies",
+   "gap": "family",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "budgeting",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "budgeting",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "budgeting",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "budgeting",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "budgeting",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "budgeting",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "budgeting",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "budgeting",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "budgeting",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "budgeting",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "budgeting",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "budgeting",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "budgeting",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "budgeting",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "budgeting",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "budgeting",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "budgeting",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "budgeting",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "budgeting",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "budgeting",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "budgeting",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "budgeting",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "budgeting",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "budgeting",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "budgeting",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "budgeting",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "budgeting",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "budgeting",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "budgeting",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "budgeting",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "budgeting",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "budgeting",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "budgeting",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "budgeting",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "budgeting",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "budgeting",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "budgeting",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "budgeting",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "budgeting",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "budgeting",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "saving",
+   "stability": "steady",
+   "gap": "no",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "saving",
+   "stability": "steady",
+   "gap": "no",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "saving",
+   "stability": "steady",
+   "gap": "no",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions"
+   ],
+   "invest": 60,
+   "perDay": 39.15
+  },
+  {
+   "goal": "saving",
+   "stability": "steady",
+   "gap": "no",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions"
+   ],
+   "invest": 60,
+   "perDay": 11.983333333333333
+  },
+  {
+   "goal": "saving",
+   "stability": "steady",
+   "gap": "no",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions"
+   ],
+   "invest": 130,
+   "perDay": 82.33333333333333
+  },
+  {
+   "goal": "saving",
+   "stability": "steady",
+   "gap": "no",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions"
+   ],
+   "invest": 130,
+   "perDay": 55.166666666666664
+  },
+  {
+   "goal": "saving",
+   "stability": "steady",
+   "gap": "no",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions"
+   ],
+   "invest": 170,
+   "perDay": 105.43333333333334
+  },
+  {
+   "goal": "saving",
+   "stability": "steady",
+   "gap": "no",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions"
+   ],
+   "invest": 170,
+   "perDay": 78.26666666666667
+  },
+  {
+   "goal": "saving",
+   "stability": "steady",
+   "gap": "no",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions"
+   ],
+   "invest": 200,
+   "perDay": 129.83333333333334
+  },
+  {
+   "goal": "saving",
+   "stability": "steady",
+   "gap": "no",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions"
+   ],
+   "invest": 200,
+   "perDay": 102.66666666666667
+  },
+  {
+   "goal": "saving",
+   "stability": "steady",
+   "gap": "family",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "saving",
+   "stability": "steady",
+   "gap": "family",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "saving",
+   "stability": "steady",
+   "gap": "family",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "saving",
+   "stability": "steady",
+   "gap": "family",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "saving",
+   "stability": "steady",
+   "gap": "family",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "saving",
+   "stability": "steady",
+   "gap": "family",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "saving",
+   "stability": "steady",
+   "gap": "family",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "saving",
+   "stability": "steady",
+   "gap": "family",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "saving",
+   "stability": "steady",
+   "gap": "family",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "saving",
+   "stability": "steady",
+   "gap": "family",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "saving",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "saving",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "saving",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "saving",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "saving",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "saving",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "saving",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "saving",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "saving",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "saving",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "saving",
+   "stability": "varies",
+   "gap": "no",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "saving",
+   "stability": "varies",
+   "gap": "no",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "saving",
+   "stability": "varies",
+   "gap": "no",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions"
+   ],
+   "invest": 60,
+   "perDay": 39.15
+  },
+  {
+   "goal": "saving",
+   "stability": "varies",
+   "gap": "no",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions"
+   ],
+   "invest": 60,
+   "perDay": 11.983333333333333
+  },
+  {
+   "goal": "saving",
+   "stability": "varies",
+   "gap": "no",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions"
+   ],
+   "invest": 130,
+   "perDay": 82.33333333333333
+  },
+  {
+   "goal": "saving",
+   "stability": "varies",
+   "gap": "no",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions"
+   ],
+   "invest": 130,
+   "perDay": 55.166666666666664
+  },
+  {
+   "goal": "saving",
+   "stability": "varies",
+   "gap": "no",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions"
+   ],
+   "invest": 170,
+   "perDay": 105.43333333333334
+  },
+  {
+   "goal": "saving",
+   "stability": "varies",
+   "gap": "no",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions"
+   ],
+   "invest": 170,
+   "perDay": 78.26666666666667
+  },
+  {
+   "goal": "saving",
+   "stability": "varies",
+   "gap": "no",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions"
+   ],
+   "invest": 200,
+   "perDay": 129.83333333333334
+  },
+  {
+   "goal": "saving",
+   "stability": "varies",
+   "gap": "no",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions"
+   ],
+   "invest": 200,
+   "perDay": 102.66666666666667
+  },
+  {
+   "goal": "saving",
+   "stability": "varies",
+   "gap": "family",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "saving",
+   "stability": "varies",
+   "gap": "family",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "saving",
+   "stability": "varies",
+   "gap": "family",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "saving",
+   "stability": "varies",
+   "gap": "family",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "saving",
+   "stability": "varies",
+   "gap": "family",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "saving",
+   "stability": "varies",
+   "gap": "family",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "saving",
+   "stability": "varies",
+   "gap": "family",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "saving",
+   "stability": "varies",
+   "gap": "family",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "saving",
+   "stability": "varies",
+   "gap": "family",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "saving",
+   "stability": "varies",
+   "gap": "family",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "saving",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "saving",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "saving",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "saving",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "saving",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "saving",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "saving",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "saving",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "saving",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "saving",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "saving",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "saving",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "saving",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "saving",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "saving",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "saving",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "saving",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "saving",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "saving",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "saving",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "saving",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "saving",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "saving",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "saving",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "saving",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "saving",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "saving",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "saving",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "saving",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "saving",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "saving",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "saving",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "saving",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "saving",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "saving",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "saving",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "saving",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "saving",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "saving",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "saving",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "debt",
+   "stability": "steady",
+   "gap": "no",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "debt",
+   "stability": "steady",
+   "gap": "no",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "debt",
+   "stability": "steady",
+   "gap": "no",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "debt",
+   "stability": "steady",
+   "gap": "no",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "debt",
+   "stability": "steady",
+   "gap": "no",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "debt",
+   "stability": "steady",
+   "gap": "no",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "debt",
+   "stability": "steady",
+   "gap": "no",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "debt",
+   "stability": "steady",
+   "gap": "no",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "debt",
+   "stability": "steady",
+   "gap": "no",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "debt",
+   "stability": "steady",
+   "gap": "no",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "debt",
+   "stability": "steady",
+   "gap": "family",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "debt",
+   "stability": "steady",
+   "gap": "family",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "debt",
+   "stability": "steady",
+   "gap": "family",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "debt",
+   "stability": "steady",
+   "gap": "family",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "debt",
+   "stability": "steady",
+   "gap": "family",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "debt",
+   "stability": "steady",
+   "gap": "family",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "debt",
+   "stability": "steady",
+   "gap": "family",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "debt",
+   "stability": "steady",
+   "gap": "family",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "debt",
+   "stability": "steady",
+   "gap": "family",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "debt",
+   "stability": "steady",
+   "gap": "family",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "debt",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "debt",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "debt",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "debt",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "debt",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "debt",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "debt",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "debt",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "debt",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "debt",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "debt",
+   "stability": "varies",
+   "gap": "no",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "debt",
+   "stability": "varies",
+   "gap": "no",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "debt",
+   "stability": "varies",
+   "gap": "no",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "debt",
+   "stability": "varies",
+   "gap": "no",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "debt",
+   "stability": "varies",
+   "gap": "no",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "debt",
+   "stability": "varies",
+   "gap": "no",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "debt",
+   "stability": "varies",
+   "gap": "no",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "debt",
+   "stability": "varies",
+   "gap": "no",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "debt",
+   "stability": "varies",
+   "gap": "no",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "debt",
+   "stability": "varies",
+   "gap": "no",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "debt",
+   "stability": "varies",
+   "gap": "family",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "debt",
+   "stability": "varies",
+   "gap": "family",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "debt",
+   "stability": "varies",
+   "gap": "family",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "debt",
+   "stability": "varies",
+   "gap": "family",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "debt",
+   "stability": "varies",
+   "gap": "family",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "debt",
+   "stability": "varies",
+   "gap": "family",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "debt",
+   "stability": "varies",
+   "gap": "family",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "debt",
+   "stability": "varies",
+   "gap": "family",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "debt",
+   "stability": "varies",
+   "gap": "family",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "debt",
+   "stability": "varies",
+   "gap": "family",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "debt",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "debt",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "debt",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "debt",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "debt",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "debt",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "debt",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "debt",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "debt",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "debt",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "debt",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "debt",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "debt",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "debt",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "debt",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "debt",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "debt",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "debt",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "debt",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "debt",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "debt",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "debt",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "debt",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "debt",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "debt",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "debt",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "debt",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "debt",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "debt",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "debt",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "debt",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "debt",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "debt",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "debt",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "debt",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "debt",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "debt",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "debt",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "debt",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "debt",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "investing",
+   "stability": "steady",
+   "gap": "no",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions",
+    "portfolio",
+    "watchlist"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "investing",
+   "stability": "steady",
+   "gap": "no",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions",
+    "portfolio",
+    "watchlist"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "investing",
+   "stability": "steady",
+   "gap": "no",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions",
+    "portfolio",
+    "watchlist"
+   ],
+   "invest": 120,
+   "perDay": 37.15
+  },
+  {
+   "goal": "investing",
+   "stability": "steady",
+   "gap": "no",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions",
+    "portfolio",
+    "watchlist"
+   ],
+   "invest": 120,
+   "perDay": 9.983333333333333
+  },
+  {
+   "goal": "investing",
+   "stability": "steady",
+   "gap": "no",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions",
+    "portfolio",
+    "watchlist"
+   ],
+   "invest": 260,
+   "perDay": 78
+  },
+  {
+   "goal": "investing",
+   "stability": "steady",
+   "gap": "no",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions",
+    "portfolio",
+    "watchlist"
+   ],
+   "invest": 260,
+   "perDay": 50.833333333333336
+  },
+  {
+   "goal": "investing",
+   "stability": "steady",
+   "gap": "no",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions",
+    "portfolio",
+    "watchlist"
+   ],
+   "invest": 330,
+   "perDay": 100.1
+  },
+  {
+   "goal": "investing",
+   "stability": "steady",
+   "gap": "no",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions",
+    "portfolio",
+    "watchlist"
+   ],
+   "invest": 330,
+   "perDay": 72.93333333333334
+  },
+  {
+   "goal": "investing",
+   "stability": "steady",
+   "gap": "no",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions",
+    "portfolio",
+    "watchlist"
+   ],
+   "invest": 410,
+   "perDay": 122.83333333333333
+  },
+  {
+   "goal": "investing",
+   "stability": "steady",
+   "gap": "no",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions",
+    "portfolio",
+    "watchlist"
+   ],
+   "invest": 410,
+   "perDay": 95.66666666666667
+  },
+  {
+   "goal": "investing",
+   "stability": "steady",
+   "gap": "family",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "investing",
+   "stability": "steady",
+   "gap": "family",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "investing",
+   "stability": "steady",
+   "gap": "family",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "investing",
+   "stability": "steady",
+   "gap": "family",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "investing",
+   "stability": "steady",
+   "gap": "family",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "investing",
+   "stability": "steady",
+   "gap": "family",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "investing",
+   "stability": "steady",
+   "gap": "family",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "investing",
+   "stability": "steady",
+   "gap": "family",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "investing",
+   "stability": "steady",
+   "gap": "family",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "investing",
+   "stability": "steady",
+   "gap": "family",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "investing",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "investing",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "investing",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "investing",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "investing",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "investing",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "investing",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "investing",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "investing",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "investing",
+   "stability": "steady",
+   "gap": "savings",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "investing",
+   "stability": "varies",
+   "gap": "no",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions",
+    "portfolio",
+    "watchlist"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "investing",
+   "stability": "varies",
+   "gap": "no",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions",
+    "portfolio",
+    "watchlist"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "investing",
+   "stability": "varies",
+   "gap": "no",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions",
+    "portfolio",
+    "watchlist"
+   ],
+   "invest": 120,
+   "perDay": 37.15
+  },
+  {
+   "goal": "investing",
+   "stability": "varies",
+   "gap": "no",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions",
+    "portfolio",
+    "watchlist"
+   ],
+   "invest": 120,
+   "perDay": 9.983333333333333
+  },
+  {
+   "goal": "investing",
+   "stability": "varies",
+   "gap": "no",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions",
+    "portfolio",
+    "watchlist"
+   ],
+   "invest": 260,
+   "perDay": 78
+  },
+  {
+   "goal": "investing",
+   "stability": "varies",
+   "gap": "no",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions",
+    "portfolio",
+    "watchlist"
+   ],
+   "invest": 260,
+   "perDay": 50.833333333333336
+  },
+  {
+   "goal": "investing",
+   "stability": "varies",
+   "gap": "no",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions",
+    "portfolio",
+    "watchlist"
+   ],
+   "invest": 330,
+   "perDay": 100.1
+  },
+  {
+   "goal": "investing",
+   "stability": "varies",
+   "gap": "no",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions",
+    "portfolio",
+    "watchlist"
+   ],
+   "invest": 330,
+   "perDay": 72.93333333333334
+  },
+  {
+   "goal": "investing",
+   "stability": "varies",
+   "gap": "no",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions",
+    "portfolio",
+    "watchlist"
+   ],
+   "invest": 410,
+   "perDay": 122.83333333333333
+  },
+  {
+   "goal": "investing",
+   "stability": "varies",
+   "gap": "no",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "savings",
+    "subscriptions",
+    "portfolio",
+    "watchlist"
+   ],
+   "invest": 410,
+   "perDay": 95.66666666666667
+  },
+  {
+   "goal": "investing",
+   "stability": "varies",
+   "gap": "family",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "investing",
+   "stability": "varies",
+   "gap": "family",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "investing",
+   "stability": "varies",
+   "gap": "family",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "investing",
+   "stability": "varies",
+   "gap": "family",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "investing",
+   "stability": "varies",
+   "gap": "family",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "investing",
+   "stability": "varies",
+   "gap": "family",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "investing",
+   "stability": "varies",
+   "gap": "family",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "investing",
+   "stability": "varies",
+   "gap": "family",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "investing",
+   "stability": "varies",
+   "gap": "family",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "investing",
+   "stability": "varies",
+   "gap": "family",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "investing",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "investing",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "investing",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "investing",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "investing",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "investing",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "investing",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "investing",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "investing",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "investing",
+   "stability": "varies",
+   "gap": "savings",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "investing",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "investing",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "investing",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "investing",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "investing",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "investing",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "investing",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "investing",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "investing",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "investing",
+   "stability": "irregular",
+   "gap": "no",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "investing",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "investing",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "investing",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "investing",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "investing",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "investing",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "investing",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "investing",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "investing",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "investing",
+   "stability": "irregular",
+   "gap": "family",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop",
+    "debt"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  },
+  {
+   "goal": "investing",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 0,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "investing",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 0,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": null
+  },
+  {
+   "goal": "investing",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 1234.5,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 41.15
+  },
+  {
+   "goal": "investing",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 1234.5,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 13.983333333333333
+  },
+  {
+   "goal": "investing",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 2600,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 86.66666666666667
+  },
+  {
+   "goal": "investing",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 2600,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 59.5
+  },
+  {
+   "goal": "investing",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 3333,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 111.1
+  },
+  {
+   "goal": "investing",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 3333,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 83.93333333333334
+  },
+  {
+   "goal": "investing",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 4095,
+   "fixed": 0,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 136.5
+  },
+  {
+   "goal": "investing",
+   "stability": "irregular",
+   "gap": "savings",
+   "income": 4095,
+   "fixed": 815,
+   "mods": [
+    "plan",
+    "subscriptions",
+    "shop"
+   ],
+   "invest": 0,
+   "perDay": 109.33333333333333
+  }
+ ],
+ "countryDefaults": {
+  "AT": [
+   "EUR",
+   "de-AT"
+  ],
+  "BE": [
+   "EUR",
+   "nl-BE"
+  ],
+  "BG": [
+   "EUR",
+   "bg-BG"
+  ],
+  "HR": [
+   "EUR",
+   "hr-HR"
+  ],
+  "CY": [
+   "EUR",
+   "el-CY"
+  ],
+  "CZ": [
+   "CZK",
+   "cs-CZ"
+  ],
+  "DK": [
+   "DKK",
+   "da-DK"
+  ],
+  "EE": [
+   "EUR",
+   "et-EE"
+  ],
+  "FI": [
+   "EUR",
+   "fi-FI"
+  ],
+  "FR": [
+   "EUR",
+   "fr-FR"
+  ],
+  "DE": [
+   "EUR",
+   "de-DE"
+  ],
+  "GR": [
+   "EUR",
+   "el-GR"
+  ],
+  "HU": [
+   "HUF",
+   "hu-HU"
+  ],
+  "IS": [
+   "ISK",
+   "is-IS"
+  ],
+  "IE": [
+   "EUR",
+   "en-IE"
+  ],
+  "IT": [
+   "EUR",
+   "it-IT"
+  ],
+  "LV": [
+   "EUR",
+   "lv-LV"
+  ],
+  "LI": [
+   "CHF",
+   "de-LI"
+  ],
+  "LT": [
+   "EUR",
+   "lt-LT"
+  ],
+  "LU": [
+   "EUR",
+   "fr-LU"
+  ],
+  "MT": [
+   "EUR",
+   "en-MT"
+  ],
+  "NL": [
+   "EUR",
+   "nl-NL"
+  ],
+  "NO": [
+   "NOK",
+   "nb-NO"
+  ],
+  "PL": [
+   "PLN",
+   "pl-PL"
+  ],
+  "PT": [
+   "EUR",
+   "pt-PT"
+  ],
+  "RO": [
+   "RON",
+   "ro-RO"
+  ],
+  "SK": [
+   "EUR",
+   "sk-SK"
+  ],
+  "SI": [
+   "EUR",
+   "sl-SI"
+  ],
+  "ES": [
+   "EUR",
+   "es-ES"
+  ],
+  "SE": [
+   "SEK",
+   "sv-SE"
+  ],
+  "GB": [
+   "GBP",
+   "en-GB"
+  ],
+  "CH": [
+   "CHF",
+   "de-CH"
+  ],
+  "US": [
+   "USD",
+   "en-US"
+  ],
+  "CA": [
+   "CAD",
+   "en-CA"
+  ],
+  "AU": [
+   "AUD",
+   "en-AU"
+  ],
+  "IN": [
+   "INR",
+   "en-IN"
+  ],
+  "OTHER": [
+   "EUR",
+   "en-GB"
+  ]
+ },
+ "countries": [
+  [
+   "AT",
+   "Austria"
+  ],
+  [
+   "BE",
+   "Belgium"
+  ],
+  [
+   "BG",
+   "Bulgaria"
+  ],
+  [
+   "HR",
+   "Croatia"
+  ],
+  [
+   "CY",
+   "Cyprus"
+  ],
+  [
+   "CZ",
+   "Czechia"
+  ],
+  [
+   "DK",
+   "Denmark"
+  ],
+  [
+   "EE",
+   "Estonia"
+  ],
+  [
+   "FI",
+   "Finland"
+  ],
+  [
+   "FR",
+   "France"
+  ],
+  [
+   "DE",
+   "Germany"
+  ],
+  [
+   "GR",
+   "Greece"
+  ],
+  [
+   "HU",
+   "Hungary"
+  ],
+  [
+   "IS",
+   "Iceland"
+  ],
+  [
+   "IE",
+   "Ireland"
+  ],
+  [
+   "IT",
+   "Italy"
+  ],
+  [
+   "LV",
+   "Latvia"
+  ],
+  [
+   "LI",
+   "Liechtenstein"
+  ],
+  [
+   "LT",
+   "Lithuania"
+  ],
+  [
+   "LU",
+   "Luxembourg"
+  ],
+  [
+   "MT",
+   "Malta"
+  ],
+  [
+   "NL",
+   "Netherlands"
+  ],
+  [
+   "NO",
+   "Norway"
+  ],
+  [
+   "PL",
+   "Poland"
+  ],
+  [
+   "PT",
+   "Portugal"
+  ],
+  [
+   "RO",
+   "Romania"
+  ],
+  [
+   "SK",
+   "Slovakia"
+  ],
+  [
+   "SI",
+   "Slovenia"
+  ],
+  [
+   "ES",
+   "Spain"
+  ],
+  [
+   "SE",
+   "Sweden"
+  ],
+  [
+   "GB",
+   "United Kingdom"
+  ],
+  [
+   "CH",
+   "Switzerland"
+  ],
+  [
+   "US",
+   "United States"
+  ],
+  [
+   "CA",
+   "Canada"
+  ],
+  [
+   "AU",
+   "Australia"
+  ],
+  [
+   "IN",
+   "India"
+  ],
+  [
+   "OTHER",
+   "Other"
+  ]
+ ]
+}

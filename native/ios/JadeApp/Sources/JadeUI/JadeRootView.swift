@@ -21,6 +21,10 @@ public struct JadeRootView: View {
     /// Flow 05 · the Ask sheet, opened from the bar above the tab bar.
     @State private var ask: AskModel
     @State private var asking = false
+    @State private var adding = false
+    @State private var setupOpen = false
+    /// Re-read after a dismissal; the card itself is decided by `SetupState.cardNeeded`.
+    @State private var setup = SetupStore.load()
     /// Bumped whenever the store changes underneath, so the Log re-reads it.
     @State private var revision = 0
 
@@ -100,6 +104,47 @@ public struct JadeRootView: View {
     }
 
     public var body: some View {
+        Group {
+            if case .needsImport = state {
+                // Flow 01: a fresh install onboards, full screen, no tabs behind it.
+                OnboardingFlow(onImport: { replacing = true }) { rail in
+                    if (try? DeviceStore.load())??.transactions.isEmpty ?? true { SetupStore.deferIfFirst() }
+                    setup = SetupStore.load()
+                    reloadFromStore()
+                    switch rail {
+                    case .bank?: bank.begin(); connecting = true
+                    case .manual?: adding = true
+                    case nil: break
+                    }
+                }
+            } else {
+                tabs
+            }
+        }
+        .sheet(isPresented: $adding) {
+            NavigationStack {
+                AddEntrySheet(onSaved: { adding = false; reloadFromStore() }, onCancel: { adding = false })
+            }
+        }
+        .sheet(isPresented: $setupOpen) {
+            NavigationStack {
+                SetupChecklist(bankState: bankState,
+                               onBank: { setupOpen = false; bank.begin(); connecting = true },
+                               onManual: { setupOpen = false; adding = true },
+                               onClose: { setupOpen = false })
+            }
+        }
+    }
+
+    /// The checklist's bank row: not started · connected · expired.
+    var bankState: String {
+        if bank.connections.isEmpty { return "not started" }
+        return model?.consent?.state == .expired ? "expired" : "connected"
+    }
+
+    var model: OverviewModel? { if case .ready(let m) = state { return m } else { return nil } }
+
+    var tabs: some View {
         TabView(selection: $tab) {
             ForEach(Tab.allCases) { t in
                 NavigationStack {
@@ -160,8 +205,14 @@ public struct JadeRootView: View {
         switch t {
         case .overview:
             switch state {
-            case .ready(let m), .sample(let m):
+            case .sample(let m):
                 OverviewScreen(model: m) { replacing = true }
+            case .ready(let m):
+                OverviewScreen(model: m, onImportAgain: { replacing = true },
+                               setup: setup.cardNeeded(hasProfile: true, transactionCount: m.transactionCount, cycleStart: m.days.start.iso)
+                                   ? (open: { setupOpen = true }, dismiss: { SetupStore.dismiss(cycleStart: m.days.start.iso); setup = SetupStore.load() })
+                                   : nil,
+                               onAdd: { adding = true })
             case .needsImport:
                 // Inline, with no way to dismiss it: there is no screen behind
                 // this one until a file has been opened.
@@ -173,7 +224,7 @@ public struct JadeRootView: View {
             SettingsScreen(hasStore: DeviceStore.hasStore, bank: bank,
                            onConnect: { bank.begin(); connecting = true },
                            onReplace: { replacing = true },
-                           onClear: { try? DeviceStore.clear(); state = .needsImport; Task { await bank.refresh() } })
+                           onClear: { try? DeviceStore.clear(); SetupStore.clear(); setup = SetupState(); state = .needsImport; Task { await bank.refresh() } })
         case .chats:
             ChatsScreen(model: ask, revision: revision) { asking = true }
         case .history:

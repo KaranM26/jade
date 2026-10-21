@@ -19,6 +19,8 @@ public struct OverviewModel: Sendable {
     public let emphasis: HeroEmphasis
     public let cyclesMissed: Int
     public let currency: String
+    /// Every transaction ever stored, any cycle. Flow 01's setup card shows while it is 0.
+    public let transactionCount: Int
 
     public var remaining: Double { ((budget.viewBudget - totals.spent) * 100).rounded() / 100 }
     public var perDay: Double { remaining / Double(max(days.left, 1)) }
@@ -49,6 +51,7 @@ public struct OverviewModel: Sendable {
         self.cyclesMissed = Lapse.cyclesMissed(since: self.freshness.since,
                                                cycleDay: budget.cycleDay, today: today)
         self.currency = currency
+        self.transactionCount = transactions.count
     }
 
     /// From a real store. Nil when the store has no profile — there is no budget

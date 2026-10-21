@@ -1,0 +1,348 @@
+import SwiftUI
+import JadeCore
+
+/// Flow 01 on the phone: one question per screen, the profile written at the data
+/// step, then the real cycle budget. Every number comes from `Onboarding` (JadeCore),
+/// which is checked against the web's own journeyPreset.
+struct OnboardingFlow: View {
+    /// Where the user chose to bring data in. Nil = "I'll add data later".
+    enum Rail { case bank, manual }
+
+    let onImport: () -> Void
+    let onDone: (Rail?) -> Void
+
+    @State private var step = Step.welcome
+    @State private var d = Onboarding.Draft()
+    @State private var incomeText = ""
+    /// The amounts as typed, parsed on every keystroke so the preview is live. A
+    /// `TextField(value:format:)` only commits on submit, which would freeze it.
+    @State private var fixedText: [String] = []
+    @State private var rail: Rail?
+    @State private var budget: (amount: Double, perDay: Double, daysLeft: Int)?
+    @State private var error: String?
+    /// The whole box focuses its field, not just the text: the box is what looks tappable.
+    @FocusState private var focus: Field?
+    enum Field { case name, income }
+
+    enum Step: Int, CaseIterable { case welcome, namePlace, goal, income, stability, fixed, gap, connect, firstLook }
+
+    private var cur: String { AskContext.currencySymbol(Onboarding.countryDefaults[d.country]?.currency) }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if step != .welcome && step != .firstLook { progress }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) { content }
+                    .padding(.horizontal, 22).padding(.top, 28).padding(.bottom, 24)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            footer
+        }
+        .background(Jade.bg)
+        .animation(.snappy, value: step)
+    }
+
+    // MARK: chrome
+
+    private var progress: some View {
+        HStack(spacing: 12) {
+            Button { step = Step(rawValue: step.rawValue - 1) ?? .welcome } label: {
+                Image(systemName: "chevron.left").font(.jade(size: 17, weight: .semibold))
+            }
+            .accessibilityLabel("Back")
+            ProgressView(value: Double(step.rawValue), total: Double(Step.firstLook.rawValue))
+                .tint(Jade.accent)
+            Text("\(step.rawValue)/\(Step.firstLook.rawValue)")
+                .font(.jade(size: 12).monospacedDigit()).foregroundStyle(Jade.ink3)
+        }
+        .foregroundStyle(Jade.accent)
+        .padding(.horizontal, 22).padding(.top, 8)
+    }
+
+    private var footer: some View {
+        VStack(spacing: 10) {
+            if let error { Text(error).font(.jade(size: 13)).foregroundStyle(Jade.negative) }
+            Button(action: next) {
+                Text(nextTitle).font(.jade(size: 16, weight: .semibold))
+                    .frame(maxWidth: .infinity).padding(.vertical, 15)
+                    .background(canContinue ? Jade.accent : Jade.hairline, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .foregroundStyle(canContinue ? Jade.onAccent : Jade.ink3)
+            }
+            .disabled(!canContinue)
+            if step == .welcome {
+                Button("Already use \(Brand.name)? Import a backup", action: onImport)
+                    .font(.jade(size: 14, weight: .medium)).foregroundStyle(Jade.accent)
+            }
+        }
+        .padding(.horizontal, 22).padding(.bottom, 12)
+    }
+
+    private var nextTitle: String {
+        switch step {
+        case .welcome: return "Get started"
+        case .connect: return "I’ll add data later"
+        case .firstLook: return "Start using \(Brand.name)"
+        default: return "Continue"
+        }
+    }
+
+    /// Goal and stability need a pick (the web's `validate`); the rest may be skipped.
+    private var canContinue: Bool {
+        switch step {
+        case .goal: return d.goal != nil
+        case .stability: return d.stability != nil
+        default: return true
+        }
+    }
+
+    private func next() {
+        switch step {
+        case .connect: commit(nil)
+        case .firstLook: onDone(rail)
+        default: step = Step(rawValue: step.rawValue + 1)!
+        }
+    }
+
+    /// The web writes the profile on leaving its modules step; here it is the data step,
+    /// so whichever door is taken, the budget exists before First look shows it.
+    private func commit(_ chosen: Rail?) {
+        do {
+            let db = try Onboarding.finish(d, into: DeviceStore.load() ?? DeviceStore.createEmpty())
+            try DeviceStore.save(db)
+            guard let model = OverviewModel(db: db) else { return }
+            budget = (model.budget.viewBudget, model.budget.viewBudget / Double(max(model.days.left, 1)), model.days.left)
+            rail = chosen; error = nil
+            step = .firstLook
+        } catch {
+            // Flow 01 §7: a failed write blocks the advance and keeps the draft.
+            self.error = "Could not save your budget: \(error.localizedDescription)"
+        }
+    }
+
+    // MARK: steps
+
+    @ViewBuilder private var content: some View {
+        switch step {
+        case .welcome:
+            Image(systemName: "leaf.fill").font(.jade(size: 34)).foregroundStyle(Jade.accent)
+                .frame(width: 72, height: 72).background(Jade.surface, in: Circle())
+            title("Let’s set up \(Brand.name)")
+            lede("A few quick questions so \(Brand.name) fits your money — about two minutes.")
+
+        case .namePlace:
+            title("First, the basics")
+            lede("Your name and country — \(Brand.name) sets your currency from this.")
+            field("Your name", focus: .name) { TextField("First name", text: $d.name).textContentType(.givenName).focused($focus, equals: .name) }
+            field("Country") {
+                Picker("Country", selection: $d.country) {
+                    ForEach(Onboarding.countries, id: \.code) { Text($0.name).tag($0.code) }
+                }
+                .pickerStyle(.menu).tint(Jade.ink)
+            }
+
+        case .goal:
+            title("What should \(Brand.name) help with most?")
+            lede("Pick the one that matters right now. You can change it any time.")
+            ForEach(Self.goals, id: \.key) { g in
+                choice(selected: d.goal == g.key, action: { d.goal = g.key }) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(g.situation).font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
+                        Text(g.consequence).font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+                    }
+                }
+            }
+
+        case .income:
+            title("Your income")
+            lede("What lands in your account, and the day your cycle starts — usually payday. This is what makes \(Brand.name) follow your real month, not the calendar.")
+            field("Monthly income (\(cur.trimmingCharacters(in: .whitespaces)))", focus: .income) {
+                TextField("e.g. 1200", text: $incomeText)
+                    .focused($focus, equals: .income)
+                    #if os(iOS)
+                    .keyboardType(.decimalPad)
+                    #endif
+                    .onChange(of: incomeText) { d.income = Self.number(incomeText) }
+            }
+            // Flow 01 §5: no number asked cold. Hidden until income > 0.
+            if let perDay = Onboarding.perDay(d) {
+                Text("≈ \(cur)\(Int(perDay.rounded())) a day to spend, once your fixed costs come out.")
+                    .font(.jade(size: 14, weight: .medium)).foregroundStyle(Jade.accent)
+                    .transition(.opacity)
+            }
+            field("Cycle starts on") {
+                Picker("Cycle starts on", selection: $d.cycleDay) {
+                    ForEach(1...28, id: \.self) { Text("\($0)\(Self.suffix($0)) of the month").tag($0) }
+                }
+                .pickerStyle(.menu).tint(Jade.ink)
+            }
+
+        case .stability:
+            title("How steady is your income?")
+            lede("This shapes how cautious \(Brand.name)’s numbers are.")
+            ForEach([("steady", "Steady, about the same each month"), ("varies", "Varies a bit"), ("irregular", "Very irregular")], id: \.0) { k, label in
+                choice(selected: d.stability == k, action: { d.stability = k }) {
+                    Text(label).font(.jade(size: 15, weight: .medium)).foregroundStyle(Jade.ink)
+                }
+            }
+
+        case .fixed:
+            title("What’s committed each month?")
+            lede("Rent, phone, gym — the costs that leave before you spend a cent.")
+            if d.fixed.isEmpty {
+                Text("No fixed costs yet. Add rent, a gym, your phone bill, anything that repeats monthly.")
+                    .font(.jade(size: 13)).foregroundStyle(Jade.ink3)
+            }
+            ForEach(d.fixed.indices, id: \.self) { i in
+                HStack(spacing: 8) {
+                    TextField("e.g. Rent", text: $d.fixed[i].label)
+                        .padding(12).background(Jade.surface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    TextField("0", text: Binding(get: { fixedText[i] }, set: { fixedText[i] = $0; d.fixed[i].amount = Self.number($0) }))
+                        #if os(iOS)
+                        .keyboardType(.decimalPad)
+                        #endif
+                        .multilineTextAlignment(.trailing).frame(width: 96)
+                        .padding(12).background(Jade.surface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    Button { d.fixed.remove(at: i); fixedText.remove(at: i) } label: { Image(systemName: "xmark").foregroundStyle(Jade.ink3) }
+                        .accessibilityLabel("Remove")
+                }
+                .font(.jade(size: 15))
+            }
+            Button { d.fixed.append(FixedExpense(label: "", amount: 0)); fixedText.append("") } label: {
+                Label("Add fixed cost", systemImage: "plus").font(.jade(size: 15, weight: .medium))
+                    .frame(maxWidth: .infinity).padding(.vertical, 12)
+                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Jade.hairline))
+            }
+            .foregroundStyle(Jade.accent)
+            preview
+
+        case .gap:
+            title("One last thing")
+            lede("Are you covering a monthly gap with borrowed money?")
+            ForEach([("no", "No"), ("family", "Yes, from family or a friend"), ("savings", "Yes, from my savings")], id: \.0) { k, label in
+                choice(selected: d.gap == k, action: { d.gap = k }) {
+                    Text(label).font(.jade(size: 15, weight: .medium)).foregroundStyle(Jade.ink)
+                }
+            }
+
+        case .connect:
+            title("Bring in your spending")
+            lede("Pick how \(Brand.name) gets your transactions — you can always add more later.")
+            door(icon: "building.columns", name: "Connect a bank", tag: "Autopilot",
+                 desc: "Read-only and secure. Balances and up to a year of history fill in automatically. Part of Autopilot, the paid plan.") { commit(.bank) }
+            door(icon: "square.and.pencil", name: "Add spending by hand", tag: "Free",
+                 desc: "About thirty seconds an entry. Good for cash, and for trying \(Brand.name) out.") { commit(.manual) }
+
+        case .firstLook:
+            Image(systemName: "checkmark").font(.jade(size: 30, weight: .bold)).foregroundStyle(Jade.positive)
+                .frame(width: 72, height: 72).background(Jade.surface, in: Circle())
+            let first = d.name.split(separator: " ").first.map { ", \($0)" } ?? ""
+            title("You’re all set\(first)")
+            lede("Here’s your cycle — this is what you have to work with. \(Brand.name) keeps it honest as you spend.")
+            if let b = budget {
+                VStack(alignment: .leading, spacing: 6) {
+                    if d.income > 0 {
+                        Text("\(cur)\(Int(max(0, b.amount).rounded()))").font(.jade(size: 44, weight: .bold)).monospacedDigit()
+                            .foregroundStyle(Jade.ink)
+                        Text("Your cycle budget").font(.jade(size: 13)).foregroundStyle(Jade.ink3)
+                        Text("≈ \(cur)\(Int(max(0, b.perDay).rounded()))/day for the next \(b.daysLeft) days")
+                            .font(.jade(size: 15, weight: .medium)).foregroundStyle(Jade.ink2)
+                    } else {
+                        // Flow 01 §7: income skipped → say so, never a confident €0.
+                        Text("Add your income in Settings to see your cycle budget.").font(.jade(size: 15)).foregroundStyle(Jade.ink2)
+                    }
+                    if d.preset.invest > 0 {
+                        Text("At \(cur)\(Int(d.preset.invest)) a cycle, that is \(cur)\(Int(d.preset.invest * 12)) set aside in a year.")
+                            .font(.jade(size: 13)).foregroundStyle(Jade.positive).padding(.top, 6)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(18)
+                .background(Jade.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Jade.hairline))
+            }
+        }
+    }
+
+    /// The fixed-costs step's live line (`onbFixedPreview`), without the web's module list.
+    @ViewBuilder private var preview: some View {
+        if d.income > 0 {
+            let cc = Onboarding.cycleBudget(d)
+            let save = d.preset.invest > 0 ? " and a \(cur)\(Int(d.preset.invest)) save target" : ""
+            Text("Your cycle budget will be **\(cur)\(Int(cc.rounded()))** after fixed costs\(save).")
+                .font(.jade(size: 14)).foregroundStyle(cc > 0 ? Jade.ink2 : Jade.negative)
+                .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+                .background(Jade.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+    }
+
+    // MARK: pieces
+
+    private func title(_ s: String) -> some View {
+        Text(s).font(.jade(size: 28, weight: .bold)).foregroundStyle(Jade.ink).fixedSize(horizontal: false, vertical: true)
+    }
+    private func lede(_ s: String) -> some View {
+        Text(s).font(.jade(size: 15)).foregroundStyle(Jade.ink2).fixedSize(horizontal: false, vertical: true)
+    }
+    private func field<C: View>(_ label: String, focus f: Field? = nil, @ViewBuilder _ control: () -> C) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(label).font(.jade(size: 12, weight: .semibold)).foregroundStyle(Jade.ink3)
+            control().font(.jade(size: 16)).padding(12).frame(maxWidth: .infinity, alignment: .leading)
+                .background(Jade.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .contentShape(Rectangle())
+                .onTapGesture { if let f { focus = f } }
+        }
+    }
+    private func choice<C: View>(selected: Bool, action: @escaping () -> Void, @ViewBuilder _ label: () -> C) -> some View {
+        Button(action: action) {
+            HStack(alignment: .top) {
+                label().frame(maxWidth: .infinity, alignment: .leading).multilineTextAlignment(.leading)
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(selected ? Jade.accent : Jade.hairline)
+            }
+            .padding(14)
+            .background(Jade.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(selected ? Jade.accent : Jade.hairline, lineWidth: selected ? 2 : 1))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+    private func door(icon: String, name: String, tag: String, desc: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: icon).font(.jade(size: 17)).foregroundStyle(Jade.accent)
+                    .frame(width: 36, height: 36).background(Jade.bg, in: Circle())
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 6) {
+                        Text(name).font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
+                        Text(tag).font(.jade(size: 11, weight: .semibold)).foregroundStyle(Jade.ink2)
+                            .padding(.horizontal, 7).padding(.vertical, 2).background(Jade.hairline, in: Capsule())
+                    }
+                    Text(desc).font(.jade(size: 13)).foregroundStyle(Jade.ink2).multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").foregroundStyle(Jade.ink3)
+            }
+            .padding(14)
+            .background(Jade.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Jade.hairline))
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: copy and parsing
+
+    /// `onb.goal.sit.*` / `onb.goal.con.*`: a situation, then what Jade does differently.
+    static let goals: [(key: String, situation: String, consequence: String)] = [
+        ("budgeting", "“Money keeps disappearing and I don’t know where.”", "\(Brand.name) leads with what’s left, not what you spent."),
+        ("saving", "“I mean to put something aside, and never do.”", "\(Brand.name) sets the target aside first, then shows what’s really spendable."),
+        ("debt", "“Something is owed and it never seems to shrink.”", "\(Brand.name) keeps the balance in view and counts every repayment against it."),
+        ("investing", "“There’s usually money left over, and it just sits there.”", "\(Brand.name) shows what is genuinely spare before you decide to invest it."),
+    ]
+
+    static func suffix(_ d: Int) -> String { d == 1 || d == 21 ? "st" : d == 2 || d == 22 ? "nd" : d == 3 || d == 23 ? "rd" : "th" }
+
+    /// Accepts "2600", "2600.50" and the German "2600,50".
+    static func number(_ s: String) -> Double {
+        Double(s.replacingOccurrences(of: ",", with: ".").filter { $0.isNumber || $0 == "." }) ?? 0
+    }
+}
