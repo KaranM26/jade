@@ -174,7 +174,7 @@
         "ios": "partial", "note": "Data and Banks sections only. Profile and budget cannot be edited except through Jade." },
       { "id": "H2", "feature": "Appearance: light/dark, palettes, solid vs liquid glass, Dynamic Type", "wave": "W0",
         "fns": ["applyTheme", "currentPalette", "cssVar", "accent", "applyPalette", "currentSurface", "applySurface", "setSurface", "surfacePickerHTML", "setPalette", "palettePickerHTML", "initTheme", "toggleTheme", "applyDynamicType", "pageAppearance"],
-        "ios": "partial", "note": "Light/dark colour tokens only (JadePalette). No palettes, no surface choice. Dynamic Type comes free in SwiftUI." },
+        "ios": "partial", "note": "Decided 2026-10-21: ONE theme (Zest light, Garden Party dark, Hanken Grotesk) follows the system; the palette picker and the glass toggle are NOT ported. JadePalette + .jade() fonts with Dynamic Type are done. Left: system List backgrounds (History is iOS grey) and nav-bar / tab-label fonts." },
       { "id": "H3", "feature": "Alternate app icons", "wave": "W4",
         "fns": ["nativeAppIcon", "appIconSupported", "currentAppIcon", "appIconPickerHTML", "setAppIcon"],
         "ios": "todo", "note": "AppIconPlugin.swift exists in the Capacitor app." },
