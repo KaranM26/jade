@@ -12,9 +12,9 @@ Function counts show the size of each feature; they are not effort estimates.
 
 | | Rows | Web functions |
 |---|---|---|
-| ✅ done | 4 | 41 |
-| 🟡 partial | 18 | 193 |
-| ⬜ to do | 34 | 396 |
+| ✅ done | 5 | 49 |
+| 🟡 partial | 20 | 221 |
+| ⬜ to do | 31 | 360 |
 | 🔒 blocked | 1 | 2 |
 | **Total** | **57** | **632** |
 
@@ -50,12 +50,12 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 
 | | Feature | iOS | Android | Wave | Web functions | Notes |
 |---|---|---|---|---|---|---|
-| B1 | Onboarding engine (journey presets, steps, AI concierge) | ⬜ to do | ⬜ to do | W1 | 19 | Flow 01. Without it a fresh install cannot create a budget. |
-| B2 | Setup checklist: 'Later' leaves a residue (Flow 01) | ⬜ to do | ⬜ to do | W1 | 9 |  |
+| B1 | Onboarding engine (journey presets, steps, AI concierge) | 🟡 partial | ⬜ to do | W1 | 19 | Native v1 (2026-10-21): welcome, name+country, goal as situations, income with the live per-day line, stability, fixed costs with a live preview, gap, data step (bank / by hand / later), first look. journeyPreset, the per-day line and the country table are vector-checked against the real JS (onboarding_vectors.json). Profile written in the web's field names. Not ported: the AI concierge step (needs an account mid-onboarding), modules (none natively; the preset is still written), the building beat, the nudges step (H4). |
+| B2 | Setup checklist: 'Later' leaves a residue (Flow 01) | 🟡 partial | ⬜ to do | W1 | 9 | Setup card above the hero (on a fact: deferred, no transactions, not dismissed this cycle; SetupState is unit-tested) and the checklist with the two rails the phone has: bank and by hand. Statement and receipt rows join with B4/B5. No 48h nudge yet (H4). |
 | B3 | Bank sync via Enable Banking, with the trust screen (Flow 02) | 🟡 partial | ⬜ to do | W1 | 21 | Built and unit-tested; not yet run against a real bank (Revolut first). Missing: the 'How is this possible?' sheet, and the escape to file import (needs B4). |
 | B4 | Statement import: CSV, XLSX, PDF, with redaction and a column mapper | ⬜ to do | ⬜ to do | W1 | 25 | The duplicate key is ported (Classifier.dupKey). Redaction must be ported against vectors before any statement leaves the phone. Edge: `parse-statement`. |
 | B5 | Receipt scanning (OCR) to an expense and the pantry | ⬜ to do | ⬜ to do | W1 | 8 | VisionKit can replace the web's Tesseract OCR on device. Edge: `parse-receipt`. |
-| B6 | Manual expense and income entry | ⬜ to do | ⬜ to do | W1 | 8 |  |
+| B6 | Manual expense and income entry | ✅ done | ⬜ to do | W1 | 8 | AddEntrySheet: expense or income, auto-category via the classifier until picked, the web's duplicate warning, source 'manual'. From Overview's + and the setup checklist. |
 
 ## C · Categorising and correcting
 

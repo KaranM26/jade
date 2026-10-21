@@ -16,9 +16,18 @@ public struct OverviewScreen: View {
     /// The stale banner's one action. There is no bank rail in this build, so
     /// the way to make a number current is to import a fresher backup.
     let onImportAgain: () -> Void
+    /// Flow 01's setup card, when the root decides it is due; nil hides it.
+    let setup: (open: () -> Void, dismiss: () -> Void)?
+    /// B6: add an expense or income by hand. Nil on sample data.
+    let onAdd: (() -> Void)?
 
     public init(model: OverviewModel, onImportAgain: @escaping () -> Void) {
-        self.model = model; self.onImportAgain = onImportAgain
+        self.init(model: model, onImportAgain: onImportAgain, setup: nil, onAdd: nil)
+    }
+
+    init(model: OverviewModel, onImportAgain: @escaping () -> Void,
+         setup: (open: () -> Void, dismiss: () -> Void)?, onAdd: (() -> Void)?) {
+        self.model = model; self.onImportAgain = onImportAgain; self.setup = setup; self.onAdd = onAdd
     }
 
     public var body: some View {
@@ -27,6 +36,8 @@ public struct OverviewScreen: View {
                 Text(model.cycleLabel)
                     .font(.jade(size: 12.5, weight: .medium))
                     .foregroundStyle(Jade.ink3)
+
+                if let setup { SetupCard(onOpen: setup.open, onDismiss: setup.dismiss) }
 
                 // The slot above the hero holds EXACTLY ONE occupant, in the
                 // order Flow 07 §8 sets: consent before staleness. A consent
@@ -57,6 +68,11 @@ public struct OverviewScreen: View {
         }
         .background(Jade.bg)
         .navigationTitle("Overview")
+        .toolbar {
+            if let onAdd {
+                Button(action: onAdd) { Image(systemName: "plus") }.accessibilityLabel("Add expense or income")
+            }
+        }
     }
 }
 
