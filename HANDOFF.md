@@ -2,6 +2,21 @@
 
 _Last updated: 2026-10-21 (fourteenth)._
 
+> **▶ 2026-10-21 (sixteenth): native STATEMENT IMPORT (B4).** Settings → Import a statement, and the setup checklist's new
+> third row. CSV: its own delimiter, quotes, Windows-1252, columns guessed from the rows (the user can change them).
+> PDF/photo: PDFKit text, or Vision OCR for scans, then redacted ON THE PHONE before `parse-statement`. Sign-in is asked
+> BEFORE anything is read. Every row is previewed: duplicates (store and file) and likely money-in start unticked, and
+> categories can be edited. `JadeCore/StatementImport.swift` is checked against `import_vectors.json`
+> (`scratchpad/gen_import_vectors.mjs` runs the REAL redactPII/parseImportDate/parseImportAmount/txDupKey over
+> verify_redaction.mjs's fixtures; redaction is byte-identical, counts too; an IBAN mutant fails 12). Seen on the simulator
+> with an Austrian-style CSV (cp1252, `;`, decimal commas, quoted `;`, salary, footer): 5 imported, €193 spent, €136/day
+> (hand-checked); the same file again → 5 "already in Jade", Import 0.
+> **WEB BUGS found (web frozen, so noted only):** (1) CSV import splits on `,` AND `;`, cutting every Austrian amount in two;
+> (2) CSV import abs()es everything, so a salary imports as an expense; (3) `parseImportAmount("2.600")` = 2.6;
+> (4) the phone redaction rule eats the next row's date when PDF text joins rows (pdf.js joins a whole page with spaces).
+> Natively all four are fixed and pinned by tests. **Not ported:** XLSX, the post-import exclude rules / debt links / AI
+> auto-categorise. **Not run:** the AI path end to end (needs Karan's sign-in). DEBUG hook: `-JadeImportFile <path>`.
+
 > **▶ 2026-10-21 (fifteenth): native ONBOARDING (B1) + setup card/checklist (B2) + manual entry (B6).** A fresh install
 > now onboards full screen (no tabs): welcome → name & country → goal (4 situations) → income with the live "≈ €X a day"
 > → stability → fixed costs with a live preview → gap → data step (bank / by hand / "I'll add data later") → first look.

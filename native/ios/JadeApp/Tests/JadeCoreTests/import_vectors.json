@@ -1,0 +1,893 @@
+{
+ "generatedFrom": "web/app.html redactPII, parseImportDate, parseImportAmount, txDupKey",
+ "redact": [
+  {
+   "name": "AT_STATEMENT",
+   "text": "Erste Bank Kontoauszug 03/2026\nKontoinhaber: Karan Mody\nIBAN AT61 1904 3002 3457 3201   BIC GIBAATWWXXX\nKontonummer 00234573201 Filiale Wien Mitte\nKundennummer 8837291045\nE-Mail service@sparkasse.at   Telefon +43 5 0100 20111\n\n14.03.2026  BILLA DANKT 6621 WIEN                    -23,90\n15.03.2026  Cafe Central Wien                         -12,40\n16.03.2026  UEBERWEISUNG AN ANNA HUBER                -250,00\n            Verwendungszweck Miete Maerz 2026\n17.03.2026  BAECKEREI MODY BROT                        -4,80\n19.03.2026  UEBERWEISUNG AN MAX GRUBER AT02 2011 1000 0123 4567  -80,00\n20.03.2026  SEPA NL91 ABNA 0417 1643 00 JAN DE VRIES             -35,00\nRueckfragen unter +43 664 1234567\n18.03.2026  GEHALT ARBEITGEBER GMBH                 +2.600,00\nKartennummer 4571 2233 4455 6677\nVisa Karte 4571 **** **** 6677\nAlter Saldo 1.234,56   Neuer Saldo 3.543,46",
+   "holder": "Karan Mody",
+   "out": "Erste Bank Kontoauszug 03/2026\nKontoinhaber: [ACCOUNT HOLDER]\nIBAN [IBAN]   BIC: [REDACTED]\nKontonummer: [REDACTED] Filiale Wien Mitte\nKundennummer: [REDACTED]\nE-Mail [EMAIL]   Telefon: [REDACTED]\n\n14.03.2026  BILLA DANKT 6621 WIEN                    -23,90\n15.03.2026  Cafe Central Wien                         -12,40\n16.03.2026  UEBERWEISUNG AN ANNA HUBER                -250,00\n            Verwendungszweck Miete Maerz 2026\n17.03.2026  BAECKEREI MODY BROT                        -4,80\n19.03.2026  UEBERWEISUNG AN MAX GRUBER [IBAN]  -80,00\n20.03.2026  SEPA [IBAN] JAN DE VRIES             -35,00\nRueckfragen unter [PHONE]\n18.03.2026  GEHALT ARBEITGEBER GMBH                 +2.600,00\nKartennummer [CARD]\nVisa Karte [CARD]\nAlter Saldo 1.234,56   Neuer Saldo 3.543,46",
+   "counts": {
+    "holder": 1,
+    "email": 1,
+    "iban": 3,
+    "card": 2,
+    "labelled": 4,
+    "phone": 1,
+    "id": 0
+   },
+   "total": 12
+  },
+  {
+   "name": "AT_STATEMENT:1",
+   "text": "Erste Bank Kontoauszug 03/2026",
+   "holder": "Karan Mody",
+   "out": "Erste Bank Kontoauszug 03/2026",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 0
+  },
+  {
+   "name": "AT_STATEMENT:2",
+   "text": "Kontoinhaber: Karan Mody",
+   "holder": "Karan Mody",
+   "out": "Kontoinhaber: [ACCOUNT HOLDER]",
+   "counts": {
+    "holder": 1,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 1
+  },
+  {
+   "name": "AT_STATEMENT:3",
+   "text": "IBAN AT61 1904 3002 3457 3201   BIC GIBAATWWXXX",
+   "holder": "Karan Mody",
+   "out": "IBAN [IBAN]   BIC: [REDACTED]",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 1,
+    "card": 0,
+    "labelled": 1,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 2
+  },
+  {
+   "name": "AT_STATEMENT:4",
+   "text": "Kontonummer 00234573201 Filiale Wien Mitte",
+   "holder": "Karan Mody",
+   "out": "Kontonummer: [REDACTED] Filiale Wien Mitte",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 1,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 1
+  },
+  {
+   "name": "AT_STATEMENT:5",
+   "text": "Kundennummer 8837291045",
+   "holder": "Karan Mody",
+   "out": "Kundennummer: [REDACTED]",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 1,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 1
+  },
+  {
+   "name": "AT_STATEMENT:6",
+   "text": "E-Mail service@sparkasse.at   Telefon +43 5 0100 20111",
+   "holder": "Karan Mody",
+   "out": "E-Mail [EMAIL]   Telefon: [REDACTED]",
+   "counts": {
+    "holder": 0,
+    "email": 1,
+    "iban": 0,
+    "card": 0,
+    "labelled": 1,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 2
+  },
+  {
+   "name": "AT_STATEMENT:7",
+   "text": "",
+   "holder": "Karan Mody",
+   "out": "",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 0
+  },
+  {
+   "name": "AT_STATEMENT:8",
+   "text": "14.03.2026  BILLA DANKT 6621 WIEN                    -23,90",
+   "holder": "Karan Mody",
+   "out": "14.03.2026  BILLA DANKT 6621 WIEN                    -23,90",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 0
+  },
+  {
+   "name": "AT_STATEMENT:9",
+   "text": "15.03.2026  Cafe Central Wien                         -12,40",
+   "holder": "Karan Mody",
+   "out": "15.03.2026  Cafe Central Wien                         -12,40",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 0
+  },
+  {
+   "name": "AT_STATEMENT:10",
+   "text": "16.03.2026  UEBERWEISUNG AN ANNA HUBER                -250,00",
+   "holder": "Karan Mody",
+   "out": "16.03.2026  UEBERWEISUNG AN ANNA HUBER                -250,00",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 0
+  },
+  {
+   "name": "AT_STATEMENT:11",
+   "text": "            Verwendungszweck Miete Maerz 2026",
+   "holder": "Karan Mody",
+   "out": "            Verwendungszweck Miete Maerz 2026",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 0
+  },
+  {
+   "name": "AT_STATEMENT:12",
+   "text": "17.03.2026  BAECKEREI MODY BROT                        -4,80",
+   "holder": "Karan Mody",
+   "out": "17.03.2026  BAECKEREI MODY BROT                        -4,80",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 0
+  },
+  {
+   "name": "AT_STATEMENT:13",
+   "text": "19.03.2026  UEBERWEISUNG AN MAX GRUBER AT02 2011 1000 0123 4567  -80,00",
+   "holder": "Karan Mody",
+   "out": "19.03.2026  UEBERWEISUNG AN MAX GRUBER [IBAN]  -80,00",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 1,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 1
+  },
+  {
+   "name": "AT_STATEMENT:14",
+   "text": "20.03.2026  SEPA NL91 ABNA 0417 1643 00 JAN DE VRIES             -35,00",
+   "holder": "Karan Mody",
+   "out": "20.03.2026  SEPA [IBAN] JAN DE VRIES             -35,00",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 1,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 1
+  },
+  {
+   "name": "AT_STATEMENT:15",
+   "text": "Rueckfragen unter +43 664 1234567",
+   "holder": "Karan Mody",
+   "out": "Rueckfragen unter [PHONE]",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 0,
+    "phone": 1,
+    "id": 0
+   },
+   "total": 1
+  },
+  {
+   "name": "AT_STATEMENT:16",
+   "text": "18.03.2026  GEHALT ARBEITGEBER GMBH                 +2.600,00",
+   "holder": "Karan Mody",
+   "out": "18.03.2026  GEHALT ARBEITGEBER GMBH                 +2.600,00",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 0
+  },
+  {
+   "name": "AT_STATEMENT:17",
+   "text": "Kartennummer 4571 2233 4455 6677",
+   "holder": "Karan Mody",
+   "out": "Kartennummer [CARD]",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 1,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 1
+  },
+  {
+   "name": "AT_STATEMENT:18",
+   "text": "Visa Karte 4571 **** **** 6677",
+   "holder": "Karan Mody",
+   "out": "Visa Karte [CARD]",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 1,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 1
+  },
+  {
+   "name": "AT_STATEMENT:19",
+   "text": "Alter Saldo 1.234,56   Neuer Saldo 3.543,46",
+   "holder": "Karan Mody",
+   "out": "Alter Saldo 1.234,56   Neuer Saldo 3.543,46",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 0
+  },
+  {
+   "name": "UK_STATEMENT",
+   "text": "Monzo Statement — MODY, KARAN\nAccount number 12345678   Sort code 04-00-04\n2026-03-14  TESCO STORES 3411          -18.55\n2026-03-15  Transfer to J SMITH        -60.00\nReference 987654321012",
+   "holder": "Karan Mody",
+   "out": "Monzo Statement — [ACCOUNT HOLDER]\nAccount number: [REDACTED]   Sort code: [REDACTED]\n2026-03-14  TESCO STORES 3411          -18.55\n2026-03-15  Transfer to J SMITH        -60.00\nReference [ID]",
+   "counts": {
+    "holder": 1,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 2,
+    "phone": 0,
+    "id": 1
+   },
+   "total": 4
+  },
+  {
+   "name": "UK_STATEMENT:1",
+   "text": "Monzo Statement — MODY, KARAN",
+   "holder": "Karan Mody",
+   "out": "Monzo Statement — [ACCOUNT HOLDER]",
+   "counts": {
+    "holder": 1,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 1
+  },
+  {
+   "name": "UK_STATEMENT:2",
+   "text": "Account number 12345678   Sort code 04-00-04",
+   "holder": "Karan Mody",
+   "out": "Account number: [REDACTED]   Sort code: [REDACTED]",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 2,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 2
+  },
+  {
+   "name": "UK_STATEMENT:3",
+   "text": "2026-03-14  TESCO STORES 3411          -18.55",
+   "holder": "Karan Mody",
+   "out": "2026-03-14  TESCO STORES 3411          -18.55",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 0
+  },
+  {
+   "name": "UK_STATEMENT:4",
+   "text": "2026-03-15  Transfer to J SMITH        -60.00",
+   "holder": "Karan Mody",
+   "out": "2026-03-15  Transfer to J SMITH        -60.00",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 0
+  },
+  {
+   "name": "UK_STATEMENT:5",
+   "text": "Reference 987654321012",
+   "holder": "Karan Mody",
+   "out": "Reference [ID]",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 1
+   },
+   "total": 1
+  },
+  {
+   "name": "RECEIPT",
+   "text": "BILLA Filiale 6621\nUID-Nr ATU12345678\nVollmilch 3,5%            1,29\nBio Vollkornbrot          2,20\nEAN 4006381333931\nSUMME                     3,49\nKarte 4571 **** **** 6677",
+   "holder": "Karan Mody",
+   "out": "BILLA Filiale 6621\nUID-Nr: [REDACTED]\nVollmilch 3,5%            1,29\nBio Vollkornbrot          2,20\nEAN [ID]\nSUMME                     3,49\nKarte [CARD]",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 1,
+    "labelled": 1,
+    "phone": 0,
+    "id": 1
+   },
+   "total": 3
+  },
+  {
+   "name": "RECEIPT:1",
+   "text": "BILLA Filiale 6621",
+   "holder": "Karan Mody",
+   "out": "BILLA Filiale 6621",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 0
+  },
+  {
+   "name": "RECEIPT:2",
+   "text": "UID-Nr ATU12345678",
+   "holder": "Karan Mody",
+   "out": "UID-Nr: [REDACTED]",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 1,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 1
+  },
+  {
+   "name": "RECEIPT:3",
+   "text": "Vollmilch 3,5%            1,29",
+   "holder": "Karan Mody",
+   "out": "Vollmilch 3,5%            1,29",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 0
+  },
+  {
+   "name": "RECEIPT:4",
+   "text": "Bio Vollkornbrot          2,20",
+   "holder": "Karan Mody",
+   "out": "Bio Vollkornbrot          2,20",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 0
+  },
+  {
+   "name": "RECEIPT:5",
+   "text": "EAN 4006381333931",
+   "holder": "Karan Mody",
+   "out": "EAN [ID]",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 1
+   },
+   "total": 1
+  },
+  {
+   "name": "RECEIPT:6",
+   "text": "SUMME                     3,49",
+   "holder": "Karan Mody",
+   "out": "SUMME                     3,49",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 0
+  },
+  {
+   "name": "RECEIPT:7",
+   "text": "Karte 4571 **** **** 6677",
+   "holder": "Karan Mody",
+   "out": "Karte [CARD]",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 1,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 1
+  },
+  {
+   "name": "BIG_AMOUNT",
+   "text": "Saldo HUF 1234567890,55",
+   "holder": "Karan Mody",
+   "out": "Saldo HUF 1234567890,55",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 0
+  },
+  {
+   "name": "BIG_AMOUNT:1",
+   "text": "Saldo HUF 1234567890,55",
+   "holder": "Karan Mody",
+   "out": "Saldo HUF 1234567890,55",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 0
+  },
+  {
+   "name": "FX_RATE",
+   "text": "Kurs USD 0,123456789",
+   "holder": "Karan Mody",
+   "out": "Kurs USD 0,123456789",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 0
+  },
+  {
+   "name": "FX_RATE:1",
+   "text": "Kurs USD 0,123456789",
+   "holder": "Karan Mody",
+   "out": "Kurs USD 0,123456789",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 0
+  },
+  {
+   "name": "unspaced IBAN",
+   "text": "DE89370400440532013000 payment",
+   "holder": "",
+   "out": "[IBAN] payment",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 1,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 1
+  },
+  {
+   "name": "holder with brackets",
+   "text": "Kontoinhaber: Karan (Demo) Mody",
+   "holder": "Karan (Demo)",
+   "out": "Kontoinhaber: [ACCOUNT HOLDER] Mody",
+   "counts": {
+    "holder": 1,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 1
+  },
+  {
+   "name": "name prefix only",
+   "text": "KARANJIT SINGH pays",
+   "holder": "Karan Mody",
+   "out": "KARANJIT SINGH pays",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 0
+  },
+  {
+   "name": "SURNAME, First",
+   "text": "MODY, KARAN",
+   "holder": "Karan Mody",
+   "out": "[ACCOUNT HOLDER]",
+   "counts": {
+    "holder": 1,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 1
+  },
+  {
+   "name": "bakery shares a surname",
+   "text": "BAECKEREI MODY BROT -4,80",
+   "holder": "Karan Mody",
+   "out": "BAECKEREI MODY BROT -4,80",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 0
+  },
+  {
+   "name": "umlauts near identifiers",
+   "text": "Überweisung an Jürgen Müller IBAN DE89 3704 0044 0532 0130 00 Miete",
+   "holder": "Karan Mody",
+   "out": "Überweisung an Jürgen Müller IBAN [IBAN] Miete",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 1,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 1
+  },
+  {
+   "name": "no holder",
+   "text": "Kontonummer 12345678 REWE Filiale",
+   "holder": "",
+   "out": "Kontonummer: [REDACTED] REWE Filiale",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 1,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 1
+  },
+  {
+   "name": "empty",
+   "text": "",
+   "holder": "Karan Mody",
+   "out": "",
+   "counts": {
+    "holder": 0,
+    "email": 0,
+    "iban": 0,
+    "card": 0,
+    "labelled": 0,
+    "phone": 0,
+    "id": 0
+   },
+   "total": 0
+  }
+ ],
+ "dates": [
+  {
+   "in": "2026-03-14",
+   "out": "2026-03-14"
+  },
+  {
+   "in": "2026-3-4",
+   "out": "2026-03-04"
+  },
+  {
+   "in": "14.03.2026",
+   "out": "2026-03-14"
+  },
+  {
+   "in": "1.2.26",
+   "out": "2026-02-01"
+  },
+  {
+   "in": "01/02/2026",
+   "out": "2026-02-01"
+  },
+  {
+   "in": "31.02.2026",
+   "out": null
+  },
+  {
+   "in": "01-02-2026",
+   "out": "2026-02-01"
+  },
+  {
+   "in": "2026-13-01",
+   "out": null
+  },
+  {
+   "in": "1989-12-31",
+   "out": null
+  },
+  {
+   "in": "29.02.2024",
+   "out": "2024-02-29"
+  },
+  {
+   "in": "29.02.2025",
+   "out": null
+  },
+  {
+   "in": " 05.11.2026 ",
+   "out": "2026-11-05"
+  },
+  {
+   "in": "",
+   "out": null
+  },
+  {
+   "in": "garbage",
+   "out": null
+  },
+  {
+   "in": "14.03.26",
+   "out": "2026-03-14"
+  },
+  {
+   "in": "7/8/2026",
+   "out": "2026-08-07"
+  }
+ ],
+ "amounts": [
+  {
+   "in": "-23,90",
+   "out": -23.9
+  },
+  {
+   "in": "1.234,56",
+   "out": 1234.56
+  },
+  {
+   "in": "1,234.56",
+   "out": 1234.56
+  },
+  {
+   "in": "+2.600,00",
+   "out": 2600
+  },
+  {
+   "in": "12,4",
+   "out": 12.4
+  },
+  {
+   "in": "1,234",
+   "out": 1234
+  },
+  {
+   "in": "1.234",
+   "out": 1.234
+  },
+  {
+   "in": "€ 7,50",
+   "out": 7.5
+  },
+  {
+   "in": "-0,99",
+   "out": -0.99
+  },
+  {
+   "in": "",
+   "out": null
+  },
+  {
+   "in": "abc",
+   "out": null
+  },
+  {
+   "in": "12",
+   "out": 12
+  },
+  {
+   "in": "1.234.567,89",
+   "out": 1234567.89
+  },
+  {
+   "in": "0,00",
+   "out": 0
+  },
+  {
+   "in": "2.600",
+   "out": 2.6
+  },
+  {
+   "in": "-80.00",
+   "out": -80
+  }
+ ],
+ "dupKeys": [
+  {
+   "date": "2026-03-14",
+   "amount": -23.9,
+   "merchant": "  BILLA   DANKT  ",
+   "out": "2026-03-14|23.90|billa dankt"
+  },
+  {
+   "date": "2026-03-14",
+   "amount": 23.9,
+   "merchant": "billa dankt",
+   "out": "2026-03-14|23.90|billa dankt"
+  },
+  {
+   "date": "2026-03-15",
+   "amount": 4.8,
+   "merchant": "Bäckerei Müller",
+   "out": "2026-03-15|4.80|bäckerei müller"
+  }
+ ]
+}
