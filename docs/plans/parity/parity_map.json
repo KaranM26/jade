@@ -2,12 +2,12 @@
   "_about": "Web → native parity map. Every top-level function in web/app.html belongs to exactly ONE feature row, by name or prefix; scratchpad/verify_parity.mjs fails if any is unmapped or double-mapped, and regenerates docs/plans/PARITY_web_to_native.md from this file. Status: done | partial | todo | blocked. Android is 'todo' everywhere: no Android code exists yet.",
   "decided": "2026-10-21 — Karan: the native iOS and Android apps get EVERY feature of the web app, with as close a look and feel as each platform allows. The web app is the feature spec; the flow docs still decide behaviour where they exist.",
   "waves": {
-    "W0": "Look and feel — the design system, before more screens",
+    "W0": "Look and feel — starts with a review and test of the web palettes to cut old styling bloat (Karan decides the cut list), then the design system before more screens",
     "W1": "The core loop — get data in, see it, correct it, ask, close the cycle",
     "W2": "Money modules — Plan, Subscriptions, Debt, Savings, Smart Shop",
     "W3": "Invest — Portfolio, stock detail, Watchlist, Discover, Pulse, price targets",
     "W4": "Platform — paywall, widgets and Siri, app icons, on-device AI (most need paid enrolment)",
-    "W5": "Android — every row above, verified against the same JSON vectors"
+    "W5": "Android (Kotlin + Jetpack Compose, decided 2026-10-21) — every row above, verified against the same JSON vectors"
   },
   "areas": [
     { "id": "A", "title": "Foundation: store, security, platform", "rows": [
