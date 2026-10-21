@@ -2,6 +2,10 @@
 
 _Last updated: 2026-10-21 (fourteenth)._
 
+> **▶ UPDATE (same day): the default is a PAIR: Zest in light mode, Garden Party in dark** (it follows the system
+> setting). Karan: Ginkgo is "just a different accent" from Zest, so it is not a real alternate. Font specimen:
+> `design/screenshots/font_specimen_2026-10-21.png` (ignored by git). Schibsted Grotesk's tabular figures widen
+> "." and ",": use tabular only in tables, never for the hero number. Font still open.
 > **▶ 2026-10-21 (fourteenth, later): palette direction DECIDED. Default = Zest; alternates = Ginkgo, Garden Party.**
 > They come from Karan's reference screenshots, mapped to the review's 38 roles. Light and dark values are in
 > `scratchpad/w0_palettes/` (`palettes.mjs` light, `dark.mjs` has Zest dark, `dark2.mjs` has Ginkgo + Garden Party dark).
