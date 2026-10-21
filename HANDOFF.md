@@ -1,6 +1,21 @@
 # Jade — project handoff / current state
 
-_Last updated: 2026-10-21 (fourteenth)._
+_Last updated: 2026-10-21 (end of day)._
+
+> **▶ START HERE (wrap, 2026-10-21 night).** Repo is on GitHub (private `KaranM26/jade`), everything pushed, tree clean.
+> **Today, natively (iOS):** one theme (Zest light / Garden Party dark, Hanken Grotesk) + `Brand.name`; lists and system
+> bars themed; the Log tab became **Chats** (saved, encrypted); **onboarding** (B1), setup card + checklist (B2), manual
+> entry (B6); **statement import** (B4: CSV, XLSX, PDF/photo with on-device redaction). 118 tests pass. Parity is now
+> 5 done / 21 partial / 30 to do / 1 blocked (`node scratchpad/verify_parity.mjs`).
+> **Decided:** web FROZEN (reference only); one theme, no picker; `finly` identifiers stay (prose renamed); hero stays a
+> plain card; Chats replaces Log; ponytail installed user-wide (skills only).
+> **Waiting on Karan (2 min):** test the AI statement path. Run `npm run sim`, sign in when asked, then import
+> `scratchpad/…/statement.pdf` via Settings → Import a statement (or `-JadeImportFile <path>`). Also still pending from
+> before: the parse-harness run and the five edge-function deploys.
+> **Next build:** receipt scanning (B5): the Vision OCR it needs now exists in `StatementImportSheet`. Then the
+> core-loop gaps: find & edit + category review (C4–C6), History's charts and recap (E1, E2).
+> **Build notes:** `swift test --scratch-path ~/Library/Caches/jade-swiftpm/JadeApp` (iCloud Documents breaks codesign);
+> `npm run sim` always seeds demo data. To see onboarding, uninstall and launch without `-JadeSeedDemo`.
 
 > **▶ 2026-10-21 (sixteenth): native STATEMENT IMPORT (B4).** Settings → Import a statement, and the setup checklist's new
 > third row. CSV: its own delimiter, quotes, Windows-1252, columns guessed from the rows (the user can change them).
