@@ -13,9 +13,11 @@ _Last updated: 2026-10-21 (fourteenth)._
 > mutant fails it. 97 tests pass. Seen on the simulator in light and dark.
 > **Build note:** `swift build/test` MUST use `--scratch-path ~/Library/Caches/jade-swiftpm/JadeApp`. ~/Documents is
 > iCloud-synced and codesign rejects the FinderInfo/fileprovider xattrs on bundles built inside it.
-> **Open:** (1) the `finly` identifiers (Karan asked for none anywhere; see the decision below); (2) the hero card stays
-> a plain card with a coloured number (Flow 03), not the mock-ups' dark card, until Karan decides; (3) the
-> nav-bar large titles and tab labels are still SF (they need UIKit appearance); (4) "Jade Native" display name.
+> **Decided:** the live `finly` identifiers STAY (bundle ids, `com.karan.finly://`, `ask-finly`, keychain names, storage
+> keys, `.finlybackup`); only prose was renamed (commit 4d1f36b), and the rename's own history is kept as written.
+> The hero stays a plain card with a coloured number (Flow 03), not the mock-ups' dark card.
+> **Open:** the nav-bar large titles and tab labels are still SF (they need UIKit appearance); the "Jade Native" display
+> name. **Next:** apply the theme screen by screen (History, Ask, Log, Settings, Banks), then the icon set and motion.
 
 > **▶ DECIDED (2026-10-21, final): ONE theme, no picker. Light = Zest, dark = Garden Party, font = Hanken Grotesk.**
 > Karan: "Let's not give more options at the moment. Keep the code light." Ginkgo and the web's five palettes go.
