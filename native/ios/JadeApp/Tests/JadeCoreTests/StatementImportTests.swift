@@ -100,3 +100,29 @@ struct StatementImportTests {
         #expect(StatementImport.batches(Array(repeating: String(repeating: "x", count: 30_000), count: 5)) == nil)
     }
 }
+
+// An .xlsx read with no dependency. The fixture is built to catch what real files do:
+// the first sheet in workbook order is NOT sheet1.xml (and its target is absolute), a
+// shared string split into rich-text runs, an &amp; entity, a built-in AND a custom date
+// format on serial numbers, an empty column, a skipped row, inline and formula strings,
+// and both stored and deflated zip entries.
+struct XLSXTests {
+    @Test("the first sheet comes out as rows of strings, dates as dates, gaps kept")
+    func reads() throws {
+        let data = try Data(contentsOf: Bundle.module.url(forResource: "sample", withExtension: "xlsx")!)
+        let rows = try XLSX.rows(data)
+        #expect(rows == [
+            ["Datum", "Empfänger", "", "Betrag"],
+            ["2026-09-24", "BILLA DANKT 1234", "", "-64.2"],
+            ["2026-10-12", "Bäckerei Müller & Söhne", "", "-4.8"],
+            ["16.10.2026", "GEHALT", "", "2600"],
+        ])
+        // and it feeds the same preview a CSV does
+        #expect(StatementImport.guessColumns(rows) == .init(date: 0, merchant: 1, amount: 3))
+    }
+
+    @Test("not an xlsx is an error, not a crash")
+    func rejects() {
+        #expect(throws: XLSX.Failure.self) { try XLSX.rows(Data("Datum;Betrag\n".utf8)) }
+    }
+}
