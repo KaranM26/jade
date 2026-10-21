@@ -128,7 +128,7 @@
     { "id": "F", "title": "Ask Jade", "rows": [
       { "id": "F1", "feature": "Ask Jade: chat, context, actions, undo, conversations", "wave": "W1", "edge": ["ask-finly"],
         "fns": ["chatEmptyState", "aiFieldLabel", "aiFmt", "aiDiffLines", "aiUndo", "renderAIChat", "pushAIMessage", "autoGrowChat", "askSuggestion", "clearChat", "runAIActions", "sendChat", "retryLastAnswer", "requestAnswer", "withTimeout", "buildAIContext", "goToAI", "convTitleFrom", "activeConv", "startNewChat", "switchChat", "deleteChat", "openChatListModal"], "patterns": ["^chat(Key|sKey|Uid|DayLabel|Time)$", "^(load|save)Chat$"],
-        "ios": "partial", "note": "Ask bar, sheet, local search, context (vector-checked) and 3 of 9 actions with undo and the Log are done. Missing: the other 6 actions (pantry, modules, holdings, watchlist, subscriptions, recategorise), saved and multiple conversations, retry." },
+        "ios": "partial", "note": "Ask bar, sheet, local search, context (vector-checked), 3 of 9 actions with undo, and the Chats tab (saved, multiple, deletable conversations in the ENCRYPTED store, each holding its changes; Changes by Jade one tap away) are done. Missing: the other 6 actions (pantry, modules, holdings, watchlist, subscriptions, recategorise), retry." },
       { "id": "F2", "feature": "On-device AI (Foundation Models)", "wave": "W4",
         "fns": ["nativeAI", "onDeviceReady"],
         "ios": "todo", "note": "The Capacitor app has OnDeviceAIPlugin.swift and JadeLanguageModel.swift to carry over." }

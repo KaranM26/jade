@@ -30,6 +30,11 @@ final class AskModel {
     /// One deep, session-lived (Flow 05 §5): only the latest change made in
     /// this session can be undone, and only until the app closes.
     private(set) var undoableID: String?
+    /// The saved conversation on screen (Flow 05, amended: the tab is Chats). Nil
+    /// until its first question is saved.
+    private(set) var threadID: String?
+    private var threadCreated: String?
+    var threads: [ChatThread] { db?.chats ?? [] }
 
     var onStoreChanged: () -> Void = {}
 
@@ -59,9 +64,36 @@ final class AskModel {
 
     func clearSearch() { searchQuery = nil }
 
+    func newChat() {
+        messages = []; threadID = nil; threadCreated = nil; searchQuery = nil; input = ""
+    }
+
+    func open(_ thread: ChatThread) {
+        messages = thread.messages.map { Message(role: $0.role, text: $0.text, isError: $0.isError, entryID: $0.entryID) }
+        threadID = thread.id; threadCreated = thread.created; searchQuery = nil; input = ""
+    }
+
+    func delete(_ id: String) {
+        guard let fresh = try? DeviceStore.load(), let next = try? fresh.deletingChat(id: id) else { return }
+        try? DeviceStore.save(next)
+        db = next
+        if threadID == id { newChat() }
+    }
+
+    /// Saves the conversation into the encrypted store after each exchange. A save
+    /// that fails leaves the thread on screen; nothing else depends on it.
+    private func persist() {
+        let saved = messages.map { ChatMessage(role: $0.role, text: $0.text, isError: $0.isError, entryID: $0.entryID) }
+        guard let fresh = try? DeviceStore.load(),
+              let out = try? fresh.savingChat(id: threadID, created: threadCreated, messages: saved),
+              (try? DeviceStore.save(out.db)) != nil else { return }
+        db = out.db; threadID = out.thread.id; threadCreated = out.thread.created
+    }
+
     func ask(_ question: String) async {
         let q = question.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty, !inflight else { return }
+        defer { persist() }
         guard bank.session != nil else { pendingQuestion = q; needsSignIn = true; return }
         reload()
         guard let db, let context = AskContext.build(db: db, today: .today()) else {
@@ -107,6 +139,7 @@ final class AskModel {
 
     func undo() {
         guard let id = undoableID else { return }
+        defer { persist() }
         do {
             guard let fresh = try DeviceStore.load() else { return }
             let (restored, note) = try AskActions.revert(entryID: id, in: fresh)

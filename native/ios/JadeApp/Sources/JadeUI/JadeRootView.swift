@@ -66,13 +66,13 @@ public struct JadeRootView: View {
     }
 
     enum Tab: String, CaseIterable, Identifiable {
-        case overview, history, log, settings
+        case overview, history, chats, settings
         var id: String { rawValue }
         var title: String {
             switch self {
             case .overview: return "Overview"
             case .history: return "History"
-            case .log: return "Log"
+            case .chats: return "Chats"
             case .settings: return "Settings"
             }
         }
@@ -80,14 +80,14 @@ public struct JadeRootView: View {
             switch self {
             case .overview: return "chart.pie"
             case .history: return "clock.arrow.circlepath"
-            case .log: return "list.bullet.rectangle"
+            case .chats: return "bubble.left.and.bubble.right"
             case .settings: return "gearshape"
             }
         }
         /// Which spec builds it, so a placeholder is a pointer and not an apology.
         var spec: String? {
             switch self {
-            case .overview, .settings, .log: return nil
+            case .overview, .settings, .chats: return nil
             // History needs a store first; until then it says so.
             case .history: return "flows/02-connect-data.html"
             }
@@ -174,8 +174,8 @@ public struct JadeRootView: View {
                            onConnect: { bank.begin(); connecting = true },
                            onReplace: { replacing = true },
                            onClear: { try? DeviceStore.clear(); state = .needsImport; Task { await bank.refresh() } })
-        case .log:
-            LogScreen(revision: revision)
+        case .chats:
+            ChatsScreen(model: ask, revision: revision) { asking = true }
         case .history:
             switch state {
             case .ready:

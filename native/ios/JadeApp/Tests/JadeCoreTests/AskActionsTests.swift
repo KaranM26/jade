@@ -111,7 +111,9 @@ struct AskActionsTests {
     func formatsLists() {
         let v: JSONValue = .array([.object(["label": .string("Rent"), "amount": .number(780)])])
         #expect(AskActions.format(v, field: "fixed_expenses", cur: "€") == "Rent €780")
-        #expect(AskActions.format(.null, field: "salary_timing", cur: "€") == "—")
+        #expect(AskActions.format(.null, field: "salary_timing", cur: "€") == "any time in the cycle")
+        #expect(AskActions.format(.null, field: "charts_include_fixed", cur: "€") == "off")
+        #expect(AskActions.format(.null, field: "income", cur: "€") == "—")
         #expect(AskActions.format(.bool(true), field: "charts_include_fixed", cur: "€") == "on")
     }
 

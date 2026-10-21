@@ -2,6 +2,17 @@
 
 _Last updated: 2026-10-21 (fourteenth)._
 
+> **▶ 2026-10-21 (fourteenth, very last): the Log tab is now CHATS (Karan), and the restyle pass is done.**
+> Chats = saved conversations in a new ENCRYPTED store table `chats` (`JadeCore/Chats.swift`; the web keeps them
+> in plain localStorage). It keeps the web's caps (30 × 200) and title rule. Tap reopens in the Ask sheet, swipe
+> deletes, New chat is in both toolbars. Each change sits in its chat; "Changes by Jade" (the old Log list) is one
+> tap away. Flow 05 is amended to match. Also fixed: an unset field read "back to —" in undo notes and diffs; it now
+> reads "off" (fixed costs in totals) or "any time in the cycle" (salary timing). The restyle pass: `.jadeList()`
+> plus the card colour set on list CONTENTS (on the List itself it does not reach rows); nav titles and tab labels
+> are in Hanken via UIKit appearance, set on the `wght` axis (iOS won't resolve "HankenGrotesk-Bold" by name).
+> The demo seed has 2 chats (one with a real change, then undone). 103 tests pass. Seen on the simulator.
+> **Next (Karan: core loop first):** onboarding (B1) + manual entry (B6), so a fresh install works without a backup.
+
 > **▶ 2026-10-21 (fourteenth, last): native theme APPLIED on iOS; web FROZEN.** Karan: focus on the native builds only.
 > The web gets no new features, no restyle (the review's web cut list is dropped) and no fixes unless they block the
 > port. It stays as the port's reference (the vectors come from its JS) until parity is done; `privacy.html`/`terms.html`
