@@ -53,7 +53,7 @@ struct StatementImportSheet: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Import \(n)") { commit() }.disabled(n == 0) }
             }
         }
-        .fileImporter(isPresented: $picking, allowedContentTypes: [.commaSeparatedText, .pdf, .image], allowsMultipleSelection: true) { result in
+        .fileImporter(isPresented: $picking, allowedContentTypes: [.commaSeparatedText, .spreadsheet, UTType("org.openxmlformats.spreadsheetml.sheet") ?? .spreadsheet, .pdf, .image], allowsMultipleSelection: true) { result in
             if case .success(let urls) = result { Task { await read(urls) } }
         }
         .task {
@@ -72,7 +72,7 @@ struct StatementImportSheet: View {
                         Label("Choose a file", systemImage: "doc.badge.plus").font(.jade(size: 16, weight: .semibold))
                     }
                 } footer: {
-                    Text("A CSV from your bank is read on this phone and never leaves it, and it is free, always. A PDF statement or a photo is read on this phone too; names, IBANs, card and account numbers are removed here before the rest is sent to \(Brand.name)’s statement reader.")
+                    Text("A CSV or Excel file from your bank is read on this phone and never leaves it, and it is free, always. A PDF statement or a photo is read on this phone too; names, IBANs, card and account numbers are removed here before the rest is sent to \(Brand.name)’s statement reader.")
                 }
             }
             .listRowBackground(Jade.surface)
@@ -158,12 +158,18 @@ struct StatementImportSheet: View {
     /// the first CSV goes to the mapper.
     private func read(_ urls: [URL]) async {
         pending = urls
-        let docs = urls.filter { !$0.pathExtension.lowercased().hasPrefix("csv") }
+        let isSheet = { (u: URL) in ["csv", "xlsx"].contains(u.pathExtension.lowercased()) }
+        let docs = urls.filter { !isSheet($0) }
         do {
-            if docs.isEmpty, let csv = urls.first {
-                let data = try withAccess(csv) { try Data(contentsOf: $0) }
-                guard let text = StatementImport.decode(data) else { throw CloudError.server("That file is not text this phone can read.") }
-                let parsed = StatementImport.csv(text)
+            if docs.isEmpty, let sheet = urls.first {
+                let data = try withAccess(sheet) { try Data(contentsOf: $0) }
+                let parsed: [[String]]
+                if sheet.pathExtension.lowercased() == "xlsx" {
+                    parsed = (try? XLSX.rows(data)) ?? []
+                } else {
+                    guard let text = StatementImport.decode(data) else { throw CloudError.server("That file is not text this phone can read.") }
+                    parsed = StatementImport.csv(text)
+                }
                 guard parsed.count >= 2 else { throw CloudError.server("That file has no rows to import.") }
                 show(parsed, columns: StatementImport.guessColumns(parsed))
                 return

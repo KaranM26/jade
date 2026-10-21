@@ -14,7 +14,9 @@ _Last updated: 2026-10-21 (fourteenth)._
 > **WEB BUGS found (web frozen, so noted only):** (1) CSV import splits on `,` AND `;`, cutting every Austrian amount in two;
 > (2) CSV import abs()es everything, so a salary imports as an expense; (3) `parseImportAmount("2.600")` = 2.6;
 > (4) the phone redaction rule eats the next row's date when PDF text joins rows (pdf.js joins a whole page with spaces).
-> Natively all four are fixed and pinned by tests. **Not ported:** XLSX, the post-import exclude rules / debt links / AI
+> Natively all four are fixed and pinned by tests. **XLSX added** (`JadeCore/XLSX.swift`: zip via Compression, XMLParser, no
+> dependency; Excel dates detected from cell styles; tested on a fixture full of real-file traps; seen on the simulator).
+> **Not ported:** the post-import exclude rules / debt links / AI
 > auto-categorise. **Not run:** the AI path end to end (needs Karan's sign-in). DEBUG hook: `-JadeImportFile <path>`.
 
 > **▶ 2026-10-21 (fifteenth): native ONBOARDING (B1) + setup card/checklist (B2) + manual entry (B6).** A fresh install
