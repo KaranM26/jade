@@ -1,22 +1,19 @@
 # Jade — project handoff / current state
 
-_Last updated: 2026-10-21 (thirteenth)._
+_Last updated: 2026-10-21 (fourteenth)._
 
-> **▶ NEXT SESSION (decided 2026-10-21, end of day): start W0, beginning with a palette review.**
-> 0. **First, push to the remote. Karan asked for it on 2026-10-21.** Check `git remote -v`; if there is
->    none, ask him where it should go. Every commit since 1ce56f8 exists only on this Mac.
-> 1. **Android stack is decided: Kotlin + Jetpack Compose.** The money core will be ported and checked
->    against the same JSON vectors as Swift (not Kotlin Multiplatform). Nothing built yet.
-> 2. **W0 starts with a review, not a port.** Karan: the web styling carries bloat from old styles.
->    First, inventory what `web/app.html` actually defines and uses (palettes via `applyPalette` /
->    `palettePickerHTML`, the solid vs liquid-glass surfaces, the CSS variables and leftover classes)
->    and find the dead or duplicate parts. Then test the survivors in light and dark
->    (`scratchpad/verify_palette_contrast.mjs` already exists). Bring Karan a cut list and a proposed
->    native token set. **He decides before anything is ported.**
-> 3. Only then: apply the agreed tokens to the existing native screens (Overview, History, Ask, Log,
->    Settings, Banks), then the icon set and motion (parity rows H2, I1, I2, I3).
-> **How to run things:** `npm run sim` (simulator, demo data), `npm run phone` (device), `npm run serve`
-> (web). Parity checklist: `node scratchpad/verify_parity.mjs`.
+> **▶ NEXT SESSION (2026-10-21, fourteenth): Karan decides the W0 palette review, then we apply it.**
+> **Pushed:** the repo is on GitHub, private: `KaranM26/jade` (`origin`, `main` tracks it; `checkpoint-2026-07-23` too).
+> **The review is written, and nothing is changed yet:** `design/REVIEW_2026-10-21_w0_palette.md`. Re-run with
+> `node scratchpad/audit_styles.mjs` (inventory) and `node scratchpad/verify_palette_matrix.mjs` (contrast for
+> 5 palettes × light/dark, rendered in headless Chrome; exits 1 today with **53/210 cells failing**).
+> Headlines: 46 dead classes + 2 dead tokens + 10 never-set hooks (cut with no visual change); 31 live uses of the
+> retired indigo that ignore the palette (dark chat bubble and `.ai-cta` are indigo on every palette); `--ink-3`
+> (183 text uses) is 2.9–3.8:1; **the dark primary button is white on pale green: 2.43→1.87 in Jade** (seen on
+> the demo's Add income dialog). Fix values that pass are proposed for each. A 38-token native set is proposed (from 103).
+> **Five decisions for Karan are in the review's last section.** Then: apply on the web first (cut A with a
+> before/after render, then B + contrast), define `JadeTheme` from the agreed set, and restyle the native screens.
+> Android stack: Kotlin + Compose (decided). How to run: `npm run sim`, `npm run phone`, `npm run serve`.
 
 > **▶ 2026-10-21 (thirteenth, parity): DECIDED — the native apps get EVERY web feature.** Karan: iOS and
 > Android with the same features and more or less the same look and feel; "make sure ALL the features are
