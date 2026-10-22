@@ -12,8 +12,8 @@ Function counts show the size of each feature; they are not effort estimates.
 
 | | Rows | Web functions |
 |---|---|---|
-| ✅ done | 18 | 157 |
-| 🟡 partial | 20 | 240 |
+| ✅ done | 19 | 164 |
+| 🟡 partial | 19 | 233 |
 | ⬜ to do | 18 | 233 |
 | 🔒 blocked | 1 | 2 |
 | **Total** | **57** | **632** |
@@ -80,7 +80,7 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 | D4 | Overview cards, stat strip, and 'edit favourites' ordering | 🟡 partial | ⬜ to do | W1 | 13 | Native 2026-10-22: stat strip in the hero (Earned/Spent/Budget/Usual) and the arrangeable band (pace, recent, where it goes, income + fixed costs) with show/hide, up/down and reset, kept in UserDefaults. Missing: the insights and summary cards (D6, D7 — they join the band when built), the quick tiles (the + menu covers them), the bank-balance cascade hero. |
 | D5 | Cycle rhythm rail and the pace curve | ✅ done | ⬜ to do | W1 | 5 | JadeCore/Pace.swift, vector-checked (pace_vectors.json, 10 scenarios; three mutants fail). Days sum SIGNED, so a refund nets out where the web abs()es it. The rail replaces the plain spent bar once anything is spent. |
 | D6 | Insights engine and the treat suggestion | ✅ done | ⬜ to do | W1 | 11 | Native 2026-10-22: JadeCore/Insights.swift, vector-checked (insights_vectors.json, 15 scenarios incl. the gate, the sanitiser, the cooldown and the guilt-free tag; mutants on every threshold fail). On-device treat first (FoundationModels, with the server blocklist applied on the phone), suggest-treat only when signed in. Natively a refund is never the guilt-free row and a debt owed TO the user does not block a treat. Edge: `suggest-treat`. |
-| D7 | Inline AI cycle summary | 🟡 partial | ⬜ to do | W1 | 7 | deDash is ported (AskReply). The summary card is not built. Edge: `ask-finly`. |
+| D7 | Inline AI cycle summary | ✅ done | ⬜ to do | W1 | 7 | Native 2026-10-23: the Cycle summary card in Overview's band ('Cycle check' → ask-finly with kind:cycle_check, its own gate; read-only, an action block is dropped; Continue in chat saves a new conversation; Refresh). The cached read lives in the ENCRYPTED store (cycle_summary), not plain storage as on the web; same-day / same-cycle / ±€1 rule. Not run against the server (needs sign-in). Edge: `ask-finly`. |
 | D8 | Monthly check-in and harvest to savings | ⬜ to do | ⬜ to do | W1 | 5 | DECISION FOR KARAN: Flow 06 folds this into the native recap (E2): the AI check-in becomes card 1's optional prose (ask-finly, gated, never blocks) and the harvest offer attaches to card 4. The web's harvest is visual only (tree + coins + a line) — no money moves, although the journey doc says it does — and the tree is G10. |
 | D9 | The pause moment before a big spend | ⬜ to do | ⬜ to do | W1 | 3 | Waits for G1: the web only pauses when an outflow is PLANNED in the Plan module (≥25% of the cycle budget, floor €50), which is not native yet. |
 

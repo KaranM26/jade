@@ -2,6 +2,13 @@
 
 _Last updated: 2026-10-22._
 
+> **▶ 2026-10-23: CYCLE SUMMARY (D7 done, server path untested).** "Cycle check" in Overview's band (between Insights
+> and Where it goes) → `ask-finly` with `kind: "cycle_check"` (AskAPI now sends `kind`; a chat body is unchanged) →
+> "Jade's read · today", Continue in chat (a new saved conversation: the question + the read), Refresh; the gate shows
+> the web's free-week / paid-day lines. The read is cached in the ENCRYPTED store (`cycle_summary`; the web uses plain
+> localStorage) and stands for the same day, cycle and spend ±€1 — a relaunch does not spend a rationed check. Signed
+> out it opens sign-in (seen); after signing in, tap again. **Add to the sign-in test:** tap Cycle check once. 172 tests.
+
 > **▶ 2026-10-23: WELCOME BACK (D3 done); D8 and D9 need a decision.** `Lapse.state` ports `lapseState()` (stale AND
 > >30 days or a whole cycle closed since; very old >180): the welcome-back card REPLACES the slot, the hero and the
 > spent row — last updated, cycles closed since, Reconnect / Import a statement, "Show the old numbers anyway" (this

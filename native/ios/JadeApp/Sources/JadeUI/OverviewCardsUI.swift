@@ -322,3 +322,63 @@ struct InsightCard: View {
         .overviewCard()
     }
 }
+
+/// D7's states. `gate` carries the server's denial (its reset date).
+enum SummaryState: Equatable {
+    case idle, loading, done(String), error(String), gate(GateDenial)
+}
+
+/// "Jade's read": one tap, the AI's paragraph on this cycle, right on the Overview. Read-only:
+/// an action in the reply is dropped, never run. Follow-ups continue in a saved chat.
+struct SummaryCard: View {
+    let state: SummaryState
+    let onRun: (Bool) -> Void
+    let onChat: (String) -> Void
+
+    var body: some View {
+        switch state {
+        case .idle:
+            Button { onRun(false) } label: {
+                Label("Cycle check", systemImage: "sparkles").font(.jade(size: 15, weight: .semibold))
+                    .frame(maxWidth: .infinity).padding(.vertical, 13)
+                    .background(Jade.surface, in: Capsule()).overlay(Capsule().strokeBorder(Jade.hairline))
+                    .foregroundStyle(Jade.accent)
+            }
+            .buttonStyle(.plain)
+        case .loading:
+            HStack(spacing: 10) { ProgressView(); Text("Reading your cycle…").font(.jade(size: 14)).foregroundStyle(Jade.ink2) }
+                .frame(maxWidth: .infinity).padding(.vertical, 13)
+                .background(Jade.surface, in: Capsule())
+        case .done(let text):
+            card(title: "\(Brand.name)’s read · today", text: text, color: Jade.ink) {
+                Button("Continue in chat") { onChat(text) }.font(.jade(size: 13, weight: .semibold))
+                Spacer()
+                Button("Refresh") { onRun(true) }.font(.jade(size: 13)).foregroundStyle(Jade.ink3)
+            }
+        case .error(let m):
+            card(title: "\(Brand.name)’s read", text: m, color: Jade.ink2) {
+                Button("Try again") { onRun(true) }.font(.jade(size: 13, weight: .semibold))
+                Spacer()
+            }
+        case .gate(let g):
+            card(title: "\(Brand.name)’s read", text: Self.gateText(g), color: Jade.ink2) { EmptyView() }
+        }
+    }
+
+    /// The web's two lines: a free week's check used, or a paid day's.
+    static func gateText(_ g: GateDenial) -> String {
+        let when = g.resets.flatMap { CalendarDay(iso: String($0.prefix(10))) }.map { Insights.fmtDate($0.iso) }
+        return (g.tier == "free" || g.reason == "upgrade")
+            ? "This week's check is used - the next one unlocks \(when ?? "Monday"). Autopilot checks in daily."
+            : "Today's check is done - a fresh one arrives tomorrow."
+    }
+
+    func card<A: View>(title: String, text: String, color: Color, @ViewBuilder actions: () -> A) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label(title, systemImage: "sparkles").font(.jade(size: 12.5, weight: .semibold)).foregroundStyle(Jade.accent)
+            Text(text).font(.jade(size: 14)).foregroundStyle(color).fixedSize(horizontal: false, vertical: true)
+            HStack { actions() }.tint(Jade.accent)
+        }
+        .overviewCard()
+    }
+}

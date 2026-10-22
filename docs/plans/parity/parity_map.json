@@ -109,7 +109,7 @@
         "ios": "done", "note": "Native 2026-10-22: JadeCore/Insights.swift, vector-checked (insights_vectors.json, 15 scenarios incl. the gate, the sanitiser, the cooldown and the guilt-free tag; mutants on every threshold fail). On-device treat first (FoundationModels, with the server blocklist applied on the phone), suggest-treat only when signed in. Natively a refund is never the guilt-free row and a debt owed TO the user does not block a treat." },
       { "id": "D7", "feature": "Inline AI cycle summary", "wave": "W1", "edge": ["ask-finly"],
         "fns": ["deDash", "deDashDeep", "runCycleSummary", "cycleSummaryToChat", "cycleSummaryHtml"], "patterns": ["^cyclesum"],
-        "ios": "partial", "note": "deDash is ported (AskReply). The summary card is not built." },
+        "ios": "done", "note": "Native 2026-10-23: the Cycle summary card in Overview's band ('Cycle check' → ask-finly with kind:cycle_check, its own gate; read-only, an action block is dropped; Continue in chat saves a new conversation; Refresh). The cached read lives in the ENCRYPTED store (cycle_summary), not plain storage as on the web; same-day / same-cycle / ±€1 rule. Not run against the server (needs sign-in)." },
       { "id": "D8", "feature": "Monthly check-in and harvest to savings", "wave": "W1",
         "fns": ["checkinKey", "maybeMonthlyCheckin", "harvestHtml", "renderCheckin", "monthlyReviewWithAI"],
         "ios": "todo", "note": "DECISION FOR KARAN: Flow 06 folds this into the native recap (E2): the AI check-in becomes card 1's optional prose (ask-finly, gated, never blocks) and the harvest offer attaches to card 4. The web's harvest is visual only (tree + coins + a line) — no money moves, although the journey doc says it does — and the tree is G10."  },

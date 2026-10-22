@@ -38,6 +38,8 @@ public struct OverviewModel: Sendable {
     public internal(set) var whereItGoes: History.WhereItGoes?
     /// D6, most urgent first. Store init only, like whereItGoes. A treat is UI state and leads when there is one.
     public internal(set) var insights: [Insight] = []
+    /// D7: today's read of this cycle, when one is cached and still stands.
+    public internal(set) var cachedSummary: CycleSummary.Cached?
 
     public var remaining: Double { ((budget.viewBudget - totals.spent) * 100).rounded() / 100 }
     public var perDay: Double { remaining / Double(max(days.left, 1)) }
@@ -90,5 +92,6 @@ public struct OverviewModel: Sendable {
                   categoryKeys: db.categoryKeys, calendar: calendar)
         self.whereItGoes = History.whereItGoes(db: db, offset: 0, today: today)
         self.insights = Insights.generate(db: db, today: today, currency: AskContext.currencySymbol(profile.currency))
+        self.cachedSummary = CycleSummary.valid(db.cycleSummary, today: today, cycleStart: days.start.iso, spent: totals.spent)
     }
 }
