@@ -92,6 +92,13 @@ public enum JSONValue: Codable, Equatable, Sendable {
     var stringValue: String? { if case .string(let s) = self { return s } else { return nil } }
 }
 
+/// One Smart Shop item as the model asked for it, after the guardrails.
+public struct PantryDraft: Equatable, Sendable {
+    public let emoji: String, name: String
+    public let price: Double
+    public let freqDays: Int
+}
+
 /// One field Jade changed, as it was and as it became.
 public struct FieldChange: Codable, Equatable, Sendable {
     public let field: String
@@ -123,10 +130,12 @@ public enum AIAction: Equatable, Sendable {
     case enableModule(String)
     /// Action 4: merchants taken off the Subscriptions list (the names as the model sent them).
     case cleanSubscriptions([String])
+    /// Action 1: groceries onto the Smart Shop list (already clamped).
+    case addPantry([PantryDraft])
     /// A real web action this build cannot run yet. Named in the thread.
     case notYetOnPhone(String)
 
-    static let webOnly: Set<String> = ["add_pantry_items", "add_holdings", "add_watchlist"]
+    static let webOnly: Set<String> = ["add_holdings", "add_watchlist"]
 
     /// `runAIActions()`'s front half: the first ```json block, parsed and
     /// clamped. nil means "nothing to do" — no block, bad JSON, an unknown
@@ -148,6 +157,20 @@ public enum AIAction: Equatable, Sendable {
             let m = jsString(a["merchant"]).trimmingCharacters(in: .whitespacesAndNewlines)
             let c = jsString(a["category"]).trimmingCharacters(in: .whitespacesAndNewlines)
             return m.isEmpty || c.isEmpty ? nil : .recategorize(merchant: String(m.prefix(80)), category: String(c.prefix(40)))
+        case "add_pantry_items":
+            // the web's guardrails: 15 items, a name, an emoji or 🛒, price 0…500, every 1…120 days
+            guard case .array(let list)? = a["items"] else { return nil }
+            let items = list.prefix(15).compactMap { e -> PantryDraft? in
+                guard case .object(let o) = e else { return nil }
+                let name = String(decoding: Array(jsString(o["name"]).utf16.prefix(60)), as: UTF16.self)
+                guard !name.isEmpty else { return nil }
+                let em = o["emoji"]?.stringValue?.trimmingCharacters(in: .whitespaces) ?? ""
+                let freqRaw = Int(o["freq_days"]?.parseFloat ?? 0)
+                return PantryDraft(emoji: em.isEmpty ? "🛒" : String(em.prefix(1)), name: name,
+                                   price: max(0, min(500, o["price"]?.parseFloat ?? 0)),
+                                   freqDays: max(1, min(120, freqRaw == 0 ? 14 : freqRaw)))
+            }
+            return items.isEmpty ? nil : .addPantry(items)
         case "clean_subscriptions":
             // the web's `Array.isArray(a.exclude)`, first 20
             guard case .array(let list)? = a["exclude"] else { return nil }
@@ -235,6 +258,8 @@ public enum AskActions {
             return try recategorize(merchant: merchant, category: category, question: question, db: db, now: now)
         case .cleanSubscriptions(let names):
             return try cleanSubscriptions(names, question: question, db: db, now: now)
+        case .addPantry(let items):
+            return try addPantry(items, question: question, db: db, now: now, today: today)
         case .enableModule(let m):
             let label = Modules.info(m)?.label ?? m
             if db.profile != nil, db.enabledModules.contains(m) { return Outcome(db: db, entry: nil, note: "The \(label) tab is already on.") }
@@ -295,6 +320,36 @@ public enum AskActions {
                        note: "✓ Moved \(n) transaction\(n == 1 ? "" : "s") from \(merchant) to \(Categories.label(category)). Future imports from it land there too.")
     }
 
+    /// The field that marks Smart Shop items added by Jade (its `after` is their ids).
+    static let pantryField = "pantry_items:added"
+
+    /// Action 1. Each item starts as due today (last bought one cadence ago), as on the web,
+    /// and the Smart Shop tab is switched on if it was off. One log row holds the new ids and
+    /// the old module list, so Undo removes exactly those items and puts the tab back.
+    static func addPantry(_ items: [PantryDraft], question: String, db: JadeDB, now: Date, today: CalendarDay) throws -> Outcome {
+        guard db.profile != nil else { return Outcome(db: db, entry: nil, note: "There is no budget on this phone yet, so nothing was changed.") }
+        var next = db, ids: [String] = []
+        for i in items {
+            let made = try next.addingPantryItem(emoji: i.emoji, name: i.name, price: i.price, freqDays: i.freqDays,
+                                                 lastBought: CalendarDay(serial: today.serial - i.freqDays).iso)
+            next = made.db; ids.append(made.id)
+        }
+        var changes = [FieldChange(field: pantryField, before: .null, after: .array(ids.map(JSONValue.string)))]
+        var switched = ""
+        if !db.enabledModules.contains("shop") {
+            let before = db.profileValues(["enabled_modules"])["enabled_modules"] ?? .null
+            next = try next.settingModule("shop", on: true)
+            changes.append(FieldChange(field: "enabled_modules", before: before, after: next.profileValues(["enabled_modules"])["enabled_modules"] ?? .null))
+            switched = " I also switched on the Smart Shop tab for you."
+        }
+        let row = AILogEntry(id: UUID().uuidString.lowercased(), createdAt: JadeDB.isoNow(now), question: String(question.prefix(300)),
+                             changes: changes, status: "applied")
+        let group = Modules.topLevel(Modules.visible(next.enabledModules)).contains { if case .group(_, let p) = $0 { return p.contains("mod_shop") }; return false }
+        let n = items.count
+        return Outcome(db: try next.appendingAILog(row), entry: row,
+                       note: "✓ Added \(n) item\(n == 1 ? "" : "s") to your Smart Shop list: \(items.map(\.name).joined(separator: ", ")).\(switched) Find it \(group ? "under Money" : "in the tab bar").")
+    }
+
     /// The field that marks a Subscriptions clean-up in `ai_log` (its `before` is each key's old status).
     static let subsField = "subscriptions:excluded"
 
@@ -326,6 +381,14 @@ public enum AskActions {
     public static func revert(entryID: String, in db: JadeDB) throws -> (db: JadeDB, note: String) {
         guard let entry = db.aiLog.first(where: { $0.id == entryID }), entry.status == "applied" else {
             throw StoreWriteError.rowNotFound(entryID)
+        }
+        if let c = entry.changes.first, c.field == pantryField, case .array(let ids) = c.after {
+            var next = db
+            for case .string(let id) in ids { next = (try? next.deletingPantryItem(id: id)) ?? next }   // already removed by hand: fine
+            var fields: [String: JSONValue] = [:]
+            for f in entry.changes.dropFirst() { fields[f.field] = f.before }
+            if !fields.isEmpty { next = try next.settingProfileFields(fields) }
+            return (try next.settingAILogStatus(id: entryID, to: "reverted"), "Reverted. Those items are off your Smart Shop list.")
         }
         if let c = entry.changes.first, c.field == subsField, case .object(let b) = c.before {
             var next = db
@@ -377,13 +440,16 @@ public enum AskActions {
                 if case .group(let g, let present) = n, present.contains("mod_" + m) { return g.label }; return nil
             }.first
             return "✓ \(label) tab enabled. Find it \(group.map { "under \($0)" } ?? "in the tab bar")."
-        case .notYetOnPhone, .recategorize, .cleanSubscriptions:
+        case .notYetOnPhone, .recategorize, .cleanSubscriptions, .addPantry:
             return ""
         }
     }
 
     /// `chat.action.diff`: "{field}: {before} → {after}", one line per field.
     public static func diffLine(_ c: FieldChange, cur: String) -> String {
+        if c.field == pantryField, case .array(let ids) = c.after {
+            return "Smart Shop: \(ids.count) item\(ids.count == 1 ? "" : "s") added"
+        }
         if c.field == subsField, case .object(let b) = c.before {
             let labels = b.values.compactMap { v -> String? in if case .object(let o) = v { return o["label"]?.stringValue }; return nil }.sorted()
             return "Subscriptions: removed \(labels.joined(separator: ", "))"

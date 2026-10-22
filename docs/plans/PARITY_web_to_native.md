@@ -12,9 +12,9 @@ Function counts show the size of each feature; they are not effort estimates.
 
 | | Rows | Web functions |
 |---|---|---|
-| ✅ done | 25 | 216 |
+| ✅ done | 26 | 226 |
 | 🟡 partial | 17 | 217 |
-| ⬜ to do | 14 | 197 |
+| ⬜ to do | 13 | 187 |
 | 🔒 blocked | 1 | 2 |
 | **Total** | **57** | **632** |
 
@@ -95,7 +95,7 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 
 | | Feature | iOS | Android | Wave | Web functions | Notes |
 |---|---|---|---|---|---|---|
-| F1 | Ask Jade: chat, context, actions, undo, conversations | 🟡 partial | ⬜ to do | W1 | 30 | Ask bar, sheet, local search, context (vector-checked), 6 of 9 actions with undo (clean_subscriptions added 2026-10-22 with G9; enable_module added 2026-10-22 with A10; recategorize_merchant added 2026-10-22: grouped by mKey like every native correction, also learns the rule, one-write undo of rows + rule), and the Chats tab (saved, multiple, deletable conversations in the ENCRYPTED store, each holding its changes; Changes by Jade one tap away) are done. Missing: 5 actions that need modules not yet native (pantry G2, modules A10, holdings G3, watchlist G7, subscriptions G9) — they answer 'web app for now'; retry. Edge: `ask-finly`. |
+| F1 | Ask Jade: chat, context, actions, undo, conversations | 🟡 partial | ⬜ to do | W1 | 30 | Ask bar, sheet, local search, context (vector-checked), 7 of 9 actions with undo (add_pantry_items added 2026-10-23 with G2; clean_subscriptions added 2026-10-22 with G9; enable_module added 2026-10-22 with A10; recategorize_merchant added 2026-10-22: grouped by mKey like every native correction, also learns the rule, one-write undo of rows + rule), and the Chats tab (saved, multiple, deletable conversations in the ENCRYPTED store, each holding its changes; Changes by Jade one tap away) are done. Missing: 5 actions that need modules not yet native (pantry G2, modules A10, holdings G3, watchlist G7, subscriptions G9) — they answer 'web app for now'; retry. Edge: `ask-finly`. |
 | F2 | On-device AI (Foundation Models) | ⬜ to do | ⬜ to do | W4 | 2 | The Capacitor app has OnDeviceAIPlugin.swift and JadeLanguageModel.swift to carry over. |
 
 ## G · Modules
@@ -103,7 +103,7 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 | | Feature | iOS | Android | Wave | Web functions | Notes |
 |---|---|---|---|---|---|---|
 | G1 | Plan: upcoming items, safe-to-spend per week, plan with AI | ✅ done | ⬜ to do | W2 | 6 | Native 2026-10-22: the Plan tab (Money group) — safe to spend per week with the web's tone thresholds, the stat strip, the income-due line (upcoming income is left out of the weekly figure on purpose), Coming up (sorted, 'already passed', swipe to remove), Income coming / Planned expense forms, and 'Ask Jade to plan my month' (the web's question, into the Ask sheet). The upcoming table lives in the encrypted store. planCalc checked against plan_vectors.json (gen_plan_vectors.mjs runs the real JS; 7 scenarios incl. window edges, over budget, last day, fixed costs blended, cycle day 15; three mutants fail). NOT sent to the model: the context's 'Upcoming this cycle' line (privacy call), so the AI cannot see planned items yet. Not ported here: the Overview cascade hero's planned-outflow row (needs bank balances), the 2-days-before reminder (H4). |
-| G2 | Smart Shop: pantry, due dates, learning from receipts | ⬜ to do | ⬜ to do | W2 | 10 |  |
+| G2 | Smart Shop: pantry, due dates, learning from receipts | ✅ done | ⬜ to do | W2 | 10 | Native 2026-10-23: the Smart Shop tab (Money group) — weekly grocery budget (groceries' share of the last three cycles, 10–80%, 30% with none), % used, left, the stat strip and insight line; the shopping list (overdue or due within 3 days, soonest first, estimated total); the pantry (status order, every Nd, 'learned' after 3 purchases, last bought, ~price, Just bought, swipe to remove, Add item). Learning: cadence adapts on 3+ purchases more than 20% off; price 60/40 moving average. A scanned receipt teaches the pantry ON THE PHONE (name or 4+-letter first word, line price) in the same write as the expense. Ask action add_pantry_items with Undo (removes those items, switches the tab back off if Jade turned it on). Checked against shop_vectors.json (gen_shop_vectors.mjs, 8 scenarios; seven mutants fail). Native fix: due days are whole calendar days (the web rounds against the clock and says one day fewer after noon). Not ported: the web's parse-receipt call that proposes NEW pantry items from receipt lines (it sends the receipt text to the server; a receipt stays on the phone natively). |
 | G3 | Portfolio: holdings, live quotes, purchase dates, sectors, value over time, returns | ⬜ to do | ⬜ to do | W3 | 33 |  Edge: `quotes`, `market`. |
 | G4 | Stock detail sheet and 'Jade's read' | ⬜ to do | ⬜ to do | W3 | 10 |  Edge: `stock-read`, `market`. |
 | G5 | Portfolio Pulse (AI review with history) | ⬜ to do | ⬜ to do | W3 | 3 | Decided 2026-09-06: to be retired and replaced by local cards in Plus (Flow 08). Port the replacement, not the AI report. Edge: `analyze-portfolio`. |

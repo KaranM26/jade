@@ -635,6 +635,8 @@ public struct JadeRootView: View {
                 asking = true
                 Task { await ask.ask(q) }
             })
+        case .module("shop"):
+            ShopScreen(revision: revision, write: { write($0) })
         case .module("savings"):
             SavingsScreen(revision: revision, bank: bank, write: { write($0) })
         case .module("subscriptions"):

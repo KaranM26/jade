@@ -40,7 +40,9 @@ struct AskActionsTests {
         #expect(AIAction.parse("Just prose.", currency: "€") == nil)
         #expect(AIAction.parse("```json\n{not json\n```", currency: "€") == nil)
         #expect(AIAction.parse(Self.reply(#"{"action":"launch_rocket"}"#), currency: "€") == nil)
-        #expect(AIAction.parse(Self.reply(#"{"action":"add_pantry_items","items":[]}"#), currency: "€") == .notYetOnPhone("add_pantry_items"))
+        #expect(AIAction.parse(Self.reply(#"{"action":"add_holdings","items":[]}"#), currency: "€") == .notYetOnPhone("add_holdings"))
+        // native now, and like the web an empty list is nothing to do
+        #expect(AIAction.parse(Self.reply(#"{"action":"add_pantry_items","items":[]}"#), currency: "€") == nil)
     }
 
     @Test("set_charts_include_fixed accepts true or \"true\" only; salary timing only month_end or null")

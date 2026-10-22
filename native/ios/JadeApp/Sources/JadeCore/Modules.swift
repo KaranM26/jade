@@ -24,7 +24,7 @@ public enum Modules {
         Info(id: "plan", label: "Plan", icon: "target",
              description: "A forward look at the rest of your cycle: safe-to-spend per week, plus upcoming income and planned expenses. Ask \(Brand.name) to plan your month.", built: true),
         Info(id: "shop", label: "Smart Shop", icon: "cart",
-             description: "Pantry tracker that learns what you buy regularly and auto-builds your shopping list before you run out.", built: false),
+             description: "Pantry tracker that learns what you buy regularly and auto-builds your shopping list before you run out.", built: true),
         Info(id: "portfolio", label: "Portfolio", icon: "chart.line.uptrend.xyaxis",
              description: "Track investments you own: value and profit/loss. Tracking only, never advice.", built: false),
         Info(id: "subscriptions", label: "Subscriptions", icon: "repeat",
