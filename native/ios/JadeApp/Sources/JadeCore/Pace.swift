@@ -140,13 +140,13 @@ public struct PaceCopy: Sendable {
 /// end instead of hidden from everyone who ever opened the editor.
 public struct OverviewCards: Codable, Sendable, Equatable {
     public enum Key: String, Codable, Sendable, CaseIterable {
-        // The web also has summary (D7), after insights. It joins this list when built.
-        case pace, recent, insights, spending, ledger
+        case pace, recent, insights, summary, spending, ledger
         public var label: String {
             switch self {
             case .pace: return "Spending pace"
             case .recent: return "Recent transactions"
             case .insights: return "Insights"
+            case .summary: return "Cycle summary"
             case .spending: return "Where it goes"
             case .ledger: return "Income and fixed costs"
             }

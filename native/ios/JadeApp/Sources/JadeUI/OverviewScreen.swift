@@ -29,6 +29,9 @@ public struct OverviewScreen: View {
     /// D6: an unlocked treat leads the insights card until it is dismissed.
     var treat: Treat.Suggestion? = nil
     var onDismissTreat: (() -> Void)? = nil
+    /// D7: the summary card's state and its two actions, owned by the root (it needs the cloud).
+    var summary: SummaryState = .idle
+    var onSummary: (run: (Bool) -> Void, toChat: (String) -> Void)? = nil
     /// Flow 07: bring the data up to date (reconnect the bank, or import), or start fresh.
     var onWelcomeBack: (update: () -> Void, fresh: () -> Void)? = nil
     /// "Show the old numbers anyway" — for this visit only, as the web's WB_OVERRIDE.
@@ -46,10 +49,12 @@ public struct OverviewScreen: View {
          review: (open: () -> Void, dismiss: () -> Void)? = nil, onAdd: ((AddKind) -> Void)?,
          onCorrect: ((JadeCore.Transaction) -> Void)? = nil, onSeeAll: (() -> Void)? = nil,
          treat: Treat.Suggestion? = nil, onDismissTreat: (() -> Void)? = nil,
-         onWelcomeBack: (update: () -> Void, fresh: () -> Void)? = nil) {
+         onWelcomeBack: (update: () -> Void, fresh: () -> Void)? = nil,
+         summary: SummaryState = .idle, onSummary: (run: (Bool) -> Void, toChat: (String) -> Void)? = nil) {
         self.model = model; self.onImportAgain = onImportAgain; self.setup = setup; self.onAdd = onAdd; self.review = review
         self.onCorrect = onCorrect; self.onSeeAll = onSeeAll; self.treat = treat; self.onDismissTreat = onDismissTreat
         self.onWelcomeBack = onWelcomeBack
+        self.summary = summary; self.onSummary = onSummary
     }
 
     public var body: some View {
@@ -148,6 +153,12 @@ extension OverviewScreen {
             // the web shows the first one only: the most urgent, or the treat
             if let i = treat.map({ Insights.treatInsight($0, currency: model.currency) }) ?? model.insights.first {
                 InsightCard(insight: i, onDismiss: i.isTreat ? onDismissTreat : nil)
+            }
+        case .summary:
+            if let onSummary {
+                // a cached read that still stands shows without a call
+                let st: SummaryState = { if case .idle = summary, let c = model.cachedSummary { return .done(c.text) }; return summary }()
+                SummaryCard(state: st, onRun: onSummary.run, onChat: onSummary.toChat)
             }
         case .spending:
             if let w = model.whereItGoes { SpendingCard(where: w, currency: model.currency) }

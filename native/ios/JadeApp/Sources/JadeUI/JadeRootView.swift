@@ -49,6 +49,8 @@ public struct JadeRootView: View {
     /// D6: the treat on show (this launch only, as on the web), and whether one was looked for.
     @State private var treat: Treat.Suggestion?
     @State private var treatAsked = false
+    /// D7: the summary card, for this launch (a read that stands is cached in the store).
+    @State private var summary: SummaryState = .idle
     /// A2: the one-time "Lock this with Face ID?".
     @State private var offeringLock = false
 
@@ -425,6 +427,47 @@ public struct JadeRootView: View {
         treat = found
     }
 
+    /// D7: one `ask-finly` call with `kind: "cycle_check"` (its own gate). Signed out, the
+    /// Ask sheet's sign-in comes up first, as for a question.
+    func runSummary(force: Bool) async {
+        if case .loading = summary { return }
+        guard let db = (try? DeviceStore.load()) ?? nil, let p = db.profile else { return }
+        let today = CalendarDay.today()
+        let bounds = CycleBounds.offset(0, cycleDay: p.cycleDay, today: today)
+        let spent = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds, budget: Budget(profile: p), categoryKeys: db.categoryKeys).spent
+        if !force, let c = CycleSummary.valid(db.cycleSummary, today: today, cycleStart: bounds.start.iso, spent: spent) {
+            summary = .done(c.text); return
+        }
+        guard bank.session != nil else { ask.needsSignIn = true; asking = true; return }
+        guard let context = AskContext.build(db: db, today: today) else { return }
+        summary = .loading
+        do {
+            let raw = try await AskAPI(client: bank.client).ask(question: CycleSummary.question, history: [], context: context, kind: "cycle_check")
+            let text = CycleSummary.clean(raw)
+            guard !text.isEmpty else { summary = .error("No answer came back."); return }
+            let c = CycleSummary.Cached(date: today.iso, cycleStart: bounds.start.iso, spent: (spent * 100).rounded() / 100, text: text)
+            if let fresh = (try? DeviceStore.load()) ?? nil, let next = try? fresh.settingCycleSummary(c) { try? DeviceStore.save(next) }
+            summary = .done(text)
+        } catch CloudError.gate(let g) {
+            summary = .gate(g)
+        } catch CloudError.notSignedIn {
+            summary = .idle; ask.needsSignIn = true; asking = true
+        } catch {
+            summary = .error("Could not reach \(Brand.name): \(BankRail.message(for: error))")
+        }
+    }
+
+    /// "Continue in chat": a new saved conversation that starts with the question and the read,
+    /// so a follow-up keeps the whole context.
+    func summaryToChat(_ text: String) {
+        guard let fresh = (try? DeviceStore.load()) ?? nil,
+              let out = try? fresh.savingChat(id: nil, created: nil, messages: [ChatMessage(role: "user", text: CycleSummary.question),
+                                                                              ChatMessage(role: "ai", text: text)]),
+              (try? DeviceStore.save(out.db)) != nil else { return }
+        ask.reload(); ask.open(out.thread)
+        asking = true
+    }
+
     /// C7: the web's one-off repair — two categories stuck on one colour read as one wedge.
     /// Once per device (the web's `finly_catcolors_v1`); a duplicate chosen later is left alone.
     func dedupeCategoryColors() {
@@ -493,7 +536,9 @@ public struct JadeRootView: View {
                                treat: treat, onDismissTreat: { treat = nil },
                                onWelcomeBack: (update: {
                                    if m.lapse?.source == .bank { bank.begin(); connecting = true } else { importingStatement = true }
-                               }, fresh: { setupOpen = true }))
+                               }, fresh: { setupOpen = true }),
+                               summary: summary,
+                               onSummary: (run: { force in Task { await runSummary(force: force) } }, toChat: summaryToChat))
             case .needsImport:
                 // Inline, with no way to dismiss it: there is no screen behind
                 // this one until a file has been opened.
