@@ -2,6 +2,28 @@
 
 _Last updated: 2026-10-22._
 
+> **▶ 2026-10-22: PLAN (G1 done) + THE PAUSE MOMENT (D9 done).** Money → Plan: safe to spend per week (`planCalc`: budget
+> left − planned outflows due between today and cycle end, over max(1, days left / 7)), the web's tone (good / warn ≤ €60
+> safe / bad), stat strip, the income-due line — upcoming INCOME is left out of the weekly figure on purpose — Coming up
+> (sorted, "already passed", swipe to remove), Income coming / Planned expense, and "Ask Jade to plan my month" (the web's
+> question, into the Ask sheet). The `upcoming` table is in the encrypted store. **D9:** a planned outflow ≥ max(€50, 25% of
+> the cycle budget) swaps the form for the pause in the same sheet: an 8-second ring, "about N days of your everyday
+> spending", what is left or how far over; Add it waits, Not now gives the form back as typed. `JadeCore/Plan.swift`
+> checked against `plan_vectors.json` (`scratchpad/gen_plan_vectors.mjs`, the real planCalc/needsPause/openPauseMoment;
+> 7 scenarios; three mutants fail). **Native fix (web bug, noted only):** with under €1/day left the web floors per-day at
+> €1 and says "about 380 days of your everyday spending" for €380 — native drops that sentence and keeps "€X over".
+> **Seen on the simulator** (day 22/31, €1210 left): €847/week (1210 ÷ 10/7); 13th salary €1200 → listed + income line,
+> weekly unchanged; Flights €400 → pause "about 3 days" (400 ÷ 121) and "€810 would be left"; countdown 8s; Not now → form
+> intact; Add it → Planned −€400, Safe €810. **Not seen:** swipe to remove, the Ask button (needs sign-in), over budget.
+> **The simulator's store now has:** Plan + Watchlist on (Watchlist by a stray drag), 13th salary and Flights planned.
+> **Karan's call (now two lines):** the model sees neither the modules line nor `Upcoming this cycle…`; without the second,
+> "plan my month" cannot know about planned items. Parity: `planCardHtml`/`pagePlan` moved to A9 (they are the
+> subscription plan page, not G1). 183 tests.
+> **STATE (2026-10-22):** parity 23 done / 17 partial / 16 to do / 1 blocked. **Waiting on Karan:** the sign-in test
+> (statement.pdf → Cycle check, "move Mueller to shopping", "turn on savings", Plan → Ask Jade to plan my month); D8; the
+> two context lines. **Next:** W2 continues — G9 Subscriptions (6 fns) or G10 Savings (19); or W1's A8 / H4 (H4 also
+> carries Plan's 2-days-before reminder).
+
 > **▶ 2026-10-22: MODULES (A10 done) + Ask action enable_module (F1: 5 of 9).** Settings → Modules: the web's seven, its
 > copy and order, switches on the SAME `enabled_modules` (a web-set profile carries over). Tabs come from `topLevelTabs`:
 > Money (History + Plan/Shop/Subscriptions/Savings/Debt) and Invest (Portfolio + Watchlist) form at 2+ members, with a chip
@@ -17,10 +39,6 @@ _Last updated: 2026-10-22._
 > **Karan's call:** the web tells the model which modules it can enable (`Available app modules…` context line); native
 > still omits it (AskContext says widening is a privacy decision), so the model only enables one when asked by name.
 > Flow 11 also wants Settings → Modules to say what each does to the cycle number — new copy, not written. 180 tests.
-> **STATE (2026-10-22):** parity 21 done / 17 partial / 18 to do / 1 blocked. **Waiting on Karan:** the sign-in test
-> (statement.pdf → tap Cycle check, ask "move Mueller to shopping", ask "turn on savings"); D8; the context line above.
-> **Next:** W1 left: A8 English+German, H4 local notifications, A6 account page, A7 FX, C4 grouped view — or start W2 with
-> G1 Plan (it also unblocks D9), now that its tab exists.
 
 > **▶ 2026-10-22: RESET, DATA ONLY (H5 done).** Settings → Data → "Clear my data, keep my setup" (confirmation): the web's
 > `doReset(false)` tables emptied plus chats and the cached cycle read (in the store natively); budget, fixed costs,

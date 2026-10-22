@@ -630,6 +630,11 @@ public struct JadeRootView: View {
         case .module("debt"):
             // the one module with a native screen so far (G11's, also under Settings → Debts)
             DebtsScreen(revision: revision, write: { write($0) })
+        case .module("plan"):
+            PlanScreen(revision: revision, write: { write($0) }, onAsk: { q in
+                asking = true
+                Task { await ask.ask(q) }
+            })
         case .module(let m):
             ModuleComingScreen(id: m)
         default:

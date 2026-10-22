@@ -12,9 +12,9 @@ Function counts show the size of each feature; they are not effort estimates.
 
 | | Rows | Web functions |
 |---|---|---|
-| ✅ done | 21 | 182 |
-| 🟡 partial | 17 | 215 |
-| ⬜ to do | 18 | 233 |
+| ✅ done | 23 | 191 |
+| 🟡 partial | 17 | 217 |
+| ⬜ to do | 16 | 222 |
 | 🔒 blocked | 1 | 2 |
 | **Total** | **57** | **632** |
 
@@ -43,7 +43,7 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 | A6 | Account: sign in, sign out, boot | 🟡 partial | ⬜ to do | W1 | 4 | Sign-in for bank and Ask. No sign-up, no account page. |
 | A7 | Multi-market: countries, currencies, FX conversion | 🟡 partial | ⬜ to do | W1 | 5 | Currency symbol only. No FX rates, no conversion of foreign-currency rows. |
 | A8 | Languages: English and German | ⬜ to do | ⬜ to do | W1 | 10 | Every native string is hard-coded English today. Needs String Catalogs, and the DE strings carried over. |
-| A9 | Entitlements and the paywall | 🟡 partial | ⬜ to do | W4 | 9 | Gate denials are shown (bank, Ask). No tier display, no paywall: RevenueCat needs paid enrolment. |
+| A9 | Entitlements and the paywall | 🟡 partial | ⬜ to do | W4 | 11 | Gate denials are shown (bank, Ask). No tier display, no paywall: RevenueCat needs paid enrolment. |
 | A10 | Module registry, tabs and navigation | ✅ done | ⬜ to do | W1 | 16 | Native 2026-10-22: Modules registry (the web's copy and order), Settings → Modules (switches on the same enabled_modules, so a web-set profile carries over; Portfolio shows Plus and is hidden on Free, the phone has no tier yet), tabs from topLevelTabs (Money / Invest groups form at 2+ members, chips remember the last member; max five tabs). Debt's tab is the native Debts screen; the other six say what they will do and that nothing is lost (W2/W3 fill them). Turning a module off never touches its data. Ask enable_module ported with undo. Checked against modules_vectors.json from the real JS (19 scenarios; group threshold and tier mutants fail). Native fixes: a repeated key no longer draws two tabs; Ask will not switch on Portfolio on Free (the web enables a tab it then hides). Not ported: playPageTransition (system tab animation), the context line listing modules to the model (privacy call). |
 
 ## B · Getting data in
@@ -82,7 +82,7 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 | D6 | Insights engine and the treat suggestion | ✅ done | ⬜ to do | W1 | 11 | Native 2026-10-22: JadeCore/Insights.swift, vector-checked (insights_vectors.json, 15 scenarios incl. the gate, the sanitiser, the cooldown and the guilt-free tag; mutants on every threshold fail). On-device treat first (FoundationModels, with the server blocklist applied on the phone), suggest-treat only when signed in. Natively a refund is never the guilt-free row and a debt owed TO the user does not block a treat. Edge: `suggest-treat`. |
 | D7 | Inline AI cycle summary | ✅ done | ⬜ to do | W1 | 7 | Native 2026-10-22: the Cycle summary card in Overview's band ('Cycle check' → ask-finly with kind:cycle_check, its own gate; read-only, an action block is dropped; Continue in chat saves a new conversation; Refresh). The cached read lives in the ENCRYPTED store (cycle_summary), not plain storage as on the web; same-day / same-cycle / ±€1 rule. Not run against the server (needs sign-in). Edge: `ask-finly`. |
 | D8 | Monthly check-in and harvest to savings | ⬜ to do | ⬜ to do | W1 | 5 | DECISION FOR KARAN: Flow 06 folds this into the native recap (E2): the AI check-in becomes card 1's optional prose (ask-finly, gated, never blocks) and the harvest offer attaches to card 4. The web's harvest is visual only (tree + coins + a line) — no money moves, although the journey doc says it does — and the tree is G10. |
-| D9 | The pause moment before a big spend | ⬜ to do | ⬜ to do | W1 | 3 | Waits for G1: the web only pauses when an outflow is PLANNED in the Plan module (≥25% of the cycle budget, floor €50), which is not native yet. |
+| D9 | The pause moment before a big spend | ✅ done | ⬜ to do | W1 | 3 | Native 2026-10-22 with G1: adding a planned expense of at least 25% of the cycle budget (floor €50) swaps the form for the pause in the same sheet: an 8-second ring, about N days of everyday spending, what would be left or how far over; Add it waits, Not now gives the form back as typed. Vector-checked (plan_vectors.json). Native fix: when under €1/day is left the web floors the per-day figure at €1 and says '380 days' for €380; native leaves that sentence out and keeps the over line. |
 
 ## E · History and the cycle close
 
@@ -102,7 +102,7 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 
 | | Feature | iOS | Android | Wave | Web functions | Notes |
 |---|---|---|---|---|---|---|
-| G1 | Plan: upcoming items, safe-to-spend per week, plan with AI | ⬜ to do | ⬜ to do | W2 | 8 |  |
+| G1 | Plan: upcoming items, safe-to-spend per week, plan with AI | ✅ done | ⬜ to do | W2 | 6 | Native 2026-10-22: the Plan tab (Money group) — safe to spend per week with the web's tone thresholds, the stat strip, the income-due line (upcoming income is left out of the weekly figure on purpose), Coming up (sorted, 'already passed', swipe to remove), Income coming / Planned expense forms, and 'Ask Jade to plan my month' (the web's question, into the Ask sheet). The upcoming table lives in the encrypted store. planCalc checked against plan_vectors.json (gen_plan_vectors.mjs runs the real JS; 7 scenarios incl. window edges, over budget, last day, fixed costs blended, cycle day 15; three mutants fail). NOT sent to the model: the context's 'Upcoming this cycle' line (privacy call), so the AI cannot see planned items yet. Not ported here: the Overview cascade hero's planned-outflow row (needs bank balances), the 2-days-before reminder (H4). |
 | G2 | Smart Shop: pantry, due dates, learning from receipts | ⬜ to do | ⬜ to do | W2 | 10 |  |
 | G3 | Portfolio: holdings, live quotes, purchase dates, sectors, value over time, returns | ⬜ to do | ⬜ to do | W3 | 33 |  Edge: `quotes`, `market`. |
 | G4 | Stock detail sheet and 'Jade's read' | ⬜ to do | ⬜ to do | W3 | 10 |  Edge: `stock-read`, `market`. |
@@ -161,7 +161,7 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 - **A6** (4): `rememberSession` `doLogout` `boot` `pageAccount`
 - **A7** (5): `normalizeCurrencies` `fixCurrenciesBtn` `fetchFxRates` `toBase` `setCurrency`
 - **A8** (10): `detectLang` `currentLang` `nameLoc` `plural` `t` `applyLang` `setLang` `languagePickerHTML` `rerenderAll` `checkStrings`
-- **A9** (9): `entKey` `entTier` `entRemaining` `loadEntitlement` `gateMsg` `handleGate` `tierMatrixHTML` `openPaywall` `paywallSoon`
+- **A9** (11): `planCardHtml` `pagePlan` `entKey` `entTier` `entRemaining` `loadEntitlement` `gateMsg` `handleGate` `tierMatrixHTML` `openPaywall` `paywallSoon`
 - **A10** (16): `modLabel` `modDesc` `enabledModules` `tabDef` `tierModules` `availableViews` `topLevelTabs` `groupOf` `renderTabs` `setPageChrome` `openGroup` `navPos` `playPageTransition` `setView` `pageModules` `toggleModule`
 - **B1** (19): `journeyPreset` `onbPick` `onbFixedRows` `onbFixedRefresh` `onbFixedAdd` `onbIncomePreview` `onbFixedPreview` `onbConnectPick` `onbPickSituation` `onbAskJade` `onbToggleModule` `onbVisible` `onbSaveState` `onbClearState` `startOnboarding` `onbRender` `onbNext` `onbBack` `onbFinalizeWrite`
 - **B2** (9): `setupState` `setupSave` `setupDefer` `setupDismiss` `setupNeeded` `renderSetupCard` `setupRails` `openSetupChecklist` `onbFinish`
@@ -190,7 +190,7 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 - **E2** (15): `closeCycle` `streak` `recapSeen` `recapMarkSeen` `pendingRecap` `recapCards` `recapReduced` `renderRecap` `moodLog` `moodPickerHtml` `saveMood` `recapNext` `recapPrev` `recapDismiss` `maybeRecap`
 - **F1** (30): `buildAIContext` `goToAI` `chatKey` `chatsKey` `chatUid` `loadChat` `saveChat` `convTitleFrom` `activeConv` `startNewChat` `switchChat` `deleteChat` `openChatListModal` `chatDayLabel` `chatTime` `chatEmptyState` `aiFieldLabel` `aiFmt` `aiDiffLines` `aiUndo` `renderAIChat` `pushAIMessage` `autoGrowChat` `askSuggestion` `clearChat` `runAIActions` `sendChat` `retryLastAnswer` `requestAnswer` `withTimeout`
 - **F2** (2): `nativeAI` `onDeviceReady`
-- **G1** (8): `planCardHtml` `pagePlan` `planCalc` `renderPlan` `openAddUpcomingModal` `saveUpcoming` `deleteUpcoming` `planWithAI`
+- **G1** (6): `planCalc` `renderPlan` `openAddUpcomingModal` `saveUpcoming` `deleteUpcoming` `planWithAI`
 - **G2** (10): `daysUntilDue` `pantryStatus` `renderShop` `medianGapDays` `logPantryBought` `markBought` `learnPantryFromReceipt` `deletePantryItem` `openAddPantryModal` `saveNewPantryItem`
 - **G3** (33): `fetchQuotes` `refreshPrices` `holdingCalc` `holdBuyDate` `holdDateConfirmed` `daysHeld` `heldLabel` `holdCagr` `holdDateLabel` `holdSincePayload` `holdSinceHtml` `marketEnabled` `loadMarketData` `ensureMarketHistory` `ensureMarketFundamentals` `fundType` `isFundLike` `hasStats` `secLabel` `sectorSplit` `divCardHtml` `drawDivChart` `sparkColor` `sparkCell` `drawSparklines` `portfolioSeries` `portfolioLineHtml` `drawPortfolioLine` `returnBarsHtml` `renderPortfolio` `openHoldingModal` `saveHolding` `deleteHolding`
 - **G4** (10): `stockDisplayName` `fmtBig` `sPct` `clampDesc` `statCells` `openStockDetail` `closeStockDetail` `trendShape` `getStockRead` `renderStockDetail`

@@ -1,0 +1,1047 @@
+{
+ "generatedFrom": "web/app.html planCalc + pauseThreshold + needsPause + openPauseMoment",
+ "scenarios": [
+  {
+   "name": "nothing planned",
+   "today": "2026-10-18",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-10-02",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-10-04",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t3",
+     "date": "2026-10-09",
+     "amount": 120.4,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t4",
+     "date": "2026-10-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    }
+   ],
+   "upcoming": [],
+   "probes": [
+    [
+     "out",
+     49.99
+    ],
+    [
+     "out",
+     50
+    ],
+    [
+     "out",
+     379
+    ],
+    [
+     "out",
+     380
+    ],
+    [
+     "out",
+     900
+    ],
+    [
+     "out",
+     2000
+    ],
+    [
+     "in",
+     5000
+    ]
+   ],
+   "expect": {
+    "budget": 1520,
+    "spent": 186.9,
+    "baseRemaining": 1333.1,
+    "upIn": 0,
+    "upOut": 0,
+    "safe": 1333.1,
+    "daysLeft": 14,
+    "weeksLeft": 2,
+    "perWeek": 666.55,
+    "endStr": "2026-10-31",
+    "inWindow": [],
+    "threshold": 380,
+    "pauses": [
+     {
+      "kind": "out",
+      "amount": 49.99,
+      "pauses": false
+     },
+     {
+      "kind": "out",
+      "amount": 50,
+      "pauses": false
+     },
+     {
+      "kind": "out",
+      "amount": 379,
+      "pauses": false
+     },
+     {
+      "kind": "out",
+      "amount": 380,
+      "pauses": true,
+      "days": 4,
+      "after": "€953"
+     },
+     {
+      "kind": "out",
+      "amount": 900,
+      "pauses": true,
+      "days": 9,
+      "after": "€433"
+     },
+     {
+      "kind": "out",
+      "amount": 2000,
+      "pauses": true,
+      "days": 21,
+      "after": "-€667"
+     },
+     {
+      "kind": "in",
+      "amount": 5000,
+      "pauses": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "income and a trip",
+   "today": "2026-10-18",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-10-02",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-10-04",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t3",
+     "date": "2026-10-09",
+     "amount": 120.4,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t4",
+     "date": "2026-10-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    }
+   ],
+   "upcoming": [
+    {
+     "id": "u1",
+     "kind": "in",
+     "label": "13th salary",
+     "amount": 1200,
+     "date": "2026-10-27",
+     "note": ""
+    },
+    {
+     "id": "u2",
+     "kind": "out",
+     "label": "Zadar weekend trip",
+     "amount": 250,
+     "date": "2026-10-23",
+     "note": ""
+    }
+   ],
+   "probes": [
+    [
+     "out",
+     49.99
+    ],
+    [
+     "out",
+     50
+    ],
+    [
+     "out",
+     379
+    ],
+    [
+     "out",
+     380
+    ],
+    [
+     "out",
+     900
+    ],
+    [
+     "out",
+     2000
+    ],
+    [
+     "in",
+     5000
+    ]
+   ],
+   "expect": {
+    "budget": 1520,
+    "spent": 186.9,
+    "baseRemaining": 1333.1,
+    "upIn": 1200,
+    "upOut": 250,
+    "safe": 1083.1,
+    "daysLeft": 14,
+    "weeksLeft": 2,
+    "perWeek": 541.55,
+    "endStr": "2026-10-31",
+    "inWindow": [
+     "u1",
+     "u2"
+    ],
+    "threshold": 380,
+    "pauses": [
+     {
+      "kind": "out",
+      "amount": 49.99,
+      "pauses": false
+     },
+     {
+      "kind": "out",
+      "amount": 50,
+      "pauses": false
+     },
+     {
+      "kind": "out",
+      "amount": 379,
+      "pauses": false
+     },
+     {
+      "kind": "out",
+      "amount": 380,
+      "pauses": true,
+      "days": 4,
+      "after": "€953"
+     },
+     {
+      "kind": "out",
+      "amount": 900,
+      "pauses": true,
+      "days": 9,
+      "after": "€433"
+     },
+     {
+      "kind": "out",
+      "amount": 2000,
+      "pauses": true,
+      "days": 21,
+      "after": "-€667"
+     },
+     {
+      "kind": "in",
+      "amount": 5000,
+      "pauses": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "window edges",
+   "today": "2026-10-18",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-10-02",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-10-04",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t3",
+     "date": "2026-10-09",
+     "amount": 120.4,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t4",
+     "date": "2026-10-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    }
+   ],
+   "upcoming": [
+    {
+     "id": "a",
+     "kind": "out",
+     "label": "Yesterday",
+     "amount": 40,
+     "date": "2026-10-17",
+     "note": ""
+    },
+    {
+     "id": "b",
+     "kind": "out",
+     "label": "Today",
+     "amount": 30,
+     "date": "2026-10-18",
+     "note": ""
+    },
+    {
+     "id": "c",
+     "kind": "out",
+     "label": "Last day",
+     "amount": 20,
+     "date": "2026-10-31",
+     "note": ""
+    },
+    {
+     "id": "d",
+     "kind": "out",
+     "label": "Next cycle",
+     "amount": 999,
+     "date": "2026-11-01",
+     "note": ""
+    },
+    {
+     "id": "e",
+     "kind": "in",
+     "label": "Refund",
+     "amount": "45.5",
+     "date": "2026-10-20",
+     "note": ""
+    }
+   ],
+   "probes": [
+    [
+     "out",
+     49.99
+    ],
+    [
+     "out",
+     50
+    ],
+    [
+     "out",
+     379
+    ],
+    [
+     "out",
+     380
+    ],
+    [
+     "out",
+     900
+    ],
+    [
+     "out",
+     2000
+    ],
+    [
+     "in",
+     5000
+    ]
+   ],
+   "expect": {
+    "budget": 1520,
+    "spent": 186.9,
+    "baseRemaining": 1333.1,
+    "upIn": 45.5,
+    "upOut": 50,
+    "safe": 1283.1,
+    "daysLeft": 14,
+    "weeksLeft": 2,
+    "perWeek": 641.55,
+    "endStr": "2026-10-31",
+    "inWindow": [
+     "b",
+     "c",
+     "e"
+    ],
+    "threshold": 380,
+    "pauses": [
+     {
+      "kind": "out",
+      "amount": 49.99,
+      "pauses": false
+     },
+     {
+      "kind": "out",
+      "amount": 50,
+      "pauses": false
+     },
+     {
+      "kind": "out",
+      "amount": 379,
+      "pauses": false
+     },
+     {
+      "kind": "out",
+      "amount": 380,
+      "pauses": true,
+      "days": 4,
+      "after": "€953"
+     },
+     {
+      "kind": "out",
+      "amount": 900,
+      "pauses": true,
+      "days": 9,
+      "after": "€433"
+     },
+     {
+      "kind": "out",
+      "amount": 2000,
+      "pauses": true,
+      "days": 21,
+      "after": "-€667"
+     },
+     {
+      "kind": "in",
+      "amount": 5000,
+      "pauses": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "over",
+   "today": "2026-10-25",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-10-02",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-10-04",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t3",
+     "date": "2026-10-09",
+     "amount": 120.4,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t4",
+     "date": "2026-10-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t5",
+     "date": "2026-10-20",
+     "amount": 1100,
+     "category": "shopping",
+     "merchant": "MediaMarkt"
+    }
+   ],
+   "upcoming": [
+    {
+     "id": "x",
+     "kind": "out",
+     "label": "Flights",
+     "amount": 600,
+     "date": "2026-10-28",
+     "note": ""
+    }
+   ],
+   "probes": [
+    [
+     "out",
+     49.99
+    ],
+    [
+     "out",
+     50
+    ],
+    [
+     "out",
+     379
+    ],
+    [
+     "out",
+     380
+    ],
+    [
+     "out",
+     900
+    ],
+    [
+     "out",
+     2000
+    ],
+    [
+     "in",
+     5000
+    ]
+   ],
+   "expect": {
+    "budget": 1520,
+    "spent": 1286.9,
+    "baseRemaining": 233.0999999999999,
+    "upIn": 0,
+    "upOut": 600,
+    "safe": -366.9000000000001,
+    "daysLeft": 7,
+    "weeksLeft": 1,
+    "perWeek": -366.9000000000001,
+    "endStr": "2026-10-31",
+    "inWindow": [
+     "x"
+    ],
+    "threshold": 380,
+    "pauses": [
+     {
+      "kind": "out",
+      "amount": 49.99,
+      "pauses": false
+     },
+     {
+      "kind": "out",
+      "amount": 50,
+      "pauses": false
+     },
+     {
+      "kind": "out",
+      "amount": 379,
+      "pauses": false
+     },
+     {
+      "kind": "out",
+      "amount": 380,
+      "pauses": true,
+      "days": 11,
+      "after": "-€147"
+     },
+     {
+      "kind": "out",
+      "amount": 900,
+      "pauses": true,
+      "days": 27,
+      "after": "-€667"
+     },
+     {
+      "kind": "out",
+      "amount": 2000,
+      "pauses": true,
+      "days": 60,
+      "after": "-€1767"
+     },
+     {
+      "kind": "in",
+      "amount": 5000,
+      "pauses": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "last day",
+   "today": "2026-10-31",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-10-02",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-10-04",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t3",
+     "date": "2026-10-09",
+     "amount": 120.4,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t4",
+     "date": "2026-10-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    }
+   ],
+   "upcoming": [
+    {
+     "id": "y",
+     "kind": "out",
+     "label": "Dinner",
+     "amount": 80,
+     "date": "2026-10-31",
+     "note": ""
+    }
+   ],
+   "probes": [
+    [
+     "out",
+     49.99
+    ],
+    [
+     "out",
+     50
+    ],
+    [
+     "out",
+     379
+    ],
+    [
+     "out",
+     380
+    ],
+    [
+     "out",
+     900
+    ],
+    [
+     "out",
+     2000
+    ],
+    [
+     "in",
+     5000
+    ]
+   ],
+   "expect": {
+    "budget": 1520,
+    "spent": 186.9,
+    "baseRemaining": 1333.1,
+    "upIn": 0,
+    "upOut": 80,
+    "safe": 1253.1,
+    "daysLeft": 1,
+    "weeksLeft": 1,
+    "perWeek": 1253.1,
+    "endStr": "2026-10-31",
+    "inWindow": [
+     "y"
+    ],
+    "threshold": 380,
+    "pauses": [
+     {
+      "kind": "out",
+      "amount": 49.99,
+      "pauses": false
+     },
+     {
+      "kind": "out",
+      "amount": 50,
+      "pauses": false
+     },
+     {
+      "kind": "out",
+      "amount": 379,
+      "pauses": false
+     },
+     {
+      "kind": "out",
+      "amount": 380,
+      "pauses": true,
+      "days": 1,
+      "after": "€953"
+     },
+     {
+      "kind": "out",
+      "amount": 900,
+      "pauses": true,
+      "days": 1,
+      "after": "€433"
+     },
+     {
+      "kind": "out",
+      "amount": 2000,
+      "pauses": true,
+      "days": 2,
+      "after": "-€667"
+     },
+     {
+      "kind": "in",
+      "amount": 5000,
+      "pauses": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "charts include fixed",
+   "today": "2026-10-18",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ],
+    "charts_include_fixed": true
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-10-02",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-10-04",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t3",
+     "date": "2026-10-09",
+     "amount": 120.4,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t4",
+     "date": "2026-10-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    }
+   ],
+   "upcoming": [
+    {
+     "id": "z",
+     "kind": "out",
+     "label": "Concert",
+     "amount": 95,
+     "date": "2026-10-24",
+     "note": ""
+    }
+   ],
+   "probes": [
+    [
+     "out",
+     49.99
+    ],
+    [
+     "out",
+     50
+    ],
+    [
+     "out",
+     379
+    ],
+    [
+     "out",
+     380
+    ],
+    [
+     "out",
+     900
+    ],
+    [
+     "out",
+     2000
+    ],
+    [
+     "in",
+     5000
+    ]
+   ],
+   "expect": {
+    "budget": 2300,
+    "spent": 966.9,
+    "baseRemaining": 1333.1,
+    "upIn": 0,
+    "upOut": 95,
+    "safe": 1238.1,
+    "daysLeft": 14,
+    "weeksLeft": 2,
+    "perWeek": 619.05,
+    "endStr": "2026-10-31",
+    "inWindow": [
+     "z"
+    ],
+    "threshold": 575,
+    "pauses": [
+     {
+      "kind": "out",
+      "amount": 49.99,
+      "pauses": false
+     },
+     {
+      "kind": "out",
+      "amount": 50,
+      "pauses": false
+     },
+     {
+      "kind": "out",
+      "amount": 379,
+      "pauses": false
+     },
+     {
+      "kind": "out",
+      "amount": 380,
+      "pauses": false
+     },
+     {
+      "kind": "out",
+      "amount": 900,
+      "pauses": true,
+      "days": 9,
+      "after": "€433"
+     },
+     {
+      "kind": "out",
+      "amount": 2000,
+      "pauses": true,
+      "days": 21,
+      "after": "-€667"
+     },
+     {
+      "kind": "in",
+      "amount": 5000,
+      "pauses": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "cycle day 15, small budget",
+   "today": "2026-11-03",
+   "profile": {
+    "income": 1300,
+    "invest_goal": 250,
+    "cycle_day": 15,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 900
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t6",
+     "date": "2026-10-20",
+     "amount": 30,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t7",
+     "date": "2026-11-01",
+     "amount": 22,
+     "category": "groceries",
+     "merchant": "BILLA"
+    }
+   ],
+   "upcoming": [
+    {
+     "id": "w",
+     "kind": "out",
+     "label": "Gift",
+     "amount": 60,
+     "date": "2026-11-14",
+     "note": ""
+    }
+   ],
+   "probes": [
+    [
+     "out",
+     49.99
+    ],
+    [
+     "out",
+     50
+    ],
+    [
+     "out",
+     379
+    ],
+    [
+     "out",
+     380
+    ],
+    [
+     "out",
+     900
+    ],
+    [
+     "out",
+     2000
+    ],
+    [
+     "in",
+     5000
+    ]
+   ],
+   "expect": {
+    "budget": 150,
+    "spent": 52,
+    "baseRemaining": 98,
+    "upIn": 0,
+    "upOut": 60,
+    "safe": 38,
+    "daysLeft": 12,
+    "weeksLeft": 1.7142857142857142,
+    "perWeek": 22.166666666666668,
+    "endStr": "2026-11-14",
+    "inWindow": [
+     "w"
+    ],
+    "threshold": 50,
+    "pauses": [
+     {
+      "kind": "out",
+      "amount": 49.99,
+      "pauses": false
+     },
+     {
+      "kind": "out",
+      "amount": 50,
+      "pauses": true,
+      "days": 6,
+      "after": "€48"
+     },
+     {
+      "kind": "out",
+      "amount": 379,
+      "pauses": true,
+      "days": 46,
+      "after": "-€281"
+     },
+     {
+      "kind": "out",
+      "amount": 380,
+      "pauses": true,
+      "days": 47,
+      "after": "-€282"
+     },
+     {
+      "kind": "out",
+      "amount": 900,
+      "pauses": true,
+      "days": 110,
+      "after": "-€802"
+     },
+     {
+      "kind": "out",
+      "amount": 2000,
+      "pauses": true,
+      "days": 245,
+      "after": "-€1902"
+     },
+     {
+      "kind": "in",
+      "amount": 5000,
+      "pauses": false
+     }
+    ]
+   }
+  }
+ ]
+}
