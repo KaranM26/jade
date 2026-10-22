@@ -1,0 +1,420 @@
+{
+ "generatedFrom": "web/app.html newCatKey + colDist + liveCatColors + nextCatColor + dedupeCatColors",
+ "random": 0.123456789,
+ "distances": [
+  {
+   "a": "#01785B",
+   "b": "#C5953B",
+   "d": 312.6086811014691
+  },
+  {
+   "a": "#749742",
+   "b": "#BB6546",
+   "d": 151.9990684079182
+  },
+  {
+   "a": "#000000",
+   "b": "#FFFFFF",
+   "d": 764.8339663572415
+  },
+  {
+   "a": "#3275B4",
+   "b": "#35AFC9",
+   "d": 121.27807342528986
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "empty",
+   "tx": [],
+   "custom": [],
+   "labels": [
+    "Pets",
+    "  Kids & School ",
+    "🐶",
+    "other",
+    "Groceries",
+    "Café Nero",
+    "a--b__c"
+   ],
+   "expect": {
+    "keys": [
+     [
+      "Pets",
+      "pets"
+     ],
+     [
+      "  Kids & School ",
+      "kids_school"
+     ],
+     [
+      "🐶",
+      "cat_4fzz"
+     ],
+     [
+      "other",
+      "other_2"
+     ],
+     [
+      "Groceries",
+      "groceries_2"
+     ],
+     [
+      "Café Nero",
+      "caf_nero"
+     ],
+     [
+      "a--b__c",
+      "a_b_c"
+     ]
+    ],
+    "live": [],
+    "next": "#01785B",
+    "nextSkipping": null,
+    "deduped": [],
+    "colors": []
+   }
+  },
+  {
+   "name": "twoLive",
+   "tx": [
+    {
+     "id": "xgroceries",
+     "date": "2026-10-01",
+     "amount": 10,
+     "category": "groceries",
+     "merchant": "M"
+    },
+    {
+     "id": "xeating_out",
+     "date": "2026-10-01",
+     "amount": 10,
+     "category": "eating_out",
+     "merchant": "M"
+    }
+   ],
+   "custom": [],
+   "labels": [
+    "Pets"
+   ],
+   "expect": {
+    "keys": [
+     [
+      "Pets",
+      "pets"
+     ]
+    ],
+    "live": [
+     "#BB6546",
+     "#749742"
+    ],
+    "next": "#35AFC9",
+    "nextSkipping": null,
+    "deduped": [],
+    "colors": []
+   }
+  },
+  {
+   "name": "collision",
+   "tx": [
+    {
+     "id": "xtravel",
+     "date": "2026-10-01",
+     "amount": 10,
+     "category": "travel",
+     "merchant": "M"
+    },
+    {
+     "id": "xpets",
+     "date": "2026-10-01",
+     "amount": 10,
+     "category": "pets",
+     "merchant": "M"
+    }
+   ],
+   "custom": [
+    {
+     "id": "c1",
+     "key": "pets",
+     "label": "Pets",
+     "color": "#01785B"
+    },
+    {
+     "id": "c2",
+     "key": "kids",
+     "label": "Kids",
+     "color": "#01785b"
+    }
+   ],
+   "labels": [
+    "Pets",
+    "Kids",
+    "pets 2"
+   ],
+   "expect": {
+    "keys": [
+     [
+      "Pets",
+      "pets_2"
+     ],
+     [
+      "Kids",
+      "kids_2"
+     ],
+     [
+      "pets 2",
+      "pets_2"
+     ]
+    ],
+    "live": [
+     "#01785B",
+     "#01785B",
+     "#01785B"
+    ],
+    "next": "#C66B89",
+    "nextSkipping": "#C66B89",
+    "deduped": [
+     {
+      "id": "c1",
+      "color": "#C66B89"
+     },
+     {
+      "id": "c2",
+      "color": "#35AFC9"
+     }
+    ],
+    "colors": [
+     [
+      "pets",
+      "#C66B89"
+     ],
+     [
+      "kids",
+      "#35AFC9"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "customsShare",
+   "tx": [
+    {
+     "id": "xgroceries",
+     "date": "2026-10-01",
+     "amount": 10,
+     "category": "groceries",
+     "merchant": "M"
+    }
+   ],
+   "custom": [
+    {
+     "id": "a",
+     "key": "a",
+     "label": "A",
+     "color": "#3275B4"
+    },
+    {
+     "id": "b",
+     "key": "b",
+     "label": "B",
+     "color": "#3275B4"
+    },
+    {
+     "id": "c",
+     "key": "c",
+     "label": "C"
+    }
+   ],
+   "labels": [
+    "A"
+   ],
+   "expect": {
+    "keys": [
+     [
+      "A",
+      "a_2"
+     ]
+    ],
+    "live": [
+     "#749742",
+     "#3275B4",
+     "#3275B4",
+     "#8A917D"
+    ],
+    "next": "#01785B",
+    "nextSkipping": "#01785B",
+    "deduped": [
+     {
+      "id": "b",
+      "color": "#01785B"
+     },
+     {
+      "id": "c",
+      "color": "#C66B89"
+     }
+    ],
+    "colors": [
+     [
+      "a",
+      "#3275B4"
+     ],
+     [
+      "b",
+      "#01785B"
+     ],
+     [
+      "c",
+      "#C66B89"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "suffixes",
+   "tx": [],
+   "custom": [
+    {
+     "id": "p1",
+     "key": "pets",
+     "label": "Pets",
+     "color": "#01785B"
+    },
+    {
+     "id": "p2",
+     "key": "pets_2",
+     "label": "Pets",
+     "color": "#C5953B"
+    }
+   ],
+   "labels": [
+    "Pets",
+    "pets_2"
+   ],
+   "expect": {
+    "keys": [
+     [
+      "Pets",
+      "pets_3"
+     ],
+     [
+      "pets_2",
+      "pets_2_2"
+     ]
+    ],
+    "live": [
+     "#01785B",
+     "#C5953B"
+    ],
+    "next": "#35AFC9",
+    "nextSkipping": "#35AFC9",
+    "deduped": [],
+    "colors": [
+     [
+      "pets",
+      "#01785B"
+     ],
+     [
+      "pets_2",
+      "#C5953B"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "allTaken",
+   "tx": [
+    {
+     "id": "xeating_out",
+     "date": "2026-10-01",
+     "amount": 10,
+     "category": "eating_out",
+     "merchant": "M"
+    },
+    {
+     "id": "xgroceries",
+     "date": "2026-10-01",
+     "amount": 10,
+     "category": "groceries",
+     "merchant": "M"
+    },
+    {
+     "id": "xsubscriptions",
+     "date": "2026-10-01",
+     "amount": 10,
+     "category": "subscriptions",
+     "merchant": "M"
+    },
+    {
+     "id": "xshopping",
+     "date": "2026-10-01",
+     "amount": 10,
+     "category": "shopping",
+     "merchant": "M"
+    },
+    {
+     "id": "xtravel",
+     "date": "2026-10-01",
+     "amount": 10,
+     "category": "travel",
+     "merchant": "M"
+    },
+    {
+     "id": "xfitness",
+     "date": "2026-10-01",
+     "amount": 10,
+     "category": "fitness",
+     "merchant": "M"
+    },
+    {
+     "id": "xgambling",
+     "date": "2026-10-01",
+     "amount": 10,
+     "category": "gambling",
+     "merchant": "M"
+    },
+    {
+     "id": "xgaming",
+     "date": "2026-10-01",
+     "amount": 10,
+     "category": "gaming",
+     "merchant": "M"
+    },
+    {
+     "id": "xgifting",
+     "date": "2026-10-01",
+     "amount": 10,
+     "category": "gifting",
+     "merchant": "M"
+    },
+    {
+     "id": "xother",
+     "date": "2026-10-01",
+     "amount": 10,
+     "category": "other",
+     "merchant": "M"
+    }
+   ],
+   "custom": [],
+   "labels": [],
+   "expect": {
+    "keys": [],
+    "live": [
+     "#BB6546",
+     "#749742",
+     "#9862A4",
+     "#C66B89",
+     "#01785B",
+     "#3275B4",
+     "#C5953B",
+     "#35AFC9",
+     "#8F5F7E",
+     "#8494A8"
+    ],
+    "next": "#01785B",
+    "nextSkipping": null,
+    "deduped": [],
+    "colors": []
+   }
+  }
+ ]
+}

@@ -39,11 +39,15 @@ public struct JadeDB: Sendable {
 }
 
 public struct CustomCategory: Codable, Sendable, Equatable {
+    public var id: String?
     public var key: String
     public var label: String
     public var keywords: [String]?
-    public init(key: String, label: String, keywords: [String]? = nil) {
-        self.key = key; self.label = label; self.keywords = keywords
+    /// C7: the user's emoji and one of `CustomCategories.palette` (nil draws grey).
+    public var emoji: String?
+    public var color: String?
+    public init(key: String, label: String, keywords: [String]? = nil, emoji: String? = nil, color: String? = nil, id: String? = nil) {
+        self.key = key; self.label = label; self.keywords = keywords; self.emoji = emoji; self.color = color; self.id = id
     }
 }
 

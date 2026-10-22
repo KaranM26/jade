@@ -1,4 +1,5 @@
 import SwiftUI
+import JadeCore
 import CoreText
 
 /// One theme, decided 2026-10-21: light is Zest, dark is Garden Party, the type is
@@ -112,6 +113,16 @@ extension Jade {
     static let smallerCategories = dyn(light: 0xB7BCC4, dark: 0x6E7480)
     static func category(_ key: String?) -> Color {
         guard let key else { return smallerCategories }
-        return categoryColors[key] ?? otherCategory
+        if let c = categoryColors[key] { return c }
+        guard let hex = CategoryRegistry.custom(key)?.color?.uppercased(), let v = UInt32(hex.dropFirst(), radix: 16) else { return otherCategory }
+        // a palette slot is a built-in's light hue: borrow that built-in's dark step too
+        if let twin = CustomCategories.palette.firstIndex(of: hex).flatMap({ i in Self.slotTwin[CustomCategories.palette[i]] }) { return twin }
+        return dyn(light: v, dark: v)
     }
+    /// Each palette slot → the built-in that owns its light hue (and so its dark one).
+    static let slotTwin: [String: Color] = [
+        "#01785B": categoryColors["travel"]!, "#C5953B": categoryColors["gambling"]!, "#9862A4": categoryColors["subscriptions"]!,
+        "#749742": categoryColors["groceries"]!, "#3275B4": categoryColors["fitness"]!, "#BB6546": categoryColors["eating_out"]!,
+        "#35AFC9": categoryColors["gaming"]!, "#C66B89": categoryColors["shopping"]!,
+    ]
 }

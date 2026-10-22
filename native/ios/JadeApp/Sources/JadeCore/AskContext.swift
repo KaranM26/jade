@@ -138,7 +138,7 @@ extension Categories {
     public static func label(_ key: String) -> String {
         ["eating_out": "Eating out", "groceries": "Groceries", "subscriptions": "Subscriptions",
          "shopping": "Shopping", "travel": "Travel", "fitness": "Fitness", "gambling": "Gambling",
-         "gaming": "Gaming", "gifting": "Gifting", "other": "Other"][key] ?? key
+         "gaming": "Gaming", "gifting": "Gifting", "other": "Other"][key] ?? CategoryRegistry.custom(key)?.label ?? key
     }
 }
 
