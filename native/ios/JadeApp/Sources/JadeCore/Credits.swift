@@ -59,6 +59,7 @@ public enum Credits {
         if let raw = db.creditRules[key], let k = CreditKind(rawValue: raw) {
             return Guess(kind: k, category: k.isMoneyBack ? category(for: k, name: name, amount: amount, date: date, db: db) : nil, sure: true)
         }
+        if db.debtLinks[key] != nil { return Guess(kind: .debt, category: nil, sure: true) }     // a sender linked to a debt
         if let h = holder, isHolder(low, h) { return Guess(kind: .transfer, category: nil, sure: true) }
         if hits(transferWords) { return Guess(kind: .transfer, category: nil, sure: true) }
         if hits(debtWords) { return Guess(kind: .debt, category: nil, sure: true) }
@@ -117,7 +118,10 @@ extension JadeDB {
     /// each row's id, date, amount and source. `category` applies to money back (nil: guessed
     /// per row). `remember` writes the sender's rule — only for decisions the user made.
     public func settingCreditKind(ids: Set<String>, _ kind: CreditKind, category: String? = nil, remember: Bool = false) throws -> JadeDB {
-        guard !ids.isEmpty else { return self }
+        // nothing eligible (unknown ids, or rows a debt link owns): the store is left as it is
+        let movable = incomes.contains { ids.contains($0.id) && $0.debtLinked == nil }
+            || transactions.contains { ids.contains($0.id) && $0.debtLinked == nil && $0.amount < 0 }
+        guard movable else { return self }
         let me = self
         return try JadeDB(plaintext: StoreWrite.apply(to: plaintext) { o in
             var tx = Self.table(o, "transactions"), inc = Self.table(o, "incomes")

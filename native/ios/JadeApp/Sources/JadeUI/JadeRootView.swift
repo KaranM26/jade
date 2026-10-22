@@ -36,6 +36,8 @@ public struct JadeRootView: View {
     // Flow 06
     /// One value, so the cover can never be built with a row and no cards.
     @State private var recap: PendingRecap?
+    /// C8: senders picked in Find & edit, waiting for a debt to feed.
+    @State private var debtKeys: DebtKeys?
     /// DEBUG: `-JadeReceiptFile <path>` opens the receipt scanner on that file at launch.
     @State private var receiptFile: URL? = Self.debugFile("-JadeReceiptFile")
     /// DEBUG: `-JadeImportFile <path>` opens the importer on that file at launch.
@@ -181,7 +183,9 @@ public struct JadeRootView: View {
             NavigationStack {
                 FindEditScreen(revision: revision,
                                onSetCategory: { ids, k in
+                                   let keys = ((try? DeviceStore.load()) ?? nil)?.transactions.filter { ids.contains($0.id) && $0.amount > 0 }.map { Corrections.key($0.merchant) } ?? []
                                    if write({ try $0.settingCategory(rows: ids, to: k) }) {
+                                       contribute(Set(keys).map { ($0, k) })
                                        show("Set \(ids.count) expense\(ids.count == 1 ? "" : "s") to \(Categories.label(k)) (remembered).")
                                    }
                                },
@@ -191,6 +195,7 @@ public struct JadeRootView: View {
                                        show("\(on ? "Not counting" : "Now counting") \(ids.count - skipped) item\(ids.count - skipped == 1 ? "" : "s").\(skipped > 0 ? " \(skipped) linked to a debt left as they were." : "")")
                                    }
                                },
+                               onSendToDebt: { keys in debtKeys = DebtKeys(keys: keys) },
                                onSetKind: { ids, k in
                                    if write({ try $0.settingCreditKind(ids: ids, k, remember: true) }) {
                                        show("Filed \(ids.count) as \(k.label.lowercased())\(k.isExcluded ? ", not counted" : ""). \(Brand.name) will do the same for these senders from now on.")
@@ -199,6 +204,24 @@ public struct JadeRootView: View {
                                onClose: { findEditing = false })
             }
             .overlay(alignment: .bottom) { bannerLayer(bottom: 72) }
+            .sheet(item: $debtKeys) { dk in
+                NavigationStack {
+                    SendToDebtSheet(keys: dk.keys, onLink: { id, newLabel, start, owed in
+                        debtKeys = nil
+                        var consumed = 0, name = newLabel ?? ""
+                        if write({ db in
+                            var target = id
+                            var next = db
+                            if target == nil, let l = newLabel { let made = try db.addingDebt(label: l, amount: start, owed: owed); next = made.db; target = made.id }
+                            guard let t = target else { return db }
+                            name = next.debts.first { $0.id == t }?.label ?? name
+                            let r = try next.linkingSenders(dk.keys, to: t); consumed = r.consumed; return r.db
+                        }) {
+                            show("Linked to \(name): \(consumed) transfer\(consumed == 1 ? "" : "s") moved the debt, and future ones will too.")
+                        }
+                    }, onCancel: { debtKeys = nil })
+                }
+            }
             .animation(.snappy, value: banner)
         }
         .overlay(alignment: .bottom) { bannerLayer(bottom: 96) }
@@ -265,6 +288,7 @@ public struct JadeRootView: View {
         guard category != t.current, let fresh = try? DeviceStore.load() else { return }
         let snap = fresh.merchantSnapshot(key: t.key, label: t.label)
         if write({ try $0.settingMerchantCategory(key: t.key, to: category) }) {
+            contribute([(t.key, category)])
             show("Saved. \(Brand.name) will put \(t.label) in \(Categories.label(category)) from now on.") {
                 if write({ try $0.restoring(snap) }) { show("Put \(t.label) back.") }
             }
@@ -343,18 +367,27 @@ public struct JadeRootView: View {
         }
     }
 
-    /// C3: after an import or a sync, the AI files what the phone could not — merchants still
-    /// in "other" and money in nobody has decided. Only when signed in; a gate or a network
-    /// failure says nothing (the review card and Find & edit still do it by hand).
+    /// C3: after an import or a sync, files what the import could not — merchants still in
+    /// "other" and money in nobody has decided: the crowd's cached answers, then Apple's
+    /// on-device model (works signed out, sends nothing), then the edge function for what
+    /// is left when signed in. A gate or network failure says nothing (the review card and
+    /// Find & edit still do it by hand).
     func autoCategorize() async {
-        guard sampleModel == nil, bank.session != nil, let db = (try? DeviceStore.load()) ?? nil,
-              !Categorize.pending(db).isEmpty else { return }
-        guard let out = try? await Categorize.run(db: db, client: bank.client), !out.summary.isEmpty,
+        guard sampleModel == nil, let db = (try? DeviceStore.load()) ?? nil, !Categorize.pending(db).isEmpty else { return }
+        guard let out = try? await Categorize.run(db: db, client: bank.session != nil ? bank.client : nil, local: OnDeviceCategorizer()),
               let fresh = (try? DeviceStore.load()) ?? nil, fresh.plaintext == db.plaintext   // nothing changed meanwhile
         else { return }
         do { try DeviceStore.save(out.db) } catch { return }
         reloadFromStore()
         show(out.summary.sentence() + " Change anything in Find & edit.")
+    }
+
+    /// C2: a category the USER set, offered to the crowd — filtered here (people, the user's
+    /// own name, only built-in categories, only while sharing is on) and again on the server.
+    func contribute(_ items: [(String, String)]) {
+        guard bank.session != nil, let db = (try? DeviceStore.load()) ?? nil else { return }
+        let client = bank.client
+        Task { await Crowd.contribute(items.map { (key: $0.0, category: $0.1) }, db: db, client: client) }
     }
 
     /// Flow 06: close every cycle that ended since the last open (each written once, never
@@ -409,7 +442,7 @@ public struct JadeRootView: View {
                 BrokenStore(why: why) { replacing = true }
             }
         case .settings:
-            SettingsScreen(hasStore: DeviceStore.hasStore, bank: bank,
+            SettingsScreen(hasStore: DeviceStore.hasStore, bank: bank, revision: revision, write: { write($0) },
                            onConnect: { bank.begin(); connecting = true },
                            onImport: { importingStatement = true },
                            onReplace: { replacing = true },
@@ -461,6 +494,8 @@ struct BrokenStore: View {
 struct SettingsScreen: View {
     let hasStore: Bool
     let bank: BankModel
+    var revision = 0
+    var write: ((JadeDB) throws -> JadeDB) -> Bool = { _ in false }
     let onConnect: () -> Void
     let onImport: () -> Void
     let onReplace: () -> Void
@@ -473,6 +508,18 @@ struct SettingsScreen: View {
                 // A bank needs a budget to land in: until Flow 01 is native, the
                 // profile comes from an imported backup, so the rail waits for one.
                 if hasStore { BankConnectionsSection(model: bank, onAdd: onConnect) }
+                if hasStore {
+                    Section {
+                        NavigationLink("Debts") { DebtsScreen(revision: revision, write: write) }
+                    }
+                    Section {
+                        Toggle("Help other \(Brand.name) users", isOn: Binding(
+                            get: { ((try? DeviceStore.load()) ?? nil)?.sharesMerchants ?? true },
+                            set: { on in _ = write { try $0.settingSharesMerchants(on) } }))
+                    } footer: {
+                        Text("When you put a shop in a category yourself, its name and that category are shared, so other people's imports land right. Never amounts, dates, people, or your name; a name is only published once several devices agree.")
+                    }
+                }
                 Section("Data") {
                     if hasStore {
                         Button("Import a statement", action: onImport)
@@ -562,3 +609,6 @@ private extension View {
         #endif
     }
 }
+
+/// Senders on their way to a debt (an `Identifiable` for the sheet).
+struct DebtKeys: Identifiable { let keys: Set<String>; var id: String { keys.sorted().joined(separator: "|") } }

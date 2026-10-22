@@ -68,10 +68,10 @@
         "ios": "done", "note": "Classifier, checked against classify_vectors.json. The crowd step is a hook with no data (C2)." },
       { "id": "C2", "feature": "Community merchant dictionary (k-anonymous contribution)", "wave": "W1", "edge": ["merchant-dict"],
         "fns": ["contributeMerchants", "toggleShareMerchants"], "patterns": ["^(load|save)Mdict$", "^mdict"],
-        "ios": "todo" },
+        "ios": "done", "note": "Native (2026-10-22): crowd answers cached in the ENCRYPTED store (web: plain localStorage), looked up before any AI when signed in, fed to classify(). Contributions only from user-set built-in categories, never a person (any money-in sender, debt link, credit rule) or the user name; Settings toggle (default on, as the web). merchant-dict whitelist had a stray residence permit category: removed (redeploy)." },
       { "id": "C3", "feature": "AI categorisation and reconcile", "wave": "W1", "edge": ["categorize"],
         "fns": ["aiReconcile", "maybeAutoCategorize", "categorizeOnDevice"],
-        "ios": "partial", "note": "Native (2026-10-22): after an import or a bank sync, when signed in, the categorize edge function files what the phone could not: expense merchants still in other, and undecided money in. Answers validated (unknown categories/types/indices change nothing); categories write merchant rules as the web does; credit kinds never write a rule unless the USER chooses. Money in is no longer all income (Karan, 2026-10-22): income / refund / paid back / own transfer / loan or debt; refunds and friends paying back are negative rows that reduce their category in the cycle they arrive; transfers and debts kept, not counted. The phone decides first (credit_rules, own name, bank words, a shop the user buys from); the account holder name is NOT sent (the web sends it). Prompt extended with refund, reimbursement and debt types (needs a redeploy). NOT done: categorizeOnDevice (Apple on-device model) and the community-dictionary pre-pass (C2)." },
+        "ios": "done", "note": "Native (2026-10-22): after an import or a bank sync, when signed in, the categorize edge function files what the phone could not: expense merchants still in other, and undecided money in. Answers validated (unknown categories/types/indices change nothing); categories write merchant rules as the web does; credit kinds never write a rule unless the USER chooses. Money in is no longer all income (Karan, 2026-10-22): income / refund / paid back / own transfer / loan or debt; refunds and friends paying back are negative rows that reduce their category in the cycle they arrive; transfers and debts kept, not counted. The phone decides first (credit_rules, own name, bank words, a shop the user buys from); the account holder name is NOT sent (the web sends it). Prompt extended with refund, reimbursement and debt types (needs a redeploy). On-device (2026-10-22): Apple model first, works signed out, separate money-in/out type vocabularies, other listed first (a small model anchors on the first key: with eating_out first it put OBB rail in eating out). Probed on the Mac: 6/6 shops right; the simulator model service fails (promptTemplateNotFound) and falls through cleanly." },
       { "id": "C4", "feature": "Find & edit, and bulk categorise / exclude", "wave": "W1",
         "fns": ["rowKeyTX", "rowKeyINC", "openManageTxModal", "mtxSyncApply", "merchantGroups", "merchantExcluded", "toggleMerchantExcluded", "openCategorizeModal", "setMerchantCategory"], "patterns": ["^manage[A-Z]", "^renderManageTxList$"],
         "ios": "partial", "note": "Native v1 (2026-10-22): History → Find & edit lists every expense and income, searchable, multi-select; Set category (a rule per merchant), Don't count / Count (a merchant rule only when every row of it was picked; debt-linked rows left alone). Exclude rules re-applied after every import, bank sync, receipt and manual entry (applyExcludeRules). JadeCore/Corrections.swift, CorrectionsTests. NOT done: the all-merchants grouped view (openCategorizeModal without onlyUnplaced) and select-all." },
@@ -86,7 +86,7 @@
         "ios": "partial", "note": "Read and counted in totals; cannot be created or edited." },
       { "id": "C8", "feature": "Debt links: a person's transfers feed a debt", "wave": "W2",
         "fns": ["debtLinkMap", "allLinkedKeys", "debtLinkPreview", "applyDebtLinks", "linkSenderToDebt", "unlinkSender", "openSendToDebtModal", "chooseDebtForLink", "openLinkSenderModal", "confirmLinkSender"],
-        "ios": "todo" }
+        "ios": "done", "note": "Native (2026-10-22): Find & edit → More → Send to a debt (existing or new; a new one asks what was owed before). Debts go BOTH ways (direction owe/owed; the web only has owe). Linked rows replayed in DATE order (the web does all money out then all money in, losing a repayment that precedes its loan). Linked senders are a debt at the next import, never contributed to the crowd." }
     ]},
     { "id": "D", "title": "Overview", "rows": [
       { "id": "D1", "feature": "Budget, cycles and totals", "wave": "W1",
@@ -166,7 +166,7 @@
         "ios": "todo" },
       { "id": "G11", "feature": "Debt: balances to pay down", "wave": "W2",
         "fns": ["debtTotal", "renderDebt", "openAddDebtModal", "saveNewDebt", "adjustDebt", "applyDebtDelta", "deleteDebt"],
-        "ios": "todo" }
+        "ios": "partial", "note": "Native (2026-10-22): Settings → Debts: you owe / owed to you, per-debt balance, repayment, borrowed/lent more, remove, linked-sender chips (unlink). Not done: the web module page and charts." }
     ]},
     { "id": "H", "title": "Settings and personalisation", "rows": [
       { "id": "H1", "feature": "Settings hub and pages: profile, budget, fixed costs, about, legal", "wave": "W1",

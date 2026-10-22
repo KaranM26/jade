@@ -12,9 +12,9 @@ Function counts show the size of each feature; they are not effort estimates.
 
 | | Rows | Web functions |
 |---|---|---|
-| ✅ done | 9 | 84 |
-| 🟡 partial | 23 | 263 |
-| ⬜ to do | 24 | 283 |
+| ✅ done | 12 | 103 |
+| 🟡 partial | 23 | 267 |
+| ⬜ to do | 21 | 260 |
 | 🔒 blocked | 1 | 2 |
 | **Total** | **57** | **632** |
 
@@ -62,13 +62,13 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 | | Feature | iOS | Android | Wave | Web functions | Notes |
 |---|---|---|---|---|---|---|
 | C1 | Classification engine (rules → crowd → custom → keywords → MCC) | ✅ done | ⬜ to do | W1 | 9 | Classifier, checked against classify_vectors.json. The crowd step is a hook with no data (C2). |
-| C2 | Community merchant dictionary (k-anonymous contribution) | ⬜ to do | ⬜ to do | W1 | 6 |  Edge: `merchant-dict`. |
-| C3 | AI categorisation and reconcile | 🟡 partial | ⬜ to do | W1 | 3 | Native (2026-10-22): after an import or a bank sync, when signed in, the categorize edge function files what the phone could not: expense merchants still in other, and undecided money in. Answers validated (unknown categories/types/indices change nothing); categories write merchant rules as the web does; credit kinds never write a rule unless the USER chooses. Money in is no longer all income (Karan, 2026-10-22): income / refund / paid back / own transfer / loan or debt; refunds and friends paying back are negative rows that reduce their category in the cycle they arrive; transfers and debts kept, not counted. The phone decides first (credit_rules, own name, bank words, a shop the user buys from); the account holder name is NOT sent (the web sends it). Prompt extended with refund, reimbursement and debt types (needs a redeploy). NOT done: categorizeOnDevice (Apple on-device model) and the community-dictionary pre-pass (C2). Edge: `categorize`. |
+| C2 | Community merchant dictionary (k-anonymous contribution) | ✅ done | ⬜ to do | W1 | 6 | Native (2026-10-22): crowd answers cached in the ENCRYPTED store (web: plain localStorage), looked up before any AI when signed in, fed to classify(). Contributions only from user-set built-in categories, never a person (any money-in sender, debt link, credit rule) or the user name; Settings toggle (default on, as the web). merchant-dict whitelist had a stray residence permit category: removed (redeploy). Edge: `merchant-dict`. |
+| C3 | AI categorisation and reconcile | ✅ done | ⬜ to do | W1 | 3 | Native (2026-10-22): after an import or a bank sync, when signed in, the categorize edge function files what the phone could not: expense merchants still in other, and undecided money in. Answers validated (unknown categories/types/indices change nothing); categories write merchant rules as the web does; credit kinds never write a rule unless the USER chooses. Money in is no longer all income (Karan, 2026-10-22): income / refund / paid back / own transfer / loan or debt; refunds and friends paying back are negative rows that reduce their category in the cycle they arrive; transfers and debts kept, not counted. The phone decides first (credit_rules, own name, bank words, a shop the user buys from); the account holder name is NOT sent (the web sends it). Prompt extended with refund, reimbursement and debt types (needs a redeploy). On-device (2026-10-22): Apple model first, works signed out, separate money-in/out type vocabularies, other listed first (a small model anchors on the first key: with eating_out first it put OBB rail in eating out). Probed on the Mac: 6/6 shops right; the simulator model service fails (promptTemplateNotFound) and falls through cleanly. Edge: `categorize`. |
 | C4 | Find & edit, and bulk categorise / exclude | 🟡 partial | ⬜ to do | W1 | 16 | Native v1 (2026-10-22): History → Find & edit lists every expense and income, searchable, multi-select; Set category (a rule per merchant), Don't count / Count (a merchant rule only when every row of it was picked; debt-linked rows left alone). Exclude rules re-applied after every import, bank sync, receipt and manual entry (applyExcludeRules). JadeCore/Corrections.swift, CorrectionsTests. NOT done: the all-merchants grouped view (openCategorizeModal without onlyUnplaced) and select-all. |
 | C5 | Inline category control with undo (Flow 04) | ✅ done | ⬜ to do | W1 | 6 | Native (2026-10-22): tap any History row → category sheet (current ticked) → every row from that merchant retagged + merchant_rules written, so the next import lands right (seen on the simulator: a re-imported MUELLER row previewed as Shopping). Banner with Undo restores each row and the previous rule. Don't count / Count these again in the same sheet. |
 | C6 | Review card for uncategorised rows (Flow 04) | ✅ done | ⬜ to do | W1 | 4 | Native (2026-10-22): Overview card when this cycle has >= 5 unplaced rows or >= 10% of spend unplaced; Sort them out opens the per-merchant sheet (biggest first, count and total shown); Later hides it until the transaction count grows. Seen on the simulator with 6 rows / EUR 56. |
 | C7 | Custom categories: create, colour, delete | 🟡 partial | ⬜ to do | W1 | 10 | Read and counted in totals; cannot be created or edited. |
-| C8 | Debt links: a person's transfers feed a debt | ⬜ to do | ⬜ to do | W2 | 10 |  |
+| C8 | Debt links: a person's transfers feed a debt | ✅ done | ⬜ to do | W2 | 10 | Native (2026-10-22): Find & edit → More → Send to a debt (existing or new; a new one asks what was owed before). Debts go BOTH ways (direction owe/owed; the web only has owe). Linked rows replayed in DATE order (the web does all money out then all money in, losing a repayment that precedes its loan). Linked senders are a debt at the next import, never contributed to the crowd. |
 
 ## D · Overview
 
@@ -112,7 +112,7 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 | G8 | Price targets and the delivery ladder | ⬜ to do | ⬜ to do | W3 | 65 | Rung B decided native (background-context store wall, 2026-09-05). |
 | G9 | Subscriptions audit | ⬜ to do | ⬜ to do | W2 | 6 |  |
 | G10 | Savings / net position, balances, projection, the money tree | ⬜ to do | ⬜ to do | W2 | 19 |  |
-| G11 | Debt: balances to pay down | ⬜ to do | ⬜ to do | W2 | 7 |  |
+| G11 | Debt: balances to pay down | 🟡 partial | ⬜ to do | W2 | 7 | Native (2026-10-22): Settings → Debts: you owe / owed to you, per-debt balance, repayment, borrowed/lent more, remove, linked-sender chips (unlink). Not done: the web module page and charts. |
 
 ## H · Settings and personalisation
 

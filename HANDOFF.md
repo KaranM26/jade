@@ -2,6 +2,15 @@
 
 _Last updated: 2026-10-22._
 
+> **▶ 2026-10-22 (late): DEBT LINKS (C8) + DEBTS (G11) + CROWD DICTIONARY (C2) + ON-DEVICE CATEGORISING.**
+> C3 now runs crowd → Apple on-device model → cloud; on-device works signed OUT and sends nothing. Debts go both ways
+> (`direction` owe/owed); Find & edit → More → Send to a debt; Settings → Debts. Crowd cache is in the encrypted store;
+> contributions never include people. Native fixes: debt links replay in date order (web loses a repayment that
+> precedes its loan); "other" first in the on-device schema (with eating_out first the model mislabelled ÖBB/Mueller).
+> On-device verified on the Mac host (6/6 shops right); the simulator's model service fails and falls through.
+> 148 tests. **Deploy needed:** `supabase functions deploy merchant-dict` (stray "residence permit" removed) and
+> `categorize` (from earlier). **Next:** the sign-in test (statement.pdf) now also exercises C2 + C3 cloud.
+
 > **▶ 2026-10-22: MONEY IN IS NOT ALL INCOME + AI CATEGORISE (C3).** Decided with Karan: a credit is **income**,
 > a **refund** (a shop paying back), **paid back** (a friend's share of something paid for them), an **own
 > transfer**, or a **loan or debt**. Refund and paid back REDUCE the category they pay back, in the cycle they

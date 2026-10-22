@@ -1,0 +1,129 @@
+import Testing
+import Foundation
+@testable import JadeCore
+
+// C8 debt links (both directions), C2 the crowd dictionary, and the C3 pipeline's order:
+// crowd → the phone → the cloud, with the phone's answers validated like the cloud's.
+
+struct DebtsCrowdTests {
+    static func db(tx: String = "", inc: String = "", extra: String = "", profile: String = "") throws -> JadeDB {
+        try JadeDB(plaintext: Data(#"{"profiles":[{"id":"p","income":2600,"invest_goal":0,"cycle_day":1,"currency":"EUR","display_name":"Karan Mody"\#(profile)}],"transactions":[\#(tx)],"incomes":[\#(inc)]\#(extra)}"#.utf8))
+    }
+    static let oct = CycleBounds.offset(0, cycleDay: 1, today: CalendarDay(year: 2026, month: 10, day: 22))
+    static func totals(_ d: JadeDB) -> CycleTotals {
+        Cycle.totals(transactions: d.transactions, income: d.incomes, bounds: oct, budget: Budget(profile: d.profile!))
+    }
+
+    // MARK: C8
+
+    @Test("I owe them: their money in grows the debt, my money out repays it; neither is income or spending")
+    func owe() throws {
+        let d = try Self.db(tx: #"{"id":"o1","date":"2026-10-05","merchant":"Bruder Max","amount":100,"category":"gifting"}"#,
+                            inc: #"{"id":"i1","date":"2026-10-02","amount":500,"label":"Bruder Max"}"#)
+        let (made, id) = try d.addingDebt(label: "Max", amount: 0, owed: false)
+        #expect(made.debtLinkPreview(keys: [Corrections.key("Bruder Max")]) == (2, 600))
+        let (out, n) = try made.linkingSenders([Corrections.key("Bruder Max")], to: id)
+        #expect(n == 2)
+        let debt = try #require(out.debts.first)
+        #expect(debt.principal == 500 && debt.balance == 400)                       // borrowed 500, repaid 100
+        #expect(Self.totals(out).spent == 0 && Self.totals(out).income == 0)
+        #expect(out.incomes.first?.kind == "debt" && out.incomes.first?.debtLinked == id)
+        // idempotent: running again changes nothing
+        #expect(try out.applyingDebtLinks().plaintext == out.plaintext)
+        // and a later transfer from Max feeds it automatically
+        let later = try out.inserting(transactions: [], incomes: [NewIncome(date: "2026-10-20", label: "BRUDER MAX", amount: 50)], userID: nil).afterInsert()
+        #expect(later.debts.first?.balance == 450 && later.debts.first?.principal == 550)
+    }
+
+    @Test("they owe me: my money out is lending more, their money in pays it back — down to zero, never below")
+    func owed() throws {
+        let d = try Self.db(tx: #"{"id":"o1","date":"2026-10-05","merchant":"Anna Huber","amount":200,"category":"other"}"#,
+                            inc: [#"{"id":"i1","date":"2026-10-12","amount":150,"label":"Anna Huber"}"#,
+                                  #"{"id":"i2","date":"2026-10-15","amount":80,"label":"Anna Huber"}"#].joined(separator: ","))
+        let (made, id) = try d.addingDebt(label: "Anna", amount: 0, owed: true)
+        let out = try made.linkingSenders([Corrections.key("Anna Huber")], to: id).db
+        let debt = try #require(out.debts.first)
+        #expect(debt.isOwed && debt.principal == 200 && debt.balance == 0)          // lent 200; 230 back clamps at 0
+        #expect(out.transactions.first?.excluded == true && out.incomes.allSatisfy { $0.excluded == true })
+    }
+
+    @Test("linking takes back money first filed as 'paid back'; a linked sender is a debt at the next import")
+    func linkRefilesAndGuesses() throws {
+        let d = try Self.db(tx: #"{"id":"r1","date":"2026-10-12","merchant":"Anna Huber","amount":-75,"category":"eating_out","kind":"repaid"}"#)
+        let (made, id) = try d.addingDebt(label: "Anna", amount: 300, owed: true)
+        let out = try made.linkingSenders([Corrections.key("Anna Huber")], to: id).db
+        #expect(out.transactions.isEmpty && out.incomes.first?.debtLinked == id)
+        #expect(out.debts.first?.balance == 225)
+        #expect(Credits.guess(name: "ANNA HUBER", amount: 20, date: "2026-10-20", db: out) == .init(kind: .debt, category: nil, sure: true))
+        // unlinking stops the future, keeps the past
+        let un = try out.unlinkingSender(Corrections.key("Anna Huber"), from: id)
+        #expect(un.debtLinks.isEmpty && un.incomes.first?.debtLinked == id)
+    }
+
+    @Test("debt-linked rows are left alone by every other control")
+    func linkedRowsAreFrozen() throws {
+        let d = try Self.db(inc: #"{"id":"i1","date":"2026-10-12","amount":75,"label":"Anna","debt_linked":"x","excluded":true,"kind":"debt"}"#)
+        #expect(try d.settingCreditKind(ids: ["i1"], .income).plaintext == d.plaintext)
+        #expect(try d.settingExcluded(rows: ["i1"], false).skipped == 1)
+        #expect(Categorize.pending(d).isEmpty)
+    }
+
+    // MARK: C2
+
+    @Test("the crowd: cached answers place unknown merchants without a rule; stale and short keys are asked again")
+    func crowdCache() throws {
+        let now = Date(timeIntervalSince1970: 2_000_000_000)
+        let d = try Self.db(tx: #"{"id":"a","date":"2026-10-01","merchant":"Fressnapf 123","amount":20,"category":"other"}"#)
+        let cached = try d.storingCrowd(["fressnapf": "shopping"], asked: ["fressnapf", "ab", "nowhere"], now: now)
+        #expect(cached.crowdCategory("fressnapf", now: now) == "shopping")
+        #expect(cached.crowdCategory("nowhere", now: now) == nil)
+        #expect(cached.crowdStale(["fressnapf", "nowhere", "ab", "new shop"], now: now) == ["new shop"])
+        #expect(cached.crowdStale(["nowhere"], now: now.addingTimeInterval(8 * 86_400)) == ["nowhere"])   // a miss expires in 7 days
+        #expect(cached.crowdCategory("fressnapf", now: now.addingTimeInterval(31 * 86_400)) == nil)       // a hit in 30
+        let (placed, n) = try cached.applyingCrowd(now: now)
+        #expect(n == 1 && placed.transactions.first?.category == "shopping" && placed.merchantRulesRaw.isEmpty)
+        // a category the app does not know is never trusted
+        #expect(try d.storingCrowd(["x shop": "crypto"], asked: ["x shop"], now: now).crowdCategory("x shop", now: now) == nil)
+    }
+
+    @Test("contributions: only built-in categories, never a person, never the user's name, never when sharing is off")
+    func contributable() throws {
+        let d = try Self.db(tx: #"{"id":"r","date":"2026-10-12","merchant":"Lisa Berg","amount":-10,"category":"eating_out","kind":"repaid"}"#,
+                            inc: #"{"id":"i","date":"2026-10-01","amount":2600,"label":"GEHALT FIRMA"}"#,
+                            profile: #","credit_rules":{"tom weber":"debt"}"#)
+        let items: [(key: String, category: String)] = [("billa", "groceries"), ("ab", "groceries"), ("zara", "other"), ("my pets", "pets"),
+                                                        ("lisa berg", "eating_out"), ("gehalt firma", "shopping"), ("tom weber", "gifting"),
+                                                        ("karan mody", "shopping"), ("billa", "groceries")]
+        #expect(d.contributable(items).map(\.key) == ["billa"])
+        #expect(try d.settingSharesMerchants(false).contributable(items).isEmpty)
+    }
+
+    // MARK: C3 order
+
+    struct FakeLocal: LocalCategorizer {
+        let answers: [String: (String, String)]
+        var isAvailable: Bool { true }
+        func categorize(_ items: [Categorize.Item], context: Categorize.Context) async -> [Categorize.Result] {
+            items.compactMap { m in answers[m.name].map { Categorize.Result(i: m.i, category: $0.0, type: $0.1) } }
+        }
+    }
+
+    @Test("signed out, the crowd cache and the phone still sort; the phone's answers are validated like the cloud's")
+    func pipelineOffline() async throws {
+        let now = Date()
+        let d = try Self.db(tx: [#"{"id":"a","date":"2026-10-01","merchant":"Fressnapf","amount":20,"category":"other"}"#,
+                                 #"{"id":"b","date":"2026-10-02","merchant":"Weird Shop","amount":5,"category":"other"}"#,
+                                 #"{"id":"c","date":"2026-10-03","merchant":"Rocket","amount":9,"category":"other"}"#].joined(separator: ","),
+                            inc: #"{"id":"i","date":"2026-10-12","amount":75,"label":"Anna Huber"}"#)
+            .storingCrowd(["fressnapf": "shopping"], asked: ["fressnapf"], now: now)
+        let local = FakeLocal(answers: ["Weird Shop": ("gifting", "expense"), "Anna Huber": ("eating_out", "reimbursement"),
+                                        "Rocket": ("rocket_fuel", "expense")])
+        let out = try #require(try await Categorize.run(db: d, client: nil, local: local))
+        #expect(out.db.transactions.first { $0.id == "a" }?.category == "shopping")       // the crowd
+        #expect(out.db.transactions.first { $0.id == "b" }?.category == "gifting")        // the phone
+        #expect(out.db.transactions.first { $0.id == "c" }?.category == "other")          // an invalid answer changes nothing
+        #expect(out.db.transactions.first { $0.id == "i" }?.amount == -75)                // paid back, on the phone
+        #expect(out.summary.fromCrowd == 1 && out.summary.onDevice == 3)
+        #expect(out.summary.sentence().hasSuffix("3 worked out on this phone; nothing sent."))
+    }
+}

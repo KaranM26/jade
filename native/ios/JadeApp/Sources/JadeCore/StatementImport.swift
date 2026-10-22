@@ -296,7 +296,7 @@ public enum StatementImport {
         var next = try db.inserting(transactions: tx, incomes: inc, userID: nil)
         let chosen = picked.filter(\.creditByUser).compactMap { r in r.credit.map { (Corrections.key(r.merchant), $0) } }
         if !chosen.isEmpty { next = try next.rememberingCredits(Dictionary(chosen, uniquingKeysWith: { _, b in b })) }
-        return (try next.applyingExcludeRules(), picked.count)
+        return (try next.afterInsert(), picked.count)
     }
 
     // MARK: - The AI path (`handleStatementFiles` → `parse-statement`)

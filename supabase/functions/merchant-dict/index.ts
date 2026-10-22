@@ -31,7 +31,7 @@ const json = (payload: unknown, status = 200) =>
 // base categories only - custom categories are personal and never shared
 const CATEGORIES = new Set([
   "eating_out", "groceries", "subscriptions", "shopping", "travel",
-  "fitness", "gambling", "gaming", "gifting", "residence permit",
+  "fitness", "gambling", "gaming", "gifting",
 ]);
 
 // words that suggest a transfer, salary, or personal payment rather than a business.

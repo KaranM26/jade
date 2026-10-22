@@ -84,10 +84,12 @@ public struct Transaction: Codable, Sendable, Equatable {
     /// Money BACK, stored as a negative row in the category it offsets: "refund" (a shop
     /// paid back) or "repaid" (a friend paid back their share). Nil for ordinary spending.
     public var kind: String?
+    /// The debt this row fed (C8). Set once; a linked row is never processed again.
+    public var debtLinked: String?
 
     enum CodingKeys: String, CodingKey {
         case id, date, amount, category, merchant, excluded, source, currency, kind
-        case externalID = "external_id"
+        case externalID = "external_id", debtLinked = "debt_linked"
     }
 
     public init(id: String, date: String, amount: Double, category: String,
@@ -110,10 +112,11 @@ public struct IncomeEntry: Codable, Sendable, Equatable {
     /// What this money in IS: "income", "transfer" (own accounts) or "debt" (a loan in, or
     /// one repaid to you) — the last two are kept but not counted. Nil: not decided yet.
     public var kind: String?
+    public var debtLinked: String?
 
     enum CodingKeys: String, CodingKey {
         case id, date, amount, excluded, label, currency, kind
-        case externalID = "external_id"
+        case externalID = "external_id", debtLinked = "debt_linked"
     }
 
     public init(id: String, date: String, amount: Double, excluded: Bool? = nil,
