@@ -61,3 +61,21 @@ public enum SettingsEdit {
         ]
     }
 }
+
+extension JadeDB {
+    /// H5 · "Data only — keep my setup" (`doReset(false)`): the web's eight tables emptied, the
+    /// budget, country and modules kept. Natively the chats and the cached cycle read live in
+    /// this store too (the web keeps chats in localStorage and clears them), so they go as well.
+    /// Bank CONSENTS are not revoked by this — the web does not either; the rows just go.
+    public static let resetTables = ["transactions", "incomes", "pantry_items", "holdings", "watchlist",
+                                     "subscription_overrides", "custom_categories", "bank_connections"]
+
+    public func resettingData() throws -> JadeDB {
+        try JadeDB(plaintext: StoreWrite.apply(to: plaintext) { o in
+            for t in Self.resetTables { o[t] = [] }
+            o["chats"] = []; o["cycle_summary"] = []
+            var p = Self.table(o, "profiles")
+            if !p.isEmpty { p[0]["savings_extra"] = 0; o["profiles"] = p }
+        })
+    }
+}

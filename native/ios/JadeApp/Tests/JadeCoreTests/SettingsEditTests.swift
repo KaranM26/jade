@@ -36,3 +36,23 @@ struct SettingsEditTests {
         #expect(SettingsEdit.profileFields(name: "K", currentName: nil, country: "XX", currency: "USD", ageBand: "25-34", goal: nil)["locale"] == .string("en-GB"))
     }
 }
+
+struct ResetDataTests {
+    @Test("data only: every data table empty, the budget and everything else kept")
+    func reset() throws {
+        let db = try JadeDB(plaintext: JSONSerialization.data(withJSONObject: [
+            "profiles": [["id": "p", "income": 2600, "invest_goal": 300, "cycle_day": 15, "savings_extra": 50, "enabled_modules": ["debt"]]],
+            "transactions": [["id": "a", "date": "2026-10-02", "amount": 20, "category": "other", "merchant": "X"]],
+            "incomes": [["id": "i", "date": "2026-10-01", "amount": 2600]], "custom_categories": [["key": "pets", "label": "Pets"]],
+            "bank_connections": [["id": "b"]], "chats": [["id": "c"]], "debts": [["id": "d", "label": "Anna", "principal": 100, "balance": 100]],
+            "cycle_history": [["start": "2026-09-01"]]]))
+        let out = try db.resettingData()
+        #expect(out.transactions.isEmpty && out.incomes.isEmpty && out.customCategories.isEmpty && out.bankConnections.isEmpty)
+        let o = try JSONSerialization.jsonObject(with: out.plaintext) as! [String: Any]
+        #expect((o["chats"] as! [Any]).isEmpty)
+        #expect((o["debts"] as! [Any]).count == 1 && (o["cycle_history"] as! [Any]).count == 1)   // as the web: not in its list
+        #expect(out.profile?.income == 2600 && out.profile?.cycleDay == 15)
+        let p = (o["profiles"] as! [[String: Any]])[0]
+        #expect(p["savings_extra"] as? Int == 0 && (p["enabled_modules"] as? [String]) == ["debt"])
+    }
+}
