@@ -29,6 +29,10 @@ public struct OverviewScreen: View {
     /// D6: an unlocked treat leads the insights card until it is dismissed.
     var treat: Treat.Suggestion? = nil
     var onDismissTreat: (() -> Void)? = nil
+    /// Flow 07: bring the data up to date (reconnect the bank, or import), or start fresh.
+    var onWelcomeBack: (update: () -> Void, fresh: () -> Void)? = nil
+    /// "Show the old numbers anyway" — for this visit only, as the web's WB_OVERRIDE.
+    @State private var showingOldNumbers = false
     /// D4's arrangeable band, kept on the device (flags only, like the setup state).
     @State private var cards = OverviewCardsStore.load()
     @State private var editingCards = false
@@ -41,9 +45,11 @@ public struct OverviewScreen: View {
          setup: (open: () -> Void, dismiss: () -> Void)?,
          review: (open: () -> Void, dismiss: () -> Void)? = nil, onAdd: ((AddKind) -> Void)?,
          onCorrect: ((JadeCore.Transaction) -> Void)? = nil, onSeeAll: (() -> Void)? = nil,
-         treat: Treat.Suggestion? = nil, onDismissTreat: (() -> Void)? = nil) {
+         treat: Treat.Suggestion? = nil, onDismissTreat: (() -> Void)? = nil,
+         onWelcomeBack: (update: () -> Void, fresh: () -> Void)? = nil) {
         self.model = model; self.onImportAgain = onImportAgain; self.setup = setup; self.onAdd = onAdd; self.review = review
         self.onCorrect = onCorrect; self.onSeeAll = onSeeAll; self.treat = treat; self.onDismissTreat = onDismissTreat
+        self.onWelcomeBack = onWelcomeBack
     }
 
     public var body: some View {
@@ -53,32 +59,33 @@ public struct OverviewScreen: View {
                     .font(.jade(size: 12.5, weight: .medium))
                     .foregroundStyle(Jade.ink3)
 
-                if let setup { SetupCard(onOpen: setup.open, onDismiss: setup.dismiss) }
-
-                // The slot above the hero holds EXACTLY ONE occupant, in the
-                // order Flow 07 §8 sets: consent before staleness. A consent
-                // that has run out is why the data went stale, so saying both
-                // is saying the same thing twice and burying the cause.
-                if let consent = model.consent {
-                    ConsentBanner(consent: consent)
+                if let lapse = model.lapse, !showingOldNumbers {
+                    // Flow 07: a welcome-back REPLACES the slot and the hero — a hero built on
+                    // six-week-old data is the lie this flow exists to prevent.
+                    WelcomeBackCard(lapse: lapse, onUpdate: onWelcomeBack?.update, onAnyway: { showingOldNumbers = true },
+                                    onFresh: lapse.veryOld ? onWelcomeBack?.fresh : nil)
                 } else {
-                    StaleBanner(freshness: model.freshness,
-                                actionTitle: "Import again", onRefresh: onImportAgain)
-                }
-                // Flow 04: shares the slot, below consent and staleness, which explain the number first.
-                if let review, model.consent == nil, model.freshness.state != .stale {
-                    ReviewCard(unplaced: model.unplaced, currency: model.currency, onOpen: review.open, onDismiss: review.dismiss)
-                }
+                    if let setup { SetupCard(onOpen: setup.open, onDismiss: setup.dismiss) }
 
-                hero
+                    // The slot above the hero holds EXACTLY ONE occupant, in the
+                    // order Flow 07 §8 sets: consent before staleness. A consent
+                    // that has run out is why the data went stale, so saying both
+                    // is saying the same thing twice and burying the cause.
+                    if let consent = model.consent {
+                        ConsentBanner(consent: consent)
+                    } else {
+                        StaleBanner(freshness: model.freshness,
+                                    actionTitle: "Import again", onRefresh: onImportAgain)
+                    }
+                    // Flow 04: shares the slot, below consent and staleness, which explain the number first.
+                    if let review, model.consent == nil, model.freshness.state != .stale {
+                        ReviewCard(unplaced: model.unplaced, currency: model.currency, onOpen: review.open, onDismiss: review.dismiss)
+                    }
 
-                SpentRow(spent: model.totals.spent, budget: model.budget.viewBudget,
-                         currency: model.currency, rail: model.rail, days: model.days)
+                    hero
 
-                if model.cyclesMissed > 0 {
-                    // Flow 07. States the gap, offers the way back, and says nothing
-                    // at all about where they were.
-                    WelcomeBackCard(cyclesMissed: model.cyclesMissed)
+                    SpentRow(spent: model.totals.spent, budget: model.budget.viewBudget,
+                             currency: model.currency, rail: model.rail, days: model.days)
                 }
 
                 // Everything above is pinned: the slot, the hero and the budget line are what
@@ -223,21 +230,46 @@ struct SpentRow: View {
     }
 }
 
+/// Flow 07 · the return. States the gap and offers the way back; says nothing at all about
+/// where they were. A return screen that tuts is the fastest way to make a lapse permanent.
 struct WelcomeBackCard: View {
-    let cyclesMissed: Int
+    let lapse: Lapse.State
+    let onUpdate: (() -> Void)?
+    let onAnyway: () -> Void
+    /// After six months: the setup checklist, to bring new data in. (The web's label says
+    /// "clear the history"; its button only opens the checklist, so this one says that.)
+    let onFresh: (() -> Void)?
+
+    var isBank: Bool { lapse.source == .bank }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Welcome back").font(.jade(size: 13.5, weight: .semibold)).foregroundStyle(Jade.ink)
-            Text(cyclesMissed == 1
-                 ? "One cycle closed while you were away."
-                 : "\(cyclesMissed) cycles closed while you were away.")
-                .font(.jade(size: 12.5)).foregroundStyle(Jade.ink2)
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Welcome back.").font(.jade(size: 20, weight: .bold)).foregroundStyle(Jade.ink)
+            Text(lapse.missed == 1 ? "Last updated \(Insights.fmtDate(lapse.since)). One cycle has closed since."
+                 : "Last updated \(Insights.fmtDate(lapse.since)). \(lapse.missed) cycles have closed since.")
+                .font(.jade(size: 14)).foregroundStyle(Jade.ink2)
+            Text(isBank ? "Reconnecting \(lapse.bank ?? "your bank") brings it up to date — about a minute."
+                 : "Importing a recent statement brings it up to date.")
+                .font(.jade(size: 13)).foregroundStyle(Jade.ink3)
+            if let onUpdate {
+                Button(action: onUpdate) {
+                    Text(isBank ? "Reconnect" : "Import a statement").font(.jade(size: 15, weight: .semibold))
+                        .frame(maxWidth: .infinity).padding(.vertical, 12)
+                        .background(Jade.accent, in: Capsule()).foregroundStyle(Jade.onAccent)
+                }
+                .padding(.top, 4)
+            }
+            Button("Show the old numbers anyway", action: onAnyway)
+                .font(.jade(size: 13)).foregroundStyle(Jade.ink3).frame(maxWidth: .infinity)
+            if let onFresh {
+                Button("Or start fresh with new data", action: onFresh)
+                    .font(.jade(size: 13)).foregroundStyle(Jade.ink3).frame(maxWidth: .infinity)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(Jade.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Jade.hairline))
+        .padding(18)
+        .background(Jade.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Jade.hairline))
     }
 }
 

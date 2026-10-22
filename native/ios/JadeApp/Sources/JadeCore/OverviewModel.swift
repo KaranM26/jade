@@ -18,6 +18,8 @@ public struct OverviewModel: Sendable {
     /// Flow 03 · G3. Which noun the verdict's headline uses at this hour.
     public let emphasis: HeroEmphasis
     public let cyclesMissed: Int
+    /// Flow 07: the number is no longer about now. Takes the slot and replaces the hero.
+    public let lapse: Lapse.State?
     public let currency: String
     /// Every transaction ever stored, any cycle. Flow 01's setup card shows while it is 0.
     public let transactionCount: Int
@@ -65,6 +67,7 @@ public struct OverviewModel: Sendable {
         self.emphasis = HeroEmphasis.of(days: self.days, hour: calendar.component(.hour, from: now))
         self.cyclesMissed = Lapse.cyclesMissed(since: self.freshness.since,
                                                cycleDay: budget.cycleDay, today: today)
+        self.lapse = Lapse.state(self.freshness, cycleDay: budget.cycleDay, today: today)
         self.currency = currency
         self.transactionCount = transactions.count
         self.unplaced = Corrections.unplaced(transactions, bounds: bounds, cycleSpend: totals.spent)
