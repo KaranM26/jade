@@ -37,7 +37,42 @@ public struct Debt: Codable, Equatable, Sendable, Identifiable {
     }
 }
 
+/// The module page's hero (`debtTotal` + `renderDebt`), for one direction. The web has only
+/// "owe", so its figures are the `.owe` summary; money owed TO the user is summed apart and
+/// never nets against it.
+public struct DebtSummary: Sendable, Equatable {
+    /// `debtTotal()`: outstanding balances, never below zero.
+    public let total: Double
+    /// Principal repaid so far: Σ max(balance, principal) − total.
+    public let paidDown: Double
+    public let count: Int
+
+    public init(_ debts: [Debt], owed: Bool) {
+        let ds = debts.filter { $0.isOwed == owed }
+        total = ds.reduce(0) { $0 + max(0, $1.balance) }
+        paidDown = max(0, ds.reduce(0) { $0 + max($1.balance, $1.principal) } - total)
+        count = ds.count
+    }
+
+    /// One debt's bar: `Math.round((1 − bal/prin) × 100)`, 0 with no principal.
+    public static func repaidPercent(_ d: Debt) -> Int {
+        let bal = max(0, d.balance), prin = max(bal, d.principal)
+        return prin > 0 ? Int(((1 - bal / prin) * 100 + 0.5).rounded(.down)) : 0
+    }
+}
+
 extension JadeDB {
+    /// `openLinkSenderModal`'s suggestions: names on money in that feeds no debt yet,
+    /// distinct, first 40 in store order.
+    public var linkableSenders: [String] {
+        var seen = Set<String>(), out: [String] = []
+        for e in incomes where e.debtLinked == nil {
+            if let l = e.label, !l.isEmpty, seen.insert(l).inserted { out.append(l) }
+            if out.count == 40 { break }
+        }
+        return out
+    }
+
     public var debts: [Debt] {
         struct Raw: Decodable { let debts: [Failable<Debt>]? }
         return (try? JSONDecoder().decode(Raw.self, from: plaintext))?.debts?.compactMap(\.value) ?? []

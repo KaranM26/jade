@@ -2,6 +2,22 @@
 
 _Last updated: 2026-10-23._
 
+> **▶ 2026-10-23: DEBT MODULE PAGE (G11 done) — W2 complete.** The Debt tab (and Settings → Debts, same screen) now has
+> `renderDebt`'s hero: TOTAL YOU OWE, "N debts" / "all clear", the sub line, Owed / Paid down / Debts (+ "Owed to you" only
+> when the user has lent money — never netted). Per debt: its note, the repaid bar, the web's "{label} - €X owed right
+> now" in the repayment alert, and **Link a sender…** from the debt itself (suggestions = unlinked money-in names; the
+> web's "Linked. N past transfers totalling €X" message). New debts take an optional note. The old parity note said
+> "charts" — the web page has none. `DebtSummary` + `linkableSenders` unit-tested by hand (two sums, no generator).
+> **Seen on the simulator:** "all clear" → add Sister €500 "covering rent" → "1 debt", €500, note shown → repayment €200
+> → €300 of €500, Paid down €200, bar 40%. **Correction, my own:** I thought the repayment alert lost its amount and moved
+> its text into the screen's state; a relaunch showed the OLD code had saved it (the simulator tool's screenshots lag one
+> action). The rewrite behaves the same, so it stays, but it fixed nothing. **Not seen:** a repayment through the new
+> alert code, Link a sender (no unlinked senders worth testing in the demo store). **Simulator store:** debt "Sister" €300. 193 tests.
+> **STATE (2026-10-23):** parity 27 done / 16 partial / 13 to do / 1 blocked; **W2 (Plan, Shop, Subscriptions, Savings,
+> Debt, debt links) is done.** **Waiting on Karan:** the sign-in test; D8; the context lines (modules, upcoming, recurring
+> payments, pantry — one decision). **Next:** W3 (G3 Portfolio 33 fns, G7 Watchlist 7, then stock detail / Discover / price
+> targets) or W1's remaining A8 English+German, H4 local notifications, A6 account page, A7 FX, C4 grouped view.
+
 > **▶ 2026-10-23: SMART SHOP (G2 done) + Ask action add_pantry_items (F1: 7 of 9).** Money → Smart Shop: weekly grocery
 > budget (groceries' share of the last 3 cycles, clamped 10–80%, 30% with no history) with % used / left / stat strip /
 > insight; the shopping list (overdue or due ≤ 3 days, soonest first, estimated total); the pantry (status order, "every
@@ -15,9 +31,6 @@ _Last updated: 2026-10-23._
 > NEW items by sending the receipt text to the server; native receipts stay on the phone). **Seen on the simulator:**
 > €132 left of €168/week, 21% used; Milk €1.29 every 2d → "due in 2d" on the list, total €1.29. **Not seen:** Just bought,
 > receipt learning on screen (unit-tested), the Ask action (sign-in). 191 tests. **Simulator store:** Smart Shop on, Milk.
-> **STATE (2026-10-23):** parity 26 done / 17 partial / 13 to do / 1 blocked. **Waiting on Karan:** the sign-in test (add:
-> "add rice and milk to my shopping list"); D8; the three context lines (the model also doesn't see the pantry). **Next:**
-> W2's last piece is G11's module page (partial); then W3 (Portfolio/Watchlist — G3 is 33 fns) or W1's A8 / H4.
 
 > **▶ 2026-10-22: SAVINGS (G10 done) + the money tree.** Money → Savings: net position = bank balances (minus a per-account
 > adjustment for banks that fold an overdraft frame in) + portfolio + other savings; the **jade money tree** drawn in a
