@@ -153,6 +153,28 @@ public final class BankModel {
         return outcome
     }
 
+    /// G10 · `refreshBalances`: the latest balance per account into the store. Signed in only;
+    /// a failure keeps the cached balances and says so. Returns whether anything was written.
+    var refreshingBalances = false
+    @discardableResult
+    func refreshBalances() async -> Bool {
+        guard !refreshingBalances, session != nil, let db = (try? DeviceStore.load()) ?? nil else { return false }
+        let uids = Savings.accounts(db).compactMap(\.accountUID)
+        guard !uids.isEmpty else { return false }
+        refreshingBalances = true
+        defer { refreshingBalances = false }
+        do {
+            let fetched = try await api.balances(accountUIDs: uids)
+            guard let fresh = (try? DeviceStore.load()) ?? nil else { return false }
+            try DeviceStore.save(try fresh.settingBalances(fetched))
+            onStoreChanged()
+            return true
+        } catch {
+            note = BankRail.message(for: error)
+            return false
+        }
+    }
+
     /// Web `removeBankConn`: imported transactions stay; the server-side cap
     /// slot is freed only with the consent's last account.
     func disconnect(_ id: String) async {

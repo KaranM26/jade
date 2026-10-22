@@ -1,0 +1,73 @@
+import Testing
+import Foundation
+@testable import JadeCore
+
+// G10. The vectors are the real JS (gen_savings_vectors.mjs): totals, the tree's health, tier
+// and leaf count, the leaf layout itself, and the projection.
+
+struct SavingsTests {
+    static var raw: [String: Any] {
+        let url = Bundle.module.url(forResource: "savings_vectors", withExtension: "json")!
+        return try! JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! [String: Any]
+    }
+    static var names: [String] { (raw["scenarios"] as! [[String: Any]]).map { $0["name"] as! String } }
+    static func db(_ s: [String: Any]) throws -> JadeDB {
+        var p = s["profile"] as! [String: Any]
+        p["invest_goal"] = 0; p["cycle_day"] = 1
+        return try JadeDB(plaintext: JSONSerialization.data(withJSONObject: [
+            "profiles": [p], "transactions": [], "bank_connections": s["banks"] ?? [], "holdings": s["holdings"] ?? []]))
+    }
+    /// "€46,585" / "€-7,755" → the number
+    static func euros(_ s: Any?) -> Double { Double((s as! String).filter { $0.isNumber || $0 == "-" || $0 == "." })! }
+
+    @Test("the leaf layout is the web's, to the last digit the trig allows")
+    func layout() {
+        let want = Self.raw["layout"] as! [[String: Any]]
+        #expect(Savings.layout.count == want.count && Self.raw["total"] as! Int == Savings.leafTotal)
+        for (c, w) in zip(Savings.layout, want) {
+            #expect(c.bx == w["bx"] as! Double && c.by == w["by"] as! Double)
+            for (l, wl) in zip(c.leaves, w["leaves"] as! [[String: Double]]) {
+                #expect(abs(l.dx - wl["dx"]!) < 1e-9 && abs(l.dy - wl["dy"]!) < 1e-9 && abs(l.rot - wl["rot"]!) < 1e-9)
+                // JSONSerialization can read a 17-digit decimal back one ulp off; the LCG itself is exact
+                #expect(abs(l.sc - wl["sc"]!) < 1e-15 && Double(l.shade) == wl["shade"]!, "\(l.sc) vs \(wl["sc"]!)")
+            }
+        }
+    }
+
+    @Test("every scenario matches the real JS", arguments: names)
+    func vectors(_ name: String) throws {
+        let s = (Self.raw["scenarios"] as! [[String: Any]]).first { $0["name"] as? String == name }!, e = s["expect"] as! [String: Any]
+        let db = try Self.db(s)
+        let t = Savings.totals(db), wt = e["totals"] as! [String: Double]
+        #expect(abs(t.bank - wt["bank"]!) < 1e-9 && abs(t.portfolio - wt["pf"]!) < 1e-9 && t.extra == wt["extra"]! && abs(t.total - wt["total"]!) < 1e-9)
+        let h = Savings.health(db), wh = e["health"] as! [String: Double]
+        #expect(h.target == wh["target"]! && abs(h.h - wh["h"]!) < 1e-12)
+        #expect(Savings.tier(h.h).key == e["tier"] as! String)
+        #expect(Savings.leavesShown(h.h) == e["leavesShown"] as! Int)
+        let sav = e["sav"] as! [String: Double], sum = e["summary"] as! [String: Any]
+        let p = Savings.project(start: t.total, monthly: s["monthly"] as! Double, rate: s["rate"] as! Double, years: s["years"] as! Int)
+        #expect(p.monthly == sav["monthly"]! && p.rate == sav["rate"]! && Double(p.years) == sav["years"]!)
+        #expect(p.end == Self.euros(sum["end"]) && p.growth == Self.euros(sum["interest"]), "\(p.end) \(p.growth)")
+    }
+
+    @Test("refresh writes balances by account; a failed account keeps its cache; the adjustment subtracts")
+    func writes() throws {
+        let start = try JadeDB(plaintext: JSONSerialization.data(withJSONObject: [
+            "profiles": [["income": 2600, "invest_goal": 300, "cycle_day": 1]], "transactions": [],
+            "bank_connections": [["id": "c1", "account_uid": "u1", "bank_name": "Erste", "balance": 100],
+                                 ["id": "c2", "account_uid": "u2", "bank_name": "Bank Austria", "balance": 50]]]))
+        let fetched = [FetchedBalance(accountUID: "u1", amount: 1840.55, currency: "EUR", type: "CLBD",
+                                      all: [.init(type: "CLBD", amount: 1840.55, cl: false, name: nil), .init(type: "ITAV", amount: 3340.55, cl: true, name: nil)]),
+                       FetchedBalance(accountUID: "u2", amount: nil, currency: nil, type: nil, all: nil)]
+        let next = try start.settingBalances(fetched, now: Date(timeIntervalSince1970: 1_792_000_000))
+        let a = Savings.accounts(next)
+        #expect(a[0].balance == 1840.55 && a[0].balanceType == "CLBD" && a[0].reported.count == 2 && a[0].balanceAt != nil)
+        #expect(a[1].balance == 50 && a[1].balanceAt == nil)
+        let adj = try next.settingBalanceAdjustment(connectionID: "c2", 1500)
+        #expect(Savings.totals(adj).bank == 1840.55 + 50 - 1500)
+        #expect(Savings.totals(try adj.settingSavingsExtra(-20)).extra == 0)
+        #expect(Savings.balancesStale(a, now: Date(timeIntervalSince1970: 1_792_000_000 + 3600)))   // c2 never refreshed
+        #expect(!Savings.balancesStale([a[0]], now: Date(timeIntervalSince1970: 1_792_000_000 + 3600)))
+        #expect(Savings.defaultMonthly(start) == 300)
+    }
+}

@@ -78,6 +78,14 @@ public struct BankAPI: Sendable {
         return (resp.transactions, resp.from)
     }
 
+    /// G10: the latest balance per account (the edge function picks the booked one). Only the
+    /// account ids go out, as for a sync.
+    public func balances(accountUIDs: [String]) async throws -> [FetchedBalance] {
+        struct Resp: Decodable { let balances: [FetchedBalance] }
+        let data = try await client.invoke("bank", body: ["op": "balances", "account_uids": Array(accountUIDs.prefix(20))])
+        return try Self.decode(Resp.self, from: data).balances
+    }
+
     public func forgetSession(_ sessionID: String) async throws {
         struct Resp: Decodable { let ok: Bool? }
         let data = try await client.invoke("bank", body: ["op": "forget_session", "session_id": sessionID])

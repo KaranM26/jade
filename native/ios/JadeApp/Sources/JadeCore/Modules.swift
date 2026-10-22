@@ -30,7 +30,7 @@ public enum Modules {
         Info(id: "subscriptions", label: "Subscriptions", icon: "repeat",
              description: "Finds recurring payments in your transactions and shows what they really cost per month and year.", built: true),
         Info(id: "savings", label: "Savings", icon: "dollarsign.circle",
-             description: "All your balances in one place, plus a projection of where steady saving takes you.", built: false),
+             description: "All your balances in one place, plus a projection of where steady saving takes you.", built: true),
         Info(id: "debt", label: "Debt", icon: "creditcard",
              description: "Track money you owe - to family, friends, or anyone - as a real balance you pay down over time.", built: true),
         Info(id: "watchlist", label: "Watchlist", icon: "sparkles",
