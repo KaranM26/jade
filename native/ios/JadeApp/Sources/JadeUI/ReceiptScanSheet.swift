@@ -192,7 +192,10 @@ struct ReceiptScanSheet: View {
             let next = try fresh.inserting(transactions: [NewTransaction(date: iso, merchant: name, amount: amount, category: category,
                                                                          source: "ocr", currency: fresh.profile?.currency)], incomes: [], userID: nil)
                 .afterInsert()
-            try DeviceStore.save(next)
+            // G2: pantry items this receipt names get the purchase (date + line price) — the
+            // phone's own OCR text, matched on the phone; nothing is sent anywhere
+            let learned = (try? next.learningPantry(fromReceipt: raw, date: iso).db) ?? next
+            try DeviceStore.save(learned)
             onSaved()
         } catch {
             phase = .failed("Not saved: \(error.localizedDescription)")

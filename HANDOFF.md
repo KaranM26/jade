@@ -1,6 +1,23 @@
 # Jade — project handoff / current state
 
-_Last updated: 2026-10-22._
+_Last updated: 2026-10-23._
+
+> **▶ 2026-10-23: SMART SHOP (G2 done) + Ask action add_pantry_items (F1: 7 of 9).** Money → Smart Shop: weekly grocery
+> budget (groceries' share of the last 3 cycles, clamped 10–80%, 30% with no history) with % used / left / stat strip /
+> insight; the shopping list (overdue or due ≤ 3 days, soonest first, estimated total); the pantry (status order, "every
+> Nd", "learned" after 3 purchases, Just bought, swipe to remove, Add item). It learns: cadence adapts on 3+ purchases
+> > 20% off; price is a 60/40 moving average. **A scanned receipt now teaches the pantry on the phone** (item name or its
+> 4+-letter first word, line price) in the same write as the expense. `add_pantry_items` adds with the web's clamps, turns
+> the tab on if off, and Undo removes exactly those items and turns it back off. `JadeCore/Shop.swift` checked against
+> `shop_vectors.json` (`scratchpad/gen_shop_vectors.mjs`; 8 scenarios; 7 mutants fail — two survived the first set, so the
+> 20% cadence line and the 3-letter first word got their own cases). **Native fix (web noted):** due days count calendar
+> days; the web rounds against the clock and says one day fewer after noon. **Not ported:** `parse-receipt` (it proposes
+> NEW items by sending the receipt text to the server; native receipts stay on the phone). **Seen on the simulator:**
+> €132 left of €168/week, 21% used; Milk €1.29 every 2d → "due in 2d" on the list, total €1.29. **Not seen:** Just bought,
+> receipt learning on screen (unit-tested), the Ask action (sign-in). 191 tests. **Simulator store:** Smart Shop on, Milk.
+> **STATE (2026-10-23):** parity 26 done / 17 partial / 13 to do / 1 blocked. **Waiting on Karan:** the sign-in test (add:
+> "add rice and milk to my shopping list"); D8; the three context lines (the model also doesn't see the pantry). **Next:**
+> W2's last piece is G11's module page (partial); then W3 (Portfolio/Watchlist — G3 is 33 fns) or W1's A8 / H4.
 
 > **▶ 2026-10-22: SAVINGS (G10 done) + the money tree.** Money → Savings: net position = bank balances (minus a per-account
 > adjustment for banks that fold an overdraft frame in) + portfolio + other savings; the **jade money tree** drawn in a
@@ -18,9 +35,6 @@ _Last updated: 2026-10-22._
 > other savings €5000 → "Leafing out" (5000/7800 = 64%), the bar, a bushy tree; projection €300/5%/10Y → €54,820, growth
 > €13,820 (checked by hand). **Not seen:** bank balances / refresh / adjustment (no bank on the simulator; unit-tested),
 > the growth sprout on screen. **The simulator's store:** Savings on, other savings €5000. 189 tests.
-> **STATE (2026-10-22):** parity 25 done / 17 partial / 14 to do / 1 blocked. **Waiting on Karan:** the sign-in test (add:
-> Savings → Refresh with a connected bank); D8; the three context lines. **Next:** W2 — G2 Smart Shop (10 fns), G11's module
-> page (partial). Or W1's A8 / H4.
 
 > **▶ 2026-10-22: SUBSCRIPTIONS (G9 done) + Ask action clean_subscriptions (F1: 6 of 9).** Money → Subscriptions: recurring
 > spend /mo + /year, % of the cycle budget (amber over 20%), per merchant: monthly, yearly, "N charges across M months · last",

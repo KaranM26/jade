@@ -1,0 +1,1200 @@
+{
+ "generatedFrom": "web/app.html Smart Shop",
+ "scenarios": [
+  {
+   "name": "mixed pantry",
+   "today": "2026-10-19",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ],
+    "enabled_modules": [
+     "plan"
+    ]
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-07-03",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-07-12",
+     "amount": 55,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t3",
+     "date": "2026-07-20",
+     "amount": 40,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t4",
+     "date": "2026-07-22",
+     "amount": 120,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t5",
+     "date": "2026-08-03",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t6",
+     "date": "2026-08-12",
+     "amount": 55,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t7",
+     "date": "2026-08-20",
+     "amount": 40,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t8",
+     "date": "2026-08-22",
+     "amount": 120,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t9",
+     "date": "2026-09-03",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t10",
+     "date": "2026-09-12",
+     "amount": 55,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t11",
+     "date": "2026-09-20",
+     "amount": 40,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t12",
+     "date": "2026-09-22",
+     "amount": 120,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t13",
+     "date": "2026-10-02",
+     "amount": 48,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t14",
+     "date": "2026-10-09",
+     "amount": 61.3,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t15",
+     "date": "2026-10-16",
+     "amount": 39,
+     "category": "groceries",
+     "merchant": "BILLA"
+    }
+   ],
+   "pantry": [
+    {
+     "id": "a",
+     "emoji": "🛒",
+     "name": "Milk",
+     "freq_days": 7,
+     "last_bought": "2026-10-10",
+     "price": 1.29
+    },
+    {
+     "id": "b",
+     "emoji": "🛒",
+     "name": "Rice 1kg",
+     "freq_days": 21,
+     "last_bought": "2026-10-01",
+     "price": 2.49
+    },
+    {
+     "id": "c",
+     "emoji": "🛒",
+     "name": "Coffee beans",
+     "freq_days": 14,
+     "last_bought": "2026-10-18",
+     "price": 9.99
+    },
+    {
+     "id": "d",
+     "emoji": "🛒",
+     "name": "Eggs",
+     "freq_days": 10,
+     "last_bought": "2026-10-09",
+     "price": 3.2
+    },
+    {
+     "id": "e",
+     "emoji": "🛒",
+     "name": "Olive oil",
+     "freq_days": 30,
+     "last_bought": "2026-09-28",
+     "price": "7.5",
+     "bought_log": [
+      "2026-07-30",
+      "2026-08-29",
+      "2026-09-28"
+     ]
+    }
+   ],
+   "expect": {
+    "items": [
+     {
+      "id": "a",
+      "days": -2,
+      "status": "overdue"
+     },
+     {
+      "id": "b",
+      "days": 3,
+      "status": "soon"
+     },
+     {
+      "id": "c",
+      "days": 13,
+      "status": "ok"
+     },
+     {
+      "id": "d",
+      "days": 0,
+      "status": "soon"
+     },
+     {
+      "id": "e",
+      "days": 9,
+      "status": "ok"
+     }
+    ],
+    "hero": {
+     "pctUsed": 38,
+     "ofWeek": {
+      "budget": "€144",
+      "actual": "€55"
+     },
+     "strip": [
+      [
+       "shop.spentShort",
+       "€55"
+      ],
+      [
+       "shop.weekBudgetShort",
+       "€144"
+      ],
+      [
+       "cycle.strip.left",
+       "€89"
+      ],
+      [
+       "shop.cycleShort",
+       "€1520"
+      ]
+     ],
+     "badge": "good",
+     "left": "89"
+    },
+    "shoppingList": [
+     "Milk",
+     "Eggs",
+     "Rice 1kg"
+    ],
+    "shoppingTotal": "6.98",
+    "pantryOrder": [
+     "Milk",
+     "Eggs",
+     "Rice 1kg",
+     "Olive oil",
+     "Coffee beans"
+    ],
+    "learnedTags": [
+     "Olive oil"
+    ]
+   }
+  },
+  {
+   "name": "empty, no history",
+   "today": "2026-10-19",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ],
+    "enabled_modules": [
+     "plan"
+    ]
+   },
+   "tx": [],
+   "pantry": [],
+   "expect": {
+    "items": [],
+    "hero": {
+     "pctUsed": 0,
+     "ofWeek": {
+      "budget": "€103",
+      "actual": "€0"
+     },
+     "strip": [
+      [
+       "shop.spentShort",
+       "€0"
+      ],
+      [
+       "shop.weekBudgetShort",
+       "€103"
+      ],
+      [
+       "cycle.strip.left",
+       "€103"
+      ],
+      [
+       "shop.cycleShort",
+       "€1520"
+      ]
+     ],
+     "badge": "good",
+     "left": "103"
+    },
+    "shoppingList": [],
+    "shoppingTotal": null,
+    "pantryOrder": [],
+    "learnedTags": []
+   }
+  },
+  {
+   "name": "over the week",
+   "today": "2026-10-05",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ],
+    "enabled_modules": [
+     "plan"
+    ]
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-07-03",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-07-12",
+     "amount": 55,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t3",
+     "date": "2026-07-20",
+     "amount": 40,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t4",
+     "date": "2026-07-22",
+     "amount": 120,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t5",
+     "date": "2026-08-03",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t6",
+     "date": "2026-08-12",
+     "amount": 55,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t7",
+     "date": "2026-08-20",
+     "amount": 40,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t8",
+     "date": "2026-08-22",
+     "amount": 120,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t9",
+     "date": "2026-09-03",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t10",
+     "date": "2026-09-12",
+     "amount": 55,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t11",
+     "date": "2026-09-20",
+     "amount": 40,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t12",
+     "date": "2026-09-22",
+     "amount": 120,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t16",
+     "date": "2026-10-02",
+     "amount": 140,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t17",
+     "date": "2026-10-04",
+     "amount": 95,
+     "category": "groceries",
+     "merchant": "BILLA"
+    }
+   ],
+   "pantry": [
+    {
+     "id": "x",
+     "emoji": "🛒",
+     "name": "Bread",
+     "freq_days": 3,
+     "last_bought": "2026-10-01",
+     "price": 2.1
+    }
+   ],
+   "expect": {
+    "items": [
+     {
+      "id": "x",
+      "days": -1,
+      "status": "overdue"
+     }
+    ],
+    "hero": {
+     "pctUsed": 164,
+     "ofWeek": {
+      "budget": "€144",
+      "actual": "€235"
+     },
+     "strip": [
+      [
+       "shop.spentShort",
+       "€235"
+      ],
+      [
+       "shop.weekBudgetShort",
+       "€144"
+      ],
+      [
+       "cycle.strip.left",
+       "−€91"
+      ],
+      [
+       "shop.cycleShort",
+       "€1520"
+      ]
+     ],
+     "badge": "bad",
+     "left": "-91"
+    },
+    "shoppingList": [
+     "Bread"
+    ],
+    "shoppingTotal": "2.10",
+    "pantryOrder": [
+     "Bread"
+    ],
+    "learnedTags": []
+   }
+  },
+  {
+   "name": "share clamp",
+   "today": "2026-10-19",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ],
+    "enabled_modules": [
+     "plan"
+    ]
+   },
+   "tx": [
+    {
+     "id": "t18",
+     "date": "2026-07-05",
+     "amount": 500,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t19",
+     "date": "2026-08-05",
+     "amount": 500,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t20",
+     "date": "2026-09-05",
+     "amount": 500,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t21",
+     "date": "2026-10-03",
+     "amount": 20,
+     "category": "groceries",
+     "merchant": "BILLA"
+    }
+   ],
+   "pantry": [],
+   "expect": {
+    "items": [],
+    "hero": {
+     "pctUsed": 3,
+     "ofWeek": {
+      "budget": "€275",
+      "actual": "€7"
+     },
+     "strip": [
+      [
+       "shop.spentShort",
+       "€7"
+      ],
+      [
+       "shop.weekBudgetShort",
+       "€275"
+      ],
+      [
+       "cycle.strip.left",
+       "€267"
+      ],
+      [
+       "shop.cycleShort",
+       "€1520"
+      ]
+     ],
+     "badge": "good",
+     "left": "267"
+    },
+    "shoppingList": [],
+    "shoppingTotal": null,
+    "pantryOrder": [],
+    "learnedTags": []
+   }
+  },
+  {
+   "name": "median gaps",
+   "today": "2026-10-19",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ],
+    "enabled_modules": [
+     "plan"
+    ]
+   },
+   "tx": [],
+   "pantry": [],
+   "medians": [
+    [],
+    [
+     "2026-10-01"
+    ],
+    [
+     "2026-10-01",
+     "2026-10-01"
+    ],
+    [
+     "2026-10-01",
+     "2026-10-08",
+     "2026-10-22"
+    ],
+    [
+     "2026-01-01",
+     "2026-09-01"
+    ],
+    [
+     "2026-10-03",
+     "2026-10-01",
+     "2026-10-10",
+     "2026-10-06"
+    ]
+   ],
+   "expect": {
+    "items": [],
+    "hero": {
+     "pctUsed": 0,
+     "ofWeek": {
+      "budget": "€103",
+      "actual": "€0"
+     },
+     "strip": [
+      [
+       "shop.spentShort",
+       "€0"
+      ],
+      [
+       "shop.weekBudgetShort",
+       "€103"
+      ],
+      [
+       "cycle.strip.left",
+       "€103"
+      ],
+      [
+       "shop.cycleShort",
+       "€1520"
+      ]
+     ],
+     "badge": "good",
+     "left": "103"
+    },
+    "shoppingList": [],
+    "shoppingTotal": null,
+    "pantryOrder": [],
+    "learnedTags": [],
+    "medians": [
+     null,
+     null,
+     null,
+     14,
+     null,
+     3
+    ]
+   }
+  },
+  {
+   "name": "bought",
+   "today": "2026-10-19",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ],
+    "enabled_modules": [
+     "plan"
+    ]
+   },
+   "tx": [],
+   "pantry": [
+    {
+     "id": "m",
+     "emoji": "🛒",
+     "name": "Milk",
+     "freq_days": 7,
+     "last_bought": "2026-10-12",
+     "price": 1.29,
+     "bought_log": [
+      "2026-10-05",
+      "2026-10-12"
+     ]
+    },
+    {
+     "id": "r",
+     "emoji": "🛒",
+     "name": "Rice",
+     "freq_days": 21,
+     "last_bought": "2026-09-20",
+     "price": 2.49
+    },
+    {
+     "id": "o",
+     "emoji": "🛒",
+     "name": "Oats",
+     "freq_days": 14,
+     "last_bought": "2026-10-01",
+     "price": 0,
+     "bought_log": [
+      "2026-09-17",
+      "2026-10-01"
+     ]
+    },
+    {
+     "id": "p",
+     "emoji": "🛒",
+     "name": "Pasta",
+     "freq_days": 10,
+     "last_bought": "2026-10-06",
+     "price": 1.1,
+     "bought_log": [
+      "2026-09-23",
+      "2026-10-06"
+     ]
+    },
+    {
+     "id": "q",
+     "emoji": "🛒",
+     "name": "Yoghurt",
+     "freq_days": 11,
+     "last_bought": "2026-10-06",
+     "price": 0.9,
+     "bought_log": [
+      "2026-09-23",
+      "2026-10-06"
+     ]
+    }
+   ],
+   "bought": [
+    [
+     "m",
+     "2026-10-19",
+     0
+    ],
+    [
+     "r",
+     "2026-10-01",
+     1.99
+    ],
+    [
+     "o",
+     "2026-10-15",
+     3.4
+    ],
+    [
+     "o",
+     "2026-10-15",
+     3.4
+    ],
+    [
+     "p",
+     "2026-10-19",
+     0
+    ],
+    [
+     "q",
+     "2026-10-19",
+     0
+    ]
+   ],
+   "expect": {
+    "items": [
+     {
+      "id": "m",
+      "days": 0,
+      "status": "soon"
+     },
+     {
+      "id": "r",
+      "days": -8,
+      "status": "overdue"
+     },
+     {
+      "id": "o",
+      "days": -4,
+      "status": "overdue"
+     },
+     {
+      "id": "p",
+      "days": -3,
+      "status": "overdue"
+     },
+     {
+      "id": "q",
+      "days": -2,
+      "status": "overdue"
+     }
+    ],
+    "hero": {
+     "pctUsed": 0,
+     "ofWeek": {
+      "budget": "€103",
+      "actual": "€0"
+     },
+     "strip": [
+      [
+       "shop.spentShort",
+       "€0"
+      ],
+      [
+       "shop.weekBudgetShort",
+       "€103"
+      ],
+      [
+       "cycle.strip.left",
+       "€103"
+      ],
+      [
+       "shop.cycleShort",
+       "€1520"
+      ]
+     ],
+     "badge": "good",
+     "left": "103"
+    },
+    "shoppingList": [
+     "Rice",
+     "Oats",
+     "Pasta",
+     "Yoghurt",
+     "Milk"
+    ],
+    "shoppingTotal": "5.78",
+    "pantryOrder": [
+     "Rice",
+     "Oats",
+     "Pasta",
+     "Yoghurt",
+     "Milk"
+    ],
+    "learnedTags": [],
+    "afterBought": [
+     {
+      "id": "m",
+      "last_bought": "2026-10-19",
+      "freq_days": 7,
+      "price": 1.29,
+      "bought_log": [
+       "2026-10-05",
+       "2026-10-12",
+       "2026-10-19"
+      ]
+     },
+     {
+      "id": "r",
+      "last_bought": "2026-10-01",
+      "freq_days": 21,
+      "price": 2.29,
+      "bought_log": [
+       "2026-10-01"
+      ]
+     },
+     {
+      "id": "o",
+      "last_bought": "2026-10-15",
+      "freq_days": 14,
+      "price": 3.4,
+      "bought_log": [
+       "2026-09-17",
+       "2026-10-01",
+       "2026-10-15"
+      ]
+     },
+     {
+      "id": "p",
+      "last_bought": "2026-10-19",
+      "freq_days": 13,
+      "price": 1.1,
+      "bought_log": [
+       "2026-09-23",
+       "2026-10-06",
+       "2026-10-19"
+      ]
+     },
+     {
+      "id": "q",
+      "last_bought": "2026-10-19",
+      "freq_days": 11,
+      "price": 0.9,
+      "bought_log": [
+       "2026-09-23",
+       "2026-10-06",
+       "2026-10-19"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "receipt",
+   "today": "2026-10-19",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ],
+    "enabled_modules": [
+     "plan"
+    ]
+   },
+   "tx": [],
+   "pantry": [
+    {
+     "id": "a",
+     "emoji": "🛒",
+     "name": "Milk",
+     "freq_days": 7,
+     "last_bought": "2026-10-10",
+     "price": 1.29
+    },
+    {
+     "id": "b",
+     "emoji": "🛒",
+     "name": "Rice 1kg",
+     "freq_days": 21,
+     "last_bought": "2026-10-01",
+     "price": 2.49
+    },
+    {
+     "id": "c",
+     "emoji": "🛒",
+     "name": "Coffee beans",
+     "freq_days": 14,
+     "last_bought": "2026-10-18",
+     "price": 9.99
+    },
+    {
+     "id": "d",
+     "emoji": "🛒",
+     "name": "Tea",
+     "freq_days": 30,
+     "last_bought": "2026-10-01",
+     "price": 3
+    },
+    {
+     "id": "e",
+     "emoji": "🛒",
+     "name": "Greek Yoghurt",
+     "freq_days": 7,
+     "last_bought": "2026-10-12",
+     "price": 2.29
+    },
+    {
+     "id": "f",
+     "emoji": "🛒",
+     "name": "Oat milk",
+     "freq_days": 7,
+     "last_bought": "2026-10-12",
+     "price": 1.99
+    }
+   ],
+   "receipt": {
+    "date": "2026-10-18",
+    "text": "BILLA AG\nVOLLMILCH 1L        1,19\nRICE 1KG BASMATI    2,79\nCOFFEE  STRONG 500G   11.49\nTEA LIPTON 1,99\nGREEK STYLE    0,99\nOAT DRINK 1,49\nSUMME 18,45"
+   },
+   "expect": {
+    "items": [
+     {
+      "id": "a",
+      "days": -2,
+      "status": "overdue"
+     },
+     {
+      "id": "b",
+      "days": 3,
+      "status": "soon"
+     },
+     {
+      "id": "c",
+      "days": 13,
+      "status": "ok"
+     },
+     {
+      "id": "d",
+      "days": 12,
+      "status": "ok"
+     },
+     {
+      "id": "e",
+      "days": 0,
+      "status": "soon"
+     },
+     {
+      "id": "f",
+      "days": 0,
+      "status": "soon"
+     }
+    ],
+    "hero": {
+     "pctUsed": 0,
+     "ofWeek": {
+      "budget": "€103",
+      "actual": "€0"
+     },
+     "strip": [
+      [
+       "shop.spentShort",
+       "€0"
+      ],
+      [
+       "shop.weekBudgetShort",
+       "€103"
+      ],
+      [
+       "cycle.strip.left",
+       "€103"
+      ],
+      [
+       "shop.cycleShort",
+       "€1520"
+      ]
+     ],
+     "badge": "good",
+     "left": "103"
+    },
+    "shoppingList": [
+     "Milk",
+     "Greek Yoghurt",
+     "Oat milk",
+     "Rice 1kg"
+    ],
+    "shoppingTotal": "8.06",
+    "pantryOrder": [
+     "Milk",
+     "Greek Yoghurt",
+     "Oat milk",
+     "Rice 1kg",
+     "Tea",
+     "Coffee beans"
+    ],
+    "learnedTags": [],
+    "receipt": {
+     "matched": [
+      "Rice 1kg",
+      "Coffee beans",
+      "Tea",
+      "Greek Yoghurt"
+     ],
+     "after": [
+      {
+       "id": "a",
+       "last_bought": "2026-10-10",
+       "freq_days": 7,
+       "price": 1.29,
+       "bought_log": []
+      },
+      {
+       "id": "b",
+       "last_bought": "2026-10-18",
+       "freq_days": 21,
+       "price": 2.61,
+       "bought_log": [
+        "2026-10-18"
+       ]
+      },
+      {
+       "id": "c",
+       "last_bought": "2026-10-18",
+       "freq_days": 14,
+       "price": 10.59,
+       "bought_log": [
+        "2026-10-18"
+       ]
+      },
+      {
+       "id": "d",
+       "last_bought": "2026-10-18",
+       "freq_days": 30,
+       "price": 2.6,
+       "bought_log": [
+        "2026-10-18"
+       ]
+      },
+      {
+       "id": "e",
+       "last_bought": "2026-10-18",
+       "freq_days": 7,
+       "price": 1.77,
+       "bought_log": [
+        "2026-10-18"
+       ]
+      },
+      {
+       "id": "f",
+       "last_bought": "2026-10-12",
+       "freq_days": 7,
+       "price": 1.99,
+       "bought_log": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "ask add",
+   "today": "2026-10-19",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ],
+    "enabled_modules": [
+     "plan"
+    ]
+   },
+   "tx": [],
+   "pantry": [],
+   "ask": {
+    "items": [
+     {
+      "name": "Rice 1kg",
+      "emoji": "🍚",
+      "price": 2.49,
+      "freq_days": 21
+     },
+     {
+      "name": "Milk",
+      "price": "1.3",
+      "freq_days": "0"
+     },
+     {
+      "name": "",
+      "price": 3
+     },
+     {
+      "name": "Caviar",
+      "emoji": "  ",
+      "price": 900,
+      "freq_days": 400
+     }
+    ]
+   },
+   "expect": {
+    "items": [],
+    "hero": {
+     "pctUsed": 0,
+     "ofWeek": {
+      "budget": "€103",
+      "actual": "€0"
+     },
+     "strip": [
+      [
+       "shop.spentShort",
+       "€0"
+      ],
+      [
+       "shop.weekBudgetShort",
+       "€103"
+      ],
+      [
+       "cycle.strip.left",
+       "€103"
+      ],
+      [
+       "shop.cycleShort",
+       "€1520"
+      ]
+     ],
+     "badge": "good",
+     "left": "103"
+    },
+    "shoppingList": [],
+    "shoppingTotal": null,
+    "pantryOrder": [],
+    "learnedTags": [],
+    "ask": {
+     "note": "✓ Added 3 items to your Smart Shop list: Rice 1kg, Milk, Caviar. I also switched on the Smart Shop tab for you. Check the Smart Shop tab.",
+     "added": [
+      {
+       "emoji": "🍚",
+       "name": "Rice 1kg",
+       "price": 2.49,
+       "freq_days": 21,
+       "last_bought": "2026-09-28"
+      },
+      {
+       "emoji": "🛒",
+       "name": "Milk",
+       "price": 1.3,
+       "freq_days": 14,
+       "last_bought": "2026-10-05"
+      },
+      {
+       "emoji": "🛒",
+       "name": "Caviar",
+       "price": 500,
+       "freq_days": 120,
+       "last_bought": "2026-06-21"
+      }
+     ],
+     "enabled": [
+      "plan",
+      "shop"
+     ]
+    }
+   }
+  }
+ ]
+}
