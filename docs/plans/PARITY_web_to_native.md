@@ -118,7 +118,7 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 
 | | Feature | iOS | Android | Wave | Web functions | Notes |
 |---|---|---|---|---|---|---|
-| H1 | Settings hub and pages: profile, budget, fixed costs, about, legal | 🟡 partial | ⬜ to do | W1 | 19 | Data and Banks sections only. Profile and budget cannot be edited except through Jade. |
+| H1 | Settings hub and pages: profile, budget, fixed costs, about, legal | 🟡 partial | ⬜ to do | W1 | 19 | Native 2026-10-23: Settings → Budget (income, fixed costs add/edit/swipe-delete, invest goal, the live cycle-budget line, cycle day with the current-cycle preview, salary timing, charts include fixed) and Settings → Profile (name, country → currency/locale, currency, age band, goal), written as raw fields so a choice can be cleared. Missing: About and the legal pages. |
 | H2 | Appearance: light/dark, palettes, solid vs liquid glass, Dynamic Type | 🟡 partial | ⬜ to do | W0 | 15 | Decided 2026-10-21: ONE theme (Zest light, Garden Party dark, Hanken Grotesk) follows the system; the palette picker and the glass toggle are NOT ported. JadePalette + .jade() fonts with Dynamic Type are done. Left: system List backgrounds (History is iOS grey) and nav-bar / tab-label fonts. |
 | H3 | Alternate app icons | ⬜ to do | ⬜ to do | W4 | 5 | AppIconPlugin.swift exists in the Capacitor app. |
 | H4 | Local notifications: rules, quiet hours, price-alert settings | ⬜ to do | ⬜ to do | W1 | 21 | Includes the T-14/T-3 consent reminders (G1's second channel). |

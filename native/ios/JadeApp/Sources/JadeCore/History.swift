@@ -74,6 +74,10 @@ public enum History {
         public let total: Double
         public let usual: [String: Double]?
         public let note: Note?
+        /// What a share is OF: the cycle total — unless money back made a category net
+        /// negative (natively a refund nets out; the web's abs() never lets this happen).
+        /// Then it is the sum of the slices drawn, or a −€24 cycle reads "281000%".
+        public var shareBase: Double = 0
     }
 
     public static func whereItGoes(db: JadeDB, offset: Int, today: CalendarDay) -> WhereItGoes? {
@@ -90,13 +94,15 @@ public enum History {
             if v > 0 { rows.append(Row(i: i, key: c.key, label: c.label, total: v)) }
         }
         rows.sort { $0.total != $1.total ? $0.total > $1.total : $0.i < $1.i }     // JS sort is stable
+        let anyNegative = AskContext.chartCategories(db: db, budget: b).contains { (t.byCategory[$0.key] ?? 0) < 0 }
+        let base = anyNegative ? rows.reduce(0) { $0 + $1.total } : dTotal
 
         var raw: [(key: String?, keys: [String]?, label: String, total: Double)] =
             rows.map { (key: $0.key, keys: nil, label: $0.label, total: $0.total) }
-        let small = raw.filter { $0.total < dTotal * 0.03 }
+        let small = raw.filter { $0.total < base * 0.03 }
         if small.count > 1 {
             // merge the tail — never as "Other", which is a real category
-            raw = raw.filter { $0.total >= dTotal * 0.03 }
+            raw = raw.filter { $0.total >= base * 0.03 }
             raw.append((key: nil, keys: small.compactMap(\.key), label: "Smaller categories",
                         total: (small.reduce(0) { $0 + $1.total } * 100).rounded() / 100))
         }
@@ -123,7 +129,9 @@ public enum History {
         } else if u != nil {
             note = .steady
         }
-        return WhereItGoes(slices: slices, total: dTotal, usual: u, note: note)
+        var out = WhereItGoes(slices: slices, total: dTotal, usual: u, note: note)
+        out.shareBase = base
+        return out
     }
 
     /// `usualCats(showCid)`: for each category, the average of the OTHER

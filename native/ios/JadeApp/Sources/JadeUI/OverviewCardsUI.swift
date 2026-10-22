@@ -95,7 +95,7 @@ struct PaceCard: View {
     func figure(_ label: String, _ v: Double, _ c: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(label).font(.jade(size: 9.5, weight: .semibold)).kerning(0.5).foregroundStyle(Jade.ink3)
-            Text("\(currency)\(JSNumber.toFixed(v, 0))").font(.jade(size: 23, weight: .bold)).monospacedDigit().foregroundStyle(c)
+            Text(Money.text(v, currency)).font(.jade(size: 23, weight: .bold)).monospacedDigit().foregroundStyle(c)
         }
     }
 
@@ -108,12 +108,13 @@ struct PaceCard: View {
             let line = { (vals: [Double]) in
                 Path { p in for (i, v) in vals.enumerated() { i == 0 ? p.move(to: pt(i, v)) : p.addLine(to: pt(i, v)) } }
             }
-            let today = pt(days.passed - 1, card.now)
+            // drawn from zero up: a net-negative cycle (money back) sits on the floor, not below the card
+            let today = pt(days.passed - 1, max(0, card.now))
             ZStack {
                 line(card.curve).stroke(Jade.ink2.opacity(0.7), lineWidth: 1.4)
-                Path { p in p.move(to: today); p.addLine(to: pt(days.total - 1, card.projected)) }
+                Path { p in p.move(to: today); p.addLine(to: pt(days.total - 1, max(0, card.projected))) }
                     .stroke(tint.opacity(0.6), style: StrokeStyle(lineWidth: 1.4, dash: [3, 4]))
-                line(card.actual).stroke(tint, style: StrokeStyle(lineWidth: 2.6, lineCap: .round, lineJoin: .round))
+                line(card.actual.map { max(0, $0) }).stroke(tint, style: StrokeStyle(lineWidth: 2.6, lineCap: .round, lineJoin: .round))
                 Circle().fill(Jade.surface).frame(width: 9, height: 9).position(today)
                 Circle().fill(tint).frame(width: 5.6, height: 5.6).position(today)
             }
@@ -157,15 +158,15 @@ struct SpendingCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Spending").font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
-            if let top = `where`.slices.first, `where`.total > 0 {
-                Text("\(top.label) is \(Int((top.total / `where`.total * 100).rounded()))% of it.")
+            if let top = `where`.slices.first, `where`.shareBase > 0 {
+                Text("\(top.label) is \(Int((top.total / `where`.shareBase * 100).rounded()))% of it.")
                     .font(.jade(size: 12.5)).foregroundStyle(Jade.ink2)
             }
             if `where`.slices.isEmpty {
                 Text("No expenses yet this cycle.").font(.jade(size: 12.5)).foregroundStyle(Jade.ink3)
             }
             let scale = `where`.slices.map { max($0.total, $0.usual ?? 0) }.max() ?? 1
-            ForEach(`where`.slices) { s in SliceRow(slice: s, total: `where`.total, scale: scale, currency: currency) }
+            ForEach(`where`.slices) { s in SliceRow(slice: s, total: `where`.shareBase, scale: scale, currency: currency) }
         }
         .overviewCard()
     }

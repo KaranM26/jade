@@ -110,3 +110,19 @@ struct HistoryChartsTests {
         }
     }
 }
+
+struct NetNegativeCycleTests {
+    @Test("a cycle that money back made net negative: shares are of what is drawn, never of the −€24 total")
+    func shares() throws {
+        let db = try JadeDB(plaintext: JSONSerialization.data(withJSONObject: [
+            "profiles": [["id": "p", "income": 2600, "invest_goal": 300, "cycle_day": 10]],
+            "transactions": [["id": "a", "date": "2026-10-14", "amount": -89, "category": "shopping", "merchant": "Zara", "kind": "refund"],
+                             ["id": "b", "date": "2026-10-20", "amount": 40, "category": "groceries", "merchant": "BILLA"],
+                             ["id": "c", "date": "2026-10-21", "amount": 25, "category": "other", "merchant": "Kiosk"]]]))
+        let w = try #require(History.whereItGoes(db: db, offset: 0, today: CalendarDay(iso: "2026-10-22")!))
+        #expect(w.total == -24)
+        #expect(w.shareBase == 65)
+        #expect(w.slices.map(\.label) == ["Groceries", "Other"])          // the refund's category draws nothing
+        #expect(Int((w.slices[0].total / w.shareBase * 100).rounded()) == 62)
+    }
+}

@@ -125,11 +125,11 @@ struct HistoryScreen: View {
                         Text(offset == 0 ? "Nothing spent yet this cycle." : "No spending in this cycle.").foregroundStyle(Jade.ink3)
                     }
                     if !w.slices.isEmpty {
-                        WhereItGoesDonut(slices: w.slices, total: w.total, currency: currency) { drillSlice = $0 }
+                        WhereItGoesDonut(slices: w.slices, total: w.shareBase, currency: currency) { drillSlice = $0 }
                     }
                     ForEach(Array(w.slices.enumerated()), id: \.offset) { _, slice in
                         Button { drillSlice = slice } label: {
-                            SliceRow(slice: slice, total: w.total, scale: w.slices.map { max($0.total, $0.usual ?? 0) }.max() ?? 1, currency: currency)
+                            SliceRow(slice: slice, total: w.shareBase, scale: w.slices.map { max($0.total, $0.usual ?? 0) }.max() ?? 1, currency: currency)
                         }
                         .buttonStyle(.plain)
                     }

@@ -1,0 +1,164 @@
+import SwiftUI
+import JadeCore
+
+/// H1 — Settings → Profile. Every write goes through `write`, the root's one
+/// load → change → save → reload path.
+struct ProfileSettingsScreen: View {
+    let write: ((JadeDB) throws -> JadeDB) -> Bool
+    @State private var loaded = false
+    @State private var name = ""
+    @State private var currentName: String?
+    @State private var country = "AT"
+    @State private var currency = "EUR"
+    @State private var ageBand: String?
+    @State private var goal: String?
+    @State private var saved = false
+
+    var currencies: [String] { Array(Set(Onboarding.countryDefaults.values.map(\.currency))).sorted() }
+
+    var body: some View {
+        Form {
+            Group {
+                Section { TextField("Display name", text: $name) } header: { Text("Display name") }
+                Section {
+                    Picker("Country", selection: $country) {
+                        ForEach(Onboarding.countries, id: \.code) { Text($0.name).tag($0.code) }
+                    }
+                    .onChange(of: country) { _, c in if loaded, let d = Onboarding.countryDefaults[c] { currency = d.currency } }
+                    Picker("Currency", selection: $currency) {
+                        ForEach(currencies, id: \.self) { c in Text("\(c) (\(AskContext.currencySymbol(c).trimmingCharacters(in: .whitespaces)))").tag(c) }
+                    }
+                }
+                Section {
+                    Picker("Age band (optional)", selection: $ageBand) {
+                        Text("Prefer not to say").tag(String?.none)
+                        ForEach(SettingsEdit.ageBands, id: \.self) { Text($0).tag(String?.some($0)) }
+                    }
+                    Picker("Main money goal", selection: $goal) {
+                        Text("Just exploring").tag(String?.none)
+                        ForEach(SettingsEdit.goals, id: \.key) { Text($0.label).tag(String?.some($0.key)) }
+                    }
+                }
+            }
+            .listRowBackground(Jade.surface)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Jade.bg)
+        .tint(Jade.accent)
+        .navigationTitle("Profile")
+        .toolbar {
+            Button(saved ? "Saved" : "Save") {
+                let f = SettingsEdit.profileFields(name: name, currentName: currentName, country: country, currency: currency, ageBand: ageBand, goal: goal)
+                saved = write { try $0.settingProfileFields(f) }
+            }
+            .disabled(saved)
+        }
+        .onChange(of: [name, country, currency, ageBand ?? "", goal ?? ""]) { if loaded { saved = false } }
+        .task {
+            guard !loaded, let db = (try? DeviceStore.load()) ?? nil, let p = db.profile else { return }
+            let raw = (try? JSONSerialization.jsonObject(with: db.plaintext) as? [String: Any])?["profiles"] as? [[String: Any]]
+            currentName = raw?.first?["display_name"] as? String
+            name = currentName ?? ""; country = p.country ?? "AT"; currency = p.currency ?? "EUR"
+            ageBand = p.ageBand; goal = p.goal
+            DispatchQueue.main.async { loaded = true }   // after the onChange(country) above has seen the load
+        }
+    }
+}
+
+/// H1 — Settings → Budget: income, fixed costs, invest goal, with the live cycle budget,
+/// the cycle day, when the salary lands, and whether charts include fixed costs.
+struct BudgetSettingsScreen: View {
+    let write: ((JadeDB) throws -> JadeDB) -> Bool
+    @State private var d: SettingsEdit.BudgetDraft?
+    @State private var incomeText = ""
+    @State private var investText = ""
+    @State private var amounts: [String] = []
+    @State private var currency = "€"
+    @State private var saved = false
+
+    var body: some View {
+        Form {
+            if let draft = d {
+                Group {
+                    Section("Monthly income (\(currency.trimmingCharacters(in: .whitespaces)))") {
+                        TextField("e.g. 1850", text: $incomeText).decimalPad()
+                            .onChange(of: incomeText) { _, v in d?.income = OnboardingFlow.number(v); saved = false }
+                    }
+                    Section {
+                        if draft.fixed.isEmpty {
+                            Text("No fixed costs yet - add rent, a gym, your phone bill, anything that repeats monthly.").foregroundStyle(Jade.ink3)
+                        }
+                        ForEach(draft.fixed.indices, id: \.self) { i in
+                            HStack {
+                                TextField("e.g. Rent", text: Binding(get: { d?.fixed[i].label ?? "" }, set: { d?.fixed[i].label = $0; saved = false }))
+                                TextField("0.00", text: Binding(get: { amounts.indices.contains(i) ? amounts[i] : "" },
+                                                                set: { amounts[i] = $0; d?.fixed[i].amount = OnboardingFlow.number($0); saved = false }))
+                                    .multilineTextAlignment(.trailing).frame(maxWidth: 110).decimalPad()
+                            }
+                        }
+                        .onDelete { idx in d?.fixed.remove(atOffsets: idx); amounts.remove(atOffsets: idx); saved = false }
+                        Button { d?.fixed.append(FixedExpense(label: "", amount: 0)); amounts.append("") } label: { Label("Add fixed cost", systemImage: "plus") }
+                    } header: { Text("Fixed monthly costs") }
+                    Section {
+                        TextField("0", text: $investText).decimalPad()
+                            .onChange(of: investText) { _, v in d?.invest = OnboardingFlow.number(v); saved = false }
+                    } header: { Text("Investment goal (\(currency.trimmingCharacters(in: .whitespaces))/month)") } footer: {
+                        // the web's preview line, live
+                        Text("\(money(draft.income)) income − \(money(draft.fixedTotal)) fixed − \(money(draft.invest)) invest = **\(money(draft.cycleBudget)) cycle budget**")
+                            .foregroundStyle(draft.cycleBudget > 0 ? Jade.ink2 : Jade.negative)
+                    }
+                    Section {
+                        Picker("Cycle starts on", selection: Binding(get: { draft.cycleDay }, set: { d?.cycleDay = $0; saved = false })) {
+                            ForEach(1...28, id: \.self) { n in Text("\(n)\(OnboardingFlow.suffix(n)) of the month").tag(n) }
+                        }
+                    } footer: {
+                        Text("Current cycle: \(AskContext.period(CycleBounds.offset(0, cycleDay: draft.cycleDay, today: .today())))")
+                    }
+                    Section {
+                        Picker("Salary arrives", selection: Binding(get: { draft.salaryMonthEnd }, set: { d?.salaryMonthEnd = $0; saved = false })) {
+                            Text("Any time / start of cycle").tag(false)
+                            Text("Last working day of the month").tag(true)
+                        }
+                    } footer: { Text("If your salary lands at month end, the app won't flag low income before it's due.") }
+                    Section {
+                        Toggle("Include fixed costs in charts", isOn: Binding(get: { draft.chartsIncludeFixed }, set: { d?.chartsIncludeFixed = $0; saved = false }))
+                    } footer: { Text("Blend rent & other fixed costs into cycle totals and charts. Budget then compares against income minus invest goal.") }
+                }
+                .listRowBackground(Jade.surface)
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(Jade.bg)
+        .tint(Jade.accent)
+        .navigationTitle("Budget")
+        .toolbar {
+            Button(saved ? "Saved" : "Save") {
+                guard let d else { return }
+                saved = write { try $0.settingProfileFields(SettingsEdit.budgetFields(d)) }
+            }
+            .disabled(saved || d == nil)
+        }
+        .task {
+            guard d == nil, let db = (try? DeviceStore.load()) ?? nil, let p = db.profile else { return }
+            let draft = SettingsEdit.BudgetDraft(p)
+            currency = AskContext.currencySymbol(p.currency)
+            incomeText = JSNumber.string(draft.income); investText = JSNumber.string(draft.invest)
+            amounts = draft.fixed.map { JSNumber.string($0.amount) }
+            d = draft
+            saved = true   // nothing changed yet
+        }
+    }
+
+    func money(_ v: Double) -> String { currency.trimmingCharacters(in: .whitespaces) + JSNumber.toFixed(v, 2) }
+}
+
+extension View {
+    /// The number pad on a phone; nothing on the Mac the tests build for.
+    @ViewBuilder func decimalPad() -> some View {
+        #if os(iOS)
+        self.keyboardType(.decimalPad)
+        #else
+        self
+        #endif
+    }
+}

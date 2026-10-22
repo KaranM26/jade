@@ -2,6 +2,19 @@
 
 _Last updated: 2026-10-22._
 
+> **▶ 2026-10-23: SETTINGS → BUDGET + PROFILE (H1, About/legal still missing) and two display bugs.** Budget: income,
+> fixed costs (add, edit, swipe to delete), invest goal, the web's live "income − fixed − invest = cycle budget" line,
+> cycle day 1–28 with "Current cycle: …", salary timing, include fixed costs. Profile: name (empty keeps the old one),
+> country (sets currency + locale), currency, age band, goal. Written as RAW profile fields (`SettingsEdit`), because
+> the Codable model drops nils and "salary any time" could never be chosen again after month-end. Seen: cycle day →
+> 10th → Overview "Oct 10 – Nov 9, Day 13/31" → back to 1st. **Bugs found on the way and fixed:** (1) a cycle that
+> money back makes NET NEGATIVE (Zara's −€89 refund landing after its purchase's cycle) printed "€-24" and shares of
+> "281000%" — Overview's AND History's Where it goes divided by the −€24 total; now `Money.text` puts the sign first
+> ("−€24") and `WhereItGoes.shareBase` is the drawn slices' sum when a category is net negative (43/38/19%, vectors
+> unchanged); the pace line is drawn from zero up. (2) Not a bug, noted: changing the cycle day makes launch close the
+> cycles under the NEW boundaries too, so `cycle_history` gains a second, overlapping set and a recap shows — the web
+> does the same (keyed on start). 168 tests.
+
 > **▶ 2026-10-23: BACKUP EXPORT (A3 done).** Settings → Data → **Export a backup…**: the whole store sealed with a passphrase
 > (asked twice, ≥8 chars, the web's wording; v2, 600,000 PBKDF2 rounds, sealed off the main thread) → share sheet (Save to
 > Files / AirDrop / Mail); the temp file is the only copy the app writes. **Export a readable copy (CSV)…**: the web's

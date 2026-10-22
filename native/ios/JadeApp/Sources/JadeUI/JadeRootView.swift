@@ -569,6 +569,11 @@ struct SettingsScreen: View {
                 // profile comes from an imported backup, so the rail waits for one.
                 if hasStore { BankConnectionsSection(model: bank, onAdd: onConnect) }
                 if hasStore {
+                    // H1: the budget the hero is built on, and who it is for
+                    Section {
+                        NavigationLink("Budget") { BudgetSettingsScreen(write: write) }
+                        NavigationLink("Profile") { ProfileSettingsScreen(write: write) }
+                    }
                     Section {
                         NavigationLink("Debts") { DebtsScreen(revision: revision, write: write) }
                         NavigationLink("Categories") { CategoriesScreen(revision: revision, write: write) }

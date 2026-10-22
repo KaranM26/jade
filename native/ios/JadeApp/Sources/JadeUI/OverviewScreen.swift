@@ -122,7 +122,7 @@ extension OverviewScreen {
                             budget: model.budget.viewBudget, days: model.days,
                             emphasis: model.emphasis,
                             currency: model.currency, asOf: model.heroAsOf)
-        let m = { (v: Double) in "\(model.currency)\(JSNumber.toFixed(v, 0))" }
+        let m = { (v: Double) in Money.text(v, model.currency) }
         h.strip = [StatCell(label: "Earned", value: m(model.totals.income)),
                    StatCell(label: "Spent", value: m(model.totals.spent)),
                    StatCell(label: "Budget", value: m(model.budget.viewBudget))]
@@ -200,7 +200,7 @@ struct SpentRow: View {
             HStack {
                 Text("Spent").font(.jade(size: 12.5)).foregroundStyle(Jade.ink3)
                 Spacer()
-                Text("\(currency)\(Int(spent.rounded())) of \(currency)\(Int(budget.rounded()))")
+                Text("\(Money.text(spent, currency)) of \(Money.text(budget, currency))")
                     .font(.jade(size: 13.5, weight: .semibold)).monospacedDigit()
                     .foregroundStyle(Jade.ink)
             }

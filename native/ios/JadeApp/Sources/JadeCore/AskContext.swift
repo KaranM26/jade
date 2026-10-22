@@ -142,6 +142,16 @@ extension Categories {
     }
 }
 
+/// Money with the sign in front of the currency: "−€24", never "€-24". Spending CAN go
+/// below zero natively — money back counts in the cycle it arrives (decided 2026-10-22),
+/// so a refund landing after its purchase's cycle closed makes this cycle net negative.
+public enum Money {
+    public static func text(_ v: Double, _ currency: String, digits: Int = 0) -> String {
+        let s = JSNumber.toFixed(abs(v), digits)
+        return (v < 0 && Double(s) != 0 ? "−" : "") + currency + s
+    }
+}
+
 /// JavaScript's number-to-string rules, where the context depends on them.
 public enum JSNumber {
     /// `${n}` — integers print without a fraction; anything else uses the
