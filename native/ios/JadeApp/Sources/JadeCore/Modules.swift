@@ -1,0 +1,114 @@
+import Foundation
+
+/// A10 — the module registry and the tabs it makes, ported from `MODULES`, `TAB_GROUPS`,
+/// `enabledModules`, `tierModules`, `topLevelTabs` and `toggleModule` in web/app.html.
+/// Checked against modules_vectors.json (`scratchpad/gen_modules_vectors.mjs` runs the real JS).
+///
+/// The switches are the web's own `enabled_modules`, so a profile set on the web carries over.
+/// A module whose screen is not native yet still gets its tab; the tab says what it will do.
+/// Turning a module off only hides the tab — its data is never touched (Flow 11).
+public enum Modules {
+    public struct Info: Sendable, Equatable, Identifiable {
+        public let id: String
+        public let label: String
+        /// SF Symbol for the web's icon.
+        public let icon: String
+        /// `mod.<id>.desc`, the web's English copy.
+        public let description: String
+        /// Whether a native screen exists for it yet.
+        public let built: Bool
+    }
+
+    /// `MODULES`, in the web's order (Settings → Modules lists them in this order).
+    public static let all: [Info] = [
+        Info(id: "plan", label: "Plan", icon: "target",
+             description: "A forward look at the rest of your cycle: safe-to-spend per week, plus upcoming income and planned expenses. Ask \(Brand.name) to plan your month.", built: false),
+        Info(id: "shop", label: "Smart Shop", icon: "cart",
+             description: "Pantry tracker that learns what you buy regularly and auto-builds your shopping list before you run out.", built: false),
+        Info(id: "portfolio", label: "Portfolio", icon: "chart.line.uptrend.xyaxis",
+             description: "Track investments you own: value and profit/loss. Tracking only, never advice.", built: false),
+        Info(id: "subscriptions", label: "Subscriptions", icon: "repeat",
+             description: "Finds recurring payments in your transactions and shows what they really cost per month and year.", built: false),
+        Info(id: "savings", label: "Savings", icon: "dollarsign.circle",
+             description: "All your balances in one place, plus a projection of where steady saving takes you.", built: false),
+        Info(id: "debt", label: "Debt", icon: "creditcard",
+             description: "Track money you owe - to family, friends, or anyone - as a real balance you pay down over time.", built: true),
+        Info(id: "watchlist", label: "Watchlist", icon: "sparkles",
+             description: "Stocks and ETFs you are keeping an eye on, with notes from your own research chats.", built: false),
+    ]
+    public static func info(_ id: String) -> Info? { all.first { $0.id == id } }
+    public static let footnote = "Modules add tabs to your app. Turn on only what you use, keep it lean."
+
+    /// `TAB_GROUPS`: a group forms only when 2+ of its members are present.
+    public struct Group: Sendable, Equatable {
+        public let id: String, label: String, icon: String, members: [String]
+    }
+    public static let groups: [Group] = [
+        Group(id: "money", label: "Money", icon: "wallet.bifold",
+              members: ["history", "mod_plan", "mod_shop", "mod_subscriptions", "mod_savings", "mod_debt"]),
+        Group(id: "invest", label: "Invest", icon: "chart.line.uptrend.xyaxis",
+              members: ["mod_portfolio", "mod_watchlist"]),
+    ]
+
+    /// `enabledModules()`: the stored list, unknown keys dropped. Natively also deduplicated
+    /// (the web keeps a repeat, and a repeated flat module would draw two tabs).
+    public static func enabled(_ stored: JSONValue?) -> [String] {
+        guard case .array(let a)? = stored else { return [] }
+        var seen = Set<String>()
+        return a.compactMap { $0.stringValue }.filter { info($0) != nil && seen.insert($0).inserted }
+    }
+
+    /// `tierModules()`: Portfolio is Plus/Max — hidden on Free, not teased. The phone has no
+    /// entitlement of its own yet, so it reads as Free (Flow 09 brings the real tier).
+    public static func visible(_ enabled: [String], tier: String = "free") -> [String] {
+        enabled.filter { !($0 == "portfolio" && tier == "free") }
+    }
+    /// Whether a module can be switched on here (`pageModules`' lock).
+    public static func locked(_ id: String, tier: String = "free") -> Bool { id == "portfolio" && tier == "free" }
+
+    /// One entry of the tab bar, before Settings is appended: a view ("cycle", "history",
+    /// "mod_<id>", "ai" — the web's ids) or a group with the members that are present.
+    public enum Nav: Equatable, Sendable {
+        case view(String)
+        case group(Group, present: [String])
+    }
+
+    /// `topLevelTabs()`.
+    public static func topLevel(_ visible: [String]) -> [Nav] {
+        let flat = ["cycle", "history"] + visible.map { "mod_" + $0 }
+        let avail = flat + ["ai"]
+        var formed: [(Group, [String])] = []
+        for g in groups {
+            let present = g.members.filter(avail.contains)
+            if present.count >= 2 { formed.append((g, present)) }
+        }
+        var tabs: [Nav] = []
+        for id in flat {
+            if let (g, present) = formed.first(where: { $0.1.contains(id) }) {
+                if !tabs.contains(where: { if case .group(let x, _) = $0 { return x.id == g.id }; return false }) {
+                    tabs.append(.group(g, present: present))
+                }
+            } else { tabs.append(.view(id)) }
+        }
+        return tabs + [.view("ai")]
+    }
+
+    /// `toggleModule(key, on)`: the list it writes (unknown keys fall out, as on the web).
+    public static func toggled(_ enabled: [String], _ key: String, on: Bool) -> [String] {
+        on ? (enabled.contains(key) ? enabled : enabled + [key]) : enabled.filter { $0 != key }
+    }
+
+    public static func field(_ list: [String]) -> [String: JSONValue] {
+        ["enabled_modules": .array(list.map(JSONValue.string))]
+    }
+}
+
+extension JadeDB {
+    /// The profile's modules, as `enabledModules()` reads them.
+    public var enabledModules: [String] { Modules.enabled(profileValues(["enabled_modules"])["enabled_modules"]) }
+
+    /// Settings → Modules. Only the switch moves: a module's own rows are never touched.
+    public func settingModule(_ key: String, on: Bool) throws -> JadeDB {
+        try settingProfileFields(Modules.field(Modules.toggled(enabledModules, key, on: on)))
+    }
+}

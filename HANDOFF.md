@@ -2,14 +2,30 @@
 
 _Last updated: 2026-10-22._
 
+> **▶ 2026-10-22: MODULES (A10 done) + Ask action enable_module (F1: 5 of 9).** Settings → Modules: the web's seven, its
+> copy and order, switches on the SAME `enabled_modules` (a web-set profile carries over). Tabs come from `topLevelTabs`:
+> Money (History + Plan/Shop/Subscriptions/Savings/Debt) and Invest (Portfolio + Watchlist) form at 2+ members, with a chip
+> row that remembers the last member (`jade.groupPick.v1`, cleared with the store); never more than five tabs. Debt's tab is
+> the native Debts screen; the other six say what they will do + "anything you have in it is kept" (Karan chose real
+> switches with honest tabs). Off never touches data. Portfolio shows "Plus" and stays hidden — the phone has no tier yet.
+> `enable_module` writes through the profile-field path, so Undo / Changes by Jade work ("Modules: Plan → Plan, Savings").
+> `JadeCore/Modules.swift` checked against `modules_vectors.json` (`scratchpad/gen_modules_vectors.mjs`, the real JS; 19
+> scenarios; group-threshold and tier mutants fail). **Native fixes:** a repeated key no longer draws two tabs; Ask won't
+> enable Portfolio on Free (the web enables a tab it then hides). **Seen on the simulator:** Settings → Modules; Plan on →
+> History became Money; History/Plan chips; Plan's tab. **Not seen:** Debt's tab, See all → Money/History, relaunch.
+> Simulator note: the tool's TAP does not flip a SwiftUI Toggle, a short DRAG does. **The simulator's store now has Plan on.**
+> **Karan's call:** the web tells the model which modules it can enable (`Available app modules…` context line); native
+> still omits it (AskContext says widening is a privacy decision), so the model only enables one when asked by name.
+> Flow 11 also wants Settings → Modules to say what each does to the cycle number — new copy, not written. 180 tests.
+> **STATE (2026-10-22):** parity 21 done / 17 partial / 18 to do / 1 blocked. **Waiting on Karan:** the sign-in test
+> (statement.pdf → tap Cycle check, ask "move Mueller to shopping", ask "turn on savings"); D8; the context line above.
+> **Next:** W1 left: A8 English+German, H4 local notifications, A6 account page, A7 FX, C4 grouped view — or start W2 with
+> G1 Plan (it also unblocks D9), now that its tab exists.
+
 > **▶ 2026-10-22: RESET, DATA ONLY (H5 done).** Settings → Data → "Clear my data, keep my setup" (confirmation): the web's
 > `doReset(false)` tables emptied plus chats and the cached cycle read (in the store natively); budget, fixed costs,
 > country, modules, debts and cycle history stay, as on the web. Bank consents are NOT revoked (the web does not
 > either). Unit-tested only. 175 tests.
-> **STATE (2026-10-22):** parity 20 done / 18 partial / 18 to do / 1 blocked. **Deployed (Karan, 2026-10-22):** `merchant-dict`
-> + `categorize`. **Waiting on Karan:** the sign-in test (statement.pdf → also tap Cycle check, ask "move Mueller to shopping"); decide D8
-> (fold the check-in into the recap?). **W1 left, all bigger:** A8 English+German (string catalogs), A10 modules (unlocks
-> W2 and the 5 remaining Ask actions), H4 local notifications, A6 account page, A7 FX conversion, C4's grouped view.
 
 > **▶ 2026-10-22: ASK ACTION 5, recategorize_merchant (F1: 4 of 9).** "Move PlayPadel to fitness" now works natively:
 > category validated against the user's keys (custom included), rows grouped by `mKey` (the web uses `normalizeMerchant`,

@@ -119,10 +119,12 @@ public enum AIAction: Equatable, Sendable {
     case salaryTiming(String?)
     /// Action 5: every row from one merchant into one category (validated at apply time).
     case recategorize(merchant: String, category: String)
+    /// Action 2: a module switched on (a profile field, so it undoes like one).
+    case enableModule(String)
     /// A real web action this build cannot run yet. Named in the thread.
     case notYetOnPhone(String)
 
-    static let webOnly: Set<String> = ["add_pantry_items", "enable_module", "add_holdings",
+    static let webOnly: Set<String> = ["add_pantry_items", "add_holdings",
                                        "add_watchlist", "clean_subscriptions"]
 
     /// `runAIActions()`'s front half: the first ```json block, parsed and
@@ -145,6 +147,10 @@ public enum AIAction: Equatable, Sendable {
             let m = jsString(a["merchant"]).trimmingCharacters(in: .whitespacesAndNewlines)
             let c = jsString(a["category"]).trimmingCharacters(in: .whitespacesAndNewlines)
             return m.isEmpty || c.isEmpty ? nil : .recategorize(merchant: String(m.prefix(80)), category: String(c.prefix(40)))
+        case "enable_module":
+            // the web's `if(!MODULES[a.module])return null`
+            guard let m = a["module"]?.stringValue, Modules.info(m) != nil else { return nil }
+            return .enableModule(m)
         case "set_charts_include_fixed":
             let on = a["enabled"] == .bool(true) || a["enabled"] == .string("true")
             return .chartsIncludeFixed(on)
@@ -221,6 +227,12 @@ public enum AskActions {
         case .updateProfile(let f, _): fields = f
         case .recategorize(let merchant, let category):
             return try recategorize(merchant: merchant, category: category, question: question, db: db, now: now)
+        case .enableModule(let m):
+            let label = Modules.info(m)?.label ?? m
+            if db.profile != nil, db.enabledModules.contains(m) { return Outcome(db: db, entry: nil, note: "The \(label) tab is already on.") }
+            // the web enables Portfolio on Free too, where the tab is then hidden; say so instead
+            if Modules.locked(m) { return Outcome(db: db, entry: nil, note: "\(label) is part of Plus, which this phone does not have yet. Nothing was changed.") }
+            fields = Modules.field(Modules.toggled(db.enabledModules, m, on: true))
         }
         guard db.profile != nil else {
             return Outcome(db: db, entry: nil, note: "There is no budget on this phone yet, so nothing was changed.")
@@ -317,6 +329,13 @@ public enum AskActions {
                 : "✓ Charts are back to discretionary spending only; fixed costs are tracked separately again."
         case .updateProfile(_, let noted):
             return "✓ Updated your profile: \(noted.joined(separator: "; ")). New discretionary budget: \(cur)\(JSNumber.toFixed(b.ccBudget, 2))/cycle."
+        case .enableModule(let m):
+            let label = Modules.info(m)?.label ?? m
+            // the web says "in the top bar"; here it is the tab bar, or a group in it
+            let group = Modules.topLevel(Modules.visible(db.enabledModules)).compactMap { n -> String? in
+                if case .group(let g, let present) = n, present.contains("mod_" + m) { return g.label }; return nil
+            }.first
+            return "✓ \(label) tab enabled. Find it \(group.map { "under \($0)" } ?? "in the tab bar")."
         case .notYetOnPhone, .recategorize:
             return ""
         }
@@ -342,6 +361,7 @@ public enum AskActions {
         case "fixed_expenses": return "Fixed costs"
         case "charts_include_fixed": return "Fixed costs in totals"
         case "salary_timing": return "Salary timing"
+        case "enabled_modules": return "Modules"
         default: return key.replacingOccurrences(of: "_", with: " ")
         }
     }
@@ -359,6 +379,9 @@ public enum AskActions {
         case .string(let s): return s
         case .bool(let b): return b ? "on" : "off"
         case .number(let n): return cur + JSNumber.toFixed(n, 0)
+        case .array(let items) where field == "enabled_modules":
+            let names = items.compactMap { $0.stringValue.map { Modules.info($0)?.label ?? $0 } }
+            return names.isEmpty ? "none" : names.joined(separator: ", ")
         case .array(let items):
             let parts = items.compactMap { item -> String? in
                 guard case .object(let o) = item, case .string(let l)? = o["label"] else { return nil }
