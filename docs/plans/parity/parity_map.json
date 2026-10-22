@@ -106,7 +106,7 @@
         "ios": "done", "note": "JadeCore/Pace.swift, vector-checked (pace_vectors.json, 10 scenarios; three mutants fail). Days sum SIGNED, so a refund nets out where the web abs()es it. The rail replaces the plain spent bar once anything is spent." },
       { "id": "D6", "feature": "Insights engine and the treat suggestion", "wave": "W1", "edge": ["suggest-treat"],
         "fns": ["histCatAverages", "generateInsights", "maybeSuggestTreat", "dismissTreat", "guiltTag", "applyTreatAbsolution", "insightsHtml", "treatOnDevice"], "patterns": ["^treat(Key|Rec|Insight)$"],
-        "ios": "todo" },
+        "ios": "done", "note": "Native 2026-10-22: JadeCore/Insights.swift, vector-checked (insights_vectors.json, 15 scenarios incl. the gate, the sanitiser, the cooldown and the guilt-free tag; mutants on every threshold fail). On-device treat first (FoundationModels, with the server blocklist applied on the phone), suggest-treat only when signed in. Natively a refund is never the guilt-free row and a debt owed TO the user does not block a treat." },
       { "id": "D7", "feature": "Inline AI cycle summary", "wave": "W1", "edge": ["ask-finly"],
         "fns": ["deDash", "deDashDeep", "runCycleSummary", "cycleSummaryToChat", "cycleSummaryHtml"], "patterns": ["^cyclesum"],
         "ios": "partial", "note": "deDash is ported (AskReply). The summary card is not built." },

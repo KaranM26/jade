@@ -90,15 +90,15 @@ struct PaceTests {
 
     @Test("the card list: saved junk is tolerated, new cards arrive visible at the end, moves stay in range")
     func cards() throws {
-        var c = OverviewCards(json: Data(#"{"v":1,"order":["ledger","insights","pace","pace"],"off":["recent","bogus"]}"#.utf8))
-        #expect(c.order == [.ledger, .pace, .recent, .spending])
-        #expect(c.visible == [.ledger, .pace, .spending])
+        var c = OverviewCards(json: Data(#"{"v":1,"order":["ledger","summary","pace","pace"],"off":["recent","bogus"]}"#.utf8))
+        #expect(c.order == [.ledger, .pace, .recent, .insights, .spending])
+        #expect(c.visible == [.ledger, .pace, .insights, .spending])
         c.toggle(.recent); c.toggle(.pace)
-        #expect(c.visible == [.ledger, .recent, .spending])
-        c.move(0, by: -1); c.move(3, by: 1)                       // both out of range: nothing moves
-        #expect(c.order == [.ledger, .pace, .recent, .spending])
+        #expect(c.visible == [.ledger, .recent, .insights, .spending])
+        c.move(0, by: -1); c.move(4, by: 1)                       // both out of range: nothing moves
+        #expect(c.order == [.ledger, .pace, .recent, .insights, .spending])
         c.move(0, by: 1)
-        #expect(c.order == [.pace, .ledger, .recent, .spending])
+        #expect(c.order == [.pace, .ledger, .recent, .insights, .spending])
         let back = OverviewCards(json: try JSONEncoder().encode(c))
         #expect(back == c)
         #expect(OverviewCards(json: nil) == .standard)

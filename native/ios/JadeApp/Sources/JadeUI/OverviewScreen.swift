@@ -26,6 +26,9 @@ public struct OverviewScreen: View {
     /// A recent row opens the category control (Flow 04); "See all" goes to History.
     var onCorrect: ((JadeCore.Transaction) -> Void)? = nil
     var onSeeAll: (() -> Void)? = nil
+    /// D6: an unlocked treat leads the insights card until it is dismissed.
+    var treat: Treat.Suggestion? = nil
+    var onDismissTreat: (() -> Void)? = nil
     /// D4's arrangeable band, kept on the device (flags only, like the setup state).
     @State private var cards = OverviewCardsStore.load()
     @State private var editingCards = false
@@ -37,9 +40,10 @@ public struct OverviewScreen: View {
     init(model: OverviewModel, onImportAgain: @escaping () -> Void,
          setup: (open: () -> Void, dismiss: () -> Void)?,
          review: (open: () -> Void, dismiss: () -> Void)? = nil, onAdd: ((AddKind) -> Void)?,
-         onCorrect: ((JadeCore.Transaction) -> Void)? = nil, onSeeAll: (() -> Void)? = nil) {
+         onCorrect: ((JadeCore.Transaction) -> Void)? = nil, onSeeAll: (() -> Void)? = nil,
+         treat: Treat.Suggestion? = nil, onDismissTreat: (() -> Void)? = nil) {
         self.model = model; self.onImportAgain = onImportAgain; self.setup = setup; self.onAdd = onAdd; self.review = review
-        self.onCorrect = onCorrect; self.onSeeAll = onSeeAll
+        self.onCorrect = onCorrect; self.onSeeAll = onSeeAll; self.treat = treat; self.onDismissTreat = onDismissTreat
     }
 
     public var body: some View {
@@ -133,6 +137,11 @@ extension OverviewScreen {
             if let p = model.pace { PaceCard(card: p, days: model.days, currency: model.currency) }
         case .recent:
             RecentCard(rows: model.recent, currency: model.currency, onCorrect: onCorrect, onSeeAll: onSeeAll)
+        case .insights:
+            // the web shows the first one only: the most urgent, or the treat
+            if let i = treat.map({ Insights.treatInsight($0, currency: model.currency) }) ?? model.insights.first {
+                InsightCard(insight: i, onDismiss: i.isTreat ? onDismissTreat : nil)
+            }
         case .spending:
             if let w = model.whereItGoes { SpendingCard(where: w, currency: model.currency) }
         case .ledger:

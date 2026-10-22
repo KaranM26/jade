@@ -12,9 +12,9 @@ Function counts show the size of each feature; they are not effort estimates.
 
 | | Rows | Web functions |
 |---|---|---|
-| ✅ done | 13 | 108 |
+| ✅ done | 14 | 119 |
 | 🟡 partial | 23 | 267 |
-| ⬜ to do | 20 | 255 |
+| ⬜ to do | 19 | 244 |
 | 🔒 blocked | 1 | 2 |
 | **Total** | **57** | **632** |
 
@@ -79,7 +79,7 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 | D3 | Lapse and return: stale, consent, welcome back (Flow 07) | 🟡 partial | ⬜ to do | W1 | 6 | Stale and consent banners done. Welcome-back state not built. |
 | D4 | Overview cards, stat strip, and 'edit favourites' ordering | 🟡 partial | ⬜ to do | W1 | 13 | Native 2026-10-22: stat strip in the hero (Earned/Spent/Budget/Usual) and the arrangeable band (pace, recent, where it goes, income + fixed costs) with show/hide, up/down and reset, kept in UserDefaults. Missing: the insights and summary cards (D6, D7 — they join the band when built), the quick tiles (the + menu covers them), the bank-balance cascade hero. |
 | D5 | Cycle rhythm rail and the pace curve | ✅ done | ⬜ to do | W1 | 5 | JadeCore/Pace.swift, vector-checked (pace_vectors.json, 10 scenarios; three mutants fail). Days sum SIGNED, so a refund nets out where the web abs()es it. The rail replaces the plain spent bar once anything is spent. |
-| D6 | Insights engine and the treat suggestion | ⬜ to do | ⬜ to do | W1 | 11 |  Edge: `suggest-treat`. |
+| D6 | Insights engine and the treat suggestion | ✅ done | ⬜ to do | W1 | 11 | Native 2026-10-22: JadeCore/Insights.swift, vector-checked (insights_vectors.json, 15 scenarios incl. the gate, the sanitiser, the cooldown and the guilt-free tag; mutants on every threshold fail). On-device treat first (FoundationModels, with the server blocklist applied on the phone), suggest-treat only when signed in. Natively a refund is never the guilt-free row and a debt owed TO the user does not block a treat. Edge: `suggest-treat`. |
 | D7 | Inline AI cycle summary | 🟡 partial | ⬜ to do | W1 | 7 | deDash is ported (AskReply). The summary card is not built. Edge: `ask-finly`. |
 | D8 | Monthly check-in and harvest to savings | ⬜ to do | ⬜ to do | W1 | 5 |  |
 | D9 | The pause moment before a big spend | ⬜ to do | ⬜ to do | W1 | 3 |  |

@@ -259,10 +259,65 @@ struct CardsEditor: View {
         }
         .jadeList()
         .navigationTitle("Customise Overview")
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineTitle()
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("Reset") { cards = .standard } }
             ToolbarItem(placement: .confirmationAction) { Button("Done", action: onDone) }
         }
+    }
+}
+
+/// D6: one insight — the most urgent thing worth knowing, or an unlocked treat.
+struct InsightCard: View {
+    let insight: Insight
+    let onDismiss: (() -> Void)?
+
+    var tint: Color {
+        if insight.isTreat { return Jade.accent }
+        switch insight.level {
+        case .bad: return Jade.negative
+        case .warn: return Jade.warn
+        case .info: return Jade.ink2
+        case .good: return Jade.positive
+        }
+    }
+    /// The web's icon names → SF Symbols; a category's own icon falls back to a tag.
+    var symbol: String {
+        ["alert": "exclamationmark.triangle", "check": "checkmark.circle", "wallet": "wallet.bifold", "cart": "cart",
+         "trend": "chart.line.uptrend.xyaxis", "calendar": "calendar", "coins": "eurosign.circle"][insight.icon] ?? "tag"
+    }
+
+    /// `**x**` → bold, and nothing else: a body can carry a model's words (the treat), so it is
+    /// never parsed as Markdown, where a link or an image could ride along.
+    static func bold(_ s: String) -> AttributedString {
+        var out = AttributedString()
+        for (i, run) in s.components(separatedBy: "**").enumerated() {
+            var a = AttributedString(run)
+            if i % 2 == 1 { a.font = .jade(size: 13, weight: .semibold); a.foregroundColor = Jade.ink }
+            out += a
+        }
+        return out
+    }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Group {
+                if let e = insight.emoji { Text(e).font(.system(size: 18)) }
+                else { Image(systemName: symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(tint) }
+            }
+            .frame(width: 32, height: 32)
+            .background(tint.opacity(0.14), in: Circle())
+            VStack(alignment: .leading, spacing: 3) {
+                Text(insight.title).font(.jade(size: 14.5, weight: .semibold)).foregroundStyle(Jade.ink)
+                Text(Self.bold(insight.body)).font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+            if let onDismiss {
+                Button(action: onDismiss) { Image(systemName: "xmark").font(.system(size: 12, weight: .semibold)).foregroundStyle(Jade.ink3) }
+                    .accessibilityLabel("Dismiss")
+            }
+        }
+        .overviewCard()
     }
 }

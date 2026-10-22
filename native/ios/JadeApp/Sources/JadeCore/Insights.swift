@@ -1,0 +1,322 @@
+import Foundation
+
+/// D6 — the insights engine and the treat. Ported from `generateInsights`,
+/// `histCatAverages`, `maybeSuggestTreat`, `treatInsight` and `applyTreatAbsolution` in
+/// web/app.html, checked against `insights_vectors.json` (the real JS, model stubbed).
+///
+/// Overview shows the FIRST insight only, as the web does: ranked bad → warn → info →
+/// good, with an unlocked treat jumping the queue (it can only exist while the cycle is
+/// healthy). The copy lives here, not in the view, so the vector test checks the words.
+public struct Insight: Equatable, Sendable {
+    public enum Level: Int, Sendable { case bad, warn, info, good }
+    public let level: Level
+    /// The web's icon name (alert, check, wallet, cart, trend, calendar, coins, or a category's).
+    public let icon: String
+    public let title: String
+    /// Markdown: the web's <strong> is **…** here.
+    public let body: String
+    /// Only the treat has one, and only the treat can be dismissed.
+    public var emoji: String? = nil
+    public var isTreat: Bool { emoji != nil }
+}
+
+public enum Insights {
+    // MARK: - Copy
+
+    static let templates: [String: String] = [
+        "ins.over.title": "Over budget: caution mode",
+        "ins.over.body": "You're **{over} over** the {budget} budget with **{n} days left**. Essentials only from here: groceries, transport, existing commitments.",
+        "ins.track.titleTight": "Running tight",
+        "ins.track.titleOk": "On track",
+        "ins.track.body": "**{amt}** left over {n} days - **{daily}/day**. {tail}",
+        "ins.track.tailTight": "Skip non-essentials this week.",
+        "ins.track.tailOk": "Comfortable headroom at this rhythm.",
+        "ins.weekly.title": "Suggested weekly allowance",
+        "ins.weekly.body": "Based on your habits: **~{wG}/week groceries** and **~{wE}/week eating out**, keeping a buffer for subscriptions and surprises.",
+        "ins.essentials.title": "Essentials-only plan",
+        "ins.essentials.body": "Keep groceries to **~{amt}/week** (basics, cook at home) and pause eating out until the new cycle starts {date}.",
+        "ins.pace.titleAhead": "Spending ahead of pace",
+        "ins.pace.titleUnder": "Under pace, nice",
+        "ins.pace.bodyAhead": "You've spent **{amt} more** than the even-pace line for day {n}. Slow down slightly to land on budget.",
+        "ins.pace.bodyUnder": "You're **{amt} under** the even-pace line. Keep it up and you'll bank the difference.",
+        "ins.catHigh.title": "{cat} trending high",
+        "ins.catHigh.body": "On pace for **{proj}** this cycle vs your usual **{avg}** (+{pct}%). Worth a look.",
+        "ins.bill.title": "Upcoming bill",
+        "ins.bill.body": "{label} of **~{amt}** lands mid-month. Already counted in fixed costs - just don't let it surprise the bank balance.",
+        "ins.incomeLow.title": "Income below normal",
+        "ins.incomeLow.body": "Only **{amt}** in this cycle vs your usual {usual}. {tail}",
+        "ins.incomeLow.tailDue": "Salary was expected around {date} - worth checking.",
+        "ins.incomeLow.tailNone": "Fine if salary is pending; otherwise tighten discretionary spend.",
+        "ins.salaryPending.title": "Salary not due yet",
+        "ins.salaryPending.body": "Salary usually lands on the **last working day** ({date} this month), so income showing low right now is expected.",
+        "ins.treat.title": "Treat unlocked",
+        "ins.treat.body": "You're **{amt}** under pace. {treat} ({price}) is on the house. {why}",
+    ]
+
+    static func t(_ key: String, _ vars: [String: String] = [:]) -> String {
+        vars.reduce(templates[key]!) { $0.replacingOccurrences(of: "{\($1.key)}", with: $1.value) }
+    }
+
+    /// The web's fmtDate under en-AT: "31 Oct", "30 Sept".
+    public static func fmtDate(_ iso: String) -> String {
+        guard let d = CalendarDay(iso: iso) else { return "–" }
+        return "\(d.day) \(AskContext.shortMonths[d.month - 1])"
+    }
+
+    /// The last Monday–Friday of a month (`lastWorkingDay`).
+    static func lastWorkingDay(year: Int, month: Int) -> CalendarDay {
+        var d = CalendarDay.rolled(year: year, month: month + 1, day: 0)
+        // serial 0 is 1970-01-01, a Thursday: (serial + 4) % 7 is 0 on a Sunday
+        while [0, 6].contains(((d.serial + 4) % 7 + 7) % 7) { d = CalendarDay(serial: d.serial - 1) }
+        return d
+    }
+
+    // MARK: - The engine
+
+    /// Each category's average over the last three cycles — always divided by three, as the web does.
+    static func catAverages(_ db: JadeDB, budget: Budget, today: CalendarDay) -> [String: Double] {
+        var sums: [String: Double] = [:]
+        for offset in [3, 2, 1] {
+            let b = CycleBounds.offset(offset, cycleDay: budget.cycleDay, today: today)
+            for k in db.categoryKeys {
+                sums[k, default: 0] += db.transactions.filter { $0.excluded != true && $0.category == k && b.contains(iso: $0.date) }
+                    .reduce(0) { $0 + $1.amount }
+            }
+        }
+        return sums.mapValues { $0 / 3 }
+    }
+
+    /// Up to five, most urgent first. A treat, when there is one, leads.
+    public static func generate(db: JadeDB, today: CalendarDay, treat: Treat.Suggestion? = nil, currency c: String = "€") -> [Insight] {
+        guard let p = db.profile else { return [] }
+        let budget = Budget(profile: p)
+        let bounds = CycleBounds.offset(0, cycleDay: budget.cycleDay, today: today)
+        let d = CycleDays.of(bounds, isCurrent: true, today: today)
+        let totals = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds, budget: budget, categoryKeys: db.categoryKeys)
+        let cc = totals.spent, vb = budget.viewBudget, remaining = vb - cc
+        let avg = catAverages(db, budget: budget, today: today)
+        let weeksLeft = max(Double(d.left) / 7, 0.15)
+        let money = { (v: Double, n: Int) in c + JSNumber.toFixed(v, n) }
+        var out: [Insight] = []
+
+        if remaining < 0 {
+            out.append(Insight(level: .bad, icon: "alert", title: t("ins.over.title"),
+                               body: t("ins.over.body", ["over": money(abs(remaining), 0), "budget": money(vb, 0), "n": "\(d.left)"])))
+        } else {
+            let daily = remaining / Double(max(d.left, 1)), tight = daily < 8
+            out.append(Insight(level: tight ? .warn : .good, icon: tight ? "alert" : "check",
+                               title: t(tight ? "ins.track.titleTight" : "ins.track.titleOk"),
+                               body: t("ins.track.body", ["amt": money(remaining, 0), "n": "\(d.left)", "daily": money(daily, 2),
+                                                          "tail": t(tight ? "ins.track.tailTight" : "ins.track.tailOk")])))
+        }
+        // `|| 60`: a category with no history (or exactly zero) counts as €60
+        let gAvg = (avg["groceries"] ?? 0) != 0 ? avg["groceries"]! : 60
+        let eAvg = (avg["eating_out"] ?? 0) != 0 ? avg["eating_out"]! : 60
+        let gShare = gAvg / (gAvg + eAvg)
+        if remaining > 0 {
+            let weekly = remaining * 0.78 / weeksLeft
+            out.append(Insight(level: .info, icon: "wallet", title: t("ins.weekly.title"),
+                               body: t("ins.weekly.body", ["wG": c + "\(jsRound(weekly * gShare))", "wE": c + "\(jsRound(weekly * (1 - gShare)))"])))
+        } else {
+            out.append(Insight(level: .warn, icon: "cart", title: t("ins.essentials.title"),
+                               body: t("ins.essentials.body", ["amt": c + "\(max(25, jsRound(gAvg / 4.4 * 0.8)))", "date": fmtDate(d.end.iso)])))
+        }
+        if remaining >= 0 {
+            let fixAdj = budget.chartsIncludeFixed ? budget.fixed : 0
+            let pace = (cc - fixAdj) - (vb - fixAdj) * Double(d.passed) / Double(d.total)
+            if abs(pace) > 15 {
+                out.append(Insight(level: pace > 0 ? .warn : .good, icon: "trend",
+                                   title: t(pace > 0 ? "ins.pace.titleAhead" : "ins.pace.titleUnder"),
+                                   body: pace > 0 ? t("ins.pace.bodyAhead", ["amt": money(pace, 0), "n": "\(d.passed)"])
+                                                  : t("ins.pace.bodyUnder", ["amt": money(abs(pace), 0)])))
+            }
+        }
+        let labels = Dictionary(AskContext.chartCategories(db: db, budget: budget).map { ($0.key, $0.label) }, uniquingKeysWith: { a, _ in a })
+        for k in db.categoryKeys {
+            let cur = totals.byCategory[k] ?? 0, a = avg[k] ?? 0
+            if a < 25 || cur < 15 { continue }
+            let projected = cur / Double(d.passed) * Double(d.total)
+            if projected > a * 1.35 {
+                out.append(Insight(level: .warn, icon: k, title: t("ins.catHigh.title", ["cat": labels[k] ?? k]),
+                                   body: t("ins.catHigh.body", ["proj": money(projected, 0), "avg": money(a, 0), "pct": "\(jsRound((projected / a - 1) * 100))"])))
+            }
+        }
+        let phone = budget.fixedExpenses.first { $0.label.range(of: "phone|mobile|handy|sim|telekom|magenta|drei|yesss", options: [.regularExpression, .caseInsensitive]) != nil }
+        if (8..<15).contains(today.day), let phone, phone.amount > 0 {
+            out.append(Insight(level: .info, icon: "calendar", title: t("ins.bill.title"),
+                               body: t("ins.bill.body", ["label": phone.label, "amt": money(phone.amount, 2)])))
+        }
+        if totals.income < budget.income * 0.95 {
+            // salary paid at month end: do not nag before it is due
+            let due = p.salaryTiming == "month_end" ? lastWorkingDay(year: today.year, month: today.month).iso : nil
+            if due == nil || today.iso >= due! {
+                out.append(Insight(level: .warn, icon: "coins", title: t("ins.incomeLow.title"),
+                                   body: t("ins.incomeLow.body", ["amt": money(totals.income, 0), "usual": money(budget.income, 0),
+                                                                  "tail": due.map { t("ins.incomeLow.tailDue", ["date": fmtDate($0)]) } ?? t("ins.incomeLow.tailNone")])))
+            } else {
+                out.append(Insight(level: .info, icon: "coins", title: t("ins.salaryPending.title"),
+                                   body: t("ins.salaryPending.body", ["date": fmtDate(due!)])))
+            }
+        }
+        // JS sort is stable: equal levels keep the order they were added in
+        out = out.enumerated().sorted { $0.element.level.rawValue != $1.element.level.rawValue
+            ? $0.element.level.rawValue < $1.element.level.rawValue : $0.offset < $1.offset }.map(\.element)
+        if let treat { out.insert(treatInsight(treat, currency: c), at: 0) }
+        return Array(out.prefix(5))
+    }
+
+    public static func treatInsight(_ tc: Treat.Suggestion, currency c: String = "€") -> Insight {
+        let why = tc.reason.isEmpty ? "" : tc.reason.prefix(1).uppercased() + tc.reason.dropFirst()
+        let why2 = why + (why.range(of: "[.!?]$", options: .regularExpression) != nil ? "" : ".")
+        return Insight(level: .good, icon: "gift", title: t("ins.treat.title"),
+                       body: t("ins.treat.body", ["amt": c + "\(tc.surplus)", "treat": tc.treat, "price": c + JSNumber.toFixed(tc.estPrice, 2), "why": why2]),
+                       emoji: tc.emoji)
+    }
+
+    /// JavaScript's Math.round: halves go UP, also below zero (Swift's rounded() goes away from zero).
+    static func jsRound(_ x: Double) -> Int { Int((x + 0.5).rounded(.down)) }
+}
+
+/// The treat: a small, specific thing the user demonstrably enjoys, offered only when the
+/// cycle is healthy and never when a debt matters more. The phone decides IF; a model
+/// (Apple's on-device first, the `suggest-treat` edge function only when signed in) picks
+/// WHAT from the user's own merchant names — names and categories only, never amounts.
+public enum Treat {
+    public static let categories = ["eating_out", "groceries", "shopping", "travel", "fitness", "gaming", "gifting"]
+
+    /// What a model is given. Nothing else leaves the phone.
+    public struct Ask: Equatable, Sendable {
+        public let surplus: Int
+        public let cap: Double
+        public let merchants: [Merchant]
+        public var currency = "EUR"
+        public struct Merchant: Equatable, Sendable { public let merchant: String; public let category: String }
+
+        public var body: [String: Any] {
+            ["surplus": surplus, "cap": cap, "currency": currency, "lang": "en",
+             "recent_merchants": merchants.map { ["merchant": $0.merchant, "category": $0.category] }]
+        }
+    }
+
+    /// A model's answer, after the phone has checked every field.
+    public struct Suggestion: Codable, Equatable, Sendable {
+        public let treat: String
+        public let emoji: String
+        public let estPrice: Double
+        public let reason: String
+        public let category: String
+        public let surplus: Int
+    }
+
+    /// Shown → the 7-day cooldown and the 5-day guilt-free window start. The web's
+    /// `finly_treat_<user>` record, field for field (`ts` in milliseconds).
+    public struct Record: Codable, Equatable, Sendable {
+        public var ts: Double
+        public var cycleStart: String
+        public var category: String
+        public var cap: Double
+        public var tagged: String?
+        enum CodingKeys: String, CodingKey { case ts, cycleStart = "cycle_start", category, cap, tagged }
+        public init(ts: Double, cycleStart: String, category: String, cap: Double, tagged: String? = nil) {
+            self.ts = ts; self.cycleStart = cycleStart; self.category = category; self.cap = cap; self.tagged = tagged
+        }
+    }
+
+    /// Whether to ask a model at all, and with what. Nil is the normal answer.
+    public static func ask(db: JadeDB, record: Record?, today: CalendarDay, now: Date) -> Ask? {
+        guard let p = db.profile else { return nil }
+        let budget = Budget(profile: p)
+        let bounds = CycleBounds.offset(0, cycleDay: budget.cycleDay, today: today)
+        let d = CycleDays.of(bounds, isCurrent: true, today: today)
+        guard d.passed >= 8 else { return nil }   // a week in, or it is noise
+        let spent = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds, budget: budget, categoryKeys: db.categoryKeys).spent
+        let fixAdj = budget.chartsIncludeFixed ? budget.fixed : 0
+        let surplus = Insights.jsRound((budget.viewBudget - fixAdj) * Double(d.passed) / Double(d.total) - (spent - fixAdj))
+        guard surplus >= 15 else { return nil }
+        guard (spent - fixAdj) / Double(d.passed) * Double(d.total) + fixAdj <= budget.viewBudget else { return nil }
+        // debt first, always — a debt the user is OWED is not one
+        guard !db.debts.contains(where: { !$0.isOwed && $0.balance > 0 && $0.balance > 3 * Double(surplus) }) else { return nil }
+        if let r = record, now.timeIntervalSince1970 * 1000 - r.ts < 7 * 864e5 || r.cycleStart == bounds.start.iso { return nil }
+        let cap = min(10, (Double(surplus) * 0.10 * 100).rounded() / 100)
+        guard cap >= 1 else { return nil }
+        var seen = Set<String>(), rm: [Ask.Merchant] = []
+        for t in AskContext.loadOrder(db.transactions) where t.excluded != true && categories.contains(t.category) {
+            let m = t.merchant.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !m.isEmpty, seen.insert(m.lowercased()).inserted else { continue }
+            rm.append(.init(merchant: String(m.prefix(60)), category: t.category))
+            if rm.count >= 15 { break }
+        }
+        return rm.isEmpty ? nil : Ask(surplus: surplus, cap: cap, merchants: rm, currency: String((p.currency ?? "EUR").prefix(3)))
+    }
+
+    /// A model's answer as it came back: every field may be missing or wrong.
+    public struct Raw: Sendable {
+        public var treat, emoji: String?
+        public var estPrice: Double?
+        public var reason, category: String?
+        public init(treat: String?, emoji: String?, estPrice: Double?, reason: String?, category: String?) {
+            self.treat = treat; self.emoji = emoji; self.estPrice = estPrice; self.reason = reason; self.category = category
+        }
+    }
+
+    /// Never trust a model's shapes or ranges (the same posture as AI actions).
+    public static func clean(_ raw: Raw, ask: Ask) -> Suggestion? {
+        let (treat, emoji, estPrice, reason, category) = (raw.treat, raw.emoji, raw.estPrice, raw.reason, raw.category)
+        guard let treat, !treat.isEmpty else { return nil }
+        let e = emoji ?? ""
+        let pictographic = e.range(of: "^\\p{Extended_Pictographic}", options: .regularExpression) != nil
+        let words = (reason ?? "").split(separator: /\s+/, omittingEmptySubsequences: false).prefix(12).joined(separator: " ")
+        let price = estPrice.flatMap { $0 > 0 ? $0 : nil } ?? ask.cap   // the web's `+x || cap`
+        return Suggestion(treat: utf16Prefix(treat, 60),
+                          emoji: pictographic ? utf16Prefix(e, 4) : "🎁",
+                          estPrice: min(ask.cap, max(0.5, price)),
+                          reason: utf16Prefix(words, 90),
+                          category: categories.contains(category ?? "") ? category! : "eating_out",
+                          surplus: ask.surplus)
+    }
+
+    /// JS `slice` counts UTF-16 units; never split a pair in half.
+    static func utf16Prefix(_ s: String, _ n: Int) -> String {
+        var out = "", count = 0
+        for ch in s { let w = ch.utf16.count; if count + w > n { break }; out.append(ch); count += w }
+        return out
+    }
+
+    /// The `suggest-treat` reply → a checked suggestion. `{"treat": null}` is a valid "nothing".
+    public static func parse(_ data: Data, ask: Ask) -> Suggestion? {
+        guard let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any], let tr = o["treat"] as? [String: Any] else { return nil }
+        return clean(Raw(treat: tr["treat"].map { "\($0)" }, emoji: tr["emoji"] as? String, estPrice: (tr["est_price"] as? NSNumber)?.doubleValue,
+                         reason: tr["reason"] as? String, category: tr["category"] as? String), ask: ask)
+    }
+
+    /// The guilt-free tag: within five days of a shown treat, ONE matching row (same
+    /// category, at most 1.5× the cap) — the earliest — and never a second.
+    public static func absolution(record r: Record?, transactions: [Transaction], timeZone: TimeZone = .current) -> String? {
+        guard let r, r.tagged == nil, !r.category.isEmpty else { return nil }
+        let from = CalendarDay.today(Date(timeIntervalSince1970: r.ts / 1000), in: timeZone).iso
+        let until = CalendarDay.today(Date(timeIntervalSince1970: (r.ts + 5 * 864e5) / 1000), in: timeZone).iso
+        let cap = r.cap > 0 ? r.cap : 10
+        return AskContext.loadOrder(transactions)
+            // amount > 0: native stores money back negative, and a refund is not a treat
+            .filter { $0.excluded != true && $0.treatOk != true && $0.amount > 0 && $0.category == r.category && $0.date >= from && $0.date <= until && $0.amount <= cap * 1.5 }
+            .enumerated().min { $0.element.date != $1.element.date ? $0.element.date < $1.element.date : $0.offset < $1.offset }?.element.id
+    }
+}
+
+/// The phone's own treat model (Apple's, in JadeUI). Nil when it cannot or will not answer.
+public protocol LocalTreatSuggester: Sendable {
+    var isAvailable: Bool { get }
+    func suggest(_ ask: Treat.Ask) async -> Treat.Raw?
+}
+
+extension JadeDB {
+    /// Marks one row guilt-free (`treat_ok`), leaving every other field as stored.
+    public func settingTreatOK(transactionID id: String) throws -> JadeDB {
+        let edited = try StoreWrite.apply(to: plaintext) { object in
+            var table = Self.table(object, "transactions")
+            for i in table.indices where table[i]["id"] as? String == id { table[i]["treat_ok"] = true }
+            object["transactions"] = table
+        }
+        return try JadeDB(plaintext: edited)
+    }
+}

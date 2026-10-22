@@ -86,10 +86,12 @@ public struct Transaction: Codable, Sendable, Equatable {
     public var kind: String?
     /// The debt this row fed (C8). Set once; a linked row is never processed again.
     public var debtLinked: String?
+    /// D6: the one row a shown treat made guilt-free. Set once, never cleared.
+    public var treatOk: Bool?
 
     enum CodingKeys: String, CodingKey {
         case id, date, amount, category, merchant, excluded, source, currency, kind
-        case externalID = "external_id", debtLinked = "debt_linked"
+        case externalID = "external_id", debtLinked = "debt_linked", treatOk = "treat_ok"
     }
 
     public init(id: String, date: String, amount: Double, category: String,
