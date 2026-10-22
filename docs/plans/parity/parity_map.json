@@ -97,7 +97,7 @@
         "ios": "done", "note": "All three forms plus the evening tilt, vector-checked." },
       { "id": "D3", "feature": "Lapse and return: stale, consent, welcome back (Flow 07)", "wave": "W1",
         "fns": ["cyclesMissed", "lapseState", "renderWelcomeBack", "consentWarning", "consentBanner", "staleBanner"],
-        "ios": "partial", "note": "Stale and consent banners done. Welcome-back state not built." },
+        "ios": "done", "note": "Native 2026-10-23: Lapse.state (lapseState: stale AND (>30 days or a whole cycle missed); very old >180) takes the slot and REPLACES the hero and spent row: last updated, cycles closed since, Reconnect (bank) / Import a statement (file), Show the old numbers anyway (this visit), and after six months a fresh start (opens the setup checklist — the web's label promises 'clear the history' but its button does not, so native says what it does). Unit-tested; not seen on the simulator (needs an old store)." },
       { "id": "D4", "feature": "Overview cards, stat strip, and 'edit favourites' ordering", "wave": "W1",
         "fns": ["statStrip", "renderCycle", "toggleCat"], "patterns": ["^cycleCard", "^(save|render|draw|toggle|move|reset|open)CycleCards?", "^cycleCards"],
         "ios": "partial", "note": "Native 2026-10-22: stat strip in the hero (Earned/Spent/Budget/Usual) and the arrangeable band (pace, recent, where it goes, income + fixed costs) with show/hide, up/down and reset, kept in UserDefaults. Missing: the insights and summary cards (D6, D7 — they join the band when built), the quick tiles (the + menu covers them), the bank-balance cascade hero." },
@@ -112,10 +112,10 @@
         "ios": "partial", "note": "deDash is ported (AskReply). The summary card is not built." },
       { "id": "D8", "feature": "Monthly check-in and harvest to savings", "wave": "W1",
         "fns": ["checkinKey", "maybeMonthlyCheckin", "harvestHtml", "renderCheckin", "monthlyReviewWithAI"],
-        "ios": "todo" },
+        "ios": "todo", "note": "DECISION FOR KARAN: Flow 06 folds this into the native recap (E2): the AI check-in becomes card 1's optional prose (ask-finly, gated, never blocks) and the harvest offer attaches to card 4. The web's harvest is visual only (tree + coins + a line) — no money moves, although the journey doc says it does — and the tree is G10."  },
       { "id": "D9", "feature": "The pause moment before a big spend", "wave": "W1",
         "fns": ["pauseThreshold", "needsPause", "openPauseMoment"],
-        "ios": "todo" }
+        "ios": "todo", "note": "Waits for G1: the web only pauses when an outflow is PLANNED in the Plan module (≥25% of the cycle budget, floor €50), which is not native yet."  }
     ]},
     { "id": "E", "title": "History and the cycle close", "rows": [
       { "id": "E1", "feature": "History: range chart, Where it goes, income vs spending, category comparison, period detail", "wave": "W1",

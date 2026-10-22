@@ -111,4 +111,26 @@ public enum Lapse {
         }
         return max(0, n - 1)
     }
+
+    /// `LAPSE_DAYS` / `LAPSE_FRESH_DAYS`: past a month (or a whole cycle) the number is no
+    /// longer about now; past six months a fresh start is worth offering.
+    public static let lapseDays = 30, veryOldDays = 180
+
+    /// `lapseState()`: the third rung after fresh and stale. Nil while the stale banner
+    /// is the right size of message (7–30 days, nothing missed).
+    public struct State: Equatable, Sendable {
+        public let since: String
+        public let days: Int
+        public let missed: Int
+        public let veryOld: Bool
+        public let source: Freshness.Source?
+        public let bank: String?
+    }
+    public static func state(_ f: Freshness, cycleDay: Int, today: CalendarDay) -> State? {
+        guard f.state == .stale, let since = f.since, let s = CalendarDay(iso: String(since.prefix(10))) else { return nil }
+        let days = today.serial - s.serial
+        let missed = cyclesMissed(since: since, cycleDay: cycleDay, today: today)
+        if days <= lapseDays && missed < 1 { return nil }
+        return State(since: s.iso, days: days, missed: missed, veryOld: days > veryOldDays, source: f.source, bank: f.bank)
+    }
 }

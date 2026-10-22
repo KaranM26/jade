@@ -490,7 +490,10 @@ public struct JadeRootView: View {
                                    picking = PickTarget(key: Corrections.key(tx.merchant), label: tx.merchant.isEmpty ? "Unknown" : tx.merchant, current: tx.category)
                                },
                                onSeeAll: { tab = .history },
-                               treat: treat, onDismissTreat: { treat = nil })
+                               treat: treat, onDismissTreat: { treat = nil },
+                               onWelcomeBack: (update: {
+                                   if m.lapse?.source == .bank { bank.begin(); connecting = true } else { importingStatement = true }
+                               }, fresh: { setupOpen = true }))
             case .needsImport:
                 // Inline, with no way to dismiss it: there is no screen behind
                 // this one until a file has been opened.

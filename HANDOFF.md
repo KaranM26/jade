@@ -2,6 +2,15 @@
 
 _Last updated: 2026-10-22._
 
+> **▶ 2026-10-23: WELCOME BACK (D3 done); D8 and D9 need a decision.** `Lapse.state` ports `lapseState()` (stale AND
+> >30 days or a whole cycle closed since; very old >180): the welcome-back card REPLACES the slot, the hero and the
+> spent row — last updated, cycles closed since, Reconnect / Import a statement, "Show the old numbers anyway" (this
+> visit), and after six months a fresh start that opens the setup checklist (the web's label says "clear the history"
+> but its button does not; native says what it does). Unit-tested, NOT seen (needs an old store). **D8 (monthly
+> check-in):** Flow 06 folds it into the recap — AI prose on card 1 (cloud, gated), harvest on card 4; the web's
+> harvest is visual only, no money moves (the journey doc says it does), and its tree is G10 → Karan's call.
+> **D9 (pause moment):** only exists in the Plan module (G1) on the web → waits for G1. 169 tests.
+
 > **▶ 2026-10-23: SETTINGS → BUDGET + PROFILE (H1, About/legal still missing) and two display bugs.** Budget: income,
 > fixed costs (add, edit, swipe to delete), invest goal, the web's live "income − fixed − invest = cycle budget" line,
 > cycle day 1–28 with "Current cycle: …", salary timing, include fixed costs. Profile: name (empty keeps the old one),
