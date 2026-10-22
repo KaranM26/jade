@@ -558,6 +558,9 @@ struct SettingsScreen: View {
     let onReplace: () -> Void
     let onClear: () -> Void
     @State private var confirming = false
+    /// A3: the portable backup, and the plain CSV for a person to read.
+    @State private var exporting = false
+    @State private var csvFile: ShareFile?
 
     var body: some View {
         List {
@@ -579,13 +582,21 @@ struct SettingsScreen: View {
                         Text("When you put a shop in a category yourself, its name and that category are shared, so other people's imports land right. Never amounts, dates, people, or your name; a name is only published once several devices agree.")
                     }
                 }
-                Section("Data") {
+                Section {
                     if hasStore {
+                        Button("Export a backup…") { exporting = true }
+                        Button("Export a readable copy (CSV)…") { csvFile = ((try? DeviceStore.load()) ?? nil).flatMap { ShareFile.write(Data(Backup.reviewCSV($0).utf8), name: Backup.fileName(.review)) }.map(ShareFile.init) }
                         Button("Import a statement", action: onImport)
                         Button("Replace with another backup", action: onReplace)
                         Button("Remove data from this device", role: .destructive) { confirming = true }
                     } else {
                         Text("No data on this device yet.").foregroundStyle(Jade.ink3)
+                    }
+                } header: {
+                    Text("Data")
+                } footer: {
+                    if hasStore {
+                        Text("Your data exists only on this phone. A backup is sealed with a passphrase you choose and opens anywhere with it. The CSV is a plain, readable copy for a person: it is not encrypted.")
                     }
                 }
                 Section("About") {
@@ -605,6 +616,8 @@ struct SettingsScreen: View {
         } message: {
             Text("The encrypted store and its key are both deleted. If your only copy is here, it is gone. Export a portable backup first if you are not sure.")
         }
+        .sheet(isPresented: $exporting) { NavigationStack { BackupExportSheet { exporting = false } } }
+        .sheet(item: $csvFile) { f in ShareSheet(url: f.url) }
     }
 }
 

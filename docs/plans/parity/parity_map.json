@@ -19,7 +19,7 @@
         "ios": "done", "note": "Native 2026-10-22: an APP-level gate (LocalAuthentication, Face ID with passcode fallback), not a biometric ACL on the key — the key stays AfterFirstUnlock so rung B can open the store in the background. Nothing is built until unlocked at launch; re-locks after 5 min away in a window above every sheet (state kept); a blank cover for the app switcher; opt-in asked once; Settings toggle (changing it asks too). The web's stuck mode is the existing BrokenStore screen." },
       { "id": "A3", "feature": "Portable backup: export and import", "wave": "W1",
         "fns": ["sealPortable", "restoreBackupFlow", "exportBackup", "exportPortableBackup", "askPassphrase", "exportText", "nativeSaveFile", "openTextExportModal", "copyExportText", "exportDataForReview", "pageBackup"],
-        "ios": "partial", "note": "Import done (ImportScreen). Export, text export and 'export for review' not built." },
+        "ios": "done", "note": "Native 2026-10-22: Settings → Data → Export a backup (portable v2, 600k rounds, passphrase twice, sealed off the main thread, share sheet) and Export a readable copy (CSV, the web's columns). A Swift-sealed file opens in the web's own openEnvelope (scratchpad/verify_portable_export.mjs). Not ported on purpose: the device-sealed export, which can only reopen on the phone that already has the data. The share sheet's Copy replaces the text-export box." },
       { "id": "A4", "feature": "Demo mode with canned data and canned AI", "wave": "W1",
         "fns": ["makeDemoSb", "demoSeries", "demoPanelHTML", "demoPlayRecap", "demoReplayOnboarding"],
         "ios": "partial", "note": "Only a DEBUG simulator seed (-JadeSeedDemo). No user-facing demo, no canned AI." },

@@ -12,8 +12,8 @@ Function counts show the size of each feature; they are not effort estimates.
 
 | | Rows | Web functions |
 |---|---|---|
-| ✅ done | 16 | 140 |
-| 🟡 partial | 22 | 257 |
+| ✅ done | 17 | 151 |
+| 🟡 partial | 21 | 246 |
 | ⬜ to do | 18 | 233 |
 | 🔒 blocked | 1 | 2 |
 | **Total** | **57** | **632** |
@@ -37,7 +37,7 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 |---|---|---|---|---|---|---|
 | A1 | Encrypted on-device store and the supabase-shaped shim | ✅ done | ⬜ to do | W1 | 15 | JadeStore + DeviceStore: byte-compatible envelope, key in the Keychain. JadeDB decodes 5 of 14 tables; the rest round-trip untouched and are decoded as each feature lands. |
 | A2 | Biometric unlock and the lock screen | ✅ done | ⬜ to do | W1 | 11 | Native 2026-10-22: an APP-level gate (LocalAuthentication, Face ID with passcode fallback), not a biometric ACL on the key — the key stays AfterFirstUnlock so rung B can open the store in the background. Nothing is built until unlocked at launch; re-locks after 5 min away in a window above every sheet (state kept); a blank cover for the app switcher; opt-in asked once; Settings toggle (changing it asks too). The web's stuck mode is the existing BrokenStore screen. |
-| A3 | Portable backup: export and import | 🟡 partial | ⬜ to do | W1 | 11 | Import done (ImportScreen). Export, text export and 'export for review' not built. |
+| A3 | Portable backup: export and import | ✅ done | ⬜ to do | W1 | 11 | Native 2026-10-22: Settings → Data → Export a backup (portable v2, 600k rounds, passphrase twice, sealed off the main thread, share sheet) and Export a readable copy (CSV, the web's columns). A Swift-sealed file opens in the web's own openEnvelope (scratchpad/verify_portable_export.mjs). Not ported on purpose: the device-sealed export, which can only reopen on the phone that already has the data. The share sheet's Copy replaces the text-export box. |
 | A4 | Demo mode with canned data and canned AI | 🟡 partial | ⬜ to do | W1 | 5 | Only a DEBUG simulator seed (-JadeSeedDemo). No user-facing demo, no canned AI. |
 | A5 | Deep links and the native bridge | 🟡 partial | ⬜ to do | W1 | 4 | Bank callback handled by the web-auth session. Expense deep link from Siri/widget not wired. |
 | A6 | Account: sign in, sign out, boot | 🟡 partial | ⬜ to do | W1 | 4 | Sign-in for bank and Ask. No sign-up, no account page. |

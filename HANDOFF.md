@@ -2,6 +2,18 @@
 
 _Last updated: 2026-10-22._
 
+> **▶ 2026-10-23: BACKUP EXPORT (A3 done).** Settings → Data → **Export a backup…**: the whole store sealed with a passphrase
+> (asked twice, ≥8 chars, the web's wording; v2, 600,000 PBKDF2 rounds, sealed off the main thread) → share sheet (Save to
+> Files / AirDrop / Mail); the temp file is the only copy the app writes. **Export a readable copy (CSV)…**: the web's
+> review CSV (header lines, columns, quoting), newest first; the footer says it is NOT encrypted. Interop proven both
+> ways: `BackupTests` round-trips through the native import, and `scratchpad/verify_portable_export.mjs` opens a
+> Swift-sealed file with the web's own `openEnvelope`; the file exported ON THE SIMULATOR also opened in the web code
+> (30 tx, 6 incomes, the Drugstore category; wrong passphrase → null). Not ported on purpose: the web's device-sealed
+> export (only reopens on the phone that already has the data). **WEB BUG (noted only):** the local shim's `.order()`
+> is a no-op, so the web's TX is STORE order, not date-desc — after a reload "Recent" shows the 4 oldest stored rows,
+> and the treat's merchant list and the review CSV follow storage order. Native sorts newest-first (the web's intent).
+> 164 tests. Parity 17 done / 21 partial / 18 to do / 1 blocked.
+
 > **▶ 2026-10-22 (after midnight): CUSTOM CATEGORIES (C7 done).** Settings → Categories: add / edit / delete with a name
 > (capped at 40 natively), one emoji, one of the 8 palette slots (default = the slot furthest from what is on screen;
 > slots already drawn are dotted and warned about), comma keywords (lower-cased, max 20). The key is minted once
