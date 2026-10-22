@@ -127,3 +127,34 @@ struct DebtsCrowdTests {
         #expect(out.summary.sentence().hasSuffix("3 worked out on this phone; nothing sent."))
     }
 }
+
+// G11's module page. Figures checked by hand against renderDebt's formulas.
+struct DebtSummaryTests {
+    static func debt(_ id: String, _ bal: Double, _ prin: Double, owed: Bool = false) -> Debt {
+        Debt(id: id, label: id, principal: prin, balance: bal, direction: owed ? "owed" : "owe")
+    }
+
+    @Test("total, paid down and count per direction; a negative balance counts as cleared")
+    func summary() {
+        let ds = [Self.debt("sister", 300, 500), Self.debt("bank", 1200, 1000),   // borrowed more than the recorded principal
+                  Self.debt("old", -20, 80), Self.debt("anna", 90, 150, owed: true)]
+        let owe = DebtSummary(ds, owed: false)
+        // total 300 + 1200 + 0; principal max(bal,prin): 500 + 1200 + 80 = 1780 → paid down 280
+        #expect(owe.total == 1500 && owe.paidDown == 280 && owe.count == 3)
+        let owed = DebtSummary(ds, owed: true)
+        #expect(owed.total == 90 && owed.paidDown == 60 && owed.count == 1)
+        #expect(DebtSummary.repaidPercent(ds[0]) == 40 && DebtSummary.repaidPercent(ds[1]) == 0 && DebtSummary.repaidPercent(ds[2]) == 100)
+        #expect(DebtSummary.repaidPercent(Self.debt("z", 0, 0)) == 0)
+    }
+
+    @Test("link suggestions: unlinked money-in names, distinct, in store order")
+    func suggestions() throws {
+        let db = try JadeDB(plaintext: JSONSerialization.data(withJSONObject: [
+            "profiles": [["income": 2600, "invest_goal": 0, "cycle_day": 1]], "transactions": [],
+            "incomes": [["id": "1", "date": "2026-10-01", "amount": 50, "label": "Marius Uhrig"],
+                        ["id": "2", "date": "2026-10-02", "amount": 50, "label": "Employer GmbH"],
+                        ["id": "3", "date": "2026-10-03", "amount": 50, "label": "Marius Uhrig"],
+                        ["id": "4", "date": "2026-10-04", "amount": 20, "label": "Anna", "debt_linked": "d1"]]]))
+        #expect(db.linkableSenders == ["Marius Uhrig", "Employer GmbH"])
+    }
+}

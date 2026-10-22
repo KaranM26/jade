@@ -11,18 +11,25 @@ struct DebtsScreen: View {
     @State private var adding = false
     @State private var adjusting: (debt: Debt, repay: Bool)?
     @State private var removing: Debt?
+    /// G11 · `openLinkSenderModal`: link a sender from the debt itself.
+    @State private var linkingTo: Debt?
+    @State private var linked: String?
+    @State private var amountText = ""
 
-    private var owe: Double { debts.filter { !$0.isOwed }.reduce(0) { $0 + max(0, $1.balance) } }
-    private var owed: Double { debts.filter(\.isOwed).reduce(0) { $0 + max(0, $1.balance) } }
 
     var body: some View {
         List {
             Group {
                 Section {
-                    LabeledContent("You owe", value: "\(currency)\(JSNumber.toFixed(owe, 0))")
-                    LabeledContent("Owed to you", value: "\(currency)\(JSNumber.toFixed(owed, 0))")
+                    hero
                 } footer: {
                     Text("Money to and from a linked person moves these balances and never counts as income or spending.")
+                }
+                if debts.isEmpty {
+                    Section {
+                        Text("No debts tracked yet. Add money you owe - like a loan from family - to keep it visible and pay it down on purpose.")
+                            .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+                    }
                 }
                 ForEach(debts) { d in
                     Section { row(d) }
@@ -37,20 +44,49 @@ struct DebtsScreen: View {
         .task(id: revision) { load() }
         .sheet(isPresented: $adding) {
             NavigationStack {
-                NewDebtForm(currency: currency, linking: nil) { label, amount, owedToMe in
+                NewDebtForm(currency: currency, linking: nil) { label, amount, owedToMe, note in
                     adding = false
-                    _ = write { try $0.addingDebt(label: label, amount: amount, owed: owedToMe).db }
+                    _ = write { try $0.addingDebt(label: label, amount: amount, owed: owedToMe, note: note).db }
                     load()
                 } onCancel: { adding = false }
             }
-            .presentationDetents([.medium])
+            .presentationDetents([.medium, .large])
         }
+        .sheet(item: $linkingTo) { d in
+            NavigationStack {
+                LinkSenderSheet(debt: d) { name in
+                    linkingTo = nil
+                    let key = Corrections.key(name)
+                    var preview = (count: 0, total: 0.0), consumed = 0
+                    if write({ db in
+                        preview = db.debtLinkPreview(keys: [key])
+                        let r = try db.linkingSenders([key], to: d.id); consumed = r.consumed; return r.db
+                    }) {
+                        linked = preview.count > 0
+                            ? "Linked. \(consumed) past transfer\(consumed == 1 ? "" : "s") totalling \(currency)\(JSNumber.toFixed(preview.total, 2)) added to the debt."
+                            : "Linked. New transfers from this sender will feed the debt automatically."
+                    }
+                    load()
+                } onCancel: { linkingTo = nil }
+            }
+            .presentationDetents([.medium, .large])
+        }
+        .alert(linked ?? "", isPresented: Binding(get: { linked != nil }, set: { if !$0 { linked = nil } })) { Button("OK") { linked = nil } }
         .alert(adjusting?.repay == true ? "Record a repayment" : (adjusting?.debt.isOwed == true ? "Lent more" : "Borrowed more"),
                isPresented: Binding(get: { adjusting != nil }, set: { if !$0 { adjusting = nil } })) {
-            AmountAlert { v in
+            // the text lives HERE: @State inside an alert's own subview never reaches Save
+            TextField("0.00", text: $amountText)
+                #if os(iOS)
+                .keyboardType(.decimalPad)
+                #endif
+            Button("Save") {
+                let v = OnboardingFlow.number(amountText)
                 if let a = adjusting, v > 0 { _ = write { try $0.adjustingDebt(id: a.debt.id, repay: a.repay, amount: v) }; load() }
                 adjusting = nil
             }
+            Button("Cancel", role: .cancel) { adjusting = nil }
+        } message: {
+            if let d = adjusting?.debt { Text("\(d.label) - \(currency)\(JSNumber.toFixed(max(0, d.balance), 2)) \(d.isOwed ? "owed to you" : "owed") right now.") }
         }
         .confirmationDialog("Remove \(removing?.label ?? "this debt")?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
                             titleVisibility: .visible) {
@@ -58,6 +94,33 @@ struct DebtsScreen: View {
         } message: {
             Text("Transfers it already absorbed stay out of your totals.")
         }
+    }
+
+    /// `renderDebt`'s hero: what the user owes (the web's only direction), with the money owed
+    /// TO them alongside, never netted against it.
+    private var hero: some View {
+        let s = DebtSummary(debts, owed: false), o = DebtSummary(debts, owed: true)
+        let m = { (v: Double) in currency + JSNumber.toFixed(v, 0) }
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("TOTAL YOU OWE").font(.jade(size: 12, weight: .semibold)).kerning(0.8).foregroundStyle(Jade.ink3)
+                Spacer()
+                Text(s.count > 0 ? "\(s.count) \(s.count == 1 ? "debt" : "debts")" : "all clear")
+                    .font(.jade(size: 12, weight: .semibold)).foregroundStyle(Jade.onAccent)
+                    .padding(.horizontal, 8).padding(.vertical, 3)
+                    .background(s.total > 0 ? Jade.negative : Jade.positive, in: Capsule())
+            }
+            Text(m(s.total)).font(.jade(size: 44, weight: .bold)).monospacedDigit().foregroundStyle(Jade.ink)
+            Text(s.count > 0 ? "pay it down on purpose - send windfalls here first" : "nothing owed right now")
+                .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+            StatStrip(cells: [StatCell(label: "Owed", value: m(s.total)),
+                              StatCell(label: "Paid down", value: m(s.paidDown), tint: Jade.positive),
+                              StatCell(label: "Debts", value: String(s.count))]
+                      + (o.count > 0 ? [StatCell(label: "Owed to you", value: m(o.total), tint: Jade.positive)] : []))
+                .padding(.top, 8)
+        }
+        .padding(.vertical, 6)
+        .accessibilityElement(children: .combine)
     }
 
     private func row(_ d: Debt) -> some View {
@@ -72,7 +135,11 @@ struct DebtsScreen: View {
                 Text(bal <= 0 ? "Cleared" : "\(currency)\(JSNumber.toFixed(bal, 2)) of \(currency)\(JSNumber.toFixed(prin, 2))")
                     .font(.jade(size: 14).monospacedDigit()).foregroundStyle(Jade.ink2)
             }
-            ProgressView(value: prin > 0 ? 1 - bal / prin : 1).tint(Jade.positive)
+            if let note = d.note, !note.isEmpty {
+                Text(note).font(.jade(size: 12)).foregroundStyle(Jade.ink3)
+            }
+            ProgressView(value: Double(DebtSummary.repaidPercent(d)) / 100).tint(Jade.positive)
+                .accessibilityLabel("\(DebtSummary.repaidPercent(d))% repaid")
             if let keys = d.linkedKeys, !keys.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
@@ -88,13 +155,15 @@ struct DebtsScreen: View {
                 }
             }
             HStack {
-                Button("Repayment") { adjusting = (d, true) }
+                Button("Repayment") { amountText = ""; adjusting = (d, true) }
                 Spacer()
-                Button(d.isOwed ? "Lent more" : "Borrowed more") { adjusting = (d, false) }
+                Button(d.isOwed ? "Lent more" : "Borrowed more") { amountText = ""; adjusting = (d, false) }
                 Spacer()
                 Button("Remove", role: .destructive) { removing = d }
             }
             .buttonStyle(.borderless).font(.jade(size: 14, weight: .medium))
+            Button { linkingTo = d } label: { Label("Link a sender…", systemImage: "link") }
+                .buttonStyle(.borderless).font(.jade(size: 14, weight: .medium))
         }
         .padding(.vertical, 4)
     }
@@ -146,7 +215,7 @@ struct SendToDebtSheet: View {
         #endif
         .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onCancel) } }
         .navigationDestination(isPresented: $creating) {
-            NewDebtForm(currency: currency, linking: keys.sorted().first) { label, amount, owedToMe in onLink(nil, label, amount, owedToMe) } onCancel: { creating = false }
+            NewDebtForm(currency: currency, linking: keys.sorted().first) { label, amount, owedToMe, _ in onLink(nil, label, amount, owedToMe) } onCancel: { creating = false }
         }
         .task {
             let db = (try? DeviceStore.load()) ?? nil
@@ -162,8 +231,9 @@ struct NewDebtForm: View {
     let currency: String
     /// Set when the debt is being created to link a sender: its amount comes from the transfers.
     let linking: String?
-    let onSave: (String, Double, Bool) -> Void
+    let onSave: (String, Double, Bool, String?) -> Void
     let onCancel: () -> Void
+    @State private var note = ""
     @State private var label = ""
     @State private var amount = ""
     @State private var owedToMe = false
@@ -185,6 +255,7 @@ struct NewDebtForm: View {
                         .keyboardType(.decimalPad)
                         #endif
                 }
+                LabeledContent("Note (optional)") { TextField("e.g. covering rent", text: $note).multilineTextAlignment(.trailing) }
             }
             .listRowBackground(Jade.surface)
         }
@@ -193,7 +264,10 @@ struct NewDebtForm: View {
         .toolbar {
             if linking == nil { ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onCancel) } }
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save") { onSave(label.trimmingCharacters(in: .whitespaces), OnboardingFlow.number(amount), owedToMe) }
+                Button("Save") {
+                    let n = note.trimmingCharacters(in: .whitespaces)
+                    onSave(label.trimmingCharacters(in: .whitespaces), OnboardingFlow.number(amount), owedToMe, n.isEmpty ? nil : n)
+                }
                     .disabled(label.trimmingCharacters(in: .whitespaces).isEmpty || (linking == nil && OnboardingFlow.number(amount) <= 0))
             }
         }
@@ -201,15 +275,47 @@ struct NewDebtForm: View {
     }
 }
 
-private struct AmountAlert: View {
-    let onDone: (Double) -> Void
-    @State private var text = ""
+/// `openLinkSenderModal`: a sender name as it appears on transfers, with the names on money
+/// in that feeds no debt yet as suggestions.
+struct LinkSenderSheet: View {
+    let debt: Debt
+    let onLink: (String) -> Void
+    let onCancel: () -> Void
+    @State private var name = ""
+    @State private var suggestions: [String] = []
+
     var body: some View {
-        TextField("0.00", text: $text)
-            #if os(iOS)
-            .keyboardType(.decimalPad)
-            #endif
-        Button("Save") { onDone(OnboardingFlow.number(text)) }
-        Button("Cancel", role: .cancel) { onDone(0) }
+        Form {
+            Group {
+                Section {
+                    TextField("e.g. Marius Adam Uhrig", text: $name)
+                } header: {
+                    Text("Sender name (as it appears on transfers)")
+                } footer: {
+                    Text("Transfers from this person feed the debt automatically - never counted as income. Money you send back counts as a repayment.")
+                }
+                let q = name.trimmingCharacters(in: .whitespaces).lowercased()
+                let shown = suggestions.filter { q.isEmpty || $0.lowercased().contains(q) }.prefix(8)
+                if !shown.isEmpty {
+                    Section("Recent senders") {
+                        ForEach(Array(shown), id: \.self) { s in Button(s) { name = s } }
+                    }
+                }
+            }
+            .listRowBackground(Jade.surface)
+        }
+        .jadeList()
+        .navigationTitle("Link a sender to \(debt.label)")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onCancel) }
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Link") { onLink(name.trimmingCharacters(in: .whitespaces)) }
+                    .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+        }
+        .task { suggestions = ((try? DeviceStore.load()) ?? nil)?.linkableSenders ?? [] }
     }
 }
