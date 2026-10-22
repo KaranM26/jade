@@ -202,7 +202,15 @@ struct TxRow: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(tx.merchant).font(.jade(size: 15)).foregroundStyle(Jade.ink).lineLimit(1)
+                HStack(spacing: 6) {
+                    Text(tx.merchant).font(.jade(size: 15)).foregroundStyle(Jade.ink).lineLimit(1)
+                    // D6: the one row a treat made guilt-free
+                    if tx.treatOk == true {
+                        Text("guilt-free ✓").font(.jade(size: 10, weight: .bold)).foregroundStyle(Jade.positive)
+                            .padding(.horizontal, 7).padding(.vertical, 1.5)
+                            .background(Jade.positive.opacity(0.14), in: Capsule())
+                    }
+                }
                 Text("\(tx.date) · \(Categories.label(tx.category))\(back.map { " · \($0.label.lowercased())" } ?? "")\(tx.excluded == true ? " · not counted" : "")")
                     .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
             }

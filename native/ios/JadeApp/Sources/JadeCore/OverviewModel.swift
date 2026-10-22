@@ -34,6 +34,8 @@ public struct OverviewModel: Sendable {
     /// "Where it goes" needs the whole store (custom categories, usual per category), so
     /// only the store init fills it; a hand-built model shows no spending card.
     public internal(set) var whereItGoes: History.WhereItGoes?
+    /// D6, most urgent first. Store init only, like whereItGoes. A treat is UI state and leads when there is one.
+    public internal(set) var insights: [Insight] = []
 
     public var remaining: Double { ((budget.viewBudget - totals.spent) * 100).rounded() / 100 }
     public var perDay: Double { remaining / Double(max(days.left, 1)) }
@@ -84,5 +86,6 @@ public struct OverviewModel: Sendable {
                   banks: db.bankConnections, today: today, now: now,
                   categoryKeys: db.categoryKeys, calendar: calendar)
         self.whereItGoes = History.whereItGoes(db: db, offset: 0, today: today)
+        self.insights = Insights.generate(db: db, today: today, currency: AskContext.currencySymbol(profile.currency))
     }
 }

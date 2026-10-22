@@ -46,6 +46,9 @@ public struct JadeRootView: View {
     @State private var setup = SetupStore.load()
     /// Bumped whenever the store changes underneath, so the Log re-reads it.
     @State private var revision = 0
+    /// D6: the treat on show (this launch only, as on the web), and whether one was looked for.
+    @State private var treat: Treat.Suggestion?
+    @State private var treatAsked = false
 
     /// The sample entry point, used by the preview and by a build with no store.
     public init(sample model: OverviewModel) {
@@ -352,6 +355,7 @@ public struct JadeRootView: View {
             await bank.refresh()
             if BankRail.isStale(bank.connections, now: Date()) { await bank.sync(silently: true) }
         }
+        .task(id: revision) { await treatCheck() }
         .recapCover(item: $recap) { r in
             RecapView(cards: r.cards, mood: r.mood,
                       onMood: { v in if write({ try $0.savingMood(v, cycle: r.id) }) { recap?.mood = v } },
@@ -380,6 +384,40 @@ public struct JadeRootView: View {
         do { try DeviceStore.save(out.db) } catch { return }
         reloadFromStore()
         show(out.summary.sentence() + " Change anything in Find & edit.")
+    }
+
+    /// D6, on every reload: first the guilt-free tag (one row, once per treat), then — once a
+    /// launch — whether a treat is earned. Apple's model picks it on the phone; the edge
+    /// function only when that cannot and the user is signed in (names + categories only).
+    /// Showing one arms the 7-day cooldown, as on the web.
+    func treatCheck() async {
+        guard sampleModel == nil, hasRealData, var db = (try? DeviceStore.load()) ?? nil else { return }
+        var rec = TreatStore.load()
+        if let id = Treat.absolution(record: rec, transactions: db.transactions), let next = try? db.settingTreatOK(transactionID: id) {
+            rec?.tagged = id; TreatStore.save(rec!)   // mark first: never tag twice
+            if (try? DeviceStore.save(next)) != nil { db = next; reloadFromStore() }
+        }
+        guard !treatAsked else { return }
+        treatAsked = true
+        let today = CalendarDay.today(), now = Date()
+        guard let ask = Treat.ask(db: db, record: rec, today: today, now: now) else { return }
+        var found: Treat.Suggestion?
+        let local = OnDeviceTreat()
+        if local.isAvailable, let raw = await local.suggest(ask) { found = Treat.clean(raw, ask: ask) }
+        #if DEBUG
+        // the simulator's model service fails: a canned answer, through the same gate and sanitiser
+        if ProcessInfo.processInfo.arguments.contains("-JadeDemoTreat") {
+            found = Treat.clean(.init(treat: "A slice at Pizza Mari", emoji: "🍕", estPrice: 4.5, reason: "you keep going back to Pizza Mari", category: "eating_out"), ask: ask)
+        }
+        #endif
+        if found == nil, bank.session != nil, let data = try? await bank.client.invoke("suggest-treat", body: ask.body) {
+            found = Treat.parse(data, ask: ask)
+        }
+        guard let found, let p = db.profile else { return }
+        TreatStore.save(Treat.Record(ts: now.timeIntervalSince1970 * 1000,
+                                     cycleStart: CycleBounds.offset(0, cycleDay: p.cycleDay, today: today).start.iso,
+                                     category: found.category, cap: ask.cap))
+        treat = found
     }
 
     /// C2: a category the USER set, offered to the crowd — filtered here (people, the user's
@@ -437,7 +475,8 @@ public struct JadeRootView: View {
                                onCorrect: { tx in
                                    picking = PickTarget(key: Corrections.key(tx.merchant), label: tx.merchant.isEmpty ? "Unknown" : tx.merchant, current: tx.category)
                                },
-                               onSeeAll: { tab = .history })
+                               onSeeAll: { tab = .history },
+                               treat: treat, onDismissTreat: { treat = nil })
             case .needsImport:
                 // Inline, with no way to dismiss it: there is no screen behind
                 // this one until a file has been opened.
@@ -450,7 +489,7 @@ public struct JadeRootView: View {
                            onConnect: { bank.begin(); connecting = true },
                            onImport: { importingStatement = true },
                            onReplace: { replacing = true },
-                           onClear: { try? DeviceStore.clear(); SetupStore.clear(); RecapSeen.clear(); OverviewCardsStore.clear(); setup = SetupState(); state = .needsImport; Task { await bank.refresh() } })
+                           onClear: { try? DeviceStore.clear(); SetupStore.clear(); RecapSeen.clear(); OverviewCardsStore.clear(); TreatStore.clear(); treat = nil; setup = SetupState(); state = .needsImport; Task { await bank.refresh() } })
         case .chats:
             ChatsScreen(model: ask, revision: revision) { asking = true }
         case .history:

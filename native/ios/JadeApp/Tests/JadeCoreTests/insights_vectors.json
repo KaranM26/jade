@@ -1,0 +1,5119 @@
+{
+ "generatedFrom": "web/app.html generateInsights + maybeSuggestTreat + applyTreatAbsolution (model stubbed)",
+ "scenarios": [
+  {
+   "name": "treatOffered",
+   "today": "2026-10-18",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "currency": "EUR",
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     },
+     {
+      "label": "Magenta Mobile",
+      "amount": 25
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-07-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-07-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t3",
+     "date": "2026-07-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t4",
+     "date": "2026-07-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t5",
+     "date": "2026-07-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t6",
+     "date": "2026-07-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t7",
+     "date": "2026-07-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t8",
+     "date": "2026-07-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t9",
+     "date": "2026-07-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t10",
+     "date": "2026-08-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t11",
+     "date": "2026-08-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t12",
+     "date": "2026-08-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t13",
+     "date": "2026-08-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t14",
+     "date": "2026-08-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t15",
+     "date": "2026-08-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t16",
+     "date": "2026-08-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t17",
+     "date": "2026-08-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t18",
+     "date": "2026-08-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t19",
+     "date": "2026-09-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t20",
+     "date": "2026-09-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t21",
+     "date": "2026-09-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t22",
+     "date": "2026-09-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t23",
+     "date": "2026-09-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t24",
+     "date": "2026-09-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t25",
+     "date": "2026-09-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t26",
+     "date": "2026-09-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t27",
+     "date": "2026-09-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t32",
+     "date": "2026-10-03",
+     "amount": 40,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t33",
+     "date": "2026-10-10",
+     "amount": 25,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    }
+   ],
+   "inc": [
+    {
+     "id": "i28",
+     "date": "2026-07-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i29",
+     "date": "2026-08-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i30",
+     "date": "2026-09-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i31",
+     "date": "2026-10-01",
+     "amount": 2600,
+     "label": "Salary"
+    }
+   ],
+   "model": {
+    "treat": "A scoop at Gelateria Romano",
+    "emoji": "🍦",
+    "est_price": 3.2,
+    "reason": "you love Gelateria Romano",
+    "category": "eating_out"
+   },
+   "expect": {
+    "insights": [
+     {
+      "level": "info",
+      "icon": "wallet",
+      "emoji": null,
+      "title": "ins.weekly.title",
+      "body": "ins.weekly.body|{\"wG\":\"€406\",\"wE\":\"€152\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "check",
+      "emoji": null,
+      "title": "ins.track.titleOk",
+      "body": "ins.track.body|{\"amt\":\"€1430\",\"n\":14,\"daily\":\"€102.14\",\"tail\":\"ins.track.tailOk\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "trend",
+      "emoji": null,
+      "title": "ins.pace.titleUnder",
+      "body": "ins.pace.bodyUnder|{\"amt\":\"€803\"}",
+      "dismiss": false
+     }
+    ],
+    "asked": {
+     "surplus": 803,
+     "cap": 10,
+     "currency": "EUR",
+     "recent_merchants": [
+      {
+       "merchant": "Cafe Central",
+       "category": "eating_out"
+      },
+      {
+       "merchant": "BILLA",
+       "category": "groceries"
+      },
+      {
+       "merchant": "Zara",
+       "category": "shopping"
+      },
+      {
+       "merchant": "Gelateria Romano",
+       "category": "eating_out"
+      }
+     ],
+     "lang": "en"
+    },
+    "treat": {
+     "treat": "A scoop at Gelateria Romano",
+     "emoji": "🍦",
+     "est_price": 3.2,
+     "reason": "you love Gelateria Romano",
+     "category": "eating_out",
+     "surplus": 803
+    },
+    "rec": {
+     "ts": 1792324800000,
+     "cycle_start": "2026-10-01",
+     "category": "eating_out",
+     "cap": 10,
+     "tagged": null
+    },
+    "after": [
+     {
+      "level": "good",
+      "icon": null,
+      "emoji": "🍦",
+      "title": "ins.treat.title",
+      "body": "ins.treat.body|{\"amt\":\"€803\",\"treat\":\"A scoop at Gelateria Romano\",\"price\":\"€3.20\",\"why\":\"You love Gelateria Romano.\"}",
+      "dismiss": true
+     },
+     {
+      "level": "info",
+      "icon": "wallet",
+      "emoji": null,
+      "title": "ins.weekly.title",
+      "body": "ins.weekly.body|{\"wG\":\"€406\",\"wE\":\"€152\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "check",
+      "emoji": null,
+      "title": "ins.track.titleOk",
+      "body": "ins.track.body|{\"amt\":\"€1430\",\"n\":14,\"daily\":\"€102.14\",\"tail\":\"ins.track.tailOk\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "trend",
+      "emoji": null,
+      "title": "ins.pace.titleUnder",
+      "body": "ins.pace.bodyUnder|{\"amt\":\"€803\"}",
+      "dismiss": false
+     }
+    ],
+    "tagged": []
+   }
+  },
+  {
+   "name": "treatSanitised",
+   "today": "2026-10-18",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "currency": "EUR",
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     },
+     {
+      "label": "Magenta Mobile",
+      "amount": 25
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-07-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-07-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t3",
+     "date": "2026-07-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t4",
+     "date": "2026-07-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t5",
+     "date": "2026-07-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t6",
+     "date": "2026-07-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t7",
+     "date": "2026-07-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t8",
+     "date": "2026-07-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t9",
+     "date": "2026-07-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t10",
+     "date": "2026-08-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t11",
+     "date": "2026-08-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t12",
+     "date": "2026-08-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t13",
+     "date": "2026-08-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t14",
+     "date": "2026-08-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t15",
+     "date": "2026-08-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t16",
+     "date": "2026-08-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t17",
+     "date": "2026-08-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t18",
+     "date": "2026-08-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t19",
+     "date": "2026-09-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t20",
+     "date": "2026-09-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t21",
+     "date": "2026-09-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t22",
+     "date": "2026-09-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t23",
+     "date": "2026-09-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t24",
+     "date": "2026-09-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t25",
+     "date": "2026-09-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t26",
+     "date": "2026-09-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t27",
+     "date": "2026-09-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t34",
+     "date": "2026-10-03",
+     "amount": 40,
+     "category": "groceries",
+     "merchant": "BILLA"
+    }
+   ],
+   "inc": [
+    {
+     "id": "i28",
+     "date": "2026-07-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i29",
+     "date": "2026-08-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i30",
+     "date": "2026-09-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i31",
+     "date": "2026-10-01",
+     "amount": 2600,
+     "label": "Salary"
+    }
+   ],
+   "model": {
+    "treat": "A very long treat name that goes on and on well past sixty characters total",
+    "emoji": "yum",
+    "est_price": 99,
+    "reason": "one two three four five six seven eight nine ten eleven twelve thirteen fourteen",
+    "category": "casino"
+   },
+   "expect": {
+    "insights": [
+     {
+      "level": "info",
+      "icon": "wallet",
+      "emoji": null,
+      "title": "ins.weekly.title",
+      "body": "ins.weekly.body|{\"wG\":\"€413\",\"wE\":\"€155\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "check",
+      "emoji": null,
+      "title": "ins.track.titleOk",
+      "body": "ins.track.body|{\"amt\":\"€1455\",\"n\":14,\"daily\":\"€103.93\",\"tail\":\"ins.track.tailOk\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "trend",
+      "emoji": null,
+      "title": "ins.pace.titleUnder",
+      "body": "ins.pace.bodyUnder|{\"amt\":\"€828\"}",
+      "dismiss": false
+     }
+    ],
+    "asked": {
+     "surplus": 828,
+     "cap": 10,
+     "currency": "EUR",
+     "recent_merchants": [
+      {
+       "merchant": "BILLA",
+       "category": "groceries"
+      },
+      {
+       "merchant": "Cafe Central",
+       "category": "eating_out"
+      },
+      {
+       "merchant": "Zara",
+       "category": "shopping"
+      },
+      {
+       "merchant": "Gelateria Romano",
+       "category": "eating_out"
+      }
+     ],
+     "lang": "en"
+    },
+    "treat": {
+     "treat": "A very long treat name that goes on and on well past sixty c",
+     "emoji": "🎁",
+     "est_price": 10,
+     "reason": "one two three four five six seven eight nine ten eleven twelve",
+     "category": "eating_out",
+     "surplus": 828
+    },
+    "rec": {
+     "ts": 1792324800000,
+     "cycle_start": "2026-10-01",
+     "category": "eating_out",
+     "cap": 10,
+     "tagged": null
+    },
+    "after": [
+     {
+      "level": "good",
+      "icon": null,
+      "emoji": "🎁",
+      "title": "ins.treat.title",
+      "body": "ins.treat.body|{\"amt\":\"€828\",\"treat\":\"A very long treat name that goes on and on well past sixty c\",\"price\":\"€10.00\",\"why\":\"One two three four five six seven eight nine ten eleven twelve.\"}",
+      "dismiss": true
+     },
+     {
+      "level": "info",
+      "icon": "wallet",
+      "emoji": null,
+      "title": "ins.weekly.title",
+      "body": "ins.weekly.body|{\"wG\":\"€413\",\"wE\":\"€155\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "check",
+      "emoji": null,
+      "title": "ins.track.titleOk",
+      "body": "ins.track.body|{\"amt\":\"€1455\",\"n\":14,\"daily\":\"€103.93\",\"tail\":\"ins.track.tailOk\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "trend",
+      "emoji": null,
+      "title": "ins.pace.titleUnder",
+      "body": "ins.pace.bodyUnder|{\"amt\":\"€828\"}",
+      "dismiss": false
+     }
+    ],
+    "tagged": []
+   }
+  },
+  {
+   "name": "debtFirst",
+   "today": "2026-10-18",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "currency": "EUR",
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     },
+     {
+      "label": "Magenta Mobile",
+      "amount": 25
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-07-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-07-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t3",
+     "date": "2026-07-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t4",
+     "date": "2026-07-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t5",
+     "date": "2026-07-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t6",
+     "date": "2026-07-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t7",
+     "date": "2026-07-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t8",
+     "date": "2026-07-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t9",
+     "date": "2026-07-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t10",
+     "date": "2026-08-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t11",
+     "date": "2026-08-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t12",
+     "date": "2026-08-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t13",
+     "date": "2026-08-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t14",
+     "date": "2026-08-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t15",
+     "date": "2026-08-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t16",
+     "date": "2026-08-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t17",
+     "date": "2026-08-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t18",
+     "date": "2026-08-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t19",
+     "date": "2026-09-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t20",
+     "date": "2026-09-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t21",
+     "date": "2026-09-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t22",
+     "date": "2026-09-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t23",
+     "date": "2026-09-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t24",
+     "date": "2026-09-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t25",
+     "date": "2026-09-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t26",
+     "date": "2026-09-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t27",
+     "date": "2026-09-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t35",
+     "date": "2026-10-03",
+     "amount": 40,
+     "category": "groceries",
+     "merchant": "BILLA"
+    }
+   ],
+   "inc": [
+    {
+     "id": "i28",
+     "date": "2026-07-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i29",
+     "date": "2026-08-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i30",
+     "date": "2026-09-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i31",
+     "date": "2026-10-01",
+     "amount": 2600,
+     "label": "Salary"
+    }
+   ],
+   "debts": [
+    {
+     "id": "d1",
+     "label": "Anna",
+     "balance": 3000
+    }
+   ],
+   "model": {
+    "treat": "A scoop at Gelateria Romano",
+    "emoji": "🍦",
+    "est_price": 3.2,
+    "reason": "you love Gelateria Romano",
+    "category": "eating_out"
+   },
+   "expect": {
+    "insights": [
+     {
+      "level": "info",
+      "icon": "wallet",
+      "emoji": null,
+      "title": "ins.weekly.title",
+      "body": "ins.weekly.body|{\"wG\":\"€413\",\"wE\":\"€155\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "check",
+      "emoji": null,
+      "title": "ins.track.titleOk",
+      "body": "ins.track.body|{\"amt\":\"€1455\",\"n\":14,\"daily\":\"€103.93\",\"tail\":\"ins.track.tailOk\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "trend",
+      "emoji": null,
+      "title": "ins.pace.titleUnder",
+      "body": "ins.pace.bodyUnder|{\"amt\":\"€828\"}",
+      "dismiss": false
+     }
+    ],
+    "asked": null,
+    "treat": null,
+    "rec": null,
+    "after": [
+     {
+      "level": "info",
+      "icon": "wallet",
+      "emoji": null,
+      "title": "ins.weekly.title",
+      "body": "ins.weekly.body|{\"wG\":\"€413\",\"wE\":\"€155\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "check",
+      "emoji": null,
+      "title": "ins.track.titleOk",
+      "body": "ins.track.body|{\"amt\":\"€1455\",\"n\":14,\"daily\":\"€103.93\",\"tail\":\"ins.track.tailOk\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "trend",
+      "emoji": null,
+      "title": "ins.pace.titleUnder",
+      "body": "ins.pace.bodyUnder|{\"amt\":\"€828\"}",
+      "dismiss": false
+     }
+    ],
+    "tagged": []
+   }
+  },
+  {
+   "name": "cooldown",
+   "today": "2026-10-18",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "currency": "EUR",
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     },
+     {
+      "label": "Magenta Mobile",
+      "amount": 25
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-07-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-07-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t3",
+     "date": "2026-07-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t4",
+     "date": "2026-07-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t5",
+     "date": "2026-07-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t6",
+     "date": "2026-07-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t7",
+     "date": "2026-07-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t8",
+     "date": "2026-07-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t9",
+     "date": "2026-07-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t10",
+     "date": "2026-08-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t11",
+     "date": "2026-08-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t12",
+     "date": "2026-08-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t13",
+     "date": "2026-08-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t14",
+     "date": "2026-08-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t15",
+     "date": "2026-08-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t16",
+     "date": "2026-08-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t17",
+     "date": "2026-08-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t18",
+     "date": "2026-08-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t19",
+     "date": "2026-09-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t20",
+     "date": "2026-09-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t21",
+     "date": "2026-09-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t22",
+     "date": "2026-09-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t23",
+     "date": "2026-09-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t24",
+     "date": "2026-09-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t25",
+     "date": "2026-09-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t26",
+     "date": "2026-09-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t27",
+     "date": "2026-09-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t36",
+     "date": "2026-10-03",
+     "amount": 40,
+     "category": "groceries",
+     "merchant": "BILLA"
+    }
+   ],
+   "inc": [
+    {
+     "id": "i28",
+     "date": "2026-07-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i29",
+     "date": "2026-08-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i30",
+     "date": "2026-09-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i31",
+     "date": "2026-10-01",
+     "amount": 2600,
+     "label": "Salary"
+    }
+   ],
+   "model": {
+    "treat": "A scoop at Gelateria Romano",
+    "emoji": "🍦",
+    "est_price": 3.2,
+    "reason": "you love Gelateria Romano",
+    "category": "eating_out"
+   },
+   "rec": {
+    "ts": 1792054800000,
+    "cycle_start": "2026-10-01",
+    "category": "eating_out",
+    "cap": 10,
+    "tagged": null
+   },
+   "expect": {
+    "insights": [
+     {
+      "level": "info",
+      "icon": "wallet",
+      "emoji": null,
+      "title": "ins.weekly.title",
+      "body": "ins.weekly.body|{\"wG\":\"€413\",\"wE\":\"€155\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "check",
+      "emoji": null,
+      "title": "ins.track.titleOk",
+      "body": "ins.track.body|{\"amt\":\"€1455\",\"n\":14,\"daily\":\"€103.93\",\"tail\":\"ins.track.tailOk\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "trend",
+      "emoji": null,
+      "title": "ins.pace.titleUnder",
+      "body": "ins.pace.bodyUnder|{\"amt\":\"€828\"}",
+      "dismiss": false
+     }
+    ],
+    "asked": null,
+    "treat": null,
+    "rec": {
+     "ts": 1792054800000,
+     "cycle_start": "2026-10-01",
+     "category": "eating_out",
+     "cap": 10,
+     "tagged": null
+    },
+    "after": [
+     {
+      "level": "info",
+      "icon": "wallet",
+      "emoji": null,
+      "title": "ins.weekly.title",
+      "body": "ins.weekly.body|{\"wG\":\"€413\",\"wE\":\"€155\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "check",
+      "emoji": null,
+      "title": "ins.track.titleOk",
+      "body": "ins.track.body|{\"amt\":\"€1455\",\"n\":14,\"daily\":\"€103.93\",\"tail\":\"ins.track.tailOk\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "trend",
+      "emoji": null,
+      "title": "ins.pace.titleUnder",
+      "body": "ins.pace.bodyUnder|{\"amt\":\"€828\"}",
+      "dismiss": false
+     }
+    ],
+    "tagged": []
+   }
+  },
+  {
+   "name": "tooEarly",
+   "today": "2026-10-06",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "currency": "EUR",
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     },
+     {
+      "label": "Magenta Mobile",
+      "amount": 25
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-07-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-07-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t3",
+     "date": "2026-07-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t4",
+     "date": "2026-07-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t5",
+     "date": "2026-07-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t6",
+     "date": "2026-07-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t7",
+     "date": "2026-07-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t8",
+     "date": "2026-07-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t9",
+     "date": "2026-07-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t10",
+     "date": "2026-08-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t11",
+     "date": "2026-08-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t12",
+     "date": "2026-08-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t13",
+     "date": "2026-08-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t14",
+     "date": "2026-08-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t15",
+     "date": "2026-08-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t16",
+     "date": "2026-08-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t17",
+     "date": "2026-08-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t18",
+     "date": "2026-08-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t19",
+     "date": "2026-09-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t20",
+     "date": "2026-09-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t21",
+     "date": "2026-09-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t22",
+     "date": "2026-09-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t23",
+     "date": "2026-09-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t24",
+     "date": "2026-09-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t25",
+     "date": "2026-09-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t26",
+     "date": "2026-09-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t27",
+     "date": "2026-09-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t37",
+     "date": "2026-10-03",
+     "amount": 40,
+     "category": "groceries",
+     "merchant": "BILLA"
+    }
+   ],
+   "inc": [
+    {
+     "id": "i28",
+     "date": "2026-07-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i29",
+     "date": "2026-08-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i30",
+     "date": "2026-09-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i31",
+     "date": "2026-10-01",
+     "amount": 2600,
+     "label": "Salary"
+    }
+   ],
+   "model": {
+    "treat": "A scoop at Gelateria Romano",
+    "emoji": "🍦",
+    "est_price": 3.2,
+    "reason": "you love Gelateria Romano",
+    "category": "eating_out"
+   },
+   "expect": {
+    "insights": [
+     {
+      "level": "info",
+      "icon": "wallet",
+      "emoji": null,
+      "title": "ins.weekly.title",
+      "body": "ins.weekly.body|{\"wG\":\"€222\",\"wE\":\"€83\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "check",
+      "emoji": null,
+      "title": "ins.track.titleOk",
+      "body": "ins.track.body|{\"amt\":\"€1455\",\"n\":26,\"daily\":\"€55.96\",\"tail\":\"ins.track.tailOk\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "trend",
+      "emoji": null,
+      "title": "ins.pace.titleUnder",
+      "body": "ins.pace.bodyUnder|{\"amt\":\"€249\"}",
+      "dismiss": false
+     }
+    ],
+    "asked": null,
+    "treat": null,
+    "rec": null,
+    "after": [
+     {
+      "level": "info",
+      "icon": "wallet",
+      "emoji": null,
+      "title": "ins.weekly.title",
+      "body": "ins.weekly.body|{\"wG\":\"€222\",\"wE\":\"€83\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "check",
+      "emoji": null,
+      "title": "ins.track.titleOk",
+      "body": "ins.track.body|{\"amt\":\"€1455\",\"n\":26,\"daily\":\"€55.96\",\"tail\":\"ins.track.tailOk\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "trend",
+      "emoji": null,
+      "title": "ins.pace.titleUnder",
+      "body": "ins.pace.bodyUnder|{\"amt\":\"€249\"}",
+      "dismiss": false
+     }
+    ],
+    "tagged": []
+   }
+  },
+  {
+   "name": "aheadOfPace",
+   "today": "2026-10-10",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "currency": "EUR",
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     },
+     {
+      "label": "Magenta Mobile",
+      "amount": 25
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-07-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-07-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t3",
+     "date": "2026-07-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t4",
+     "date": "2026-07-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t5",
+     "date": "2026-07-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t6",
+     "date": "2026-07-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t7",
+     "date": "2026-07-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t8",
+     "date": "2026-07-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t9",
+     "date": "2026-07-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t10",
+     "date": "2026-08-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t11",
+     "date": "2026-08-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t12",
+     "date": "2026-08-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t13",
+     "date": "2026-08-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t14",
+     "date": "2026-08-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t15",
+     "date": "2026-08-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t16",
+     "date": "2026-08-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t17",
+     "date": "2026-08-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t18",
+     "date": "2026-08-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t19",
+     "date": "2026-09-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t20",
+     "date": "2026-09-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t21",
+     "date": "2026-09-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t22",
+     "date": "2026-09-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t23",
+     "date": "2026-09-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t24",
+     "date": "2026-09-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t25",
+     "date": "2026-09-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t26",
+     "date": "2026-09-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t27",
+     "date": "2026-09-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t38",
+     "date": "2026-10-02",
+     "amount": 300,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t39",
+     "date": "2026-10-04",
+     "amount": 140,
+     "category": "eating_out",
+     "merchant": "Steirereck"
+    },
+    {
+     "id": "t40",
+     "date": "2026-10-08",
+     "amount": 120,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    }
+   ],
+   "inc": [
+    {
+     "id": "i28",
+     "date": "2026-07-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i29",
+     "date": "2026-08-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i30",
+     "date": "2026-09-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i31",
+     "date": "2026-10-01",
+     "amount": 2600,
+     "label": "Salary"
+    }
+   ],
+   "model": {
+    "treat": "A scoop at Gelateria Romano",
+    "emoji": "🍦",
+    "est_price": 3.2,
+    "reason": "you love Gelateria Romano",
+    "category": "eating_out"
+   },
+   "expect": {
+    "insights": [
+     {
+      "level": "warn",
+      "icon": "trend",
+      "emoji": null,
+      "title": "ins.pace.titleAhead",
+      "body": "ins.pace.bodyAhead|{\"amt\":\"€78\",\"n\":10}",
+      "dismiss": false
+     },
+     {
+      "level": "warn",
+      "icon": "fork",
+      "emoji": null,
+      "title": "ins.catHigh.title|{\"cat\":\"Eating out\"}",
+      "body": "ins.catHigh.body|{\"proj\":\"€806\",\"avg\":\"€90\",\"pct\":796}",
+      "dismiss": false
+     },
+     {
+      "level": "warn",
+      "icon": "cart",
+      "emoji": null,
+      "title": "ins.catHigh.title|{\"cat\":\"Groceries\"}",
+      "body": "ins.catHigh.body|{\"proj\":\"€930\",\"avg\":\"€240\",\"pct\":288}",
+      "dismiss": false
+     },
+     {
+      "level": "info",
+      "icon": "wallet",
+      "emoji": null,
+      "title": "ins.weekly.title",
+      "body": "ins.weekly.body|{\"wG\":\"€169\",\"wE\":\"€63\"}",
+      "dismiss": false
+     },
+     {
+      "level": "info",
+      "icon": "calendar",
+      "emoji": null,
+      "title": "ins.bill.title",
+      "body": "ins.bill.body|{\"label\":\"Magenta Mobile\",\"amt\":\"€25.00\"}",
+      "dismiss": false
+     }
+    ],
+    "asked": null,
+    "treat": null,
+    "rec": null,
+    "after": [
+     {
+      "level": "warn",
+      "icon": "trend",
+      "emoji": null,
+      "title": "ins.pace.titleAhead",
+      "body": "ins.pace.bodyAhead|{\"amt\":\"€78\",\"n\":10}",
+      "dismiss": false
+     },
+     {
+      "level": "warn",
+      "icon": "fork",
+      "emoji": null,
+      "title": "ins.catHigh.title|{\"cat\":\"Eating out\"}",
+      "body": "ins.catHigh.body|{\"proj\":\"€806\",\"avg\":\"€90\",\"pct\":796}",
+      "dismiss": false
+     },
+     {
+      "level": "warn",
+      "icon": "cart",
+      "emoji": null,
+      "title": "ins.catHigh.title|{\"cat\":\"Groceries\"}",
+      "body": "ins.catHigh.body|{\"proj\":\"€930\",\"avg\":\"€240\",\"pct\":288}",
+      "dismiss": false
+     },
+     {
+      "level": "info",
+      "icon": "wallet",
+      "emoji": null,
+      "title": "ins.weekly.title",
+      "body": "ins.weekly.body|{\"wG\":\"€169\",\"wE\":\"€63\"}",
+      "dismiss": false
+     },
+     {
+      "level": "info",
+      "icon": "calendar",
+      "emoji": null,
+      "title": "ins.bill.title",
+      "body": "ins.bill.body|{\"label\":\"Magenta Mobile\",\"amt\":\"€25.00\"}",
+      "dismiss": false
+     }
+    ],
+    "tagged": []
+   }
+  },
+  {
+   "name": "over",
+   "today": "2026-10-20",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "currency": "EUR",
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     },
+     {
+      "label": "Magenta Mobile",
+      "amount": 25
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-07-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-07-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t3",
+     "date": "2026-07-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t4",
+     "date": "2026-07-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t5",
+     "date": "2026-07-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t6",
+     "date": "2026-07-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t7",
+     "date": "2026-07-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t8",
+     "date": "2026-07-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t9",
+     "date": "2026-07-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t10",
+     "date": "2026-08-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t11",
+     "date": "2026-08-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t12",
+     "date": "2026-08-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t13",
+     "date": "2026-08-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t14",
+     "date": "2026-08-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t15",
+     "date": "2026-08-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t16",
+     "date": "2026-08-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t17",
+     "date": "2026-08-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t18",
+     "date": "2026-08-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t19",
+     "date": "2026-09-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t20",
+     "date": "2026-09-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t21",
+     "date": "2026-09-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t22",
+     "date": "2026-09-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t23",
+     "date": "2026-09-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t24",
+     "date": "2026-09-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t25",
+     "date": "2026-09-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t26",
+     "date": "2026-09-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t27",
+     "date": "2026-09-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t41",
+     "date": "2026-10-02",
+     "amount": 1400,
+     "category": "shopping",
+     "merchant": "MediaMarkt"
+    },
+    {
+     "id": "t42",
+     "date": "2026-10-11",
+     "amount": 120,
+     "category": "groceries",
+     "merchant": "BILLA"
+    }
+   ],
+   "inc": [
+    {
+     "id": "i28",
+     "date": "2026-07-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i29",
+     "date": "2026-08-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i30",
+     "date": "2026-09-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i31",
+     "date": "2026-10-01",
+     "amount": 2600,
+     "label": "Salary"
+    }
+   ],
+   "expect": {
+    "insights": [
+     {
+      "level": "bad",
+      "icon": "alert",
+      "emoji": null,
+      "title": "ins.over.title",
+      "body": "ins.over.body|{\"over\":\"€25\",\"budget\":\"€1495\",\"n\":12}",
+      "dismiss": false
+     },
+     {
+      "level": "warn",
+      "icon": "cart",
+      "emoji": null,
+      "title": "ins.essentials.title",
+      "body": "ins.essentials.body|{\"amt\":\"€44\",\"date\":\"31 Oct\"}",
+      "dismiss": false
+     },
+     {
+      "level": "warn",
+      "icon": "bag",
+      "emoji": null,
+      "title": "ins.catHigh.title|{\"cat\":\"Shopping\"}",
+      "body": "ins.catHigh.body|{\"proj\":\"€2170\",\"avg\":\"€40\",\"pct\":5325}",
+      "dismiss": false
+     }
+    ],
+    "asked": null,
+    "treat": null,
+    "rec": null,
+    "after": [
+     {
+      "level": "bad",
+      "icon": "alert",
+      "emoji": null,
+      "title": "ins.over.title",
+      "body": "ins.over.body|{\"over\":\"€25\",\"budget\":\"€1495\",\"n\":12}",
+      "dismiss": false
+     },
+     {
+      "level": "warn",
+      "icon": "cart",
+      "emoji": null,
+      "title": "ins.essentials.title",
+      "body": "ins.essentials.body|{\"amt\":\"€44\",\"date\":\"31 Oct\"}",
+      "dismiss": false
+     },
+     {
+      "level": "warn",
+      "icon": "bag",
+      "emoji": null,
+      "title": "ins.catHigh.title|{\"cat\":\"Shopping\"}",
+      "body": "ins.catHigh.body|{\"proj\":\"€2170\",\"avg\":\"€40\",\"pct\":5325}",
+      "dismiss": false
+     }
+    ],
+    "tagged": []
+   }
+  },
+  {
+   "name": "salaryPending",
+   "today": "2026-10-18",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "currency": "EUR",
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     },
+     {
+      "label": "Magenta Mobile",
+      "amount": 25
+     }
+    ],
+    "salary_timing": "month_end"
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-07-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-07-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t3",
+     "date": "2026-07-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t4",
+     "date": "2026-07-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t5",
+     "date": "2026-07-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t6",
+     "date": "2026-07-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t7",
+     "date": "2026-07-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t8",
+     "date": "2026-07-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t9",
+     "date": "2026-07-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t10",
+     "date": "2026-08-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t11",
+     "date": "2026-08-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t12",
+     "date": "2026-08-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t13",
+     "date": "2026-08-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t14",
+     "date": "2026-08-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t15",
+     "date": "2026-08-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t16",
+     "date": "2026-08-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t17",
+     "date": "2026-08-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t18",
+     "date": "2026-08-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t19",
+     "date": "2026-09-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t20",
+     "date": "2026-09-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t21",
+     "date": "2026-09-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t22",
+     "date": "2026-09-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t23",
+     "date": "2026-09-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t24",
+     "date": "2026-09-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t25",
+     "date": "2026-09-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t26",
+     "date": "2026-09-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t27",
+     "date": "2026-09-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t43",
+     "date": "2026-10-03",
+     "amount": 40,
+     "category": "groceries",
+     "merchant": "BILLA"
+    }
+   ],
+   "inc": [
+    {
+     "id": "i28",
+     "date": "2026-07-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i29",
+     "date": "2026-08-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i30",
+     "date": "2026-09-01",
+     "amount": 2600,
+     "label": "Salary"
+    }
+   ],
+   "model": {
+    "treat": "A scoop at Gelateria Romano",
+    "emoji": "🍦",
+    "est_price": 3.2,
+    "reason": "you love Gelateria Romano",
+    "category": "eating_out"
+   },
+   "expect": {
+    "insights": [
+     {
+      "level": "info",
+      "icon": "wallet",
+      "emoji": null,
+      "title": "ins.weekly.title",
+      "body": "ins.weekly.body|{\"wG\":\"€413\",\"wE\":\"€155\"}",
+      "dismiss": false
+     },
+     {
+      "level": "info",
+      "icon": "coins",
+      "emoji": null,
+      "title": "ins.salaryPending.title",
+      "body": "ins.salaryPending.body|{\"date\":\"30 Oct\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "check",
+      "emoji": null,
+      "title": "ins.track.titleOk",
+      "body": "ins.track.body|{\"amt\":\"€1455\",\"n\":14,\"daily\":\"€103.93\",\"tail\":\"ins.track.tailOk\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "trend",
+      "emoji": null,
+      "title": "ins.pace.titleUnder",
+      "body": "ins.pace.bodyUnder|{\"amt\":\"€828\"}",
+      "dismiss": false
+     }
+    ],
+    "asked": {
+     "surplus": 828,
+     "cap": 10,
+     "currency": "EUR",
+     "recent_merchants": [
+      {
+       "merchant": "BILLA",
+       "category": "groceries"
+      },
+      {
+       "merchant": "Cafe Central",
+       "category": "eating_out"
+      },
+      {
+       "merchant": "Zara",
+       "category": "shopping"
+      },
+      {
+       "merchant": "Gelateria Romano",
+       "category": "eating_out"
+      }
+     ],
+     "lang": "en"
+    },
+    "treat": {
+     "treat": "A scoop at Gelateria Romano",
+     "emoji": "🍦",
+     "est_price": 3.2,
+     "reason": "you love Gelateria Romano",
+     "category": "eating_out",
+     "surplus": 828
+    },
+    "rec": {
+     "ts": 1792324800000,
+     "cycle_start": "2026-10-01",
+     "category": "eating_out",
+     "cap": 10,
+     "tagged": null
+    },
+    "after": [
+     {
+      "level": "good",
+      "icon": null,
+      "emoji": "🍦",
+      "title": "ins.treat.title",
+      "body": "ins.treat.body|{\"amt\":\"€828\",\"treat\":\"A scoop at Gelateria Romano\",\"price\":\"€3.20\",\"why\":\"You love Gelateria Romano.\"}",
+      "dismiss": true
+     },
+     {
+      "level": "info",
+      "icon": "wallet",
+      "emoji": null,
+      "title": "ins.weekly.title",
+      "body": "ins.weekly.body|{\"wG\":\"€413\",\"wE\":\"€155\"}",
+      "dismiss": false
+     },
+     {
+      "level": "info",
+      "icon": "coins",
+      "emoji": null,
+      "title": "ins.salaryPending.title",
+      "body": "ins.salaryPending.body|{\"date\":\"30 Oct\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "check",
+      "emoji": null,
+      "title": "ins.track.titleOk",
+      "body": "ins.track.body|{\"amt\":\"€1455\",\"n\":14,\"daily\":\"€103.93\",\"tail\":\"ins.track.tailOk\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "trend",
+      "emoji": null,
+      "title": "ins.pace.titleUnder",
+      "body": "ins.pace.bodyUnder|{\"amt\":\"€828\"}",
+      "dismiss": false
+     }
+    ],
+    "tagged": []
+   }
+  },
+  {
+   "name": "incomeLow",
+   "today": "2026-10-18",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "currency": "EUR",
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     },
+     {
+      "label": "Magenta Mobile",
+      "amount": 25
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-07-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-07-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t3",
+     "date": "2026-07-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t4",
+     "date": "2026-07-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t5",
+     "date": "2026-07-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t6",
+     "date": "2026-07-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t7",
+     "date": "2026-07-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t8",
+     "date": "2026-07-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t9",
+     "date": "2026-07-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t10",
+     "date": "2026-08-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t11",
+     "date": "2026-08-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t12",
+     "date": "2026-08-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t13",
+     "date": "2026-08-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t14",
+     "date": "2026-08-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t15",
+     "date": "2026-08-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t16",
+     "date": "2026-08-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t17",
+     "date": "2026-08-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t18",
+     "date": "2026-08-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t19",
+     "date": "2026-09-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t20",
+     "date": "2026-09-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t21",
+     "date": "2026-09-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t22",
+     "date": "2026-09-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t23",
+     "date": "2026-09-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t24",
+     "date": "2026-09-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t25",
+     "date": "2026-09-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t26",
+     "date": "2026-09-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t27",
+     "date": "2026-09-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t44",
+     "date": "2026-10-03",
+     "amount": 40,
+     "category": "groceries",
+     "merchant": "BILLA"
+    }
+   ],
+   "inc": [
+    {
+     "id": "i28",
+     "date": "2026-07-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i29",
+     "date": "2026-08-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i30",
+     "date": "2026-09-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i45",
+     "date": "2026-10-02",
+     "amount": 1200,
+     "label": "Salary"
+    }
+   ],
+   "expect": {
+    "insights": [
+     {
+      "level": "warn",
+      "icon": "coins",
+      "emoji": null,
+      "title": "ins.incomeLow.title",
+      "body": "ins.incomeLow.body|{\"amt\":\"€1200\",\"usual\":\"€2600\",\"tail\":\"ins.incomeLow.tailNone\"}",
+      "dismiss": false
+     },
+     {
+      "level": "info",
+      "icon": "wallet",
+      "emoji": null,
+      "title": "ins.weekly.title",
+      "body": "ins.weekly.body|{\"wG\":\"€413\",\"wE\":\"€155\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "check",
+      "emoji": null,
+      "title": "ins.track.titleOk",
+      "body": "ins.track.body|{\"amt\":\"€1455\",\"n\":14,\"daily\":\"€103.93\",\"tail\":\"ins.track.tailOk\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "trend",
+      "emoji": null,
+      "title": "ins.pace.titleUnder",
+      "body": "ins.pace.bodyUnder|{\"amt\":\"€828\"}",
+      "dismiss": false
+     }
+    ],
+    "asked": {
+     "surplus": 828,
+     "cap": 10,
+     "currency": "EUR",
+     "recent_merchants": [
+      {
+       "merchant": "BILLA",
+       "category": "groceries"
+      },
+      {
+       "merchant": "Cafe Central",
+       "category": "eating_out"
+      },
+      {
+       "merchant": "Zara",
+       "category": "shopping"
+      },
+      {
+       "merchant": "Gelateria Romano",
+       "category": "eating_out"
+      }
+     ],
+     "lang": "en"
+    },
+    "treat": null,
+    "rec": null,
+    "after": [
+     {
+      "level": "warn",
+      "icon": "coins",
+      "emoji": null,
+      "title": "ins.incomeLow.title",
+      "body": "ins.incomeLow.body|{\"amt\":\"€1200\",\"usual\":\"€2600\",\"tail\":\"ins.incomeLow.tailNone\"}",
+      "dismiss": false
+     },
+     {
+      "level": "info",
+      "icon": "wallet",
+      "emoji": null,
+      "title": "ins.weekly.title",
+      "body": "ins.weekly.body|{\"wG\":\"€413\",\"wE\":\"€155\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "check",
+      "emoji": null,
+      "title": "ins.track.titleOk",
+      "body": "ins.track.body|{\"amt\":\"€1455\",\"n\":14,\"daily\":\"€103.93\",\"tail\":\"ins.track.tailOk\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "trend",
+      "emoji": null,
+      "title": "ins.pace.titleUnder",
+      "body": "ins.pace.bodyUnder|{\"amt\":\"€828\"}",
+      "dismiss": false
+     }
+    ],
+    "tagged": []
+   }
+  },
+  {
+   "name": "absolution",
+   "today": "2026-10-18",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "currency": "EUR",
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     },
+     {
+      "label": "Magenta Mobile",
+      "amount": 25
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-07-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-07-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t3",
+     "date": "2026-07-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t4",
+     "date": "2026-07-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t5",
+     "date": "2026-07-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t6",
+     "date": "2026-07-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t7",
+     "date": "2026-07-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t8",
+     "date": "2026-07-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t9",
+     "date": "2026-07-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t10",
+     "date": "2026-08-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t11",
+     "date": "2026-08-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t12",
+     "date": "2026-08-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t13",
+     "date": "2026-08-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t14",
+     "date": "2026-08-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t15",
+     "date": "2026-08-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t16",
+     "date": "2026-08-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t17",
+     "date": "2026-08-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t18",
+     "date": "2026-08-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t19",
+     "date": "2026-09-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t20",
+     "date": "2026-09-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t21",
+     "date": "2026-09-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t22",
+     "date": "2026-09-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t23",
+     "date": "2026-09-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t24",
+     "date": "2026-09-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t25",
+     "date": "2026-09-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t26",
+     "date": "2026-09-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t27",
+     "date": "2026-09-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t46",
+     "date": "2026-10-03",
+     "amount": 40,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t47",
+     "date": "2026-10-16",
+     "amount": 18,
+     "category": "eating_out",
+     "merchant": "Steirereck"
+    },
+    {
+     "id": "t48",
+     "date": "2026-10-17",
+     "amount": 4.5,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t49",
+     "date": "2026-10-17",
+     "amount": 3,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    }
+   ],
+   "inc": [
+    {
+     "id": "i28",
+     "date": "2026-07-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i29",
+     "date": "2026-08-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i30",
+     "date": "2026-09-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i31",
+     "date": "2026-10-01",
+     "amount": 2600,
+     "label": "Salary"
+    }
+   ],
+   "rec": {
+    "ts": 1792144800000,
+    "cycle_start": "2026-10-01",
+    "category": "eating_out",
+    "cap": 10,
+    "tagged": null
+   },
+   "expect": {
+    "insights": [
+     {
+      "level": "info",
+      "icon": "wallet",
+      "emoji": null,
+      "title": "ins.weekly.title",
+      "body": "ins.weekly.body|{\"wG\":\"€405\",\"wE\":\"€152\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "check",
+      "emoji": null,
+      "title": "ins.track.titleOk",
+      "body": "ins.track.body|{\"amt\":\"€1430\",\"n\":14,\"daily\":\"€102.11\",\"tail\":\"ins.track.tailOk\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "trend",
+      "emoji": null,
+      "title": "ins.pace.titleUnder",
+      "body": "ins.pace.bodyUnder|{\"amt\":\"€803\"}",
+      "dismiss": false
+     }
+    ],
+    "asked": null,
+    "treat": null,
+    "rec": {
+     "ts": 1792144800000,
+     "cycle_start": "2026-10-01",
+     "category": "eating_out",
+     "cap": 10,
+     "tagged": "t48"
+    },
+    "after": [
+     {
+      "level": "info",
+      "icon": "wallet",
+      "emoji": null,
+      "title": "ins.weekly.title",
+      "body": "ins.weekly.body|{\"wG\":\"€405\",\"wE\":\"€152\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "check",
+      "emoji": null,
+      "title": "ins.track.titleOk",
+      "body": "ins.track.body|{\"amt\":\"€1430\",\"n\":14,\"daily\":\"€102.11\",\"tail\":\"ins.track.tailOk\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "trend",
+      "emoji": null,
+      "title": "ins.pace.titleUnder",
+      "body": "ins.pace.bodyUnder|{\"amt\":\"€803\"}",
+      "dismiss": false
+     }
+    ],
+    "tagged": [
+     "t48"
+    ]
+   }
+  },
+  {
+   "name": "blendedFixed",
+   "today": "2026-10-18",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "currency": "EUR",
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     },
+     {
+      "label": "Magenta Mobile",
+      "amount": 25
+     }
+    ],
+    "charts_include_fixed": true
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-07-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-07-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t3",
+     "date": "2026-07-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t4",
+     "date": "2026-07-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t5",
+     "date": "2026-07-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t6",
+     "date": "2026-07-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t7",
+     "date": "2026-07-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t8",
+     "date": "2026-07-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t9",
+     "date": "2026-07-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t10",
+     "date": "2026-08-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t11",
+     "date": "2026-08-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t12",
+     "date": "2026-08-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t13",
+     "date": "2026-08-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t14",
+     "date": "2026-08-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t15",
+     "date": "2026-08-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t16",
+     "date": "2026-08-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t17",
+     "date": "2026-08-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t18",
+     "date": "2026-08-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t19",
+     "date": "2026-09-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t20",
+     "date": "2026-09-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t21",
+     "date": "2026-09-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t22",
+     "date": "2026-09-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t23",
+     "date": "2026-09-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t24",
+     "date": "2026-09-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t25",
+     "date": "2026-09-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t26",
+     "date": "2026-09-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t27",
+     "date": "2026-09-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t50",
+     "date": "2026-10-03",
+     "amount": 40,
+     "category": "groceries",
+     "merchant": "BILLA"
+    }
+   ],
+   "inc": [
+    {
+     "id": "i28",
+     "date": "2026-07-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i29",
+     "date": "2026-08-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i30",
+     "date": "2026-09-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i31",
+     "date": "2026-10-01",
+     "amount": 2600,
+     "label": "Salary"
+    }
+   ],
+   "model": {
+    "treat": "A scoop at Gelateria Romano",
+    "emoji": "🍦",
+    "est_price": 3.2,
+    "reason": "you love Gelateria Romano",
+    "category": "eating_out"
+   },
+   "expect": {
+    "insights": [
+     {
+      "level": "info",
+      "icon": "wallet",
+      "emoji": null,
+      "title": "ins.weekly.title",
+      "body": "ins.weekly.body|{\"wG\":\"€413\",\"wE\":\"€155\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "check",
+      "emoji": null,
+      "title": "ins.track.titleOk",
+      "body": "ins.track.body|{\"amt\":\"€1455\",\"n\":14,\"daily\":\"€103.93\",\"tail\":\"ins.track.tailOk\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "trend",
+      "emoji": null,
+      "title": "ins.pace.titleUnder",
+      "body": "ins.pace.bodyUnder|{\"amt\":\"€828\"}",
+      "dismiss": false
+     }
+    ],
+    "asked": {
+     "surplus": 828,
+     "cap": 10,
+     "currency": "EUR",
+     "recent_merchants": [
+      {
+       "merchant": "BILLA",
+       "category": "groceries"
+      },
+      {
+       "merchant": "Cafe Central",
+       "category": "eating_out"
+      },
+      {
+       "merchant": "Zara",
+       "category": "shopping"
+      },
+      {
+       "merchant": "Gelateria Romano",
+       "category": "eating_out"
+      }
+     ],
+     "lang": "en"
+    },
+    "treat": {
+     "treat": "A scoop at Gelateria Romano",
+     "emoji": "🍦",
+     "est_price": 3.2,
+     "reason": "you love Gelateria Romano",
+     "category": "eating_out",
+     "surplus": 828
+    },
+    "rec": {
+     "ts": 1792324800000,
+     "cycle_start": "2026-10-01",
+     "category": "eating_out",
+     "cap": 10,
+     "tagged": null
+    },
+    "after": [
+     {
+      "level": "good",
+      "icon": null,
+      "emoji": "🍦",
+      "title": "ins.treat.title",
+      "body": "ins.treat.body|{\"amt\":\"€828\",\"treat\":\"A scoop at Gelateria Romano\",\"price\":\"€3.20\",\"why\":\"You love Gelateria Romano.\"}",
+      "dismiss": true
+     },
+     {
+      "level": "info",
+      "icon": "wallet",
+      "emoji": null,
+      "title": "ins.weekly.title",
+      "body": "ins.weekly.body|{\"wG\":\"€413\",\"wE\":\"€155\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "check",
+      "emoji": null,
+      "title": "ins.track.titleOk",
+      "body": "ins.track.body|{\"amt\":\"€1455\",\"n\":14,\"daily\":\"€103.93\",\"tail\":\"ins.track.tailOk\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "trend",
+      "emoji": null,
+      "title": "ins.pace.titleUnder",
+      "body": "ins.pace.bodyUnder|{\"amt\":\"€828\"}",
+      "dismiss": false
+     }
+    ],
+    "tagged": []
+   }
+  },
+  {
+   "name": "cooldownWeek",
+   "today": "2026-10-09",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "currency": "EUR",
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     },
+     {
+      "label": "Magenta Mobile",
+      "amount": 25
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-07-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-07-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t3",
+     "date": "2026-07-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t4",
+     "date": "2026-07-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t5",
+     "date": "2026-07-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t6",
+     "date": "2026-07-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t7",
+     "date": "2026-07-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t8",
+     "date": "2026-07-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t9",
+     "date": "2026-07-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t10",
+     "date": "2026-08-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t11",
+     "date": "2026-08-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t12",
+     "date": "2026-08-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t13",
+     "date": "2026-08-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t14",
+     "date": "2026-08-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t15",
+     "date": "2026-08-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t16",
+     "date": "2026-08-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t17",
+     "date": "2026-08-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t18",
+     "date": "2026-08-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t19",
+     "date": "2026-09-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t20",
+     "date": "2026-09-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t21",
+     "date": "2026-09-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t22",
+     "date": "2026-09-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t23",
+     "date": "2026-09-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t24",
+     "date": "2026-09-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t25",
+     "date": "2026-09-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t26",
+     "date": "2026-09-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t27",
+     "date": "2026-09-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t51",
+     "date": "2026-10-03",
+     "amount": 40,
+     "category": "groceries",
+     "merchant": "BILLA"
+    }
+   ],
+   "inc": [
+    {
+     "id": "i28",
+     "date": "2026-07-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i29",
+     "date": "2026-08-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i30",
+     "date": "2026-09-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i31",
+     "date": "2026-10-01",
+     "amount": 2600,
+     "label": "Salary"
+    }
+   ],
+   "model": {
+    "treat": "A scoop at Gelateria Romano",
+    "emoji": "🍦",
+    "est_price": 3.2,
+    "reason": "you love Gelateria Romano",
+    "category": "eating_out"
+   },
+   "rec": {
+    "ts": 1791104400000,
+    "cycle_start": "2026-09-01",
+    "category": "eating_out",
+    "cap": 10,
+    "tagged": null
+   },
+   "expect": {
+    "insights": [
+     {
+      "level": "info",
+      "icon": "wallet",
+      "emoji": null,
+      "title": "ins.weekly.title",
+      "body": "ins.weekly.body|{\"wG\":\"€251\",\"wE\":\"€94\"}",
+      "dismiss": false
+     },
+     {
+      "level": "info",
+      "icon": "calendar",
+      "emoji": null,
+      "title": "ins.bill.title",
+      "body": "ins.bill.body|{\"label\":\"Magenta Mobile\",\"amt\":\"€25.00\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "check",
+      "emoji": null,
+      "title": "ins.track.titleOk",
+      "body": "ins.track.body|{\"amt\":\"€1455\",\"n\":23,\"daily\":\"€63.26\",\"tail\":\"ins.track.tailOk\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "trend",
+      "emoji": null,
+      "title": "ins.pace.titleUnder",
+      "body": "ins.pace.bodyUnder|{\"amt\":\"€394\"}",
+      "dismiss": false
+     }
+    ],
+    "asked": null,
+    "treat": null,
+    "rec": {
+     "ts": 1791104400000,
+     "cycle_start": "2026-09-01",
+     "category": "eating_out",
+     "cap": 10,
+     "tagged": null
+    },
+    "after": [
+     {
+      "level": "info",
+      "icon": "wallet",
+      "emoji": null,
+      "title": "ins.weekly.title",
+      "body": "ins.weekly.body|{\"wG\":\"€251\",\"wE\":\"€94\"}",
+      "dismiss": false
+     },
+     {
+      "level": "info",
+      "icon": "calendar",
+      "emoji": null,
+      "title": "ins.bill.title",
+      "body": "ins.bill.body|{\"label\":\"Magenta Mobile\",\"amt\":\"€25.00\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "check",
+      "emoji": null,
+      "title": "ins.track.titleOk",
+      "body": "ins.track.body|{\"amt\":\"€1455\",\"n\":23,\"daily\":\"€63.26\",\"tail\":\"ins.track.tailOk\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "trend",
+      "emoji": null,
+      "title": "ins.pace.titleUnder",
+      "body": "ins.pace.bodyUnder|{\"amt\":\"€394\"}",
+      "dismiss": false
+     }
+    ],
+    "tagged": []
+   }
+  },
+  {
+   "name": "cooldownOver",
+   "today": "2026-10-09",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "currency": "EUR",
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     },
+     {
+      "label": "Magenta Mobile",
+      "amount": 25
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-07-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-07-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t3",
+     "date": "2026-07-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t4",
+     "date": "2026-07-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t5",
+     "date": "2026-07-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t6",
+     "date": "2026-07-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t7",
+     "date": "2026-07-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t8",
+     "date": "2026-07-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t9",
+     "date": "2026-07-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t10",
+     "date": "2026-08-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t11",
+     "date": "2026-08-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t12",
+     "date": "2026-08-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t13",
+     "date": "2026-08-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t14",
+     "date": "2026-08-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t15",
+     "date": "2026-08-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t16",
+     "date": "2026-08-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t17",
+     "date": "2026-08-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t18",
+     "date": "2026-08-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t19",
+     "date": "2026-09-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t20",
+     "date": "2026-09-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t21",
+     "date": "2026-09-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t22",
+     "date": "2026-09-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t23",
+     "date": "2026-09-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t24",
+     "date": "2026-09-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t25",
+     "date": "2026-09-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t26",
+     "date": "2026-09-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t27",
+     "date": "2026-09-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t52",
+     "date": "2026-10-03",
+     "amount": 40,
+     "category": "groceries",
+     "merchant": "BILLA"
+    }
+   ],
+   "inc": [
+    {
+     "id": "i28",
+     "date": "2026-07-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i29",
+     "date": "2026-08-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i30",
+     "date": "2026-09-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i31",
+     "date": "2026-10-01",
+     "amount": 2600,
+     "label": "Salary"
+    }
+   ],
+   "model": {
+    "treat": "A scoop at Gelateria Romano",
+    "emoji": "🍦",
+    "est_price": 3.2,
+    "reason": "you love Gelateria Romano",
+    "category": "eating_out"
+   },
+   "rec": {
+    "ts": 1790758800000,
+    "cycle_start": "2026-09-01",
+    "category": "eating_out",
+    "cap": 10,
+    "tagged": null
+   },
+   "expect": {
+    "insights": [
+     {
+      "level": "info",
+      "icon": "wallet",
+      "emoji": null,
+      "title": "ins.weekly.title",
+      "body": "ins.weekly.body|{\"wG\":\"€251\",\"wE\":\"€94\"}",
+      "dismiss": false
+     },
+     {
+      "level": "info",
+      "icon": "calendar",
+      "emoji": null,
+      "title": "ins.bill.title",
+      "body": "ins.bill.body|{\"label\":\"Magenta Mobile\",\"amt\":\"€25.00\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "check",
+      "emoji": null,
+      "title": "ins.track.titleOk",
+      "body": "ins.track.body|{\"amt\":\"€1455\",\"n\":23,\"daily\":\"€63.26\",\"tail\":\"ins.track.tailOk\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "trend",
+      "emoji": null,
+      "title": "ins.pace.titleUnder",
+      "body": "ins.pace.bodyUnder|{\"amt\":\"€394\"}",
+      "dismiss": false
+     }
+    ],
+    "asked": {
+     "surplus": 394,
+     "cap": 10,
+     "currency": "EUR",
+     "recent_merchants": [
+      {
+       "merchant": "BILLA",
+       "category": "groceries"
+      },
+      {
+       "merchant": "Cafe Central",
+       "category": "eating_out"
+      },
+      {
+       "merchant": "Zara",
+       "category": "shopping"
+      },
+      {
+       "merchant": "Gelateria Romano",
+       "category": "eating_out"
+      }
+     ],
+     "lang": "en"
+    },
+    "treat": {
+     "treat": "A scoop at Gelateria Romano",
+     "emoji": "🍦",
+     "est_price": 3.2,
+     "reason": "you love Gelateria Romano",
+     "category": "eating_out",
+     "surplus": 394
+    },
+    "rec": {
+     "ts": 1791547200000,
+     "cycle_start": "2026-10-01",
+     "category": "eating_out",
+     "cap": 10,
+     "tagged": null
+    },
+    "after": [
+     {
+      "level": "good",
+      "icon": null,
+      "emoji": "🍦",
+      "title": "ins.treat.title",
+      "body": "ins.treat.body|{\"amt\":\"€394\",\"treat\":\"A scoop at Gelateria Romano\",\"price\":\"€3.20\",\"why\":\"You love Gelateria Romano.\"}",
+      "dismiss": true
+     },
+     {
+      "level": "info",
+      "icon": "wallet",
+      "emoji": null,
+      "title": "ins.weekly.title",
+      "body": "ins.weekly.body|{\"wG\":\"€251\",\"wE\":\"€94\"}",
+      "dismiss": false
+     },
+     {
+      "level": "info",
+      "icon": "calendar",
+      "emoji": null,
+      "title": "ins.bill.title",
+      "body": "ins.bill.body|{\"label\":\"Magenta Mobile\",\"amt\":\"€25.00\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "check",
+      "emoji": null,
+      "title": "ins.track.titleOk",
+      "body": "ins.track.body|{\"amt\":\"€1455\",\"n\":23,\"daily\":\"€63.26\",\"tail\":\"ins.track.tailOk\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "trend",
+      "emoji": null,
+      "title": "ins.pace.titleUnder",
+      "body": "ins.pace.bodyUnder|{\"amt\":\"€394\"}",
+      "dismiss": false
+     }
+    ],
+    "tagged": []
+   }
+  },
+  {
+   "name": "catHighEdge",
+   "today": "2026-10-18",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "currency": "EUR",
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     },
+     {
+      "label": "Magenta Mobile",
+      "amount": 25
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-07-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-07-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t3",
+     "date": "2026-07-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t4",
+     "date": "2026-07-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t5",
+     "date": "2026-07-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t6",
+     "date": "2026-07-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t7",
+     "date": "2026-07-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t8",
+     "date": "2026-07-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t9",
+     "date": "2026-07-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t10",
+     "date": "2026-08-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t11",
+     "date": "2026-08-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t12",
+     "date": "2026-08-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t13",
+     "date": "2026-08-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t14",
+     "date": "2026-08-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t15",
+     "date": "2026-08-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t16",
+     "date": "2026-08-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t17",
+     "date": "2026-08-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t18",
+     "date": "2026-08-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t19",
+     "date": "2026-09-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t20",
+     "date": "2026-09-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t21",
+     "date": "2026-09-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t22",
+     "date": "2026-09-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t23",
+     "date": "2026-09-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t24",
+     "date": "2026-09-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t25",
+     "date": "2026-09-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t26",
+     "date": "2026-09-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t27",
+     "date": "2026-09-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t53",
+     "date": "2026-10-03",
+     "amount": 40,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t54",
+     "date": "2026-10-06",
+     "amount": 76,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    }
+   ],
+   "inc": [
+    {
+     "id": "i28",
+     "date": "2026-07-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i29",
+     "date": "2026-08-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i30",
+     "date": "2026-09-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i31",
+     "date": "2026-10-01",
+     "amount": 2600,
+     "label": "Salary"
+    }
+   ],
+   "expect": {
+    "insights": [
+     {
+      "level": "warn",
+      "icon": "fork",
+      "emoji": null,
+      "title": "ins.catHigh.title|{\"cat\":\"Eating out\"}",
+      "body": "ins.catHigh.body|{\"proj\":\"€131\",\"avg\":\"€90\",\"pct\":45}",
+      "dismiss": false
+     },
+     {
+      "level": "info",
+      "icon": "wallet",
+      "emoji": null,
+      "title": "ins.weekly.title",
+      "body": "ins.weekly.body|{\"wG\":\"€391\",\"wE\":\"€147\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "check",
+      "emoji": null,
+      "title": "ins.track.titleOk",
+      "body": "ins.track.body|{\"amt\":\"€1379\",\"n\":14,\"daily\":\"€98.50\",\"tail\":\"ins.track.tailOk\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "trend",
+      "emoji": null,
+      "title": "ins.pace.titleUnder",
+      "body": "ins.pace.bodyUnder|{\"amt\":\"€752\"}",
+      "dismiss": false
+     }
+    ],
+    "asked": {
+     "surplus": 752,
+     "cap": 10,
+     "currency": "EUR",
+     "recent_merchants": [
+      {
+       "merchant": "Cafe Central",
+       "category": "eating_out"
+      },
+      {
+       "merchant": "BILLA",
+       "category": "groceries"
+      },
+      {
+       "merchant": "Zara",
+       "category": "shopping"
+      },
+      {
+       "merchant": "Gelateria Romano",
+       "category": "eating_out"
+      }
+     ],
+     "lang": "en"
+    },
+    "treat": null,
+    "rec": null,
+    "after": [
+     {
+      "level": "warn",
+      "icon": "fork",
+      "emoji": null,
+      "title": "ins.catHigh.title|{\"cat\":\"Eating out\"}",
+      "body": "ins.catHigh.body|{\"proj\":\"€131\",\"avg\":\"€90\",\"pct\":45}",
+      "dismiss": false
+     },
+     {
+      "level": "info",
+      "icon": "wallet",
+      "emoji": null,
+      "title": "ins.weekly.title",
+      "body": "ins.weekly.body|{\"wG\":\"€391\",\"wE\":\"€147\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "check",
+      "emoji": null,
+      "title": "ins.track.titleOk",
+      "body": "ins.track.body|{\"amt\":\"€1379\",\"n\":14,\"daily\":\"€98.50\",\"tail\":\"ins.track.tailOk\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "trend",
+      "emoji": null,
+      "title": "ins.pace.titleUnder",
+      "body": "ins.pace.bodyUnder|{\"amt\":\"€752\"}",
+      "dismiss": false
+     }
+    ],
+    "tagged": []
+   }
+  },
+  {
+   "name": "paceBand",
+   "today": "2026-10-18",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "currency": "EUR",
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     },
+     {
+      "label": "Magenta Mobile",
+      "amount": 25
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-07-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-07-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t3",
+     "date": "2026-07-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t4",
+     "date": "2026-07-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t5",
+     "date": "2026-07-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t6",
+     "date": "2026-07-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t7",
+     "date": "2026-07-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t8",
+     "date": "2026-07-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t9",
+     "date": "2026-07-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t10",
+     "date": "2026-08-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t11",
+     "date": "2026-08-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t12",
+     "date": "2026-08-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t13",
+     "date": "2026-08-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t14",
+     "date": "2026-08-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t15",
+     "date": "2026-08-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t16",
+     "date": "2026-08-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t17",
+     "date": "2026-08-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t18",
+     "date": "2026-08-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t19",
+     "date": "2026-09-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t20",
+     "date": "2026-09-09",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t21",
+     "date": "2026-09-16",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t22",
+     "date": "2026-09-23",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t23",
+     "date": "2026-09-05",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t24",
+     "date": "2026-09-19",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t25",
+     "date": "2026-09-12",
+     "amount": 30,
+     "category": "eating_out",
+     "merchant": "Gelateria Romano"
+    },
+    {
+     "id": "t26",
+     "date": "2026-09-14",
+     "amount": 40,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t27",
+     "date": "2026-09-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t55",
+     "date": "2026-10-02",
+     "amount": 860,
+     "category": "other",
+     "merchant": "Ikea"
+    }
+   ],
+   "inc": [
+    {
+     "id": "i28",
+     "date": "2026-07-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i29",
+     "date": "2026-08-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i30",
+     "date": "2026-09-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i31",
+     "date": "2026-10-01",
+     "amount": 2600,
+     "label": "Salary"
+    }
+   ],
+   "expect": {
+    "insights": [
+     {
+      "level": "info",
+      "icon": "wallet",
+      "emoji": null,
+      "title": "ins.weekly.title",
+      "body": "ins.weekly.body|{\"wG\":\"€180\",\"wE\":\"€68\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "check",
+      "emoji": null,
+      "title": "ins.track.titleOk",
+      "body": "ins.track.body|{\"amt\":\"€635\",\"n\":14,\"daily\":\"€45.36\",\"tail\":\"ins.track.tailOk\"}",
+      "dismiss": false
+     }
+    ],
+    "asked": null,
+    "treat": null,
+    "rec": null,
+    "after": [
+     {
+      "level": "info",
+      "icon": "wallet",
+      "emoji": null,
+      "title": "ins.weekly.title",
+      "body": "ins.weekly.body|{\"wG\":\"€180\",\"wE\":\"€68\"}",
+      "dismiss": false
+     },
+     {
+      "level": "good",
+      "icon": "check",
+      "emoji": null,
+      "title": "ins.track.titleOk",
+      "body": "ins.track.body|{\"amt\":\"€635\",\"n\":14,\"daily\":\"€45.36\",\"tail\":\"ins.track.tailOk\"}",
+      "dismiss": false
+     }
+    ],
+    "tagged": []
+   }
+  }
+ ]
+}

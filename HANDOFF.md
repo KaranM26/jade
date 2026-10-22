@@ -2,6 +2,25 @@
 
 _Last updated: 2026-10-22._
 
+> **▶ 2026-10-22 (night): INSIGHTS + TREAT (D6 done).** A new Insights card in Overview's band (between Recent and
+> Where it goes; old saved orders get it appended at the end) shows the ONE most urgent insight, as the web does: over
+> budget / running tight / on track, the weekly allowance, ahead or under the even-pace line (±€15 band), a category
+> trending high (projected > 1.35× its 3-cycle average), the mid-month phone bill, income low / salary not due yet.
+> **The treat:** day 8+, ≥€15 under pace, projected under budget, no debt the user owes over 3× the surplus, a 7-day
+> cooldown — then Apple's on-device model picks one from the user's own merchant names (the edge function's blocklist
+> is applied on the phone too); `suggest-treat` only if that fails AND signed in (names + categories, as the web).
+> Every field is re-checked (`Treat.clean`). Showing it arms the cooldown (`jade.treat.v1`, UserDefaults, cleared with
+> the store); within 5 days ONE matching row ≤ 1.5× the cap gets `treat_ok` and a "guilt-free ✓" tag. Like the web, the
+> shown treat lives only for this launch. `JadeCore/Insights.swift` checked against `insights_vectors.json`
+> (`scratchpad/gen_insights_vectors.mjs` runs the REAL generateInsights/maybeSuggestTreat/applyTreatAbsolution with
+> the model stubbed; 15 scenarios; 7 mutants on the thresholds all fail). **Native differences:** a refund (negative row) is
+> never the guilt-free row (the web's `amount ≤ 15` would pick one); a debt OWED TO the user does not block a treat.
+> **Seen on the simulator:** "Eating out trending high, €91 vs usual €52 (+75%)" (64.50/22×31 = 90.89; 3×52/3);
+> with `-JadeDemoTreat` (DEBUG canned answer through the real gate) "You're €804 under pace. A slice at Pizza Mari
+> (€4.50) is on the house…"; dismissed → relaunch → cooldown held. **Not seen:** the guilt-free tag in the UI (unit-tested only),
+> a real model answer (the simulator's model service fails; the cloud path needs sign-in). 154 tests.
+> **Edge function note:** `suggest-treat` still calls `claude-haiku-4-5`. Not touched.
+
 > **▶ 2026-10-22 (evening): OVERVIEW PACE + CARDS (D5 done, D4 mostly).** Overview now has the hero's stat strip
 > (Earned / Spent / Budget / Usual: "Usual" only appears once there are two past cycles to compare against), and a
 > rhythm rail in the spent card (one bar per day, heavy days red, "Today" marker) that replaces the plain bar once anything is spent.
@@ -12,7 +31,7 @@ _Last updated: 2026-10-22._
 > runs the REAL cycleRail/cycleDailyTotals/typicalCurve/usualByNow/paceCardHtml; 10 scenarios incl. the plotted paths;
 > mutants on the heavy line, the curve hold and the chart headroom all fail). **Native difference:** days sum SIGNED,
 > so a refund nets out (the web abs()es: a refunded €89 counts as €178 of pace). Seen on the simulator (demo store,
-> day 22/31): €250 vs usual €186 → "€64 more than usual by day 22", at this rate €353 (250.4…/22×31); the Zara
+> day 22/31): €250 vs usual €186 → "€64 more than usual by day 22", at this rate €353 (spent is €250.16–250.37 unrounded; ×31/22); the Zara
 > refund dips the curve; Where it goes 118+65+56+11 = 250; hide + reorder survived a relaunch. 151 tests. Parity
 > 13 done / 23 partial / 20 to do / 1 blocked. **Not built:** insights (D6) and summary (D7) cards; the web's
 > balance-cascade hero. **Next build:** D6 insights + treat, or A2 Face ID. **Still waiting on Karan:** the two deploys
