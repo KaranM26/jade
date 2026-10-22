@@ -1,11 +1,15 @@
 # Jade — project handoff / current state
 
-_Last updated: 2026-10-22._
+_Last updated: 2026-10-23._
 
 > **▶ 2026-10-23: RESET, DATA ONLY (H5 done).** Settings → Data → "Clear my data, keep my setup" (confirmation): the web's
 > `doReset(false)` tables emptied plus chats and the cached cycle read (in the store natively); budget, fixed costs,
 > country, modules, debts and cycle history stay, as on the web. Bank consents are NOT revoked (the web does not
 > either). Unit-tested only. 175 tests.
+> **STATE (2026-10-23):** parity 20 done / 18 partial / 18 to do / 1 blocked. **Waiting on Karan:** deploy `merchant-dict`
+> + `categorize`; the sign-in test (statement.pdf → also tap Cycle check, ask "move Mueller to shopping"); decide D8
+> (fold the check-in into the recap?). **W1 left, all bigger:** A8 English+German (string catalogs), A10 modules (unlocks
+> W2 and the 5 remaining Ask actions), H4 local notifications, A6 account page, A7 FX conversion, C4's grouped view.
 
 > **▶ 2026-10-23: ASK ACTION 5, recategorize_merchant (F1: 4 of 9).** "Move PlayPadel to fitness" now works natively:
 > category validated against the user's keys (custom included), rows grouped by `mKey` (the web uses `normalizeMerchant`,
