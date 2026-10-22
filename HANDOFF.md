@@ -2,6 +2,19 @@
 
 _Last updated: 2026-10-23._
 
+> **■ SESSION WRAP 2026-10-23 — START HERE.** This session: A10 modules + tabs (Money/Invest groups), G1 Plan + D9 pause,
+> G9 Subscriptions, G10 Savings + money tree + bank balances, G2 Smart Shop + receipt learning, G11 Debt page — **W2 done**;
+> Ask actions now 7 of 9 natively (enable_module, clean_subscriptions, add_pantry_items added, all with Undo). Dates in
+> docs fixed (entries said 10-23 on 10-22). 193 tests, all green; every entry below says what was seen vs unit-tested.
+> **Decided:** unbuilt modules get real switches + honest "coming" tabs (Karan); native keeps Put back for subscriptions,
+> refuses Portfolio-on-Free via Ask, keeps receipts on the phone (no `parse-receipt`). **Open for Karan:** the sign-in
+> test (list in STATE below), D8, ONE privacy decision on four context lines the model doesn't get (modules, upcoming,
+> recurring payments, pantry). **Next session: G3 Portfolio (W3)** — 33 web fns, edge `quotes` + `market`; start with
+> `scratchpad/gen_portfolio_vectors.mjs` against `holdingCalc` / `daysHeld` / `sectorSplit` / value-over-time, the same
+> method as every W2 module; Portfolio is Plus-only and the phone has no tier yet, so decide first how it shows on Free
+> (today: hidden + "Plus" in Settings → Modules). Simulator tips: the tool's screenshots lag one action; a SwiftUI Toggle
+> needs a short drag, not a tap.
+
 > **▶ 2026-10-23: DEBT MODULE PAGE (G11 done) — W2 complete.** The Debt tab (and Settings → Debts, same screen) now has
 > `renderDebt`'s hero: TOTAL YOU OWE, "N debts" / "all clear", the sub line, Owed / Paid down / Debts (+ "Owed to you" only
 > when the user has lent money — never netted). Per debt: its note, the repaid bar, the web's "{label} - €X owed right
