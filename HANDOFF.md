@@ -2,6 +2,17 @@
 
 _Last updated: 2026-10-21 (end of day)._
 
+> **▶ 2026-10-22 morning: RECEIPT SCANNING (B5).** Overview's "+" is now a menu (by hand / scan a receipt / import a
+> statement), and the setup checklist has all four of Flow 01's rails. Camera (document scanner, real phones only), a photo
+> or a file → Vision OCR → `JadeCore/Receipt.swift` (parseReceipt port; vectors from the real JS via
+> `scratchpad/gen_receipt_vectors.mjs`; a date-order mutant fails) → a form to check → saved as `source: "ocr"`. Seen on the
+> simulator with a rendered BILLA receipt (`scratchpad/import_fixtures/receipt.png`): 18.10.2026, €8.56 (the SUMME line, not
+> "BAR 10,00"), BILLA AG, Groceries → €201 spent, €149/day × 10 (hand-checked). OCR helpers moved to
+> `JadeUI/OnDeviceText.swift` (shared with B4). Amount and merchant fields are labelled in both forms. **Two more web bugs**
+> (noted only): parseReceipt reads an ISO date "2026-10-19" as 2019-10-26, and a total over €9,999 or with a thousands dot
+> loses digits. **Deferred:** the AI line items → pantry (only useful with Smart Shop, G2), so receipts never leave the
+> phone. 120 tests pass. DEBUG hook: `-JadeReceiptFile <path>`.
+
 > **▶ START HERE (wrap, 2026-10-21 night).** Repo is on GitHub (private `KaranM26/jade`), everything pushed, tree clean.
 > **Today, natively (iOS):** one theme (Zest light / Garden Party dark, Hanken Grotesk) + `Brand.name`; lists and system
 > bars themed; the Log tab became **Chats** (saved, encrypted); **onboarding** (B1), setup card + checklist (B2), manual
