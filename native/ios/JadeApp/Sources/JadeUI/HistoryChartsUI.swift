@@ -78,7 +78,8 @@ struct IncomeVsSpendingSection: View {
     }
 }
 
-/// The biggest categories across four cycles, three shown to start; a chip mutes a line.
+/// The biggest categories across four cycles, three shown to start; a chip mutes a line
+/// and carries the line's current value.
 struct CompareSection: View {
     let cycles: HistoryCharts.Cycles
     let currency: String
@@ -97,17 +98,10 @@ struct CompareSection: View {
                             LineMark(x: .value("Cycle", col.label), y: .value("€", v), series: .value("Category", k))
                                 .foregroundStyle(Jade.category(k)).interpolationMethod(.monotone)
                             PointMark(x: .value("Cycle", col.label), y: .value("€", v)).foregroundStyle(Jade.category(k)).symbolSize(28)
-                                .annotation(position: .trailing, spacing: 4) {
-                                    if col.offset == 0 {
-                                        Text("\(currency)\(v)").font(.jade(size: 10, weight: .bold)).foregroundStyle(.white)
-                                            .padding(.horizontal, 5).padding(.vertical, 1).background(Jade.category(k), in: Capsule())
-                                    }
-                                }
                         }
                     }
                 }
                 .chartYAxis { AxisMarks { v in AxisGridLine(); AxisValueLabel { Text("\(currency)\(v.as(Int.self) ?? 0)") } } }
-                .padding(.trailing, 30)
                 .frame(height: 180)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
@@ -118,7 +112,8 @@ struct CompareSection: View {
                             } label: {
                                 HStack(spacing: 6) {
                                     Circle().fill(Jade.category(k)).frame(width: 9, height: 9)
-                                    Text(c.labels[k] ?? k).font(.jade(size: 13, weight: .medium))
+                                    // the line's current value lives on its chip: end-of-line pills collide
+                                    Text("\(c.labels[k] ?? k) · \(currency)\(c.series[k]?.last ?? 0)").font(.jade(size: 13, weight: .medium))
                                 }
                                 .padding(.horizontal, 10).padding(.vertical, 6)
                                 .background(isOn ? Jade.bg : .clear, in: Capsule())

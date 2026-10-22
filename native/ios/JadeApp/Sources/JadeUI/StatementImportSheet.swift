@@ -21,6 +21,8 @@ struct StatementImportSheet: View {
     @State private var rows: [[String]] = []
     @State private var columns = StatementImport.Columns(date: 0, merchant: 1, amount: 2)
     @State private var preview: StatementImport.Preview?
+    /// The statement reader's amounts carry their direction; a CSV's signs are inferred.
+    @State private var signsKnown = false
     @State private var db: JadeDB?
 
     private var cur: String { AskContext.currencySymbol(db?.profile?.currency) }
@@ -126,23 +128,25 @@ struct StatementImportSheet: View {
                 HStack(spacing: 6) {
                     Text(r.date).font(.jade(size: 12).monospacedDigit()).foregroundStyle(Jade.ink3)
                     if r.duplicate { Text("already in \(Brand.name)").font(.jade(size: 12)).foregroundStyle(Jade.warn) }
-                    else if r.likelyIncome { Text("money in?").font(.jade(size: 12)).foregroundStyle(Jade.warn) }
+                    else if r.isIncome { Text("income").font(.jade(size: 12, weight: .semibold)).foregroundStyle(Jade.positive) }
                 }
-                Menu {
+                if !r.isIncome { Menu {
                     ForEach(db?.categoryKeys ?? Categories.builtIn, id: \.self) { k in
                         Button(Categories.label(k)) { preview?.rows[r.id].category = k }
                     }
                 } label: {
                     Text(Categories.label(r.category)).font(.jade(size: 12, weight: .semibold)).foregroundStyle(Jade.accent)
-                }
+                } }
             }
             Spacer()
-            Text("\(cur)\(JSNumber.toFixed(r.amount, 2))").font(.jade(size: 15, weight: .semibold).monospacedDigit()).foregroundStyle(Jade.ink)
+            Text("\(r.isIncome ? "+" : "")\(cur)\(JSNumber.toFixed(r.amount, 2))").font(.jade(size: 15, weight: .semibold).monospacedDigit())
+                .foregroundStyle(r.isIncome ? Jade.positive : Jade.ink)
         }
     }
 
     private func summary(_ p: StatementImport.Preview) -> String {
         var s = "\(p.newCount) new"
+        if p.incomeCount > 0 { s += " (\(p.incomeCount) income)" }
         if p.duplicateCount > 0 { s += " · \(p.duplicateCount) already in \(Brand.name)" }
         if p.unreadable > 0 { s += " · \(p.unreadable) unreadable skipped" }
         return s
@@ -150,7 +154,7 @@ struct StatementImportSheet: View {
 
     // MARK: work
 
-    private func refresh() { if let db { preview = StatementImport.preview(rows, columns: columns, existing: db) } }
+    private func refresh() { if let db { preview = StatementImport.preview(rows, columns: columns, signsKnown: signsKnown, existing: db) } }
 
     /// The web's `routeImportFiles`: any PDFs/images go together to the reader; otherwise
     /// the first CSV goes to the mapper.
@@ -186,6 +190,7 @@ struct StatementImportSheet: View {
             guard !texts.isEmpty else { throw CloudError.server("No readable text found in the selected files.") }
             phase = .reading("\(removed) identifier\(removed == 1 ? "" : "s") removed on this phone. Reading the transactions…")
             let parsed = try await StatementImport.parse(texts: texts, country: db?.profile?.country, client: bank.client)
+            signsKnown = true
             show(parsed, columns: .init(date: 0, merchant: 1, amount: 2))
         } catch CloudError.gate(let g) {
             phase = .failed(g.reason == "upgrade"

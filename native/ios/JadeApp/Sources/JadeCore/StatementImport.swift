@@ -215,8 +215,9 @@ public enum StatementImport {
         public let amount: Double          // always positive
         public var category: String
         public let duplicate: Bool
-        /// A positive figure in a file that also has negative ones: probably money IN.
-        public let likelyIncome: Bool
+        /// Money IN: a credit. A statement is imported whole, debits AND credits, so a
+        /// credit lands as income (ticked) — never as an expense, and never silently dropped.
+        public let isIncome: Bool
         public var included: Bool
     }
 
@@ -225,37 +226,44 @@ public enum StatementImport {
         public let unreadable: Int
         public var newCount: Int { rows.filter { !$0.duplicate }.count }
         public var duplicateCount: Int { rows.filter(\.duplicate).count }
+        public var incomeCount: Int { rows.filter { $0.isIncome && !$0.duplicate }.count }
     }
 
+    /// `signsKnown`: the amounts carry their direction (minus out, plus in), as the
+    /// statement reader's do. A CSV's signs are only trusted when the file has both — an
+    /// all-positive export is a card statement listing purchases, not a list of income.
     public static func preview(_ rows: [[String]], columns c: Columns, hasHeader: Bool = true,
-                               existing db: JadeDB) -> Preview {
+                               signsKnown: Bool = false, existing db: JadeDB) -> Preview {
         let body = hasHeader ? Array(rows.dropFirst()) : rows
         func cell(_ r: [String], _ i: Int) -> String { i < r.count ? r[i] : "" }
         let signed = body.compactMap { amount(cell($0, c.amount)) }
-        let mixedSigns = signed.contains { $0 < 0 } && signed.contains { $0 > 0 }
+        let mixedSigns = signsKnown || (signed.contains { $0 < 0 } && signed.contains { $0 > 0 })
         let known = Set(db.transactions.map { Classifier.dupKey(date: $0.date, amount: $0.amount, merchant: $0.merchant) })
+        let knownIncome = Set(db.incomes.map { Classifier.dupKey(date: $0.date, amount: $0.amount, merchant: $0.label ?? "") })
         let classifier = BankSync.classifier(for: db)
         var seen = Set<String>(), out: [Row] = [], bad = 0
         for r in body {
             let merchant = cell(r, c.merchant).trimmingCharacters(in: .whitespaces)
             guard !merchant.isEmpty, let d = date(cell(r, c.date)), let v = amount(cell(r, c.amount)), v != 0 else { bad += 1; continue }
-            let key = Classifier.dupKey(date: d, amount: abs(v), merchant: merchant)
-            let dup = known.contains(key) || seen.contains(key)
-            seen.insert(key)
             let income = mixedSigns && v > 0
-            out.append(Row(id: out.count, date: d, merchant: merchant, amount: abs(v), category: classifier.classify(merchant),
-                           duplicate: dup, likelyIncome: income, included: !dup && !income))
+            let key = (income ? "in|" : "") + Classifier.dupKey(date: d, amount: abs(v), merchant: merchant)
+            let dup = (income ? knownIncome.contains(String(key.dropFirst(3))) : known.contains(key)) || seen.contains(key)
+            seen.insert(key)
+            out.append(Row(id: out.count, date: d, merchant: merchant, amount: abs(v), category: income ? "" : classifier.classify(merchant),
+                           duplicate: dup, isIncome: income, included: !dup))
         }
         return Preview(rows: out, unreadable: bad)
     }
 
     /// The ticked rows, written as `confirmImport` writes them: `source: "import"`, the
-    /// profile's currency. Returns the store and how many landed.
+    /// profile's currency; credits as income. Returns the store and how many landed.
     public static func commit(_ p: Preview, into db: JadeDB) throws -> (db: JadeDB, count: Int) {
         let picked = p.rows.filter(\.included)
-        let tx = picked.map { NewTransaction(date: $0.date, merchant: String($0.merchant.prefix(80)), amount: $0.amount,
-                                             category: $0.category, source: "import", currency: db.profile?.currency) }
-        return (try db.inserting(transactions: tx, incomes: [], userID: nil).applyingExcludeRules(), tx.count)
+        let cur = db.profile?.currency
+        let tx = picked.filter { !$0.isIncome }.map { NewTransaction(date: $0.date, merchant: String($0.merchant.prefix(80)), amount: $0.amount,
+                                                                    category: $0.category, source: "import", currency: cur) }
+        let inc = picked.filter(\.isIncome).map { NewIncome(date: $0.date, label: String($0.merchant.prefix(80)), amount: $0.amount, currency: cur) }
+        return (try db.inserting(transactions: tx, incomes: inc, userID: nil).applyingExcludeRules(), picked.count)
     }
 
     // MARK: - The AI path (`handleStatementFiles` → `parse-statement`)
@@ -272,7 +280,8 @@ public enum StatementImport {
         return out.count > 4 ? nil : out.map { String($0.prefix(45_000)) }
     }
 
-    /// The parsed purchases as mapper rows (Date / Merchant / Amount), money in dropped.
+    /// The parsed statement as mapper rows (Date / Merchant / Amount), signed: minus out,
+    /// plus in — preview with `signsKnown: true`. Money in is kept; it is the income.
     public static func rows(fromParsed data: Data) throws -> [[String]] {
         struct Gate: Decodable { let error: String; let gate: GateDenial }
         struct Resp: Decodable {
@@ -282,9 +291,11 @@ public enum StatementImport {
         if let g = try? JSONDecoder().decode(Gate.self, from: data), g.error == "gate" { throw CloudError.gate(g.gate) }
         guard let r = try? JSONDecoder().decode(Resp.self, from: data) else { throw CloudError.decoding("The statement reader sent back something unreadable") }
         if let e = r.error { throw CloudError.server(e) }
-        let tx = (r.transactions ?? []).filter { ($0.amount ?? 0) != 0 && $0.direction != "in" }
-        guard !tx.isEmpty else { throw CloudError.server("No purchases found in the selected statements") }
-        return [["Date", "Merchant", "Amount"]] + tx.map { [$0.date ?? CalendarDay.today().iso, String(($0.merchant ?? "").prefix(80)), String($0.amount!)] }
+        let tx = (r.transactions ?? []).filter { ($0.amount ?? 0) != 0 }
+        guard !tx.isEmpty else { throw CloudError.server("No transactions found in the selected statements") }
+        return [["Date", "Merchant", "Amount"]] + tx.map {
+            [$0.date ?? CalendarDay.today().iso, String(($0.merchant ?? "").prefix(80)), String(abs($0.amount!) * ($0.direction == "in" ? 1 : -1))]
+        }
     }
 
     public static func parse(texts: [String], country: String?, client: CloudClient) async throws -> [[String]] {

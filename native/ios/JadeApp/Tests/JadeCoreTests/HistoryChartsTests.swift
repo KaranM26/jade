@@ -70,7 +70,7 @@ struct HistoryChartsTests {
         #expect(c.columns.map(\.income) == e.income && c.columns.map(\.outflow) == e.outflow)
         #expect(zip(c.columns.map(\.saved), e.saved).allSatisfy { abs($0 - $1) < 1e-9 }, "\(c.columns.map(\.saved))")
         // the verdict: identical wherever every complete cycle has income (see `incomeless` below)
-        if c.columns.dropLast().allSatisfy(\.hasIncome) {
+        if c.columns.dropLast().allSatisfy(\.hasData) {
             let amt = "€" + JSNumber.toFixed(abs(e.totalSaved), 0)
             #expect(c.verdict(currency: "€") == (e.totalSaved >= 0 ? "You kept \(amt) across your last \(e.savedCount) complete cycles."
                                                                      : "You were \(amt) short across your last \(e.savedCount) complete cycles."))
@@ -82,19 +82,20 @@ struct HistoryChartsTests {
         #expect(c.comparison.verdict?.sentence(currency: "€") == Self.english(k.verdict))
     }
 
-    @Test("native fix: no income recorded is not a shortfall — the verdict only counts cycles with income")
+    @Test("native fix: a cycle with nothing imported is unknown, not a loss; one with spending and no income was short")
     func incomeless() throws {
         // the web tells this user "You were €3240 short across your last 3 complete cycles"
         let empty = try #require(HistoryCharts.cycles(db: try Self.db("empty"), today: CalendarDay(iso: "2026-10-22")!))
         #expect(empty.columns.map(\.saved) == [-1080, -1080, -1080, -1080])   // the bars still say what is recorded
         #expect(empty.verdict(currency: "€") == nil)
-        // and a cycle without income is left out, not counted as a loss
+        // statements come in whole, so spending with no income in a cycle is a real shortfall
         let d = try Self.db("steady")
         let noJuly = try JadeDB(plaintext: StoreWrite.apply(to: d.plaintext) { o in
             o["incomes"] = JadeDB.table(o, "incomes").filter { ($0["date"] as? String) != "2026-07-01" }
         })
         let c = try #require(HistoryCharts.cycles(db: noJuly, today: CalendarDay(iso: "2026-10-22")!))
-        #expect(c.verdict(currency: "€") == "You kept €2598 across your last 2 complete cycles.")   // 1316.51 + 1281.51
+        // July: 0 − 780 rent − 168.49 − 300 invest = −1248.49; + 1316.51 + 1281.51 = 1349.53
+        #expect(c.verdict(currency: "€") == "You kept €1350 across your last 3 complete cycles.")
     }
 
     @Test("a slice drills into exactly its own transactions, the merged tail into all of its members")
