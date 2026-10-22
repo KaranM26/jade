@@ -12,8 +12,8 @@ Function counts show the size of each feature; they are not effort estimates.
 
 | | Rows | Web functions |
 |---|---|---|
-| ✅ done | 20 | 166 |
-| 🟡 partial | 18 | 231 |
+| ✅ done | 21 | 182 |
+| 🟡 partial | 17 | 215 |
 | ⬜ to do | 18 | 233 |
 | 🔒 blocked | 1 | 2 |
 | **Total** | **57** | **632** |
@@ -44,7 +44,7 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 | A7 | Multi-market: countries, currencies, FX conversion | 🟡 partial | ⬜ to do | W1 | 5 | Currency symbol only. No FX rates, no conversion of foreign-currency rows. |
 | A8 | Languages: English and German | ⬜ to do | ⬜ to do | W1 | 10 | Every native string is hard-coded English today. Needs String Catalogs, and the DE strings carried over. |
 | A9 | Entitlements and the paywall | 🟡 partial | ⬜ to do | W4 | 9 | Gate denials are shown (bank, Ask). No tier display, no paywall: RevenueCat needs paid enrolment. |
-| A10 | Module registry, tabs and navigation | 🟡 partial | ⬜ to do | W1 | 16 | Four fixed tabs. No modules, no switching modules on and off. |
+| A10 | Module registry, tabs and navigation | ✅ done | ⬜ to do | W1 | 16 | Native 2026-10-22: Modules registry (the web's copy and order), Settings → Modules (switches on the same enabled_modules, so a web-set profile carries over; Portfolio shows Plus and is hidden on Free, the phone has no tier yet), tabs from topLevelTabs (Money / Invest groups form at 2+ members, chips remember the last member; max five tabs). Debt's tab is the native Debts screen; the other six say what they will do and that nothing is lost (W2/W3 fill them). Turning a module off never touches its data. Ask enable_module ported with undo. Checked against modules_vectors.json from the real JS (19 scenarios; group threshold and tier mutants fail). Native fixes: a repeated key no longer draws two tabs; Ask will not switch on Portfolio on Free (the web enables a tab it then hides). Not ported: playPageTransition (system tab animation), the context line listing modules to the model (privacy call). |
 
 ## B · Getting data in
 
@@ -95,7 +95,7 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 
 | | Feature | iOS | Android | Wave | Web functions | Notes |
 |---|---|---|---|---|---|---|
-| F1 | Ask Jade: chat, context, actions, undo, conversations | 🟡 partial | ⬜ to do | W1 | 30 | Ask bar, sheet, local search, context (vector-checked), 4 of 9 actions with undo (recategorize_merchant added 2026-10-22: grouped by mKey like every native correction, also learns the rule, one-write undo of rows + rule), and the Chats tab (saved, multiple, deletable conversations in the ENCRYPTED store, each holding its changes; Changes by Jade one tap away) are done. Missing: 5 actions that need modules not yet native (pantry G2, modules A10, holdings G3, watchlist G7, subscriptions G9) — they answer 'web app for now'; retry. Edge: `ask-finly`. |
+| F1 | Ask Jade: chat, context, actions, undo, conversations | 🟡 partial | ⬜ to do | W1 | 30 | Ask bar, sheet, local search, context (vector-checked), 5 of 9 actions with undo (enable_module added 2026-10-22 with A10; recategorize_merchant added 2026-10-22: grouped by mKey like every native correction, also learns the rule, one-write undo of rows + rule), and the Chats tab (saved, multiple, deletable conversations in the ENCRYPTED store, each holding its changes; Changes by Jade one tap away) are done. Missing: 5 actions that need modules not yet native (pantry G2, modules A10, holdings G3, watchlist G7, subscriptions G9) — they answer 'web app for now'; retry. Edge: `ask-finly`. |
 | F2 | On-device AI (Foundation Models) | ⬜ to do | ⬜ to do | W4 | 2 | The Capacitor app has OnDeviceAIPlugin.swift and JadeLanguageModel.swift to carry over. |
 
 ## G · Modules

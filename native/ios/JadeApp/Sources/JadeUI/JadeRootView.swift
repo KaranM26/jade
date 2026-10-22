@@ -10,6 +10,10 @@ import JadeCore
 public struct JadeRootView: View {
     @State private var state: AppState
     @State private var tab: Tab = .overview
+    /// A10: the profile's `enabled_modules`, re-read with the store; they decide the tabs.
+    @State private var modules: [String] = Self.storedModules()
+    /// A10: which member each group last showed (the web's `finly_group_<id>`).
+    @State private var groupPick: [String: String] = GroupPick.load()
     /// An import over data that already exists — from Settings, from the stale
     /// banner, or from a store that will not open. It is a sheet rather than a
     /// state change because there is something behind it to go back to.
@@ -95,15 +99,38 @@ public struct JadeRootView: View {
         }
     }
 
-    enum Tab: String, CaseIterable, Identifiable {
+    enum Tab: Hashable, Identifiable {
         case overview, history, chats, settings
-        var id: String { rawValue }
+        /// A10: one module on its own, or a group of them (Money, Invest).
+        case module(String)
+        case group(String)
+        var id: String {
+            switch self {
+            case .overview: return "cycle"
+            case .history: return "history"
+            case .chats: return "ai"
+            case .settings: return "settings"
+            case .module(let m): return "mod_" + m
+            case .group(let g): return "group_" + g
+            }
+        }
+        /// The web's view id ("cycle", "history", "mod_plan", "ai").
+        init(view: String) {
+            switch view {
+            case "cycle": self = .overview
+            case "history": self = .history
+            case "ai": self = .chats
+            default: self = view.hasPrefix("mod_") ? .module(String(view.dropFirst(4))) : .settings
+            }
+        }
         var title: String {
             switch self {
             case .overview: return "Overview"
             case .history: return "History"
             case .chats: return "Chats"
             case .settings: return "Settings"
+            case .module(let m): return Modules.info(m)?.label ?? m
+            case .group(let g): return Modules.groups.first { $0.id == g }?.label ?? g
             }
         }
         var icon: String {
@@ -112,17 +139,38 @@ public struct JadeRootView: View {
             case .history: return "clock.arrow.circlepath"
             case .chats: return "bubble.left.and.bubble.right"
             case .settings: return "gearshape"
+            case .module(let m): return Modules.info(m)?.icon ?? "square.grid.2x2"
+            case .group(let g): return Modules.groups.first { $0.id == g }?.icon ?? "square.grid.2x2"
             }
         }
         /// Which spec builds it, so a placeholder is a pointer and not an apology.
         var spec: String? {
             switch self {
-            case .overview, .settings, .chats: return nil
             // History needs a store first; until then it says so.
             case .history: return "flows/02-connect-data.html"
+            default: return nil
             }
         }
     }
+
+    /// `topLevelTabs()` + Settings. At most five: Overview, Money, Invest, Chats, Settings.
+    var nav: [(tab: Tab, present: [String])] {
+        Modules.topLevel(Modules.visible(modules)).map { n in
+            switch n {
+            case .view(let v): return (Tab(view: v), [])
+            case .group(let g, let present): return (.group(g.id), present)
+            }
+        } + [(.settings, [])]
+    }
+
+    /// Lands on a view wherever it lives now: its own tab, or inside its group.
+    func go(_ view: String) {
+        if let g = nav.first(where: { $0.present.contains(view) }), case .group(let id) = g.tab {
+            groupPick[id] = view; GroupPick.save(groupPick); tab = g.tab
+        } else { tab = Tab(view: view) }
+    }
+
+    static func storedModules() -> [String] { ((try? DeviceStore.load()) ?? nil)?.enabledModules ?? [] }
 
     var sampleModel: OverviewModel? {
         if case .sample(let m) = state { return m }
@@ -322,11 +370,18 @@ public struct JadeRootView: View {
 
     var tabs: some View {
         TabView(selection: $tab) {
-            ForEach(Tab.allCases) { t in
+            ForEach(nav, id: \.tab) { item in
+                let t = item.tab, present = item.present
                 NavigationStack {
                     VStack(spacing: 0) {
                         if sampleModel != nil { SampleDataBanner() }
-                        content(for: t)
+                        if case .group(let g) = t {
+                            let pick = groupPick[g].flatMap { present.contains($0) ? $0 : nil } ?? present[0]
+                            GroupBar(present: present, selection: pick) { v in groupPick[g] = v; GroupPick.save(groupPick) }
+                            content(for: Tab(view: pick))
+                        } else {
+                            content(for: t)
+                        }
                     }
                 }
                 .tabItem { Label(t.title, systemImage: t.icon) }
@@ -503,7 +558,12 @@ public struct JadeRootView: View {
     func reloadFromStore() {
         guard sampleModel == nil else { return }
         state = AppState.initial()
+        modules = Self.storedModules()
         revision += 1
+        // a module switched on or off can move the open tab into a group, or take it away
+        if !nav.contains(where: { $0.tab == tab }) {
+            if case .module(let m) = tab { go("mod_" + m) } else if tab == .history { go("history") } else { tab = .overview }
+        }
     }
 
     var hasRealData: Bool { if case .ready = state { return true } else { return false } }
@@ -532,7 +592,7 @@ public struct JadeRootView: View {
                                onCorrect: { tx in
                                    picking = PickTarget(key: Corrections.key(tx.merchant), label: tx.merchant.isEmpty ? "Unknown" : tx.merchant, current: tx.category)
                                },
-                               onSeeAll: { tab = .history },
+                               onSeeAll: { go("history") },
                                treat: treat, onDismissTreat: { treat = nil },
                                onWelcomeBack: (update: {
                                    if m.lapse?.source == .bank { bank.begin(); connecting = true } else { importingStatement = true }
@@ -551,7 +611,7 @@ public struct JadeRootView: View {
                            onConnect: { bank.begin(); connecting = true },
                            onImport: { importingStatement = true },
                            onReplace: { replacing = true },
-                           onClear: { try? DeviceStore.clear(); SetupStore.clear(); RecapSeen.clear(); OverviewCardsStore.clear(); TreatStore.clear(); treat = nil; AppLock.shared.reset(); setup = SetupState(); state = .needsImport; Task { await bank.refresh() } })
+                           onClear: { try? DeviceStore.clear(); SetupStore.clear(); RecapSeen.clear(); OverviewCardsStore.clear(); TreatStore.clear(); GroupPick.clear(); groupPick = [:]; modules = []; treat = nil; AppLock.shared.reset(); setup = SetupState(); state = .needsImport; Task { await bank.refresh() } })
         case .chats:
             ChatsScreen(model: ask, revision: revision) { asking = true }
         case .history:
@@ -567,6 +627,11 @@ public struct JadeRootView: View {
             default:
                 NotBuiltYet(tab: t)
             }
+        case .module("debt"):
+            // the one module with a native screen so far (G11's, also under Settings → Debts)
+            DebtsScreen(revision: revision, write: { write($0) })
+        case .module(let m):
+            ModuleComingScreen(id: m)
         default:
             NotBuiltYet(tab: t)
         }
@@ -625,6 +690,7 @@ struct SettingsScreen: View {
                         NavigationLink("Profile") { ProfileSettingsScreen(write: write) }
                     }
                     Section {
+                        NavigationLink("Modules") { ModulesSettingsScreen(revision: revision, write: write) }
                         NavigationLink("Debts") { DebtsScreen(revision: revision, write: write) }
                         NavigationLink("Categories") { CategoriesScreen(revision: revision, write: write) }
                     }

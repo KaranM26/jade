@@ -1,0 +1,775 @@
+{
+  "modules": [
+    {
+      "id": "plan",
+      "label": "Plan",
+      "description": "A forward look at the rest of your cycle: safe-to-spend per week, plus upcoming income and planned expenses. Ask Jade to plan your month."
+    },
+    {
+      "id": "shop",
+      "label": "Smart Shop",
+      "description": "Pantry tracker that learns what you buy regularly and auto-builds your shopping list before you run out."
+    },
+    {
+      "id": "portfolio",
+      "label": "Portfolio",
+      "description": "Track investments you own: value and profit/loss. Tracking only, never advice."
+    },
+    {
+      "id": "subscriptions",
+      "label": "Subscriptions",
+      "description": "Finds recurring payments in your transactions and shows what they really cost per month and year."
+    },
+    {
+      "id": "savings",
+      "label": "Savings",
+      "description": "All your balances in one place, plus a projection of where steady saving takes you."
+    },
+    {
+      "id": "debt",
+      "label": "Debt",
+      "description": "Track money you owe - to family, friends, or anyone - as a real balance you pay down over time."
+    },
+    {
+      "id": "watchlist",
+      "label": "Watchlist",
+      "description": "Stocks and ETFs you are keeping an eye on, with notes from your own research chats."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "none",
+      "enabled": [],
+      "tier": "free",
+      "demo": false,
+      "enabledModules": [],
+      "tierModules": [],
+      "tabs": [
+        {
+          "id": "cycle",
+          "label": "Overview"
+        },
+        {
+          "id": "history",
+          "label": "History"
+        },
+        {
+          "id": "ai",
+          "label": "Jade AI"
+        }
+      ]
+    },
+    {
+      "name": "missing field",
+      "enabled": null,
+      "tier": "free",
+      "demo": false,
+      "enabledModules": [],
+      "tierModules": [],
+      "tabs": [
+        {
+          "id": "cycle",
+          "label": "Overview"
+        },
+        {
+          "id": "history",
+          "label": "History"
+        },
+        {
+          "id": "ai",
+          "label": "Jade AI"
+        }
+      ]
+    },
+    {
+      "name": "steady preset",
+      "enabled": [
+        "plan",
+        "subscriptions",
+        "shop"
+      ],
+      "tier": "free",
+      "demo": false,
+      "enabledModules": [
+        "plan",
+        "subscriptions",
+        "shop"
+      ],
+      "tierModules": [
+        "plan",
+        "subscriptions",
+        "shop"
+      ],
+      "tabs": [
+        {
+          "id": "cycle",
+          "label": "Overview"
+        },
+        {
+          "group": "money",
+          "label": "Money",
+          "present": [
+            "history",
+            "mod_plan",
+            "mod_shop",
+            "mod_subscriptions"
+          ]
+        },
+        {
+          "id": "ai",
+          "label": "Jade AI"
+        }
+      ]
+    },
+    {
+      "name": "only plan",
+      "enabled": [
+        "plan"
+      ],
+      "tier": "free",
+      "demo": false,
+      "enabledModules": [
+        "plan"
+      ],
+      "tierModules": [
+        "plan"
+      ],
+      "tabs": [
+        {
+          "id": "cycle",
+          "label": "Overview"
+        },
+        {
+          "group": "money",
+          "label": "Money",
+          "present": [
+            "history",
+            "mod_plan"
+          ]
+        },
+        {
+          "id": "ai",
+          "label": "Jade AI"
+        }
+      ]
+    },
+    {
+      "name": "unknown and duplicate keys",
+      "enabled": [
+        "plan",
+        "bogus",
+        "plan",
+        "debt"
+      ],
+      "tier": "free",
+      "demo": false,
+      "enabledModules": [
+        "plan",
+        "plan",
+        "debt"
+      ],
+      "tierModules": [
+        "plan",
+        "plan",
+        "debt"
+      ],
+      "tabs": [
+        {
+          "id": "cycle",
+          "label": "Overview"
+        },
+        {
+          "group": "money",
+          "label": "Money",
+          "present": [
+            "history",
+            "mod_plan",
+            "mod_debt"
+          ]
+        },
+        {
+          "id": "ai",
+          "label": "Jade AI"
+        }
+      ]
+    },
+    {
+      "name": "portfolio alone, free",
+      "enabled": [
+        "portfolio"
+      ],
+      "tier": "free",
+      "demo": false,
+      "enabledModules": [
+        "portfolio"
+      ],
+      "tierModules": [],
+      "tabs": [
+        {
+          "id": "cycle",
+          "label": "Overview"
+        },
+        {
+          "id": "history",
+          "label": "History"
+        },
+        {
+          "id": "ai",
+          "label": "Jade AI"
+        }
+      ]
+    },
+    {
+      "name": "portfolio alone, plus",
+      "enabled": [
+        "portfolio"
+      ],
+      "tier": "plus",
+      "demo": false,
+      "enabledModules": [
+        "portfolio"
+      ],
+      "tierModules": [
+        "portfolio"
+      ],
+      "tabs": [
+        {
+          "id": "cycle",
+          "label": "Overview"
+        },
+        {
+          "id": "history",
+          "label": "History"
+        },
+        {
+          "id": "mod_portfolio",
+          "label": "Portfolio"
+        },
+        {
+          "id": "ai",
+          "label": "Jade AI"
+        }
+      ]
+    },
+    {
+      "name": "invest pair, free",
+      "enabled": [
+        "portfolio",
+        "watchlist"
+      ],
+      "tier": "free",
+      "demo": false,
+      "enabledModules": [
+        "portfolio",
+        "watchlist"
+      ],
+      "tierModules": [
+        "watchlist"
+      ],
+      "tabs": [
+        {
+          "id": "cycle",
+          "label": "Overview"
+        },
+        {
+          "id": "history",
+          "label": "History"
+        },
+        {
+          "id": "mod_watchlist",
+          "label": "Watchlist"
+        },
+        {
+          "id": "ai",
+          "label": "Jade AI"
+        }
+      ]
+    },
+    {
+      "name": "invest pair, plus",
+      "enabled": [
+        "portfolio",
+        "watchlist"
+      ],
+      "tier": "plus",
+      "demo": false,
+      "enabledModules": [
+        "portfolio",
+        "watchlist"
+      ],
+      "tierModules": [
+        "portfolio",
+        "watchlist"
+      ],
+      "tabs": [
+        {
+          "id": "cycle",
+          "label": "Overview"
+        },
+        {
+          "id": "history",
+          "label": "History"
+        },
+        {
+          "group": "invest",
+          "label": "Invest",
+          "present": [
+            "mod_portfolio",
+            "mod_watchlist"
+          ]
+        },
+        {
+          "id": "ai",
+          "label": "Jade AI"
+        }
+      ]
+    },
+    {
+      "name": "invest pair, demo",
+      "enabled": [
+        "watchlist",
+        "portfolio"
+      ],
+      "tier": "free",
+      "demo": true,
+      "enabledModules": [
+        "watchlist",
+        "portfolio"
+      ],
+      "tierModules": [
+        "watchlist",
+        "portfolio"
+      ],
+      "tabs": [
+        {
+          "id": "cycle",
+          "label": "Overview"
+        },
+        {
+          "id": "history",
+          "label": "History"
+        },
+        {
+          "group": "invest",
+          "label": "Invest",
+          "present": [
+            "mod_portfolio",
+            "mod_watchlist"
+          ]
+        },
+        {
+          "id": "ai",
+          "label": "Jade AI"
+        }
+      ]
+    },
+    {
+      "name": "everything, max",
+      "enabled": [
+        "watchlist",
+        "debt",
+        "savings",
+        "subscriptions",
+        "portfolio",
+        "shop",
+        "plan"
+      ],
+      "tier": "max",
+      "demo": false,
+      "enabledModules": [
+        "watchlist",
+        "debt",
+        "savings",
+        "subscriptions",
+        "portfolio",
+        "shop",
+        "plan"
+      ],
+      "tierModules": [
+        "watchlist",
+        "debt",
+        "savings",
+        "subscriptions",
+        "portfolio",
+        "shop",
+        "plan"
+      ],
+      "tabs": [
+        {
+          "id": "cycle",
+          "label": "Overview"
+        },
+        {
+          "group": "money",
+          "label": "Money",
+          "present": [
+            "history",
+            "mod_plan",
+            "mod_shop",
+            "mod_subscriptions",
+            "mod_savings",
+            "mod_debt"
+          ]
+        },
+        {
+          "group": "invest",
+          "label": "Invest",
+          "present": [
+            "mod_portfolio",
+            "mod_watchlist"
+          ]
+        },
+        {
+          "id": "ai",
+          "label": "Jade AI"
+        }
+      ]
+    },
+    {
+      "name": "everything, free",
+      "enabled": [
+        "plan",
+        "shop",
+        "portfolio",
+        "subscriptions",
+        "savings",
+        "debt",
+        "watchlist"
+      ],
+      "tier": "free",
+      "demo": false,
+      "enabledModules": [
+        "plan",
+        "shop",
+        "portfolio",
+        "subscriptions",
+        "savings",
+        "debt",
+        "watchlist"
+      ],
+      "tierModules": [
+        "plan",
+        "shop",
+        "subscriptions",
+        "savings",
+        "debt",
+        "watchlist"
+      ],
+      "tabs": [
+        {
+          "id": "cycle",
+          "label": "Overview"
+        },
+        {
+          "group": "money",
+          "label": "Money",
+          "present": [
+            "history",
+            "mod_plan",
+            "mod_shop",
+            "mod_subscriptions",
+            "mod_savings",
+            "mod_debt"
+          ]
+        },
+        {
+          "id": "mod_watchlist",
+          "label": "Watchlist"
+        },
+        {
+          "id": "ai",
+          "label": "Jade AI"
+        }
+      ]
+    },
+    {
+      "name": "toggle on",
+      "enabled": [
+        "plan"
+      ],
+      "tier": "free",
+      "demo": false,
+      "enabledModules": [
+        "plan"
+      ],
+      "tierModules": [
+        "plan"
+      ],
+      "tabs": [
+        {
+          "id": "cycle",
+          "label": "Overview"
+        },
+        {
+          "group": "money",
+          "label": "Money",
+          "present": [
+            "history",
+            "mod_plan"
+          ]
+        },
+        {
+          "id": "ai",
+          "label": "Jade AI"
+        }
+      ],
+      "toggle": {
+        "key": "debt",
+        "on": true,
+        "wrote": [
+          "plan",
+          "debt"
+        ]
+      }
+    },
+    {
+      "name": "toggle on twice",
+      "enabled": [
+        "plan",
+        "debt"
+      ],
+      "tier": "free",
+      "demo": false,
+      "enabledModules": [
+        "plan",
+        "debt"
+      ],
+      "tierModules": [
+        "plan",
+        "debt"
+      ],
+      "tabs": [
+        {
+          "id": "cycle",
+          "label": "Overview"
+        },
+        {
+          "group": "money",
+          "label": "Money",
+          "present": [
+            "history",
+            "mod_plan",
+            "mod_debt"
+          ]
+        },
+        {
+          "id": "ai",
+          "label": "Jade AI"
+        }
+      ],
+      "toggle": {
+        "key": "debt",
+        "on": true,
+        "wrote": [
+          "plan",
+          "debt"
+        ]
+      }
+    },
+    {
+      "name": "toggle off",
+      "enabled": [
+        "plan",
+        "debt",
+        "shop"
+      ],
+      "tier": "free",
+      "demo": false,
+      "enabledModules": [
+        "plan",
+        "debt",
+        "shop"
+      ],
+      "tierModules": [
+        "plan",
+        "debt",
+        "shop"
+      ],
+      "tabs": [
+        {
+          "id": "cycle",
+          "label": "Overview"
+        },
+        {
+          "group": "money",
+          "label": "Money",
+          "present": [
+            "history",
+            "mod_plan",
+            "mod_shop",
+            "mod_debt"
+          ]
+        },
+        {
+          "id": "ai",
+          "label": "Jade AI"
+        }
+      ],
+      "toggle": {
+        "key": "debt",
+        "on": false,
+        "wrote": [
+          "plan",
+          "shop"
+        ]
+      }
+    },
+    {
+      "name": "toggle off drops unknown",
+      "enabled": [
+        "bogus",
+        "plan"
+      ],
+      "tier": "free",
+      "demo": false,
+      "enabledModules": [
+        "plan"
+      ],
+      "tierModules": [
+        "plan"
+      ],
+      "tabs": [
+        {
+          "id": "cycle",
+          "label": "Overview"
+        },
+        {
+          "group": "money",
+          "label": "Money",
+          "present": [
+            "history",
+            "mod_plan"
+          ]
+        },
+        {
+          "id": "ai",
+          "label": "Jade AI"
+        }
+      ],
+      "toggle": {
+        "key": "plan",
+        "on": false,
+        "wrote": []
+      }
+    },
+    {
+      "name": "ask enable",
+      "enabled": [
+        "plan"
+      ],
+      "tier": "free",
+      "demo": false,
+      "enabledModules": [
+        "plan"
+      ],
+      "tierModules": [
+        "plan"
+      ],
+      "tabs": [
+        {
+          "id": "cycle",
+          "label": "Overview"
+        },
+        {
+          "group": "money",
+          "label": "Money",
+          "present": [
+            "history",
+            "mod_plan"
+          ]
+        },
+        {
+          "id": "ai",
+          "label": "Jade AI"
+        }
+      ],
+      "ask": {
+        "module": "savings",
+        "note": "✓ Savings tab enabled. Find it in the top bar.",
+        "wrote": [
+          "plan",
+          "savings"
+        ]
+      }
+    },
+    {
+      "name": "ask already on",
+      "enabled": [
+        "plan",
+        "savings"
+      ],
+      "tier": "free",
+      "demo": false,
+      "enabledModules": [
+        "plan",
+        "savings"
+      ],
+      "tierModules": [
+        "plan",
+        "savings"
+      ],
+      "tabs": [
+        {
+          "id": "cycle",
+          "label": "Overview"
+        },
+        {
+          "group": "money",
+          "label": "Money",
+          "present": [
+            "history",
+            "mod_plan",
+            "mod_savings"
+          ]
+        },
+        {
+          "id": "ai",
+          "label": "Jade AI"
+        }
+      ],
+      "ask": {
+        "module": "savings",
+        "note": "The Savings tab is already on.",
+        "wrote": null
+      }
+    },
+    {
+      "name": "ask unknown",
+      "enabled": [
+        "plan"
+      ],
+      "tier": "free",
+      "demo": false,
+      "enabledModules": [
+        "plan"
+      ],
+      "tierModules": [
+        "plan"
+      ],
+      "tabs": [
+        {
+          "id": "cycle",
+          "label": "Overview"
+        },
+        {
+          "group": "money",
+          "label": "Money",
+          "present": [
+            "history",
+            "mod_plan"
+          ]
+        },
+        {
+          "id": "ai",
+          "label": "Jade AI"
+        }
+      ],
+      "ask": {
+        "module": "crypto",
+        "note": null,
+        "wrote": null
+      }
+    }
+  ],
+  "footnote": "Modules add tabs to your app. Turn on only what you use, keep it lean."
+}
