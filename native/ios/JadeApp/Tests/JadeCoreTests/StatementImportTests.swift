@@ -73,27 +73,41 @@ struct StatementImportTests {
         #expect(StatementImport.guessColumns(rows) == .init(date: 2, merchant: 1, amount: 0))
     }
 
-    @Test("preview: duplicates and money in start unticked, unreadable rows are counted, commit writes only ticked rows")
+    @Test("preview: duplicates start unticked, credits are income and ticked, unreadable rows are counted, commit writes both sides")
     func previewAndCommit() throws {
         let db = try JadeDB(plaintext: Data(#"{"profiles":[{"id":"p","income":2600,"invest_goal":0,"cycle_day":1,"currency":"EUR"}],"transactions":[{"id":"t","date":"2026-03-14","merchant":"billa dankt","amount":23.9,"category":"groceries"}]}"#.utf8))
         let rows = [["Datum", "Text", "Betrag"], ["14.03.2026", "BILLA DANKT", "-23,90"], ["15.03.2026", "Cafe Central", "-12,40"],
                     ["15.03.2026", "Cafe Central", "-12,40"], ["18.03.2026", "GEHALT", "+2.600,00"], ["bad", "x", "1"]]
         let p = StatementImport.preview(rows, columns: .init(date: 0, merchant: 1, amount: 2), existing: db)
         #expect(p.unreadable == 1)
-        #expect(p.rows.map(\.included) == [false, true, false, false])          // known · new · repeat in file · income
+        #expect(p.rows.map(\.included) == [false, true, false, true])           // known · new · repeat in file · income
         #expect(p.rows.map(\.duplicate) == [true, false, true, false])
-        #expect(p.rows[3].likelyIncome && p.rows[3].amount == 2600)
+        #expect(p.rows[3].isIncome && p.rows[3].amount == 2600 && p.incomeCount == 1)
         #expect(p.rows[1].category == "eating_out")
         let (out, n) = try StatementImport.commit(p, into: db)
-        #expect(n == 1 && out.transactions.count == 2)
+        #expect(n == 2 && out.transactions.count == 2)
+        // the salary is income, not a €2,600 expense
+        #expect(out.incomes.map(\.label) == ["GEHALT"] && out.incomes.first?.amount == 2600)
+        #expect(!out.transactions.contains { $0.merchant == "GEHALT" })
+        // and the same statement again: the salary is recognised as already in
+        let again = StatementImport.preview(rows, columns: .init(date: 0, merchant: 1, amount: 2), existing: out)
+        #expect(again.rows[3].duplicate && !again.rows[3].included)
         let added = out.transactions.first { $0.merchant == "Cafe Central" }
         #expect(added?.amount == 12.4 && added?.source == "import")
     }
 
-    @Test("parse-statement: money in dropped, a gate is a gate, nothing found is an error; batching caps at 4")
+    @Test("parse-statement: money in kept as income, a gate is a gate, nothing found is an error; batching caps at 4")
     func parsed() throws {
         let ok = try StatementImport.rows(fromParsed: Data(#"{"transactions":[{"date":"2026-03-14","merchant":"BILLA","amount":23.9,"direction":"out"},{"date":"2026-03-18","merchant":"GEHALT","amount":2600,"direction":"in"}]}"#.utf8))
-        #expect(ok == [["Date", "Merchant", "Amount"], ["2026-03-14", "BILLA", "23.9"]])
+        #expect(ok == [["Date", "Merchant", "Amount"], ["2026-03-14", "BILLA", "-23.9"], ["2026-03-18", "GEHALT", "2600.0"]])
+        let db = JadeDB.empty()
+        let p = StatementImport.preview(ok, columns: .init(date: 0, merchant: 1, amount: 2), signsKnown: true, existing: db)
+        #expect(p.rows.map(\.isIncome) == [false, true] && p.rows.map(\.amount) == [23.9, 2600])
+        // a statement with ONLY money in is still income when the reader says so…
+        let onlyIn = try StatementImport.rows(fromParsed: Data(#"{"transactions":[{"date":"2026-03-18","merchant":"GEHALT","amount":2600,"direction":"in"}]}"#.utf8))
+        #expect(StatementImport.preview(onlyIn, columns: .init(date: 0, merchant: 1, amount: 2), signsKnown: true, existing: db).rows.first?.isIncome == true)
+        // …while an all-positive CSV is a card export of purchases
+        #expect(StatementImport.preview(onlyIn, columns: .init(date: 0, merchant: 1, amount: 2), existing: db).rows.first?.isIncome == false)
         #expect(throws: CloudError.self) { try StatementImport.rows(fromParsed: Data(#"{"error":"gate","gate":{"reason":"upgrade","feature":"parse"}}"#.utf8)) }
         #expect(throws: CloudError.self) { try StatementImport.rows(fromParsed: Data(#"{"transactions":[]}"#.utf8)) }
         #expect(StatementImport.batches(Array(repeating: String(repeating: "x", count: 30_000), count: 3))?.count == 3)

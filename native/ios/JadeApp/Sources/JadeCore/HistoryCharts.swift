@@ -9,10 +9,11 @@ import Foundation
 // lifts those blocks verbatim).
 //
 // One native fix, pinned in HistoryChartsTests: the "kept / short" verdict
-// counts only complete cycles that have income recorded. The web counts every
-// one, so someone who imports only expenses is told they were "€3240 short"
-// — their fixed costs and invest goal held against €0 of income that was
-// simply never imported.
+// counts only complete cycles with something imported in them. Statements come
+// in whole (debits AND credits — decided 2026-10-22), so a cycle with spending
+// and no income really was short and says so; a cycle with NOTHING in it is
+// one that was never imported, and the web counted it as a loss of the fixed
+// costs plus the invest goal ("€3240 short" for a user with no data at all).
 // ══════════════════════════════════════════════════════════════════════
 
 public enum HistoryCharts {
@@ -103,7 +104,8 @@ public enum HistoryCharts {
         /// Whole euros, as charted.
         public let income: Int, outflow: Int
         public let saved: Double
-        public let hasIncome: Bool
+        /// Anything imported in this cycle, either side. A cycle with none is unknown, not a loss.
+        public let hasData: Bool
         public var id: Int { offset }
     }
 
@@ -123,9 +125,9 @@ public enum HistoryCharts {
         /// Oldest first, the current cycle last.
         public let columns: [CycleColumn]
         public let comparison: Comparison
-        /// "You kept €X across your last N complete cycles." — nil when no complete cycle has income.
+        /// "You kept €X across your last N complete cycles." — nil when no complete cycle has data.
         public func verdict(currency: String) -> String? {
-            let done = columns.dropLast().filter(\.hasIncome)
+            let done = columns.dropLast().filter(\.hasData)
             guard !done.isEmpty else { return nil }
             let total = done.reduce(0) { $0 + $1.saved }
             let amt = currency + JSNumber.toFixed(abs(total), 0)
@@ -148,7 +150,8 @@ public enum HistoryCharts {
             let label = offset == 0 ? "Current" : AskContext.period(bounds).components(separatedBy: "–")[0].trimmingCharacters(in: .whitespaces)
             columns.append(CycleColumn(offset: offset, label: label, spent: t.spent, income: jsRound(t.income),
                                        outflow: jsRound(t.spent + fixedOut), saved: saved,
-                                       hasIncome: db.incomes.contains { $0.excluded != true && bounds.contains(iso: $0.date) }))
+                                       hasData: db.incomes.contains { $0.excluded != true && bounds.contains(iso: $0.date) }
+                                           || db.transactions.contains { $0.excluded != true && bounds.contains(iso: $0.date) }))
             perCycle.append(t.byCategory)
         }
         // biggest categories across all four cycles; JS sort is stable, so ties keep category order

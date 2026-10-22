@@ -2,6 +2,15 @@
 
 _Last updated: 2026-10-22._
 
+> **▶ 2026-10-22: STATEMENTS IMPORT WHOLE (decided by Karan).** A user imports complete statements, so debits AND
+> credits come in. Native import now lands credits as **income** (ticked, green "+€", duplicate-checked against
+> incomes); the AI path keeps `direction: "in"` rows and passes their sign through (`signsKnown`). An all-positive CSV
+> is still read as a card export of purchases. Before this, a credit was unticked and, if ticked, saved as an EXPENSE
+> (the web does the same; its AI path drops credits). The kept/short verdict now skips only cycles with NOTHING
+> imported — spending without income really is short. Seen: the Austrian CSV's GEHALT €2,600 → income, spent stays
+> €376 (270.49 + 105.30); demo seed now has a monthly salary → "You kept €3897 across your last 3 complete cycles"
+> (3 × (2600 − 815 − 185.99 − 300)). Compare's end-of-line pills collided; values moved onto the chips. 133 tests.
+
 > **▶ 2026-10-22: HISTORY CHARTS (E1).** History now opens on Spending over time (Week/Month/6M/Year bars + "Averaging
 > €X a day"; a bar opens that day or month: spent, received, every row), then Income vs spending per cycle (fixed costs
 > counted) and Compare categories (top six, three shown, chips mute a line, end-of-line values); the cycle's Where it

@@ -24,6 +24,16 @@ enum DebugSeed {
         }
     }
 
+    /// A salary on the 1st of this month and the three before: statements come in whole,
+    /// credits included, so a demo without income would read every cycle as short.
+    static func salaries(_ today: CalendarDay) -> [NewIncome] {
+        (0...3).map { back in
+            var y = today.year, m = today.month - back
+            while m < 1 { m += 12; y -= 1 }
+            return NewIncome(date: CalendarDay(year: y, month: m, day: 1).iso, label: "GEHALT ARBEITGEBER GMBH", amount: 2600)
+        }
+    }
+
     static func runIfRequested() {
         guard ProcessInfo.processInfo.arguments.contains("-JadeSeedDemo"), !DeviceStore.hasStore else { return }
         do {
@@ -42,7 +52,7 @@ enum DebugSeed {
                 NewTransaction(date: day(6), merchant: "HOFER DANKT", amount: 41.8, category: "groceries"),
                 NewTransaction(date: day(8), merchant: "Zara", amount: 89.0, category: "shopping"),
                 NewTransaction(date: day(9), merchant: "Pizza Mari", amount: 26.0, category: "eating_out"),
-            ] + earlierCycles(today), incomes: [], userID: nil)
+            ] + earlierCycles(today), incomes: salaries(today), userID: nil)
             // Two saved chats for the Chats tab: a question, and one that made a real
             // change through AskActions, so its ai_log row and undo are genuine.
             let q1 = "Why is eating out higher this cycle?"
