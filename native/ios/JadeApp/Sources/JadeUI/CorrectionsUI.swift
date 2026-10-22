@@ -146,6 +146,8 @@ struct FindEditScreen: View {
     let revision: Int
     let onSetCategory: (Set<String>, String) -> Void
     let onExclude: (Set<String>, Bool) -> Void
+    /// C8: the selected rows' senders feed a debt from now on.
+    var onSendToDebt: (Set<String>) -> Void = { _ in }
     /// Re-files the selected money in (and remembers it for those senders).
     var onSetKind: (Set<String>, CreditKind) -> Void = { _, _ in }
     let onClose: () -> Void
@@ -218,8 +220,14 @@ struct FindEditScreen: View {
                 }
                 .disabled(pickedCredits.isEmpty)
                 Spacer()
-                Button("Don’t count") { onExclude(selection, true); selection = [] }.disabled(selection.isEmpty)
-                Button("Count") { onExclude(selection, false); selection = [] }.disabled(selection.isEmpty)
+                // counting and debts together: five buttons do not fit a phone's bottom bar
+                Menu {
+                    Button("Don’t count") { onExclude(selection, true); selection = [] }
+                    Button("Count again") { onExclude(selection, false); selection = [] }
+                    Divider()
+                    Button("Send to a debt…") { onSendToDebt(Set(items.filter { selection.contains($0.id) }.map { Corrections.key($0.name) })); selection = [] }
+                } label: { Label("More", systemImage: "ellipsis.circle") }
+                .disabled(selection.isEmpty)
             }
             #endif
         }

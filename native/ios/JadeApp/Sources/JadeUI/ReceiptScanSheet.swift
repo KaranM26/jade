@@ -181,7 +181,7 @@ struct ReceiptScanSheet: View {
         do {
             let next = try fresh.inserting(transactions: [NewTransaction(date: iso, merchant: name, amount: amount, category: category,
                                                                          source: "ocr", currency: fresh.profile?.currency)], incomes: [], userID: nil)
-                .applyingExcludeRules()
+                .afterInsert()
             try DeviceStore.save(next)
             onSaved()
         } catch {

@@ -24,12 +24,38 @@ public enum Categorize {
         public let i: Int
         public let category: String
         public let type: String
+        public init(i: Int, category: String, type: String) { self.i = i; self.category = category; self.type = type }
     }
 
     public struct Summary: Equatable, Sendable {
         public var categorised = 0, excluded = 0
         public var credits: [CreditKind: Int] = [:]
-        public var isEmpty: Bool { categorised == 0 && excluded == 0 && credits.isEmpty }
+        /// Rows the crowd placed, and merchants answered on this phone (nothing sent).
+        public var fromCrowd = 0, onDevice = 0
+        public var isEmpty: Bool { categorised == 0 && excluded == 0 && credits.isEmpty && fromCrowd == 0 }
+    }
+
+    /// What a categoriser needs besides the merchants. Built once per run.
+    public struct Context: Sendable {
+        public let categories: [(key: String, label: String)]
+        public let country: String?
+        public let fixedExpenses: [(label: String, amount: Double)]
+        public let examples: [(merchant: String, category: String)]
+    }
+
+    public static func context(_ db: JadeDB) -> Context {
+        let p = db.profile
+        var examples: [(merchant: String, category: String)] = [], seen = Set<String>()
+        for t in db.transactions.reversed() where t.amount > 0 && t.kind == nil && t.excluded != true && !Corrections.isUnplaced(t.category) {
+            let k = Corrections.key(t.merchant)
+            if seen.insert(k).inserted { examples.append((t.merchant, t.category)) }
+            if examples.count == 80 { break }
+        }
+        let budget = p.map(Budget.init) ?? Budget(profile: Profile(income: 0, investGoal: 0, cycleDay: 1))
+        return Context(categories: AskContext.chartCategories(db: db, budget: budget).filter { $0.key != Categories.fixedCostsKey },
+                       country: p?.country.map { c in Onboarding.countries.first { $0.code == c }?.name ?? c },
+                       fixedExpenses: budget.fixedExpenses.map { ($0.label, $0.amount) },
+                       examples: examples)
     }
 
     static let expenseTypes: Set<String> = ["expense", "transfer", "card_payment", "fixed"]
@@ -68,21 +94,14 @@ public enum Categorize {
 
     /// The request, as the web builds it — minus `account_holder`.
     public static func body(_ items: [Item], db: JadeDB) -> [String: Any] {
-        let p = db.profile
-        var examples: [[String: String]] = [], seen = Set<String>()
-        for t in db.transactions.reversed() where t.amount > 0 && t.kind == nil && t.excluded != true && !Corrections.isUnplaced(t.category) {
-            let k = Corrections.key(t.merchant)
-            if seen.insert(k).inserted { examples.append(["merchant": t.merchant, "category": t.category]) }
-            if examples.count == 80 { break }
-        }
+        let ctx = context(db)
         var b: [String: Any] = [
             "merchants": items.map { ["i": $0.i, "name": $0.name, "side": $0.credit ? "CRDT" : "DBIT", "amount": $0.amount] as [String: Any] },
-            "categories": AskContext.chartCategories(db: db, budget: p.map(Budget.init) ?? Budget(profile: Profile(income: 0, investGoal: 0, cycleDay: 1)))
-                .filter { $0.key != Categories.fixedCostsKey }.map { ["key": $0.key, "label": $0.label] },
-            "fixed_expenses": (p.map { Budget(profile: $0).fixedExpenses } ?? []).map { ["label": $0.label, "amount": $0.amount] as [String: Any] },
-            "examples": examples,
+            "categories": ctx.categories.map { ["key": $0.key, "label": $0.label] },
+            "fixed_expenses": ctx.fixedExpenses.map { ["label": $0.label, "amount": $0.amount] as [String: Any] },
+            "examples": ctx.examples.map { ["merchant": $0.merchant, "category": $0.category] },
         ]
-        if let c = p?.country { b["country"] = Onboarding.countries.first { $0.code == c }?.name ?? c }
+        if let c = ctx.country { b["country"] = c }
         return b
     }
 
@@ -107,7 +126,9 @@ public enum Categorize {
                 guard let kind = creditKind(r.type) else { continue }
                 let ids = Set(db.undecidedCredits.filter { Corrections.key($0.label) == item.key }.map(\.id))
                 guard !ids.isEmpty else { continue }
-                db = try db.settingCreditKind(ids: ids, kind, category: kind.isMoneyBack && category != "other" ? category : nil)
+                // a refund's shop says what was refunded; what a friend paid back, no model can know —
+                // the matching earlier payment can (Credits.category), so a model's guess is ignored
+                db = try db.settingCreditKind(ids: ids, kind, category: kind == .refund && category != "other" ? category : nil)
                 sum.credits[kind, default: 0] += ids.count
             } else {
                 guard expenseTypes.contains(r.type) else { continue }
@@ -124,21 +145,46 @@ public enum Categorize {
                 }
             }
         }
-        return (try db.applyingExcludeRules(), sum)
+        return (try db.afterInsert(), sum)
     }
 
-    /// The whole run: nil when there is nothing to send. A gate or a network failure
-    /// throws; callers running it after an import stay quiet about it — the review card
-    /// and Find & edit still let the user do it by hand.
-    public static func run(db: JadeDB, client: CloudClient) async throws -> (db: JadeDB, summary: Summary)? {
-        let items = pending(db)
-        guard !items.isEmpty else { return nil }
-        var results: [Result] = []
-        for start in stride(from: 0, to: items.count, by: 120) {
-            let chunk = Array(items[start..<min(start + 120, items.count)])
-            results += try parse(try await client.invoke("categorize", body: body(chunk, db: db)))
+    /// The whole run, cheapest and most private first, as the web orders it:
+    /// 1. the crowd (C2) — cached answers, plus a lookup when signed in;
+    /// 2. the phone's own model — nothing leaves the device;
+    /// 3. the edge function for whatever is left — only when signed in (`client`).
+    /// Nil when nothing changed. A cloud failure after the phone answered keeps the
+    /// phone's answers; with nothing answered it throws, and callers after an import stay
+    /// quiet — the review card and Find & edit still do it by hand.
+    public static func run(db start: JadeDB, client: CloudClient?, local: LocalCategorizer? = nil) async throws -> (db: JadeDB, summary: Summary)? {
+        var db = start
+        if let client {
+            let keys = pending(db).filter { !$0.credit }.map(\.key)
+            if !keys.isEmpty, let looked = try? await Crowd.lookup(keys, db: db, client: client) { db = looked }
         }
-        return try apply(results, items: items, to: db)
+        let placed = try db.applyingCrowd()
+        db = placed.db
+
+        let items = pending(db)
+        var results: [Result] = [], onDevice = 0
+        if let local, local.isAvailable, !items.isEmpty {
+            results = await local.categorize(items, context: context(db))
+            onDevice = Set(results.map(\.i)).count
+        }
+        let answered = Set(results.map(\.i))
+        let rest = items.filter { !answered.contains($0.i) }
+        if let client, !rest.isEmpty {
+            do {
+                for s in stride(from: 0, to: rest.count, by: 120) {
+                    let chunk = Array(rest[s..<min(s + 120, rest.count)])
+                    results += try parse(try await client.invoke("categorize", body: body(chunk, db: db)))
+                }
+            } catch {
+                if results.isEmpty && placed.count == 0 { throw error }
+            }
+        }
+        var (out, sum) = try apply(results, items: items, to: db)
+        sum.fromCrowd = placed.count; sum.onDevice = onDevice
+        return sum.isEmpty ? nil : (out, sum)
     }
 }
 
@@ -149,6 +195,17 @@ extension Categorize.Summary {
         if categorised > 0 { parts.append("\(categorised) categorised") }
         for k in CreditKind.allCases { if let n = credits[k], n > 0 { parts.append("\(n) \(k.label.lowercased())") } }
         if excluded > 0 { parts.append("\(excluded) not counted (transfers, card bills, fixed costs)") }
-        return "\(Brand.name) sorted \(parts.joined(separator: ", "))."
+        if fromCrowd > 0 { parts.append("\(fromCrowd) from other \(Brand.name) users' shop names") }
+        var out = "\(Brand.name) sorted \(parts.joined(separator: ", "))."
+        if onDevice > 0 { out += " \(onDevice) worked out on this phone; nothing sent." }
+        return out
     }
+}
+
+/// A categoriser that runs on the phone (the Apple on-device model, in JadeUI). It answers
+/// what it can; anything missing falls through to the edge function. Its answers go
+/// through the same validation in `Categorize.apply` as the cloud's.
+public protocol LocalCategorizer: Sendable {
+    var isAvailable: Bool { get }
+    func categorize(_ items: [Categorize.Item], context: Categorize.Context) async -> [Categorize.Result]
 }

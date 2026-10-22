@@ -127,7 +127,13 @@ public enum BankSync {
             guard let keywords = cat.keywords, !keywords.isEmpty else { return nil }
             return Classifier.CustomRule(key: cat.key, keywords: keywords)
         }
-        return Classifier(merchantRules: rules, customCategories: customs)
+        // C2: the crowd answers already cached on this phone (looked up when signed in)
+        var known: [String: String] = [:]
+        for key in db.crowdEntries.keys { if let c = db.crowdCategory(key) { known[key] = c } }
+        let crowd = known
+        var c = Classifier(merchantRules: rules, customCategories: customs)
+        if !crowd.isEmpty { c.crowd = { @Sendable k in crowd[k] } }
+        return c
     }
 
     /// Mockable seam over `BankAPI.fetchTransactions` — `BankAPI` is a struct
@@ -185,7 +191,7 @@ public enum BankSync {
                 let syncPlan = plan(fetched: rows, connection: connection, db: db, classifier: cls)
                 let nowDate = now()
                 var next = try db.inserting(transactions: syncPlan.transactions, incomes: syncPlan.incomes,
-                                             userID: userID, now: nowDate).applyingExcludeRules()
+                                             userID: userID, now: nowDate).afterInsert()
                     .sortingCredits()   // credits the phone is sure about: refunds, own transfers, salary
                 next = try next.settingLastSynced(connectionID: id, to: JadeDB.isoNow(nowDate))
                 try persist(next)

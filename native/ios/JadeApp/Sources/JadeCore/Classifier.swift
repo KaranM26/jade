@@ -58,7 +58,7 @@ public struct Classifier: Sendable {
                 return rule.category
             }
         }
-        // 2) community dictionary (deliberately not ported — see the type doc above)
+        // 2) community dictionary: the crowd answers cached in the store (Crowd, C2)
         if let crowd, let hit = crowd(lc) { return hit }
         // 3) the user's custom categories, then the built-in keyword map
         for cat in customCategories where cat.keywords.contains(where: { Classifier.keywordMatch(l, $0) }) {
