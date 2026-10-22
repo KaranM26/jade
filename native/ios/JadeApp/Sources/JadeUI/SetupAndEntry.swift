@@ -56,15 +56,17 @@ struct SetupCard: View {
 }
 
 /// The rails the phone has today, each with its state on the right (Telegram's pattern:
-/// readable without opening anything). Receipts join with B5.
+/// readable without opening anything). All four of Flow 01's rails.
 struct SetupChecklist: View {
     let bankState: String
     let onBank: () -> Void
     let onManual: () -> Void
     let onStatement: () -> Void
+    let onReceipt: () -> Void
     let onClose: () -> Void
     @State private var manualCount = 0
     @State private var importedCount = 0
+    @State private var scannedCount = 0
 
     var body: some View {
         List {
@@ -73,6 +75,8 @@ struct SetupChecklist: View {
                     row("building.columns", "Connect a bank", "Automatic, keeps itself up to date", bankState, onBank)
                     row("doc.text", "Import a statement", "CSV free, always; PDF or photo read for you",
                         importedCount > 0 ? "\(importedCount) imported" : "not started", onStatement)
+                    row("doc.viewfinder", "Snap a receipt", "Read on this phone, never sent",
+                        scannedCount > 0 ? "\(scannedCount) scanned" : "not started", onReceipt)
                     row("square.and.pencil", "Add one by hand", "About thirty seconds",
                         manualCount > 0 ? "\(manualCount) added" : "not started", onManual)
                 } footer: {
@@ -88,6 +92,7 @@ struct SetupChecklist: View {
             let tx = (try? DeviceStore.load())??.transactions ?? []
             manualCount = tx.filter { $0.source == "manual" }.count
             importedCount = tx.filter { $0.source == "import" }.count
+            scannedCount = tx.filter { $0.source == "ocr" }.count
         }
     }
 
@@ -141,15 +146,19 @@ struct AddEntrySheet: View {
                 }
                 .pickerStyle(.segmented)
                 DatePicker("Date", selection: $date, in: ...Date(), displayedComponents: .date)
-                TextField(income ? "Description" : "Merchant / description", text: $what)
-                    .onChange(of: what) {
-                        // the web's autoClassify(): follow the merchant until a category is picked by hand
-                        if !income, !pickedCategory, let db { category = BankSync.classifier(for: db).classify(what) }
-                    }
-                TextField("Amount (\(cur))", text: $amountText)
-                    #if os(iOS)
-                    .keyboardType(.decimalPad)
-                    #endif
+                LabeledContent(income ? "Description" : "Merchant") {
+                    TextField(income ? "e.g. Salary" : "e.g. BILLA", text: $what).multilineTextAlignment(.trailing)
+                }
+                .onChange(of: what) {
+                    // the web's autoClassify(): follow the merchant until a category is picked by hand
+                    if !income, !pickedCategory, let db { category = BankSync.classifier(for: db).classify(what) }
+                }
+                LabeledContent("Amount (\(cur))") {
+                    TextField("0.00", text: $amountText).multilineTextAlignment(.trailing)
+                        #if os(iOS)
+                        .keyboardType(.decimalPad)
+                        #endif
+                }
                 if !income {
                     Picker("Category", selection: Binding(get: { category }, set: { category = $0; pickedCategory = true })) {
                         ForEach(db?.categoryKeys ?? Categories.builtIn, id: \.self) { Text(Categories.label($0)).tag($0) }

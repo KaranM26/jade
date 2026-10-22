@@ -86,6 +86,13 @@ public enum StatementImport {
         return out + ns.substring(from: last)
     }
 
+    /// The capture groups of the first match of `pattern` in `s`, or nil.
+    static func firstGroups(_ pattern: String, in s: String) -> [String]? {
+        let re = try! NSRegularExpression(pattern: pattern)
+        guard let m = re.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)) else { return nil }
+        return (1..<m.numberOfRanges).map { Range(m.range(at: $0), in: s).map { String(s[$0]) } ?? "" }
+    }
+
     // MARK: - Cells (`parseImportDate`, `parseImportAmount`)
 
     /// Strict YYYY-MM-DD, day-first for European formats; nil when unsure (the row is skipped).
