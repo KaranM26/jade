@@ -156,7 +156,7 @@ public struct JadeRootView: View {
         .sheet(isPresented: $importingStatement) {
             NavigationStack {
                 StatementImportSheet(bank: bank, preload: importFile,
-                                     onDone: { _ in importingStatement = false; importFile = nil; reloadFromStore() },
+                                     onDone: { _ in importingStatement = false; importFile = nil; reloadFromStore(); Task { await autoCategorize() } },
                                      onCancel: { importingStatement = false; importFile = nil })
             }
         }
@@ -189,6 +189,11 @@ public struct JadeRootView: View {
                                    var skipped = 0
                                    if write({ let r = try $0.settingExcluded(rows: ids, on); skipped = r.skipped; return r.db }) {
                                        show("\(on ? "Not counting" : "Now counting") \(ids.count - skipped) item\(ids.count - skipped == 1 ? "" : "s").\(skipped > 0 ? " \(skipped) linked to a debt left as they were." : "")")
+                                   }
+                               },
+                               onSetKind: { ids, k in
+                                   if write({ try $0.settingCreditKind(ids: ids, k, remember: true) }) {
+                                       show("Filed \(ids.count) as \(k.label.lowercased())\(k.isExcluded ? ", not counted" : ""). \(Brand.name) will do the same for these senders from now on.")
                                    }
                                },
                                onClose: { findEditing = false })
@@ -317,7 +322,7 @@ public struct JadeRootView: View {
             // Web `autoSyncIfStale`: a silent sync when the newest bank data is
             // 6h+ old. Never on sample data — those numbers are not anyone's.
             guard sampleModel == nil else { return }
-            bank.onStoreChanged = { reloadFromStore() }
+            bank.onStoreChanged = { reloadFromStore(); Task { await autoCategorize() } }
             ask.onStoreChanged = { reloadFromStore() }
             closeCycles()
             await bank.refresh()
@@ -336,6 +341,20 @@ public struct JadeRootView: View {
                 }
             }
         }
+    }
+
+    /// C3: after an import or a sync, the AI files what the phone could not — merchants still
+    /// in "other" and money in nobody has decided. Only when signed in; a gate or a network
+    /// failure says nothing (the review card and Find & edit still do it by hand).
+    func autoCategorize() async {
+        guard sampleModel == nil, bank.session != nil, let db = (try? DeviceStore.load()) ?? nil,
+              !Categorize.pending(db).isEmpty else { return }
+        guard let out = try? await Categorize.run(db: db, client: bank.client), !out.summary.isEmpty,
+              let fresh = (try? DeviceStore.load()) ?? nil, fresh.plaintext == db.plaintext   // nothing changed meanwhile
+        else { return }
+        do { try DeviceStore.save(out.db) } catch { return }
+        reloadFromStore()
+        show(out.summary.sentence() + " Change anything in Find & edit.")
     }
 
     /// Flow 06: close every cycle that ended since the last open (each written once, never

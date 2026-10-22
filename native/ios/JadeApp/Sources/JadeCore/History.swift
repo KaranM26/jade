@@ -160,7 +160,7 @@ public enum History {
             guard let d = CalendarDay(iso: t.date) else { continue }
             let i = d.serial - bounds.start.serial
             guard i >= 0 && i < n else { continue }
-            daily[t.category, default: Array(repeating: 0, count: n)][i] += abs(t.amount)
+            daily[t.category, default: Array(repeating: 0, count: n)][i] += t.amount   // signed: money back nets out
         }
         return daily.mapValues { a in
             var s = 0.0

@@ -146,9 +146,12 @@ struct FindEditScreen: View {
     let revision: Int
     let onSetCategory: (Set<String>, String) -> Void
     let onExclude: (Set<String>, Bool) -> Void
+    /// Re-files the selected money in (and remembers it for those senders).
+    var onSetKind: (Set<String>, CreditKind) -> Void = { _, _ in }
     let onClose: () -> Void
 
-    struct Item: Identifiable { let id: String, name: String, date: String, amount: Double, category: String?, excluded: Bool }
+    /// `category` nil: an income row. `credit`: what a row of money IN is (incomes and money back).
+    struct Item: Identifiable { let id: String, name: String, date: String, amount: Double, category: String?, excluded: Bool, credit: CreditKind? }
     @State private var items: [Item] = []
     @State private var keys: [String] = Categories.builtIn
     @State private var currency = "€"
@@ -163,6 +166,12 @@ struct FindEditScreen: View {
         return Array(list.prefix(500))
     }
     private var pickedExpenses: Set<String> { selection.filter { id in items.contains { $0.id == id && $0.category != nil } } }
+    private var pickedCredits: Set<String> { selection.filter { id in items.contains { $0.id == id && $0.credit != nil } } }
+
+    private func detail(_ it: Item) -> String {
+        guard let k = it.credit else { return Categories.label(it.category ?? "other") }
+        return k.isMoneyBack ? "\(k.label) · \(Categories.label(it.category ?? "other"))" : k.label
+    }
 
     var body: some View {
         List(selection: $selection) {
@@ -172,13 +181,13 @@ struct FindEditScreen: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(it.name).font(.jade(size: 15)).foregroundStyle(Jade.ink).lineLimit(1)
-                                Text("\(it.date) · \(it.category.map(Categories.label) ?? "Income")\(it.excluded ? " · not counted" : "")")
+                                Text("\(it.date) · \(detail(it))\(it.excluded ? " · not counted" : "")")
                                     .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
                             }
                             Spacer()
-                            Text("\(it.category == nil ? "+" : "−")\(currency)\(JSNumber.toFixed(it.amount, 2))")
+                            Text("\(it.credit != nil ? "+" : "−")\(currency)\(JSNumber.toFixed(it.amount, 2))")
                                 .font(.jade(size: 15).monospacedDigit())
-                                .foregroundStyle(it.category == nil ? Jade.positive : (it.excluded ? Jade.ink3 : Jade.ink))
+                                .foregroundStyle(it.excluded ? Jade.ink3 : it.credit != nil ? Jade.positive : Jade.ink)
                         }
                     }
                 } header: {
@@ -204,6 +213,10 @@ struct FindEditScreen: View {
                     ForEach(keys, id: \.self) { k in Button(Categories.label(k)) { onSetCategory(pickedExpenses, k); selection = [] } }
                 }
                 .disabled(pickedExpenses.isEmpty)
+                Menu("Money in is…") {
+                    ForEach(CreditKind.allCases, id: \.self) { k in Button(k.label) { onSetKind(pickedCredits, k); selection = [] } }
+                }
+                .disabled(pickedCredits.isEmpty)
                 Spacer()
                 Button("Don’t count") { onExclude(selection, true); selection = [] }.disabled(selection.isEmpty)
                 Button("Count") { onExclude(selection, false); selection = [] }.disabled(selection.isEmpty)
@@ -214,8 +227,14 @@ struct FindEditScreen: View {
             guard let db = try? DeviceStore.load() else { return }
             keys = db.categoryKeys
             currency = AskContext.currencySymbol(db.profile?.currency)
-            items = (db.transactions.map { Item(id: $0.id, name: $0.merchant, date: $0.date, amount: abs($0.amount), category: $0.category, excluded: $0.excluded == true) }
-                   + db.incomes.map { Item(id: $0.id, name: $0.label ?? "Income", date: $0.date, amount: abs($0.amount), category: nil, excluded: $0.excluded == true) })
+            items = (db.transactions.map { t in
+                        Item(id: t.id, name: t.merchant, date: t.date, amount: abs(t.amount), category: t.category, excluded: t.excluded == true,
+                             credit: t.amount < 0 ? (t.kind.flatMap(CreditKind.init(rawValue:)) ?? .refund) : nil)
+                     }
+                   + db.incomes.map { e in
+                        Item(id: e.id, name: e.label ?? "Income", date: e.date, amount: abs(e.amount), category: nil, excluded: e.excluded == true,
+                             credit: e.kind.flatMap(CreditKind.init(rawValue:)) ?? .income)
+                     })
                 .sorted { $0.date > $1.date }
         }
     }

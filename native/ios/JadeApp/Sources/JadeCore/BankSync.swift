@@ -186,6 +186,7 @@ public enum BankSync {
                 let nowDate = now()
                 var next = try db.inserting(transactions: syncPlan.transactions, incomes: syncPlan.incomes,
                                              userID: userID, now: nowDate).applyingExcludeRules()
+                    .sortingCredits()   // credits the phone is sure about: refunds, own transfers, salary
                 next = try next.settingLastSynced(connectionID: id, to: JadeDB.isoNow(nowDate))
                 try persist(next)
                 db = next

@@ -50,7 +50,7 @@ public enum Recap {
         for t in rows {
             let k = t.category.isEmpty ? "other" : t.category
             if byCat[k] == nil { order.append(k) }
-            byCat[k, default: 0] += abs(t.amount)
+            byCat[k, default: 0] += t.amount   // signed: a refund reduces its category
         }
         // JS sort is stable: ties keep first-seen order
         let top = order.enumerated().sorted { byCat[$0.1]! != byCat[$1.1]! ? byCat[$0.1]! > byCat[$1.1]! : $0.0 < $1.0 }
@@ -110,7 +110,7 @@ public enum Recap {
 
         // three honest cards beat four padded ones: no repeat merchant, no card
         var order: [String] = [], groups: [String: (label: String, n: Int, total: Double)] = [:]
-        for t in transactions where t.excluded != true && t.date >= row.start && t.date <= row.end {
+        for t in transactions where t.excluded != true && t.amount > 0 && t.date >= row.start && t.date <= row.end {
             let clean = Classifier.cleanMerchant(t.merchant)
             let k = clean.isEmpty ? t.merchant.trimmingCharacters(in: .whitespaces) : clean
             if k.isEmpty { continue }

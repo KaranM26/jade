@@ -81,18 +81,21 @@ public struct Transaction: Codable, Sendable, Equatable {
     public var source: String?
     public var externalID: String?
     public var currency: String?
+    /// Money BACK, stored as a negative row in the category it offsets: "refund" (a shop
+    /// paid back) or "repaid" (a friend paid back their share). Nil for ordinary spending.
+    public var kind: String?
 
     enum CodingKeys: String, CodingKey {
-        case id, date, amount, category, merchant, excluded, source, currency
+        case id, date, amount, category, merchant, excluded, source, currency, kind
         case externalID = "external_id"
     }
 
     public init(id: String, date: String, amount: Double, category: String,
                 merchant: String = "", excluded: Bool? = nil,
-                source: String? = nil, externalID: String? = nil, currency: String? = nil) {
+                source: String? = nil, externalID: String? = nil, currency: String? = nil, kind: String? = nil) {
         self.id = id; self.date = date; self.amount = amount
         self.category = category; self.merchant = merchant; self.excluded = excluded
-        self.source = source; self.externalID = externalID; self.currency = currency
+        self.source = source; self.externalID = externalID; self.currency = currency; self.kind = kind
     }
 }
 
@@ -104,16 +107,19 @@ public struct IncomeEntry: Codable, Sendable, Equatable {
     public var label: String?
     public var externalID: String?
     public var currency: String?
+    /// What this money in IS: "income", "transfer" (own accounts) or "debt" (a loan in, or
+    /// one repaid to you) — the last two are kept but not counted. Nil: not decided yet.
+    public var kind: String?
 
     enum CodingKeys: String, CodingKey {
-        case id, date, amount, excluded, label, currency
+        case id, date, amount, excluded, label, currency, kind
         case externalID = "external_id"
     }
 
     public init(id: String, date: String, amount: Double, excluded: Bool? = nil,
-                label: String? = nil, externalID: String? = nil, currency: String? = nil) {
+                label: String? = nil, externalID: String? = nil, currency: String? = nil, kind: String? = nil) {
         self.id = id; self.date = date; self.amount = amount; self.excluded = excluded
-        self.label = label; self.externalID = externalID; self.currency = currency
+        self.label = label; self.externalID = externalID; self.currency = currency; self.kind = kind
     }
 }
 
@@ -171,16 +177,17 @@ public struct NewTransaction: Codable, Sendable, Equatable {
     public var currency: String?
     public var externalID: String?
     public var excluded: Bool?
+    public var kind: String?
     enum CodingKeys: String, CodingKey {
         case date, merchant, amount, category, source, currency
         case externalID = "external_id"
-        case excluded
+        case excluded, kind
     }
     public init(date: String, merchant: String, amount: Double, category: String,
                 source: String = "bank", currency: String? = nil, externalID: String? = nil,
-                excluded: Bool? = nil) {
+                excluded: Bool? = nil, kind: String? = nil) {
         self.date = date; self.merchant = merchant; self.amount = amount; self.category = category
-        self.source = source; self.currency = currency; self.externalID = externalID; self.excluded = excluded
+        self.source = source; self.currency = currency; self.externalID = externalID; self.excluded = excluded; self.kind = kind
     }
 }
 
@@ -191,13 +198,16 @@ public struct NewIncome: Codable, Sendable, Equatable {
     public var amount: Double
     public var currency: String?
     public var externalID: String?
+    public var excluded: Bool?
+    public var kind: String?
     enum CodingKeys: String, CodingKey {
-        case date, label, amount, currency
+        case date, label, amount, currency, excluded, kind
         case externalID = "external_id"
     }
-    public init(date: String, label: String, amount: Double, currency: String? = nil, externalID: String? = nil) {
+    public init(date: String, label: String, amount: Double, currency: String? = nil, externalID: String? = nil,
+                excluded: Bool? = nil, kind: String? = nil) {
         self.date = date; self.label = label; self.amount = amount
-        self.currency = currency; self.externalID = externalID
+        self.currency = currency; self.externalID = externalID; self.excluded = excluded; self.kind = kind
     }
 }
 

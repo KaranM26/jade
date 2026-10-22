@@ -1,0 +1,192 @@
+import Foundation
+
+/// What money coming IN actually is. Decided with Karan, 2026-10-22: statements arrive
+/// whole, and not every credit is income —
+/// - **income**: earned or received for good (salary, interest, a client paying);
+/// - **refund**: a shop paying back for goods returned — it REDUCES that category's
+///   spending, in the cycle the refund arrives (closed cycles are never rewritten);
+/// - **repaid**: a friend paying back their share of something paid for them — it also
+///   reduces the category it paid for (a €100 dinner, €75 repaid → Eating out €25);
+/// - **transfer**: between the user's own accounts — kept, not counted;
+/// - **debt**: a loan received, or a loan repaid to the user — kept, not counted, until
+///   debt links (C8) attach it to the person.
+///
+/// Storage keeps every total a plain sum, with no special case anywhere:
+/// income/transfer/debt stay in `incomes` (the last two `excluded`); refund/repaid live
+/// in `transactions` as a NEGATIVE amount in the category they offset.
+public enum CreditKind: String, CaseIterable, Sendable, Codable {
+    case income, refund, repaid, transfer, debt
+
+    public var label: String {
+        switch self {
+        case .income: return "Income"
+        case .refund: return "Refund"
+        case .repaid: return "Paid back"
+        case .transfer: return "Own transfer"
+        case .debt: return "Loan or debt"
+        }
+    }
+    /// Money back: lives in `transactions`, negative, against a category.
+    public var isMoneyBack: Bool { self == .refund || self == .repaid }
+    /// Kept for the record, counted nowhere.
+    public var isExcluded: Bool { self == .transfer || self == .debt }
+}
+
+public enum Credits {
+    public struct Guess: Equatable, Sendable {
+        public let kind: CreditKind
+        /// For money back: the category it offsets.
+        public let category: String?
+        /// False when nothing on the phone could tell — those go to the AI (C3).
+        public let sure: Bool
+    }
+
+    // whole-word or phrase matches (Classifier.keywordMatch), lowercased
+    static let transferWords = ["umbuchung", "eigenübertrag", "eigenuebertrag", "übertrag", "uebertrag", "top-up", "topup",
+                                "aufladung", "sparkonto", "savings", "own account", "eigenes konto", "exchanged to", "vault", "pocket"]
+    static let refundWords = ["refund", "erstattung", "rückerstattung", "rueckerstattung", "retoure", "storno", "gutschrift",
+                              "chargeback", "return"]
+    static let incomeWords = ["gehalt", "lohn", "salary", "payroll", "wages", "bezüge", "bezuege", "pension", "rente",
+                              "zinsen", "interest", "dividend", "dividende", "honorar", "kindergeld", "familienbeihilfe", "ams"]
+    static let debtWords = ["darlehen", "loan", "kreditauszahlung", "kredit auszahlung"]
+
+    /// The phone's own reading of a credit, strongest signal first: the user's own rule,
+    /// their own name (a transfer), the bank's words, then whether the sender is a shop.
+    public static func guess(name: String, amount: Double, date: String, db: JadeDB, holder: String? = nil) -> Guess {
+        let key = Corrections.key(name)
+        let low = name.lowercased()
+        let hits = { (words: [String]) in words.contains { Classifier.keywordMatch(low, $0) } }
+        if let raw = db.creditRules[key], let k = CreditKind(rawValue: raw) {
+            return Guess(kind: k, category: k.isMoneyBack ? category(for: k, name: name, amount: amount, date: date, db: db) : nil, sure: true)
+        }
+        if let h = holder, isHolder(low, h) { return Guess(kind: .transfer, category: nil, sure: true) }
+        if hits(transferWords) { return Guess(kind: .transfer, category: nil, sure: true) }
+        if hits(debtWords) { return Guess(kind: .debt, category: nil, sure: true) }
+        if hits(refundWords) { return Guess(kind: .refund, category: category(for: .refund, name: name, amount: amount, date: date, db: db), sure: true) }
+        if hits(incomeWords) { return Guess(kind: .income, category: nil, sure: true) }
+        // money in from somewhere the user BUYS from is a refund
+        if let c = shopCategory(key, name: name, db: db) { return Guess(kind: .refund, category: c, sure: true) }
+        return Guess(kind: .income, category: nil, sure: false)
+    }
+
+    /// Every token of the holder's name (2+ letters) appears in the credit's name.
+    static func isHolder(_ low: String, _ holder: String) -> Bool {
+        let parts = holder.lowercased().split(whereSeparator: { !$0.isLetter }).filter { $0.count >= 2 }
+        return parts.count >= 2 && parts.allSatisfy { Classifier.keywordMatch(low, String($0)) }
+    }
+
+    /// The category of a merchant the user has spent with, or one the classifier knows as a shop.
+    static func shopCategory(_ key: String, name: String, db: JadeDB) -> String? {
+        if let t = db.transactions.last(where: { $0.amount > 0 && Corrections.key($0.merchant) == key && !Corrections.isUnplaced($0.category) }) {
+            return t.category
+        }
+        let c = BankSync.classifier(for: db).classify(name)
+        return Corrections.isUnplaced(c) ? nil : c
+    }
+
+    /// The category money back offsets. A refund: the shop's. Paid back: the most recent
+    /// payment in the 30 days before that was at least as big — a friend pays back a share
+    /// of something the user paid in full. "other" when nothing fits; the user can change it.
+    public static func category(for kind: CreditKind, name: String, amount: Double, date: String, db: JadeDB) -> String {
+        if kind == .refund { return shopCategory(Corrections.key(name), name: name, db: db) ?? "other" }
+        guard let d = CalendarDay(iso: date) else { return "other" }
+        let from = CalendarDay(serial: d.serial - 30).iso
+        let candidates = db.transactions.filter { $0.amount >= amount && $0.excluded != true && $0.kind == nil && $0.date >= from && $0.date <= date }
+        let best = candidates.max { a, b in a.date != b.date ? a.date < b.date : a.amount > b.amount }
+        return best.map(\.category) ?? "other"
+    }
+}
+
+extension JadeDB {
+    /// `profile.credit_rules`: sender key → kind, written when the USER decides, so the next
+    /// statement from that sender lands the same way without asking.
+    public var creditRules: [String: String] {
+        guard let o = try? JSONSerialization.jsonObject(with: plaintext) as? [String: Any] else { return [:] }
+        return (Self.table(o, "profiles").first?["credit_rules"] as? [String: String]) ?? [:]
+    }
+
+    /// The account holder's name, for spotting transfers to and from themselves. Never sent anywhere.
+    public var holderName: String? {
+        guard let o = try? JSONSerialization.jsonObject(with: plaintext) as? [String: Any],
+              let n = Self.table(o, "profiles").first?["display_name"] as? String,
+              !n.trimmingCharacters(in: .whitespaces).isEmpty else { return nil }
+        return n
+    }
+
+    /// Re-files credits as `kind`, moving rows between the two tables as needed and keeping
+    /// each row's id, date, amount and source. `category` applies to money back (nil: guessed
+    /// per row). `remember` writes the sender's rule — only for decisions the user made.
+    public func settingCreditKind(ids: Set<String>, _ kind: CreditKind, category: String? = nil, remember: Bool = false) throws -> JadeDB {
+        guard !ids.isEmpty else { return self }
+        let me = self
+        return try JadeDB(plaintext: StoreWrite.apply(to: plaintext) { o in
+            var tx = Self.table(o, "transactions"), inc = Self.table(o, "incomes")
+            var moved: [[String: Any]] = [], keys = Set<String>()
+            // pull every matching credit out of whichever table holds it (a debt-linked row
+            // belongs to its link and is left alone)
+            inc.removeAll { r in
+                guard let id = r["id"] as? String, ids.contains(id), r["debt_linked"] == nil else { return false }
+                moved.append(r); return true
+            }
+            tx.removeAll { r in
+                guard let id = r["id"] as? String, ids.contains(id), r["debt_linked"] == nil, (r["amount"] as? Double ?? 0) < 0 else { return false }
+                moved.append(r); return true
+            }
+            for r in moved {
+                let name = (r["merchant"] as? String) ?? (r["label"] as? String) ?? ""
+                let amount = abs(r["amount"] as? Double ?? 0)
+                let date = r["date"] as? String ?? ""
+                keys.insert(Corrections.key(name))
+                var out: [String: Any] = r
+                for f in ["merchant", "label", "category", "excluded", "kind", "amount"] { out[f] = nil }
+                out["kind"] = kind.rawValue
+                if kind.isMoneyBack {
+                    out["merchant"] = name
+                    out["amount"] = -amount
+                    out["category"] = category ?? Credits.category(for: kind, name: name, amount: amount, date: date, db: me)
+                    tx.append(out)
+                } else {
+                    out["label"] = name
+                    out["amount"] = amount
+                    if kind.isExcluded { out["excluded"] = true }
+                    inc.append(out)
+                }
+            }
+            o["transactions"] = tx; o["incomes"] = inc
+            if remember {
+                var p = Self.table(o, "profiles")
+                if !p.isEmpty {
+                    var rules = (p[0]["credit_rules"] as? [String: Any]) ?? [:]
+                    for k in keys { rules[k] = kind.rawValue }
+                    p[0]["credit_rules"] = rules; o["profiles"] = p
+                }
+            }
+        })
+    }
+
+    /// Writes sender → kind rules without touching any row (the rows were filed already).
+    public func rememberingCredits(_ rules: [String: CreditKind]) throws -> JadeDB {
+        try JadeDB(plaintext: StoreWrite.apply(to: plaintext) { o in
+            var p = Self.table(o, "profiles"); guard !p.isEmpty else { return }
+            var all = (p[0]["credit_rules"] as? [String: Any]) ?? [:]
+            for (k, v) in rules { all[k] = v.rawValue }
+            p[0]["credit_rules"] = all; o["profiles"] = p
+        })
+    }
+
+    /// Credits still undecided (no `kind`): income rows nobody has looked at yet.
+    public var undecidedCredits: [IncomeEntry] { incomes.filter { $0.kind == nil && $0.excluded != true } }
+
+    /// After a bank sync: files every undecided credit the phone is SURE about. The rest
+    /// stay income, undecided, for the AI (C3) or the user.
+    public func sortingCredits() throws -> JadeDB {
+        var db = self
+        let holder = holderName
+        for e in undecidedCredits {
+            let g = Credits.guess(name: e.label ?? "", amount: e.amount, date: e.date, db: db, holder: holder)
+            guard g.sure else { continue }
+            db = try db.settingCreditKind(ids: [e.id], g.kind, category: g.category)
+        }
+        return db
+    }
+}

@@ -51,6 +51,7 @@ public enum HistoryCharts {
     static func jsRound(_ x: Double) -> Int { Int((x + 0.5).rounded(.down)) }
 
     /// `bucketSpending` + `bucketRange`: days ending today, or calendar months ending this one.
+    /// Signed, unlike the web's abs(): money back (refunds, friends paying back) nets out.
     public static func spending(_ range: Range, transactions: [Transaction], today: CalendarDay) -> Spending {
         var buckets: [Bucket] = []
         let counted = transactions.filter { $0.excluded != true }
@@ -60,7 +61,7 @@ public enum HistoryCharts {
                 let first = CalendarDay.rolled(year: today.year, month: today.month - i, day: 1)
                 let last = CalendarDay.rolled(year: first.year, month: first.month + 1, day: 0)
                 let ym = String(first.iso.prefix(7))
-                let sum = counted.filter { $0.date.prefix(7) == ym }.reduce(0.0) { (s: Double, t: Transaction) in s + abs(t.amount) }
+                let sum = counted.filter { $0.date.prefix(7) == ym }.reduce(0.0) { (s: Double, t: Transaction) in s + t.amount }
                 buckets.append(Bucket(short: AskContext.shortMonths[first.month - 1], label: "\(months[first.month - 1]) \(first.year)",
                                       start: first.iso, end: last.iso, total: jsRound(sum)))
             }
@@ -68,7 +69,7 @@ public enum HistoryCharts {
             let n = range == .week ? 7 : 30
             for i in stride(from: n - 1, through: 0, by: -1) {
                 let d = CalendarDay(serial: today.serial - i)
-                let sum = counted.filter { $0.date == d.iso }.reduce(0.0) { (s: Double, t: Transaction) in s + abs(t.amount) }
+                let sum = counted.filter { $0.date == d.iso }.reduce(0.0) { (s: Double, t: Transaction) in s + t.amount }
                 let wd = weekdays[weekday(d)]
                 buckets.append(Bucket(short: range == .week ? String(wd.prefix(3)) : String(d.day),
                                       label: "\(wd), \(d.day) \(months[d.month - 1])", start: d.iso, end: d.iso, total: jsRound(sum)))

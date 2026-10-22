@@ -2,6 +2,24 @@
 
 _Last updated: 2026-10-22._
 
+> **▶ 2026-10-22: MONEY IN IS NOT ALL INCOME + AI CATEGORISE (C3).** Decided with Karan: a credit is **income**,
+> a **refund** (a shop paying back), **paid back** (a friend's share of something paid for them), an **own
+> transfer**, or a **loan or debt**. Refund and paid back REDUCE the category they pay back, in the cycle they
+> arrive (closed cycles never rewritten) — stored as NEGATIVE transactions with `kind`, so every total stays a
+> plain sum; transfer/debt stay in `incomes`, excluded, with `kind`. `JadeCore/Credits.swift`: the phone files
+> first (`profile.credit_rules` → own name → bank words → a shop the user buys from); paid back finds its category
+> from the latest payment ≥ the amount in the 30 days before. Import preview shows the kind ("Income?" = a guess)
+> and the category it offsets; a choice there is remembered per sender. Find & edit: "Money in is…". History rows
+> show money back green. `JadeCore/Categorize.swift` (C3): after an import or a sync, signed in only, sends what is
+> still undecided (one row per merchant; NO holder name, unlike the web) to `categorize`, validates every answer,
+> and banners "Jade sorted …". The bars, usual curve and recap now sum SIGNED (the web's abs() would count a refund
+> as more spending). Seen: credits.csv on the demo → Zara refund against Shopping, Anna Huber → Paid back against
+> Eating out (the €26 Pizza Mari the day before), Umbuchung → own transfer; spent €181 = 270.49 − 89 − 13 + 12.30.
+> 141 tests (8 new; five mutants fail). **Deploy needed:** `supabase functions deploy categorize` (new
+> refund/reimbursement/debt types; the web ignores them safely). **Not done:** on-device categorising
+> (categorizeOnDevice), the community dictionary (C2), debt links (C8). C3 runs only when signed in, so it is
+> untested end to end — same sign-in test as the AI statement path.
+
 > **▶ 2026-10-22: STATEMENTS IMPORT WHOLE (decided by Karan).** A user imports complete statements, so debits AND
 > credits come in. Native import now lands credits as **income** (ticked, green "+€", duplicate-checked against
 > incomes); the AI path keeps `direction: "in"` rows and passes their sign through (`signsKnown`). An all-positive CSV
