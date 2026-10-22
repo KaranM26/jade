@@ -2,6 +2,22 @@
 
 _Last updated: 2026-10-22._
 
+> **▶ 2026-10-22 (evening): OVERVIEW PACE + CARDS (D5 done, D4 mostly).** Overview now has the hero's stat strip
+> (Earned / Spent / Budget / Usual: "Usual" only appears once there are two past cycles to compare against), and a
+> rhythm rail in the spent card (one bar per day, heavy days red, "Today" marker) that replaces the plain bar once anything is spent.
+> Under that sits the arrangeable band: **pace card** ("faster/slower/about as usual by now", this cycle vs usual,
+> the curve + dotted projection), Recent (4 rows, tap → category, See all → History), Where it goes, Income + fixed
+> costs. The "Customise this screen" button lets you show/hide cards, move them up/down and reset; the order is kept in UserDefaults (`jade.overviewCards.v1`,
+> cleared with the store). `JadeCore/Pace.swift` checked against `pace_vectors.json` (`scratchpad/gen_pace_vectors.mjs`
+> runs the REAL cycleRail/cycleDailyTotals/typicalCurve/usualByNow/paceCardHtml; 10 scenarios incl. the plotted paths;
+> mutants on the heavy line, the curve hold and the chart headroom all fail). **Native difference:** days sum SIGNED,
+> so a refund nets out (the web abs()es: a refunded €89 counts as €178 of pace). Seen on the simulator (demo store,
+> day 22/31): €250 vs usual €186 → "€64 more than usual by day 22", at this rate €353 (250.4…/22×31); the Zara
+> refund dips the curve; Where it goes 118+65+56+11 = 250; hide + reorder survived a relaunch. 151 tests. Parity
+> 13 done / 23 partial / 20 to do / 1 blocked. **Not built:** insights (D6) and summary (D7) cards; the web's
+> balance-cascade hero. **Next build:** D6 insights + treat, or A2 Face ID. **Still waiting on Karan:** the two deploys
+> and the sign-in test below.
+
 > **▶ 2026-10-22 (late): DEBT LINKS (C8) + DEBTS (G11) + CROWD DICTIONARY (C2) + ON-DEVICE CATEGORISING.**
 > C3 now runs crowd → Apple on-device model → cloud; on-device works signed OUT and sends nothing. Debts go both ways
 > (`direction` owe/owed); Find & edit → More → Send to a debt; Settings → Debts. Crowd cache is in the encrypted store;

@@ -433,7 +433,11 @@ public struct JadeRootView: View {
                                    case .receipt: scanningReceipt = true
                                    case .statement: importingStatement = true
                                    }
-                               })
+                               },
+                               onCorrect: { tx in
+                                   picking = PickTarget(key: Corrections.key(tx.merchant), label: tx.merchant.isEmpty ? "Unknown" : tx.merchant, current: tx.category)
+                               },
+                               onSeeAll: { tab = .history })
             case .needsImport:
                 // Inline, with no way to dismiss it: there is no screen behind
                 // this one until a file has been opened.
@@ -446,7 +450,7 @@ public struct JadeRootView: View {
                            onConnect: { bank.begin(); connecting = true },
                            onImport: { importingStatement = true },
                            onReplace: { replacing = true },
-                           onClear: { try? DeviceStore.clear(); SetupStore.clear(); RecapSeen.clear(); setup = SetupState(); state = .needsImport; Task { await bank.refresh() } })
+                           onClear: { try? DeviceStore.clear(); SetupStore.clear(); RecapSeen.clear(); OverviewCardsStore.clear(); setup = SetupState(); state = .needsImport; Task { await bank.refresh() } })
         case .chats:
             ChatsScreen(model: ask, revision: revision) { asking = true }
         case .history:

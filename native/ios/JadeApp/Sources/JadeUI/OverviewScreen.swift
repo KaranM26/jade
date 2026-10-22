@@ -23,6 +23,12 @@ public struct OverviewScreen: View {
     /// The "+" menu: by hand (B6), a receipt (B5), a statement (B4). Nil on sample data.
     let onAdd: ((AddKind) -> Void)?
     enum AddKind { case manual, receipt, statement }
+    /// A recent row opens the category control (Flow 04); "See all" goes to History.
+    var onCorrect: ((JadeCore.Transaction) -> Void)? = nil
+    var onSeeAll: (() -> Void)? = nil
+    /// D4's arrangeable band, kept on the device (flags only, like the setup state).
+    @State private var cards = OverviewCardsStore.load()
+    @State private var editingCards = false
 
     public init(model: OverviewModel, onImportAgain: @escaping () -> Void) {
         self.init(model: model, onImportAgain: onImportAgain, setup: nil, onAdd: nil)
@@ -30,8 +36,10 @@ public struct OverviewScreen: View {
 
     init(model: OverviewModel, onImportAgain: @escaping () -> Void,
          setup: (open: () -> Void, dismiss: () -> Void)?,
-         review: (open: () -> Void, dismiss: () -> Void)? = nil, onAdd: ((AddKind) -> Void)?) {
+         review: (open: () -> Void, dismiss: () -> Void)? = nil, onAdd: ((AddKind) -> Void)?,
+         onCorrect: ((JadeCore.Transaction) -> Void)? = nil, onSeeAll: (() -> Void)? = nil) {
         self.model = model; self.onImportAgain = onImportAgain; self.setup = setup; self.onAdd = onAdd; self.review = review
+        self.onCorrect = onCorrect; self.onSeeAll = onSeeAll
     }
 
     public var body: some View {
@@ -58,22 +66,37 @@ public struct OverviewScreen: View {
                     ReviewCard(unplaced: model.unplaced, currency: model.currency, onOpen: review.open, onDismiss: review.dismiss)
                 }
 
-                VerdictHero(mood: model.mood, remaining: model.remaining, perDay: model.perDay,
-                            budget: model.budget.viewBudget, days: model.days,
-                            emphasis: model.emphasis,
-                            currency: model.currency, asOf: model.heroAsOf)
+                hero
 
                 SpentRow(spent: model.totals.spent, budget: model.budget.viewBudget,
-                         currency: model.currency)
+                         currency: model.currency, rail: model.rail, days: model.days)
 
                 if model.cyclesMissed > 0 {
                     // Flow 07. States the gap, offers the way back, and says nothing
                     // at all about where they were.
                     WelcomeBackCard(cyclesMissed: model.cyclesMissed)
                 }
+
+                // Everything above is pinned: the slot, the hero and the budget line are what
+                // make this the Overview. Only the band below can be hidden or reordered.
+                ForEach(cards.visible, id: \.self) { card($0) }
+
+                Button { editingCards = true } label: {
+                    Label("Customise this screen", systemImage: "square.grid.2x2")
+                        .font(.jade(size: 13, weight: .medium)).foregroundStyle(Jade.ink3)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top, 4)
             }
             .padding(16)
         }
+        .sheet(isPresented: $editingCards) {
+            NavigationStack {
+                CardsEditor(cards: $cards) { editingCards = false }
+            }
+            .presentationDetents([.medium])
+        }
+        .onChange(of: cards) { _, c in OverviewCardsStore.save(c) }
         .background(Jade.bg)
         .navigationTitle("Overview")
         .toolbar {
@@ -89,10 +112,76 @@ public struct OverviewScreen: View {
     }
 }
 
+extension OverviewScreen {
+    var hero: some View {
+        var h = VerdictHero(mood: model.mood, remaining: model.remaining, perDay: model.perDay,
+                            budget: model.budget.viewBudget, days: model.days,
+                            emphasis: model.emphasis,
+                            currency: model.currency, asOf: model.heroAsOf)
+        let m = { (v: Double) in "\(model.currency)\(JSNumber.toFixed(v, 0))" }
+        h.strip = [StatCell(label: "Earned", value: m(model.totals.income)),
+                   StatCell(label: "Spent", value: m(model.totals.spent)),
+                   StatCell(label: "Budget", value: m(model.budget.viewBudget))]
+            // "usual by now" only exists with two past cycles to compare against
+            + (model.usualByNow.map { [StatCell(label: "Usual", value: m($0))] } ?? [])
+        return h
+    }
+
+    @ViewBuilder func card(_ k: OverviewCards.Key) -> some View {
+        switch k {
+        case .pace:
+            if let p = model.pace { PaceCard(card: p, days: model.days, currency: model.currency) }
+        case .recent:
+            RecentCard(rows: model.recent, currency: model.currency, onCorrect: onCorrect, onSeeAll: onSeeAll)
+        case .spending:
+            if let w = model.whereItGoes { SpendingCard(where: w, currency: model.currency) }
+        case .ledger:
+            LedgerCard(income: model.incomeRows, incomeTotal: model.totals.income,
+                       budget: model.budget, currency: model.currency)
+        }
+    }
+}
+
+/// Overview's card look, shared by every card in the band.
+struct OverviewCardShape: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(14)
+            .background(Jade.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Jade.hairline))
+    }
+}
+extension View { func overviewCard() -> some View { modifier(OverviewCardShape()) } }
+
+struct StatCell: Hashable { let label: String; let value: String; var tint: Color? = nil }
+
+/// Fey's strip: a row of small label-over-value cells.
+struct StatStrip: View {
+    let cells: [StatCell]
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(cells, id: \.self) { c in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(c.label).font(.jade(size: 11)).foregroundStyle(Jade.ink3)
+                    Text(c.value).font(.jade(size: 14, weight: .semibold)).monospacedDigit()
+                        .foregroundStyle(c.tint ?? Jade.ink)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .padding(.top, 10)
+        .overlay(alignment: .top) { Rectangle().fill(Jade.hairline).frame(height: 1) }
+    }
+}
+
 struct SpentRow: View {
     let spent: Double
     let budget: Double
     let currency: String
+    /// D5: the day-by-day rail replaces the plain bar once anything is spent.
+    var rail: Pace.Rail? = nil
+    var days: CycleDays? = nil
 
     var fraction: Double { budget > 0 ? min(1.3, spent / budget) : 0 }
     var over: Bool { spent > budget }
@@ -106,14 +195,18 @@ struct SpentRow: View {
                     .font(.jade(size: 13.5, weight: .semibold)).monospacedDigit()
                     .foregroundStyle(Jade.ink)
             }
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Jade.hairline)
-                    Capsule().fill(over ? Jade.negative : Jade.accent)
-                        .frame(width: geo.size.width * min(1, fraction))
+            if let rail, let days {
+                RhythmRail(rail: rail, days: days)
+            } else {
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Jade.hairline)
+                        Capsule().fill(over ? Jade.negative : Jade.accent)
+                            .frame(width: geo.size.width * min(1, fraction))
+                    }
                 }
+                .frame(height: 6)
             }
-            .frame(height: 6)
         }
         .padding(14)
         .background(Jade.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
