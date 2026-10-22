@@ -1,0 +1,76 @@
+{
+ "generatedFrom": "web/app.html parseReceipt + KEYWORD_MAP + kwMatch",
+ "today": "2026-10-22",
+ "receipts": [
+  {
+   "name": "gateFixture",
+   "text": "BILLA Filiale 6621\nUID-Nr ATU12345678\nVollmilch 3,5%            1,29\nBio Vollkornbrot          2,20\nEAN 4006381333931\nSUMME                     3,49\nKarte 4571 **** **** 6677",
+   "date": "2026-10-22",
+   "merchant": "BILLA Filiale 6621",
+   "amount": 3.49
+  },
+  {
+   "name": "billa",
+   "text": "BILLA AG\nFiliale 6621 Wien\nUID ATU 12345678\n\nMILCH 3,5%        1,29\nBROT              2,49\nAPFEL 1KG         3,99\n\nSUMME EUR         7,77\nBAR               10,00\nRUECKGELD         2,23\n14.10.2026 18:42",
+   "date": "2026-10-14",
+   "merchant": "BILLA AG",
+   "amount": 7.77
+  },
+  {
+   "name": "spar",
+   "text": "Tel 01 234 5678\nSPAR Supermarkt\nMariahilfer Str. 1\nKassabon 0042\nGesamtbetrag 23,45\nKarte 4571 **** **** 6677\n03.10.26",
+   "date": "2026-10-03",
+   "merchant": "SPAR Supermarkt",
+   "amount": 23.45
+  },
+  {
+   "name": "restaurant",
+   "text": "Restaurant Zum Hirschen\nRechnung Nr. 991\n2x Schnitzel     29,80\n1x Bier           4,50\nZwischensumme    34,30\nGesamt           34,30\nTrinkgeld         3,70\nDatum 21-10-2026",
+   "date": "2026-10-21",
+   "merchant": "Restaurant",
+   "amount": 34.3
+  },
+  {
+   "name": "noTotalWord",
+   "text": "Cafe Central\nMelange           4,60\nSachertorte       5,90\n10,50\n2026-10-19",
+   "date": "2019-10-26",
+   "merchant": "Cafe ",
+   "amount": 10.5
+  },
+  {
+   "name": "invalidFirstDate",
+   "text": "HOFER KG\n45.13.2026 Aktion\nSumme 12,99\n15.10.2026",
+   "date": "2026-10-22",
+   "merchant": "HOFER KG",
+   "amount": 12.99
+  },
+  {
+   "name": "noDate",
+   "text": "Trafik Huber\nZigaretten 6,20\nZu zahlen 6,20",
+   "date": "2026-10-22",
+   "merchant": "Trafik Huber",
+   "amount": 6.2
+  },
+  {
+   "name": "bigNumbers",
+   "text": "Moebel XXL\nKueche 1234,00\nTOTAL EUR 12345,67",
+   "date": "2026-10-22",
+   "merchant": "Moebel XXL",
+   "amount": 2345.67
+  },
+  {
+   "name": "english",
+   "text": "TESCO STORES LTD\nReceipt\nMILK 1.10\nBREAD 0.95\nTOTAL 2.05\n05/10/2026",
+   "date": "2026-10-05",
+   "merchant": "TESCO STORES LTD",
+   "amount": 2.05
+  },
+  {
+   "name": "empty",
+   "text": "",
+   "date": "2026-10-22",
+   "merchant": "Receipt",
+   "amount": null
+  }
+ ]
+}

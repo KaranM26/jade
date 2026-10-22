@@ -18,15 +18,16 @@ public struct OverviewScreen: View {
     let onImportAgain: () -> Void
     /// Flow 01's setup card, when the root decides it is due; nil hides it.
     let setup: (open: () -> Void, dismiss: () -> Void)?
-    /// B6: add an expense or income by hand. Nil on sample data.
-    let onAdd: (() -> Void)?
+    /// The "+" menu: by hand (B6), a receipt (B5), a statement (B4). Nil on sample data.
+    let onAdd: ((AddKind) -> Void)?
+    enum AddKind { case manual, receipt, statement }
 
     public init(model: OverviewModel, onImportAgain: @escaping () -> Void) {
         self.init(model: model, onImportAgain: onImportAgain, setup: nil, onAdd: nil)
     }
 
     init(model: OverviewModel, onImportAgain: @escaping () -> Void,
-         setup: (open: () -> Void, dismiss: () -> Void)?, onAdd: (() -> Void)?) {
+         setup: (open: () -> Void, dismiss: () -> Void)?, onAdd: ((AddKind) -> Void)?) {
         self.model = model; self.onImportAgain = onImportAgain; self.setup = setup; self.onAdd = onAdd
     }
 
@@ -70,7 +71,12 @@ public struct OverviewScreen: View {
         .navigationTitle("Overview")
         .toolbar {
             if let onAdd {
-                Button(action: onAdd) { Image(systemName: "plus") }.accessibilityLabel("Add expense or income")
+                Menu {
+                    Button { onAdd(.manual) } label: { Label("Add by hand", systemImage: "square.and.pencil") }
+                    Button { onAdd(.receipt) } label: { Label("Scan a receipt", systemImage: "doc.viewfinder") }
+                    Button { onAdd(.statement) } label: { Label("Import a statement", systemImage: "doc.text") }
+                } label: { Image(systemName: "plus") }
+                .accessibilityLabel("Add spending")
             }
         }
     }

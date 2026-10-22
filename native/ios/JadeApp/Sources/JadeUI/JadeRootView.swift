@@ -24,8 +24,11 @@ public struct JadeRootView: View {
     @State private var adding = false
     @State private var setupOpen = false
     @State private var importingStatement = false
+    @State private var scanningReceipt = false
+    /// DEBUG: `-JadeReceiptFile <path>` opens the receipt scanner on that file at launch.
+    @State private var receiptFile: URL? = Self.debugFile("-JadeReceiptFile")
     /// DEBUG: `-JadeImportFile <path>` opens the importer on that file at launch.
-    @State private var importFile: URL? = Self.debugImportFile
+    @State private var importFile: URL? = Self.debugFile("-JadeImportFile")
     /// Re-read after a dismissal; the card itself is decided by `SetupState.cardNeeded`.
     @State private var setup = SetupStore.load()
     /// Bumped whenever the store changes underneath, so the Log re-reads it.
@@ -135,6 +138,7 @@ public struct JadeRootView: View {
                                onBank: { setupOpen = false; bank.begin(); connecting = true },
                                onManual: { setupOpen = false; adding = true },
                                onStatement: { setupOpen = false; importingStatement = true },
+                               onReceipt: { setupOpen = false; scanningReceipt = true },
                                onClose: { setupOpen = false })
             }
         }
@@ -145,7 +149,17 @@ public struct JadeRootView: View {
                                      onCancel: { importingStatement = false; importFile = nil })
             }
         }
-        .onAppear { if importFile != nil, case .ready = state { importingStatement = true } }
+        .sheet(isPresented: $scanningReceipt) {
+            NavigationStack {
+                ReceiptScanSheet(preload: receiptFile,
+                                 onSaved: { scanningReceipt = false; receiptFile = nil; reloadFromStore() },
+                                 onCancel: { scanningReceipt = false; receiptFile = nil })
+            }
+        }
+        .onAppear {
+            guard case .ready = state else { return }
+            if importFile != nil { importingStatement = true } else if receiptFile != nil { scanningReceipt = true }
+        }
     }
 
     /// The checklist's bank row: not started · connected · expired.
@@ -156,10 +170,10 @@ public struct JadeRootView: View {
 
     var model: OverviewModel? { if case .ready(let m) = state { return m } else { return nil } }
 
-    static var debugImportFile: URL? {
+    static func debugFile(_ flag: String) -> URL? {
         #if DEBUG
         let a = ProcessInfo.processInfo.arguments
-        if let i = a.firstIndex(of: "-JadeImportFile"), i + 1 < a.count { return URL(fileURLWithPath: a[i + 1]) }
+        if let i = a.firstIndex(of: flag), i + 1 < a.count { return URL(fileURLWithPath: a[i + 1]) }
         #endif
         return nil
     }
@@ -232,7 +246,13 @@ public struct JadeRootView: View {
                                setup: setup.cardNeeded(hasProfile: true, transactionCount: m.transactionCount, cycleStart: m.days.start.iso)
                                    ? (open: { setupOpen = true }, dismiss: { SetupStore.dismiss(cycleStart: m.days.start.iso); setup = SetupStore.load() })
                                    : nil,
-                               onAdd: { adding = true })
+                               onAdd: { kind in
+                                   switch kind {
+                                   case .manual: adding = true
+                                   case .receipt: scanningReceipt = true
+                                   case .statement: importingStatement = true
+                                   }
+                               })
             case .needsImport:
                 // Inline, with no way to dismiss it: there is no screen behind
                 // this one until a file has been opened.
