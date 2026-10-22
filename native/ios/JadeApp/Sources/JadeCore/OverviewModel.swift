@@ -23,6 +23,17 @@ public struct OverviewModel: Sendable {
     public let transactionCount: Int
     /// Flow 04's review card: this cycle's unplaced rows, grouped by merchant.
     public let unplaced: Corrections.Unplaced
+    /// D5: what a normal cycle had spent by today (nil without two past cycles), the
+    /// day-by-day rail, and the pace card. All three read the same daily sums.
+    public let usualByNow: Double?
+    public let rail: Pace.Rail?
+    public let pace: Pace.Card?
+    /// D4's cards: the four newest rows of this cycle, and the money in it.
+    public let recent: [Transaction]
+    public let incomeRows: [IncomeEntry]
+    /// "Where it goes" needs the whole store (custom categories, usual per category), so
+    /// only the store init fills it; a hand-built model shows no spending card.
+    public internal(set) var whereItGoes: History.WhereItGoes?
 
     public var remaining: Double { ((budget.viewBudget - totals.spent) * 100).rounded() / 100 }
     public var perDay: Double { remaining / Double(max(days.left, 1)) }
@@ -55,6 +66,13 @@ public struct OverviewModel: Sendable {
         self.currency = currency
         self.transactionCount = transactions.count
         self.unplaced = Corrections.unplaced(transactions, bounds: bounds, cycleSpend: totals.spent)
+        let curve = Pace.typicalCurve(transactions, cycleDay: budget.cycleDay, today: today)
+        self.usualByNow = Pace.usualByNow(curve, days: days)
+        self.rail = Pace.rail(transactions, days: days, today: today)
+        self.pace = Pace.card(transactions, days: days, curve: curve)
+        self.recent = Array(AskContext.loadOrder(transactions).filter { bounds.contains(iso: $0.date) }.prefix(4))
+        self.incomeRows = income.filter { $0.excluded != true && bounds.contains(iso: $0.date) }
+            .sorted { $0.date > $1.date }
     }
 
     /// From a real store. Nil when the store has no profile — there is no budget
@@ -65,5 +83,6 @@ public struct OverviewModel: Sendable {
         self.init(profile: profile, transactions: db.transactions, income: db.incomes,
                   banks: db.bankConnections, today: today, now: now,
                   categoryKeys: db.categoryKeys, calendar: calendar)
+        self.whereItGoes = History.whereItGoes(db: db, offset: 0, today: today)
     }
 }

@@ -21,6 +21,8 @@ public struct VerdictHero: View {
     public let emphasis: HeroEmphasis
     public let currency: String
     public let asOf: String?
+    /// The stat strip under the sentence (D4): label, value, and a colour only when the value needs one.
+    var strip: [StatCell] = []
 
     public init(mood: HeroMood, remaining: Double, perDay: Double, budget: Double,
                 days: CycleDays, emphasis: HeroEmphasis = .perDay,
@@ -111,12 +113,13 @@ public struct VerdictHero: View {
             if let sub {
                 Text(sub).font(.jade(size: 12.5)).foregroundStyle(Jade.ink3)
             }
+            if !strip.isEmpty { StatStrip(cells: strip).padding(.top, 8) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
         .background(Jade.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Jade.hairline))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(label), \(money(amount)), \(line)")
+        .accessibilityLabel("\(label), \(money(amount)), \(line)" + strip.map { ", \($0.label) \($0.value)" }.joined())
     }
 }

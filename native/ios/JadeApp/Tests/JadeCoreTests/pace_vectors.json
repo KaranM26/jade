@@ -1,0 +1,4250 @@
+{
+ "generatedFrom": "web/app.html cycleRail + cycleDailyTotals + typicalCurve + usualByNow + paceCardHtml",
+ "scenarios": [
+  {
+   "name": "same",
+   "today": "2026-10-18",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-07-02",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-07-09",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t3",
+     "date": "2026-07-16",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t4",
+     "date": "2026-07-23",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t5",
+     "date": "2026-07-04",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t6",
+     "date": "2026-07-11",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t7",
+     "date": "2026-07-18",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t8",
+     "date": "2026-07-25",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t9",
+     "date": "2026-07-03",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t10",
+     "date": "2026-07-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t11",
+     "date": "2026-08-02",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t12",
+     "date": "2026-08-09",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t13",
+     "date": "2026-08-16",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t14",
+     "date": "2026-08-23",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t15",
+     "date": "2026-08-04",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t16",
+     "date": "2026-08-11",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t17",
+     "date": "2026-08-18",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t18",
+     "date": "2026-08-25",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t19",
+     "date": "2026-08-03",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t20",
+     "date": "2026-08-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t21",
+     "date": "2026-09-02",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t22",
+     "date": "2026-09-09",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t23",
+     "date": "2026-09-16",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t24",
+     "date": "2026-09-23",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t25",
+     "date": "2026-09-04",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t26",
+     "date": "2026-09-11",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t27",
+     "date": "2026-09-18",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t28",
+     "date": "2026-09-25",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t29",
+     "date": "2026-09-03",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t30",
+     "date": "2026-09-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t31",
+     "date": "2026-10-02",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t32",
+     "date": "2026-10-09",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t33",
+     "date": "2026-10-16",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t34",
+     "date": "2026-10-04",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t35",
+     "date": "2026-10-11",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t36",
+     "date": "2026-10-18",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t37",
+     "date": "2026-10-03",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t38",
+     "date": "2026-10-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    }
+   ],
+   "expect": {
+    "days": {
+     "total": 31,
+     "passed": 18,
+     "start": "2026-10-01",
+     "end": "2026-10-31"
+    },
+    "daily": [
+     0,
+     57.2,
+     10.99,
+     15.950000000000001,
+     0,
+     0,
+     0,
+     0,
+     57.2,
+     0,
+     15.950000000000001,
+     0,
+     0,
+     0,
+     0,
+     57.2,
+     0,
+     15.950000000000001,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "typical": [
+     0,
+     57.199999999999996,
+     68.19,
+     84.14,
+     84.14,
+     84.14,
+     84.14,
+     84.14,
+     141.34,
+     141.34,
+     157.29,
+     157.29,
+     157.29,
+     157.29,
+     157.29,
+     214.49,
+     214.49,
+     230.44000000000003,
+     230.44000000000003,
+     230.44000000000003,
+     230.44000000000003,
+     230.44000000000003,
+     287.64000000000004,
+     287.64000000000004,
+     303.59,
+     303.59,
+     303.59,
+     303.59,
+     303.59,
+     303.59,
+     303.59
+    ],
+    "usual": 230.44000000000003,
+    "rail": {
+     "bars": [
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "spent",
+       "h": 100
+      },
+      {
+       "cls": "spent",
+       "h": 19
+      },
+      {
+       "cls": "spent",
+       "h": 28
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "spent",
+       "h": 100
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "spent",
+       "h": 28
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "spent",
+       "h": 100
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "today",
+       "h": 28
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      }
+     ],
+     "todayLeft": "56.5"
+    },
+    "pace": {
+     "title": "pace.title.same",
+     "sub": "pace.sub.same|{\"amt\":\"€15\"}",
+     "now": "€230",
+     "usual": "€230",
+     "projected": "pace.projected|{\"amt\":\"€397\"}",
+     "act": "M0.0 80.0 L10.0 69.7 L20.0 67.7 L30.0 64.8 L40.0 64.8 L50.0 64.8 L60.0 64.8 L70.0 64.8 L80.0 54.5 L90.0 54.5 L100.0 51.6 L110.0 51.6 L120.0 51.6 L130.0 51.6 L140.0 51.6 L150.0 41.3 L160.0 41.3 L170.0 38.4",
+     "usualPath": "M0.0 80.0 L10.0 69.7 L20.0 67.7 L30.0 64.8 L40.0 64.8 L50.0 64.8 L60.0 64.8 L70.0 64.8 L80.0 54.5 L90.0 54.5 L100.0 51.6 L110.0 51.6 L120.0 51.6 L130.0 51.6 L140.0 51.6 L150.0 41.3 L160.0 41.3 L170.0 38.4 L180.0 38.4 L190.0 38.4 L200.0 38.4 L210.0 38.4 L220.0 28.0 L230.0 28.0 L240.0 25.2 L250.0 25.2 L260.0 25.2 L270.0 25.2 L280.0 25.2 L290.0 25.2 L300.0 25.2"
+    }
+   }
+  },
+  {
+   "name": "fast",
+   "today": "2026-10-18",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-07-02",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-07-09",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t3",
+     "date": "2026-07-16",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t4",
+     "date": "2026-07-23",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t5",
+     "date": "2026-07-04",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t6",
+     "date": "2026-07-11",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t7",
+     "date": "2026-07-18",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t8",
+     "date": "2026-07-25",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t9",
+     "date": "2026-07-03",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t10",
+     "date": "2026-07-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t11",
+     "date": "2026-08-02",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t12",
+     "date": "2026-08-09",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t13",
+     "date": "2026-08-16",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t14",
+     "date": "2026-08-23",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t15",
+     "date": "2026-08-04",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t16",
+     "date": "2026-08-11",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t17",
+     "date": "2026-08-18",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t18",
+     "date": "2026-08-25",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t19",
+     "date": "2026-08-03",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t20",
+     "date": "2026-08-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t21",
+     "date": "2026-09-02",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t22",
+     "date": "2026-09-09",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t23",
+     "date": "2026-09-16",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t24",
+     "date": "2026-09-23",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t25",
+     "date": "2026-09-04",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t26",
+     "date": "2026-09-11",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t27",
+     "date": "2026-09-18",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t28",
+     "date": "2026-09-25",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t29",
+     "date": "2026-09-03",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t30",
+     "date": "2026-09-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t39",
+     "date": "2026-10-02",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t40",
+     "date": "2026-10-09",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t41",
+     "date": "2026-10-16",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t42",
+     "date": "2026-10-04",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t43",
+     "date": "2026-10-11",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t44",
+     "date": "2026-10-18",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t45",
+     "date": "2026-10-03",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t46",
+     "date": "2026-10-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t47",
+     "date": "2026-10-10",
+     "amount": 240,
+     "category": "shopping",
+     "merchant": "Zara"
+    }
+   ],
+   "expect": {
+    "days": {
+     "total": 31,
+     "passed": 18,
+     "start": "2026-10-01",
+     "end": "2026-10-31"
+    },
+    "daily": [
+     0,
+     57.2,
+     10.99,
+     15.950000000000001,
+     0,
+     0,
+     0,
+     0,
+     57.2,
+     240,
+     15.950000000000001,
+     0,
+     0,
+     0,
+     0,
+     57.2,
+     0,
+     15.950000000000001,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "typical": [
+     0,
+     57.199999999999996,
+     68.19,
+     84.14,
+     84.14,
+     84.14,
+     84.14,
+     84.14,
+     141.34,
+     141.34,
+     157.29,
+     157.29,
+     157.29,
+     157.29,
+     157.29,
+     214.49,
+     214.49,
+     230.44000000000003,
+     230.44000000000003,
+     230.44000000000003,
+     230.44000000000003,
+     230.44000000000003,
+     287.64000000000004,
+     287.64000000000004,
+     303.59,
+     303.59,
+     303.59,
+     303.59,
+     303.59,
+     303.59,
+     303.59
+    ],
+    "usual": 230.44000000000003,
+    "rail": {
+     "bars": [
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "spent",
+       "h": 24
+      },
+      {
+       "cls": "spent",
+       "h": 8
+      },
+      {
+       "cls": "spent",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "spent",
+       "h": 24
+      },
+      {
+       "cls": "heavy",
+       "h": 100
+      },
+      {
+       "cls": "spent",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "spent",
+       "h": 24
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "today",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      }
+     ],
+     "todayLeft": "56.5"
+    },
+    "pace": {
+     "title": "pace.title.fast",
+     "sub": "pace.sub.more|{\"amt\":\"€240\",\"n\":18}",
+     "now": "€470",
+     "usual": "€230",
+     "projected": "pace.projected|{\"amt\":\"€810\"}",
+     "act": "M0.0 80.0 L10.0 74.9 L20.0 74.0 L30.0 72.6 L40.0 72.6 L50.0 72.6 L60.0 72.6 L70.0 72.6 L80.0 67.5 L90.0 46.3 L100.0 44.8 L110.0 44.8 L120.0 44.8 L130.0 44.8 L140.0 44.8 L150.0 39.8 L160.0 39.8 L170.0 38.4",
+     "usualPath": "M0.0 80.0 L10.0 74.9 L20.0 74.0 L30.0 72.6 L40.0 72.6 L50.0 72.6 L60.0 72.6 L70.0 72.6 L80.0 67.5 L90.0 67.5 L100.0 66.1 L110.0 66.1 L120.0 66.1 L130.0 66.1 L140.0 66.1 L150.0 61.0 L160.0 61.0 L170.0 59.6 L180.0 59.6 L190.0 59.6 L200.0 59.6 L210.0 59.6 L220.0 54.5 L230.0 54.5 L240.0 53.1 L250.0 53.1 L260.0 53.1 L270.0 53.1 L280.0 53.1 L290.0 53.1 L300.0 53.1"
+    }
+   }
+  },
+  {
+   "name": "slow",
+   "today": "2026-10-18",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-07-02",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-07-09",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t3",
+     "date": "2026-07-16",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t4",
+     "date": "2026-07-23",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t5",
+     "date": "2026-07-04",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t6",
+     "date": "2026-07-11",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t7",
+     "date": "2026-07-18",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t8",
+     "date": "2026-07-25",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t9",
+     "date": "2026-07-03",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t10",
+     "date": "2026-07-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t11",
+     "date": "2026-08-02",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t12",
+     "date": "2026-08-09",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t13",
+     "date": "2026-08-16",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t14",
+     "date": "2026-08-23",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t15",
+     "date": "2026-08-04",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t16",
+     "date": "2026-08-11",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t17",
+     "date": "2026-08-18",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t18",
+     "date": "2026-08-25",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t19",
+     "date": "2026-08-03",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t20",
+     "date": "2026-08-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t21",
+     "date": "2026-09-02",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t22",
+     "date": "2026-09-09",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t23",
+     "date": "2026-09-16",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t24",
+     "date": "2026-09-23",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t25",
+     "date": "2026-09-04",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t26",
+     "date": "2026-09-11",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t27",
+     "date": "2026-09-18",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t28",
+     "date": "2026-09-25",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t29",
+     "date": "2026-09-03",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t30",
+     "date": "2026-09-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t48",
+     "date": "2026-10-02",
+     "amount": 20,
+     "category": "groceries",
+     "merchant": "BILLA"
+    }
+   ],
+   "expect": {
+    "days": {
+     "total": 31,
+     "passed": 18,
+     "start": "2026-10-01",
+     "end": "2026-10-31"
+    },
+    "daily": [
+     0,
+     20,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "typical": [
+     0,
+     57.199999999999996,
+     68.19,
+     84.14,
+     84.14,
+     84.14,
+     84.14,
+     84.14,
+     141.34,
+     141.34,
+     157.29,
+     157.29,
+     157.29,
+     157.29,
+     157.29,
+     214.49,
+     214.49,
+     230.44000000000003,
+     230.44000000000003,
+     230.44000000000003,
+     230.44000000000003,
+     230.44000000000003,
+     287.64000000000004,
+     287.64000000000004,
+     303.59,
+     303.59,
+     303.59,
+     303.59,
+     303.59,
+     303.59,
+     303.59
+    ],
+    "usual": 230.44000000000003,
+    "rail": {
+     "bars": [
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "spent",
+       "h": 100
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "today",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      }
+     ],
+     "todayLeft": "56.5"
+    },
+    "pace": {
+     "title": "pace.title.slow",
+     "sub": "pace.sub.less|{\"amt\":\"€210\",\"n\":18}",
+     "now": "€20",
+     "usual": "€230",
+     "projected": "pace.projected|{\"amt\":\"€34\"}",
+     "act": "M0.0 80.0 L10.0 75.3 L20.0 75.3 L30.0 75.3 L40.0 75.3 L50.0 75.3 L60.0 75.3 L70.0 75.3 L80.0 75.3 L90.0 75.3 L100.0 75.3 L110.0 75.3 L120.0 75.3 L130.0 75.3 L140.0 75.3 L150.0 75.3 L160.0 75.3 L170.0 75.3",
+     "usualPath": "M0.0 80.0 L10.0 66.5 L20.0 63.9 L30.0 60.1 L40.0 60.1 L50.0 60.1 L60.0 60.1 L70.0 60.1 L80.0 46.6 L90.0 46.6 L100.0 42.9 L110.0 42.9 L120.0 42.9 L130.0 42.9 L140.0 42.9 L150.0 29.3 L160.0 29.3 L170.0 25.6 L180.0 25.6 L190.0 25.6 L200.0 25.6 L210.0 25.6 L220.0 12.1 L230.0 12.1 L240.0 8.3 L250.0 8.3 L260.0 8.3 L270.0 8.3 L280.0 8.3 L290.0 8.3 L300.0 8.3"
+    }
+   }
+  },
+  {
+   "name": "tooEarly",
+   "today": "2026-10-02",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-07-02",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-07-09",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t3",
+     "date": "2026-07-16",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t4",
+     "date": "2026-07-23",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t5",
+     "date": "2026-07-04",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t6",
+     "date": "2026-07-11",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t7",
+     "date": "2026-07-18",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t8",
+     "date": "2026-07-25",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t9",
+     "date": "2026-07-03",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t10",
+     "date": "2026-07-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t11",
+     "date": "2026-08-02",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t12",
+     "date": "2026-08-09",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t13",
+     "date": "2026-08-16",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t14",
+     "date": "2026-08-23",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t15",
+     "date": "2026-08-04",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t16",
+     "date": "2026-08-11",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t17",
+     "date": "2026-08-18",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t18",
+     "date": "2026-08-25",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t19",
+     "date": "2026-08-03",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t20",
+     "date": "2026-08-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t21",
+     "date": "2026-09-02",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t22",
+     "date": "2026-09-09",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t23",
+     "date": "2026-09-16",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t24",
+     "date": "2026-09-23",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t25",
+     "date": "2026-09-04",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t26",
+     "date": "2026-09-11",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t27",
+     "date": "2026-09-18",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t28",
+     "date": "2026-09-25",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t29",
+     "date": "2026-09-03",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t30",
+     "date": "2026-09-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t49",
+     "date": "2026-10-01",
+     "amount": 30,
+     "category": "groceries",
+     "merchant": "BILLA"
+    }
+   ],
+   "expect": {
+    "days": {
+     "total": 31,
+     "passed": 2,
+     "start": "2026-10-01",
+     "end": "2026-10-31"
+    },
+    "daily": [
+     30,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "typical": [
+     0,
+     57.199999999999996,
+     68.19,
+     84.14,
+     84.14,
+     84.14,
+     84.14,
+     84.14,
+     141.34,
+     141.34,
+     157.29,
+     157.29,
+     157.29,
+     157.29,
+     157.29,
+     214.49,
+     214.49,
+     230.44000000000003,
+     230.44000000000003,
+     230.44000000000003,
+     230.44000000000003,
+     230.44000000000003,
+     287.64000000000004,
+     287.64000000000004,
+     303.59,
+     303.59,
+     303.59,
+     303.59,
+     303.59,
+     303.59,
+     303.59
+    ],
+    "usual": 57.199999999999996,
+    "rail": {
+     "bars": [
+      {
+       "cls": "spent",
+       "h": 100
+      },
+      {
+       "cls": "today",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      }
+     ],
+     "todayLeft": null
+    },
+    "pace": null
+   }
+  },
+  {
+   "name": "oneCycle",
+   "today": "2026-10-18",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t50",
+     "date": "2026-09-02",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t51",
+     "date": "2026-09-09",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t52",
+     "date": "2026-09-16",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t53",
+     "date": "2026-09-23",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t54",
+     "date": "2026-09-04",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t55",
+     "date": "2026-09-11",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t56",
+     "date": "2026-09-18",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t57",
+     "date": "2026-09-25",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t58",
+     "date": "2026-09-03",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t59",
+     "date": "2026-09-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t60",
+     "date": "2026-10-02",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t61",
+     "date": "2026-10-09",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t62",
+     "date": "2026-10-16",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t63",
+     "date": "2026-10-04",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t64",
+     "date": "2026-10-11",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t65",
+     "date": "2026-10-18",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t66",
+     "date": "2026-10-03",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t67",
+     "date": "2026-10-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    }
+   ],
+   "expect": {
+    "days": {
+     "total": 31,
+     "passed": 18,
+     "start": "2026-10-01",
+     "end": "2026-10-31"
+    },
+    "daily": [
+     0,
+     52,
+     10.99,
+     14.5,
+     0,
+     0,
+     0,
+     0,
+     52,
+     0,
+     14.5,
+     0,
+     0,
+     0,
+     0,
+     52,
+     0,
+     14.5,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "typical": null,
+    "usual": null,
+    "rail": {
+     "bars": [
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "spent",
+       "h": 100
+      },
+      {
+       "cls": "spent",
+       "h": 21
+      },
+      {
+       "cls": "spent",
+       "h": 28
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "spent",
+       "h": 100
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "spent",
+       "h": 28
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "spent",
+       "h": 100
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "today",
+       "h": 28
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      }
+     ],
+     "todayLeft": "56.5"
+    },
+    "pace": null
+   }
+  },
+  {
+   "name": "emptyCycle",
+   "today": "2026-10-18",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-07-02",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-07-09",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t3",
+     "date": "2026-07-16",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t4",
+     "date": "2026-07-23",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t5",
+     "date": "2026-07-04",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t6",
+     "date": "2026-07-11",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t7",
+     "date": "2026-07-18",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t8",
+     "date": "2026-07-25",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t9",
+     "date": "2026-07-03",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t10",
+     "date": "2026-07-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t11",
+     "date": "2026-08-02",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t12",
+     "date": "2026-08-09",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t13",
+     "date": "2026-08-16",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t14",
+     "date": "2026-08-23",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t15",
+     "date": "2026-08-04",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t16",
+     "date": "2026-08-11",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t17",
+     "date": "2026-08-18",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t18",
+     "date": "2026-08-25",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t19",
+     "date": "2026-08-03",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t20",
+     "date": "2026-08-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t21",
+     "date": "2026-09-02",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t22",
+     "date": "2026-09-09",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t23",
+     "date": "2026-09-16",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t24",
+     "date": "2026-09-23",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t25",
+     "date": "2026-09-04",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t26",
+     "date": "2026-09-11",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t27",
+     "date": "2026-09-18",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t28",
+     "date": "2026-09-25",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t29",
+     "date": "2026-09-03",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t30",
+     "date": "2026-09-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    }
+   ],
+   "expect": {
+    "days": {
+     "total": 31,
+     "passed": 18,
+     "start": "2026-10-01",
+     "end": "2026-10-31"
+    },
+    "daily": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "typical": [
+     0,
+     57.199999999999996,
+     68.19,
+     84.14,
+     84.14,
+     84.14,
+     84.14,
+     84.14,
+     141.34,
+     141.34,
+     157.29,
+     157.29,
+     157.29,
+     157.29,
+     157.29,
+     214.49,
+     214.49,
+     230.44000000000003,
+     230.44000000000003,
+     230.44000000000003,
+     230.44000000000003,
+     230.44000000000003,
+     287.64000000000004,
+     287.64000000000004,
+     303.59,
+     303.59,
+     303.59,
+     303.59,
+     303.59,
+     303.59,
+     303.59
+    ],
+    "usual": 230.44000000000003,
+    "rail": null,
+    "pace": {
+     "title": "pace.title.slow",
+     "sub": "pace.sub.less|{\"amt\":\"€230\",\"n\":18}",
+     "now": "€0",
+     "usual": "€230",
+     "projected": "pace.projected|{\"amt\":\"€0\"}",
+     "act": "M0.0 80.0 L10.0 80.0 L20.0 80.0 L30.0 80.0 L40.0 80.0 L50.0 80.0 L60.0 80.0 L70.0 80.0 L80.0 80.0 L90.0 80.0 L100.0 80.0 L110.0 80.0 L120.0 80.0 L130.0 80.0 L140.0 80.0 L150.0 80.0 L160.0 80.0 L170.0 80.0",
+     "usualPath": "M0.0 80.0 L10.0 66.5 L20.0 63.9 L30.0 60.1 L40.0 60.1 L50.0 60.1 L60.0 60.1 L70.0 60.1 L80.0 46.6 L90.0 46.6 L100.0 42.9 L110.0 42.9 L120.0 42.9 L130.0 42.9 L140.0 42.9 L150.0 29.3 L160.0 29.3 L170.0 25.6 L180.0 25.6 L190.0 25.6 L200.0 25.6 L210.0 25.6 L220.0 12.1 L230.0 12.1 L240.0 8.3 L250.0 8.3 L260.0 8.3 L270.0 8.3 L280.0 8.3 L290.0 8.3 L300.0 8.3"
+    }
+   }
+  },
+  {
+   "name": "cycleDay15Wrap",
+   "today": "2026-01-27",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 15,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t68",
+     "date": "2025-10-20",
+     "amount": 50,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t69",
+     "date": "2025-11-02",
+     "amount": 30,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t70",
+     "date": "2025-11-20",
+     "amount": 80,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t71",
+     "date": "2025-12-02",
+     "amount": 35,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t72",
+     "date": "2025-12-16",
+     "amount": 90,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t73",
+     "date": "2026-01-03",
+     "amount": 44,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t74",
+     "date": "2026-01-15",
+     "amount": 61,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t75",
+     "date": "2026-01-20",
+     "amount": 12,
+     "category": "groceries",
+     "merchant": "BILLA"
+    }
+   ],
+   "expect": {
+    "days": {
+     "total": 31,
+     "passed": 13,
+     "start": "2026-01-15",
+     "end": "2026-02-14"
+    },
+    "daily": [
+     61,
+     0,
+     0,
+     0,
+     0,
+     12,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "typical": [
+     0,
+     30,
+     30,
+     30,
+     30,
+     73.33333333333333,
+     73.33333333333333,
+     73.33333333333333,
+     73.33333333333333,
+     73.33333333333333,
+     73.33333333333333,
+     73.33333333333333,
+     73.33333333333333,
+     73.33333333333333,
+     73.33333333333333,
+     73.33333333333333,
+     73.33333333333333,
+     85,
+     95,
+     109.66666666666667,
+     109.66666666666667,
+     109.66666666666667,
+     109.66666666666667,
+     109.66666666666667,
+     109.66666666666667,
+     109.66666666666667,
+     109.66666666666667,
+     109.66666666666667,
+     109.66666666666667,
+     109.66666666666667,
+     109.66666666666667
+    ],
+    "usual": 73.33333333333333,
+    "rail": {
+     "bars": [
+      {
+       "cls": "spent",
+       "h": 100
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "spent",
+       "h": 20
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "today",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      }
+     ],
+     "todayLeft": "40.3"
+    },
+    "pace": {
+     "title": "pace.title.same",
+     "sub": "pace.sub.same|{\"amt\":\"€15\"}",
+     "now": "€73",
+     "usual": "€73",
+     "projected": "pace.projected|{\"amt\":\"€174\"}",
+     "act": "M0.0 54.9 L10.0 54.9 L20.0 54.9 L30.0 54.9 L40.0 54.9 L50.0 49.9 L60.0 49.9 L70.0 49.9 L80.0 49.9 L90.0 49.9 L100.0 49.9 L110.0 49.9 L120.0 49.9",
+     "usualPath": "M0.0 80.0 L10.0 67.6 L20.0 67.6 L30.0 67.6 L40.0 67.6 L50.0 49.8 L60.0 49.8 L70.0 49.8 L80.0 49.8 L90.0 49.8 L100.0 49.8 L110.0 49.8 L120.0 49.8 L130.0 49.8 L140.0 49.8 L150.0 49.8 L160.0 49.8 L170.0 45.0 L180.0 40.9 L190.0 34.8 L200.0 34.8 L210.0 34.8 L220.0 34.8 L230.0 34.8 L240.0 34.8 L250.0 34.8 L260.0 34.8 L270.0 34.8 L280.0 34.8 L290.0 34.8 L300.0 34.8"
+    }
+   }
+  },
+  {
+   "name": "markerEdge",
+   "today": "2026-10-04",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-07-02",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-07-09",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t3",
+     "date": "2026-07-16",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t4",
+     "date": "2026-07-23",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t5",
+     "date": "2026-07-04",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t6",
+     "date": "2026-07-11",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t7",
+     "date": "2026-07-18",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t8",
+     "date": "2026-07-25",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t9",
+     "date": "2026-07-03",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t10",
+     "date": "2026-07-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t11",
+     "date": "2026-08-02",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t12",
+     "date": "2026-08-09",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t13",
+     "date": "2026-08-16",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t14",
+     "date": "2026-08-23",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t15",
+     "date": "2026-08-04",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t16",
+     "date": "2026-08-11",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t17",
+     "date": "2026-08-18",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t18",
+     "date": "2026-08-25",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t19",
+     "date": "2026-08-03",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t20",
+     "date": "2026-08-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t21",
+     "date": "2026-09-02",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t22",
+     "date": "2026-09-09",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t23",
+     "date": "2026-09-16",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t24",
+     "date": "2026-09-23",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t25",
+     "date": "2026-09-04",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t26",
+     "date": "2026-09-11",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t27",
+     "date": "2026-09-18",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t28",
+     "date": "2026-09-25",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t29",
+     "date": "2026-09-03",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t30",
+     "date": "2026-09-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t76",
+     "date": "2026-10-01",
+     "amount": 30,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t77",
+     "date": "2026-10-03",
+     "amount": 12,
+     "category": "groceries",
+     "merchant": "BILLA"
+    }
+   ],
+   "expect": {
+    "days": {
+     "total": 31,
+     "passed": 4,
+     "start": "2026-10-01",
+     "end": "2026-10-31"
+    },
+    "daily": [
+     30,
+     0,
+     12,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "typical": [
+     0,
+     57.199999999999996,
+     68.19,
+     84.14,
+     84.14,
+     84.14,
+     84.14,
+     84.14,
+     141.34,
+     141.34,
+     157.29,
+     157.29,
+     157.29,
+     157.29,
+     157.29,
+     214.49,
+     214.49,
+     230.44000000000003,
+     230.44000000000003,
+     230.44000000000003,
+     230.44000000000003,
+     230.44000000000003,
+     287.64000000000004,
+     287.64000000000004,
+     303.59,
+     303.59,
+     303.59,
+     303.59,
+     303.59,
+     303.59,
+     303.59
+    ],
+    "usual": 84.14,
+    "rail": {
+     "bars": [
+      {
+       "cls": "spent",
+       "h": 100
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "spent",
+       "h": 40
+      },
+      {
+       "cls": "today",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      }
+     ],
+     "todayLeft": null
+    },
+    "pace": {
+     "title": "pace.title.slow",
+     "sub": "pace.sub.less|{\"amt\":\"€42\",\"n\":4}",
+     "now": "€42",
+     "usual": "€84",
+     "projected": "pace.projected|{\"amt\":\"€326\"}",
+     "act": "M0.0 73.4 L10.0 73.4 L20.0 70.7 L30.0 70.7",
+     "usualPath": "M0.0 80.0 L10.0 67.4 L20.0 65.0 L30.0 61.5 L40.0 61.5 L50.0 61.5 L60.0 61.5 L70.0 61.5 L80.0 48.9 L90.0 48.9 L100.0 45.4 L110.0 45.4 L120.0 45.4 L130.0 45.4 L140.0 45.4 L150.0 32.8 L160.0 32.8 L170.0 29.2 L180.0 29.2 L190.0 29.2 L200.0 29.2 L210.0 29.2 L220.0 16.6 L230.0 16.6 L240.0 13.1 L250.0 13.1 L260.0 13.1 L270.0 13.1 L280.0 13.1 L290.0 13.1 L300.0 13.1"
+    }
+   }
+  },
+  {
+   "name": "heavyDay",
+   "today": "2026-10-20",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-07-02",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-07-09",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t3",
+     "date": "2026-07-16",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t4",
+     "date": "2026-07-23",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t5",
+     "date": "2026-07-04",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t6",
+     "date": "2026-07-11",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t7",
+     "date": "2026-07-18",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t8",
+     "date": "2026-07-25",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t9",
+     "date": "2026-07-03",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t10",
+     "date": "2026-07-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t11",
+     "date": "2026-08-02",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t12",
+     "date": "2026-08-09",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t13",
+     "date": "2026-08-16",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t14",
+     "date": "2026-08-23",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t15",
+     "date": "2026-08-04",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t16",
+     "date": "2026-08-11",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t17",
+     "date": "2026-08-18",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t18",
+     "date": "2026-08-25",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t19",
+     "date": "2026-08-03",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t20",
+     "date": "2026-08-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t21",
+     "date": "2026-09-02",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t22",
+     "date": "2026-09-09",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t23",
+     "date": "2026-09-16",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t24",
+     "date": "2026-09-23",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t25",
+     "date": "2026-09-04",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t26",
+     "date": "2026-09-11",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t27",
+     "date": "2026-09-18",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t28",
+     "date": "2026-09-25",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t29",
+     "date": "2026-09-03",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t30",
+     "date": "2026-09-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t78",
+     "date": "2026-10-01",
+     "amount": 10,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t79",
+     "date": "2026-10-03",
+     "amount": 10,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t80",
+     "date": "2026-10-05",
+     "amount": 10,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t81",
+     "date": "2026-10-07",
+     "amount": 10,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t82",
+     "date": "2026-10-09",
+     "amount": 10,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t83",
+     "date": "2026-10-11",
+     "amount": 10,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t84",
+     "date": "2026-10-12",
+     "amount": 120,
+     "category": "shopping",
+     "merchant": "MediaMarkt"
+    }
+   ],
+   "expect": {
+    "days": {
+     "total": 31,
+     "passed": 20,
+     "start": "2026-10-01",
+     "end": "2026-10-31"
+    },
+    "daily": [
+     10,
+     0,
+     10,
+     0,
+     10,
+     0,
+     10,
+     0,
+     10,
+     0,
+     10,
+     120,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "typical": [
+     0,
+     57.199999999999996,
+     68.19,
+     84.14,
+     84.14,
+     84.14,
+     84.14,
+     84.14,
+     141.34,
+     141.34,
+     157.29,
+     157.29,
+     157.29,
+     157.29,
+     157.29,
+     214.49,
+     214.49,
+     230.44000000000003,
+     230.44000000000003,
+     230.44000000000003,
+     230.44000000000003,
+     230.44000000000003,
+     287.64000000000004,
+     287.64000000000004,
+     303.59,
+     303.59,
+     303.59,
+     303.59,
+     303.59,
+     303.59,
+     303.59
+    ],
+    "usual": 230.44000000000003,
+    "rail": {
+     "bars": [
+      {
+       "cls": "spent",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "spent",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "spent",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "spent",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "spent",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "spent",
+       "h": 8
+      },
+      {
+       "cls": "heavy",
+       "h": 100
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "today",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      }
+     ],
+     "todayLeft": "62.9"
+    },
+    "pace": {
+     "title": "pace.title.slow",
+     "sub": "pace.sub.less|{\"amt\":\"€50\",\"n\":20}",
+     "now": "€180",
+     "usual": "€230",
+     "projected": "pace.projected|{\"amt\":\"€279\"}",
+     "act": "M0.0 77.6 L10.0 77.6 L20.0 75.3 L30.0 75.3 L40.0 72.9 L50.0 72.9 L60.0 70.6 L70.0 70.6 L80.0 68.2 L90.0 68.2 L100.0 65.8 L110.0 37.5 L120.0 37.5 L130.0 37.5 L140.0 37.5 L150.0 37.5 L160.0 37.5 L170.0 37.5 L180.0 37.5 L190.0 37.5",
+     "usualPath": "M0.0 80.0 L10.0 66.5 L20.0 63.9 L30.0 60.1 L40.0 60.1 L50.0 60.1 L60.0 60.1 L70.0 60.1 L80.0 46.6 L90.0 46.6 L100.0 42.9 L110.0 42.9 L120.0 42.9 L130.0 42.9 L140.0 42.9 L150.0 29.3 L160.0 29.3 L170.0 25.6 L180.0 25.6 L190.0 25.6 L200.0 25.6 L210.0 25.6 L220.0 12.1 L230.0 12.1 L240.0 8.3 L250.0 8.3 L260.0 8.3 L270.0 8.3 L280.0 8.3 L290.0 8.3 L300.0 8.3"
+    }
+   }
+  },
+  {
+   "name": "heavyEdge",
+   "today": "2026-10-20",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-07-02",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-07-09",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t3",
+     "date": "2026-07-16",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t4",
+     "date": "2026-07-23",
+     "amount": 52,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t5",
+     "date": "2026-07-04",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t6",
+     "date": "2026-07-11",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t7",
+     "date": "2026-07-18",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t8",
+     "date": "2026-07-25",
+     "amount": 14.5,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t9",
+     "date": "2026-07-03",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t10",
+     "date": "2026-07-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t11",
+     "date": "2026-08-02",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t12",
+     "date": "2026-08-09",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t13",
+     "date": "2026-08-16",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t14",
+     "date": "2026-08-23",
+     "amount": 57.2,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t15",
+     "date": "2026-08-04",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t16",
+     "date": "2026-08-11",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t17",
+     "date": "2026-08-18",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t18",
+     "date": "2026-08-25",
+     "amount": 15.950000000000001,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t19",
+     "date": "2026-08-03",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t20",
+     "date": "2026-08-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t21",
+     "date": "2026-09-02",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t22",
+     "date": "2026-09-09",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t23",
+     "date": "2026-09-16",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t24",
+     "date": "2026-09-23",
+     "amount": 62.4,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t25",
+     "date": "2026-09-04",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t26",
+     "date": "2026-09-11",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t27",
+     "date": "2026-09-18",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t28",
+     "date": "2026-09-25",
+     "amount": 17.4,
+     "category": "eating_out",
+     "merchant": "Cafe"
+    },
+    {
+     "id": "t29",
+     "date": "2026-09-03",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t30",
+     "date": "2026-09-15",
+     "amount": 400,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t85",
+     "date": "2026-10-01",
+     "amount": 10,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t86",
+     "date": "2026-10-03",
+     "amount": 10,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t87",
+     "date": "2026-10-05",
+     "amount": 10,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t88",
+     "date": "2026-10-07",
+     "amount": 10,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t89",
+     "date": "2026-10-09",
+     "amount": 30,
+     "category": "groceries",
+     "merchant": "BILLA"
+    }
+   ],
+   "expect": {
+    "days": {
+     "total": 31,
+     "passed": 20,
+     "start": "2026-10-01",
+     "end": "2026-10-31"
+    },
+    "daily": [
+     10,
+     0,
+     10,
+     0,
+     10,
+     0,
+     10,
+     0,
+     30,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "typical": [
+     0,
+     57.199999999999996,
+     68.19,
+     84.14,
+     84.14,
+     84.14,
+     84.14,
+     84.14,
+     141.34,
+     141.34,
+     157.29,
+     157.29,
+     157.29,
+     157.29,
+     157.29,
+     214.49,
+     214.49,
+     230.44000000000003,
+     230.44000000000003,
+     230.44000000000003,
+     230.44000000000003,
+     230.44000000000003,
+     287.64000000000004,
+     287.64000000000004,
+     303.59,
+     303.59,
+     303.59,
+     303.59,
+     303.59,
+     303.59,
+     303.59
+    ],
+    "usual": 230.44000000000003,
+    "rail": {
+     "bars": [
+      {
+       "cls": "spent",
+       "h": 33
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "spent",
+       "h": 33
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "spent",
+       "h": 33
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "spent",
+       "h": 33
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "heavy",
+       "h": 100
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "none",
+       "h": 8
+      },
+      {
+       "cls": "today",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      },
+      {
+       "cls": "future",
+       "h": 8
+      }
+     ],
+     "todayLeft": "62.9"
+    },
+    "pace": {
+     "title": "pace.title.slow",
+     "sub": "pace.sub.less|{\"amt\":\"€160\",\"n\":20}",
+     "now": "€70",
+     "usual": "€230",
+     "projected": "pace.projected|{\"amt\":\"€109\"}",
+     "act": "M0.0 77.6 L10.0 77.6 L20.0 75.3 L30.0 75.3 L40.0 72.9 L50.0 72.9 L60.0 70.6 L70.0 70.6 L80.0 63.5 L90.0 63.5 L100.0 63.5 L110.0 63.5 L120.0 63.5 L130.0 63.5 L140.0 63.5 L150.0 63.5 L160.0 63.5 L170.0 63.5 L180.0 63.5 L190.0 63.5",
+     "usualPath": "M0.0 80.0 L10.0 66.5 L20.0 63.9 L30.0 60.1 L40.0 60.1 L50.0 60.1 L60.0 60.1 L70.0 60.1 L80.0 46.6 L90.0 46.6 L100.0 42.9 L110.0 42.9 L120.0 42.9 L130.0 42.9 L140.0 42.9 L150.0 29.3 L160.0 29.3 L170.0 25.6 L180.0 25.6 L190.0 25.6 L200.0 25.6 L210.0 25.6 L220.0 12.1 L230.0 12.1 L240.0 8.3 L250.0 8.3 L260.0 8.3 L270.0 8.3 L280.0 8.3 L290.0 8.3 L300.0 8.3"
+    }
+   }
+  }
+ ]
+}

@@ -156,7 +156,7 @@ struct HistoryScreen: View {
 /// One category against its usual: the bar is this cycle, the tick is what
 /// it normally is by this point — on ONE scale across every row, so a full
 /// bar means a big category, not just a full one.
-private struct SliceRow: View {
+struct SliceRow: View {
     let slice: History.Slice
     let total: Double
     let scale: Double
@@ -195,7 +195,7 @@ private struct SliceRow: View {
     }
 }
 
-private struct TxRow: View {
+struct TxRow: View {
     let tx: JadeCore.Transaction
     let currency: String
     var back: CreditKind? { tx.kind.flatMap(CreditKind.init(rawValue:)) }
