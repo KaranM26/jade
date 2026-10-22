@@ -46,6 +46,7 @@ struct CategoryPicker: View {
     let excluded: Bool
     let onPick: (String) -> Void
     let onToggleExcluded: () -> Void
+    @State private var creating = false
 
     var body: some View {
         List {
@@ -61,6 +62,10 @@ struct CategoryPicker: View {
                         }
                         .accessibilityAddTraits(k == target.current ? .isSelected : [])
                     }
+                    // C7: a category that does not exist yet, made and picked in one move
+                    Button { creating = true } label: {
+                        Label("New category…", systemImage: "plus").font(.jade(size: 16)).foregroundStyle(Jade.accent)
+                    }
                 } footer: {
                     Text("Applies to every transaction from this merchant, now and in future imports.")
                 }
@@ -73,6 +78,12 @@ struct CategoryPicker: View {
         }
         .jadeList()
         .navigationTitle("Category for \(target.label)")
+        .sheet(isPresented: $creating) {
+            NewCategorySheet { key in
+                creating = false
+                if let key { onPick(key) }
+            }
+        }
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif

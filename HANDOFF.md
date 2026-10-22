@@ -14,7 +14,8 @@ _Last updated: 2026-10-22._
 > mutants fail). **Seen on the simulator:** Pets 🏷️ / jade / "Fressnapf, vet" → added "FRESSNAPF WIEN 12" €24.90 by
 > hand → auto-filed Pets → Where it goes "Pets €25 · 9%" in jade (118+65+56+25+11 = 275) → deleted → Other €81
 > (56 + 24.90). **The simulator's demo store now holds that Fressnapf row** (Other €81, spent €275). **Not ported:**
-> "+ New category" inside the pickers (optional in the web plan). 161 tests. Parity 16 done / 22 partial / 18 to do / 1 blocked.
+> nothing. **"+ New category…"** (added after): in the category control, Add by hand and the receipt form — made and
+> picked in one move; seen: MUELLER → new "Drugstore" → its 4 rows €50 moved, Other €81 → €31. 161 tests. Parity 16 done / 22 partial / 18 to do / 1 blocked.
 
 > **▶ 2026-10-22 (late night): FACE ID LOCK (A2 done).** `JadeLockGate` wraps the app (JadeDeviceApp): with the lock on,
 > NOTHING behind it is built at launch until Face ID (passcode fallback, `.deviceOwnerAuthentication`) confirms the
