@@ -215,9 +215,16 @@ public enum StatementImport {
         public let amount: Double          // always positive
         public var category: String
         public let duplicate: Bool
-        /// Money IN: a credit. A statement is imported whole, debits AND credits, so a
-        /// credit lands as income (ticked) — never as an expense, and never silently dropped.
-        public let isIncome: Bool
+        /// Money IN, and what it is (see `CreditKind`); nil for money out. A statement is
+        /// imported whole, so a credit is filed — income, refund, paid back, own transfer or
+        /// debt — never dropped, and never turned into an expense.
+        public var credit: CreditKind?
+        /// The phone could tell (a rule, a known word, a known shop). Unsure credits go in
+        /// as undecided income for the AI (C3) to file.
+        public var creditSure = false
+        /// The user picked the kind here: remembered for this sender.
+        public var creditByUser = false
+        public var isCredit: Bool { credit != nil }
         public var included: Bool
     }
 
@@ -226,7 +233,7 @@ public enum StatementImport {
         public let unreadable: Int
         public var newCount: Int { rows.filter { !$0.duplicate }.count }
         public var duplicateCount: Int { rows.filter(\.duplicate).count }
-        public var incomeCount: Int { rows.filter { $0.isIncome && !$0.duplicate }.count }
+        public var creditCount: Int { rows.filter { $0.isCredit && !$0.duplicate }.count }
     }
 
     /// `signsKnown`: the amounts carry their direction (minus out, plus in), as the
@@ -238,32 +245,58 @@ public enum StatementImport {
         func cell(_ r: [String], _ i: Int) -> String { i < r.count ? r[i] : "" }
         let signed = body.compactMap { amount(cell($0, c.amount)) }
         let mixedSigns = signsKnown || (signed.contains { $0 < 0 } && signed.contains { $0 > 0 })
-        let known = Set(db.transactions.map { Classifier.dupKey(date: $0.date, amount: $0.amount, merchant: $0.merchant) })
-        let knownIncome = Set(db.incomes.map { Classifier.dupKey(date: $0.date, amount: $0.amount, merchant: $0.label ?? "") })
+        let known = Set(db.transactions.filter { $0.amount > 0 }.map { Classifier.dupKey(date: $0.date, amount: $0.amount, merchant: $0.merchant) })
+        // a credit already in: an income row, or money back filed as a negative transaction
+        let knownCredit = Set(db.incomes.map { Classifier.dupKey(date: $0.date, amount: $0.amount, merchant: $0.label ?? "") }
+                              + db.transactions.filter { $0.amount < 0 }.map { Classifier.dupKey(date: $0.date, amount: $0.amount, merchant: $0.merchant) })
+        let holder = db.holderName
         let classifier = BankSync.classifier(for: db)
         var seen = Set<String>(), out: [Row] = [], bad = 0
         for r in body {
             let merchant = cell(r, c.merchant).trimmingCharacters(in: .whitespaces)
             guard !merchant.isEmpty, let d = date(cell(r, c.date)), let v = amount(cell(r, c.amount)), v != 0 else { bad += 1; continue }
             let income = mixedSigns && v > 0
-            let key = (income ? "in|" : "") + Classifier.dupKey(date: d, amount: abs(v), merchant: merchant)
-            let dup = (income ? knownIncome.contains(String(key.dropFirst(3))) : known.contains(key)) || seen.contains(key)
+            let plain = Classifier.dupKey(date: d, amount: abs(v), merchant: merchant)
+            let key = (income ? "in|" : "") + plain
+            let dup = (income ? knownCredit.contains(plain) : known.contains(key)) || seen.contains(key)
             seen.insert(key)
-            out.append(Row(id: out.count, date: d, merchant: merchant, amount: abs(v), category: income ? "" : classifier.classify(merchant),
-                           duplicate: dup, isIncome: income, included: !dup))
+            if income {
+                let g = Credits.guess(name: merchant, amount: abs(v), date: d, db: db, holder: holder)
+                out.append(Row(id: out.count, date: d, merchant: merchant, amount: abs(v), category: g.category ?? "",
+                               duplicate: dup, credit: g.kind, creditSure: g.sure, included: !dup))
+            } else {
+                out.append(Row(id: out.count, date: d, merchant: merchant, amount: abs(v), category: classifier.classify(merchant),
+                               duplicate: dup, included: !dup))
+            }
         }
         return Preview(rows: out, unreadable: bad)
     }
 
     /// The ticked rows, written as `confirmImport` writes them: `source: "import"`, the
-    /// profile's currency; credits as income. Returns the store and how many landed.
+    /// profile's currency. Credits are filed by kind: money back as a negative row in its
+    /// category, the rest as income rows (transfers and debts not counted; unsure ones left
+    /// undecided for C3). Returns the store and how many landed.
     public static func commit(_ p: Preview, into db: JadeDB) throws -> (db: JadeDB, count: Int) {
         let picked = p.rows.filter(\.included)
         let cur = db.profile?.currency
-        let tx = picked.filter { !$0.isIncome }.map { NewTransaction(date: $0.date, merchant: String($0.merchant.prefix(80)), amount: $0.amount,
-                                                                    category: $0.category, source: "import", currency: cur) }
-        let inc = picked.filter(\.isIncome).map { NewIncome(date: $0.date, label: String($0.merchant.prefix(80)), amount: $0.amount, currency: cur) }
-        return (try db.inserting(transactions: tx, incomes: inc, userID: nil).applyingExcludeRules(), picked.count)
+        var tx: [NewTransaction] = [], inc: [NewIncome] = []
+        for r in picked {
+            let name = String(r.merchant.prefix(80))
+            switch r.credit {
+            case nil:
+                tx.append(NewTransaction(date: r.date, merchant: name, amount: r.amount, category: r.category, source: "import", currency: cur))
+            case let k? where k.isMoneyBack:
+                tx.append(NewTransaction(date: r.date, merchant: name, amount: -r.amount, category: r.category.isEmpty ? "other" : r.category,
+                                         source: "import", currency: cur, kind: k.rawValue))
+            case let k?:
+                inc.append(NewIncome(date: r.date, label: name, amount: r.amount, currency: cur,
+                                     excluded: k.isExcluded ? true : nil, kind: r.creditSure ? k.rawValue : nil))
+            }
+        }
+        var next = try db.inserting(transactions: tx, incomes: inc, userID: nil)
+        let chosen = picked.filter(\.creditByUser).compactMap { r in r.credit.map { (Corrections.key(r.merchant), $0) } }
+        if !chosen.isEmpty { next = try next.rememberingCredits(Dictionary(chosen, uniquingKeysWith: { _, b in b })) }
+        return (try next.applyingExcludeRules(), picked.count)
     }
 
     // MARK: - The AI path (`handleStatementFiles` → `parse-statement`)

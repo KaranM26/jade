@@ -198,17 +198,19 @@ private struct SliceRow: View {
 private struct TxRow: View {
     let tx: JadeCore.Transaction
     let currency: String
+    var back: CreditKind? { tx.kind.flatMap(CreditKind.init(rawValue:)) }
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(tx.merchant).font(.jade(size: 15)).foregroundStyle(Jade.ink).lineLimit(1)
-                Text("\(tx.date) · \(Categories.label(tx.category))\(tx.excluded == true ? " · not counted" : "")")
+                Text("\(tx.date) · \(Categories.label(tx.category))\(back.map { " · \($0.label.lowercased())" } ?? "")\(tx.excluded == true ? " · not counted" : "")")
                     .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
             }
             Spacer()
-            Text("\(currency)\(JSNumber.toFixed(tx.amount, 2))")
+            // money back (a refund, a friend paying back) is a negative row: shown as money in
+            Text("\(tx.amount < 0 ? "+" : "")\(currency)\(JSNumber.toFixed(abs(tx.amount), 2))")
                 .font(.jade(size: 15).monospacedDigit())
-                .foregroundStyle(tx.excluded == true ? Jade.ink3 : Jade.ink)
+                .foregroundStyle(tx.excluded == true ? Jade.ink3 : tx.amount < 0 ? Jade.positive : Jade.ink)
         }
     }
 }

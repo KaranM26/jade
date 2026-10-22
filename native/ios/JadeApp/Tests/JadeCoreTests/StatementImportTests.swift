@@ -82,7 +82,7 @@ struct StatementImportTests {
         #expect(p.unreadable == 1)
         #expect(p.rows.map(\.included) == [false, true, false, true])           // known · new · repeat in file · income
         #expect(p.rows.map(\.duplicate) == [true, false, true, false])
-        #expect(p.rows[3].isIncome && p.rows[3].amount == 2600 && p.incomeCount == 1)
+        #expect(p.rows[3].credit == .income && p.rows[3].creditSure && p.rows[3].amount == 2600 && p.creditCount == 1)
         #expect(p.rows[1].category == "eating_out")
         let (out, n) = try StatementImport.commit(p, into: db)
         #expect(n == 2 && out.transactions.count == 2)
@@ -102,12 +102,12 @@ struct StatementImportTests {
         #expect(ok == [["Date", "Merchant", "Amount"], ["2026-03-14", "BILLA", "-23.9"], ["2026-03-18", "GEHALT", "2600.0"]])
         let db = JadeDB.empty()
         let p = StatementImport.preview(ok, columns: .init(date: 0, merchant: 1, amount: 2), signsKnown: true, existing: db)
-        #expect(p.rows.map(\.isIncome) == [false, true] && p.rows.map(\.amount) == [23.9, 2600])
+        #expect(p.rows.map(\.isCredit) == [false, true] && p.rows.map(\.amount) == [23.9, 2600])
         // a statement with ONLY money in is still income when the reader says so…
         let onlyIn = try StatementImport.rows(fromParsed: Data(#"{"transactions":[{"date":"2026-03-18","merchant":"GEHALT","amount":2600,"direction":"in"}]}"#.utf8))
-        #expect(StatementImport.preview(onlyIn, columns: .init(date: 0, merchant: 1, amount: 2), signsKnown: true, existing: db).rows.first?.isIncome == true)
+        #expect(StatementImport.preview(onlyIn, columns: .init(date: 0, merchant: 1, amount: 2), signsKnown: true, existing: db).rows.first?.isCredit == true)
         // …while an all-positive CSV is a card export of purchases
-        #expect(StatementImport.preview(onlyIn, columns: .init(date: 0, merchant: 1, amount: 2), existing: db).rows.first?.isIncome == false)
+        #expect(StatementImport.preview(onlyIn, columns: .init(date: 0, merchant: 1, amount: 2), existing: db).rows.first?.isCredit == false)
         #expect(throws: CloudError.self) { try StatementImport.rows(fromParsed: Data(#"{"error":"gate","gate":{"reason":"upgrade","feature":"parse"}}"#.utf8)) }
         #expect(throws: CloudError.self) { try StatementImport.rows(fromParsed: Data(#"{"transactions":[]}"#.utf8)) }
         #expect(StatementImport.batches(Array(repeating: String(repeating: "x", count: 30_000), count: 3))?.count == 3)

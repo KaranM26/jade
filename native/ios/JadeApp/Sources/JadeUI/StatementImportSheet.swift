@@ -128,9 +128,21 @@ struct StatementImportSheet: View {
                 HStack(spacing: 6) {
                     Text(r.date).font(.jade(size: 12).monospacedDigit()).foregroundStyle(Jade.ink3)
                     if r.duplicate { Text("already in \(Brand.name)").font(.jade(size: 12)).foregroundStyle(Jade.warn) }
-                    else if r.isIncome { Text("income").font(.jade(size: 12, weight: .semibold)).foregroundStyle(Jade.positive) }
                 }
-                if !r.isIncome { Menu {
+                if let k = r.credit {
+                    HStack(spacing: 10) {
+                        // what this money in IS — a guess the user can overrule, remembered for the sender
+                        Menu {
+                            ForEach(CreditKind.allCases, id: \.self) { kind in
+                                Button(kind.label) { setKind(r, kind) }
+                            }
+                        } label: {
+                            Text(k.label + (r.creditSure ? "" : "?")).font(.jade(size: 12, weight: .semibold)).foregroundStyle(Jade.positive)
+                        }
+                        .accessibilityLabel("Money in: \(k.label)\(r.creditSure ? "" : ", a guess")")
+                        if k.isMoneyBack { categoryMenu(r, prefix: "against ") }
+                    }
+                } else { Menu {
                     ForEach(db?.categoryKeys ?? Categories.builtIn, id: \.self) { k in
                         Button(Categories.label(k)) { preview?.rows[r.id].category = k }
                     }
@@ -139,14 +151,34 @@ struct StatementImportSheet: View {
                 } }
             }
             Spacer()
-            Text("\(r.isIncome ? "+" : "")\(cur)\(JSNumber.toFixed(r.amount, 2))").font(.jade(size: 15, weight: .semibold).monospacedDigit())
-                .foregroundStyle(r.isIncome ? Jade.positive : Jade.ink)
+            Text("\(r.isCredit ? "+" : "")\(cur)\(JSNumber.toFixed(r.amount, 2))").font(.jade(size: 15, weight: .semibold).monospacedDigit())
+                .foregroundStyle(r.isCredit ? Jade.positive : Jade.ink)
         }
+    }
+
+    private func categoryMenu(_ r: StatementImport.Row, prefix: String) -> some View {
+        Menu {
+            ForEach(db?.categoryKeys ?? Categories.builtIn, id: \.self) { k in
+                Button(Categories.label(k)) { preview?.rows[r.id].category = k }
+            }
+        } label: {
+            Text(prefix + Categories.label(r.category.isEmpty ? "other" : r.category)).font(.jade(size: 12, weight: .semibold)).foregroundStyle(Jade.accent)
+        }
+    }
+
+    /// The user's call on a credit: refiled, and remembered for this sender at import.
+    private func setKind(_ r: StatementImport.Row, _ kind: CreditKind) {
+        guard var row = preview?.rows[r.id] else { return }
+        row.credit = kind; row.creditSure = true; row.creditByUser = true
+        if kind.isMoneyBack, let db {
+            row.category = Credits.category(for: kind, name: r.merchant, amount: r.amount, date: r.date, db: db)
+        }
+        preview?.rows[r.id] = row
     }
 
     private func summary(_ p: StatementImport.Preview) -> String {
         var s = "\(p.newCount) new"
-        if p.incomeCount > 0 { s += " (\(p.incomeCount) income)" }
+        if p.creditCount > 0 { s += " (\(p.creditCount) money in)" }
         if p.duplicateCount > 0 { s += " · \(p.duplicateCount) already in \(Brand.name)" }
         if p.unreadable > 0 { s += " · \(p.unreadable) unreadable skipped" }
         return s

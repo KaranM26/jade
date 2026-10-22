@@ -13,8 +13,8 @@ Function counts show the size of each feature; they are not effort estimates.
 | | Rows | Web functions |
 |---|---|---|
 | ✅ done | 9 | 84 |
-| 🟡 partial | 22 | 260 |
-| ⬜ to do | 25 | 286 |
+| 🟡 partial | 23 | 263 |
+| ⬜ to do | 24 | 283 |
 | 🔒 blocked | 1 | 2 |
 | **Total** | **57** | **632** |
 
@@ -63,7 +63,7 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 |---|---|---|---|---|---|---|
 | C1 | Classification engine (rules → crowd → custom → keywords → MCC) | ✅ done | ⬜ to do | W1 | 9 | Classifier, checked against classify_vectors.json. The crowd step is a hook with no data (C2). |
 | C2 | Community merchant dictionary (k-anonymous contribution) | ⬜ to do | ⬜ to do | W1 | 6 |  Edge: `merchant-dict`. |
-| C3 | AI categorisation and reconcile | ⬜ to do | ⬜ to do | W1 | 3 |  Edge: `categorize`. |
+| C3 | AI categorisation and reconcile | 🟡 partial | ⬜ to do | W1 | 3 | Native (2026-10-22): after an import or a bank sync, when signed in, the categorize edge function files what the phone could not: expense merchants still in other, and undecided money in. Answers validated (unknown categories/types/indices change nothing); categories write merchant rules as the web does; credit kinds never write a rule unless the USER chooses. Money in is no longer all income (Karan, 2026-10-22): income / refund / paid back / own transfer / loan or debt; refunds and friends paying back are negative rows that reduce their category in the cycle they arrive; transfers and debts kept, not counted. The phone decides first (credit_rules, own name, bank words, a shop the user buys from); the account holder name is NOT sent (the web sends it). Prompt extended with refund, reimbursement and debt types (needs a redeploy). NOT done: categorizeOnDevice (Apple on-device model) and the community-dictionary pre-pass (C2). Edge: `categorize`. |
 | C4 | Find & edit, and bulk categorise / exclude | 🟡 partial | ⬜ to do | W1 | 16 | Native v1 (2026-10-22): History → Find & edit lists every expense and income, searchable, multi-select; Set category (a rule per merchant), Don't count / Count (a merchant rule only when every row of it was picked; debt-linked rows left alone). Exclude rules re-applied after every import, bank sync, receipt and manual entry (applyExcludeRules). JadeCore/Corrections.swift, CorrectionsTests. NOT done: the all-merchants grouped view (openCategorizeModal without onlyUnplaced) and select-all. |
 | C5 | Inline category control with undo (Flow 04) | ✅ done | ⬜ to do | W1 | 6 | Native (2026-10-22): tap any History row → category sheet (current ticked) → every row from that merchant retagged + merchant_rules written, so the next import lands right (seen on the simulator: a re-imported MUELLER row previewed as Shopping). Banner with Undo restores each row and the previous rule. Don't count / Count these again in the same sheet. |
 | C6 | Review card for uncategorised rows (Flow 04) | ✅ done | ⬜ to do | W1 | 4 | Native (2026-10-22): Overview card when this cycle has >= 5 unplaced rows or >= 10% of spend unplaced; Sort them out opens the per-merchant sheet (biggest first, count and total shown); Later hides it until the transaction count grows. Seen on the simulator with 6 rows / EUR 56. |

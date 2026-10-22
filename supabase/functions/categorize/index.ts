@@ -1,9 +1,11 @@
 // ════════════════════════════════════════════════════════════
 // JADE - "categorize" Edge Function (AI transaction categorisation + reconciliation)
 // Takes a list of DISTINCT merchants and returns, for each, a spending category and a
-// TYPE: expense | income | transfer | card_payment. The app then excludes transfers and
-// card_payments from spending/income totals so self-transfers and credit-card bill
-// payments don't distort the numbers or double-count against an itemised statement.
+// TYPE. Money out: expense | transfer | card_payment | fixed. Money in (2026-10-22 — not
+// every credit is income): income | refund | reimbursement | transfer | debt. The app
+// excludes transfers, card payments and debts from totals, and nets refunds and
+// reimbursements against the category they pay back. The web client only acts on the
+// types it knew, so the new ones are safe to return to it.
 //
 // Uses Haiku (cheap + fast) - this is classification, not reasoning.
 // Deploy:  supabase functions deploy categorize
@@ -77,8 +79,15 @@ Deno.serve(async (req) => {
       "Valid category keys (choose EXACTLY one; the label in brackets explains it): " + catList + ".\n\n" +
       "type must be exactly one of:\n" +
       "- \"expense\": normal spending going out.\n" +
-      "- \"income\": real earned or received money (salary, wages, a refund, a client paying you, interest).\n" +
-      "- \"transfer\": money moved between the user's OWN accounts - to/from own savings, wallet top-ups (Top-Up/Aufladung), " +
+      "- \"income\": ('in' only) money earned or received for good: salary, wages, a client paying you, interest, " +
+      "dividends, benefits. NOT a refund and NOT a friend paying the user back.\n" +
+      "- \"refund\": ('in' only) a shop, merchant or service paying money BACK (goods returned, cancelled order, " +
+      "Gutschrift/Erstattung/Retoure from a business). Set category to what was refunded, e.g. a clothing shop -> its shopping category.\n" +
+      "- \"reimbursement\": ('in' only) a PRIVATE PERSON (a first and last name, not a business) sending a modest amount - " +
+      "typically a friend paying back their share of something the user paid for. Set category to your best guess of what " +
+      "it paid back (often eating out), else 'other'.\n" +
+      "- \"debt\": ('in' only) a loan arriving (Darlehen, Kredit) or a larger sum from a person that repays money the user lent.\n" +
+      "- \"transfer\": (either direction) money moved between the user's OWN accounts - to/from own savings, wallet top-ups (Top-Up/Aufladung), " +
       (account_holder ? `any transaction whose name is the account holder's own name \"${account_holder}\", ` : "the user's own name, ") +
       "'Exchanged to <currency>' FX conversions between own wallets, 'transfer', 'Umbuchung', 'Eigenübertrag', 'Überweisung' to self. " +
       "This is NOT real income or spending.\n" +
@@ -89,7 +98,9 @@ Deno.serve(async (req) => {
       "count it as discretionary spending.\n" +
       fixedBlock + "\n" +
       "Guidance: a large round recurring 'out' to a card processor is almost always card_payment. A round amount to/from " +
-      "your own name or a savings product is a transfer. Everything else that is money leaving is an expense with a real category.\n\n" +
+      "your own name or a savings product is a transfer. Everything else that is money leaving is an expense with a real category. " +
+      "For money arriving, only call it income when it is clearly earned (employer, payroll, interest, a client); money back " +
+      "from a business is a refund, a small amount from a person is a reimbursement.\n\n" +
       (Array.isArray(examples) && examples.length
         ? "\n\nTHIS USER has already categorised these merchants - be consistent with them: reuse the exact category for the same merchant, and match this user's style for similar ones:\n" +
           examples.slice(0, 80).map((e: { merchant: string; category: string }) => `- ${e.merchant} → ${e.category}`).join("\n") + "\n"
@@ -128,8 +139,8 @@ Deno.serve(async (req) => {
         status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    // sanitise: only allow known category keys and the four types
-    const okTypes = new Set(["expense", "income", "transfer", "card_payment", "fixed"]);
+    // sanitise: only allow known category keys and the known types
+    const okTypes = new Set(["expense", "income", "transfer", "card_payment", "fixed", "refund", "reimbursement", "debt"]);
     const results = (parsed.results ?? []).map((r) => ({
       i: r.i,
       category: catKeys.includes(r.category) ? r.category : "other",
