@@ -36,7 +36,7 @@
         "fns": ["detectLang", "currentLang", "nameLoc", "plural", "t", "applyLang", "setLang", "languagePickerHTML", "rerenderAll", "checkStrings"],
         "ios": "todo", "note": "Every native string is hard-coded English today. Needs String Catalogs, and the DE strings carried over." },
       { "id": "A9", "feature": "Entitlements and the paywall", "wave": "W4",
-        "fns": ["tierMatrixHTML", "openPaywall", "paywallSoon", "gateMsg", "handleGate"], "patterns": ["^ent[A-Z]", "^loadEntitlement$"],
+        "fns": ["tierMatrixHTML", "openPaywall", "paywallSoon", "gateMsg", "handleGate", "planCardHtml", "pagePlan"], "patterns": ["^ent[A-Z]", "^loadEntitlement$"],
         "ios": "partial", "note": "Gate denials are shown (bank, Ask). No tier display, no paywall: RevenueCat needs paid enrolment." },
       { "id": "A10", "feature": "Module registry, tabs and navigation", "wave": "W1",
         "fns": ["enabledModules", "tabDef", "tierModules", "availableViews", "topLevelTabs", "groupOf", "renderTabs", "setPageChrome", "openGroup", "navPos", "playPageTransition", "setView", "toggleModule", "pageModules", "modLabel", "modDesc"],
@@ -115,7 +115,7 @@
         "ios": "todo", "note": "DECISION FOR KARAN: Flow 06 folds this into the native recap (E2): the AI check-in becomes card 1's optional prose (ask-finly, gated, never blocks) and the harvest offer attaches to card 4. The web's harvest is visual only (tree + coins + a line) — no money moves, although the journey doc says it does — and the tree is G10."  },
       { "id": "D9", "feature": "The pause moment before a big spend", "wave": "W1",
         "fns": ["pauseThreshold", "needsPause", "openPauseMoment"],
-        "ios": "todo", "note": "Waits for G1: the web only pauses when an outflow is PLANNED in the Plan module (≥25% of the cycle budget, floor €50), which is not native yet."  }
+        "ios": "done", "note": "Native 2026-10-22 with G1: adding a planned expense of at least 25% of the cycle budget (floor €50) swaps the form for the pause in the same sheet: an 8-second ring, about N days of everyday spending, what would be left or how far over; Add it waits, Not now gives the form back as typed. Vector-checked (plan_vectors.json). Native fix: when under €1/day is left the web floors the per-day figure at €1 and says '380 days' for €380; native leaves that sentence out and keeps the over line." }
     ]},
     { "id": "E", "title": "History and the cycle close", "rows": [
       { "id": "E1", "feature": "History: range chart, Where it goes, income vs spending, category comparison, period detail", "wave": "W1",
@@ -135,8 +135,8 @@
     ]},
     { "id": "G", "title": "Modules", "rows": [
       { "id": "G1", "feature": "Plan: upcoming items, safe-to-spend per week, plan with AI", "wave": "W2",
-        "fns": ["planCalc", "renderPlan", "openAddUpcomingModal", "saveUpcoming", "deleteUpcoming", "planWithAI", "planCardHtml", "pagePlan"],
-        "ios": "todo" },
+        "fns": ["planCalc", "renderPlan", "openAddUpcomingModal", "saveUpcoming", "deleteUpcoming", "planWithAI"],
+        "ios": "done", "note": "Native 2026-10-22: the Plan tab (Money group) — safe to spend per week with the web's tone thresholds, the stat strip, the income-due line (upcoming income is left out of the weekly figure on purpose), Coming up (sorted, 'already passed', swipe to remove), Income coming / Planned expense forms, and 'Ask Jade to plan my month' (the web's question, into the Ask sheet). The upcoming table lives in the encrypted store. planCalc checked against plan_vectors.json (gen_plan_vectors.mjs runs the real JS; 7 scenarios incl. window edges, over budget, last day, fixed costs blended, cycle day 15; three mutants fail). NOT sent to the model: the context's 'Upcoming this cycle' line (privacy call), so the AI cannot see planned items yet. Not ported here: the Overview cascade hero's planned-outflow row (needs bank balances), the 2-days-before reminder (H4)." },
       { "id": "G2", "feature": "Smart Shop: pantry, due dates, learning from receipts", "wave": "W2",
         "fns": ["daysUntilDue", "pantryStatus", "renderShop", "medianGapDays", "logPantryBought", "markBought", "learnPantryFromReceipt", "deletePantryItem", "openAddPantryModal", "saveNewPantryItem"],
         "ios": "todo" },

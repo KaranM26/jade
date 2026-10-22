@@ -22,7 +22,7 @@ public enum Modules {
     /// `MODULES`, in the web's order (Settings → Modules lists them in this order).
     public static let all: [Info] = [
         Info(id: "plan", label: "Plan", icon: "target",
-             description: "A forward look at the rest of your cycle: safe-to-spend per week, plus upcoming income and planned expenses. Ask \(Brand.name) to plan your month.", built: false),
+             description: "A forward look at the rest of your cycle: safe-to-spend per week, plus upcoming income and planned expenses. Ask \(Brand.name) to plan your month.", built: true),
         Info(id: "shop", label: "Smart Shop", icon: "cart",
              description: "Pantry tracker that learns what you buy regularly and auto-builds your shopping list before you run out.", built: false),
         Info(id: "portfolio", label: "Portfolio", icon: "chart.line.uptrend.xyaxis",
