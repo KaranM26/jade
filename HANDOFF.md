@@ -6,8 +6,8 @@ _Last updated: 2026-10-23._
 > `doReset(false)` tables emptied plus chats and the cached cycle read (in the store natively); budget, fixed costs,
 > country, modules, debts and cycle history stay, as on the web. Bank consents are NOT revoked (the web does not
 > either). Unit-tested only. 175 tests.
-> **STATE (2026-10-23):** parity 20 done / 18 partial / 18 to do / 1 blocked. **Waiting on Karan:** deploy `merchant-dict`
-> + `categorize`; the sign-in test (statement.pdf → also tap Cycle check, ask "move Mueller to shopping"); decide D8
+> **STATE (2026-10-23):** parity 20 done / 18 partial / 18 to do / 1 blocked. **Deployed (Karan, 2026-10-23):** `merchant-dict`
+> + `categorize`. **Waiting on Karan:** the sign-in test (statement.pdf → also tap Cycle check, ask "move Mueller to shopping"); decide D8
 > (fold the check-in into the recap?). **W1 left, all bigger:** A8 English+German (string catalogs), A10 modules (unlocks
 > W2 and the 5 remaining Ask actions), H4 local notifications, A6 account page, A7 FX conversion, C4's grouped view.
 
@@ -131,7 +131,7 @@ _Last updated: 2026-10-23._
 > contributions never include people. Native fixes: debt links replay in date order (web loses a repayment that
 > precedes its loan); "other" first in the on-device schema (with eating_out first the model mislabelled ÖBB/Mueller).
 > On-device verified on the Mac host (6/6 shops right); the simulator's model service fails and falls through.
-> 148 tests. **Deploy needed:** `supabase functions deploy merchant-dict` (stray "residence permit" removed) and
+> 148 tests. **Deployed 2026-10-23:** `supabase functions deploy merchant-dict` (stray "residence permit" removed) and
 > `categorize` (from earlier). **Next:** the sign-in test (statement.pdf) now also exercises C2 + C3 cloud.
 
 > **▶ 2026-10-22: MONEY IN IS NOT ALL INCOME + AI CATEGORISE (C3).** Decided with Karan: a credit is **income**,
@@ -147,7 +147,7 @@ _Last updated: 2026-10-23._
 > and banners "Jade sorted …". The bars, usual curve and recap now sum SIGNED (the web's abs() would count a refund
 > as more spending). Seen: credits.csv on the demo → Zara refund against Shopping, Anna Huber → Paid back against
 > Eating out (the €26 Pizza Mari the day before), Umbuchung → own transfer; spent €181 = 270.49 − 89 − 13 + 12.30.
-> 141 tests (8 new; five mutants fail). **Deploy needed:** `supabase functions deploy categorize` (new
+> 141 tests (8 new; five mutants fail). **Deployed 2026-10-23:** `supabase functions deploy categorize` (new
 > refund/reimbursement/debt types; the web ignores them safely). **Not done:** on-device categorising
 > (categorizeOnDevice), the community dictionary (C2), debt links (C8). C3 runs only when signed in, so it is
 > untested end to end — same sign-in test as the AI statement path.
