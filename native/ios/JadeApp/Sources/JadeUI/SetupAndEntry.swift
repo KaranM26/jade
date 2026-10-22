@@ -125,6 +125,7 @@ struct AddEntrySheet: View {
     @State private var amountText = ""
     @State private var category = "other"
     @State private var pickedCategory = false
+    @State private var creatingCategory = false
     @State private var confirmDup = false
     @State private var error: String?
     @State private var db: JadeDB?
@@ -160,8 +161,17 @@ struct AddEntrySheet: View {
                         #endif
                 }
                 if !income {
-                    Picker("Category", selection: Binding(get: { category }, set: { category = $0; pickedCategory = true })) {
+                    Picker("Category", selection: Binding(get: { category }, set: { v in
+                        if v == NewCategorySheet.tag { creatingCategory = true } else { category = v; pickedCategory = true }
+                    })) {
                         ForEach(db?.categoryKeys ?? Categories.builtIn, id: \.self) { Text(Categories.label($0)).tag($0) }
+                        Text("＋ New category…").tag(NewCategorySheet.tag)
+                    }
+                    .sheet(isPresented: $creatingCategory) {
+                        NewCategorySheet { key in
+                            creatingCategory = false
+                            if let key { db = (try? DeviceStore.load()) ?? db; category = key; pickedCategory = true }
+                        }
                     }
                 }
                 if let error { Text(error).foregroundStyle(Jade.negative) }

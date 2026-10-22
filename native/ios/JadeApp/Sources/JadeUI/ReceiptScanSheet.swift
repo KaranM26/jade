@@ -26,6 +26,7 @@ struct ReceiptScanSheet: View {
     @State private var merchant = ""
     @State private var amountText = ""
     @State private var category = "other"
+    @State private var creatingCategory = false
     @State private var confirmDup = false
     @State private var db: JadeDB?
 
@@ -128,8 +129,17 @@ struct ReceiptScanSheet: View {
                             #endif
                     }
                     LabeledContent("Merchant") { TextField("Shop", text: $merchant).multilineTextAlignment(.trailing) }
-                    Picker("Category", selection: $category) {
+                    Picker("Category", selection: Binding(get: { category }, set: { v in
+                        if v == NewCategorySheet.tag { creatingCategory = true } else { category = v }
+                    })) {
                         ForEach(db?.categoryKeys ?? Categories.builtIn, id: \.self) { Text(Categories.label($0)).tag($0) }
+                        Text("＋ New category…").tag(NewCategorySheet.tag)
+                    }
+                    .sheet(isPresented: $creatingCategory) {
+                        NewCategorySheet { key in
+                            creatingCategory = false
+                            if let key { db = (try? DeviceStore.load()) ?? db; category = key }
+                        }
                     }
                 } header: {
                     Text("Here’s what was read. Check and adjust.")

@@ -163,3 +163,29 @@ struct CategoryEditor: View {
         .frame(height: 40)
     }
 }
+
+/// C7 · "+ New category…" wherever a category is chosen: makes it in the store and hands
+/// back its key, so the caller can pick it in the same move. nil = cancelled.
+struct NewCategorySheet: View {
+    let onDone: (String?) -> Void
+    @State private var db = (try? DeviceStore.load()) ?? nil
+    @State private var error: String?
+
+    var body: some View {
+        NavigationStack {
+            CategoryEditor(category: nil, db: db) { draft in
+                guard let draft, let fresh = (try? DeviceStore.load()) ?? nil else { onDone(nil); return }
+                do {
+                    let (next, key) = try fresh.addingCategory(draft)
+                    try DeviceStore.save(next)
+                    onDone(key)
+                } catch {
+                    onDone(nil)
+                }
+            } onDelete: {}
+        }
+    }
+
+    /// The picker row's tag. Not a key `newKey` can mint (it never makes a leading "_").
+    static let tag = "__new_category__"
+}
