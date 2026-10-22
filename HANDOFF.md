@@ -2,6 +2,20 @@
 
 _Last updated: 2026-10-22._
 
+> **▶ 2026-10-22 (after midnight): CUSTOM CATEGORIES (C7 done).** Settings → Categories: add / edit / delete with a name
+> (capped at 40 natively), one emoji, one of the 8 palette slots (default = the slot furthest from what is on screen;
+> slots already drawn are dotted and warned about), comma keywords (lower-cased, max 20). The key is minted once
+> (`newCatKey` rules) and never changes, so a rename moves nothing. Delete moves its rows to Other (as the web) and —
+> natively — drops the merchant rules pointing at it. The web's one-off colour repair runs once per device at launch
+> (`jade.catcolors.v1`). **Also fixed:** custom categories drew grey and showed their raw KEY anywhere a category is
+> named natively; `CategoryRegistry` (refreshed on every store read/write) now feeds `Categories.label` and
+> `Jade.category`, and a palette slot borrows its built-in twin's dark-mode step. `JadeCore/CustomCategories.swift`
+> checked against `custom_cat_vectors.json` (`scratchpad/gen_custom_cat_vectors.mjs`, 6 scenarios + colDist; 5
+> mutants fail). **Seen on the simulator:** Pets 🏷️ / jade / "Fressnapf, vet" → added "FRESSNAPF WIEN 12" €24.90 by
+> hand → auto-filed Pets → Where it goes "Pets €25 · 9%" in jade (118+65+56+25+11 = 275) → deleted → Other €81
+> (56 + 24.90). **The simulator's demo store now holds that Fressnapf row** (Other €81, spent €275). **Not ported:**
+> "+ New category" inside the pickers (optional in the web plan). 161 tests. Parity 16 done / 22 partial / 18 to do / 1 blocked.
+
 > **▶ 2026-10-22 (late night): FACE ID LOCK (A2 done).** `JadeLockGate` wraps the app (JadeDeviceApp): with the lock on,
 > NOTHING behind it is built at launch until Face ID (passcode fallback, `.deviceOwnerAuthentication`) confirms the
 > owner. Back after 5+ minutes away it re-locks in a UIWindow above everything, so open sheets survive; while not in

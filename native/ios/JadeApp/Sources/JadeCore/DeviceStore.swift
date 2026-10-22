@@ -138,7 +138,9 @@ public enum DeviceStore {
     public static func read(secret: String) throws -> JadeDB? {
         guard hasStore else { return nil }
         let plaintext = try JadeStore.open(rawEnvelopeJSON: try Data(contentsOf: fileURL), secret: secret)
-        return try JadeDB(plaintext: plaintext)
+        let db = try JadeDB(plaintext: plaintext)
+        CategoryRegistry.register(db.customCategories)   // C7: labels and colours everywhere follow the store
+        return db
     }
 
     /// Seals `db.plaintext` under the SAME device secret `load()` uses, and
@@ -148,6 +150,7 @@ public enum DeviceStore {
     public static func save(_ db: JadeDB) throws {
         guard let secret = try readSecret() else { throw StoreError.noSecret }
         try persist(plaintext: db.plaintext, secret: secret)
+        CategoryRegistry.register(db.customCategories)
     }
 
     /// Generates a fresh device secret the same way `adopt` does, persists

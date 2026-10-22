@@ -354,6 +354,7 @@ public struct JadeRootView: View {
             bank.onStoreChanged = { reloadFromStore(); Task { await autoCategorize() } }
             ask.onStoreChanged = { reloadFromStore() }
             closeCycles()
+            dedupeCategoryColors()
             if recap == nil, AppLock.shared.offerDue { offeringLock = true }
             await bank.refresh()
             if BankRail.isStale(bank.connections, now: Date()) { await bank.sync(silently: true) }
@@ -422,6 +423,15 @@ public struct JadeRootView: View {
                                      cycleStart: CycleBounds.offset(0, cycleDay: p.cycleDay, today: today).start.iso,
                                      category: found.category, cap: ask.cap))
         treat = found
+    }
+
+    /// C7: the web's one-off repair — two categories stuck on one colour read as one wedge.
+    /// Once per device (the web's `finly_catcolors_v1`); a duplicate chosen later is left alone.
+    func dedupeCategoryColors() {
+        let flag = "jade.catcolors.v1"
+        guard sampleModel == nil, !UserDefaults.standard.bool(forKey: flag), let db = (try? DeviceStore.load()) ?? nil else { return }
+        if let fixed = try? db.dedupingCategoryColors(), fixed.plaintext != db.plaintext, (try? DeviceStore.save(fixed)) != nil { reloadFromStore() }
+        UserDefaults.standard.set(true, forKey: flag)
     }
 
     /// C2: a category the USER set, offered to the crowd — filtered here (people, the user's
@@ -558,6 +568,7 @@ struct SettingsScreen: View {
                 if hasStore {
                     Section {
                         NavigationLink("Debts") { DebtsScreen(revision: revision, write: write) }
+                        NavigationLink("Categories") { CategoriesScreen(revision: revision, write: write) }
                     }
                     LockSection()
                     Section {

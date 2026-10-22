@@ -12,8 +12,8 @@ Function counts show the size of each feature; they are not effort estimates.
 
 | | Rows | Web functions |
 |---|---|---|
-| ✅ done | 15 | 130 |
-| 🟡 partial | 23 | 267 |
+| ✅ done | 16 | 140 |
+| 🟡 partial | 22 | 257 |
 | ⬜ to do | 18 | 233 |
 | 🔒 blocked | 1 | 2 |
 | **Total** | **57** | **632** |
@@ -67,7 +67,7 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 | C4 | Find & edit, and bulk categorise / exclude | 🟡 partial | ⬜ to do | W1 | 16 | Native v1 (2026-10-22): History → Find & edit lists every expense and income, searchable, multi-select; Set category (a rule per merchant), Don't count / Count (a merchant rule only when every row of it was picked; debt-linked rows left alone). Exclude rules re-applied after every import, bank sync, receipt and manual entry (applyExcludeRules). JadeCore/Corrections.swift, CorrectionsTests. NOT done: the all-merchants grouped view (openCategorizeModal without onlyUnplaced) and select-all. |
 | C5 | Inline category control with undo (Flow 04) | ✅ done | ⬜ to do | W1 | 6 | Native (2026-10-22): tap any History row → category sheet (current ticked) → every row from that merchant retagged + merchant_rules written, so the next import lands right (seen on the simulator: a re-imported MUELLER row previewed as Shopping). Banner with Undo restores each row and the previous rule. Don't count / Count these again in the same sheet. |
 | C6 | Review card for uncategorised rows (Flow 04) | ✅ done | ⬜ to do | W1 | 4 | Native (2026-10-22): Overview card when this cycle has >= 5 unplaced rows or >= 10% of spend unplaced; Sort them out opens the per-merchant sheet (biggest first, count and total shown); Later hides it until the transaction count grows. Seen on the simulator with 6 rows / EUR 56. |
-| C7 | Custom categories: create, colour, delete | 🟡 partial | ⬜ to do | W1 | 10 | Read and counted in totals; cannot be created or edited. |
+| C7 | Custom categories: create, colour, delete | ✅ done | ⬜ to do | W1 | 10 | Native 2026-10-22: Settings → Categories (add, edit, delete; emoji, one of the eight palette slots with 'taken' marks, keywords). Key/colour/repair logic vector-checked (custom_cat_vectors.json). Labels and colours flow everywhere through CategoryRegistry. Natively a delete also drops the merchant rules that pointed at it. Not ported: '+ New category' inside the category pickers (the web plan marks it optional). |
 | C8 | Debt links: a person's transfers feed a debt | ✅ done | ⬜ to do | W2 | 10 | Native (2026-10-22): Find & edit → More → Send to a debt (existing or new; a new one asks what was owed before). Debts go BOTH ways (direction owe/owed; the web only has owe). Linked rows replayed in DATE order (the web does all money out then all money in, losing a repayment that precedes its loan). Linked senders are a debt at the next import, never contributed to the crowd. |
 
 ## D · Overview
