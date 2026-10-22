@@ -1,0 +1,222 @@
+import SwiftUI
+import JadeCore
+
+/// Flow 04's screens. Every write goes through `Corrections` (JadeCore); these only show
+/// and ask. The root owns the store write so one place reloads Overview afterwards.
+
+/// The one confirmation surface (the web's `toast`), with an optional Undo: a single tap
+/// that retags a whole merchant and writes a rule has to be recoverable.
+struct Banner: Equatable {
+    let message: String
+    var undoLabel: String? = nil
+    let id = UUID()
+    static func == (a: Banner, b: Banner) -> Bool { a.id == b.id }
+}
+
+struct BannerView: View {
+    let banner: Banner
+    let onUndo: () -> Void
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(Jade.positive)
+            Text(banner.message).font(.jade(size: 14)).foregroundStyle(Jade.ink).frame(maxWidth: .infinity, alignment: .leading)
+            if let u = banner.undoLabel {
+                Button(u, action: onUndo).font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.accent)
+            }
+        }
+        .padding(14)
+        .background(Jade.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Jade.hairline))
+        .shadow(color: .black.opacity(0.12), radius: 16, y: 6)
+        .padding(.horizontal, 16)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// What a correction is aimed at: a merchant, by its grouping key.
+struct PickTarget: Identifiable {
+    let key: String, label: String, current: String
+    var id: String { key }
+}
+
+/// C5 — the inline category control, opened from the row where the mistake is noticed.
+struct CategoryPicker: View {
+    let target: PickTarget
+    let categories: [String]
+    let excluded: Bool
+    let onPick: (String) -> Void
+    let onToggleExcluded: () -> Void
+
+    var body: some View {
+        List {
+            Group {
+                Section {
+                    ForEach(categories, id: \.self) { k in
+                        Button { onPick(k) } label: {
+                            HStack {
+                                Text(Categories.label(k)).font(.jade(size: 16)).foregroundStyle(Jade.ink)
+                                Spacer()
+                                if k == target.current { Image(systemName: "checkmark").foregroundStyle(Jade.accent) }
+                            }
+                        }
+                        .accessibilityAddTraits(k == target.current ? .isSelected : [])
+                    }
+                } footer: {
+                    Text("Applies to every transaction from this merchant, now and in future imports.")
+                }
+                Section {
+                    Button(excluded ? "Count these again" : "Don’t count these", action: onToggleExcluded)
+                        .font(.jade(size: 16, weight: .medium)).foregroundStyle(excluded ? Jade.accent : Jade.warn)
+                }
+            }
+            .listRowBackground(Jade.surface)
+        }
+        .jadeList()
+        .navigationTitle("Category for \(target.label)")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+    }
+}
+
+/// C6 — the review sheet: this cycle's unplaced rows, one decision per merchant, the
+/// biggest first, with the size of each decision shown before it is made.
+struct ReviewSheet: View {
+    let revision: Int
+    let onPick: (PickTarget, String) -> Void
+    let onExclude: (PickTarget) -> Void
+    let onClose: () -> Void
+    @State private var model: OverviewModel?
+    @State private var keys: [String] = Categories.builtIn
+
+    var body: some View {
+        List {
+            Group {
+                if let s = model?.unplaced, !s.byMerchant.isEmpty {
+                    Section {
+                        ForEach(s.byMerchant) { g in
+                            let cur = model?.currency ?? "€"
+                            HStack {
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(g.label).font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink).lineLimit(1)
+                                    Text("\(g.count) transaction\(g.count == 1 ? "" : "s") · \(cur)\(JSNumber.toFixed(g.total, 2))")
+                                        .font(.jade(size: 12.5).monospacedDigit()).foregroundStyle(Jade.ink3)
+                                }
+                                Spacer()
+                                let t = PickTarget(key: g.key, label: g.label, current: "other")
+                                Menu {
+                                    ForEach(keys.filter { !Corrections.isUnplaced($0) }, id: \.self) { k in
+                                        Button(Categories.label(k)) { onPick(t, k) }
+                                    }
+                                    Divider()
+                                    Button("Don’t count these") { onExclude(t) }
+                                } label: {
+                                    Text("Choose").font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.accent)
+                                }
+                            }
+                        }
+                    } header: {
+                        Text("\(s.count) transactions · \(model?.currency ?? "€")\(JSNumber.toFixed(s.amount, 0)) this cycle")
+                    } footer: {
+                        Text("Each choice applies to every transaction from that merchant, now and in future imports.")
+                    }
+                } else {
+                    Text("Everything this cycle has a category.").font(.jade(size: 15)).foregroundStyle(Jade.ink2)
+                }
+            }
+            .listRowBackground(Jade.surface)
+        }
+        .jadeList()
+        .navigationTitle("Sort them out")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done", action: onClose) } }
+        .task(id: revision) {
+            let db = try? DeviceStore.load()
+            model = db.flatMap { OverviewModel(db: $0) }
+            keys = db?.categoryKeys ?? Categories.builtIn
+        }
+    }
+}
+
+/// C4 — Find & edit: every row, searchable, many at once. Setting a category remembers
+/// it per merchant; "don't count" learns a merchant rule only when all of it was picked.
+struct FindEditScreen: View {
+    let revision: Int
+    let onSetCategory: (Set<String>, String) -> Void
+    let onExclude: (Set<String>, Bool) -> Void
+    let onClose: () -> Void
+
+    struct Item: Identifiable { let id: String, name: String, date: String, amount: Double, category: String?, excluded: Bool }
+    @State private var items: [Item] = []
+    @State private var keys: [String] = Categories.builtIn
+    @State private var currency = "€"
+    @State private var query = ""
+    @State private var selection = Set<String>()
+
+    private var shown: [Item] {
+        let q = query.lowercased().trimmingCharacters(in: .whitespaces)
+        let list = q.isEmpty ? items : items.filter {
+            $0.name.lowercased().contains(q) || ($0.category.map { Categories.label($0).lowercased().contains(q) } ?? false)
+        }
+        return Array(list.prefix(500))
+    }
+    private var pickedExpenses: Set<String> { selection.filter { id in items.contains { $0.id == id && $0.category != nil } } }
+
+    var body: some View {
+        List(selection: $selection) {
+            Group {
+                Section {
+                    ForEach(shown) { it in
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(it.name).font(.jade(size: 15)).foregroundStyle(Jade.ink).lineLimit(1)
+                                Text("\(it.date) · \(it.category.map(Categories.label) ?? "Income")\(it.excluded ? " · not counted" : "")")
+                                    .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
+                            }
+                            Spacer()
+                            Text("\(it.category == nil ? "+" : "−")\(currency)\(JSNumber.toFixed(it.amount, 2))")
+                                .font(.jade(size: 15).monospacedDigit())
+                                .foregroundStyle(it.category == nil ? Jade.positive : (it.excluded ? Jade.ink3 : Jade.ink))
+                        }
+                    }
+                } header: {
+                    Text(selection.isEmpty ? "\(shown.count) shown · select rows to edit" : "\(selection.count) of \(shown.count) selected")
+                }
+            }
+            .listRowBackground(Jade.surface)
+        }
+        .jadeList()
+        #if os(iOS)
+        .environment(\.editMode, .constant(.active))
+        #endif
+        .searchable(text: $query, prompt: "Search merchant or category")
+        .navigationTitle("Find & edit")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) { Button("Done", action: onClose) }
+            #if os(iOS)
+            ToolbarItemGroup(placement: .bottomBar) {
+                Menu("Set category") {
+                    ForEach(keys, id: \.self) { k in Button(Categories.label(k)) { onSetCategory(pickedExpenses, k); selection = [] } }
+                }
+                .disabled(pickedExpenses.isEmpty)
+                Spacer()
+                Button("Don’t count") { onExclude(selection, true); selection = [] }.disabled(selection.isEmpty)
+                Button("Count") { onExclude(selection, false); selection = [] }.disabled(selection.isEmpty)
+            }
+            #endif
+        }
+        .task(id: revision) {
+            guard let db = try? DeviceStore.load() else { return }
+            keys = db.categoryKeys
+            currency = AskContext.currencySymbol(db.profile?.currency)
+            items = (db.transactions.map { Item(id: $0.id, name: $0.merchant, date: $0.date, amount: abs($0.amount), category: $0.category, excluded: $0.excluded == true) }
+                   + db.incomes.map { Item(id: $0.id, name: $0.label ?? "Income", date: $0.date, amount: abs($0.amount), category: nil, excluded: $0.excluded == true) })
+                .sorted { $0.date > $1.date }
+        }
+    }
+}

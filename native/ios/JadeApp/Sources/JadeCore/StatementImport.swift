@@ -255,7 +255,7 @@ public enum StatementImport {
         let picked = p.rows.filter(\.included)
         let tx = picked.map { NewTransaction(date: $0.date, merchant: String($0.merchant.prefix(80)), amount: $0.amount,
                                              category: $0.category, source: "import", currency: db.profile?.currency) }
-        return (try db.inserting(transactions: tx, incomes: [], userID: nil), tx.count)
+        return (try db.inserting(transactions: tx, incomes: [], userID: nil).applyingExcludeRules(), tx.count)
     }
 
     // MARK: - The AI path (`handleStatementFiles` → `parse-statement`)
