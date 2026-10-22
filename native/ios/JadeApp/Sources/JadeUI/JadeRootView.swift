@@ -49,6 +49,8 @@ public struct JadeRootView: View {
     /// D6: the treat on show (this launch only, as on the web), and whether one was looked for.
     @State private var treat: Treat.Suggestion?
     @State private var treatAsked = false
+    /// A2: the one-time "Lock this with Face ID?".
+    @State private var offeringLock = false
 
     /// The sample entry point, used by the preview and by a build with no store.
     public init(sample model: OverviewModel) {
@@ -136,7 +138,7 @@ public struct JadeRootView: View {
                     switch rail {
                     case .bank?: bank.begin(); connecting = true
                     case .manual?: adding = true
-                    case nil: break
+                    case nil: if AppLock.shared.offerDue { offeringLock = true }
                     }
                 }
             } else {
@@ -352,10 +354,12 @@ public struct JadeRootView: View {
             bank.onStoreChanged = { reloadFromStore(); Task { await autoCategorize() } }
             ask.onStoreChanged = { reloadFromStore() }
             closeCycles()
+            if recap == nil, AppLock.shared.offerDue { offeringLock = true }
             await bank.refresh()
             if BankRail.isStale(bank.connections, now: Date()) { await bank.sync(silently: true) }
         }
         .task(id: revision) { await treatCheck() }
+        .sheet(isPresented: $offeringLock) { LockOptInSheet { offeringLock = false }.presentationDetents([.medium]) }
         .recapCover(item: $recap) { r in
             RecapView(cards: r.cards, mood: r.mood,
                       onMood: { v in if write({ try $0.savingMood(v, cycle: r.id) }) { recap?.mood = v } },
@@ -489,7 +493,7 @@ public struct JadeRootView: View {
                            onConnect: { bank.begin(); connecting = true },
                            onImport: { importingStatement = true },
                            onReplace: { replacing = true },
-                           onClear: { try? DeviceStore.clear(); SetupStore.clear(); RecapSeen.clear(); OverviewCardsStore.clear(); TreatStore.clear(); treat = nil; setup = SetupState(); state = .needsImport; Task { await bank.refresh() } })
+                           onClear: { try? DeviceStore.clear(); SetupStore.clear(); RecapSeen.clear(); OverviewCardsStore.clear(); TreatStore.clear(); treat = nil; AppLock.shared.reset(); setup = SetupState(); state = .needsImport; Task { await bank.refresh() } })
         case .chats:
             ChatsScreen(model: ask, revision: revision) { asking = true }
         case .history:
@@ -555,6 +559,7 @@ struct SettingsScreen: View {
                     Section {
                         NavigationLink("Debts") { DebtsScreen(revision: revision, write: write) }
                     }
+                    LockSection()
                     Section {
                         Toggle("Help other \(Brand.name) users", isOn: Binding(
                             get: { ((try? DeviceStore.load()) ?? nil)?.sharesMerchants ?? true },

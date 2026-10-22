@@ -18,7 +18,8 @@ import JadeUI
 struct JadeDeviceApp: App {
     var body: some Scene {
         WindowGroup {
-            JadeRootView()
+            // A2: nothing behind this is built until the owner is confirmed (when they chose the lock)
+            JadeLockGate { JadeRootView() }
         }
     }
 }
