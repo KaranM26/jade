@@ -13,8 +13,8 @@ Function counts show the size of each feature; they are not effort estimates.
 | | Rows | Web functions |
 |---|---|---|
 | ✅ done | 5 | 49 |
-| 🟡 partial | 21 | 246 |
-| ⬜ to do | 30 | 335 |
+| 🟡 partial | 22 | 254 |
+| ⬜ to do | 29 | 327 |
 | 🔒 blocked | 1 | 2 |
 | **Total** | **57** | **632** |
 
@@ -54,7 +54,7 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 | B2 | Setup checklist: 'Later' leaves a residue (Flow 01) | 🟡 partial | ⬜ to do | W1 | 9 | Setup card above the hero (on a fact: deferred, no transactions, not dismissed this cycle; SetupState is unit-tested) and the checklist with the two rails the phone has: bank and by hand. Statement and receipt rows join with B4/B5. No 48h nudge yet (H4). |
 | B3 | Bank sync via Enable Banking, with the trust screen (Flow 02) | 🟡 partial | ⬜ to do | W1 | 21 | Built and unit-tested; not yet run against a real bank (Revolut first). Missing: the 'How is this possible?' sheet, and the escape to file import (needs B4). |
 | B4 | Statement import: CSV, XLSX, PDF, with redaction and a column mapper | 🟡 partial | ⬜ to do | W1 | 25 | Native v1 (2026-10-21): CSV (own delimiter, quotes, Windows-1252, columns guessed, mapper) and PDF/photo (PDFKit text, Vision OCR for scans, redaction ON THE PHONE, then parse-statement). Preview with de-dup against the store and within the file, money-in rows unticked, per-row category. redactPII/parseImportDate/parseImportAmount/txDupKey are checked against import_vectors.json (the real JS over verify_redaction.mjs's fixtures). Native fixes over the web: real CSV parsing, '2.600' = 2,600, the phone rule stops at a following date. XLSX added the same night (XLSX.swift: zip + Compression + XMLParser, no dependency; dates via cell styles). Not ported: the post-import exclude rules / debt links / AI auto-categorise (C3, C8). The AI path is untested end to end (needs sign-in). Edge: `parse-statement`. |
-| B5 | Receipt scanning (OCR) to an expense and the pantry | ⬜ to do | ⬜ to do | W1 | 8 | VisionKit can replace the web's Tesseract OCR on device. Edge: `parse-receipt`. |
+| B5 | Receipt scanning (OCR) to an expense and the pantry | 🟡 partial | ⬜ to do | W1 | 8 | Native v1 (2026-10-22): camera (VisionKit document scanner, real phones), a photo, or a file → Vision OCR on the phone → Receipt.read (parseReceipt, checked against receipt_vectors.json from the real JS) → a labelled form → saved as source 'ocr' with the web's duplicate warning. From Overview's + menu and the setup checklist's 4th row. Native fixes: ISO dates read first (web read 2026-10-19 as 2019-10-26) and totals read whole (web read 12345,67 as 2345.67, 1.234,56 as 234.56). NOT done: the parse-receipt line items → pantry, deferred until Smart Shop (G2) is native; until then a receipt never leaves the phone. Edge: `parse-receipt`. |
 | B6 | Manual expense and income entry | ✅ done | ⬜ to do | W1 | 8 | AddEntrySheet: expense or income, auto-category via the classifier until picked, the web's duplicate warning, source 'manual'. From Overview's + and the setup checklist. |
 
 ## C · Categorising and correcting
