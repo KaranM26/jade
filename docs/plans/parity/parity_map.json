@@ -123,7 +123,7 @@
         "ios": "partial", "note": "Where it goes (vector-checked), the cycle picker, totals, the transaction list and the inline search are done. The four charts, donut drill-down and period detail are not built." },
       { "id": "E2", "feature": "Cycle recap, streak and mood reflection (Flow 06)", "wave": "W1",
         "fns": ["closeCycle", "streak", "renderRecap", "moodLog", "moodPickerHtml", "saveMood", "maybeRecap"], "patterns": ["^recap", "^pendingRecap$"],
-        "ios": "todo" }
+        "ios": "done", "note": "Native (2026-10-22): at launch, before any network call, the past three cycles close into cycle_history (once, keyed on start, never recomputed) and ONE recap shows, full screen: verdict, where it went (with the biggest mover vs last cycle), a repeat-merchant surprise only when there is one, the streak with the best run, and the five-face reflection (mood_log, in the encrypted store, not plain localStorage). Dots fill on a timer; reduced motion gets none; Skip counts as seen. Checked against recap_vectors.json from the real JS. Native fixes: actual is the hero's cycle total, so a blended rent no longer reads as under; short top lists are worded, not padded with dashes. Not built, as on the web: the AI check-in as card 1 prose and the harvest offer on card 4." }
     ]},
     { "id": "F", "title": "Ask Jade", "rows": [
       { "id": "F1", "feature": "Ask Jade: chat, context, actions, undo, conversations", "wave": "W1", "edge": ["ask-finly"],

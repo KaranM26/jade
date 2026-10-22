@@ -12,9 +12,9 @@ Function counts show the size of each feature; they are not effort estimates.
 
 | | Rows | Web functions |
 |---|---|---|
-| ✅ done | 7 | 59 |
+| ✅ done | 8 | 74 |
 | 🟡 partial | 23 | 270 |
-| ⬜ to do | 26 | 301 |
+| ⬜ to do | 25 | 286 |
 | 🔒 blocked | 1 | 2 |
 | **Total** | **57** | **632** |
 
@@ -89,7 +89,7 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 | | Feature | iOS | Android | Wave | Web functions | Notes |
 |---|---|---|---|---|---|---|
 | E1 | History: range chart, Where it goes, income vs spending, category comparison, period detail | 🟡 partial | ⬜ to do | W1 | 10 | Where it goes (vector-checked), the cycle picker, totals, the transaction list and the inline search are done. The four charts, donut drill-down and period detail are not built. |
-| E2 | Cycle recap, streak and mood reflection (Flow 06) | ⬜ to do | ⬜ to do | W1 | 15 |  |
+| E2 | Cycle recap, streak and mood reflection (Flow 06) | ✅ done | ⬜ to do | W1 | 15 | Native (2026-10-22): at launch, before any network call, the past three cycles close into cycle_history (once, keyed on start, never recomputed) and ONE recap shows, full screen: verdict, where it went (with the biggest mover vs last cycle), a repeat-merchant surprise only when there is one, the streak with the best run, and the five-face reflection (mood_log, in the encrypted store, not plain localStorage). Dots fill on a timer; reduced motion gets none; Skip counts as seen. Checked against recap_vectors.json from the real JS. Native fixes: actual is the hero's cycle total, so a blended rent no longer reads as under; short top lists are worded, not padded with dashes. Not built, as on the web: the AI check-in as card 1 prose and the harvest offer on card 4. |
 
 ## F · Ask Jade
 
