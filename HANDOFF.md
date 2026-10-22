@@ -1,6 +1,19 @@
 # Jade — project handoff / current state
 
-_Last updated: 2026-10-21 (end of day)._
+_Last updated: 2026-10-22._
+
+> **▶ 2026-10-22: TRUST & CORRECT (Flow 04 — C4, C5, C6).** Tap any History row → a category sheet: the whole
+> merchant is retagged AND `merchant_rules` is written, so the next import lands right without asking; a banner offers
+> Undo (rows and the previous rule restored). Overview shows "N transactions need a category" when ≥5 rows or ≥10% of
+> the cycle's spend is unplaced → a per-merchant sheet, biggest first; "Later" hides it until more transactions arrive.
+> History → **Find & edit**: search, multi-select, set category / don't count / count. "Don't count" learns a
+> merchant-wide rule only when EVERY row of that merchant was picked, and the exclude rules now re-run after every import,
+> bank sync, receipt and manual entry. All in `JadeCore/Corrections.swift` (6 tests; a "rule sticks" mutant fails).
+> Seen on the simulator: 6 unplaced rows / €56 → card → Mueller → Shopping (Shopping €60 → €110); Kiosk → Eating out
+> → Undo → Other; one Kiosk row excluded in Find & edit (its other row stayed counted); a re-imported MUELLER row
+> previewed as Shopping. 126 tests pass. Parity: 7 done / 23 partial / 26 to do / 1 blocked.
+> **Not done:** C4's all-merchants grouped view and select-all; Flow 04 §5 transfer double-count detection; "send to
+> debt" (C8). **Next build:** History's charts and recap (E1, E2), or AI auto-categorise after import (C3).
 
 > **▶ 2026-10-22 morning: RECEIPT SCANNING (B5).** Overview's "+" is now a menu (by hand / scan a receipt / import a
 > statement), and the setup checklist has all four of Flow 01's rails. Camera (document scanner, real phones only), a photo

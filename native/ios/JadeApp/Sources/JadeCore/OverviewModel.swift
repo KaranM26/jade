@@ -21,6 +21,8 @@ public struct OverviewModel: Sendable {
     public let currency: String
     /// Every transaction ever stored, any cycle. Flow 01's setup card shows while it is 0.
     public let transactionCount: Int
+    /// Flow 04's review card: this cycle's unplaced rows, grouped by merchant.
+    public let unplaced: Corrections.Unplaced
 
     public var remaining: Double { ((budget.viewBudget - totals.spent) * 100).rounded() / 100 }
     public var perDay: Double { remaining / Double(max(days.left, 1)) }
@@ -52,6 +54,7 @@ public struct OverviewModel: Sendable {
                                                cycleDay: budget.cycleDay, today: today)
         self.currency = currency
         self.transactionCount = transactions.count
+        self.unplaced = Corrections.unplaced(transactions, bounds: bounds, cycleSpend: totals.spent)
     }
 
     /// From a real store. Nil when the store has no profile — there is no budget

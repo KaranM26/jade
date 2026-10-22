@@ -9,6 +9,9 @@ import JadeCore
 struct HistoryScreen: View {
     let revision: Int
     let onAsk: (String) -> Void
+    /// Flow 04: a row opens the category control for its merchant.
+    var onCorrect: (JadeCore.Transaction) -> Void = { _ in }
+    var onFindEdit: () -> Void = {}
 
     @State private var db: JadeDB?
     @State private var offset = 0
@@ -34,6 +37,7 @@ struct HistoryScreen: View {
         }
         .jadeList()
         .navigationTitle("History")
+        .toolbar { Button("Find & edit", action: onFindEdit).font(.jade(size: 15)) }
         .searchable(text: $query, prompt: "Search or ask \(Brand.name)")
         .onSubmit(of: .search) { if route == .ask { ask(query) } }
         .task(id: revision) { db = try? DeviceStore.load() }
@@ -65,7 +69,9 @@ struct HistoryScreen: View {
                 if rows.isEmpty {
                     Text("Nothing matches “\(query)”.").foregroundStyle(Jade.ink3)
                 }
-                ForEach(rows.prefix(300), id: \.id) { TxRow(tx: $0, currency: currency) }
+                ForEach(rows.prefix(300), id: \.id) { tx in
+                    Button { onCorrect(tx) } label: { TxRow(tx: tx, currency: currency) }.buttonStyle(.plain)
+                }
                 Button { ask(query) } label: {
                     Label("Ask \(Brand.name) instead", systemImage: "sparkles").foregroundStyle(Jade.accent)
                 }
@@ -108,7 +114,9 @@ struct HistoryScreen: View {
             let rows = History.transactions(db: db, offset: offset, today: today)
             Section("Transactions") {
                 if rows.isEmpty { Text("None in this cycle.").foregroundStyle(Jade.ink3) }
-                ForEach(rows, id: \.id) { TxRow(tx: $0, currency: currency) }
+                ForEach(rows, id: \.id) { tx in
+                    Button { onCorrect(tx) } label: { TxRow(tx: tx, currency: currency) }.buttonStyle(.plain)
+                }
             }
         }
     }

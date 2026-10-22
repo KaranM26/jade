@@ -25,6 +25,14 @@ public struct JadeRootView: View {
     @State private var setupOpen = false
     @State private var importingStatement = false
     @State private var scanningReceipt = false
+    // Flow 04
+    @State private var picking: PickTarget?
+    @State private var reviewing = false
+    @State private var findEditing = false
+    /// The web's REVIEW_DISMISSED_AT: the card stays away until the next import adds rows.
+    @State private var reviewDismissedAt: Int?
+    @State private var banner: Banner?
+    @State private var undo: (() -> Void)?
     /// DEBUG: `-JadeReceiptFile <path>` opens the receipt scanner on that file at launch.
     @State private var receiptFile: URL? = Self.debugFile("-JadeReceiptFile")
     /// DEBUG: `-JadeImportFile <path>` opens the importer on that file at launch.
@@ -149,6 +157,44 @@ public struct JadeRootView: View {
                                      onCancel: { importingStatement = false; importFile = nil })
             }
         }
+        .sheet(item: $picking) { t in
+            NavigationStack {
+                CategoryPicker(target: t, categories: (try? DeviceStore.load())??.categoryKeys ?? Categories.builtIn,
+                               excluded: (try? DeviceStore.load())??.isMerchantExcluded(t.key) ?? false,
+                               onPick: { k in picking = nil; pick(t, k) },
+                               onToggleExcluded: { picking = nil; toggleExcluded(t) })
+            }
+            .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: $reviewing) {
+            NavigationStack {
+                ReviewSheet(revision: revision, onPick: { t, k in pick(t, k) }, onExclude: { toggleExcluded($0) }, onClose: { reviewing = false })
+            }
+            // a sheet covers the root's banner, and this one is where "from now on" matters most
+            .overlay(alignment: .bottom) { bannerLayer(bottom: 24) }
+            .animation(.snappy, value: banner)
+        }
+        .sheet(isPresented: $findEditing) {
+            NavigationStack {
+                FindEditScreen(revision: revision,
+                               onSetCategory: { ids, k in
+                                   if write({ try $0.settingCategory(rows: ids, to: k) }) {
+                                       show("Set \(ids.count) expense\(ids.count == 1 ? "" : "s") to \(Categories.label(k)) (remembered).")
+                                   }
+                               },
+                               onExclude: { ids, on in
+                                   var skipped = 0
+                                   if write({ let r = try $0.settingExcluded(rows: ids, on); skipped = r.skipped; return r.db }) {
+                                       show("\(on ? "Not counting" : "Now counting") \(ids.count - skipped) item\(ids.count - skipped == 1 ? "" : "s").\(skipped > 0 ? " \(skipped) linked to a debt left as they were." : "")")
+                                   }
+                               },
+                               onClose: { findEditing = false })
+            }
+            .overlay(alignment: .bottom) { bannerLayer(bottom: 72) }
+            .animation(.snappy, value: banner)
+        }
+        .overlay(alignment: .bottom) { bannerLayer(bottom: 96) }
+        .animation(.snappy, value: banner)
         .sheet(isPresented: $scanningReceipt) {
             NavigationStack {
                 ReceiptScanSheet(preload: receiptFile,
@@ -169,6 +215,63 @@ public struct JadeRootView: View {
     }
 
     var model: OverviewModel? { if case .ready(let m) = state { return m } else { return nil } }
+
+    // MARK: Flow 04 — every correction is one store write, then one reload
+
+    /// Load the store fresh, apply `change`, save, reload Overview. False if it failed.
+    @discardableResult
+    func write(_ change: (JadeDB) throws -> JadeDB) -> Bool {
+        do {
+            guard let fresh = try DeviceStore.load() else { return false }
+            try DeviceStore.save(try change(fresh))
+            reloadFromStore()
+            return true
+        } catch {
+            show("Nothing was changed: \(error.localizedDescription)")
+            return false
+        }
+    }
+
+    /// The confirmation, wherever it is drawn: on the root, and again inside any sheet that
+    /// would otherwise hide it.
+    @ViewBuilder func bannerLayer(bottom: CGFloat) -> some View {
+        if let banner {
+            BannerView(banner: banner) { let u = undo; self.banner = nil; undo = nil; u?() }
+                .padding(.bottom, bottom)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .task(id: banner.id) {
+                    try? await Task.sleep(for: .seconds(banner.undoLabel == nil ? 4 : 6.5))
+                    if self.banner?.id == banner.id { withAnimation { self.banner = nil; undo = nil } }
+                }
+        }
+    }
+
+    func show(_ message: String, undo action: (() -> Void)? = nil) {
+        undo = action
+        banner = Banner(message: message, undoLabel: action == nil ? nil : "Undo")
+    }
+
+    /// `pickMerchantCategory`: snapshot, write, then ONE banner saying both things —
+    /// the rule just written (Flow 04's promise) and the way back out of it.
+    func pick(_ t: PickTarget, _ category: String) {
+        guard category != t.current, let fresh = try? DeviceStore.load() else { return }
+        let snap = fresh.merchantSnapshot(key: t.key, label: t.label)
+        if write({ try $0.settingMerchantCategory(key: t.key, to: category) }) {
+            show("Saved. \(Brand.name) will put \(t.label) in \(Categories.label(category)) from now on.") {
+                if write({ try $0.restoring(snap) }) { show("Put \(t.label) back.") }
+            }
+        }
+    }
+
+    func toggleExcluded(_ t: PickTarget) {
+        guard let fresh = try? DeviceStore.load() else { return }
+        let was = fresh.isMerchantExcluded(t.key)
+        if write({ try $0.togglingMerchantExcluded(t.key) }) {
+            show(was ? "Counting \(t.label) again." : "Not counting \(t.label), now or in future imports.") {
+                write { try $0.togglingMerchantExcluded(t.key) }
+            }
+        }
+    }
 
     static func debugFile(_ flag: String) -> URL? {
         #if DEBUG
@@ -246,6 +349,9 @@ public struct JadeRootView: View {
                                setup: setup.cardNeeded(hasProfile: true, transactionCount: m.transactionCount, cycleStart: m.days.start.iso)
                                    ? (open: { setupOpen = true }, dismiss: { SetupStore.dismiss(cycleStart: m.days.start.iso); setup = SetupStore.load() })
                                    : nil,
+                               review: (m.unplaced.reviewDue && (reviewDismissedAt.map { m.transactionCount > $0 } ?? true))
+                                   ? (open: { reviewing = true }, dismiss: { reviewDismissedAt = m.transactionCount })
+                                   : nil,
                                onAdd: { kind in
                                    switch kind {
                                    case .manual: adding = true
@@ -272,10 +378,12 @@ public struct JadeRootView: View {
             switch state {
             case .ready:
                 // A question typed here opens the same Ask sheet the bar does.
-                HistoryScreen(revision: revision) { q in
+                HistoryScreen(revision: revision, onAsk: { q in
                     asking = true
                     Task { await ask.ask(q) }
-                }
+                }, onCorrect: { tx in
+                    picking = PickTarget(key: Corrections.key(tx.merchant), label: tx.merchant.isEmpty ? "Unknown" : tx.merchant, current: tx.category)
+                }, onFindEdit: { findEditing = true })
             default:
                 NotBuiltYet(tab: t)
             }

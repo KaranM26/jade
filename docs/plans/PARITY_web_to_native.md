@@ -12,9 +12,9 @@ Function counts show the size of each feature; they are not effort estimates.
 
 | | Rows | Web functions |
 |---|---|---|
-| ✅ done | 5 | 49 |
-| 🟡 partial | 22 | 254 |
-| ⬜ to do | 29 | 327 |
+| ✅ done | 7 | 59 |
+| 🟡 partial | 23 | 270 |
+| ⬜ to do | 26 | 301 |
 | 🔒 blocked | 1 | 2 |
 | **Total** | **57** | **632** |
 
@@ -64,9 +64,9 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 | C1 | Classification engine (rules → crowd → custom → keywords → MCC) | ✅ done | ⬜ to do | W1 | 9 | Classifier, checked against classify_vectors.json. The crowd step is a hook with no data (C2). |
 | C2 | Community merchant dictionary (k-anonymous contribution) | ⬜ to do | ⬜ to do | W1 | 6 |  Edge: `merchant-dict`. |
 | C3 | AI categorisation and reconcile | ⬜ to do | ⬜ to do | W1 | 3 |  Edge: `categorize`. |
-| C4 | Find & edit, and bulk categorise / exclude | ⬜ to do | ⬜ to do | W1 | 16 | StoreWrite.settingCategory exists. |
-| C5 | Inline category control with undo (Flow 04) | ⬜ to do | ⬜ to do | W1 | 6 |  |
-| C6 | Review card for uncategorised rows (Flow 04) | ⬜ to do | ⬜ to do | W1 | 4 |  |
+| C4 | Find & edit, and bulk categorise / exclude | 🟡 partial | ⬜ to do | W1 | 16 | Native v1 (2026-10-22): History → Find & edit lists every expense and income, searchable, multi-select; Set category (a rule per merchant), Don't count / Count (a merchant rule only when every row of it was picked; debt-linked rows left alone). Exclude rules re-applied after every import, bank sync, receipt and manual entry (applyExcludeRules). JadeCore/Corrections.swift, CorrectionsTests. NOT done: the all-merchants grouped view (openCategorizeModal without onlyUnplaced) and select-all. |
+| C5 | Inline category control with undo (Flow 04) | ✅ done | ⬜ to do | W1 | 6 | Native (2026-10-22): tap any History row → category sheet (current ticked) → every row from that merchant retagged + merchant_rules written, so the next import lands right (seen on the simulator: a re-imported MUELLER row previewed as Shopping). Banner with Undo restores each row and the previous rule. Don't count / Count these again in the same sheet. |
+| C6 | Review card for uncategorised rows (Flow 04) | ✅ done | ⬜ to do | W1 | 4 | Native (2026-10-22): Overview card when this cycle has >= 5 unplaced rows or >= 10% of spend unplaced; Sort them out opens the per-merchant sheet (biggest first, count and total shown); Later hides it until the transaction count grows. Seen on the simulator with 6 rows / EUR 56. |
 | C7 | Custom categories: create, colour, delete | 🟡 partial | ⬜ to do | W1 | 10 | Read and counted in totals; cannot be created or edited. |
 | C8 | Debt links: a person's transfers feed a debt | ⬜ to do | ⬜ to do | W2 | 10 |  |
 

@@ -201,7 +201,7 @@ struct AddEntrySheet: View {
                 next = try fresh.inserting(transactions: [NewTransaction(date: iso, merchant: name, amount: amount, category: category,
                                                                          source: "manual", currency: currency)], incomes: [], userID: nil)
             }
-            try DeviceStore.save(next)
+            try DeviceStore.save(next.applyingExcludeRules())
             onSaved()
         } catch {
             self.error = "Not saved: \(error.localizedDescription)"
