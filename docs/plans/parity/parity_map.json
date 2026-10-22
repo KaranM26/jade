@@ -16,7 +16,7 @@
         "ios": "done", "note": "JadeStore + DeviceStore: byte-compatible envelope, key in the Keychain. JadeDB decodes 5 of 14 tables; the rest round-trip untouched and are decoded as each feature lands." },
       { "id": "A2", "feature": "Biometric unlock and the lock screen", "wave": "W1",
         "fns": ["nativeBio", "bioEnabledKey", "bioEnabled", "secretStoreKey", "biometricAvailable", "storeSecret", "askBiometricOptIn", "loadSecret", "lockScreen", "resetLocalStore", "localGate"],
-        "ios": "todo", "note": "Face ID gate before the store opens." },
+        "ios": "done", "note": "Native 2026-10-22: an APP-level gate (LocalAuthentication, Face ID with passcode fallback), not a biometric ACL on the key — the key stays AfterFirstUnlock so rung B can open the store in the background. Nothing is built until unlocked at launch; re-locks after 5 min away in a window above every sheet (state kept); a blank cover for the app switcher; opt-in asked once; Settings toggle (changing it asks too). The web's stuck mode is the existing BrokenStore screen." },
       { "id": "A3", "feature": "Portable backup: export and import", "wave": "W1",
         "fns": ["sealPortable", "restoreBackupFlow", "exportBackup", "exportPortableBackup", "askPassphrase", "exportText", "nativeSaveFile", "openTextExportModal", "copyExportText", "exportDataForReview", "pageBackup"],
         "ios": "partial", "note": "Import done (ImportScreen). Export, text export and 'export for review' not built." },

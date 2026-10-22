@@ -2,6 +2,21 @@
 
 _Last updated: 2026-10-22._
 
+> **▶ 2026-10-22 (late night): FACE ID LOCK (A2 done).** `JadeLockGate` wraps the app (JadeDeviceApp): with the lock on,
+> NOTHING behind it is built at launch until Face ID (passcode fallback, `.deviceOwnerAuthentication`) confirms the
+> owner. Back after 5+ minutes away it re-locks in a UIWindow above everything, so open sheets survive; while not in
+> front a blank cover hides balances from the app switcher. Asked once ("Lock this with Face ID?", web copy) at launch
+> or after onboarding; Settings → "Lock with Face ID" (turning it off asks too). `jade.lock.v1` in UserDefaults,
+> cleared with the store. **Decision taken (flag if wrong):** the gate is the APP, not a biometric ACL on the
+> Keychain secret as the web does: the secret stays `AfterFirstUnlockThisDeviceOnly` so rung B can open the store in the
+> background (2026-09-05 decision). Policy in `JadeCore/AppLock.swift` (3 tests). **Fixed on the way:** the device app
+> had NO `NSCameraUsageDescription`, so "Scan a receipt → camera" (B5) would have crashed on a real phone; added with
+> `NSFaceIDUsageDescription`. **Seen on the simulator** (Face ID enrolled via notifyutil): opt-in → enabled; cold launch → lock
+> screen + prompt, no data behind; wrong face → system retry; cancel → "Face ID could not confirm it was you. Try again."
+> + button; match → Overview; with `-JadeRelockAfter 2` (DEBUG): review sheet open → home → back → re-locked → match →
+> the sheet still open. **Not seen:** the app-switcher cover; the Settings toggle. The simulator's lock is left OFF (asked)
+> so the sign-in test is not prompted. 157 tests. Parity 15 done / 23 partial / 18 to do / 1 blocked.
+
 > **▶ 2026-10-22 (night): INSIGHTS + TREAT (D6 done).** A new Insights card in Overview's band (between Recent and
 > Where it goes; old saved orders get it appended at the end) shows the ONE most urgent insight, as the web does: over
 > budget / running tight / on track, the weekly allowance, ahead or under the even-pace line (±€15 band), a category
