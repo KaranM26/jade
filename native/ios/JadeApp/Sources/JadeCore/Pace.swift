@@ -130,7 +130,7 @@ public struct PaceCopy: Sendable {
         sub = c.mood == .same ? fill("pace.sub.same", ["amt": currency + JSNumber.toFixed(c.band, 0)])
             : fill(c.mood == .fast ? "pace.sub.more" : "pace.sub.less",
                    ["amt": currency + JSNumber.toFixed(abs(c.diff), 0), "n": "\(days.passed)"])
-        projected = fill("pace.projected", ["amt": currency + JSNumber.toFixed(c.projected, 0)])
+        projected = fill("pace.projected", ["amt": Money.text(c.projected, currency)])
     }
 }
 

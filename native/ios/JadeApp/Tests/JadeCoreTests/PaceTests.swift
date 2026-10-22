@@ -105,3 +105,13 @@ struct PaceTests {
         #expect(OverviewCards(json: Data("not json".utf8)) == .standard)
     }
 }
+
+struct MoneyTextTests {
+    @Test("the sign goes before the currency, and a rounded zero has none")
+    func money() {
+        #expect(Money.text(-24.3, "€") == "−€24")
+        #expect(Money.text(1485, "€") == "€1485")
+        #expect(Money.text(-0.2, "€") == "€0")
+        #expect(Money.text(-3.456, "£", digits: 2) == "−£3.46")
+    }
+}

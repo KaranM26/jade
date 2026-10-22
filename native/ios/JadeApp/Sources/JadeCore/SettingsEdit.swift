@@ -1,0 +1,63 @@
+import Foundation
+
+/// H1 — Settings → Profile and Settings → Budget, ported from `saveProfileFields` and
+/// `saveBudgetFields` in web/app.html. They write the profile row's raw fields (the web's
+/// names) so a field can also be CLEARED: the Codable model drops nils, which would make
+/// "salary arrives any time" impossible to choose once month-end had been.
+public enum SettingsEdit {
+    public static let ageBands = ["18-24", "25-34", "35-44", "45-54", "55+"]
+    /// `GOALS`, the same keys onboarding writes.
+    public static let goals: [(key: String, label: String)] = [
+        ("budgeting", "Get spending under control"), ("saving", "Build savings"),
+        ("debt", "Pay off debt"), ("investing", "Start investing"),
+    ]
+
+    /// `saveProfileFields`: an empty name keeps the old one; the locale follows the country.
+    public static func profileFields(name: String, currentName: String?, country: String, currency: String,
+                                     ageBand: String?, goal: String?) -> [String: JSONValue] {
+        let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return [
+            "display_name": n.isEmpty ? (currentName.map(JSONValue.string) ?? .null) : .string(n),
+            "country": .string(country), "currency": .string(currency),
+            "locale": .string((Onboarding.countryDefaults[country] ?? (currency: "EUR", locale: "en-GB")).locale),
+            "age_band": ageBand.map(JSONValue.string) ?? .null,
+            "goal": goal.map(JSONValue.string) ?? .null,
+        ]
+    }
+
+    public struct BudgetDraft: Equatable, Sendable {
+        public var income: Double
+        public var fixed: [FixedExpense]
+        public var invest: Double
+        public var cycleDay: Int
+        public var salaryMonthEnd: Bool
+        public var chartsIncludeFixed: Bool
+        public init(income: Double, fixed: [FixedExpense], invest: Double, cycleDay: Int, salaryMonthEnd: Bool, chartsIncludeFixed: Bool) {
+            self.income = income; self.fixed = fixed; self.invest = invest; self.cycleDay = cycleDay
+            self.salaryMonthEnd = salaryMonthEnd; self.chartsIncludeFixed = chartsIncludeFixed
+        }
+        /// From the stored profile; legacy rent/gym/phone come through `Budget` as fixed costs.
+        public init(_ p: Profile) {
+            let b = Budget(profile: p)
+            self.init(income: p.income, fixed: b.fixedExpenses, invest: p.investGoal, cycleDay: p.cycleDay,
+                      salaryMonthEnd: p.salaryTiming == "month_end", chartsIncludeFixed: p.chartsIncludeFixed == true)
+        }
+        public var fixedTotal: Double { fixed.reduce(0) { $0 + $1.amount } }
+        /// The preview line: what is left to spend each cycle.
+        public var cycleBudget: Double { income - fixedTotal - invest }
+    }
+
+    /// `saveBudgetFields`: rows without a label are dropped, the cycle day is 1…28.
+    public static func budgetFields(_ d: BudgetDraft) -> [String: JSONValue] {
+        let fixed = d.fixed.compactMap { e -> JSONValue? in
+            let l = e.label.trimmingCharacters(in: .whitespaces)
+            return l.isEmpty ? nil : .object(["label": .string(l), "amount": .number(e.amount)])
+        }
+        return [
+            "onboarded": .bool(true), "income": .number(d.income), "fixed_expenses": .array(fixed),
+            "invest_goal": .number(d.invest), "cycle_day": .number(Double(min(28, max(1, d.cycleDay)))),
+            "salary_timing": d.salaryMonthEnd ? .string("month_end") : .null,
+            "charts_include_fixed": .bool(d.chartsIncludeFixed),
+        ]
+    }
+}
