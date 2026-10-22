@@ -16,6 +16,8 @@ struct HistoryScreen: View {
     @State private var db: JadeDB?
     @State private var offset = 0
     @State private var query = ""
+    @State private var periodBucket: HistoryCharts.Bucket?
+    @State private var drillSlice: History.Slice?
 
     private var today: CalendarDay { .today() }
     private var currency: String { AskContext.currencySymbol(db?.profile?.currency) }
@@ -41,6 +43,21 @@ struct HistoryScreen: View {
         .searchable(text: $query, prompt: "Search or ask \(Brand.name)")
         .onSubmit(of: .search) { if route == .ask { ask(query) } }
         .task(id: revision) { db = try? DeviceStore.load() }
+        .sheet(item: $periodBucket) { b in
+            NavigationStack {
+                PeriodSheet(bucket: b, period: HistoryCharts.period(b, transactions: db?.transactions ?? [], incomes: db?.incomes ?? []),
+                            currency: currency) { periodBucket = nil }
+            }
+            .presentationDetents([.medium, .large])
+        }
+        .sheet(item: $drillSlice) { s in
+            NavigationStack {
+                DrillSheet(slice: s, rows: db.map { HistoryCharts.drill(s, db: $0, offset: offset, today: today) } ?? [],
+                           period: offset == 0 ? "Current cycle" : History.summary(db: db!, offset: offset, today: today)?.period ?? "",
+                           currency: currency) { drillSlice = nil }
+            }
+            .presentationDetents([.medium, .large])
+        }
     }
 
     private func ask(_ q: String) {
@@ -87,6 +104,11 @@ struct HistoryScreen: View {
 
     @ViewBuilder private var cycleView: some View {
         if let db, let s = History.summary(db: db, offset: offset, today: today) {
+            SpendingOverTimeSection(db: db, currency: currency) { periodBucket = $0 }
+            if let c = HistoryCharts.cycles(db: db, today: today) {
+                IncomeVsSpendingSection(cycles: c, currency: currency)
+                if !c.comparison.keys.isEmpty { CompareSection(cycles: c, currency: currency) }
+            }
             Section {
                 Picker("Cycle", selection: $offset) {
                     ForEach(0..<History.cyclesShown, id: \.self) { o in
@@ -102,13 +124,22 @@ struct HistoryScreen: View {
                     if w.slices.isEmpty {
                         Text(offset == 0 ? "Nothing spent yet this cycle." : "No spending in this cycle.").foregroundStyle(Jade.ink3)
                     }
+                    if !w.slices.isEmpty {
+                        WhereItGoesDonut(slices: w.slices, total: w.total, currency: currency) { drillSlice = $0 }
+                    }
                     ForEach(Array(w.slices.enumerated()), id: \.offset) { _, slice in
-                        SliceRow(slice: slice, total: w.total, scale: w.slices.map { max($0.total, $0.usual ?? 0) }.max() ?? 1, currency: currency)
+                        Button { drillSlice = slice } label: {
+                            SliceRow(slice: slice, total: w.total, scale: w.slices.map { max($0.total, $0.usual ?? 0) }.max() ?? 1, currency: currency)
+                        }
+                        .buttonStyle(.plain)
                     }
                 } header: {
                     Text("Where it goes")
                 } footer: {
-                    if let note = w.note { Text(note.sentence(currency: currency)) }
+                    VStack(alignment: .leading, spacing: 4) {
+                        if let note = w.note { Text(note.sentence(currency: currency)) }
+                        if !w.slices.isEmpty { Text("Tap a slice or row to see those transactions.") }
+                    }
                 }
             }
             let rows = History.transactions(db: db, offset: offset, today: today)
@@ -151,7 +182,7 @@ private struct SliceRow: View {
                     let w = g.size.width
                     ZStack(alignment: .leading) {
                         Capsule().fill(Jade.hairline)
-                        Capsule().fill(Jade.accent).frame(width: w * min(1, slice.total / max(scale, 0.01)))
+                        Capsule().fill(Jade.category(slice.key)).frame(width: w * min(1, slice.total / max(scale, 0.01)))
                         Rectangle().fill(Jade.ink).frame(width: 2, height: 10)
                             .offset(x: w * min(1, (slice.usual ?? 0) / max(scale, 0.01)) - 1)
                     }
@@ -180,4 +211,8 @@ private struct TxRow: View {
                 .foregroundStyle(tx.excluded == true ? Jade.ink3 : Jade.ink)
         }
     }
+}
+
+extension History.Slice: Identifiable {
+    public var id: String { key ?? "smaller:" + (keys ?? []).joined(separator: ",") }
 }

@@ -95,3 +95,23 @@ extension UIColor {
     }
 }
 #endif
+
+extension Jade {
+    /// Category colours for charts: the web's CATS slots (`--sec-*`), light and dark.
+    /// Ported as they are; the W0 palette review has not been over these yet.
+    static let categoryColors: [String: Color] = [
+        "eating_out": dyn(light: 0xBB6546, dark: 0xBE5833), "groceries": dyn(light: 0x749742, dark: 0x698E2E),
+        "subscriptions": dyn(light: 0x9862A4, dark: 0xB273C0), "shopping": dyn(light: 0xC66B89, dark: 0xB25474),
+        "travel": dyn(light: 0x01785B, dark: 0x19AB83), "fitness": dyn(light: 0x3275B4, dark: 0x4F8DCC),
+        "gambling": dyn(light: 0xC5953B, dark: 0x9B6E08), "gaming": dyn(light: 0x35AFC9, dark: 0x00A4BF),
+        "gifting": dyn(light: 0x8F5F7E, dark: 0x8F5F7E), "other": dyn(light: 0x8494A8, dark: 0x848B93),
+        "fixed_costs": dyn(light: 0x536B89, dark: 0x536B89),
+    ]
+    /// A custom category, or the merged "Smaller categories" slice (nil).
+    static let otherCategory = dyn(light: 0x8A917D, dark: 0x8A917D)
+    static let smallerCategories = dyn(light: 0xB7BCC4, dark: 0x6E7480)
+    static func category(_ key: String?) -> Color {
+        guard let key else { return smallerCategories }
+        return categoryColors[key] ?? otherCategory
+    }
+}
