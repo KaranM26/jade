@@ -2,6 +2,20 @@
 
 _Last updated: 2026-10-22._
 
+> **▶ 2026-10-22: HISTORY CHARTS (E1).** History now opens on Spending over time (Week/Month/6M/Year bars + "Averaging
+> €X a day"; a bar opens that day or month: spent, received, every row), then Income vs spending per cycle (fixed costs
+> counted) and Compare categories (top six, three shown, chips mute a line, end-of-line values); the cycle's Where it
+> goes gained a ring, and a slice or row opens its transactions. Swift Charts. `JadeCore/HistoryCharts.swift` checked
+> against `history_charts_vectors.json` (`scratchpad/gen_history_charts_vectors.mjs` lifts renderHistory's and
+> openPeriodDetail's inline blocks between markers; 8 scenarios; five mutants fail, incl. the 8% steady band).
+> **Web bug (noted only):** the "kept / short" verdict counts cycles with NO income recorded, so an expenses-only
+> importer is told "You were €3240 short" (fixed + invest vs €0). Natively it counts only complete cycles with income,
+> and says nothing when there are none — a two-line revert in `Cycles.verdict` if Karan wants the web's version.
+> **Look decision pending:** category colours are the web's `--sec-*` slots (`Jade.categoryColors`), not W0-reviewed.
+> Seen on the simulator (demo store): €271 last 30 days (per-day rounded bars, as the web), 8 Oct bar → Zara €89,
+> Groceries €93 → €106 "holding steady", ring 39/33/24/4%, Shopping drill → Zara. 133 tests pass. Parity 9 done /
+> 22 partial / 25 to do / 1 blocked. **Next:** AI auto-categorise after import (C3) needs the AI path tested first.
+
 > **▶ 2026-10-22: CYCLE CLOSE & RECAP (Flow 06 — E2).** At launch, before any network call, the past three cycles
 > close into the encrypted store's `cycle_history` (once, keyed on start, never recomputed, so late bank data cannot
 > rewrite a verdict) and ONE recap shows full screen: verdict, where it went, a repeat-merchant surprise only when real,

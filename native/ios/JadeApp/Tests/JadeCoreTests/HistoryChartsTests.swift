@@ -1,0 +1,111 @@
+import Testing
+import Foundation
+@testable import JadeCore
+
+// History's charts (E1). The vectors are the real JS (gen_history_charts_vectors.mjs);
+// the test below them pins the one place native deliberately differs.
+
+struct HistoryChartsTests {
+    struct File: Decodable { let scenarios: [Scenario] }
+    struct Scenario: Decodable {
+        struct Bucket: Decodable { let short, label, start, end: String; let total: Int; let expenses, incomes: [String]; let spent, recv: Double }
+        struct Range: Decodable { let total: Int; let verdict: String; let buckets: [Bucket] }
+        struct CycleOut: Decodable { let labels: [String]; let spent: [Double]; let income, outflow: [Int]; let saved: [Double]; let totalSaved: Double; let savedCount: Int }
+        struct CompareOut: Decodable { let keys, hidden: [String]; let series: [[Int]]; let verdict: String }
+        struct Expect: Decodable { let ranges: [String: Range]; let cycles: CycleOut; let compare: CompareOut }
+        let name, today: String
+        let expect: Expect
+    }
+    static func raw() -> [String: Any] {
+        let url = Bundle.module.url(forResource: "history_charts_vectors", withExtension: "json")!
+        return try! JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! [String: Any]
+    }
+    static let file: File = {
+        let url = Bundle.module.url(forResource: "history_charts_vectors", withExtension: "json")!
+        return try! JSONDecoder().decode(File.self, from: Data(contentsOf: url))
+    }()
+
+    /// The scenario's store, built from the same JSON the JS read.
+    static func db(_ name: String) throws -> JadeDB {
+        let s = (raw()["scenarios"] as! [[String: Any]]).first { $0["name"] as? String == name }!
+        var profile = s["profile"] as! [String: Any]; profile["id"] = "p"; profile["currency"] = "EUR"
+        let store: [String: Any] = ["profiles": [profile], "transactions": s["tx"]!, "incomes": s["inc"] ?? [],
+                                    "custom_categories": s["custom"] ?? []]
+        return try JadeDB(plaintext: JSONSerialization.data(withJSONObject: store))
+    }
+    /// "history.cmp.up|{"cat":"Groceries","amt":"€10"}" → the English the web would print.
+    static func english(_ echoed: String) -> String? {
+        guard !echoed.isEmpty else { return nil }
+        let parts = echoed.split(separator: "|", maxSplits: 1).map(String.init)
+        let v = parts.count > 1 ? (try! JSONSerialization.jsonObject(with: Data(parts[1].utf8)) as! [String: Any]) : [:]
+        let tpl = ["history.cmp.up": "{cat} rose {amt} last cycle.", "history.cmp.down": "{cat} fell {amt} last cycle.",
+                   "history.cmp.steady": "{cat} is holding steady.", "history.avgDay": "Averaging {amt} a day.",
+                   "history.avgMonth": "Averaging {amt} a month."][parts[0]]!
+        return v.reduce(tpl) { $0.replacingOccurrences(of: "{\($1.key)}", with: "\($1.value)") }
+    }
+
+    @Test("every scenario matches the real JS: bars, period detail, income vs spending, compare", arguments: file.scenarios.map(\.name))
+    func vectors(_ name: String) throws {
+        let s = Self.file.scenarios.first { $0.name == name }!
+        let db = try Self.db(name)
+        let today = CalendarDay(iso: s.today)!
+        for r in HistoryCharts.Range.allCases {
+            let e = s.expect.ranges[r.rawValue]!
+            let got = HistoryCharts.spending(r, transactions: db.transactions, today: today)
+            #expect(got.total == e.total, "\(r)")
+            #expect(got.verdict(currency: "€") == Self.english(e.verdict))
+            #expect(got.buckets.count == e.buckets.count)
+            for (g, x) in zip(got.buckets, e.buckets) {
+                #expect([g.short, g.label, g.start, g.end] == [x.short, x.label, x.start, x.end])
+                #expect(g.total == x.total, "\(r) \(g.start)")
+                let p = HistoryCharts.period(g, transactions: db.transactions, incomes: db.incomes)
+                #expect(p.expenses.map(\.id) == x.expenses && p.incomes.map(\.id) == x.incomes)
+                #expect(abs(p.spent - x.spent) < 1e-9 && abs(p.received - x.recv) < 1e-9)
+            }
+        }
+        let c = try #require(HistoryCharts.cycles(db: db, today: today))
+        let e = s.expect.cycles
+        #expect(c.columns.map(\.label) == e.labels.map { $0 == "history.current" ? "Current" : $0 })
+        #expect(zip(c.columns.map(\.spent), e.spent).allSatisfy { abs($0 - $1) < 1e-9 })
+        #expect(c.columns.map(\.income) == e.income && c.columns.map(\.outflow) == e.outflow)
+        #expect(zip(c.columns.map(\.saved), e.saved).allSatisfy { abs($0 - $1) < 1e-9 }, "\(c.columns.map(\.saved))")
+        // the verdict: identical wherever every complete cycle has income (see `incomeless` below)
+        if c.columns.dropLast().allSatisfy(\.hasIncome) {
+            let amt = "€" + JSNumber.toFixed(abs(e.totalSaved), 0)
+            #expect(c.verdict(currency: "€") == (e.totalSaved >= 0 ? "You kept \(amt) across your last \(e.savedCount) complete cycles."
+                                                                     : "You were \(amt) short across your last \(e.savedCount) complete cycles."))
+        }
+        let k = s.expect.compare
+        #expect(c.comparison.keys == k.keys)
+        #expect(Set(k.keys).subtracting(c.comparison.shownByDefault) == Set(k.hidden))
+        #expect(c.comparison.keys.map { c.comparison.series[$0]! } == k.series)
+        #expect(c.comparison.verdict?.sentence(currency: "€") == Self.english(k.verdict))
+    }
+
+    @Test("native fix: no income recorded is not a shortfall — the verdict only counts cycles with income")
+    func incomeless() throws {
+        // the web tells this user "You were €3240 short across your last 3 complete cycles"
+        let empty = try #require(HistoryCharts.cycles(db: try Self.db("empty"), today: CalendarDay(iso: "2026-10-22")!))
+        #expect(empty.columns.map(\.saved) == [-1080, -1080, -1080, -1080])   // the bars still say what is recorded
+        #expect(empty.verdict(currency: "€") == nil)
+        // and a cycle without income is left out, not counted as a loss
+        let d = try Self.db("steady")
+        let noJuly = try JadeDB(plaintext: StoreWrite.apply(to: d.plaintext) { o in
+            o["incomes"] = JadeDB.table(o, "incomes").filter { ($0["date"] as? String) != "2026-07-01" }
+        })
+        let c = try #require(HistoryCharts.cycles(db: noJuly, today: CalendarDay(iso: "2026-10-22")!))
+        #expect(c.verdict(currency: "€") == "You kept €2598 across your last 2 complete cycles.")   // 1316.51 + 1281.51
+    }
+
+    @Test("a slice drills into exactly its own transactions, the merged tail into all of its members")
+    func drill() throws {
+        let db = try Self.db("steady")
+        let today = CalendarDay(iso: "2026-10-22")!
+        let w = try #require(History.whereItGoes(db: db, offset: 1, today: today))
+        for slice in w.slices {
+            let rows = HistoryCharts.drill(slice, db: db, offset: 1, today: today)
+            #expect(abs(rows.reduce(0) { $0 + $1.amount } - slice.total) < 0.005, "\(slice.label)")
+            #expect(rows.allSatisfy { $0.excluded != true && $0.date.hasPrefix("2026-09") })
+        }
+    }
+}

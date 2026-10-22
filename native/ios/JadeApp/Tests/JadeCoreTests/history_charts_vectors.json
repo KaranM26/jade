@@ -1,0 +1,7576 @@
+{
+ "generatedFrom": "web/app.html bucketSpending + bucketRange + renderHistory/openPeriodDetail inline blocks",
+ "scenarios": [
+  {
+   "name": "steady",
+   "today": "2026-10-22",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-07-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t2",
+     "date": "2026-07-05",
+     "amount": 45,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t3",
+     "date": "2026-07-09",
+     "amount": 30,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t4",
+     "date": "2026-07-12",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t5",
+     "date": "2026-07-20",
+     "amount": 22.5,
+     "category": "travel",
+     "merchant": "OEBB"
+    },
+    {
+     "id": "t6",
+     "date": "2026-07-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t7",
+     "date": "2026-08-02",
+     "amount": 70,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t8",
+     "date": "2026-08-05",
+     "amount": 45,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t9",
+     "date": "2026-08-09",
+     "amount": 55,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t10",
+     "date": "2026-08-12",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t11",
+     "date": "2026-08-20",
+     "amount": 22.5,
+     "category": "travel",
+     "merchant": "OEBB"
+    },
+    {
+     "id": "t12",
+     "date": "2026-08-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t13",
+     "date": "2026-09-02",
+     "amount": 80,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t14",
+     "date": "2026-09-05",
+     "amount": 45,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t15",
+     "date": "2026-09-09",
+     "amount": 80,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t16",
+     "date": "2026-09-12",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t17",
+     "date": "2026-09-20",
+     "amount": 22.5,
+     "category": "travel",
+     "merchant": "OEBB"
+    },
+    {
+     "id": "t18",
+     "date": "2026-09-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t19",
+     "date": "2026-10-02",
+     "amount": 90,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t20",
+     "date": "2026-10-05",
+     "amount": 45,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t21",
+     "date": "2026-10-09",
+     "amount": 105,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t22",
+     "date": "2026-10-12",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t23",
+     "date": "2026-10-20",
+     "amount": 22.5,
+     "category": "travel",
+     "merchant": "OEBB"
+    },
+    {
+     "id": "t24",
+     "date": "2026-10-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    }
+   ],
+   "inc": [
+    {
+     "id": "i25",
+     "date": "2026-07-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i26",
+     "date": "2026-08-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i27",
+     "date": "2026-09-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i28",
+     "date": "2026-10-01",
+     "amount": 2600,
+     "label": "Salary"
+    }
+   ],
+   "expect": {
+    "ranges": {
+     "week": {
+      "total": 23,
+      "verdict": "history.avgDay|{\"amt\":\"€3\"}",
+      "buckets": [
+       {
+        "short": "Fri",
+        "total": 0,
+        "start": "2026-10-16",
+        "end": "2026-10-16",
+        "label": "Friday, 16 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Sat",
+        "total": 0,
+        "start": "2026-10-17",
+        "end": "2026-10-17",
+        "label": "Saturday, 17 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Sun",
+        "total": 0,
+        "start": "2026-10-18",
+        "end": "2026-10-18",
+        "label": "Sunday, 18 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Mon",
+        "total": 0,
+        "start": "2026-10-19",
+        "end": "2026-10-19",
+        "label": "Monday, 19 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Tue",
+        "total": 23,
+        "start": "2026-10-20",
+        "end": "2026-10-20",
+        "label": "Tuesday, 20 October",
+        "expenses": [
+         "t23"
+        ],
+        "incomes": [],
+        "spent": 22.5,
+        "recv": 0
+       },
+       {
+        "short": "Wed",
+        "total": 0,
+        "start": "2026-10-21",
+        "end": "2026-10-21",
+        "label": "Wednesday, 21 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Thu",
+        "total": 0,
+        "start": "2026-10-22",
+        "end": "2026-10-22",
+        "label": "Thursday, 22 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       }
+      ]
+     },
+     "month": {
+      "total": 274,
+      "verdict": "history.avgDay|{\"amt\":\"€9\"}",
+      "buckets": [
+       {
+        "short": "23",
+        "total": 0,
+        "start": "2026-09-23",
+        "end": "2026-09-23",
+        "label": "Wednesday, 23 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "24",
+        "total": 0,
+        "start": "2026-09-24",
+        "end": "2026-09-24",
+        "label": "Thursday, 24 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "25",
+        "total": 0,
+        "start": "2026-09-25",
+        "end": "2026-09-25",
+        "label": "Friday, 25 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "26",
+        "total": 0,
+        "start": "2026-09-26",
+        "end": "2026-09-26",
+        "label": "Saturday, 26 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "27",
+        "total": 0,
+        "start": "2026-09-27",
+        "end": "2026-09-27",
+        "label": "Sunday, 27 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "28",
+        "total": 0,
+        "start": "2026-09-28",
+        "end": "2026-09-28",
+        "label": "Monday, 28 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "29",
+        "total": 0,
+        "start": "2026-09-29",
+        "end": "2026-09-29",
+        "label": "Tuesday, 29 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "30",
+        "total": 0,
+        "start": "2026-09-30",
+        "end": "2026-09-30",
+        "label": "Wednesday, 30 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "1",
+        "total": 0,
+        "start": "2026-10-01",
+        "end": "2026-10-01",
+        "label": "Thursday, 1 October",
+        "expenses": [],
+        "incomes": [
+         "i28"
+        ],
+        "spent": 0,
+        "recv": 2600
+       },
+       {
+        "short": "2",
+        "total": 90,
+        "start": "2026-10-02",
+        "end": "2026-10-02",
+        "label": "Friday, 2 October",
+        "expenses": [
+         "t19"
+        ],
+        "incomes": [],
+        "spent": 90,
+        "recv": 0
+       },
+       {
+        "short": "3",
+        "total": 0,
+        "start": "2026-10-03",
+        "end": "2026-10-03",
+        "label": "Saturday, 3 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "4",
+        "total": 0,
+        "start": "2026-10-04",
+        "end": "2026-10-04",
+        "label": "Sunday, 4 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "5",
+        "total": 45,
+        "start": "2026-10-05",
+        "end": "2026-10-05",
+        "label": "Monday, 5 October",
+        "expenses": [
+         "t20"
+        ],
+        "incomes": [],
+        "spent": 45,
+        "recv": 0
+       },
+       {
+        "short": "6",
+        "total": 0,
+        "start": "2026-10-06",
+        "end": "2026-10-06",
+        "label": "Tuesday, 6 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "7",
+        "total": 0,
+        "start": "2026-10-07",
+        "end": "2026-10-07",
+        "label": "Wednesday, 7 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "8",
+        "total": 0,
+        "start": "2026-10-08",
+        "end": "2026-10-08",
+        "label": "Thursday, 8 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "9",
+        "total": 105,
+        "start": "2026-10-09",
+        "end": "2026-10-09",
+        "label": "Friday, 9 October",
+        "expenses": [
+         "t21"
+        ],
+        "incomes": [],
+        "spent": 105,
+        "recv": 0
+       },
+       {
+        "short": "10",
+        "total": 0,
+        "start": "2026-10-10",
+        "end": "2026-10-10",
+        "label": "Saturday, 10 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "11",
+        "total": 0,
+        "start": "2026-10-11",
+        "end": "2026-10-11",
+        "label": "Sunday, 11 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "12",
+        "total": 11,
+        "start": "2026-10-12",
+        "end": "2026-10-12",
+        "label": "Monday, 12 October",
+        "expenses": [
+         "t22"
+        ],
+        "incomes": [],
+        "spent": 10.99,
+        "recv": 0
+       },
+       {
+        "short": "13",
+        "total": 0,
+        "start": "2026-10-13",
+        "end": "2026-10-13",
+        "label": "Tuesday, 13 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "14",
+        "total": 0,
+        "start": "2026-10-14",
+        "end": "2026-10-14",
+        "label": "Wednesday, 14 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "15",
+        "total": 0,
+        "start": "2026-10-15",
+        "end": "2026-10-15",
+        "label": "Thursday, 15 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "16",
+        "total": 0,
+        "start": "2026-10-16",
+        "end": "2026-10-16",
+        "label": "Friday, 16 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "17",
+        "total": 0,
+        "start": "2026-10-17",
+        "end": "2026-10-17",
+        "label": "Saturday, 17 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "18",
+        "total": 0,
+        "start": "2026-10-18",
+        "end": "2026-10-18",
+        "label": "Sunday, 18 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "19",
+        "total": 0,
+        "start": "2026-10-19",
+        "end": "2026-10-19",
+        "label": "Monday, 19 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "20",
+        "total": 23,
+        "start": "2026-10-20",
+        "end": "2026-10-20",
+        "label": "Tuesday, 20 October",
+        "expenses": [
+         "t23"
+        ],
+        "incomes": [],
+        "spent": 22.5,
+        "recv": 0
+       },
+       {
+        "short": "21",
+        "total": 0,
+        "start": "2026-10-21",
+        "end": "2026-10-21",
+        "label": "Wednesday, 21 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "22",
+        "total": 0,
+        "start": "2026-10-22",
+        "end": "2026-10-22",
+        "label": "Thursday, 22 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       }
+      ]
+     },
+     "6m": {
+      "total": 882,
+      "verdict": "history.avgMonth|{\"amt\":\"€147\"}",
+      "buckets": [
+       {
+        "short": "May",
+        "total": 0,
+        "start": "2026-05-01",
+        "end": "2026-05-31",
+        "label": "May 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jun",
+        "total": 0,
+        "start": "2026-06-01",
+        "end": "2026-06-30",
+        "label": "June 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jul",
+        "total": 168,
+        "start": "2026-07-01",
+        "end": "2026-07-31",
+        "label": "July 2026",
+        "expenses": [
+         "t5",
+         "t4",
+         "t3",
+         "t2",
+         "t1"
+        ],
+        "incomes": [
+         "i25"
+        ],
+        "spent": 168.49,
+        "recv": 2600
+       },
+       {
+        "short": "Aug",
+        "total": 203,
+        "start": "2026-08-01",
+        "end": "2026-08-31",
+        "label": "August 2026",
+        "expenses": [
+         "t11",
+         "t10",
+         "t9",
+         "t8",
+         "t7"
+        ],
+        "incomes": [
+         "i26"
+        ],
+        "spent": 203.49,
+        "recv": 2600
+       },
+       {
+        "short": "Sept",
+        "total": 238,
+        "start": "2026-09-01",
+        "end": "2026-09-30",
+        "label": "September 2026",
+        "expenses": [
+         "t17",
+         "t16",
+         "t15",
+         "t14",
+         "t13"
+        ],
+        "incomes": [
+         "i27"
+        ],
+        "spent": 238.49,
+        "recv": 2600
+       },
+       {
+        "short": "Oct",
+        "total": 273,
+        "start": "2026-10-01",
+        "end": "2026-10-31",
+        "label": "October 2026",
+        "expenses": [
+         "t23",
+         "t22",
+         "t21",
+         "t20",
+         "t19"
+        ],
+        "incomes": [
+         "i28"
+        ],
+        "spent": 273.49,
+        "recv": 2600
+       }
+      ]
+     },
+     "year": {
+      "total": 882,
+      "verdict": "history.avgMonth|{\"amt\":\"€74\"}",
+      "buckets": [
+       {
+        "short": "Nov",
+        "total": 0,
+        "start": "2025-11-01",
+        "end": "2025-11-30",
+        "label": "November 2025",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Dec",
+        "total": 0,
+        "start": "2025-12-01",
+        "end": "2025-12-31",
+        "label": "December 2025",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jan",
+        "total": 0,
+        "start": "2026-01-01",
+        "end": "2026-01-31",
+        "label": "January 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Feb",
+        "total": 0,
+        "start": "2026-02-01",
+        "end": "2026-02-28",
+        "label": "February 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Mar",
+        "total": 0,
+        "start": "2026-03-01",
+        "end": "2026-03-31",
+        "label": "March 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Apr",
+        "total": 0,
+        "start": "2026-04-01",
+        "end": "2026-04-30",
+        "label": "April 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "May",
+        "total": 0,
+        "start": "2026-05-01",
+        "end": "2026-05-31",
+        "label": "May 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jun",
+        "total": 0,
+        "start": "2026-06-01",
+        "end": "2026-06-30",
+        "label": "June 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jul",
+        "total": 168,
+        "start": "2026-07-01",
+        "end": "2026-07-31",
+        "label": "July 2026",
+        "expenses": [
+         "t5",
+         "t4",
+         "t3",
+         "t2",
+         "t1"
+        ],
+        "incomes": [
+         "i25"
+        ],
+        "spent": 168.49,
+        "recv": 2600
+       },
+       {
+        "short": "Aug",
+        "total": 203,
+        "start": "2026-08-01",
+        "end": "2026-08-31",
+        "label": "August 2026",
+        "expenses": [
+         "t11",
+         "t10",
+         "t9",
+         "t8",
+         "t7"
+        ],
+        "incomes": [
+         "i26"
+        ],
+        "spent": 203.49,
+        "recv": 2600
+       },
+       {
+        "short": "Sept",
+        "total": 238,
+        "start": "2026-09-01",
+        "end": "2026-09-30",
+        "label": "September 2026",
+        "expenses": [
+         "t17",
+         "t16",
+         "t15",
+         "t14",
+         "t13"
+        ],
+        "incomes": [
+         "i27"
+        ],
+        "spent": 238.49,
+        "recv": 2600
+       },
+       {
+        "short": "Oct",
+        "total": 273,
+        "start": "2026-10-01",
+        "end": "2026-10-31",
+        "label": "October 2026",
+        "expenses": [
+         "t23",
+         "t22",
+         "t21",
+         "t20",
+         "t19"
+        ],
+        "incomes": [
+         "i28"
+        ],
+        "spent": 273.49,
+        "recv": 2600
+       }
+      ]
+     }
+    },
+    "cycles": {
+     "labels": [
+      "Jul 1",
+      "Aug 1",
+      "Sept 1",
+      "history.current"
+     ],
+     "spent": [
+      168.49,
+      203.49,
+      238.49,
+      273.49
+     ],
+     "income": [
+      2600,
+      2600,
+      2600,
+      2600
+     ],
+     "outflow": [
+      948,
+      983,
+      1018,
+      1053
+     ],
+     "saved": [
+      1351.51,
+      1316.51,
+      1281.51,
+      1246.51
+     ],
+     "totalSaved": 3949.5299999999997,
+     "savedCount": 3
+    },
+    "compare": {
+     "keys": [
+      "groceries",
+      "shopping",
+      "eating_out",
+      "travel",
+      "subscriptions"
+     ],
+     "hidden": [
+      "travel",
+      "subscriptions"
+     ],
+     "series": [
+      [
+       60,
+       70,
+       80,
+       90
+      ],
+      [
+       30,
+       55,
+       80,
+       105
+      ],
+      [
+       45,
+       45,
+       45,
+       45
+      ],
+      [
+       23,
+       23,
+       23,
+       23
+      ],
+      [
+       11,
+       11,
+       11,
+       11
+      ]
+     ],
+     "verdict": "history.cmp.up|{\"cat\":\"Groceries\",\"amt\":\"€10\"}"
+    }
+   }
+  },
+  {
+   "name": "blendedFixed",
+   "today": "2026-10-22",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ],
+    "charts_include_fixed": true
+   },
+   "tx": [
+    {
+     "id": "t29",
+     "date": "2026-07-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t30",
+     "date": "2026-07-05",
+     "amount": 45,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t31",
+     "date": "2026-07-09",
+     "amount": 30,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t32",
+     "date": "2026-07-12",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t33",
+     "date": "2026-07-20",
+     "amount": 22.5,
+     "category": "travel",
+     "merchant": "OEBB"
+    },
+    {
+     "id": "t34",
+     "date": "2026-07-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t35",
+     "date": "2026-08-02",
+     "amount": 70,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t36",
+     "date": "2026-08-05",
+     "amount": 45,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t37",
+     "date": "2026-08-09",
+     "amount": 55,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t38",
+     "date": "2026-08-12",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t39",
+     "date": "2026-08-20",
+     "amount": 22.5,
+     "category": "travel",
+     "merchant": "OEBB"
+    },
+    {
+     "id": "t40",
+     "date": "2026-08-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t41",
+     "date": "2026-09-02",
+     "amount": 80,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t42",
+     "date": "2026-09-05",
+     "amount": 45,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t43",
+     "date": "2026-09-09",
+     "amount": 80,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t44",
+     "date": "2026-09-12",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t45",
+     "date": "2026-09-20",
+     "amount": 22.5,
+     "category": "travel",
+     "merchant": "OEBB"
+    },
+    {
+     "id": "t46",
+     "date": "2026-09-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t47",
+     "date": "2026-10-02",
+     "amount": 90,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t48",
+     "date": "2026-10-05",
+     "amount": 45,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t49",
+     "date": "2026-10-09",
+     "amount": 105,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t50",
+     "date": "2026-10-12",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t51",
+     "date": "2026-10-20",
+     "amount": 22.5,
+     "category": "travel",
+     "merchant": "OEBB"
+    },
+    {
+     "id": "t52",
+     "date": "2026-10-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    }
+   ],
+   "inc": [
+    {
+     "id": "i53",
+     "date": "2026-07-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i54",
+     "date": "2026-08-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i55",
+     "date": "2026-09-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i56",
+     "date": "2026-10-01",
+     "amount": 2600,
+     "label": "Salary"
+    }
+   ],
+   "expect": {
+    "ranges": {
+     "week": {
+      "total": 23,
+      "verdict": "history.avgDay|{\"amt\":\"€3\"}",
+      "buckets": [
+       {
+        "short": "Fri",
+        "total": 0,
+        "start": "2026-10-16",
+        "end": "2026-10-16",
+        "label": "Friday, 16 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Sat",
+        "total": 0,
+        "start": "2026-10-17",
+        "end": "2026-10-17",
+        "label": "Saturday, 17 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Sun",
+        "total": 0,
+        "start": "2026-10-18",
+        "end": "2026-10-18",
+        "label": "Sunday, 18 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Mon",
+        "total": 0,
+        "start": "2026-10-19",
+        "end": "2026-10-19",
+        "label": "Monday, 19 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Tue",
+        "total": 23,
+        "start": "2026-10-20",
+        "end": "2026-10-20",
+        "label": "Tuesday, 20 October",
+        "expenses": [
+         "t51"
+        ],
+        "incomes": [],
+        "spent": 22.5,
+        "recv": 0
+       },
+       {
+        "short": "Wed",
+        "total": 0,
+        "start": "2026-10-21",
+        "end": "2026-10-21",
+        "label": "Wednesday, 21 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Thu",
+        "total": 0,
+        "start": "2026-10-22",
+        "end": "2026-10-22",
+        "label": "Thursday, 22 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       }
+      ]
+     },
+     "month": {
+      "total": 274,
+      "verdict": "history.avgDay|{\"amt\":\"€9\"}",
+      "buckets": [
+       {
+        "short": "23",
+        "total": 0,
+        "start": "2026-09-23",
+        "end": "2026-09-23",
+        "label": "Wednesday, 23 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "24",
+        "total": 0,
+        "start": "2026-09-24",
+        "end": "2026-09-24",
+        "label": "Thursday, 24 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "25",
+        "total": 0,
+        "start": "2026-09-25",
+        "end": "2026-09-25",
+        "label": "Friday, 25 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "26",
+        "total": 0,
+        "start": "2026-09-26",
+        "end": "2026-09-26",
+        "label": "Saturday, 26 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "27",
+        "total": 0,
+        "start": "2026-09-27",
+        "end": "2026-09-27",
+        "label": "Sunday, 27 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "28",
+        "total": 0,
+        "start": "2026-09-28",
+        "end": "2026-09-28",
+        "label": "Monday, 28 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "29",
+        "total": 0,
+        "start": "2026-09-29",
+        "end": "2026-09-29",
+        "label": "Tuesday, 29 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "30",
+        "total": 0,
+        "start": "2026-09-30",
+        "end": "2026-09-30",
+        "label": "Wednesday, 30 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "1",
+        "total": 0,
+        "start": "2026-10-01",
+        "end": "2026-10-01",
+        "label": "Thursday, 1 October",
+        "expenses": [],
+        "incomes": [
+         "i56"
+        ],
+        "spent": 0,
+        "recv": 2600
+       },
+       {
+        "short": "2",
+        "total": 90,
+        "start": "2026-10-02",
+        "end": "2026-10-02",
+        "label": "Friday, 2 October",
+        "expenses": [
+         "t47"
+        ],
+        "incomes": [],
+        "spent": 90,
+        "recv": 0
+       },
+       {
+        "short": "3",
+        "total": 0,
+        "start": "2026-10-03",
+        "end": "2026-10-03",
+        "label": "Saturday, 3 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "4",
+        "total": 0,
+        "start": "2026-10-04",
+        "end": "2026-10-04",
+        "label": "Sunday, 4 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "5",
+        "total": 45,
+        "start": "2026-10-05",
+        "end": "2026-10-05",
+        "label": "Monday, 5 October",
+        "expenses": [
+         "t48"
+        ],
+        "incomes": [],
+        "spent": 45,
+        "recv": 0
+       },
+       {
+        "short": "6",
+        "total": 0,
+        "start": "2026-10-06",
+        "end": "2026-10-06",
+        "label": "Tuesday, 6 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "7",
+        "total": 0,
+        "start": "2026-10-07",
+        "end": "2026-10-07",
+        "label": "Wednesday, 7 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "8",
+        "total": 0,
+        "start": "2026-10-08",
+        "end": "2026-10-08",
+        "label": "Thursday, 8 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "9",
+        "total": 105,
+        "start": "2026-10-09",
+        "end": "2026-10-09",
+        "label": "Friday, 9 October",
+        "expenses": [
+         "t49"
+        ],
+        "incomes": [],
+        "spent": 105,
+        "recv": 0
+       },
+       {
+        "short": "10",
+        "total": 0,
+        "start": "2026-10-10",
+        "end": "2026-10-10",
+        "label": "Saturday, 10 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "11",
+        "total": 0,
+        "start": "2026-10-11",
+        "end": "2026-10-11",
+        "label": "Sunday, 11 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "12",
+        "total": 11,
+        "start": "2026-10-12",
+        "end": "2026-10-12",
+        "label": "Monday, 12 October",
+        "expenses": [
+         "t50"
+        ],
+        "incomes": [],
+        "spent": 10.99,
+        "recv": 0
+       },
+       {
+        "short": "13",
+        "total": 0,
+        "start": "2026-10-13",
+        "end": "2026-10-13",
+        "label": "Tuesday, 13 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "14",
+        "total": 0,
+        "start": "2026-10-14",
+        "end": "2026-10-14",
+        "label": "Wednesday, 14 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "15",
+        "total": 0,
+        "start": "2026-10-15",
+        "end": "2026-10-15",
+        "label": "Thursday, 15 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "16",
+        "total": 0,
+        "start": "2026-10-16",
+        "end": "2026-10-16",
+        "label": "Friday, 16 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "17",
+        "total": 0,
+        "start": "2026-10-17",
+        "end": "2026-10-17",
+        "label": "Saturday, 17 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "18",
+        "total": 0,
+        "start": "2026-10-18",
+        "end": "2026-10-18",
+        "label": "Sunday, 18 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "19",
+        "total": 0,
+        "start": "2026-10-19",
+        "end": "2026-10-19",
+        "label": "Monday, 19 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "20",
+        "total": 23,
+        "start": "2026-10-20",
+        "end": "2026-10-20",
+        "label": "Tuesday, 20 October",
+        "expenses": [
+         "t51"
+        ],
+        "incomes": [],
+        "spent": 22.5,
+        "recv": 0
+       },
+       {
+        "short": "21",
+        "total": 0,
+        "start": "2026-10-21",
+        "end": "2026-10-21",
+        "label": "Wednesday, 21 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "22",
+        "total": 0,
+        "start": "2026-10-22",
+        "end": "2026-10-22",
+        "label": "Thursday, 22 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       }
+      ]
+     },
+     "6m": {
+      "total": 882,
+      "verdict": "history.avgMonth|{\"amt\":\"€147\"}",
+      "buckets": [
+       {
+        "short": "May",
+        "total": 0,
+        "start": "2026-05-01",
+        "end": "2026-05-31",
+        "label": "May 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jun",
+        "total": 0,
+        "start": "2026-06-01",
+        "end": "2026-06-30",
+        "label": "June 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jul",
+        "total": 168,
+        "start": "2026-07-01",
+        "end": "2026-07-31",
+        "label": "July 2026",
+        "expenses": [
+         "t33",
+         "t32",
+         "t31",
+         "t30",
+         "t29"
+        ],
+        "incomes": [
+         "i53"
+        ],
+        "spent": 168.49,
+        "recv": 2600
+       },
+       {
+        "short": "Aug",
+        "total": 203,
+        "start": "2026-08-01",
+        "end": "2026-08-31",
+        "label": "August 2026",
+        "expenses": [
+         "t39",
+         "t38",
+         "t37",
+         "t36",
+         "t35"
+        ],
+        "incomes": [
+         "i54"
+        ],
+        "spent": 203.49,
+        "recv": 2600
+       },
+       {
+        "short": "Sept",
+        "total": 238,
+        "start": "2026-09-01",
+        "end": "2026-09-30",
+        "label": "September 2026",
+        "expenses": [
+         "t45",
+         "t44",
+         "t43",
+         "t42",
+         "t41"
+        ],
+        "incomes": [
+         "i55"
+        ],
+        "spent": 238.49,
+        "recv": 2600
+       },
+       {
+        "short": "Oct",
+        "total": 273,
+        "start": "2026-10-01",
+        "end": "2026-10-31",
+        "label": "October 2026",
+        "expenses": [
+         "t51",
+         "t50",
+         "t49",
+         "t48",
+         "t47"
+        ],
+        "incomes": [
+         "i56"
+        ],
+        "spent": 273.49,
+        "recv": 2600
+       }
+      ]
+     },
+     "year": {
+      "total": 882,
+      "verdict": "history.avgMonth|{\"amt\":\"€74\"}",
+      "buckets": [
+       {
+        "short": "Nov",
+        "total": 0,
+        "start": "2025-11-01",
+        "end": "2025-11-30",
+        "label": "November 2025",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Dec",
+        "total": 0,
+        "start": "2025-12-01",
+        "end": "2025-12-31",
+        "label": "December 2025",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jan",
+        "total": 0,
+        "start": "2026-01-01",
+        "end": "2026-01-31",
+        "label": "January 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Feb",
+        "total": 0,
+        "start": "2026-02-01",
+        "end": "2026-02-28",
+        "label": "February 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Mar",
+        "total": 0,
+        "start": "2026-03-01",
+        "end": "2026-03-31",
+        "label": "March 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Apr",
+        "total": 0,
+        "start": "2026-04-01",
+        "end": "2026-04-30",
+        "label": "April 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "May",
+        "total": 0,
+        "start": "2026-05-01",
+        "end": "2026-05-31",
+        "label": "May 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jun",
+        "total": 0,
+        "start": "2026-06-01",
+        "end": "2026-06-30",
+        "label": "June 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jul",
+        "total": 168,
+        "start": "2026-07-01",
+        "end": "2026-07-31",
+        "label": "July 2026",
+        "expenses": [
+         "t33",
+         "t32",
+         "t31",
+         "t30",
+         "t29"
+        ],
+        "incomes": [
+         "i53"
+        ],
+        "spent": 168.49,
+        "recv": 2600
+       },
+       {
+        "short": "Aug",
+        "total": 203,
+        "start": "2026-08-01",
+        "end": "2026-08-31",
+        "label": "August 2026",
+        "expenses": [
+         "t39",
+         "t38",
+         "t37",
+         "t36",
+         "t35"
+        ],
+        "incomes": [
+         "i54"
+        ],
+        "spent": 203.49,
+        "recv": 2600
+       },
+       {
+        "short": "Sept",
+        "total": 238,
+        "start": "2026-09-01",
+        "end": "2026-09-30",
+        "label": "September 2026",
+        "expenses": [
+         "t45",
+         "t44",
+         "t43",
+         "t42",
+         "t41"
+        ],
+        "incomes": [
+         "i55"
+        ],
+        "spent": 238.49,
+        "recv": 2600
+       },
+       {
+        "short": "Oct",
+        "total": 273,
+        "start": "2026-10-01",
+        "end": "2026-10-31",
+        "label": "October 2026",
+        "expenses": [
+         "t51",
+         "t50",
+         "t49",
+         "t48",
+         "t47"
+        ],
+        "incomes": [
+         "i56"
+        ],
+        "spent": 273.49,
+        "recv": 2600
+       }
+      ]
+     }
+    },
+    "cycles": {
+     "labels": [
+      "Jul 1",
+      "Aug 1",
+      "Sept 1",
+      "history.current"
+     ],
+     "spent": [
+      948.49,
+      983.49,
+      1018.49,
+      1053.49
+     ],
+     "income": [
+      2600,
+      2600,
+      2600,
+      2600
+     ],
+     "outflow": [
+      948,
+      983,
+      1018,
+      1053
+     ],
+     "saved": [
+      1351.51,
+      1316.51,
+      1281.51,
+      1246.51
+     ],
+     "totalSaved": 3949.5299999999997,
+     "savedCount": 3
+    },
+    "compare": {
+     "keys": [
+      "fixed_costs",
+      "groceries",
+      "shopping",
+      "eating_out",
+      "travel",
+      "subscriptions"
+     ],
+     "hidden": [
+      "eating_out",
+      "travel",
+      "subscriptions"
+     ],
+     "series": [
+      [
+       780,
+       780,
+       780,
+       780
+      ],
+      [
+       60,
+       70,
+       80,
+       90
+      ],
+      [
+       30,
+       55,
+       80,
+       105
+      ],
+      [
+       45,
+       45,
+       45,
+       45
+      ],
+      [
+       23,
+       23,
+       23,
+       23
+      ],
+      [
+       11,
+       11,
+       11,
+       11
+      ]
+     ],
+     "verdict": "history.cmp.steady|{\"cat\":\"Fixed costs\",\"amt\":\"€0\"}"
+    }
+   }
+  },
+  {
+   "name": "shortCycles",
+   "today": "2026-10-22",
+   "profile": {
+    "income": 900,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t57",
+     "date": "2026-07-02",
+     "amount": 240,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t58",
+     "date": "2026-07-05",
+     "amount": 180,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t59",
+     "date": "2026-07-09",
+     "amount": 30,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t60",
+     "date": "2026-07-12",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t61",
+     "date": "2026-07-20",
+     "amount": 22.5,
+     "category": "travel",
+     "merchant": "OEBB"
+    },
+    {
+     "id": "t62",
+     "date": "2026-07-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t63",
+     "date": "2026-08-02",
+     "amount": 250,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t64",
+     "date": "2026-08-05",
+     "amount": 180,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t65",
+     "date": "2026-08-09",
+     "amount": 55,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t66",
+     "date": "2026-08-12",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t67",
+     "date": "2026-08-20",
+     "amount": 22.5,
+     "category": "travel",
+     "merchant": "OEBB"
+    },
+    {
+     "id": "t68",
+     "date": "2026-08-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t69",
+     "date": "2026-09-02",
+     "amount": 260,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t70",
+     "date": "2026-09-05",
+     "amount": 180,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t71",
+     "date": "2026-09-09",
+     "amount": 80,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t72",
+     "date": "2026-09-12",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t73",
+     "date": "2026-09-20",
+     "amount": 22.5,
+     "category": "travel",
+     "merchant": "OEBB"
+    },
+    {
+     "id": "t74",
+     "date": "2026-09-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t75",
+     "date": "2026-10-02",
+     "amount": 270,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t76",
+     "date": "2026-10-05",
+     "amount": 180,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t77",
+     "date": "2026-10-09",
+     "amount": 105,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t78",
+     "date": "2026-10-12",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t79",
+     "date": "2026-10-20",
+     "amount": 22.5,
+     "category": "travel",
+     "merchant": "OEBB"
+    },
+    {
+     "id": "t80",
+     "date": "2026-10-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    }
+   ],
+   "inc": [
+    {
+     "id": "i81",
+     "date": "2026-07-01",
+     "amount": 900,
+     "label": "Salary"
+    },
+    {
+     "id": "i82",
+     "date": "2026-08-01",
+     "amount": 900,
+     "label": "Salary"
+    },
+    {
+     "id": "i83",
+     "date": "2026-09-01",
+     "amount": 900,
+     "label": "Salary"
+    },
+    {
+     "id": "i84",
+     "date": "2026-10-01",
+     "amount": 900,
+     "label": "Salary"
+    }
+   ],
+   "expect": {
+    "ranges": {
+     "week": {
+      "total": 23,
+      "verdict": "history.avgDay|{\"amt\":\"€3\"}",
+      "buckets": [
+       {
+        "short": "Fri",
+        "total": 0,
+        "start": "2026-10-16",
+        "end": "2026-10-16",
+        "label": "Friday, 16 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Sat",
+        "total": 0,
+        "start": "2026-10-17",
+        "end": "2026-10-17",
+        "label": "Saturday, 17 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Sun",
+        "total": 0,
+        "start": "2026-10-18",
+        "end": "2026-10-18",
+        "label": "Sunday, 18 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Mon",
+        "total": 0,
+        "start": "2026-10-19",
+        "end": "2026-10-19",
+        "label": "Monday, 19 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Tue",
+        "total": 23,
+        "start": "2026-10-20",
+        "end": "2026-10-20",
+        "label": "Tuesday, 20 October",
+        "expenses": [
+         "t79"
+        ],
+        "incomes": [],
+        "spent": 22.5,
+        "recv": 0
+       },
+       {
+        "short": "Wed",
+        "total": 0,
+        "start": "2026-10-21",
+        "end": "2026-10-21",
+        "label": "Wednesday, 21 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Thu",
+        "total": 0,
+        "start": "2026-10-22",
+        "end": "2026-10-22",
+        "label": "Thursday, 22 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       }
+      ]
+     },
+     "month": {
+      "total": 589,
+      "verdict": "history.avgDay|{\"amt\":\"€20\"}",
+      "buckets": [
+       {
+        "short": "23",
+        "total": 0,
+        "start": "2026-09-23",
+        "end": "2026-09-23",
+        "label": "Wednesday, 23 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "24",
+        "total": 0,
+        "start": "2026-09-24",
+        "end": "2026-09-24",
+        "label": "Thursday, 24 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "25",
+        "total": 0,
+        "start": "2026-09-25",
+        "end": "2026-09-25",
+        "label": "Friday, 25 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "26",
+        "total": 0,
+        "start": "2026-09-26",
+        "end": "2026-09-26",
+        "label": "Saturday, 26 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "27",
+        "total": 0,
+        "start": "2026-09-27",
+        "end": "2026-09-27",
+        "label": "Sunday, 27 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "28",
+        "total": 0,
+        "start": "2026-09-28",
+        "end": "2026-09-28",
+        "label": "Monday, 28 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "29",
+        "total": 0,
+        "start": "2026-09-29",
+        "end": "2026-09-29",
+        "label": "Tuesday, 29 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "30",
+        "total": 0,
+        "start": "2026-09-30",
+        "end": "2026-09-30",
+        "label": "Wednesday, 30 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "1",
+        "total": 0,
+        "start": "2026-10-01",
+        "end": "2026-10-01",
+        "label": "Thursday, 1 October",
+        "expenses": [],
+        "incomes": [
+         "i84"
+        ],
+        "spent": 0,
+        "recv": 900
+       },
+       {
+        "short": "2",
+        "total": 270,
+        "start": "2026-10-02",
+        "end": "2026-10-02",
+        "label": "Friday, 2 October",
+        "expenses": [
+         "t75"
+        ],
+        "incomes": [],
+        "spent": 270,
+        "recv": 0
+       },
+       {
+        "short": "3",
+        "total": 0,
+        "start": "2026-10-03",
+        "end": "2026-10-03",
+        "label": "Saturday, 3 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "4",
+        "total": 0,
+        "start": "2026-10-04",
+        "end": "2026-10-04",
+        "label": "Sunday, 4 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "5",
+        "total": 180,
+        "start": "2026-10-05",
+        "end": "2026-10-05",
+        "label": "Monday, 5 October",
+        "expenses": [
+         "t76"
+        ],
+        "incomes": [],
+        "spent": 180,
+        "recv": 0
+       },
+       {
+        "short": "6",
+        "total": 0,
+        "start": "2026-10-06",
+        "end": "2026-10-06",
+        "label": "Tuesday, 6 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "7",
+        "total": 0,
+        "start": "2026-10-07",
+        "end": "2026-10-07",
+        "label": "Wednesday, 7 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "8",
+        "total": 0,
+        "start": "2026-10-08",
+        "end": "2026-10-08",
+        "label": "Thursday, 8 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "9",
+        "total": 105,
+        "start": "2026-10-09",
+        "end": "2026-10-09",
+        "label": "Friday, 9 October",
+        "expenses": [
+         "t77"
+        ],
+        "incomes": [],
+        "spent": 105,
+        "recv": 0
+       },
+       {
+        "short": "10",
+        "total": 0,
+        "start": "2026-10-10",
+        "end": "2026-10-10",
+        "label": "Saturday, 10 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "11",
+        "total": 0,
+        "start": "2026-10-11",
+        "end": "2026-10-11",
+        "label": "Sunday, 11 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "12",
+        "total": 11,
+        "start": "2026-10-12",
+        "end": "2026-10-12",
+        "label": "Monday, 12 October",
+        "expenses": [
+         "t78"
+        ],
+        "incomes": [],
+        "spent": 10.99,
+        "recv": 0
+       },
+       {
+        "short": "13",
+        "total": 0,
+        "start": "2026-10-13",
+        "end": "2026-10-13",
+        "label": "Tuesday, 13 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "14",
+        "total": 0,
+        "start": "2026-10-14",
+        "end": "2026-10-14",
+        "label": "Wednesday, 14 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "15",
+        "total": 0,
+        "start": "2026-10-15",
+        "end": "2026-10-15",
+        "label": "Thursday, 15 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "16",
+        "total": 0,
+        "start": "2026-10-16",
+        "end": "2026-10-16",
+        "label": "Friday, 16 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "17",
+        "total": 0,
+        "start": "2026-10-17",
+        "end": "2026-10-17",
+        "label": "Saturday, 17 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "18",
+        "total": 0,
+        "start": "2026-10-18",
+        "end": "2026-10-18",
+        "label": "Sunday, 18 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "19",
+        "total": 0,
+        "start": "2026-10-19",
+        "end": "2026-10-19",
+        "label": "Monday, 19 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "20",
+        "total": 23,
+        "start": "2026-10-20",
+        "end": "2026-10-20",
+        "label": "Tuesday, 20 October",
+        "expenses": [
+         "t79"
+        ],
+        "incomes": [],
+        "spent": 22.5,
+        "recv": 0
+       },
+       {
+        "short": "21",
+        "total": 0,
+        "start": "2026-10-21",
+        "end": "2026-10-21",
+        "label": "Wednesday, 21 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "22",
+        "total": 0,
+        "start": "2026-10-22",
+        "end": "2026-10-22",
+        "label": "Thursday, 22 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       }
+      ]
+     },
+     "6m": {
+      "total": 2142,
+      "verdict": "history.avgMonth|{\"amt\":\"€357\"}",
+      "buckets": [
+       {
+        "short": "May",
+        "total": 0,
+        "start": "2026-05-01",
+        "end": "2026-05-31",
+        "label": "May 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jun",
+        "total": 0,
+        "start": "2026-06-01",
+        "end": "2026-06-30",
+        "label": "June 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jul",
+        "total": 483,
+        "start": "2026-07-01",
+        "end": "2026-07-31",
+        "label": "July 2026",
+        "expenses": [
+         "t61",
+         "t60",
+         "t59",
+         "t58",
+         "t57"
+        ],
+        "incomes": [
+         "i81"
+        ],
+        "spent": 483.49,
+        "recv": 900
+       },
+       {
+        "short": "Aug",
+        "total": 518,
+        "start": "2026-08-01",
+        "end": "2026-08-31",
+        "label": "August 2026",
+        "expenses": [
+         "t67",
+         "t66",
+         "t65",
+         "t64",
+         "t63"
+        ],
+        "incomes": [
+         "i82"
+        ],
+        "spent": 518.49,
+        "recv": 900
+       },
+       {
+        "short": "Sept",
+        "total": 553,
+        "start": "2026-09-01",
+        "end": "2026-09-30",
+        "label": "September 2026",
+        "expenses": [
+         "t73",
+         "t72",
+         "t71",
+         "t70",
+         "t69"
+        ],
+        "incomes": [
+         "i83"
+        ],
+        "spent": 553.49,
+        "recv": 900
+       },
+       {
+        "short": "Oct",
+        "total": 588,
+        "start": "2026-10-01",
+        "end": "2026-10-31",
+        "label": "October 2026",
+        "expenses": [
+         "t79",
+         "t78",
+         "t77",
+         "t76",
+         "t75"
+        ],
+        "incomes": [
+         "i84"
+        ],
+        "spent": 588.49,
+        "recv": 900
+       }
+      ]
+     },
+     "year": {
+      "total": 2142,
+      "verdict": "history.avgMonth|{\"amt\":\"€179\"}",
+      "buckets": [
+       {
+        "short": "Nov",
+        "total": 0,
+        "start": "2025-11-01",
+        "end": "2025-11-30",
+        "label": "November 2025",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Dec",
+        "total": 0,
+        "start": "2025-12-01",
+        "end": "2025-12-31",
+        "label": "December 2025",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jan",
+        "total": 0,
+        "start": "2026-01-01",
+        "end": "2026-01-31",
+        "label": "January 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Feb",
+        "total": 0,
+        "start": "2026-02-01",
+        "end": "2026-02-28",
+        "label": "February 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Mar",
+        "total": 0,
+        "start": "2026-03-01",
+        "end": "2026-03-31",
+        "label": "March 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Apr",
+        "total": 0,
+        "start": "2026-04-01",
+        "end": "2026-04-30",
+        "label": "April 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "May",
+        "total": 0,
+        "start": "2026-05-01",
+        "end": "2026-05-31",
+        "label": "May 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jun",
+        "total": 0,
+        "start": "2026-06-01",
+        "end": "2026-06-30",
+        "label": "June 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jul",
+        "total": 483,
+        "start": "2026-07-01",
+        "end": "2026-07-31",
+        "label": "July 2026",
+        "expenses": [
+         "t61",
+         "t60",
+         "t59",
+         "t58",
+         "t57"
+        ],
+        "incomes": [
+         "i81"
+        ],
+        "spent": 483.49,
+        "recv": 900
+       },
+       {
+        "short": "Aug",
+        "total": 518,
+        "start": "2026-08-01",
+        "end": "2026-08-31",
+        "label": "August 2026",
+        "expenses": [
+         "t67",
+         "t66",
+         "t65",
+         "t64",
+         "t63"
+        ],
+        "incomes": [
+         "i82"
+        ],
+        "spent": 518.49,
+        "recv": 900
+       },
+       {
+        "short": "Sept",
+        "total": 553,
+        "start": "2026-09-01",
+        "end": "2026-09-30",
+        "label": "September 2026",
+        "expenses": [
+         "t73",
+         "t72",
+         "t71",
+         "t70",
+         "t69"
+        ],
+        "incomes": [
+         "i83"
+        ],
+        "spent": 553.49,
+        "recv": 900
+       },
+       {
+        "short": "Oct",
+        "total": 588,
+        "start": "2026-10-01",
+        "end": "2026-10-31",
+        "label": "October 2026",
+        "expenses": [
+         "t79",
+         "t78",
+         "t77",
+         "t76",
+         "t75"
+        ],
+        "incomes": [
+         "i84"
+        ],
+        "spent": 588.49,
+        "recv": 900
+       }
+      ]
+     }
+    },
+    "cycles": {
+     "labels": [
+      "Jul 1",
+      "Aug 1",
+      "Sept 1",
+      "history.current"
+     ],
+     "spent": [
+      483.49,
+      518.49,
+      553.49,
+      588.49
+     ],
+     "income": [
+      900,
+      900,
+      900,
+      900
+     ],
+     "outflow": [
+      1263,
+      1298,
+      1333,
+      1368
+     ],
+     "saved": [
+      -663.49,
+      -698.49,
+      -733.49,
+      -768.49
+     ],
+     "totalSaved": -2095.4700000000003,
+     "savedCount": 3
+    },
+    "compare": {
+     "keys": [
+      "groceries",
+      "eating_out",
+      "shopping",
+      "travel",
+      "subscriptions"
+     ],
+     "hidden": [
+      "travel",
+      "subscriptions"
+     ],
+     "series": [
+      [
+       240,
+       250,
+       260,
+       270
+      ],
+      [
+       180,
+       180,
+       180,
+       180
+      ],
+      [
+       30,
+       55,
+       80,
+       105
+      ],
+      [
+       23,
+       23,
+       23,
+       23
+      ],
+      [
+       11,
+       11,
+       11,
+       11
+      ]
+     ],
+     "verdict": "history.cmp.steady|{\"cat\":\"Groceries\",\"amt\":\"€10\"}"
+    }
+   }
+  },
+  {
+   "name": "cycleDay15",
+   "today": "2026-10-03",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 15,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t85",
+     "date": "2026-06-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t86",
+     "date": "2026-06-05",
+     "amount": 45,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t87",
+     "date": "2026-06-09",
+     "amount": 30,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t88",
+     "date": "2026-06-12",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t89",
+     "date": "2026-06-20",
+     "amount": 22.5,
+     "category": "travel",
+     "merchant": "OEBB"
+    },
+    {
+     "id": "t90",
+     "date": "2026-06-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t91",
+     "date": "2026-07-02",
+     "amount": 70,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t92",
+     "date": "2026-07-05",
+     "amount": 45,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t93",
+     "date": "2026-07-09",
+     "amount": 55,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t94",
+     "date": "2026-07-12",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t95",
+     "date": "2026-07-20",
+     "amount": 22.5,
+     "category": "travel",
+     "merchant": "OEBB"
+    },
+    {
+     "id": "t96",
+     "date": "2026-07-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t97",
+     "date": "2026-08-02",
+     "amount": 80,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t98",
+     "date": "2026-08-05",
+     "amount": 45,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t99",
+     "date": "2026-08-09",
+     "amount": 80,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t100",
+     "date": "2026-08-12",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t101",
+     "date": "2026-08-20",
+     "amount": 22.5,
+     "category": "travel",
+     "merchant": "OEBB"
+    },
+    {
+     "id": "t102",
+     "date": "2026-08-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t103",
+     "date": "2026-09-02",
+     "amount": 90,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t104",
+     "date": "2026-09-05",
+     "amount": 45,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t105",
+     "date": "2026-09-09",
+     "amount": 105,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t106",
+     "date": "2026-09-12",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t107",
+     "date": "2026-09-20",
+     "amount": 22.5,
+     "category": "travel",
+     "merchant": "OEBB"
+    },
+    {
+     "id": "t108",
+     "date": "2026-09-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t109",
+     "date": "2026-10-02",
+     "amount": 12,
+     "category": "gaming",
+     "merchant": "Steam"
+    }
+   ],
+   "inc": [
+    {
+     "id": "i110",
+     "date": "2026-06-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i111",
+     "date": "2026-07-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i112",
+     "date": "2026-08-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i113",
+     "date": "2026-09-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i114",
+     "date": "2026-09-30",
+     "amount": 40,
+     "label": "Refund",
+     "excluded": true
+    }
+   ],
+   "expect": {
+    "ranges": {
+     "week": {
+      "total": 12,
+      "verdict": "history.avgDay|{\"amt\":\"€2\"}",
+      "buckets": [
+       {
+        "short": "Sun",
+        "total": 0,
+        "start": "2026-09-27",
+        "end": "2026-09-27",
+        "label": "Sunday, 27 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Mon",
+        "total": 0,
+        "start": "2026-09-28",
+        "end": "2026-09-28",
+        "label": "Monday, 28 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Tue",
+        "total": 0,
+        "start": "2026-09-29",
+        "end": "2026-09-29",
+        "label": "Tuesday, 29 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Wed",
+        "total": 0,
+        "start": "2026-09-30",
+        "end": "2026-09-30",
+        "label": "Wednesday, 30 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Thu",
+        "total": 0,
+        "start": "2026-10-01",
+        "end": "2026-10-01",
+        "label": "Thursday, 1 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Fri",
+        "total": 12,
+        "start": "2026-10-02",
+        "end": "2026-10-02",
+        "label": "Friday, 2 October",
+        "expenses": [
+         "t109"
+        ],
+        "incomes": [],
+        "spent": 12,
+        "recv": 0
+       },
+       {
+        "short": "Sat",
+        "total": 0,
+        "start": "2026-10-03",
+        "end": "2026-10-03",
+        "label": "Saturday, 3 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       }
+      ]
+     },
+     "month": {
+      "total": 196,
+      "verdict": "history.avgDay|{\"amt\":\"€7\"}",
+      "buckets": [
+       {
+        "short": "4",
+        "total": 0,
+        "start": "2026-09-04",
+        "end": "2026-09-04",
+        "label": "Friday, 4 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "5",
+        "total": 45,
+        "start": "2026-09-05",
+        "end": "2026-09-05",
+        "label": "Saturday, 5 September",
+        "expenses": [
+         "t104"
+        ],
+        "incomes": [],
+        "spent": 45,
+        "recv": 0
+       },
+       {
+        "short": "6",
+        "total": 0,
+        "start": "2026-09-06",
+        "end": "2026-09-06",
+        "label": "Sunday, 6 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "7",
+        "total": 0,
+        "start": "2026-09-07",
+        "end": "2026-09-07",
+        "label": "Monday, 7 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "8",
+        "total": 0,
+        "start": "2026-09-08",
+        "end": "2026-09-08",
+        "label": "Tuesday, 8 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "9",
+        "total": 105,
+        "start": "2026-09-09",
+        "end": "2026-09-09",
+        "label": "Wednesday, 9 September",
+        "expenses": [
+         "t105"
+        ],
+        "incomes": [],
+        "spent": 105,
+        "recv": 0
+       },
+       {
+        "short": "10",
+        "total": 0,
+        "start": "2026-09-10",
+        "end": "2026-09-10",
+        "label": "Thursday, 10 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "11",
+        "total": 0,
+        "start": "2026-09-11",
+        "end": "2026-09-11",
+        "label": "Friday, 11 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "12",
+        "total": 11,
+        "start": "2026-09-12",
+        "end": "2026-09-12",
+        "label": "Saturday, 12 September",
+        "expenses": [
+         "t106"
+        ],
+        "incomes": [],
+        "spent": 10.99,
+        "recv": 0
+       },
+       {
+        "short": "13",
+        "total": 0,
+        "start": "2026-09-13",
+        "end": "2026-09-13",
+        "label": "Sunday, 13 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "14",
+        "total": 0,
+        "start": "2026-09-14",
+        "end": "2026-09-14",
+        "label": "Monday, 14 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "15",
+        "total": 0,
+        "start": "2026-09-15",
+        "end": "2026-09-15",
+        "label": "Tuesday, 15 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "16",
+        "total": 0,
+        "start": "2026-09-16",
+        "end": "2026-09-16",
+        "label": "Wednesday, 16 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "17",
+        "total": 0,
+        "start": "2026-09-17",
+        "end": "2026-09-17",
+        "label": "Thursday, 17 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "18",
+        "total": 0,
+        "start": "2026-09-18",
+        "end": "2026-09-18",
+        "label": "Friday, 18 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "19",
+        "total": 0,
+        "start": "2026-09-19",
+        "end": "2026-09-19",
+        "label": "Saturday, 19 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "20",
+        "total": 23,
+        "start": "2026-09-20",
+        "end": "2026-09-20",
+        "label": "Sunday, 20 September",
+        "expenses": [
+         "t107"
+        ],
+        "incomes": [],
+        "spent": 22.5,
+        "recv": 0
+       },
+       {
+        "short": "21",
+        "total": 0,
+        "start": "2026-09-21",
+        "end": "2026-09-21",
+        "label": "Monday, 21 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "22",
+        "total": 0,
+        "start": "2026-09-22",
+        "end": "2026-09-22",
+        "label": "Tuesday, 22 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "23",
+        "total": 0,
+        "start": "2026-09-23",
+        "end": "2026-09-23",
+        "label": "Wednesday, 23 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "24",
+        "total": 0,
+        "start": "2026-09-24",
+        "end": "2026-09-24",
+        "label": "Thursday, 24 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "25",
+        "total": 0,
+        "start": "2026-09-25",
+        "end": "2026-09-25",
+        "label": "Friday, 25 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "26",
+        "total": 0,
+        "start": "2026-09-26",
+        "end": "2026-09-26",
+        "label": "Saturday, 26 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "27",
+        "total": 0,
+        "start": "2026-09-27",
+        "end": "2026-09-27",
+        "label": "Sunday, 27 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "28",
+        "total": 0,
+        "start": "2026-09-28",
+        "end": "2026-09-28",
+        "label": "Monday, 28 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "29",
+        "total": 0,
+        "start": "2026-09-29",
+        "end": "2026-09-29",
+        "label": "Tuesday, 29 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "30",
+        "total": 0,
+        "start": "2026-09-30",
+        "end": "2026-09-30",
+        "label": "Wednesday, 30 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "1",
+        "total": 0,
+        "start": "2026-10-01",
+        "end": "2026-10-01",
+        "label": "Thursday, 1 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "2",
+        "total": 12,
+        "start": "2026-10-02",
+        "end": "2026-10-02",
+        "label": "Friday, 2 October",
+        "expenses": [
+         "t109"
+        ],
+        "incomes": [],
+        "spent": 12,
+        "recv": 0
+       },
+       {
+        "short": "3",
+        "total": 0,
+        "start": "2026-10-03",
+        "end": "2026-10-03",
+        "label": "Saturday, 3 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       }
+      ]
+     },
+     "6m": {
+      "total": 894,
+      "verdict": "history.avgMonth|{\"amt\":\"€149\"}",
+      "buckets": [
+       {
+        "short": "May",
+        "total": 0,
+        "start": "2026-05-01",
+        "end": "2026-05-31",
+        "label": "May 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jun",
+        "total": 168,
+        "start": "2026-06-01",
+        "end": "2026-06-30",
+        "label": "June 2026",
+        "expenses": [
+         "t89",
+         "t88",
+         "t87",
+         "t86",
+         "t85"
+        ],
+        "incomes": [
+         "i110"
+        ],
+        "spent": 168.49,
+        "recv": 2600
+       },
+       {
+        "short": "Jul",
+        "total": 203,
+        "start": "2026-07-01",
+        "end": "2026-07-31",
+        "label": "July 2026",
+        "expenses": [
+         "t95",
+         "t94",
+         "t93",
+         "t92",
+         "t91"
+        ],
+        "incomes": [
+         "i111"
+        ],
+        "spent": 203.49,
+        "recv": 2600
+       },
+       {
+        "short": "Aug",
+        "total": 238,
+        "start": "2026-08-01",
+        "end": "2026-08-31",
+        "label": "August 2026",
+        "expenses": [
+         "t101",
+         "t100",
+         "t99",
+         "t98",
+         "t97"
+        ],
+        "incomes": [
+         "i112"
+        ],
+        "spent": 238.49,
+        "recv": 2600
+       },
+       {
+        "short": "Sept",
+        "total": 273,
+        "start": "2026-09-01",
+        "end": "2026-09-30",
+        "label": "September 2026",
+        "expenses": [
+         "t107",
+         "t106",
+         "t105",
+         "t104",
+         "t103"
+        ],
+        "incomes": [
+         "i113"
+        ],
+        "spent": 273.49,
+        "recv": 2600
+       },
+       {
+        "short": "Oct",
+        "total": 12,
+        "start": "2026-10-01",
+        "end": "2026-10-31",
+        "label": "October 2026",
+        "expenses": [
+         "t109"
+        ],
+        "incomes": [],
+        "spent": 12,
+        "recv": 0
+       }
+      ]
+     },
+     "year": {
+      "total": 894,
+      "verdict": "history.avgMonth|{\"amt\":\"€75\"}",
+      "buckets": [
+       {
+        "short": "Nov",
+        "total": 0,
+        "start": "2025-11-01",
+        "end": "2025-11-30",
+        "label": "November 2025",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Dec",
+        "total": 0,
+        "start": "2025-12-01",
+        "end": "2025-12-31",
+        "label": "December 2025",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jan",
+        "total": 0,
+        "start": "2026-01-01",
+        "end": "2026-01-31",
+        "label": "January 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Feb",
+        "total": 0,
+        "start": "2026-02-01",
+        "end": "2026-02-28",
+        "label": "February 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Mar",
+        "total": 0,
+        "start": "2026-03-01",
+        "end": "2026-03-31",
+        "label": "March 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Apr",
+        "total": 0,
+        "start": "2026-04-01",
+        "end": "2026-04-30",
+        "label": "April 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "May",
+        "total": 0,
+        "start": "2026-05-01",
+        "end": "2026-05-31",
+        "label": "May 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jun",
+        "total": 168,
+        "start": "2026-06-01",
+        "end": "2026-06-30",
+        "label": "June 2026",
+        "expenses": [
+         "t89",
+         "t88",
+         "t87",
+         "t86",
+         "t85"
+        ],
+        "incomes": [
+         "i110"
+        ],
+        "spent": 168.49,
+        "recv": 2600
+       },
+       {
+        "short": "Jul",
+        "total": 203,
+        "start": "2026-07-01",
+        "end": "2026-07-31",
+        "label": "July 2026",
+        "expenses": [
+         "t95",
+         "t94",
+         "t93",
+         "t92",
+         "t91"
+        ],
+        "incomes": [
+         "i111"
+        ],
+        "spent": 203.49,
+        "recv": 2600
+       },
+       {
+        "short": "Aug",
+        "total": 238,
+        "start": "2026-08-01",
+        "end": "2026-08-31",
+        "label": "August 2026",
+        "expenses": [
+         "t101",
+         "t100",
+         "t99",
+         "t98",
+         "t97"
+        ],
+        "incomes": [
+         "i112"
+        ],
+        "spent": 238.49,
+        "recv": 2600
+       },
+       {
+        "short": "Sept",
+        "total": 273,
+        "start": "2026-09-01",
+        "end": "2026-09-30",
+        "label": "September 2026",
+        "expenses": [
+         "t107",
+         "t106",
+         "t105",
+         "t104",
+         "t103"
+        ],
+        "incomes": [
+         "i113"
+        ],
+        "spent": 273.49,
+        "recv": 2600
+       },
+       {
+        "short": "Oct",
+        "total": 12,
+        "start": "2026-10-01",
+        "end": "2026-10-31",
+        "label": "October 2026",
+        "expenses": [
+         "t109"
+        ],
+        "incomes": [],
+        "spent": 12,
+        "recv": 0
+       }
+      ]
+     }
+    },
+    "cycles": {
+     "labels": [
+      "Jun 15",
+      "Jul 15",
+      "Aug 15",
+      "history.current"
+     ],
+     "spent": [
+      203.49,
+      238.49,
+      273.49,
+      34.5
+     ],
+     "income": [
+      2600,
+      2600,
+      2600,
+      0
+     ],
+     "outflow": [
+      983,
+      1018,
+      1053,
+      815
+     ],
+     "saved": [
+      1316.51,
+      1281.51,
+      1246.51,
+      -1114.5
+     ],
+     "totalSaved": 3844.5299999999997,
+     "savedCount": 3
+    },
+    "compare": {
+     "keys": [
+      "groceries",
+      "shopping",
+      "eating_out",
+      "travel",
+      "subscriptions",
+      "gaming"
+     ],
+     "hidden": [
+      "travel",
+      "subscriptions",
+      "gaming"
+     ],
+     "series": [
+      [
+       70,
+       80,
+       90,
+       0
+      ],
+      [
+       55,
+       80,
+       105,
+       0
+      ],
+      [
+       45,
+       45,
+       45,
+       0
+      ],
+      [
+       23,
+       23,
+       23,
+       23
+      ],
+      [
+       11,
+       11,
+       11,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       12
+      ]
+     ],
+     "verdict": "history.cmp.up|{\"cat\":\"Groceries\",\"amt\":\"€10\"}"
+    }
+   }
+  },
+  {
+   "name": "yearWrap",
+   "today": "2026-02-03",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t115",
+     "date": "2025-11-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t116",
+     "date": "2025-11-05",
+     "amount": 45,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t117",
+     "date": "2025-11-09",
+     "amount": 30,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t118",
+     "date": "2025-11-12",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t119",
+     "date": "2025-11-20",
+     "amount": 22.5,
+     "category": "travel",
+     "merchant": "OEBB"
+    },
+    {
+     "id": "t120",
+     "date": "2025-11-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t121",
+     "date": "2025-12-02",
+     "amount": 70,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t122",
+     "date": "2025-12-05",
+     "amount": 45,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t123",
+     "date": "2025-12-09",
+     "amount": 55,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t124",
+     "date": "2025-12-12",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t125",
+     "date": "2025-12-20",
+     "amount": 22.5,
+     "category": "travel",
+     "merchant": "OEBB"
+    },
+    {
+     "id": "t126",
+     "date": "2025-12-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t127",
+     "date": "2026-01-02",
+     "amount": 80,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t128",
+     "date": "2026-01-05",
+     "amount": 45,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t129",
+     "date": "2026-01-09",
+     "amount": 80,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t130",
+     "date": "2026-01-12",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t131",
+     "date": "2026-01-20",
+     "amount": 22.5,
+     "category": "travel",
+     "merchant": "OEBB"
+    },
+    {
+     "id": "t132",
+     "date": "2026-01-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t133",
+     "date": "2026-02-01",
+     "amount": 19.9,
+     "category": "gifting",
+     "merchant": "Thalia"
+    },
+    {
+     "id": "t134",
+     "date": "2025-03-15",
+     "amount": 70,
+     "category": "fitness",
+     "merchant": "McFit"
+    }
+   ],
+   "inc": [
+    {
+     "id": "i135",
+     "date": "2025-11-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i136",
+     "date": "2025-12-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i137",
+     "date": "2026-01-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i138",
+     "date": "2026-02-01",
+     "amount": 2600,
+     "label": "Salary"
+    }
+   ],
+   "expect": {
+    "ranges": {
+     "week": {
+      "total": 20,
+      "verdict": "history.avgDay|{\"amt\":\"€3\"}",
+      "buckets": [
+       {
+        "short": "Wed",
+        "total": 0,
+        "start": "2026-01-28",
+        "end": "2026-01-28",
+        "label": "Wednesday, 28 January",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Thu",
+        "total": 0,
+        "start": "2026-01-29",
+        "end": "2026-01-29",
+        "label": "Thursday, 29 January",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Fri",
+        "total": 0,
+        "start": "2026-01-30",
+        "end": "2026-01-30",
+        "label": "Friday, 30 January",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Sat",
+        "total": 0,
+        "start": "2026-01-31",
+        "end": "2026-01-31",
+        "label": "Saturday, 31 January",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Sun",
+        "total": 20,
+        "start": "2026-02-01",
+        "end": "2026-02-01",
+        "label": "Sunday, 1 February",
+        "expenses": [
+         "t133"
+        ],
+        "incomes": [
+         "i138"
+        ],
+        "spent": 19.9,
+        "recv": 2600
+       },
+       {
+        "short": "Mon",
+        "total": 0,
+        "start": "2026-02-02",
+        "end": "2026-02-02",
+        "label": "Monday, 2 February",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Tue",
+        "total": 0,
+        "start": "2026-02-03",
+        "end": "2026-02-03",
+        "label": "Tuesday, 3 February",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       }
+      ]
+     },
+     "month": {
+      "total": 179,
+      "verdict": "history.avgDay|{\"amt\":\"€6\"}",
+      "buckets": [
+       {
+        "short": "5",
+        "total": 45,
+        "start": "2026-01-05",
+        "end": "2026-01-05",
+        "label": "Monday, 5 January",
+        "expenses": [
+         "t128"
+        ],
+        "incomes": [],
+        "spent": 45,
+        "recv": 0
+       },
+       {
+        "short": "6",
+        "total": 0,
+        "start": "2026-01-06",
+        "end": "2026-01-06",
+        "label": "Tuesday, 6 January",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "7",
+        "total": 0,
+        "start": "2026-01-07",
+        "end": "2026-01-07",
+        "label": "Wednesday, 7 January",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "8",
+        "total": 0,
+        "start": "2026-01-08",
+        "end": "2026-01-08",
+        "label": "Thursday, 8 January",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "9",
+        "total": 80,
+        "start": "2026-01-09",
+        "end": "2026-01-09",
+        "label": "Friday, 9 January",
+        "expenses": [
+         "t129"
+        ],
+        "incomes": [],
+        "spent": 80,
+        "recv": 0
+       },
+       {
+        "short": "10",
+        "total": 0,
+        "start": "2026-01-10",
+        "end": "2026-01-10",
+        "label": "Saturday, 10 January",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "11",
+        "total": 0,
+        "start": "2026-01-11",
+        "end": "2026-01-11",
+        "label": "Sunday, 11 January",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "12",
+        "total": 11,
+        "start": "2026-01-12",
+        "end": "2026-01-12",
+        "label": "Monday, 12 January",
+        "expenses": [
+         "t130"
+        ],
+        "incomes": [],
+        "spent": 10.99,
+        "recv": 0
+       },
+       {
+        "short": "13",
+        "total": 0,
+        "start": "2026-01-13",
+        "end": "2026-01-13",
+        "label": "Tuesday, 13 January",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "14",
+        "total": 0,
+        "start": "2026-01-14",
+        "end": "2026-01-14",
+        "label": "Wednesday, 14 January",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "15",
+        "total": 0,
+        "start": "2026-01-15",
+        "end": "2026-01-15",
+        "label": "Thursday, 15 January",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "16",
+        "total": 0,
+        "start": "2026-01-16",
+        "end": "2026-01-16",
+        "label": "Friday, 16 January",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "17",
+        "total": 0,
+        "start": "2026-01-17",
+        "end": "2026-01-17",
+        "label": "Saturday, 17 January",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "18",
+        "total": 0,
+        "start": "2026-01-18",
+        "end": "2026-01-18",
+        "label": "Sunday, 18 January",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "19",
+        "total": 0,
+        "start": "2026-01-19",
+        "end": "2026-01-19",
+        "label": "Monday, 19 January",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "20",
+        "total": 23,
+        "start": "2026-01-20",
+        "end": "2026-01-20",
+        "label": "Tuesday, 20 January",
+        "expenses": [
+         "t131"
+        ],
+        "incomes": [],
+        "spent": 22.5,
+        "recv": 0
+       },
+       {
+        "short": "21",
+        "total": 0,
+        "start": "2026-01-21",
+        "end": "2026-01-21",
+        "label": "Wednesday, 21 January",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "22",
+        "total": 0,
+        "start": "2026-01-22",
+        "end": "2026-01-22",
+        "label": "Thursday, 22 January",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "23",
+        "total": 0,
+        "start": "2026-01-23",
+        "end": "2026-01-23",
+        "label": "Friday, 23 January",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "24",
+        "total": 0,
+        "start": "2026-01-24",
+        "end": "2026-01-24",
+        "label": "Saturday, 24 January",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "25",
+        "total": 0,
+        "start": "2026-01-25",
+        "end": "2026-01-25",
+        "label": "Sunday, 25 January",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "26",
+        "total": 0,
+        "start": "2026-01-26",
+        "end": "2026-01-26",
+        "label": "Monday, 26 January",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "27",
+        "total": 0,
+        "start": "2026-01-27",
+        "end": "2026-01-27",
+        "label": "Tuesday, 27 January",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "28",
+        "total": 0,
+        "start": "2026-01-28",
+        "end": "2026-01-28",
+        "label": "Wednesday, 28 January",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "29",
+        "total": 0,
+        "start": "2026-01-29",
+        "end": "2026-01-29",
+        "label": "Thursday, 29 January",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "30",
+        "total": 0,
+        "start": "2026-01-30",
+        "end": "2026-01-30",
+        "label": "Friday, 30 January",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "31",
+        "total": 0,
+        "start": "2026-01-31",
+        "end": "2026-01-31",
+        "label": "Saturday, 31 January",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "1",
+        "total": 20,
+        "start": "2026-02-01",
+        "end": "2026-02-01",
+        "label": "Sunday, 1 February",
+        "expenses": [
+         "t133"
+        ],
+        "incomes": [
+         "i138"
+        ],
+        "spent": 19.9,
+        "recv": 2600
+       },
+       {
+        "short": "2",
+        "total": 0,
+        "start": "2026-02-02",
+        "end": "2026-02-02",
+        "label": "Monday, 2 February",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "3",
+        "total": 0,
+        "start": "2026-02-03",
+        "end": "2026-02-03",
+        "label": "Tuesday, 3 February",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       }
+      ]
+     },
+     "6m": {
+      "total": 629,
+      "verdict": "history.avgMonth|{\"amt\":\"€105\"}",
+      "buckets": [
+       {
+        "short": "Sept",
+        "total": 0,
+        "start": "2025-09-01",
+        "end": "2025-09-30",
+        "label": "September 2025",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Oct",
+        "total": 0,
+        "start": "2025-10-01",
+        "end": "2025-10-31",
+        "label": "October 2025",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Nov",
+        "total": 168,
+        "start": "2025-11-01",
+        "end": "2025-11-30",
+        "label": "November 2025",
+        "expenses": [
+         "t119",
+         "t118",
+         "t117",
+         "t116",
+         "t115"
+        ],
+        "incomes": [
+         "i135"
+        ],
+        "spent": 168.49,
+        "recv": 2600
+       },
+       {
+        "short": "Dec",
+        "total": 203,
+        "start": "2025-12-01",
+        "end": "2025-12-31",
+        "label": "December 2025",
+        "expenses": [
+         "t125",
+         "t124",
+         "t123",
+         "t122",
+         "t121"
+        ],
+        "incomes": [
+         "i136"
+        ],
+        "spent": 203.49,
+        "recv": 2600
+       },
+       {
+        "short": "Jan",
+        "total": 238,
+        "start": "2026-01-01",
+        "end": "2026-01-31",
+        "label": "January 2026",
+        "expenses": [
+         "t131",
+         "t130",
+         "t129",
+         "t128",
+         "t127"
+        ],
+        "incomes": [
+         "i137"
+        ],
+        "spent": 238.49,
+        "recv": 2600
+       },
+       {
+        "short": "Feb",
+        "total": 20,
+        "start": "2026-02-01",
+        "end": "2026-02-28",
+        "label": "February 2026",
+        "expenses": [
+         "t133"
+        ],
+        "incomes": [
+         "i138"
+        ],
+        "spent": 19.9,
+        "recv": 2600
+       }
+      ]
+     },
+     "year": {
+      "total": 699,
+      "verdict": "history.avgMonth|{\"amt\":\"€58\"}",
+      "buckets": [
+       {
+        "short": "Mar",
+        "total": 70,
+        "start": "2025-03-01",
+        "end": "2025-03-31",
+        "label": "March 2025",
+        "expenses": [
+         "t134"
+        ],
+        "incomes": [],
+        "spent": 70,
+        "recv": 0
+       },
+       {
+        "short": "Apr",
+        "total": 0,
+        "start": "2025-04-01",
+        "end": "2025-04-30",
+        "label": "April 2025",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "May",
+        "total": 0,
+        "start": "2025-05-01",
+        "end": "2025-05-31",
+        "label": "May 2025",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jun",
+        "total": 0,
+        "start": "2025-06-01",
+        "end": "2025-06-30",
+        "label": "June 2025",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jul",
+        "total": 0,
+        "start": "2025-07-01",
+        "end": "2025-07-31",
+        "label": "July 2025",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Aug",
+        "total": 0,
+        "start": "2025-08-01",
+        "end": "2025-08-31",
+        "label": "August 2025",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Sept",
+        "total": 0,
+        "start": "2025-09-01",
+        "end": "2025-09-30",
+        "label": "September 2025",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Oct",
+        "total": 0,
+        "start": "2025-10-01",
+        "end": "2025-10-31",
+        "label": "October 2025",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Nov",
+        "total": 168,
+        "start": "2025-11-01",
+        "end": "2025-11-30",
+        "label": "November 2025",
+        "expenses": [
+         "t119",
+         "t118",
+         "t117",
+         "t116",
+         "t115"
+        ],
+        "incomes": [
+         "i135"
+        ],
+        "spent": 168.49,
+        "recv": 2600
+       },
+       {
+        "short": "Dec",
+        "total": 203,
+        "start": "2025-12-01",
+        "end": "2025-12-31",
+        "label": "December 2025",
+        "expenses": [
+         "t125",
+         "t124",
+         "t123",
+         "t122",
+         "t121"
+        ],
+        "incomes": [
+         "i136"
+        ],
+        "spent": 203.49,
+        "recv": 2600
+       },
+       {
+        "short": "Jan",
+        "total": 238,
+        "start": "2026-01-01",
+        "end": "2026-01-31",
+        "label": "January 2026",
+        "expenses": [
+         "t131",
+         "t130",
+         "t129",
+         "t128",
+         "t127"
+        ],
+        "incomes": [
+         "i137"
+        ],
+        "spent": 238.49,
+        "recv": 2600
+       },
+       {
+        "short": "Feb",
+        "total": 20,
+        "start": "2026-02-01",
+        "end": "2026-02-28",
+        "label": "February 2026",
+        "expenses": [
+         "t133"
+        ],
+        "incomes": [
+         "i138"
+        ],
+        "spent": 19.9,
+        "recv": 2600
+       }
+      ]
+     }
+    },
+    "cycles": {
+     "labels": [
+      "Nov 1",
+      "Dec 1",
+      "Jan 1",
+      "history.current"
+     ],
+     "spent": [
+      168.49,
+      203.49,
+      238.49,
+      19.9
+     ],
+     "income": [
+      2600,
+      2600,
+      2600,
+      2600
+     ],
+     "outflow": [
+      948,
+      983,
+      1018,
+      800
+     ],
+     "saved": [
+      1351.51,
+      1316.51,
+      1281.51,
+      1500.1
+     ],
+     "totalSaved": 3949.5299999999997,
+     "savedCount": 3
+    },
+    "compare": {
+     "keys": [
+      "groceries",
+      "shopping",
+      "eating_out",
+      "travel",
+      "subscriptions",
+      "gifting"
+     ],
+     "hidden": [
+      "travel",
+      "subscriptions",
+      "gifting"
+     ],
+     "series": [
+      [
+       60,
+       70,
+       80,
+       0
+      ],
+      [
+       30,
+       55,
+       80,
+       0
+      ],
+      [
+       45,
+       45,
+       45,
+       0
+      ],
+      [
+       23,
+       23,
+       23,
+       0
+      ],
+      [
+       11,
+       11,
+       11,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       20
+      ]
+     ],
+     "verdict": "history.cmp.up|{\"cat\":\"Groceries\",\"amt\":\"€10\"}"
+    }
+   }
+  },
+  {
+   "name": "customAndTies",
+   "today": "2026-10-22",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ]
+   },
+   "custom": [
+    {
+     "key": "pets",
+     "label": "Pets",
+     "color": "#123456"
+    }
+   ],
+   "tx": [
+    {
+     "id": "t139",
+     "date": "2026-07-02",
+     "amount": 60,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t140",
+     "date": "2026-07-05",
+     "amount": 45,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t141",
+     "date": "2026-07-09",
+     "amount": 30,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t142",
+     "date": "2026-07-12",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t143",
+     "date": "2026-07-20",
+     "amount": 22.5,
+     "category": "travel",
+     "merchant": "OEBB"
+    },
+    {
+     "id": "t144",
+     "date": "2026-07-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t145",
+     "date": "2026-08-02",
+     "amount": 70,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t146",
+     "date": "2026-08-05",
+     "amount": 45,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t147",
+     "date": "2026-08-09",
+     "amount": 55,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t148",
+     "date": "2026-08-12",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t149",
+     "date": "2026-08-20",
+     "amount": 22.5,
+     "category": "travel",
+     "merchant": "OEBB"
+    },
+    {
+     "id": "t150",
+     "date": "2026-08-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t151",
+     "date": "2026-09-02",
+     "amount": 80,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t152",
+     "date": "2026-09-05",
+     "amount": 45,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t153",
+     "date": "2026-09-09",
+     "amount": 80,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t154",
+     "date": "2026-09-12",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t155",
+     "date": "2026-09-20",
+     "amount": 22.5,
+     "category": "travel",
+     "merchant": "OEBB"
+    },
+    {
+     "id": "t156",
+     "date": "2026-09-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t157",
+     "date": "2026-10-02",
+     "amount": 90,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t158",
+     "date": "2026-10-05",
+     "amount": 45,
+     "category": "eating_out",
+     "merchant": "Cafe Central"
+    },
+    {
+     "id": "t159",
+     "date": "2026-10-09",
+     "amount": 105,
+     "category": "shopping",
+     "merchant": "Zara"
+    },
+    {
+     "id": "t160",
+     "date": "2026-10-12",
+     "amount": 10.99,
+     "category": "subscriptions",
+     "merchant": "Spotify"
+    },
+    {
+     "id": "t161",
+     "date": "2026-10-20",
+     "amount": 22.5,
+     "category": "travel",
+     "merchant": "OEBB"
+    },
+    {
+     "id": "t162",
+     "date": "2026-10-21",
+     "amount": 500,
+     "category": "other",
+     "merchant": "Transfer to savings",
+     "excluded": true
+    },
+    {
+     "id": "t163",
+     "date": "2026-09-14",
+     "amount": 41,
+     "category": "pets",
+     "merchant": "Fressnapf"
+    },
+    {
+     "id": "t164",
+     "date": "2026-10-14",
+     "amount": 41,
+     "category": "pets",
+     "merchant": "Fressnapf"
+    },
+    {
+     "id": "t165",
+     "date": "2026-10-21",
+     "amount": 0.4,
+     "category": "gaming",
+     "merchant": "Steam"
+    }
+   ],
+   "inc": [
+    {
+     "id": "i166",
+     "date": "2026-07-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i167",
+     "date": "2026-08-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i168",
+     "date": "2026-09-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i169",
+     "date": "2026-10-01",
+     "amount": 2600,
+     "label": "Salary"
+    }
+   ],
+   "expect": {
+    "ranges": {
+     "week": {
+      "total": 23,
+      "verdict": "history.avgDay|{\"amt\":\"€3\"}",
+      "buckets": [
+       {
+        "short": "Fri",
+        "total": 0,
+        "start": "2026-10-16",
+        "end": "2026-10-16",
+        "label": "Friday, 16 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Sat",
+        "total": 0,
+        "start": "2026-10-17",
+        "end": "2026-10-17",
+        "label": "Saturday, 17 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Sun",
+        "total": 0,
+        "start": "2026-10-18",
+        "end": "2026-10-18",
+        "label": "Sunday, 18 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Mon",
+        "total": 0,
+        "start": "2026-10-19",
+        "end": "2026-10-19",
+        "label": "Monday, 19 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Tue",
+        "total": 23,
+        "start": "2026-10-20",
+        "end": "2026-10-20",
+        "label": "Tuesday, 20 October",
+        "expenses": [
+         "t161"
+        ],
+        "incomes": [],
+        "spent": 22.5,
+        "recv": 0
+       },
+       {
+        "short": "Wed",
+        "total": 0,
+        "start": "2026-10-21",
+        "end": "2026-10-21",
+        "label": "Wednesday, 21 October",
+        "expenses": [
+         "t165"
+        ],
+        "incomes": [],
+        "spent": 0.4,
+        "recv": 0
+       },
+       {
+        "short": "Thu",
+        "total": 0,
+        "start": "2026-10-22",
+        "end": "2026-10-22",
+        "label": "Thursday, 22 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       }
+      ]
+     },
+     "month": {
+      "total": 315,
+      "verdict": "history.avgDay|{\"amt\":\"€11\"}",
+      "buckets": [
+       {
+        "short": "23",
+        "total": 0,
+        "start": "2026-09-23",
+        "end": "2026-09-23",
+        "label": "Wednesday, 23 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "24",
+        "total": 0,
+        "start": "2026-09-24",
+        "end": "2026-09-24",
+        "label": "Thursday, 24 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "25",
+        "total": 0,
+        "start": "2026-09-25",
+        "end": "2026-09-25",
+        "label": "Friday, 25 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "26",
+        "total": 0,
+        "start": "2026-09-26",
+        "end": "2026-09-26",
+        "label": "Saturday, 26 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "27",
+        "total": 0,
+        "start": "2026-09-27",
+        "end": "2026-09-27",
+        "label": "Sunday, 27 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "28",
+        "total": 0,
+        "start": "2026-09-28",
+        "end": "2026-09-28",
+        "label": "Monday, 28 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "29",
+        "total": 0,
+        "start": "2026-09-29",
+        "end": "2026-09-29",
+        "label": "Tuesday, 29 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "30",
+        "total": 0,
+        "start": "2026-09-30",
+        "end": "2026-09-30",
+        "label": "Wednesday, 30 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "1",
+        "total": 0,
+        "start": "2026-10-01",
+        "end": "2026-10-01",
+        "label": "Thursday, 1 October",
+        "expenses": [],
+        "incomes": [
+         "i169"
+        ],
+        "spent": 0,
+        "recv": 2600
+       },
+       {
+        "short": "2",
+        "total": 90,
+        "start": "2026-10-02",
+        "end": "2026-10-02",
+        "label": "Friday, 2 October",
+        "expenses": [
+         "t157"
+        ],
+        "incomes": [],
+        "spent": 90,
+        "recv": 0
+       },
+       {
+        "short": "3",
+        "total": 0,
+        "start": "2026-10-03",
+        "end": "2026-10-03",
+        "label": "Saturday, 3 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "4",
+        "total": 0,
+        "start": "2026-10-04",
+        "end": "2026-10-04",
+        "label": "Sunday, 4 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "5",
+        "total": 45,
+        "start": "2026-10-05",
+        "end": "2026-10-05",
+        "label": "Monday, 5 October",
+        "expenses": [
+         "t158"
+        ],
+        "incomes": [],
+        "spent": 45,
+        "recv": 0
+       },
+       {
+        "short": "6",
+        "total": 0,
+        "start": "2026-10-06",
+        "end": "2026-10-06",
+        "label": "Tuesday, 6 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "7",
+        "total": 0,
+        "start": "2026-10-07",
+        "end": "2026-10-07",
+        "label": "Wednesday, 7 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "8",
+        "total": 0,
+        "start": "2026-10-08",
+        "end": "2026-10-08",
+        "label": "Thursday, 8 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "9",
+        "total": 105,
+        "start": "2026-10-09",
+        "end": "2026-10-09",
+        "label": "Friday, 9 October",
+        "expenses": [
+         "t159"
+        ],
+        "incomes": [],
+        "spent": 105,
+        "recv": 0
+       },
+       {
+        "short": "10",
+        "total": 0,
+        "start": "2026-10-10",
+        "end": "2026-10-10",
+        "label": "Saturday, 10 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "11",
+        "total": 0,
+        "start": "2026-10-11",
+        "end": "2026-10-11",
+        "label": "Sunday, 11 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "12",
+        "total": 11,
+        "start": "2026-10-12",
+        "end": "2026-10-12",
+        "label": "Monday, 12 October",
+        "expenses": [
+         "t160"
+        ],
+        "incomes": [],
+        "spent": 10.99,
+        "recv": 0
+       },
+       {
+        "short": "13",
+        "total": 0,
+        "start": "2026-10-13",
+        "end": "2026-10-13",
+        "label": "Tuesday, 13 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "14",
+        "total": 41,
+        "start": "2026-10-14",
+        "end": "2026-10-14",
+        "label": "Wednesday, 14 October",
+        "expenses": [
+         "t164"
+        ],
+        "incomes": [],
+        "spent": 41,
+        "recv": 0
+       },
+       {
+        "short": "15",
+        "total": 0,
+        "start": "2026-10-15",
+        "end": "2026-10-15",
+        "label": "Thursday, 15 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "16",
+        "total": 0,
+        "start": "2026-10-16",
+        "end": "2026-10-16",
+        "label": "Friday, 16 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "17",
+        "total": 0,
+        "start": "2026-10-17",
+        "end": "2026-10-17",
+        "label": "Saturday, 17 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "18",
+        "total": 0,
+        "start": "2026-10-18",
+        "end": "2026-10-18",
+        "label": "Sunday, 18 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "19",
+        "total": 0,
+        "start": "2026-10-19",
+        "end": "2026-10-19",
+        "label": "Monday, 19 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "20",
+        "total": 23,
+        "start": "2026-10-20",
+        "end": "2026-10-20",
+        "label": "Tuesday, 20 October",
+        "expenses": [
+         "t161"
+        ],
+        "incomes": [],
+        "spent": 22.5,
+        "recv": 0
+       },
+       {
+        "short": "21",
+        "total": 0,
+        "start": "2026-10-21",
+        "end": "2026-10-21",
+        "label": "Wednesday, 21 October",
+        "expenses": [
+         "t165"
+        ],
+        "incomes": [],
+        "spent": 0.4,
+        "recv": 0
+       },
+       {
+        "short": "22",
+        "total": 0,
+        "start": "2026-10-22",
+        "end": "2026-10-22",
+        "label": "Thursday, 22 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       }
+      ]
+     },
+     "6m": {
+      "total": 965,
+      "verdict": "history.avgMonth|{\"amt\":\"€161\"}",
+      "buckets": [
+       {
+        "short": "May",
+        "total": 0,
+        "start": "2026-05-01",
+        "end": "2026-05-31",
+        "label": "May 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jun",
+        "total": 0,
+        "start": "2026-06-01",
+        "end": "2026-06-30",
+        "label": "June 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jul",
+        "total": 168,
+        "start": "2026-07-01",
+        "end": "2026-07-31",
+        "label": "July 2026",
+        "expenses": [
+         "t143",
+         "t142",
+         "t141",
+         "t140",
+         "t139"
+        ],
+        "incomes": [
+         "i166"
+        ],
+        "spent": 168.49,
+        "recv": 2600
+       },
+       {
+        "short": "Aug",
+        "total": 203,
+        "start": "2026-08-01",
+        "end": "2026-08-31",
+        "label": "August 2026",
+        "expenses": [
+         "t149",
+         "t148",
+         "t147",
+         "t146",
+         "t145"
+        ],
+        "incomes": [
+         "i167"
+        ],
+        "spent": 203.49,
+        "recv": 2600
+       },
+       {
+        "short": "Sept",
+        "total": 279,
+        "start": "2026-09-01",
+        "end": "2026-09-30",
+        "label": "September 2026",
+        "expenses": [
+         "t155",
+         "t163",
+         "t154",
+         "t153",
+         "t152",
+         "t151"
+        ],
+        "incomes": [
+         "i168"
+        ],
+        "spent": 279.49,
+        "recv": 2600
+       },
+       {
+        "short": "Oct",
+        "total": 315,
+        "start": "2026-10-01",
+        "end": "2026-10-31",
+        "label": "October 2026",
+        "expenses": [
+         "t165",
+         "t161",
+         "t164",
+         "t160",
+         "t159",
+         "t158",
+         "t157"
+        ],
+        "incomes": [
+         "i169"
+        ],
+        "spent": 314.89,
+        "recv": 2600
+       }
+      ]
+     },
+     "year": {
+      "total": 965,
+      "verdict": "history.avgMonth|{\"amt\":\"€80\"}",
+      "buckets": [
+       {
+        "short": "Nov",
+        "total": 0,
+        "start": "2025-11-01",
+        "end": "2025-11-30",
+        "label": "November 2025",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Dec",
+        "total": 0,
+        "start": "2025-12-01",
+        "end": "2025-12-31",
+        "label": "December 2025",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jan",
+        "total": 0,
+        "start": "2026-01-01",
+        "end": "2026-01-31",
+        "label": "January 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Feb",
+        "total": 0,
+        "start": "2026-02-01",
+        "end": "2026-02-28",
+        "label": "February 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Mar",
+        "total": 0,
+        "start": "2026-03-01",
+        "end": "2026-03-31",
+        "label": "March 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Apr",
+        "total": 0,
+        "start": "2026-04-01",
+        "end": "2026-04-30",
+        "label": "April 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "May",
+        "total": 0,
+        "start": "2026-05-01",
+        "end": "2026-05-31",
+        "label": "May 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jun",
+        "total": 0,
+        "start": "2026-06-01",
+        "end": "2026-06-30",
+        "label": "June 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jul",
+        "total": 168,
+        "start": "2026-07-01",
+        "end": "2026-07-31",
+        "label": "July 2026",
+        "expenses": [
+         "t143",
+         "t142",
+         "t141",
+         "t140",
+         "t139"
+        ],
+        "incomes": [
+         "i166"
+        ],
+        "spent": 168.49,
+        "recv": 2600
+       },
+       {
+        "short": "Aug",
+        "total": 203,
+        "start": "2026-08-01",
+        "end": "2026-08-31",
+        "label": "August 2026",
+        "expenses": [
+         "t149",
+         "t148",
+         "t147",
+         "t146",
+         "t145"
+        ],
+        "incomes": [
+         "i167"
+        ],
+        "spent": 203.49,
+        "recv": 2600
+       },
+       {
+        "short": "Sept",
+        "total": 279,
+        "start": "2026-09-01",
+        "end": "2026-09-30",
+        "label": "September 2026",
+        "expenses": [
+         "t155",
+         "t163",
+         "t154",
+         "t153",
+         "t152",
+         "t151"
+        ],
+        "incomes": [
+         "i168"
+        ],
+        "spent": 279.49,
+        "recv": 2600
+       },
+       {
+        "short": "Oct",
+        "total": 315,
+        "start": "2026-10-01",
+        "end": "2026-10-31",
+        "label": "October 2026",
+        "expenses": [
+         "t165",
+         "t161",
+         "t164",
+         "t160",
+         "t159",
+         "t158",
+         "t157"
+        ],
+        "incomes": [
+         "i169"
+        ],
+        "spent": 314.89,
+        "recv": 2600
+       }
+      ]
+     }
+    },
+    "cycles": {
+     "labels": [
+      "Jul 1",
+      "Aug 1",
+      "Sept 1",
+      "history.current"
+     ],
+     "spent": [
+      168.49,
+      203.49,
+      279.49,
+      314.89
+     ],
+     "income": [
+      2600,
+      2600,
+      2600,
+      2600
+     ],
+     "outflow": [
+      948,
+      983,
+      1059,
+      1095
+     ],
+     "saved": [
+      1351.51,
+      1316.51,
+      1240.51,
+      1205.11
+     ],
+     "totalSaved": 3908.5299999999997,
+     "savedCount": 3
+    },
+    "compare": {
+     "keys": [
+      "groceries",
+      "shopping",
+      "eating_out",
+      "travel",
+      "pets",
+      "subscriptions"
+     ],
+     "hidden": [
+      "travel",
+      "pets",
+      "subscriptions"
+     ],
+     "series": [
+      [
+       60,
+       70,
+       80,
+       90
+      ],
+      [
+       30,
+       55,
+       80,
+       105
+      ],
+      [
+       45,
+       45,
+       45,
+       45
+      ],
+      [
+       23,
+       23,
+       23,
+       23
+      ],
+      [
+       0,
+       0,
+       41,
+       41
+      ],
+      [
+       11,
+       11,
+       11,
+       11
+      ]
+     ],
+     "verdict": "history.cmp.up|{\"cat\":\"Groceries\",\"amt\":\"€10\"}"
+    }
+   }
+  },
+  {
+   "name": "nearThreshold",
+   "today": "2026-10-22",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ]
+   },
+   "tx": [
+    {
+     "id": "t170",
+     "date": "2026-07-03",
+     "amount": 200,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t171",
+     "date": "2026-08-03",
+     "amount": 200,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t172",
+     "date": "2026-09-03",
+     "amount": 215,
+     "category": "groceries",
+     "merchant": "BILLA"
+    },
+    {
+     "id": "t173",
+     "date": "2026-10-03",
+     "amount": 100,
+     "category": "groceries",
+     "merchant": "BILLA"
+    }
+   ],
+   "inc": [
+    {
+     "id": "i174",
+     "date": "2026-07-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i175",
+     "date": "2026-08-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i176",
+     "date": "2026-09-01",
+     "amount": 2600,
+     "label": "Salary"
+    },
+    {
+     "id": "i177",
+     "date": "2026-10-01",
+     "amount": 2600,
+     "label": "Salary"
+    }
+   ],
+   "expect": {
+    "ranges": {
+     "week": {
+      "total": 0,
+      "verdict": "history.avgDay|{\"amt\":\"€0\"}",
+      "buckets": [
+       {
+        "short": "Fri",
+        "total": 0,
+        "start": "2026-10-16",
+        "end": "2026-10-16",
+        "label": "Friday, 16 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Sat",
+        "total": 0,
+        "start": "2026-10-17",
+        "end": "2026-10-17",
+        "label": "Saturday, 17 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Sun",
+        "total": 0,
+        "start": "2026-10-18",
+        "end": "2026-10-18",
+        "label": "Sunday, 18 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Mon",
+        "total": 0,
+        "start": "2026-10-19",
+        "end": "2026-10-19",
+        "label": "Monday, 19 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Tue",
+        "total": 0,
+        "start": "2026-10-20",
+        "end": "2026-10-20",
+        "label": "Tuesday, 20 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Wed",
+        "total": 0,
+        "start": "2026-10-21",
+        "end": "2026-10-21",
+        "label": "Wednesday, 21 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Thu",
+        "total": 0,
+        "start": "2026-10-22",
+        "end": "2026-10-22",
+        "label": "Thursday, 22 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       }
+      ]
+     },
+     "month": {
+      "total": 100,
+      "verdict": "history.avgDay|{\"amt\":\"€3\"}",
+      "buckets": [
+       {
+        "short": "23",
+        "total": 0,
+        "start": "2026-09-23",
+        "end": "2026-09-23",
+        "label": "Wednesday, 23 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "24",
+        "total": 0,
+        "start": "2026-09-24",
+        "end": "2026-09-24",
+        "label": "Thursday, 24 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "25",
+        "total": 0,
+        "start": "2026-09-25",
+        "end": "2026-09-25",
+        "label": "Friday, 25 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "26",
+        "total": 0,
+        "start": "2026-09-26",
+        "end": "2026-09-26",
+        "label": "Saturday, 26 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "27",
+        "total": 0,
+        "start": "2026-09-27",
+        "end": "2026-09-27",
+        "label": "Sunday, 27 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "28",
+        "total": 0,
+        "start": "2026-09-28",
+        "end": "2026-09-28",
+        "label": "Monday, 28 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "29",
+        "total": 0,
+        "start": "2026-09-29",
+        "end": "2026-09-29",
+        "label": "Tuesday, 29 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "30",
+        "total": 0,
+        "start": "2026-09-30",
+        "end": "2026-09-30",
+        "label": "Wednesday, 30 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "1",
+        "total": 0,
+        "start": "2026-10-01",
+        "end": "2026-10-01",
+        "label": "Thursday, 1 October",
+        "expenses": [],
+        "incomes": [
+         "i177"
+        ],
+        "spent": 0,
+        "recv": 2600
+       },
+       {
+        "short": "2",
+        "total": 0,
+        "start": "2026-10-02",
+        "end": "2026-10-02",
+        "label": "Friday, 2 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "3",
+        "total": 100,
+        "start": "2026-10-03",
+        "end": "2026-10-03",
+        "label": "Saturday, 3 October",
+        "expenses": [
+         "t173"
+        ],
+        "incomes": [],
+        "spent": 100,
+        "recv": 0
+       },
+       {
+        "short": "4",
+        "total": 0,
+        "start": "2026-10-04",
+        "end": "2026-10-04",
+        "label": "Sunday, 4 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "5",
+        "total": 0,
+        "start": "2026-10-05",
+        "end": "2026-10-05",
+        "label": "Monday, 5 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "6",
+        "total": 0,
+        "start": "2026-10-06",
+        "end": "2026-10-06",
+        "label": "Tuesday, 6 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "7",
+        "total": 0,
+        "start": "2026-10-07",
+        "end": "2026-10-07",
+        "label": "Wednesday, 7 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "8",
+        "total": 0,
+        "start": "2026-10-08",
+        "end": "2026-10-08",
+        "label": "Thursday, 8 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "9",
+        "total": 0,
+        "start": "2026-10-09",
+        "end": "2026-10-09",
+        "label": "Friday, 9 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "10",
+        "total": 0,
+        "start": "2026-10-10",
+        "end": "2026-10-10",
+        "label": "Saturday, 10 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "11",
+        "total": 0,
+        "start": "2026-10-11",
+        "end": "2026-10-11",
+        "label": "Sunday, 11 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "12",
+        "total": 0,
+        "start": "2026-10-12",
+        "end": "2026-10-12",
+        "label": "Monday, 12 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "13",
+        "total": 0,
+        "start": "2026-10-13",
+        "end": "2026-10-13",
+        "label": "Tuesday, 13 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "14",
+        "total": 0,
+        "start": "2026-10-14",
+        "end": "2026-10-14",
+        "label": "Wednesday, 14 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "15",
+        "total": 0,
+        "start": "2026-10-15",
+        "end": "2026-10-15",
+        "label": "Thursday, 15 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "16",
+        "total": 0,
+        "start": "2026-10-16",
+        "end": "2026-10-16",
+        "label": "Friday, 16 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "17",
+        "total": 0,
+        "start": "2026-10-17",
+        "end": "2026-10-17",
+        "label": "Saturday, 17 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "18",
+        "total": 0,
+        "start": "2026-10-18",
+        "end": "2026-10-18",
+        "label": "Sunday, 18 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "19",
+        "total": 0,
+        "start": "2026-10-19",
+        "end": "2026-10-19",
+        "label": "Monday, 19 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "20",
+        "total": 0,
+        "start": "2026-10-20",
+        "end": "2026-10-20",
+        "label": "Tuesday, 20 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "21",
+        "total": 0,
+        "start": "2026-10-21",
+        "end": "2026-10-21",
+        "label": "Wednesday, 21 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "22",
+        "total": 0,
+        "start": "2026-10-22",
+        "end": "2026-10-22",
+        "label": "Thursday, 22 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       }
+      ]
+     },
+     "6m": {
+      "total": 715,
+      "verdict": "history.avgMonth|{\"amt\":\"€119\"}",
+      "buckets": [
+       {
+        "short": "May",
+        "total": 0,
+        "start": "2026-05-01",
+        "end": "2026-05-31",
+        "label": "May 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jun",
+        "total": 0,
+        "start": "2026-06-01",
+        "end": "2026-06-30",
+        "label": "June 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jul",
+        "total": 200,
+        "start": "2026-07-01",
+        "end": "2026-07-31",
+        "label": "July 2026",
+        "expenses": [
+         "t170"
+        ],
+        "incomes": [
+         "i174"
+        ],
+        "spent": 200,
+        "recv": 2600
+       },
+       {
+        "short": "Aug",
+        "total": 200,
+        "start": "2026-08-01",
+        "end": "2026-08-31",
+        "label": "August 2026",
+        "expenses": [
+         "t171"
+        ],
+        "incomes": [
+         "i175"
+        ],
+        "spent": 200,
+        "recv": 2600
+       },
+       {
+        "short": "Sept",
+        "total": 215,
+        "start": "2026-09-01",
+        "end": "2026-09-30",
+        "label": "September 2026",
+        "expenses": [
+         "t172"
+        ],
+        "incomes": [
+         "i176"
+        ],
+        "spent": 215,
+        "recv": 2600
+       },
+       {
+        "short": "Oct",
+        "total": 100,
+        "start": "2026-10-01",
+        "end": "2026-10-31",
+        "label": "October 2026",
+        "expenses": [
+         "t173"
+        ],
+        "incomes": [
+         "i177"
+        ],
+        "spent": 100,
+        "recv": 2600
+       }
+      ]
+     },
+     "year": {
+      "total": 715,
+      "verdict": "history.avgMonth|{\"amt\":\"€60\"}",
+      "buckets": [
+       {
+        "short": "Nov",
+        "total": 0,
+        "start": "2025-11-01",
+        "end": "2025-11-30",
+        "label": "November 2025",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Dec",
+        "total": 0,
+        "start": "2025-12-01",
+        "end": "2025-12-31",
+        "label": "December 2025",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jan",
+        "total": 0,
+        "start": "2026-01-01",
+        "end": "2026-01-31",
+        "label": "January 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Feb",
+        "total": 0,
+        "start": "2026-02-01",
+        "end": "2026-02-28",
+        "label": "February 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Mar",
+        "total": 0,
+        "start": "2026-03-01",
+        "end": "2026-03-31",
+        "label": "March 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Apr",
+        "total": 0,
+        "start": "2026-04-01",
+        "end": "2026-04-30",
+        "label": "April 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "May",
+        "total": 0,
+        "start": "2026-05-01",
+        "end": "2026-05-31",
+        "label": "May 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jun",
+        "total": 0,
+        "start": "2026-06-01",
+        "end": "2026-06-30",
+        "label": "June 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jul",
+        "total": 200,
+        "start": "2026-07-01",
+        "end": "2026-07-31",
+        "label": "July 2026",
+        "expenses": [
+         "t170"
+        ],
+        "incomes": [
+         "i174"
+        ],
+        "spent": 200,
+        "recv": 2600
+       },
+       {
+        "short": "Aug",
+        "total": 200,
+        "start": "2026-08-01",
+        "end": "2026-08-31",
+        "label": "August 2026",
+        "expenses": [
+         "t171"
+        ],
+        "incomes": [
+         "i175"
+        ],
+        "spent": 200,
+        "recv": 2600
+       },
+       {
+        "short": "Sept",
+        "total": 215,
+        "start": "2026-09-01",
+        "end": "2026-09-30",
+        "label": "September 2026",
+        "expenses": [
+         "t172"
+        ],
+        "incomes": [
+         "i176"
+        ],
+        "spent": 215,
+        "recv": 2600
+       },
+       {
+        "short": "Oct",
+        "total": 100,
+        "start": "2026-10-01",
+        "end": "2026-10-31",
+        "label": "October 2026",
+        "expenses": [
+         "t173"
+        ],
+        "incomes": [
+         "i177"
+        ],
+        "spent": 100,
+        "recv": 2600
+       }
+      ]
+     }
+    },
+    "cycles": {
+     "labels": [
+      "Jul 1",
+      "Aug 1",
+      "Sept 1",
+      "history.current"
+     ],
+     "spent": [
+      200,
+      200,
+      215,
+      100
+     ],
+     "income": [
+      2600,
+      2600,
+      2600,
+      2600
+     ],
+     "outflow": [
+      980,
+      980,
+      995,
+      880
+     ],
+     "saved": [
+      1320,
+      1320,
+      1305,
+      1420
+     ],
+     "totalSaved": 3945,
+     "savedCount": 3
+    },
+    "compare": {
+     "keys": [
+      "groceries"
+     ],
+     "hidden": [],
+     "series": [
+      [
+       200,
+       200,
+       215,
+       100
+      ]
+     ],
+     "verdict": "history.cmp.steady|{\"cat\":\"Groceries\",\"amt\":\"€15\"}"
+    }
+   }
+  },
+  {
+   "name": "empty",
+   "today": "2026-10-22",
+   "profile": {
+    "income": 2600,
+    "invest_goal": 300,
+    "cycle_day": 1,
+    "fixed_expenses": [
+     {
+      "label": "Rent",
+      "amount": 780
+     }
+    ]
+   },
+   "tx": [],
+   "inc": [],
+   "expect": {
+    "ranges": {
+     "week": {
+      "total": 0,
+      "verdict": "history.avgDay|{\"amt\":\"€0\"}",
+      "buckets": [
+       {
+        "short": "Fri",
+        "total": 0,
+        "start": "2026-10-16",
+        "end": "2026-10-16",
+        "label": "Friday, 16 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Sat",
+        "total": 0,
+        "start": "2026-10-17",
+        "end": "2026-10-17",
+        "label": "Saturday, 17 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Sun",
+        "total": 0,
+        "start": "2026-10-18",
+        "end": "2026-10-18",
+        "label": "Sunday, 18 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Mon",
+        "total": 0,
+        "start": "2026-10-19",
+        "end": "2026-10-19",
+        "label": "Monday, 19 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Tue",
+        "total": 0,
+        "start": "2026-10-20",
+        "end": "2026-10-20",
+        "label": "Tuesday, 20 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Wed",
+        "total": 0,
+        "start": "2026-10-21",
+        "end": "2026-10-21",
+        "label": "Wednesday, 21 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Thu",
+        "total": 0,
+        "start": "2026-10-22",
+        "end": "2026-10-22",
+        "label": "Thursday, 22 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       }
+      ]
+     },
+     "month": {
+      "total": 0,
+      "verdict": "history.avgDay|{\"amt\":\"€0\"}",
+      "buckets": [
+       {
+        "short": "23",
+        "total": 0,
+        "start": "2026-09-23",
+        "end": "2026-09-23",
+        "label": "Wednesday, 23 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "24",
+        "total": 0,
+        "start": "2026-09-24",
+        "end": "2026-09-24",
+        "label": "Thursday, 24 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "25",
+        "total": 0,
+        "start": "2026-09-25",
+        "end": "2026-09-25",
+        "label": "Friday, 25 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "26",
+        "total": 0,
+        "start": "2026-09-26",
+        "end": "2026-09-26",
+        "label": "Saturday, 26 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "27",
+        "total": 0,
+        "start": "2026-09-27",
+        "end": "2026-09-27",
+        "label": "Sunday, 27 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "28",
+        "total": 0,
+        "start": "2026-09-28",
+        "end": "2026-09-28",
+        "label": "Monday, 28 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "29",
+        "total": 0,
+        "start": "2026-09-29",
+        "end": "2026-09-29",
+        "label": "Tuesday, 29 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "30",
+        "total": 0,
+        "start": "2026-09-30",
+        "end": "2026-09-30",
+        "label": "Wednesday, 30 September",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "1",
+        "total": 0,
+        "start": "2026-10-01",
+        "end": "2026-10-01",
+        "label": "Thursday, 1 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "2",
+        "total": 0,
+        "start": "2026-10-02",
+        "end": "2026-10-02",
+        "label": "Friday, 2 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "3",
+        "total": 0,
+        "start": "2026-10-03",
+        "end": "2026-10-03",
+        "label": "Saturday, 3 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "4",
+        "total": 0,
+        "start": "2026-10-04",
+        "end": "2026-10-04",
+        "label": "Sunday, 4 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "5",
+        "total": 0,
+        "start": "2026-10-05",
+        "end": "2026-10-05",
+        "label": "Monday, 5 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "6",
+        "total": 0,
+        "start": "2026-10-06",
+        "end": "2026-10-06",
+        "label": "Tuesday, 6 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "7",
+        "total": 0,
+        "start": "2026-10-07",
+        "end": "2026-10-07",
+        "label": "Wednesday, 7 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "8",
+        "total": 0,
+        "start": "2026-10-08",
+        "end": "2026-10-08",
+        "label": "Thursday, 8 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "9",
+        "total": 0,
+        "start": "2026-10-09",
+        "end": "2026-10-09",
+        "label": "Friday, 9 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "10",
+        "total": 0,
+        "start": "2026-10-10",
+        "end": "2026-10-10",
+        "label": "Saturday, 10 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "11",
+        "total": 0,
+        "start": "2026-10-11",
+        "end": "2026-10-11",
+        "label": "Sunday, 11 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "12",
+        "total": 0,
+        "start": "2026-10-12",
+        "end": "2026-10-12",
+        "label": "Monday, 12 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "13",
+        "total": 0,
+        "start": "2026-10-13",
+        "end": "2026-10-13",
+        "label": "Tuesday, 13 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "14",
+        "total": 0,
+        "start": "2026-10-14",
+        "end": "2026-10-14",
+        "label": "Wednesday, 14 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "15",
+        "total": 0,
+        "start": "2026-10-15",
+        "end": "2026-10-15",
+        "label": "Thursday, 15 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "16",
+        "total": 0,
+        "start": "2026-10-16",
+        "end": "2026-10-16",
+        "label": "Friday, 16 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "17",
+        "total": 0,
+        "start": "2026-10-17",
+        "end": "2026-10-17",
+        "label": "Saturday, 17 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "18",
+        "total": 0,
+        "start": "2026-10-18",
+        "end": "2026-10-18",
+        "label": "Sunday, 18 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "19",
+        "total": 0,
+        "start": "2026-10-19",
+        "end": "2026-10-19",
+        "label": "Monday, 19 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "20",
+        "total": 0,
+        "start": "2026-10-20",
+        "end": "2026-10-20",
+        "label": "Tuesday, 20 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "21",
+        "total": 0,
+        "start": "2026-10-21",
+        "end": "2026-10-21",
+        "label": "Wednesday, 21 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "22",
+        "total": 0,
+        "start": "2026-10-22",
+        "end": "2026-10-22",
+        "label": "Thursday, 22 October",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       }
+      ]
+     },
+     "6m": {
+      "total": 0,
+      "verdict": "history.avgMonth|{\"amt\":\"€0\"}",
+      "buckets": [
+       {
+        "short": "May",
+        "total": 0,
+        "start": "2026-05-01",
+        "end": "2026-05-31",
+        "label": "May 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jun",
+        "total": 0,
+        "start": "2026-06-01",
+        "end": "2026-06-30",
+        "label": "June 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jul",
+        "total": 0,
+        "start": "2026-07-01",
+        "end": "2026-07-31",
+        "label": "July 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Aug",
+        "total": 0,
+        "start": "2026-08-01",
+        "end": "2026-08-31",
+        "label": "August 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Sept",
+        "total": 0,
+        "start": "2026-09-01",
+        "end": "2026-09-30",
+        "label": "September 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Oct",
+        "total": 0,
+        "start": "2026-10-01",
+        "end": "2026-10-31",
+        "label": "October 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       }
+      ]
+     },
+     "year": {
+      "total": 0,
+      "verdict": "history.avgMonth|{\"amt\":\"€0\"}",
+      "buckets": [
+       {
+        "short": "Nov",
+        "total": 0,
+        "start": "2025-11-01",
+        "end": "2025-11-30",
+        "label": "November 2025",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Dec",
+        "total": 0,
+        "start": "2025-12-01",
+        "end": "2025-12-31",
+        "label": "December 2025",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jan",
+        "total": 0,
+        "start": "2026-01-01",
+        "end": "2026-01-31",
+        "label": "January 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Feb",
+        "total": 0,
+        "start": "2026-02-01",
+        "end": "2026-02-28",
+        "label": "February 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Mar",
+        "total": 0,
+        "start": "2026-03-01",
+        "end": "2026-03-31",
+        "label": "March 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Apr",
+        "total": 0,
+        "start": "2026-04-01",
+        "end": "2026-04-30",
+        "label": "April 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "May",
+        "total": 0,
+        "start": "2026-05-01",
+        "end": "2026-05-31",
+        "label": "May 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jun",
+        "total": 0,
+        "start": "2026-06-01",
+        "end": "2026-06-30",
+        "label": "June 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Jul",
+        "total": 0,
+        "start": "2026-07-01",
+        "end": "2026-07-31",
+        "label": "July 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Aug",
+        "total": 0,
+        "start": "2026-08-01",
+        "end": "2026-08-31",
+        "label": "August 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Sept",
+        "total": 0,
+        "start": "2026-09-01",
+        "end": "2026-09-30",
+        "label": "September 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       },
+       {
+        "short": "Oct",
+        "total": 0,
+        "start": "2026-10-01",
+        "end": "2026-10-31",
+        "label": "October 2026",
+        "expenses": [],
+        "incomes": [],
+        "spent": 0,
+        "recv": 0
+       }
+      ]
+     }
+    },
+    "cycles": {
+     "labels": [
+      "Jul 1",
+      "Aug 1",
+      "Sept 1",
+      "history.current"
+     ],
+     "spent": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "income": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "outflow": [
+      780,
+      780,
+      780,
+      780
+     ],
+     "saved": [
+      -1080,
+      -1080,
+      -1080,
+      -1080
+     ],
+     "totalSaved": -3240,
+     "savedCount": 3
+    },
+    "compare": {
+     "keys": [],
+     "hidden": [],
+     "series": [],
+     "verdict": ""
+    }
+   }
+  }
+ ]
+}

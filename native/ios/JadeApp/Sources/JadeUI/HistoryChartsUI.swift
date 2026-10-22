@@ -1,0 +1,286 @@
+import SwiftUI
+import Charts
+import JadeCore
+
+/// E1 — History's charts. The numbers are all `JadeCore.HistoryCharts` (vector-checked);
+/// these views only draw them, and every bar or slice opens what it is made of.
+
+/// Spending over time: week / month by day, 6M / year by month. A bar opens that period.
+struct SpendingOverTimeSection: View {
+    let db: JadeDB
+    let currency: String
+    let onPick: (HistoryCharts.Bucket) -> Void
+    @State private var range = HistoryCharts.Range.month
+
+    var body: some View {
+        let s = HistoryCharts.spending(range, transactions: db.transactions, today: .today())
+        Section {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text("\(currency)\(s.total.formatted())").font(.jade(size: 26, weight: .bold).monospacedDigit()).foregroundStyle(Jade.ink)
+                    Text(range.span).font(.jade(size: 13)).foregroundStyle(Jade.ink3)
+                }
+                Text(s.verdict(currency: currency)).font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+                Picker("Range", selection: $range) {
+                    ForEach(HistoryCharts.Range.allCases) { Text($0.pill).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                Chart(s.buckets) { b in
+                    BarMark(x: .value("Period", b.start), y: .value("Spent", b.total))
+                        .foregroundStyle(Jade.accent.opacity(0.75)).cornerRadius(4)
+                }
+                .chartXAxis {
+                    let step = max(1, s.buckets.count / 6)
+                    // counted back from today's bar, so the newest is always labelled and none sit on the clipped edge
+                    AxisMarks(values: s.buckets.enumerated().filter { (s.buckets.count - 1 - $0.offset) % step == 0 && $0.offset > 0 }.map(\.element.start)) { v in
+                        AxisValueLabel { Text(s.buckets.first { $0.start == v.as(String.self) }?.short ?? "").fixedSize() }
+                    }
+                }
+                .chartYAxis { AxisMarks { v in AxisGridLine(); AxisValueLabel { Text("\(currency)\(v.as(Int.self) ?? 0)") } } }
+                .chartOverlay { proxy in tapLayer(proxy) { x in s.buckets.first { $0.start == x }.map(onPick) } }
+                .frame(height: 170)
+                .accessibilityLabel("Spending over the \(range.span), \(currency)\(s.total) in total")
+                Text("Tap a bar to see what you spent and received that \(range.byMonth ? "month" : "day").")
+                    .font(.jade(size: 11.5)).foregroundStyle(Jade.ink3).frame(maxWidth: .infinity)
+            }
+            .padding(.vertical, 6)
+        } header: { Text("Spending over time") }
+    }
+}
+
+/// Did each cycle pay for itself: income against ALL outflow, rent included.
+struct IncomeVsSpendingSection: View {
+    let cycles: HistoryCharts.Cycles
+    let currency: String
+    var body: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 10) {
+                if let v = cycles.verdict(currency: currency) {
+                    Text(v).font(.jade(size: 13, weight: .medium))
+                        .foregroundStyle(v.hasPrefix("You kept") ? Jade.positive : Jade.negative)
+                }
+                Chart(cycles.columns) { c in
+                    BarMark(x: .value("Cycle", c.label), y: .value("€", c.income))
+                        .position(by: .value("Series", "Income")).foregroundStyle(Jade.positive.opacity(0.7)).cornerRadius(4)
+                    BarMark(x: .value("Cycle", c.label), y: .value("€", c.outflow))
+                        .position(by: .value("Series", "Spending (incl. fixed)"))
+                        .foregroundStyle((c.outflow > c.income ? Jade.negative : Jade.accent).opacity(0.7)).cornerRadius(4)
+                }
+                .chartYAxis { AxisMarks { v in AxisGridLine(); AxisValueLabel { Text("\(currency)\(v.as(Int.self) ?? 0)") } } }
+                .frame(height: 170)
+                HStack(spacing: 14) {
+                    Legend(color: Jade.positive, label: "Income")
+                    Legend(color: Jade.accent, label: "Spending (incl. fixed)")
+                }
+            }
+            .padding(.vertical, 6)
+        } header: { Text("Income vs spending") } footer: { Text("Did each cycle pay for itself? Fixed costs are counted here even when the other charts leave them out.") }
+    }
+}
+
+/// The biggest categories across four cycles, three shown to start; a chip mutes a line.
+struct CompareSection: View {
+    let cycles: HistoryCharts.Cycles
+    let currency: String
+    @State private var shown: Set<String>?
+
+    var body: some View {
+        let c = cycles.comparison
+        let on = shown ?? c.shownByDefault
+        Section {
+            VStack(alignment: .leading, spacing: 10) {
+                if let v = c.verdict { Text(v.sentence(currency: currency)).font(.jade(size: 13, weight: .medium)).foregroundStyle(Jade.ink2) }
+                Chart {
+                    ForEach(c.keys.filter(on.contains), id: \.self) { k in
+                        let values = c.series[k] ?? []
+                        ForEach(Array(zip(cycles.columns, values)), id: \.0.offset) { col, v in
+                            LineMark(x: .value("Cycle", col.label), y: .value("€", v), series: .value("Category", k))
+                                .foregroundStyle(Jade.category(k)).interpolationMethod(.monotone)
+                            PointMark(x: .value("Cycle", col.label), y: .value("€", v)).foregroundStyle(Jade.category(k)).symbolSize(28)
+                                .annotation(position: .trailing, spacing: 4) {
+                                    if col.offset == 0 {
+                                        Text("\(currency)\(v)").font(.jade(size: 10, weight: .bold)).foregroundStyle(.white)
+                                            .padding(.horizontal, 5).padding(.vertical, 1).background(Jade.category(k), in: Capsule())
+                                    }
+                                }
+                        }
+                    }
+                }
+                .chartYAxis { AxisMarks { v in AxisGridLine(); AxisValueLabel { Text("\(currency)\(v.as(Int.self) ?? 0)") } } }
+                .padding(.trailing, 30)
+                .frame(height: 180)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(c.keys, id: \.self) { k in
+                            let isOn = on.contains(k)
+                            Button {
+                                var next = on; if isOn { next.remove(k) } else { next.insert(k) }; shown = next
+                            } label: {
+                                HStack(spacing: 6) {
+                                    Circle().fill(Jade.category(k)).frame(width: 9, height: 9)
+                                    Text(c.labels[k] ?? k).font(.jade(size: 13, weight: .medium))
+                                }
+                                .padding(.horizontal, 10).padding(.vertical, 6)
+                                .background(isOn ? Jade.bg : .clear, in: Capsule())
+                                .overlay(Capsule().strokeBorder(Jade.hairline))
+                                .opacity(isOn ? 1 : 0.5)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(isOn ? .isSelected : [])
+                        }
+                    }
+                }
+            }
+            .padding(.vertical, 6)
+        } header: { Text("Compare categories") }
+    }
+}
+
+/// The cycle's split as a ring, total in the middle. Tapping a slice opens it.
+struct WhereItGoesDonut: View {
+    let slices: [History.Slice]
+    let total: Double
+    let currency: String
+    let onPick: (History.Slice) -> Void
+    @State private var angle: Double?
+
+    var body: some View {
+        Chart(Array(slices.enumerated()), id: \.offset) { _, s in
+            SectorMark(angle: .value("Spent", s.total), innerRadius: .ratio(0.62), angularInset: 1.5)
+                .cornerRadius(4).foregroundStyle(Jade.category(s.key))
+        }
+        .chartAngleSelection(value: $angle)
+        .onChange(of: angle) { _, a in
+            guard let a else { return }
+            var run = 0.0
+            for s in slices { run += s.total; if a <= run { onPick(s); break } }
+            angle = nil
+        }
+        .chartBackground { _ in
+            VStack(spacing: 0) {
+                Text("\(currency)\(JSNumber.toFixed(total, 0))").font(.jade(size: 22, weight: .bold).monospacedDigit()).foregroundStyle(Jade.ink)
+                Text("spent").font(.jade(size: 12)).foregroundStyle(Jade.ink3)
+            }
+        }
+        .frame(height: 190)
+        .padding(.vertical, 6)
+        .accessibilityLabel("Where it goes: \(slices.map { "\($0.label) \(currency)\(JSNumber.toFixed($0.total, 0))" }.joined(separator: ", "))")
+    }
+}
+
+/// `openPeriodDetail`: one bar's spent and received, then every row behind it.
+struct PeriodSheet: View {
+    let bucket: HistoryCharts.Bucket
+    let period: HistoryCharts.Period
+    let currency: String
+    let onDone: () -> Void
+    var body: some View {
+        List {
+            Group {
+                Section {
+                    HStack(spacing: 10) {
+                        Tile(label: "Spent", value: "\(currency)\(JSNumber.toFixed(period.spent, 0))", color: Jade.ink)
+                        Tile(label: "Received", value: "\(currency)\(JSNumber.toFixed(period.received, 0))", color: Jade.positive)
+                    }
+                }
+                Section {
+                    if period.expenses.isEmpty && period.incomes.isEmpty {
+                        Text("Nothing in this period.").foregroundStyle(Jade.ink3)
+                    }
+                    ForEach(period.incomes, id: \.id) { e in
+                        Row(name: e.label ?? "Income", date: e.date, amount: "+\(currency)\(JSNumber.toFixed(e.amount, 2))", color: Jade.positive)
+                    }
+                    ForEach(period.expenses, id: \.id) { t in
+                        Row(name: t.merchant, date: t.date, amount: "−\(currency)\(JSNumber.toFixed(t.amount, 2))", color: Jade.ink)
+                    }
+                }
+            }
+            .listRowBackground(Jade.surface)
+        }
+        .jadeList()
+        .navigationTitle(bucket.label)
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done", action: onDone) } }
+    }
+}
+
+/// `donutDrill`: a slice's transactions in that cycle.
+struct DrillSheet: View {
+    let slice: History.Slice
+    let rows: [JadeCore.Transaction]
+    let period: String
+    let currency: String
+    let onDone: () -> Void
+    var body: some View {
+        List {
+            Group {
+                Section {
+                    if rows.isEmpty { Text("Nothing in this slice.").foregroundStyle(Jade.ink3) }
+                    ForEach(rows, id: \.id) { t in
+                        Row(name: t.merchant, date: t.date, amount: "\(currency)\(JSNumber.toFixed(t.amount, 2))", color: Jade.ink)
+                    }
+                } header: {
+                    Text("\(period) · \(currency)\(JSNumber.toFixed(rows.reduce(0) { $0 + $1.amount }, 2)) total")
+                }
+            }
+            .listRowBackground(Jade.surface)
+        }
+        .jadeList()
+        .navigationTitle(slice.label)
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done", action: onDone) } }
+    }
+}
+
+// MARK: - small pieces
+
+/// A tap on the plot, turned into the x value under it.
+@ViewBuilder func tapLayer(_ proxy: ChartProxy, _ pick: @escaping (String) -> Void) -> some View {
+    GeometryReader { g in
+        Rectangle().fill(.clear).contentShape(Rectangle())
+            .onTapGesture { p in
+                guard let frame = proxy.plotFrame else { return }
+                let x = p.x - g[frame].origin.x
+                if let v: String = proxy.value(atX: x) { pick(v) }
+            }
+    }
+}
+
+private struct Legend: View {
+    let color: Color, label: String
+    var body: some View {
+        HStack(spacing: 6) {
+            RoundedRectangle(cornerRadius: 2).fill(color.opacity(0.7)).frame(width: 10, height: 10)
+            Text(label).font(.jade(size: 12)).foregroundStyle(Jade.ink2)
+        }
+    }
+}
+
+private struct Tile: View {
+    let label: String, value: String, color: Color
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label).font(.jade(size: 12)).foregroundStyle(Jade.ink3)
+            Text(value).font(.jade(size: 20, weight: .bold).monospacedDigit()).foregroundStyle(color)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private struct Row: View {
+    let name: String, date: String, amount: String, color: Color
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(name).font(.jade(size: 15)).foregroundStyle(Jade.ink).lineLimit(1)
+                Text(date).font(.jade(size: 12)).foregroundStyle(Jade.ink3)
+            }
+            Spacer()
+            Text(amount).font(.jade(size: 15).monospacedDigit()).foregroundStyle(color)
+        }
+    }
+}
