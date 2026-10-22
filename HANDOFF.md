@@ -2,6 +2,23 @@
 
 _Last updated: 2026-10-22._
 
+> **▶ 2026-10-22: SUBSCRIPTIONS (G9 done) + Ask action clean_subscriptions (F1: 6 of 9).** Money → Subscriptions: recurring
+> spend /mo + /year, % of the cycle budget (amber over 20%), per merchant: monthly, yearly, "N charges across M months · last",
+> "price up" (latest > 12% above every earlier charge). Swipe → Not a subscription (`subscription_overrides`, encrypted
+> store). `JadeCore/Subscriptions.swift` checked against `subs_vectors.json` (`scratchpad/gen_subs_vectors.mjs`, the real
+> detectSubscriptions; 9 scenarios; four mutants fail). **Native fixes (web noted only):** money in and debt-linked rows
+> are never subscriptions; a **"Not subscriptions" section with Put back** (the web's ✕ has no way back — flag if you'd
+> rather match the web); `clean_subscriptions` only writes keys actually on the list and names only those (the web writes
+> any key and reports "Removed: … Nope …"), and Undo works (the web says "undo by asking me", which no action can do).
+> **Seen on the simulator:** Spotify AB €10.99/mo, 4 charges / 4 months, "1% of budget" (10.99/1485); swipe → €0 and
+> "Not subscriptions: Spotify AB" → Put back → back to €11. Plan updated to €567/wk ((1210−400)/10×7). **Not seen:**
+> "price up" in the UI (unit-tested), the Ask action (sign-in). **Karan's call (now three lines):** the model sees neither
+> the modules line, `Upcoming this cycle…`, nor `Detected recurring payments…` — without the third, "clean my
+> subscriptions" has no keys to name. 186 tests. **The simulator's store:** Plan, Subscriptions, Watchlist on.
+> **STATE (2026-10-22):** parity 24 done / 17 partial / 15 to do / 1 blocked. **Waiting on Karan:** the sign-in test (add:
+> "clean my subscriptions"); D8; the three context lines (one decision). **Next:** W2 — G10 Savings (19 fns) or G2 Smart
+> Shop (10); G11's module page is partial. Or W1's A8 / H4.
+
 > **▶ 2026-10-22: PLAN (G1 done) + THE PAUSE MOMENT (D9 done).** Money → Plan: safe to spend per week (`planCalc`: budget
 > left − planned outflows due between today and cycle end, over max(1, days left / 7)), the web's tone (good / warn ≤ €60
 > safe / bad), stat strip, the income-due line — upcoming INCOME is left out of the weekly figure on purpose — Coming up
@@ -19,10 +36,6 @@ _Last updated: 2026-10-22._
 > **Karan's call (now two lines):** the model sees neither the modules line nor `Upcoming this cycle…`; without the second,
 > "plan my month" cannot know about planned items. Parity: `planCardHtml`/`pagePlan` moved to A9 (they are the
 > subscription plan page, not G1). 183 tests.
-> **STATE (2026-10-22):** parity 23 done / 17 partial / 16 to do / 1 blocked. **Waiting on Karan:** the sign-in test
-> (statement.pdf → Cycle check, "move Mueller to shopping", "turn on savings", Plan → Ask Jade to plan my month); D8; the
-> two context lines. **Next:** W2 continues — G9 Subscriptions (6 fns) or G10 Savings (19); or W1's A8 / H4 (H4 also
-> carries Plan's 2-days-before reminder).
 
 > **▶ 2026-10-22: MODULES (A10 done) + Ask action enable_module (F1: 5 of 9).** Settings → Modules: the web's seven, its
 > copy and order, switches on the SAME `enabled_modules` (a web-set profile carries over). Tabs come from `topLevelTabs`:

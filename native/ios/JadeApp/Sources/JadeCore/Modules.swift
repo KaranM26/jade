@@ -28,7 +28,7 @@ public enum Modules {
         Info(id: "portfolio", label: "Portfolio", icon: "chart.line.uptrend.xyaxis",
              description: "Track investments you own: value and profit/loss. Tracking only, never advice.", built: false),
         Info(id: "subscriptions", label: "Subscriptions", icon: "repeat",
-             description: "Finds recurring payments in your transactions and shows what they really cost per month and year.", built: false),
+             description: "Finds recurring payments in your transactions and shows what they really cost per month and year.", built: true),
         Info(id: "savings", label: "Savings", icon: "dollarsign.circle",
              description: "All your balances in one place, plus a projection of where steady saving takes you.", built: false),
         Info(id: "debt", label: "Debt", icon: "creditcard",

@@ -12,9 +12,9 @@ Function counts show the size of each feature; they are not effort estimates.
 
 | | Rows | Web functions |
 |---|---|---|
-| ✅ done | 23 | 191 |
+| ✅ done | 24 | 197 |
 | 🟡 partial | 17 | 217 |
-| ⬜ to do | 16 | 222 |
+| ⬜ to do | 15 | 216 |
 | 🔒 blocked | 1 | 2 |
 | **Total** | **57** | **632** |
 
@@ -95,7 +95,7 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 
 | | Feature | iOS | Android | Wave | Web functions | Notes |
 |---|---|---|---|---|---|---|
-| F1 | Ask Jade: chat, context, actions, undo, conversations | 🟡 partial | ⬜ to do | W1 | 30 | Ask bar, sheet, local search, context (vector-checked), 5 of 9 actions with undo (enable_module added 2026-10-22 with A10; recategorize_merchant added 2026-10-22: grouped by mKey like every native correction, also learns the rule, one-write undo of rows + rule), and the Chats tab (saved, multiple, deletable conversations in the ENCRYPTED store, each holding its changes; Changes by Jade one tap away) are done. Missing: 5 actions that need modules not yet native (pantry G2, modules A10, holdings G3, watchlist G7, subscriptions G9) — they answer 'web app for now'; retry. Edge: `ask-finly`. |
+| F1 | Ask Jade: chat, context, actions, undo, conversations | 🟡 partial | ⬜ to do | W1 | 30 | Ask bar, sheet, local search, context (vector-checked), 6 of 9 actions with undo (clean_subscriptions added 2026-10-22 with G9; enable_module added 2026-10-22 with A10; recategorize_merchant added 2026-10-22: grouped by mKey like every native correction, also learns the rule, one-write undo of rows + rule), and the Chats tab (saved, multiple, deletable conversations in the ENCRYPTED store, each holding its changes; Changes by Jade one tap away) are done. Missing: 5 actions that need modules not yet native (pantry G2, modules A10, holdings G3, watchlist G7, subscriptions G9) — they answer 'web app for now'; retry. Edge: `ask-finly`. |
 | F2 | On-device AI (Foundation Models) | ⬜ to do | ⬜ to do | W4 | 2 | The Capacitor app has OnDeviceAIPlugin.swift and JadeLanguageModel.swift to carry over. |
 
 ## G · Modules
@@ -110,7 +110,7 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 | G6 | Discover and the explainer library | ⬜ to do | ⬜ to do | W3 | 6 |  Edge: `discover`. |
 | G7 | Watchlist with sectors and notes | ⬜ to do | ⬜ to do | W3 | 7 |  |
 | G8 | Price targets and the delivery ladder | ⬜ to do | ⬜ to do | W3 | 65 | Rung B decided native (background-context store wall, 2026-09-05). |
-| G9 | Subscriptions audit | ⬜ to do | ⬜ to do | W2 | 6 |  |
+| G9 | Subscriptions audit | ✅ done | ⬜ to do | W2 | 6 | Native 2026-10-22: the Subscriptions tab (Money group) — recurring spend /mo and /year, % of the cycle budget (amber over 20%), each merchant's monthly and yearly cost, charges across months, 'price up' over 12%; swipe 'Not a subscription' (subscription_overrides in the encrypted store). Ask action clean_subscriptions with Undo. Checked against subs_vectors.json (gen_subs_vectors.mjs runs the real detectSubscriptions; 9 scenarios incl. duplicates, the 12% spread line, overrides, the upper median, creep; four mutants fail). Native fixes: money in and debt-linked rows are never subscriptions; 'Not subscriptions' lists what was taken off with Put back (the web has no way back from ✕); the Ask action only writes keys that are on the list and names only those (the web writes any key and names every string it was sent, e.g. 'Nope'), and it can be undone (the web says 'undo by asking me' — no action can). recategorizeMerchant is Ask action 5 (grouped by mKey natively, see F1). NOT sent to the model: the context's 'Detected recurring payments' line (privacy call), so the AI cannot see the list or its keys yet. |
 | G10 | Savings / net position, balances, projection, the money tree | ⬜ to do | ⬜ to do | W2 | 19 |  |
 | G11 | Debt: balances to pay down | 🟡 partial | ⬜ to do | W2 | 7 | Native (2026-10-22): Settings → Debts: you owe / owed to you, per-debt balance, repayment, borrowed/lent more, remove, linked-sender chips (unlink). Not done: the web module page and charts. |
 
