@@ -1,0 +1,954 @@
+{
+ "generatedFrom": "web/app.html bankBal + savingsTotals + treeHealth + treeTier + TREE_LAYOUT + moneyTree + updateProjection",
+ "layout": [
+  {
+   "bx": 70,
+   "by": 92,
+   "leaves": [
+    {
+     "dx": -2.3443011103736158,
+     "dy": -14.294665734403084,
+     "rot": -38.754064164661834,
+     "shade": 1,
+     "sc": 0.9392635230623482
+    },
+    {
+     "dx": 5.720432700772542,
+     "dy": -12.164536521841573,
+     "rot": 18.528070166207883,
+     "shade": 2,
+     "sc": 0.013262510305858455
+    },
+    {
+     "dx": 3.942234247492284,
+     "dy": -9.769192809490345,
+     "rot": -19.860243030199893,
+     "shade": 2,
+     "sc": 0.20355176935137798
+    },
+    {
+     "dx": -0.9709520886975721,
+     "dy": -8.785790609031348,
+     "rot": 37.55135978048264,
+     "shade": 0,
+     "sc": 0.3586020471335398
+    },
+    {
+     "dx": -7.18453147966421,
+     "dy": -8.108288969280686,
+     "rot": -43.13491884504208,
+     "shade": 0,
+     "sc": 0.24687457096151755
+    },
+    {
+     "dx": 10.541798304061501,
+     "dy": -6.573592278286846,
+     "rot": 2.530879832865149,
+     "shade": 1,
+     "sc": 0.34524431840760833
+    },
+    {
+     "dx": -6.502706525998506,
+     "dy": -4.868370068109132,
+     "rot": 49.2915269278416,
+     "shade": 1,
+     "sc": 0.9940240387776978
+    },
+    {
+     "dx": 8.935319003042896,
+     "dy": -3.9344503938486444,
+     "rot": -6.195303221510398,
+     "shade": 0,
+     "sc": 0.9473594431520251
+    }
+   ]
+  },
+  {
+   "bx": 50,
+   "by": 80,
+   "leaves": [
+    {
+     "dx": 4.397679632232123,
+     "dy": -13.505640795662092,
+     "rot": 25.534948640845226,
+     "shade": 2,
+     "sc": 0.45063900968555315
+    },
+    {
+     "dx": -10.872855393880057,
+     "dy": -10.94616488879564,
+     "rot": -46.59814176941204,
+     "shade": 0,
+     "sc": 0.03896462919142313
+    },
+    {
+     "dx": -2.184050798133922,
+     "dy": -10.479471559375108,
+     "rot": -36.90701505863434,
+     "shade": 1,
+     "sc": 0.6045653822853069
+    },
+    {
+     "dx": 4.7554838852726595,
+     "dy": -10.236358952701213,
+     "rot": -23.402975747456296,
+     "shade": 2,
+     "sc": 0.45311716220021114
+    },
+    {
+     "dx": -8.269038874255893,
+     "dy": -9.750076953927056,
+     "rot": 51.82959657210372,
+     "shade": 1,
+     "sc": 0.36242914216706024
+    },
+    {
+     "dx": -2.6495137536386575,
+     "dy": -8.654707610562014,
+     "rot": 40.48552988045174,
+     "shade": 0,
+     "sc": 0.9503624443664972
+    },
+    {
+     "dx": 9.554292095842168,
+     "dy": -5.674324921866051,
+     "rot": -11.447974716056127,
+     "shade": 0,
+     "sc": 0.13613939291617805
+    },
+    {
+     "dx": 12.190647853213768,
+     "dy": -5.582722214688054,
+     "rot": 2.628402449296974,
+     "shade": 1,
+     "sc": 0.35278263704515184
+    }
+   ]
+  },
+  {
+   "bx": 91,
+   "by": 77,
+   "leaves": [
+    {
+     "dx": -2.9911326218222976,
+     "dy": -12.43205489444666,
+     "rot": 36.38906342219052,
+     "shade": 0,
+     "sc": 0.138540506427428
+    },
+    {
+     "dx": 3.949281653717807,
+     "dy": -9.79588051691304,
+     "rot": -23.65431518315073,
+     "shade": 2,
+     "sc": 0.7135865691646871
+    },
+    {
+     "dx": -1.3717020537394011,
+     "dy": -9.467044068229718,
+     "rot": -38.737053678527964,
+     "shade": 1,
+     "sc": 0.47169497631103496
+    },
+    {
+     "dx": -11.578685519698734,
+     "dy": -9.12254557643717,
+     "rot": 49.28418944258438,
+     "shade": 1,
+     "sc": 0.6159497502334182
+    },
+    {
+     "dx": 4.625560690548964,
+     "dy": -7.795260880718843,
+     "rot": 22.25162060682272,
+     "shade": 2,
+     "sc": 0.8078826669640293
+    },
+    {
+     "dx": -7.691957703593869,
+     "dy": -6.588517542293275,
+     "rot": -47.35799215443339,
+     "shade": 0,
+     "sc": 0.7006931308194497
+    },
+    {
+     "dx": 9.250317800816617,
+     "dy": -4.361268027879226,
+     "rot": -8.868251404384267,
+     "shade": 0,
+     "sc": 0.2817422152877516
+    },
+    {
+     "dx": 6.58115869441578,
+     "dy": -3.331463370623804,
+     "rot": 9.669964699852263,
+     "shade": 1,
+     "sc": 0.1254973412144451
+    }
+   ]
+  },
+  {
+   "bx": 60,
+   "by": 58,
+   "leaves": [
+    {
+     "dx": 8.372810843915381,
+     "dy": -11.666525538387136,
+     "rot": 18.43947453742822,
+     "shade": 2,
+     "sc": 0.07964360717667435
+    },
+    {
+     "dx": -1.4634806281574142,
+     "dy": -10.508581225663747,
+     "rot": -34.07868436168818,
+     "shade": 1,
+     "sc": 0.894050598560856
+    },
+    {
+     "dx": -1.8210498027363977,
+     "dy": -10.44654301674186,
+     "rot": 33.69403512780276,
+     "shade": 0,
+     "sc": 0.8184049133297079
+    },
+    {
+     "dx": -11.588450267756222,
+     "dy": -10.409141092821496,
+     "rot": -53.815170990403345,
+     "shade": 0,
+     "sc": 0.5157835783976054
+    },
+    {
+     "dx": -7.445503830755285,
+     "dy": -9.63087801191122,
+     "rot": 51.317711358013426,
+     "shade": 1,
+     "sc": 0.2134358883897941
+    },
+    {
+     "dx": 5.024780094998687,
+     "dy": -8.596819063511266,
+     "rot": -23.374284360266422,
+     "shade": 2,
+     "sc": 0.10634425287430373
+    },
+    {
+     "dx": 11.745498643115354,
+     "dy": -7.984420126976242,
+     "rot": 5.24286423010885,
+     "shade": 1,
+     "sc": 0.5275001826358494
+    },
+    {
+     "dx": 5.458622220287284,
+     "dy": -2.65210853566746,
+     "rot": -4.82387803328404,
+     "shade": 0,
+     "sc": 0.9920908217281527
+    }
+   ]
+  },
+  {
+   "bx": 80,
+   "by": 46,
+   "leaves": [
+    {
+     "dx": 8.149805260229527,
+     "dy": -13.366938907038147,
+     "rot": 17.345955326103585,
+     "shade": 2,
+     "sc": 0.005795598032789118
+    },
+    {
+     "dx": 5.386607860717321,
+     "dy": -8.98198240601755,
+     "rot": -18.99508914490933,
+     "shade": 2,
+     "sc": 0.22812509547366067
+    },
+    {
+     "dx": -0.6591367002190707,
+     "dy": -8.826489414990593,
+     "rot": -30.662010473321196,
+     "shade": 1,
+     "sc": 0.8243737224602949
+    },
+    {
+     "dx": -1.7842433050722375,
+     "dy": -8.609712900818373,
+     "rot": 40.21931024501999,
+     "shade": 0,
+     "sc": 0.8967967037562266
+    },
+    {
+     "dx": 13.541106578975933,
+     "dy": -8.431062479166888,
+     "rot": 11.65270510299723,
+     "shade": 1,
+     "sc": 0.4096639158249199
+    },
+    {
+     "dx": -10.633713341425757,
+     "dy": -8.361918098499595,
+     "rot": 47.72917652434165,
+     "shade": 1,
+     "sc": 0.858817607564301
+    },
+    {
+     "dx": -8.135843876866929,
+     "dy": -6.679045365930739,
+     "rot": -48.87769381854576,
+     "shade": 0,
+     "sc": 0.3621989490288305
+    },
+    {
+     "dx": 10.900740740712711,
+     "dy": -4.093630729123723,
+     "rot": -6.57950969551667,
+     "shade": 0,
+     "sc": 0.7066962722254434
+    }
+   ]
+  }
+ ],
+ "total": 40,
+ "scenarios": [
+  {
+   "name": "nothing",
+   "profile": {
+    "income": 2600
+   },
+   "monthly": 300,
+   "rate": 5,
+   "years": 10,
+   "expect": {
+    "totals": {
+     "bank": 0,
+     "pf": 0,
+     "extra": 0,
+     "total": 0
+    },
+    "health": {
+     "net": 0,
+     "target": 7800,
+     "h": 0
+    },
+    "tier": "tree.t1",
+    "leavesPerCluster": [
+     3
+    ],
+    "leavesShown": 3,
+    "sav": {
+     "monthly": 300,
+     "rate": 5,
+     "years": 10
+    },
+    "summary": {
+     "monthly": "€300",
+     "rate": 5,
+     "start": "€0",
+     "end": "€46,585",
+     "years": 10,
+     "interest": "€10,585"
+    }
+   }
+  },
+  {
+   "name": "bank only",
+   "profile": {
+    "income": 2600
+   },
+   "banks": [
+    {
+     "id": "a",
+     "account_uid": "a",
+     "bank_name": "Erste",
+     "iban_masked": "AT••12",
+     "balance": 1840.55,
+     "balance_adj": 0
+    }
+   ],
+   "monthly": 300,
+   "rate": 5,
+   "years": 10,
+   "expect": {
+    "totals": {
+     "bank": 1840.55,
+     "pf": 0,
+     "extra": 0,
+     "total": 1840.55
+    },
+    "health": {
+     "net": 1840.55,
+     "target": 7800,
+     "h": 0.2359679487179487
+    },
+    "tier": "tree.t2",
+    "leavesPerCluster": [
+     8,
+     1
+    ],
+    "leavesShown": 9,
+    "sav": {
+     "monthly": 300,
+     "rate": 5,
+     "years": 10
+    },
+    "summary": {
+     "monthly": "€300",
+     "rate": 5,
+     "start": "€1841",
+     "end": "€49,616",
+     "years": 10,
+     "interest": "€11,775"
+    }
+   }
+  },
+  {
+   "name": "adjusted and unreported",
+   "profile": {
+    "income": 2600,
+    "savings_extra": 500
+   },
+   "banks": [
+    {
+     "id": "a",
+     "account_uid": "a",
+     "bank_name": "Erste",
+     "iban_masked": "AT••12",
+     "balance": 3200,
+     "balance_adj": 1500
+    },
+    {
+     "id": "b",
+     "account_uid": "b",
+     "bank_name": "Erste",
+     "iban_masked": "AT••12",
+     "balance": null,
+     "balance_adj": 0
+    },
+    {
+     "id": "c",
+     "account_uid": "c",
+     "bank_name": "Erste",
+     "iban_masked": "AT••12",
+     "balance": -120.4,
+     "balance_adj": "0"
+    }
+   ],
+   "monthly": 100,
+   "rate": 7,
+   "years": 20,
+   "expect": {
+    "totals": {
+     "bank": 1579.6,
+     "pf": 0,
+     "extra": 500,
+     "total": 2079.6
+    },
+    "health": {
+     "net": 2079.6,
+     "target": 7800,
+     "h": 0.2666153846153846
+    },
+    "tier": "tree.t2",
+    "leavesPerCluster": [
+     8,
+     3
+    ],
+    "leavesShown": 11,
+    "sav": {
+     "monthly": 100,
+     "rate": 7,
+     "years": 20
+    },
+    "summary": {
+     "monthly": "€100",
+     "rate": 7,
+     "start": "€2080",
+     "end": "€60,492",
+     "years": 20,
+     "interest": "€34,412"
+    }
+   }
+  },
+  {
+   "name": "portfolio",
+   "profile": {
+    "income": 3000,
+    "savings_extra": "250.5"
+   },
+   "banks": [
+    {
+     "id": "a",
+     "account_uid": "a",
+     "bank_name": "Erste",
+     "iban_masked": "AT••12",
+     "balance": 4000,
+     "balance_adj": 0
+    }
+   ],
+   "holdings": [
+    {
+     "qty": 3,
+     "current_price": 101.25
+    },
+    {
+     "qty": 0.5,
+     "current_price": 4000
+    }
+   ],
+   "monthly": 0,
+   "rate": 0,
+   "years": 5,
+   "expect": {
+    "totals": {
+     "bank": 4000,
+     "pf": 2303.75,
+     "extra": 250.5,
+     "total": 6554.25
+    },
+    "health": {
+     "net": 6554.25,
+     "target": 9000,
+     "h": 0.72825
+    },
+    "tier": "tree.t4",
+    "leavesPerCluster": [
+     8,
+     8,
+     8,
+     5
+    ],
+    "leavesShown": 29,
+    "sav": {
+     "monthly": 0,
+     "rate": 0,
+     "years": 5
+    },
+    "summary": {
+     "monthly": "€0",
+     "rate": 0,
+     "start": "€6554",
+     "end": "€6,554",
+     "years": 5,
+     "interest": "€0"
+    }
+   }
+  },
+  {
+   "name": "no income",
+   "profile": {
+    "income": 0
+   },
+   "banks": [
+    {
+     "id": "a",
+     "account_uid": "a",
+     "bank_name": "Erste",
+     "iban_masked": "AT••12",
+     "balance": 2999,
+     "balance_adj": 0
+    }
+   ],
+   "monthly": 50,
+   "rate": 3.5,
+   "years": 30,
+   "expect": {
+    "totals": {
+     "bank": 2999,
+     "pf": 0,
+     "extra": 0,
+     "total": 2999
+    },
+    "health": {
+     "net": 2999,
+     "target": 6000,
+     "h": 0.49983333333333335
+    },
+    "tier": "tree.t3",
+    "leavesPerCluster": [
+     8,
+     8,
+     4
+    ],
+    "leavesShown": 20,
+    "sav": {
+     "monthly": 50,
+     "rate": 3.5,
+     "years": 30
+    },
+    "summary": {
+     "monthly": "€50",
+     "rate": 3.5,
+     "start": "€2999",
+     "end": "€40,328",
+     "years": 30,
+     "interest": "€19,329"
+    }
+   }
+  },
+  {
+   "name": "thriving",
+   "profile": {
+    "income": 1000
+   },
+   "banks": [
+    {
+     "id": "a",
+     "account_uid": "a",
+     "bank_name": "Erste",
+     "iban_masked": "AT••12",
+     "balance": 12000,
+     "balance_adj": 0
+    }
+   ],
+   "monthly": 500,
+   "rate": -2,
+   "years": 10,
+   "expect": {
+    "totals": {
+     "bank": 12000,
+     "pf": 0,
+     "extra": 0,
+     "total": 12000
+    },
+    "health": {
+     "net": 12000,
+     "target": 3000,
+     "h": 1
+    },
+    "tier": "tree.t5",
+    "leavesPerCluster": [
+     8,
+     8,
+     8,
+     8,
+     8
+    ],
+    "leavesShown": 40,
+    "sav": {
+     "monthly": 500,
+     "rate": -2,
+     "years": 10
+    },
+    "summary": {
+     "monthly": "€500",
+     "rate": -2,
+     "start": "€12000",
+     "end": "€64,245",
+     "years": 10,
+     "interest": "€-7,755"
+    }
+   }
+  },
+  {
+   "name": "negative",
+   "profile": {
+    "income": 2000
+   },
+   "banks": [
+    {
+     "id": "a",
+     "account_uid": "a",
+     "bank_name": "Erste",
+     "iban_masked": "AT••12",
+     "balance": -900,
+     "balance_adj": 0
+    }
+   ],
+   "monthly": 200,
+   "rate": 25,
+   "years": 50,
+   "expect": {
+    "totals": {
+     "bank": -900,
+     "pf": 0,
+     "extra": 0,
+     "total": -900
+    },
+    "health": {
+     "net": -900,
+     "target": 6000,
+     "h": 0
+    },
+    "tier": "tree.t1",
+    "leavesPerCluster": [
+     3
+    ],
+    "leavesShown": 3,
+    "sav": {
+     "monthly": 200,
+     "rate": 20,
+     "years": 40
+    },
+    "summary": {
+     "monthly": "€200",
+     "rate": 20,
+     "start": "€-900",
+     "end": "€30,965,303",
+     "years": 40,
+     "interest": "€30,870,203"
+    }
+   }
+  },
+  {
+   "name": "tier edge 300",
+   "profile": {
+    "income": 1000
+   },
+   "banks": [
+    {
+     "id": "a",
+     "account_uid": "a",
+     "bank_name": "Erste",
+     "iban_masked": "AT••12",
+     "balance": 300,
+     "balance_adj": 0
+    }
+   ],
+   "monthly": 10,
+   "rate": 5,
+   "years": 1,
+   "expect": {
+    "totals": {
+     "bank": 300,
+     "pf": 0,
+     "extra": 0,
+     "total": 300
+    },
+    "health": {
+     "net": 300,
+     "target": 3000,
+     "h": 0.1
+    },
+    "tier": "tree.t2",
+    "leavesPerCluster": [
+     4
+    ],
+    "leavesShown": 4,
+    "sav": {
+     "monthly": 10,
+     "rate": 5,
+     "years": 1
+    },
+    "summary": {
+     "monthly": "€10",
+     "rate": 5,
+     "start": "€300",
+     "end": "€438",
+     "years": 1,
+     "interest": "€18"
+    }
+   }
+  },
+  {
+   "name": "tier edge 900",
+   "profile": {
+    "income": 1000
+   },
+   "banks": [
+    {
+     "id": "a",
+     "account_uid": "a",
+     "bank_name": "Erste",
+     "iban_masked": "AT••12",
+     "balance": 900,
+     "balance_adj": 0
+    }
+   ],
+   "monthly": 10,
+   "rate": 5,
+   "years": 1,
+   "expect": {
+    "totals": {
+     "bank": 900,
+     "pf": 0,
+     "extra": 0,
+     "total": 900
+    },
+    "health": {
+     "net": 900,
+     "target": 3000,
+     "h": 0.3
+    },
+    "tier": "tree.t3",
+    "leavesPerCluster": [
+     8,
+     4
+    ],
+    "leavesShown": 12,
+    "sav": {
+     "monthly": 10,
+     "rate": 5,
+     "years": 1
+    },
+    "summary": {
+     "monthly": "€10",
+     "rate": 5,
+     "start": "€900",
+     "end": "€1,069",
+     "years": 1,
+     "interest": "€49"
+    }
+   }
+  },
+  {
+   "name": "tier edge 1650",
+   "profile": {
+    "income": 1000
+   },
+   "banks": [
+    {
+     "id": "a",
+     "account_uid": "a",
+     "bank_name": "Erste",
+     "iban_masked": "AT••12",
+     "balance": 1650,
+     "balance_adj": 0
+    }
+   ],
+   "monthly": 10,
+   "rate": 5,
+   "years": 1,
+   "expect": {
+    "totals": {
+     "bank": 1650,
+     "pf": 0,
+     "extra": 0,
+     "total": 1650
+    },
+    "health": {
+     "net": 1650,
+     "target": 3000,
+     "h": 0.55
+    },
+    "tier": "tree.t4",
+    "leavesPerCluster": [
+     8,
+     8,
+     6
+    ],
+    "leavesShown": 22,
+    "sav": {
+     "monthly": 10,
+     "rate": 5,
+     "years": 1
+    },
+    "summary": {
+     "monthly": "€10",
+     "rate": 5,
+     "start": "€1650",
+     "end": "€1,857",
+     "years": 1,
+     "interest": "€87"
+    }
+   }
+  },
+  {
+   "name": "tier edge 2550",
+   "profile": {
+    "income": 1000
+   },
+   "banks": [
+    {
+     "id": "a",
+     "account_uid": "a",
+     "bank_name": "Erste",
+     "iban_masked": "AT••12",
+     "balance": 2550,
+     "balance_adj": 0
+    }
+   ],
+   "monthly": 10,
+   "rate": 5,
+   "years": 1,
+   "expect": {
+    "totals": {
+     "bank": 2550,
+     "pf": 0,
+     "extra": 0,
+     "total": 2550
+    },
+    "health": {
+     "net": 2550,
+     "target": 3000,
+     "h": 0.85
+    },
+    "tier": "tree.t5",
+    "leavesPerCluster": [
+     8,
+     8,
+     8,
+     8,
+     2
+    ],
+    "leavesShown": 34,
+    "sav": {
+     "monthly": 10,
+     "rate": 5,
+     "years": 1
+    },
+    "summary": {
+     "monthly": "€10",
+     "rate": 5,
+     "start": "€2550",
+     "end": "€2,803",
+     "years": 1,
+     "interest": "€133"
+    }
+   }
+  },
+  {
+   "name": "tier edge 299.99",
+   "profile": {
+    "income": 1000
+   },
+   "banks": [
+    {
+     "id": "a",
+     "account_uid": "a",
+     "bank_name": "Erste",
+     "iban_masked": "AT••12",
+     "balance": 299.99,
+     "balance_adj": 0
+    }
+   ],
+   "monthly": 10,
+   "rate": 5,
+   "years": 1,
+   "expect": {
+    "totals": {
+     "bank": 299.99,
+     "pf": 0,
+     "extra": 0,
+     "total": 299.99
+    },
+    "health": {
+     "net": 299.99,
+     "target": 3000,
+     "h": 0.09999666666666666
+    },
+    "tier": "tree.t1",
+    "leavesPerCluster": [
+     4
+    ],
+    "leavesShown": 4,
+    "sav": {
+     "monthly": 10,
+     "rate": 5,
+     "years": 1
+    },
+    "summary": {
+     "monthly": "€10",
+     "rate": 5,
+     "start": "€300",
+     "end": "€438",
+     "years": 1,
+     "interest": "€18"
+    }
+   }
+  }
+ ]
+}

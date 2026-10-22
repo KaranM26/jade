@@ -2,6 +2,26 @@
 
 _Last updated: 2026-10-22._
 
+> **▶ 2026-10-22: SAVINGS (G10 done) + the money tree.** Money → Savings: net position = bank balances (minus a per-account
+> adjustment for banks that fold an overdraft frame in) + portfolio + other savings; the **jade money tree** drawn in a
+> SwiftUI Canvas from the web's SVG geometry — `TREE_LAYOUT`'s seeded LCG overflows 2^53 in a JS double, and the port does
+> the same double arithmetic (an exact-integer LCG is one of the mutants, and it fails) — leaves fill the 5 branch tips as
+> the 3-month-income safety net fills (€6000 with no income), clusters sway, the newest leaf sprouts only when the net went
+> UP (`jade.treeNet.v1`, cleared with the store), still under Reduce Motion. Tier copy + bar + "€X of €Y". Where it sits
+> (accounts → Your accounts sheet: every balance type reported, the used one bold, Add/Edit adjustment, Refresh now;
+> other savings editable). Projection: monthly / return / 5-10-20-30Y, Swift Charts, contributions dashed. **Balances**
+> come from the existing `bank` function's `balances` op (`BankAPI.balances`, account ids only; signed in; stale > 6h
+> refreshes on open) — no edge change, nothing to deploy. `JadeCore/Savings.swift` checked against `savings_vectors.json`
+> (`scratchpad/gen_savings_vectors.mjs`, the real savingsTotals/treeHealth/treeTier/TREE_LAYOUT/moneyTree/updateProjection;
+> 12 scenarios incl. each tier edge; five mutants fail). **Native fix:** a negative return reads "That is €X less than you
+> put in" (the web: "€-7,755 of that is growth"). **Seen on the simulator:** €0 → "Just planted", 3 leaves, target €7,800;
+> other savings €5000 → "Leafing out" (5000/7800 = 64%), the bar, a bushy tree; projection €300/5%/10Y → €54,820, growth
+> €13,820 (checked by hand). **Not seen:** bank balances / refresh / adjustment (no bank on the simulator; unit-tested),
+> the growth sprout on screen. **The simulator's store:** Savings on, other savings €5000. 189 tests.
+> **STATE (2026-10-22):** parity 25 done / 17 partial / 14 to do / 1 blocked. **Waiting on Karan:** the sign-in test (add:
+> Savings → Refresh with a connected bank); D8; the three context lines. **Next:** W2 — G2 Smart Shop (10 fns), G11's module
+> page (partial). Or W1's A8 / H4.
+
 > **▶ 2026-10-22: SUBSCRIPTIONS (G9 done) + Ask action clean_subscriptions (F1: 6 of 9).** Money → Subscriptions: recurring
 > spend /mo + /year, % of the cycle budget (amber over 20%), per merchant: monthly, yearly, "N charges across M months · last",
 > "price up" (latest > 12% above every earlier charge). Swipe → Not a subscription (`subscription_overrides`, encrypted
@@ -15,9 +35,6 @@ _Last updated: 2026-10-22._
 > "price up" in the UI (unit-tested), the Ask action (sign-in). **Karan's call (now three lines):** the model sees neither
 > the modules line, `Upcoming this cycle…`, nor `Detected recurring payments…` — without the third, "clean my
 > subscriptions" has no keys to name. 186 tests. **The simulator's store:** Plan, Subscriptions, Watchlist on.
-> **STATE (2026-10-22):** parity 24 done / 17 partial / 15 to do / 1 blocked. **Waiting on Karan:** the sign-in test (add:
-> "clean my subscriptions"); D8; the three context lines (one decision). **Next:** W2 — G10 Savings (19 fns) or G2 Smart
-> Shop (10); G11's module page is partial. Or W1's A8 / H4.
 
 > **▶ 2026-10-22: PLAN (G1 done) + THE PAUSE MOMENT (D9 done).** Money → Plan: safe to spend per week (`planCalc`: budget
 > left − planned outflows due between today and cycle end, over max(1, days left / 7)), the web's tone (good / warn ≤ €60

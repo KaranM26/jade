@@ -611,7 +611,7 @@ public struct JadeRootView: View {
                            onConnect: { bank.begin(); connecting = true },
                            onImport: { importingStatement = true },
                            onReplace: { replacing = true },
-                           onClear: { try? DeviceStore.clear(); SetupStore.clear(); RecapSeen.clear(); OverviewCardsStore.clear(); TreatStore.clear(); GroupPick.clear(); groupPick = [:]; modules = []; treat = nil; AppLock.shared.reset(); setup = SetupState(); state = .needsImport; Task { await bank.refresh() } })
+                           onClear: { try? DeviceStore.clear(); SetupStore.clear(); RecapSeen.clear(); OverviewCardsStore.clear(); TreatStore.clear(); GroupPick.clear(); TreeNetStore.clear(); groupPick = [:]; modules = []; treat = nil; AppLock.shared.reset(); setup = SetupState(); state = .needsImport; Task { await bank.refresh() } })
         case .chats:
             ChatsScreen(model: ask, revision: revision) { asking = true }
         case .history:
@@ -635,6 +635,8 @@ public struct JadeRootView: View {
                 asking = true
                 Task { await ask.ask(q) }
             })
+        case .module("savings"):
+            SavingsScreen(revision: revision, bank: bank, write: { write($0) })
         case .module("subscriptions"):
             SubscriptionsScreen(revision: revision, write: { write($0) })
         case .module(let m):
