@@ -12,8 +12,8 @@ Function counts show the size of each feature; they are not effort estimates.
 
 | | Rows | Web functions |
 |---|---|---|
-| ✅ done | 19 | 164 |
-| 🟡 partial | 19 | 233 |
+| ✅ done | 20 | 166 |
+| 🟡 partial | 18 | 231 |
 | ⬜ to do | 18 | 233 |
 | 🔒 blocked | 1 | 2 |
 | **Total** | **57** | **632** |
@@ -122,7 +122,7 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 | H2 | Appearance: light/dark, palettes, solid vs liquid glass, Dynamic Type | 🟡 partial | ⬜ to do | W0 | 15 | Decided 2026-10-21: ONE theme (Zest light, Garden Party dark, Hanken Grotesk) follows the system; the palette picker and the glass toggle are NOT ported. JadePalette + .jade() fonts with Dynamic Type are done. Left: system List backgrounds (History is iOS grey) and nav-bar / tab-label fonts. |
 | H3 | Alternate app icons | ⬜ to do | ⬜ to do | W4 | 5 | AppIconPlugin.swift exists in the Capacitor app. |
 | H4 | Local notifications: rules, quiet hours, price-alert settings | ⬜ to do | ⬜ to do | W1 | 21 | Includes the T-14/T-3 consent reminders (G1's second channel). |
-| H5 | Reset / start fresh | 🟡 partial | ⬜ to do | W1 | 2 | 'Remove data from this device' exists; the web's guided reset does not. |
+| H5 | Reset / start fresh | ✅ done | ⬜ to do | W1 | 2 | Native 2026-10-23: 'Clear my data, keep my setup' (the web's doReset(false): its eight tables emptied, plus chats and the cached cycle read, which live in the store natively) and 'Remove data from this device' (the full reset: store, key and every local flag). Unit-tested; not run on the simulator (it would empty the demo store). |
 | H6 | Widgets and Siri (App Intents) | 🔒 blocked | ⬜ to do | W4 | 2 | Built for the Capacitor app; App Groups and the Siri entitlement need paid enrolment. |
 
 ## I · Look and feel

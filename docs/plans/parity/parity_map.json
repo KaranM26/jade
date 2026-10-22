@@ -183,7 +183,7 @@
         "ios": "todo", "note": "Includes the T-14/T-3 consent reminders (G1's second channel)." },
       { "id": "H5", "feature": "Reset / start fresh", "wave": "W1",
         "fns": ["openResetModal", "doReset"],
-        "ios": "partial", "note": "'Remove data from this device' exists; the web's guided reset does not." },
+        "ios": "done", "note": "Native 2026-10-23: 'Clear my data, keep my setup' (the web's doReset(false): its eight tables emptied, plus chats and the cached cycle read, which live in the store natively) and 'Remove data from this device' (the full reset: store, key and every local flag). Unit-tested; not run on the simulator (it would empty the demo store)." },
       { "id": "H6", "feature": "Widgets and Siri (App Intents)", "wave": "W4",
         "fns": ["nativeWidget", "pushSummary"],
         "ios": "blocked", "note": "Built for the Capacitor app; App Groups and the Siri entitlement need paid enrolment." }

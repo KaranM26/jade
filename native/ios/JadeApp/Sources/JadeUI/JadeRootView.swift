@@ -608,6 +608,8 @@ struct SettingsScreen: View {
     @State private var confirming = false
     /// A3: the portable backup, and the plain CSV for a person to read.
     @State private var exporting = false
+    /// H5: the web's "data only — keep my setup" reset.
+    @State private var confirmingDataReset = false
     @State private var csvFile: ShareFile?
 
     var body: some View {
@@ -641,6 +643,7 @@ struct SettingsScreen: View {
                         Button("Export a readable copy (CSV)…") { csvFile = ((try? DeviceStore.load()) ?? nil).flatMap { ShareFile.write(Data(Backup.reviewCSV($0).utf8), name: Backup.fileName(.review)) }.map(ShareFile.init) }
                         Button("Import a statement", action: onImport)
                         Button("Replace with another backup", action: onReplace)
+                        Button("Clear my data, keep my setup", role: .destructive) { confirmingDataReset = true }
                         Button("Remove data from this device", role: .destructive) { confirming = true }
                     } else {
                         Text("No data on this device yet.").foregroundStyle(Jade.ink3)
@@ -668,6 +671,12 @@ struct SettingsScreen: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("The encrypted store and its key are both deleted. If your only copy is here, it is gone. Export a portable backup first if you are not sure.")
+        }
+        .confirmationDialog("Clear your data and keep your setup?", isPresented: $confirmingDataReset, titleVisibility: .visible) {
+            Button("Clear data", role: .destructive) { _ = write { try $0.resettingData() } }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Deletes every transaction and income, your own categories, connected banks and saved chats from this phone. Your budget, fixed costs and country stay. It cannot be undone — export a backup first if you are not sure.")
         }
         .sheet(isPresented: $exporting) { NavigationStack { BackupExportSheet { exporting = false } } }
         .sheet(item: $csvFile) { f in ShareSheet(url: f.url) }

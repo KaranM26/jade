@@ -2,6 +2,11 @@
 
 _Last updated: 2026-10-22._
 
+> **▶ 2026-10-23: RESET, DATA ONLY (H5 done).** Settings → Data → "Clear my data, keep my setup" (confirmation): the web's
+> `doReset(false)` tables emptied plus chats and the cached cycle read (in the store natively); budget, fixed costs,
+> country, modules, debts and cycle history stay, as on the web. Bank consents are NOT revoked (the web does not
+> either). Unit-tested only. 175 tests.
+
 > **▶ 2026-10-23: ASK ACTION 5, recategorize_merchant (F1: 4 of 9).** "Move PlayPadel to fitness" now works natively:
 > category validated against the user's keys (custom included), rows grouped by `mKey` (the web uses `normalizeMerchant`,
 > the Subscriptions key — native keeps one grouping for every correction), and like a correction by hand it also
