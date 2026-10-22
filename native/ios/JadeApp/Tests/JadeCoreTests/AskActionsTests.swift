@@ -130,3 +130,48 @@ struct AskActionsTests {
         #expect(AskEmptyState.make(db: JadeDB.empty(), today: CalendarDay(iso: "2026-09-10")!).hasData == false)
     }
 }
+
+struct RecategorizeActionTests {
+    static func db() throws -> JadeDB {
+        try JadeDB(plaintext: JSONSerialization.data(withJSONObject: [
+            "profiles": [["id": "p", "income": 2600, "invest_goal": 300, "cycle_day": 1, "merchant_rules": ["playpadel": "other"]]],
+            "transactions": [["id": "a", "date": "2026-10-02", "amount": 20, "category": "other", "merchant": "PlayPadel Wien"],
+                             ["id": "b", "date": "2026-10-09", "amount": 20, "category": "shopping", "merchant": "PLAYPADEL WIEN"],
+                             ["id": "c", "date": "2026-10-09", "amount": 9, "category": "groceries", "merchant": "BILLA"]],
+            "custom_categories": [["key": "padel", "label": "Padel"]]]))
+    }
+    static func reply(_ m: String, _ c: String) -> String { "Done.\n```json\n{\"action\":\"recategorize_merchant\",\"merchant\":\"\(m)\",\"category\":\"\(c)\"}\n```" }
+
+    @Test("move every row of a merchant (any spelling of it), learn the rule, and undo exactly that")
+    func applyAndUndo() throws {
+        let db = try Self.db()
+        let a = try #require(AIAction.parse(Self.reply("PlayPadel Wien", "fitness"), currency: "€"))
+        #expect(a == .recategorize(merchant: "PlayPadel Wien", category: "fitness"))
+        let out = try AskActions.apply(a, question: "padel is fitness", to: db)
+        #expect(out.note == "✓ Moved 2 transactions from PlayPadel Wien to Fitness. Future imports from it land there too.")
+        #expect(out.db.transactions.map(\.category) == ["fitness", "fitness", "groceries"])
+        let entry = try #require(out.entry)
+        #expect(AskActions.diffLine(entry.changes[0], cur: "€") == "PlayPadel Wien: Other, Shopping → Fitness")
+
+        let (back, note) = try AskActions.revert(entryID: entry.id, in: out.db)
+        #expect(back.transactions.map(\.category) == ["other", "shopping", "groceries"])
+        #expect(Corrections.key("PlayPadel Wien") != "playpadel")
+        #expect(out.db.profile?.merchantRules?[Corrections.key("PlayPadel Wien")] == "fitness")   // learned
+        #expect(back.profile?.merchantRules?[Corrections.key("PlayPadel Wien")] == nil)            // there was none before
+        #expect(back.profile?.merchantRules?["playpadel"] == "other")                              // an unrelated rule untouched
+        #expect(note == "Reverted. PlayPadel Wien is back where it was.")
+        #expect(back.aiLog.first?.status == "reverted")
+    }
+
+    @Test("a category that is not the user's, a merchant with no rows, and a custom category")
+    func edges() throws {
+        let db = try Self.db()
+        let bad = try AskActions.apply(.recategorize(merchant: "PlayPadel", category: "sports"), question: "q", to: db)
+        #expect(bad.note == "I tried to recategorize but \"sports\" is not a category." && bad.entry == nil && bad.db.plaintext == db.plaintext)
+        let none = try AskActions.apply(.recategorize(merchant: "Hofer", category: "groceries"), question: "q", to: db)
+        #expect(none.note == "No transactions found for Hofer." && none.entry == nil)
+        let custom = try AskActions.apply(.recategorize(merchant: "PlayPadel Wien", category: "padel"), question: "q", to: db)
+        #expect(custom.db.transactions.filter { $0.category == "padel" }.count == 2)
+        #expect(AIAction.parse(Self.reply("", "fitness"), currency: "€") == nil)
+    }
+}

@@ -2,6 +2,14 @@
 
 _Last updated: 2026-10-22._
 
+> **▶ 2026-10-23: ASK ACTION 5, recategorize_merchant (F1: 4 of 9).** "Move PlayPadel to fitness" now works natively:
+> category validated against the user's keys (custom included), rows grouped by `mKey` (the web uses `normalizeMerchant`,
+> the Subscriptions key — native keeps one grouping for every correction), and like a correction by hand it also
+> writes the merchant rule. Its `ai_log` row (`merchant_category:<key>`) holds the previous rule and each row's previous
+> category; Undo / Changes by Jade restore exactly those in one write ("PlayPadel Wien: Other, Shopping → Fitness").
+> The other 5 actions need modules native does not have (G2, A10, G3, G7, G9) and still answer "web app for now".
+> Unit-tested; NOT seen end to end (needs sign-in). 174 tests.
+
 > **▶ 2026-10-23: CYCLE SUMMARY (D7 done, server path untested).** "Cycle check" in Overview's band (between Insights
 > and Where it goes) → `ask-finly` with `kind: "cycle_check"` (AskAPI now sends `kind`; a chat body is unchanged) →
 > "Jade's read · today", Continue in chat (a new saved conversation: the question + the read), Refresh; the gate shows

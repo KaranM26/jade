@@ -117,11 +117,13 @@ public enum AIAction: Equatable, Sendable {
     case updateProfile(fields: [String: JSONValue], noted: [String])
     case chartsIncludeFixed(Bool)
     case salaryTiming(String?)
+    /// Action 5: every row from one merchant into one category (validated at apply time).
+    case recategorize(merchant: String, category: String)
     /// A real web action this build cannot run yet. Named in the thread.
     case notYetOnPhone(String)
 
     static let webOnly: Set<String> = ["add_pantry_items", "enable_module", "add_holdings",
-                                       "add_watchlist", "clean_subscriptions", "recategorize_merchant"]
+                                       "add_watchlist", "clean_subscriptions"]
 
     /// `runAIActions()`'s front half: the first ```json block, parsed and
     /// clamped. nil means "nothing to do" — no block, bad JSON, an unknown
@@ -138,6 +140,11 @@ public enum AIAction: Equatable, Sendable {
         switch name {
         case "set_salary_timing":
             return .salaryTiming(a["timing"]?.stringValue == "month_end" ? "month_end" : nil)
+        case "recategorize_merchant":
+            // the web's `a.merchant&&a.category`: both present and non-empty
+            let m = jsString(a["merchant"]).trimmingCharacters(in: .whitespacesAndNewlines)
+            let c = jsString(a["category"]).trimmingCharacters(in: .whitespacesAndNewlines)
+            return m.isEmpty || c.isEmpty ? nil : .recategorize(merchant: String(m.prefix(80)), category: String(c.prefix(40)))
         case "set_charts_include_fixed":
             let on = a["enabled"] == .bool(true) || a["enabled"] == .string("true")
             return .chartsIncludeFixed(on)
@@ -212,6 +219,8 @@ public enum AskActions {
         case .salaryTiming(let t): fields = ["salary_timing": t.map(JSONValue.string) ?? .null]
         case .chartsIncludeFixed(let on): fields = ["charts_include_fixed": .bool(on)]
         case .updateProfile(let f, _): fields = f
+        case .recategorize(let merchant, let category):
+            return try recategorize(merchant: merchant, category: category, question: question, db: db, now: now)
         }
         guard db.profile != nil else {
             return Outcome(db: db, entry: nil, note: "There is no budget on this phone yet, so nothing was changed.")
@@ -237,12 +246,51 @@ public enum AskActions {
         return Outcome(db: next, entry: entry, note: note(for: action, db: next, today: today))
     }
 
+    /// The prefix that marks a merchant move in `ai_log` (its `before` is the snapshot).
+    static let merchantField = "merchant_category:"
+
+    /// Action 5. The category must be one of the user's keys. Grouped by `mKey`, the key
+    /// every native correction uses (the web groups by `normalizeMerchant`, the Subscriptions
+    /// key) — and, like a correction by hand, it also writes the rule, so the next import of
+    /// that merchant lands right. The log row holds the merchant's previous rule and every
+    /// row's previous category: Undo restores exactly those, in one write.
+    static func recategorize(merchant: String, category: String, question: String, db: JadeDB, now: Date) throws -> Outcome {
+        guard db.categoryKeys.contains(category) else {
+            return Outcome(db: db, entry: nil, note: "I tried to recategorize but \"\(category)\" is not a category.")
+        }
+        let key = Corrections.key(merchant)
+        let snap = db.merchantSnapshot(key: key, label: merchant)
+        let moving = snap.categories.filter { $0.value != category }
+        guard !snap.categories.isEmpty else { return Outcome(db: db, entry: nil, note: "No transactions found for \(merchant).") }
+        let written = try db.settingMerchantCategory(key: key, to: category)
+        guard !moving.isEmpty || snap.prevRule != category else {
+            return Outcome(db: written, entry: nil, note: "\(merchant) is already in \(Categories.label(category)).")
+        }
+        let before: JSONValue = .object(["rule": snap.prevRule.map(JSONValue.string) ?? .null, "label": .string(merchant),
+                                         "categories": .object(snap.categories.mapValues(JSONValue.string))])
+        let row = AILogEntry(id: UUID().uuidString.lowercased(), createdAt: JadeDB.isoNow(now), question: String(question.prefix(300)),
+                             changes: [FieldChange(field: merchantField + key, before: before, after: .string(category))], status: "applied")
+        let n = moving.count
+        return Outcome(db: try written.appendingAILog(row), entry: row,
+                       note: "✓ Moved \(n) transaction\(n == 1 ? "" : "s") from \(merchant) to \(Categories.label(category)). Future imports from it land there too.")
+    }
+
     /// Restores every `before` of an applied entry and marks it reverted —
     /// one write, so the store never holds a reverted value with an
     /// "applied" log row or the reverse.
     public static func revert(entryID: String, in db: JadeDB) throws -> (db: JadeDB, note: String) {
         guard let entry = db.aiLog.first(where: { $0.id == entryID }), entry.status == "applied" else {
             throw StoreWriteError.rowNotFound(entryID)
+        }
+        // a merchant move restores its rows and rule; anything else is profile fields
+        if let c = entry.changes.first, c.field.hasPrefix(merchantField), case .object(let b) = c.before {
+            let key = String(c.field.dropFirst(merchantField.count))
+            var cats: [String: String] = [:]
+            if case .object(let o)? = b["categories"] { for (id, v) in o { if case .string(let s) = v { cats[id] = s } } }
+            let label = b["label"]?.stringValue ?? key
+            let snap = Corrections.Snapshot(key: key, label: label, prevRule: b["rule"]?.stringValue, categories: cats)
+            let restored = try db.restoring(snap).settingAILogStatus(id: entryID, to: "reverted")
+            return (restored, "Reverted. \(label) is back where it was.")
         }
         var fields: [String: JSONValue] = [:]
         for c in entry.changes { fields[c.field] = c.before }
@@ -269,14 +317,20 @@ public enum AskActions {
                 : "✓ Charts are back to discretionary spending only; fixed costs are tracked separately again."
         case .updateProfile(_, let noted):
             return "✓ Updated your profile: \(noted.joined(separator: "; ")). New discretionary budget: \(cur)\(JSNumber.toFixed(b.ccBudget, 2))/cycle."
-        case .notYetOnPhone:
+        case .notYetOnPhone, .recategorize:
             return ""
         }
     }
 
     /// `chat.action.diff`: "{field}: {before} → {after}", one line per field.
     public static func diffLine(_ c: FieldChange, cur: String) -> String {
-        "\(fieldLabel(c.field, cur: cur)): \(format(c.before, field: c.field, cur: cur)) → \(format(c.after, field: c.field, cur: cur))"
+        if c.field.hasPrefix(merchantField), case .object(let b) = c.before {
+            let label = b["label"]?.stringValue ?? String(c.field.dropFirst(merchantField.count))
+            var from = Set<String>()
+            if case .object(let o)? = b["categories"] { for v in o.values { if let s = v.stringValue { from.insert(s) } } }
+            return "\(label): \(from.sorted().map(Categories.label).joined(separator: ", ")) → \(Categories.label(c.after.stringValue ?? ""))"
+        }
+        return "\(fieldLabel(c.field, cur: cur)): \(format(c.before, field: c.field, cur: cur)) → \(format(c.after, field: c.field, cur: cur))"
     }
 
     public static func fieldLabel(_ key: String, cur: String) -> String {
