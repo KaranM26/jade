@@ -95,7 +95,7 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 
 | | Feature | iOS | Android | Wave | Web functions | Notes |
 |---|---|---|---|---|---|---|
-| F1 | Ask Jade: chat, context, actions, undo, conversations | 🟡 partial | ⬜ to do | W1 | 30 | Ask bar, sheet, local search, context (vector-checked), 3 of 9 actions with undo, and the Chats tab (saved, multiple, deletable conversations in the ENCRYPTED store, each holding its changes; Changes by Jade one tap away) are done. Missing: the other 6 actions (pantry, modules, holdings, watchlist, subscriptions, recategorise), retry. Edge: `ask-finly`. |
+| F1 | Ask Jade: chat, context, actions, undo, conversations | 🟡 partial | ⬜ to do | W1 | 30 | Ask bar, sheet, local search, context (vector-checked), 4 of 9 actions with undo (recategorize_merchant added 2026-10-23: grouped by mKey like every native correction, also learns the rule, one-write undo of rows + rule), and the Chats tab (saved, multiple, deletable conversations in the ENCRYPTED store, each holding its changes; Changes by Jade one tap away) are done. Missing: 5 actions that need modules not yet native (pantry G2, modules A10, holdings G3, watchlist G7, subscriptions G9) — they answer 'web app for now'; retry. Edge: `ask-finly`. |
 | F2 | On-device AI (Foundation Models) | ⬜ to do | ⬜ to do | W4 | 2 | The Capacitor app has OnDeviceAIPlugin.swift and JadeLanguageModel.swift to carry over. |
 
 ## G · Modules
