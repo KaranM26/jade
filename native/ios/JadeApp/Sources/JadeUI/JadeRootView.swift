@@ -635,6 +635,8 @@ public struct JadeRootView: View {
                 asking = true
                 Task { await ask.ask(q) }
             })
+        case .module("subscriptions"):
+            SubscriptionsScreen(revision: revision, write: { write($0) })
         case .module(let m):
             ModuleComingScreen(id: m)
         default:

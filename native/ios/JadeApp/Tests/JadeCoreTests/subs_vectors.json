@@ -1,0 +1,964 @@
+{
+ "generatedFrom": "web/app.html normalizeMerchant + detectSubscriptions + clean_subscriptions",
+ "scenarios": [
+  {
+   "name": "mixed",
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-07-05",
+     "amount": 10.99,
+     "merchant": "Spotify AB",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t2",
+     "date": "2026-08-05",
+     "amount": 10.99,
+     "merchant": "Spotify AB",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t3",
+     "date": "2026-09-05",
+     "amount": 10.99,
+     "merchant": "Spotify AB",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t4",
+     "date": "2026-07-05",
+     "amount": 13.99,
+     "merchant": "NETFLIX.COM 4412*",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t5",
+     "date": "2026-08-05",
+     "amount": 13.99,
+     "merchant": "NETFLIX.COM 4412*",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t6",
+     "date": "2026-09-06",
+     "amount": 17.99,
+     "merchant": "NETFLIX.COM 5521*",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t7",
+     "date": "2026-06-05",
+     "amount": 24.9,
+     "merchant": "McFit Wien",
+     "category": "fitness"
+    },
+    {
+     "id": "t8",
+     "date": "2026-07-05",
+     "amount": 24.9,
+     "merchant": "McFit Wien",
+     "category": "fitness"
+    },
+    {
+     "id": "t9",
+     "date": "2026-08-05",
+     "amount": 24.9,
+     "merchant": "McFit Wien",
+     "category": "fitness"
+    },
+    {
+     "id": "t10",
+     "date": "2026-09-05",
+     "amount": 24.9,
+     "merchant": "McFit Wien",
+     "category": "fitness"
+    },
+    {
+     "id": "t11",
+     "date": "2026-08-05",
+     "amount": 52,
+     "merchant": "BILLA 123",
+     "category": "groceries"
+    },
+    {
+     "id": "t12",
+     "date": "2026-09-05",
+     "amount": 52,
+     "merchant": "BILLA 123",
+     "category": "groceries"
+    },
+    {
+     "id": "t13",
+     "date": "2026-09-20",
+     "amount": 18.4,
+     "merchant": "BILLA 456",
+     "category": "groceries"
+    },
+    {
+     "id": "t14",
+     "date": "2026-09-15",
+     "amount": 400,
+     "merchant": "Transfer to savings",
+     "category": "other",
+     "excluded": true
+    },
+    {
+     "id": "t15",
+     "date": "2026-08-15",
+     "amount": 400,
+     "merchant": "Transfer to savings",
+     "category": "other",
+     "excluded": true
+    },
+    {
+     "id": "t16",
+     "date": "2026-09-01",
+     "amount": 59,
+     "merchant": "Adobe Creative",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t17",
+     "date": "2026-09-02",
+     "amount": 9.99,
+     "merchant": "iCloud",
+     "category": "other"
+    }
+   ],
+   "expect": {
+    "subs": [
+     {
+      "key": "adobe creative",
+      "label": "Adobe Creative",
+      "monthly": 59,
+      "perCharge": 59,
+      "count": 1,
+      "months": 1,
+      "lastDate": "2026-09-01",
+      "lastAmount": 59,
+      "crept": false,
+      "isSubCat": true
+     },
+     {
+      "key": "mcfit wien",
+      "label": "McFit Wien",
+      "monthly": 24.9,
+      "perCharge": 24.9,
+      "count": 4,
+      "months": 4,
+      "lastDate": "2026-09-05",
+      "lastAmount": 24.9,
+      "crept": false,
+      "isSubCat": false
+     },
+     {
+      "key": "netflix.com",
+      "label": "NETFLIX.COM 4412*",
+      "monthly": 15.32,
+      "perCharge": 13.99,
+      "count": 3,
+      "months": 3,
+      "lastDate": "2026-09-06",
+      "lastAmount": 17.99,
+      "crept": true,
+      "isSubCat": true
+     },
+     {
+      "key": "spotify ab",
+      "label": "Spotify AB",
+      "monthly": 10.99,
+      "perCharge": 10.99,
+      "count": 3,
+      "months": 3,
+      "lastDate": "2026-09-05",
+      "lastAmount": 10.99,
+      "crept": false,
+      "isSubCat": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "empty",
+   "tx": [],
+   "expect": {
+    "subs": []
+   }
+  },
+  {
+   "name": "duplicate rows",
+   "tx": [
+    {
+     "id": "t18",
+     "date": "2026-08-05",
+     "amount": 10.99,
+     "merchant": "Spotify AB",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t19",
+     "date": "2026-09-05",
+     "amount": 10.99,
+     "merchant": "Spotify AB",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t20",
+     "date": "2026-09-05",
+     "amount": 10.99,
+     "merchant": "Spotify AB",
+     "category": "subscriptions"
+    }
+   ],
+   "expect": {
+    "subs": [
+     {
+      "key": "spotify ab",
+      "label": "Spotify AB",
+      "monthly": 10.99,
+      "perCharge": 10.99,
+      "count": 2,
+      "months": 2,
+      "lastDate": "2026-09-05",
+      "lastAmount": 10.99,
+      "crept": false,
+      "isSubCat": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "spread edge",
+   "tx": [
+    {
+     "id": "t21",
+     "date": "2026-08-03",
+     "amount": 25,
+     "merchant": "Gym A",
+     "category": "fitness"
+    },
+    {
+     "id": "t22",
+     "date": "2026-09-03",
+     "amount": 28.4,
+     "merchant": "Gym A",
+     "category": "fitness"
+    },
+    {
+     "id": "t23",
+     "date": "2026-08-03",
+     "amount": 25,
+     "merchant": "Gym B",
+     "category": "fitness"
+    },
+    {
+     "id": "t24",
+     "date": "2026-09-03",
+     "amount": 28.5,
+     "merchant": "Gym B",
+     "category": "fitness"
+    }
+   ],
+   "expect": {
+    "subs": [
+     {
+      "key": "gym a",
+      "label": "Gym A",
+      "monthly": 26.7,
+      "perCharge": 28.4,
+      "count": 2,
+      "months": 2,
+      "lastDate": "2026-09-03",
+      "lastAmount": 28.4,
+      "crept": true,
+      "isSubCat": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "same month twice",
+   "tx": [
+    {
+     "id": "t25",
+     "date": "2026-09-03",
+     "amount": 12,
+     "merchant": "Kino",
+     "category": "leisure"
+    },
+    {
+     "id": "t26",
+     "date": "2026-09-17",
+     "amount": 12,
+     "merchant": "Kino",
+     "category": "leisure"
+    }
+   ],
+   "expect": {
+    "subs": []
+   }
+  },
+  {
+   "name": "overrides",
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-07-05",
+     "amount": 10.99,
+     "merchant": "Spotify AB",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t2",
+     "date": "2026-08-05",
+     "amount": 10.99,
+     "merchant": "Spotify AB",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t3",
+     "date": "2026-09-05",
+     "amount": 10.99,
+     "merchant": "Spotify AB",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t4",
+     "date": "2026-07-05",
+     "amount": 13.99,
+     "merchant": "NETFLIX.COM 4412*",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t5",
+     "date": "2026-08-05",
+     "amount": 13.99,
+     "merchant": "NETFLIX.COM 4412*",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t6",
+     "date": "2026-09-06",
+     "amount": 17.99,
+     "merchant": "NETFLIX.COM 5521*",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t7",
+     "date": "2026-06-05",
+     "amount": 24.9,
+     "merchant": "McFit Wien",
+     "category": "fitness"
+    },
+    {
+     "id": "t8",
+     "date": "2026-07-05",
+     "amount": 24.9,
+     "merchant": "McFit Wien",
+     "category": "fitness"
+    },
+    {
+     "id": "t9",
+     "date": "2026-08-05",
+     "amount": 24.9,
+     "merchant": "McFit Wien",
+     "category": "fitness"
+    },
+    {
+     "id": "t10",
+     "date": "2026-09-05",
+     "amount": 24.9,
+     "merchant": "McFit Wien",
+     "category": "fitness"
+    },
+    {
+     "id": "t11",
+     "date": "2026-08-05",
+     "amount": 52,
+     "merchant": "BILLA 123",
+     "category": "groceries"
+    },
+    {
+     "id": "t12",
+     "date": "2026-09-05",
+     "amount": 52,
+     "merchant": "BILLA 123",
+     "category": "groceries"
+    },
+    {
+     "id": "t13",
+     "date": "2026-09-20",
+     "amount": 18.4,
+     "merchant": "BILLA 456",
+     "category": "groceries"
+    },
+    {
+     "id": "t14",
+     "date": "2026-09-15",
+     "amount": 400,
+     "merchant": "Transfer to savings",
+     "category": "other",
+     "excluded": true
+    },
+    {
+     "id": "t15",
+     "date": "2026-08-15",
+     "amount": 400,
+     "merchant": "Transfer to savings",
+     "category": "other",
+     "excluded": true
+    },
+    {
+     "id": "t16",
+     "date": "2026-09-01",
+     "amount": 59,
+     "merchant": "Adobe Creative",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t17",
+     "date": "2026-09-02",
+     "amount": 9.99,
+     "merchant": "iCloud",
+     "category": "other"
+    }
+   ],
+   "overrides": [
+    {
+     "merchant_key": "spotify ab",
+     "status": "excluded"
+    },
+    {
+     "merchant_key": "icloud",
+     "status": "included"
+    }
+   ],
+   "expect": {
+    "subs": [
+     {
+      "key": "adobe creative",
+      "label": "Adobe Creative",
+      "monthly": 59,
+      "perCharge": 59,
+      "count": 1,
+      "months": 1,
+      "lastDate": "2026-09-01",
+      "lastAmount": 59,
+      "crept": false,
+      "isSubCat": true
+     },
+     {
+      "key": "mcfit wien",
+      "label": "McFit Wien",
+      "monthly": 24.9,
+      "perCharge": 24.9,
+      "count": 4,
+      "months": 4,
+      "lastDate": "2026-09-05",
+      "lastAmount": 24.9,
+      "crept": false,
+      "isSubCat": false
+     },
+     {
+      "key": "netflix.com",
+      "label": "NETFLIX.COM 4412*",
+      "monthly": 15.32,
+      "perCharge": 13.99,
+      "count": 3,
+      "months": 3,
+      "lastDate": "2026-09-06",
+      "lastAmount": 17.99,
+      "crept": true,
+      "isSubCat": true
+     },
+     {
+      "key": "icloud",
+      "label": "iCloud",
+      "monthly": 9.99,
+      "perCharge": 9.99,
+      "count": 1,
+      "months": 1,
+      "lastDate": "2026-09-02",
+      "lastAmount": 9.99,
+      "crept": false,
+      "isSubCat": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "median and creep",
+   "tx": [
+    {
+     "id": "t27",
+     "date": "2026-06-01",
+     "amount": 10,
+     "merchant": "A Very Long Merchant Name That Goes On #12*",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t28",
+     "date": "2026-07-01",
+     "amount": 12,
+     "merchant": "A Very  Long Merchant Name That Goes On 99",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t29",
+     "date": "2026-08-01",
+     "amount": 11,
+     "merchant": "a very long merchant name that goes on",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t30",
+     "date": "2026-09-01",
+     "amount": 13.44,
+     "merchant": "A VERY LONG MERCHANT NAME THAT GOES ON",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t31",
+     "date": "2026-08-10",
+     "amount": 5,
+     "merchant": "Ten",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t32",
+     "date": "2026-09-10",
+     "amount": 5.61,
+     "merchant": "Ten",
+     "category": "subscriptions"
+    }
+   ],
+   "expect": {
+    "subs": [
+     {
+      "key": "a very long merchant name th",
+      "label": "A Very Long Merchant Name That Goes On #12*",
+      "monthly": 11.61,
+      "perCharge": 12,
+      "count": 4,
+      "months": 4,
+      "lastDate": "2026-09-01",
+      "lastAmount": 13.44,
+      "crept": false,
+      "isSubCat": true
+     },
+     {
+      "key": "ten",
+      "label": "Ten",
+      "monthly": 5.31,
+      "perCharge": 5.61,
+      "count": 2,
+      "months": 2,
+      "lastDate": "2026-09-10",
+      "lastAmount": 5.61,
+      "crept": true,
+      "isSubCat": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "clean action",
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-07-05",
+     "amount": 10.99,
+     "merchant": "Spotify AB",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t2",
+     "date": "2026-08-05",
+     "amount": 10.99,
+     "merchant": "Spotify AB",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t3",
+     "date": "2026-09-05",
+     "amount": 10.99,
+     "merchant": "Spotify AB",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t4",
+     "date": "2026-07-05",
+     "amount": 13.99,
+     "merchant": "NETFLIX.COM 4412*",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t5",
+     "date": "2026-08-05",
+     "amount": 13.99,
+     "merchant": "NETFLIX.COM 4412*",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t6",
+     "date": "2026-09-06",
+     "amount": 17.99,
+     "merchant": "NETFLIX.COM 5521*",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t7",
+     "date": "2026-06-05",
+     "amount": 24.9,
+     "merchant": "McFit Wien",
+     "category": "fitness"
+    },
+    {
+     "id": "t8",
+     "date": "2026-07-05",
+     "amount": 24.9,
+     "merchant": "McFit Wien",
+     "category": "fitness"
+    },
+    {
+     "id": "t9",
+     "date": "2026-08-05",
+     "amount": 24.9,
+     "merchant": "McFit Wien",
+     "category": "fitness"
+    },
+    {
+     "id": "t10",
+     "date": "2026-09-05",
+     "amount": 24.9,
+     "merchant": "McFit Wien",
+     "category": "fitness"
+    },
+    {
+     "id": "t11",
+     "date": "2026-08-05",
+     "amount": 52,
+     "merchant": "BILLA 123",
+     "category": "groceries"
+    },
+    {
+     "id": "t12",
+     "date": "2026-09-05",
+     "amount": 52,
+     "merchant": "BILLA 123",
+     "category": "groceries"
+    },
+    {
+     "id": "t13",
+     "date": "2026-09-20",
+     "amount": 18.4,
+     "merchant": "BILLA 456",
+     "category": "groceries"
+    },
+    {
+     "id": "t14",
+     "date": "2026-09-15",
+     "amount": 400,
+     "merchant": "Transfer to savings",
+     "category": "other",
+     "excluded": true
+    },
+    {
+     "id": "t15",
+     "date": "2026-08-15",
+     "amount": 400,
+     "merchant": "Transfer to savings",
+     "category": "other",
+     "excluded": true
+    },
+    {
+     "id": "t16",
+     "date": "2026-09-01",
+     "amount": 59,
+     "merchant": "Adobe Creative",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t17",
+     "date": "2026-09-02",
+     "amount": 9.99,
+     "merchant": "iCloud",
+     "category": "other"
+    }
+   ],
+   "clean": [
+    "McFit Wien",
+    "netflix.com *",
+    "Nope",
+    "",
+    "McFit Wien"
+   ],
+   "expect": {
+    "subs": [
+     {
+      "key": "adobe creative",
+      "label": "Adobe Creative",
+      "monthly": 59,
+      "perCharge": 59,
+      "count": 1,
+      "months": 1,
+      "lastDate": "2026-09-01",
+      "lastAmount": 59,
+      "crept": false,
+      "isSubCat": true
+     },
+     {
+      "key": "mcfit wien",
+      "label": "McFit Wien",
+      "monthly": 24.9,
+      "perCharge": 24.9,
+      "count": 4,
+      "months": 4,
+      "lastDate": "2026-09-05",
+      "lastAmount": 24.9,
+      "crept": false,
+      "isSubCat": false
+     },
+     {
+      "key": "netflix.com",
+      "label": "NETFLIX.COM 4412*",
+      "monthly": 15.32,
+      "perCharge": 13.99,
+      "count": 3,
+      "months": 3,
+      "lastDate": "2026-09-06",
+      "lastAmount": 17.99,
+      "crept": true,
+      "isSubCat": true
+     },
+     {
+      "key": "spotify ab",
+      "label": "Spotify AB",
+      "monthly": 10.99,
+      "perCharge": 10.99,
+      "count": 3,
+      "months": 3,
+      "lastDate": "2026-09-05",
+      "lastAmount": 10.99,
+      "crept": false,
+      "isSubCat": true
+     }
+    ],
+    "clean": {
+     "note": "✓ Removed from subscriptions: McFit Wien, netflix.com *, Nope, McFit Wien. You can undo any of these by asking me.",
+     "overrides": [
+      [
+       "netflix.com",
+       "excluded"
+      ],
+      [
+       "nope",
+       "excluded"
+      ],
+      [
+       "mcfit wien",
+       "excluded"
+      ]
+     ],
+     "after": [
+      "adobe creative",
+      "spotify ab"
+     ]
+    }
+   }
+  },
+  {
+   "name": "clean nothing",
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-07-05",
+     "amount": 10.99,
+     "merchant": "Spotify AB",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t2",
+     "date": "2026-08-05",
+     "amount": 10.99,
+     "merchant": "Spotify AB",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t3",
+     "date": "2026-09-05",
+     "amount": 10.99,
+     "merchant": "Spotify AB",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t4",
+     "date": "2026-07-05",
+     "amount": 13.99,
+     "merchant": "NETFLIX.COM 4412*",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t5",
+     "date": "2026-08-05",
+     "amount": 13.99,
+     "merchant": "NETFLIX.COM 4412*",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t6",
+     "date": "2026-09-06",
+     "amount": 17.99,
+     "merchant": "NETFLIX.COM 5521*",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t7",
+     "date": "2026-06-05",
+     "amount": 24.9,
+     "merchant": "McFit Wien",
+     "category": "fitness"
+    },
+    {
+     "id": "t8",
+     "date": "2026-07-05",
+     "amount": 24.9,
+     "merchant": "McFit Wien",
+     "category": "fitness"
+    },
+    {
+     "id": "t9",
+     "date": "2026-08-05",
+     "amount": 24.9,
+     "merchant": "McFit Wien",
+     "category": "fitness"
+    },
+    {
+     "id": "t10",
+     "date": "2026-09-05",
+     "amount": 24.9,
+     "merchant": "McFit Wien",
+     "category": "fitness"
+    },
+    {
+     "id": "t11",
+     "date": "2026-08-05",
+     "amount": 52,
+     "merchant": "BILLA 123",
+     "category": "groceries"
+    },
+    {
+     "id": "t12",
+     "date": "2026-09-05",
+     "amount": 52,
+     "merchant": "BILLA 123",
+     "category": "groceries"
+    },
+    {
+     "id": "t13",
+     "date": "2026-09-20",
+     "amount": 18.4,
+     "merchant": "BILLA 456",
+     "category": "groceries"
+    },
+    {
+     "id": "t14",
+     "date": "2026-09-15",
+     "amount": 400,
+     "merchant": "Transfer to savings",
+     "category": "other",
+     "excluded": true
+    },
+    {
+     "id": "t15",
+     "date": "2026-08-15",
+     "amount": 400,
+     "merchant": "Transfer to savings",
+     "category": "other",
+     "excluded": true
+    },
+    {
+     "id": "t16",
+     "date": "2026-09-01",
+     "amount": 59,
+     "merchant": "Adobe Creative",
+     "category": "subscriptions"
+    },
+    {
+     "id": "t17",
+     "date": "2026-09-02",
+     "amount": 9.99,
+     "merchant": "iCloud",
+     "category": "other"
+    }
+   ],
+   "clean": [
+    "",
+    "###"
+   ],
+   "expect": {
+    "subs": [
+     {
+      "key": "adobe creative",
+      "label": "Adobe Creative",
+      "monthly": 59,
+      "perCharge": 59,
+      "count": 1,
+      "months": 1,
+      "lastDate": "2026-09-01",
+      "lastAmount": 59,
+      "crept": false,
+      "isSubCat": true
+     },
+     {
+      "key": "mcfit wien",
+      "label": "McFit Wien",
+      "monthly": 24.9,
+      "perCharge": 24.9,
+      "count": 4,
+      "months": 4,
+      "lastDate": "2026-09-05",
+      "lastAmount": 24.9,
+      "crept": false,
+      "isSubCat": false
+     },
+     {
+      "key": "netflix.com",
+      "label": "NETFLIX.COM 4412*",
+      "monthly": 15.32,
+      "perCharge": 13.99,
+      "count": 3,
+      "months": 3,
+      "lastDate": "2026-09-06",
+      "lastAmount": 17.99,
+      "crept": true,
+      "isSubCat": true
+     },
+     {
+      "key": "spotify ab",
+      "label": "Spotify AB",
+      "monthly": 10.99,
+      "perCharge": 10.99,
+      "count": 3,
+      "months": 3,
+      "lastDate": "2026-09-05",
+      "lastAmount": 10.99,
+      "crept": false,
+      "isSubCat": true
+     }
+    ],
+    "clean": {
+     "note": null,
+     "overrides": [],
+     "after": [
+      "adobe creative",
+      "mcfit wien",
+      "netflix.com",
+      "spotify ab"
+     ]
+    }
+   }
+  }
+ ]
+}

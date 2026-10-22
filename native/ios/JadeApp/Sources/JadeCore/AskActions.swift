@@ -121,11 +121,12 @@ public enum AIAction: Equatable, Sendable {
     case recategorize(merchant: String, category: String)
     /// Action 2: a module switched on (a profile field, so it undoes like one).
     case enableModule(String)
+    /// Action 4: merchants taken off the Subscriptions list (the names as the model sent them).
+    case cleanSubscriptions([String])
     /// A real web action this build cannot run yet. Named in the thread.
     case notYetOnPhone(String)
 
-    static let webOnly: Set<String> = ["add_pantry_items", "add_holdings",
-                                       "add_watchlist", "clean_subscriptions"]
+    static let webOnly: Set<String> = ["add_pantry_items", "add_holdings", "add_watchlist"]
 
     /// `runAIActions()`'s front half: the first ```json block, parsed and
     /// clamped. nil means "nothing to do" — no block, bad JSON, an unknown
@@ -147,6 +148,11 @@ public enum AIAction: Equatable, Sendable {
             let m = jsString(a["merchant"]).trimmingCharacters(in: .whitespacesAndNewlines)
             let c = jsString(a["category"]).trimmingCharacters(in: .whitespacesAndNewlines)
             return m.isEmpty || c.isEmpty ? nil : .recategorize(merchant: String(m.prefix(80)), category: String(c.prefix(40)))
+        case "clean_subscriptions":
+            // the web's `Array.isArray(a.exclude)`, first 20
+            guard case .array(let list)? = a["exclude"] else { return nil }
+            let names = list.prefix(20).map { jsString($0) }.filter { !Subscriptions.key($0).isEmpty }
+            return names.isEmpty ? nil : .cleanSubscriptions(Array(names))
         case "enable_module":
             // the web's `if(!MODULES[a.module])return null`
             guard let m = a["module"]?.stringValue, Modules.info(m) != nil else { return nil }
@@ -227,6 +233,8 @@ public enum AskActions {
         case .updateProfile(let f, _): fields = f
         case .recategorize(let merchant, let category):
             return try recategorize(merchant: merchant, category: category, question: question, db: db, now: now)
+        case .cleanSubscriptions(let names):
+            return try cleanSubscriptions(names, question: question, db: db, now: now)
         case .enableModule(let m):
             let label = Modules.info(m)?.label ?? m
             if db.profile != nil, db.enabledModules.contains(m) { return Outcome(db: db, entry: nil, note: "The \(label) tab is already on.") }
@@ -287,12 +295,45 @@ public enum AskActions {
                        note: "✓ Moved \(n) transaction\(n == 1 ? "" : "s") from \(merchant) to \(Categories.label(category)). Future imports from it land there too.")
     }
 
+    /// The field that marks a Subscriptions clean-up in `ai_log` (its `before` is each key's old status).
+    static let subsField = "subscriptions:excluded"
+
+    /// Action 4. Only merchants actually on the list are taken off, once each: the web also
+    /// writes keys that match nothing and names them as removed. The log row keeps each key's
+    /// previous override, so Undo puts the list back exactly (the web says "undo by asking me",
+    /// and there is no action that can).
+    static func cleanSubscriptions(_ names: [String], question: String, db: JadeDB, now: Date) throws -> Outcome {
+        let listed = Dictionary(Subscriptions.detect(db).map { ($0.key, $0.label) }, uniquingKeysWith: { a, _ in a })
+        var keys: [String] = []
+        for n in names { let k = Subscriptions.key(n); if listed[k] != nil, !keys.contains(k) { keys.append(k) } }
+        guard !keys.isEmpty else {
+            return Outcome(db: db, entry: nil, note: "None of those are on your Subscriptions list, so nothing was changed.")
+        }
+        let prior = db.subscriptionOverrides
+        var next = db
+        for k in keys { next = try next.settingSubOverride(k, "excluded") }
+        let before: JSONValue = .object(Dictionary(uniqueKeysWithValues: keys.map { k in
+            (k, JSONValue.object(["status": prior[k].map(JSONValue.string) ?? .null, "label": .string(listed[k]!)])) }))
+        let row = AILogEntry(id: UUID().uuidString.lowercased(), createdAt: JadeDB.isoNow(now), question: String(question.prefix(300)),
+                             changes: [FieldChange(field: subsField, before: before, after: .array(keys.map(JSONValue.string)))], status: "applied")
+        return Outcome(db: try next.appendingAILog(row), entry: row,
+                       note: "✓ Removed from subscriptions: \(keys.map { listed[$0]! }.joined(separator: ", ")). Undo puts them back.")
+    }
+
     /// Restores every `before` of an applied entry and marks it reverted —
     /// one write, so the store never holds a reverted value with an
     /// "applied" log row or the reverse.
     public static func revert(entryID: String, in db: JadeDB) throws -> (db: JadeDB, note: String) {
         guard let entry = db.aiLog.first(where: { $0.id == entryID }), entry.status == "applied" else {
             throw StoreWriteError.rowNotFound(entryID)
+        }
+        if let c = entry.changes.first, c.field == subsField, case .object(let b) = c.before {
+            var next = db
+            for (k, v) in b.sorted(by: { $0.key < $1.key }) {
+                guard case .object(let o) = v else { continue }
+                next = try next.settingSubOverride(k, o["status"]?.stringValue)
+            }
+            return (try next.settingAILogStatus(id: entryID, to: "reverted"), "Reverted. They are back on your Subscriptions list.")
         }
         // a merchant move restores its rows and rule; anything else is profile fields
         if let c = entry.changes.first, c.field.hasPrefix(merchantField), case .object(let b) = c.before {
@@ -336,13 +377,17 @@ public enum AskActions {
                 if case .group(let g, let present) = n, present.contains("mod_" + m) { return g.label }; return nil
             }.first
             return "✓ \(label) tab enabled. Find it \(group.map { "under \($0)" } ?? "in the tab bar")."
-        case .notYetOnPhone, .recategorize:
+        case .notYetOnPhone, .recategorize, .cleanSubscriptions:
             return ""
         }
     }
 
     /// `chat.action.diff`: "{field}: {before} → {after}", one line per field.
     public static func diffLine(_ c: FieldChange, cur: String) -> String {
+        if c.field == subsField, case .object(let b) = c.before {
+            let labels = b.values.compactMap { v -> String? in if case .object(let o) = v { return o["label"]?.stringValue }; return nil }.sorted()
+            return "Subscriptions: removed \(labels.joined(separator: ", "))"
+        }
         if c.field.hasPrefix(merchantField), case .object(let b) = c.before {
             let label = b["label"]?.stringValue ?? String(c.field.dropFirst(merchantField.count))
             var from = Set<String>()
