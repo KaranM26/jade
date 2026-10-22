@@ -33,6 +33,9 @@ public struct JadeRootView: View {
     @State private var reviewDismissedAt: Int?
     @State private var banner: Banner?
     @State private var undo: (() -> Void)?
+    // Flow 06
+    /// One value, so the cover can never be built with a row and no cards.
+    @State private var recap: PendingRecap?
     /// DEBUG: `-JadeReceiptFile <path>` opens the receipt scanner on that file at launch.
     @State private var receiptFile: URL? = Self.debugFile("-JadeReceiptFile")
     /// DEBUG: `-JadeImportFile <path>` opens the importer on that file at launch.
@@ -316,8 +319,14 @@ public struct JadeRootView: View {
             guard sampleModel == nil else { return }
             bank.onStoreChanged = { reloadFromStore() }
             ask.onStoreChanged = { reloadFromStore() }
+            closeCycles()
             await bank.refresh()
             if BankRail.isStale(bank.connections, now: Date()) { await bank.sync(silently: true) }
+        }
+        .recapCover(item: $recap) { r in
+            RecapView(cards: r.cards, mood: r.mood,
+                      onMood: { v in if write({ try $0.savingMood(v, cycle: r.id) }) { recap?.mood = v } },
+                      onDone: { RecapSeen.mark(r.id); recap = nil })   // dismissing mid-way counts as seen
         }
         .sheet(isPresented: $replacing) {
             NavigationStack {
@@ -327,6 +336,20 @@ public struct JadeRootView: View {
                 }
             }
         }
+    }
+
+    /// Flow 06: close every cycle that ended since the last open (each written once, never
+    /// recomputed), then show exactly ONE recap — the most recent. Local and free, and it
+    /// runs before any network call, so nothing can stop it appearing.
+    func closeCycles() {
+        guard let db = (try? DeviceStore.load()) ?? nil else { return }
+        var now = db
+        if let c = try? db.closingPastCycles(), c.plaintext != db.plaintext, (try? DeviceStore.save(c)) != nil { now = c }
+        guard let r = Recap.pending(now.cycleHistory, seen: RecapSeen.value) else { return }
+        recap = PendingRecap(id: r.start,
+                             cards: Recap.cards(for: r, history: now.cycleHistory, transactions: now.transactions,
+                                                currency: AskContext.currencySymbol(now.profile?.currency)),
+                             mood: now.moodLog.first { $0.cycle == r.start }?.mood)
     }
 
     /// Rebuilds the Overview from disk after the bank rail wrote to the store.
@@ -371,7 +394,7 @@ public struct JadeRootView: View {
                            onConnect: { bank.begin(); connecting = true },
                            onImport: { importingStatement = true },
                            onReplace: { replacing = true },
-                           onClear: { try? DeviceStore.clear(); SetupStore.clear(); setup = SetupState(); state = .needsImport; Task { await bank.refresh() } })
+                           onClear: { try? DeviceStore.clear(); SetupStore.clear(); RecapSeen.clear(); setup = SetupState(); state = .needsImport; Task { await bank.refresh() } })
         case .chats:
             ChatsScreen(model: ask, revision: revision) { asking = true }
         case .history:

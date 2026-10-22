@@ -2,6 +2,22 @@
 
 _Last updated: 2026-10-22._
 
+> **▶ 2026-10-22: CYCLE CLOSE & RECAP (Flow 06 — E2).** At launch, before any network call, the past three cycles
+> close into the encrypted store's `cycle_history` (once, keyed on start, never recomputed, so late bank data cannot
+> rewrite a verdict) and ONE recap shows full screen: verdict, where it went, a repeat-merchant surprise only when real,
+> the streak + best run, and a five-face reflection (`mood_log`, encrypted; the web keeps it in plain localStorage).
+> Dots fill on a 5.2s timer (none with reduced motion), tap right/left, Skip counts as seen (`finly_recap_seen` in
+> UserDefaults, cleared with the store). `JadeCore/Recap.swift` checked against `recap_vectors.json`
+> (`scratchpad/gen_recap_vectors.mjs` runs the REAL closeCycle/streak/pendingRecap/recapCards; 11 scenarios; three
+> mutants fail). **Two more web bugs (noted only):** with fixed costs blended into the charts, `closeCycle` compares a
+> budget that includes the rent against spending that doesn't, so it says "under" by the rent (native uses the hero's
+> own total); and a short top list reads "Your three biggest were Shopping, — and —." Seen on the simulator with the
+> demo store: "€1299 under" (1485 − 185.99, hand-checked), Groceries/Eating out/Shopping, "3 cycles in a row", mood
+> saved, no recap on relaunch. 130 tests pass. Parity 8 done / 23 partial / 25 to do / 1 blocked.
+> **Sim note:** the recap needs ENDED cycles with ≥4 rows; an onboarding-made store has none. Reset with
+> `rm "<container>/Library/Application Support/jade-store.json"` then launch with `-JadeSeedDemo`.
+> **Next:** History's charts (E1).
+
 > **▶ 2026-10-22: TRUST & CORRECT (Flow 04 — C4, C5, C6).** Tap any History row → a category sheet: the whole
 > merchant is retagged AND `merchant_rules` is written, so the next import lands right without asking; a banner offers
 > Undo (rows and the previous rule restored). Overview shows "N transactions need a category" when ≥5 rows or ≥10% of

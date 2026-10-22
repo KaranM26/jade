@@ -1,0 +1,1552 @@
+{
+ "generatedFrom": "web/app.html closeCycle + streak + pendingRecap + recapCards",
+ "scenarios": [
+  {
+   "name": "firstCycleUnder",
+   "budget": 500,
+   "history": [],
+   "cycles": [
+    {
+     "start": "2026-09-15",
+     "end": "2026-10-14"
+    }
+   ],
+   "tx": [
+    {
+     "id": "t1",
+     "date": "2026-09-16",
+     "merchant": "BILLA",
+     "amount": 60,
+     "category": "groceries"
+    },
+    {
+     "id": "t2",
+     "date": "2026-09-18",
+     "merchant": "Cafe Central",
+     "amount": 25,
+     "category": "eating_out"
+    },
+    {
+     "id": "t3",
+     "date": "2026-09-20",
+     "merchant": "Zara",
+     "amount": 80,
+     "category": "shopping"
+    },
+    {
+     "id": "t4",
+     "date": "2026-09-22",
+     "merchant": "Wiener Linien",
+     "amount": 10,
+     "category": "travel"
+    },
+    {
+     "id": "t5",
+     "date": "2026-09-25",
+     "merchant": "HOFER",
+     "amount": 40,
+     "category": "groceries"
+    }
+   ],
+   "expect": {
+    "history": [
+     {
+      "start": "2026-09-15",
+      "end": "2026-10-14",
+      "budget": 500,
+      "actual": 215,
+      "verdict": "under",
+      "top": [
+       {
+        "category": "groceries",
+        "amount": 100
+       },
+       {
+        "category": "shopping",
+        "amount": 80
+       },
+       {
+        "category": "eating_out",
+        "amount": 25
+       }
+      ]
+     }
+    ],
+    "closed": [
+     "2026-09-15"
+    ],
+    "pending": "2026-09-15",
+    "streak": {
+     "current": 1,
+     "best": 1,
+     "total": 1
+    },
+    "cards": [
+     {
+      "kind": "",
+      "label": "The verdict",
+      "big": "€285",
+      "tone": "pop",
+      "line": "You closed €285 under.",
+      "sub": ""
+     },
+     {
+      "kind": "",
+      "label": "Where it went",
+      "big": "Groceries",
+      "tone": "neutral",
+      "line": "Your three biggest were Groceries, Shopping and Eating out.",
+      "sub": ""
+     },
+     {
+      "kind": "",
+      "label": "The series",
+      "big": "1",
+      "tone": "neutral",
+      "line": "Cycle one. Jade will keep count from here.",
+      "sub": ""
+     },
+     {
+      "kind": "mood",
+      "label": "And you?",
+      "big": "",
+      "tone": "info",
+      "line": "How do you feel about how this cycle went?",
+      "sub": ""
+     }
+    ]
+   }
+  },
+  {
+   "name": "firstCycleOver",
+   "budget": 150,
+   "history": [],
+   "cycles": [
+    {
+     "start": "2026-09-15",
+     "end": "2026-10-14"
+    }
+   ],
+   "tx": [
+    {
+     "id": "t6",
+     "date": "2026-09-16",
+     "merchant": "BILLA",
+     "amount": 60,
+     "category": "groceries"
+    },
+    {
+     "id": "t7",
+     "date": "2026-09-18",
+     "merchant": "Cafe Central",
+     "amount": 25,
+     "category": "eating_out"
+    },
+    {
+     "id": "t8",
+     "date": "2026-09-20",
+     "merchant": "Zara",
+     "amount": 80,
+     "category": "shopping"
+    },
+    {
+     "id": "t9",
+     "date": "2026-09-22",
+     "merchant": "Wiener Linien",
+     "amount": 10,
+     "category": "travel"
+    },
+    {
+     "id": "t10",
+     "date": "2026-09-25",
+     "merchant": "HOFER",
+     "amount": 40,
+     "category": "groceries"
+    }
+   ],
+   "expect": {
+    "history": [
+     {
+      "start": "2026-09-15",
+      "end": "2026-10-14",
+      "budget": 150,
+      "actual": 215,
+      "verdict": "over",
+      "top": [
+       {
+        "category": "groceries",
+        "amount": 100
+       },
+       {
+        "category": "shopping",
+        "amount": 80
+       },
+       {
+        "category": "eating_out",
+        "amount": 25
+       }
+      ]
+     }
+    ],
+    "closed": [
+     "2026-09-15"
+    ],
+    "pending": "2026-09-15",
+    "streak": {
+     "current": 0,
+     "best": 0,
+     "total": 1
+    },
+    "cards": [
+     {
+      "kind": "",
+      "label": "The verdict",
+      "big": "€65",
+      "tone": "bad",
+      "line": "You closed €65 over.",
+      "sub": ""
+     },
+     {
+      "kind": "",
+      "label": "Where it went",
+      "big": "Groceries",
+      "tone": "neutral",
+      "line": "Your three biggest were Groceries, Shopping and Eating out.",
+      "sub": ""
+     },
+     {
+      "kind": "",
+      "label": "The series",
+      "big": "0",
+      "tone": "neutral",
+      "line": "Cycle one. Jade will keep count from here.",
+      "sub": ""
+     },
+     {
+      "kind": "mood",
+      "label": "And you?",
+      "big": "",
+      "tone": "info",
+      "line": "How do you feel about how this cycle went?",
+      "sub": ""
+     }
+    ]
+   }
+  },
+  {
+   "name": "threeUnderInARow",
+   "budget": 500,
+   "history": [],
+   "cycles": [
+    {
+     "start": "2026-07-15",
+     "end": "2026-08-14"
+    },
+    {
+     "start": "2026-08-15",
+     "end": "2026-09-14"
+    },
+    {
+     "start": "2026-09-15",
+     "end": "2026-10-14"
+    }
+   ],
+   "tx": [
+    {
+     "id": "t11",
+     "date": "2026-07-16",
+     "merchant": "BILLA",
+     "amount": 60,
+     "category": "groceries"
+    },
+    {
+     "id": "t12",
+     "date": "2026-07-18",
+     "merchant": "Cafe Central",
+     "amount": 25,
+     "category": "eating_out"
+    },
+    {
+     "id": "t13",
+     "date": "2026-07-20",
+     "merchant": "Zara",
+     "amount": 80,
+     "category": "shopping"
+    },
+    {
+     "id": "t14",
+     "date": "2026-07-22",
+     "merchant": "Wiener Linien",
+     "amount": 10,
+     "category": "travel"
+    },
+    {
+     "id": "t15",
+     "date": "2026-07-25",
+     "merchant": "HOFER",
+     "amount": 40,
+     "category": "groceries"
+    },
+    {
+     "id": "t16",
+     "date": "2026-08-16",
+     "merchant": "BILLA",
+     "amount": 90,
+     "category": "groceries"
+    },
+    {
+     "id": "t17",
+     "date": "2026-08-18",
+     "merchant": "Cafe Central",
+     "amount": 37.5,
+     "category": "eating_out"
+    },
+    {
+     "id": "t18",
+     "date": "2026-08-20",
+     "merchant": "Zara",
+     "amount": 120,
+     "category": "shopping"
+    },
+    {
+     "id": "t19",
+     "date": "2026-08-22",
+     "merchant": "Wiener Linien",
+     "amount": 15,
+     "category": "travel"
+    },
+    {
+     "id": "t20",
+     "date": "2026-08-25",
+     "merchant": "HOFER",
+     "amount": 60,
+     "category": "groceries"
+    },
+    {
+     "id": "t21",
+     "date": "2026-09-16",
+     "merchant": "BILLA",
+     "amount": 48,
+     "category": "groceries"
+    },
+    {
+     "id": "t22",
+     "date": "2026-09-18",
+     "merchant": "Cafe Central",
+     "amount": 20,
+     "category": "eating_out"
+    },
+    {
+     "id": "t23",
+     "date": "2026-09-20",
+     "merchant": "Zara",
+     "amount": 64,
+     "category": "shopping"
+    },
+    {
+     "id": "t24",
+     "date": "2026-09-22",
+     "merchant": "Wiener Linien",
+     "amount": 8,
+     "category": "travel"
+    },
+    {
+     "id": "t25",
+     "date": "2026-09-25",
+     "merchant": "HOFER",
+     "amount": 32,
+     "category": "groceries"
+    }
+   ],
+   "expect": {
+    "history": [
+     {
+      "start": "2026-07-15",
+      "end": "2026-08-14",
+      "budget": 500,
+      "actual": 215,
+      "verdict": "under",
+      "top": [
+       {
+        "category": "groceries",
+        "amount": 100
+       },
+       {
+        "category": "shopping",
+        "amount": 80
+       },
+       {
+        "category": "eating_out",
+        "amount": 25
+       }
+      ]
+     },
+     {
+      "start": "2026-08-15",
+      "end": "2026-09-14",
+      "budget": 500,
+      "actual": 322.5,
+      "verdict": "under",
+      "top": [
+       {
+        "category": "groceries",
+        "amount": 150
+       },
+       {
+        "category": "shopping",
+        "amount": 120
+       },
+       {
+        "category": "eating_out",
+        "amount": 37.5
+       }
+      ]
+     },
+     {
+      "start": "2026-09-15",
+      "end": "2026-10-14",
+      "budget": 500,
+      "actual": 172,
+      "verdict": "under",
+      "top": [
+       {
+        "category": "groceries",
+        "amount": 80
+       },
+       {
+        "category": "shopping",
+        "amount": 64
+       },
+       {
+        "category": "eating_out",
+        "amount": 20
+       }
+      ]
+     }
+    ],
+    "closed": [
+     "2026-07-15",
+     "2026-08-15",
+     "2026-09-15"
+    ],
+    "pending": "2026-09-15",
+    "streak": {
+     "current": 3,
+     "best": 3,
+     "total": 3
+    },
+    "cards": [
+     {
+      "kind": "",
+      "label": "The verdict",
+      "big": "€328",
+      "tone": "pop",
+      "line": "You closed €328 under.",
+      "sub": ""
+     },
+     {
+      "kind": "",
+      "label": "Where it went",
+      "big": "Groceries",
+      "tone": "neutral",
+      "line": "Your three biggest were Groceries, Shopping and Eating out.",
+      "sub": "Groceries moved most — €70 down on last cycle."
+     },
+     {
+      "kind": "",
+      "label": "The series",
+      "big": "3",
+      "tone": "pop",
+      "line": "3 cycles in a row at or under.",
+      "sub": "Best run: 3."
+     },
+     {
+      "kind": "mood",
+      "label": "And you?",
+      "big": "",
+      "tone": "info",
+      "line": "How do you feel about how this cycle went?",
+      "sub": ""
+     }
+    ]
+   }
+  },
+  {
+   "name": "underThenOver",
+   "budget": 300,
+   "history": [],
+   "cycles": [
+    {
+     "start": "2026-07-15",
+     "end": "2026-08-14"
+    },
+    {
+     "start": "2026-08-15",
+     "end": "2026-09-14"
+    },
+    {
+     "start": "2026-09-15",
+     "end": "2026-10-14"
+    }
+   ],
+   "tx": [
+    {
+     "id": "t26",
+     "date": "2026-07-16",
+     "merchant": "BILLA",
+     "amount": 60,
+     "category": "groceries"
+    },
+    {
+     "id": "t27",
+     "date": "2026-07-18",
+     "merchant": "Cafe Central",
+     "amount": 25,
+     "category": "eating_out"
+    },
+    {
+     "id": "t28",
+     "date": "2026-07-20",
+     "merchant": "Zara",
+     "amount": 80,
+     "category": "shopping"
+    },
+    {
+     "id": "t29",
+     "date": "2026-07-22",
+     "merchant": "Wiener Linien",
+     "amount": 10,
+     "category": "travel"
+    },
+    {
+     "id": "t30",
+     "date": "2026-07-25",
+     "merchant": "HOFER",
+     "amount": 40,
+     "category": "groceries"
+    },
+    {
+     "id": "t31",
+     "date": "2026-08-16",
+     "merchant": "BILLA",
+     "amount": 60,
+     "category": "groceries"
+    },
+    {
+     "id": "t32",
+     "date": "2026-08-18",
+     "merchant": "Cafe Central",
+     "amount": 25,
+     "category": "eating_out"
+    },
+    {
+     "id": "t33",
+     "date": "2026-08-20",
+     "merchant": "Zara",
+     "amount": 80,
+     "category": "shopping"
+    },
+    {
+     "id": "t34",
+     "date": "2026-08-22",
+     "merchant": "Wiener Linien",
+     "amount": 10,
+     "category": "travel"
+    },
+    {
+     "id": "t35",
+     "date": "2026-08-25",
+     "merchant": "HOFER",
+     "amount": 40,
+     "category": "groceries"
+    },
+    {
+     "id": "t36",
+     "date": "2026-09-16",
+     "merchant": "BILLA",
+     "amount": 120,
+     "category": "groceries"
+    },
+    {
+     "id": "t37",
+     "date": "2026-09-18",
+     "merchant": "Cafe Central",
+     "amount": 50,
+     "category": "eating_out"
+    },
+    {
+     "id": "t38",
+     "date": "2026-09-20",
+     "merchant": "Zara",
+     "amount": 160,
+     "category": "shopping"
+    },
+    {
+     "id": "t39",
+     "date": "2026-09-22",
+     "merchant": "Wiener Linien",
+     "amount": 20,
+     "category": "travel"
+    },
+    {
+     "id": "t40",
+     "date": "2026-09-25",
+     "merchant": "HOFER",
+     "amount": 80,
+     "category": "groceries"
+    }
+   ],
+   "expect": {
+    "history": [
+     {
+      "start": "2026-07-15",
+      "end": "2026-08-14",
+      "budget": 300,
+      "actual": 215,
+      "verdict": "under",
+      "top": [
+       {
+        "category": "groceries",
+        "amount": 100
+       },
+       {
+        "category": "shopping",
+        "amount": 80
+       },
+       {
+        "category": "eating_out",
+        "amount": 25
+       }
+      ]
+     },
+     {
+      "start": "2026-08-15",
+      "end": "2026-09-14",
+      "budget": 300,
+      "actual": 215,
+      "verdict": "under",
+      "top": [
+       {
+        "category": "groceries",
+        "amount": 100
+       },
+       {
+        "category": "shopping",
+        "amount": 80
+       },
+       {
+        "category": "eating_out",
+        "amount": 25
+       }
+      ]
+     },
+     {
+      "start": "2026-09-15",
+      "end": "2026-10-14",
+      "budget": 300,
+      "actual": 430,
+      "verdict": "over",
+      "top": [
+       {
+        "category": "groceries",
+        "amount": 200
+       },
+       {
+        "category": "shopping",
+        "amount": 160
+       },
+       {
+        "category": "eating_out",
+        "amount": 50
+       }
+      ]
+     }
+    ],
+    "closed": [
+     "2026-07-15",
+     "2026-08-15",
+     "2026-09-15"
+    ],
+    "pending": "2026-09-15",
+    "streak": {
+     "current": 0,
+     "best": 2,
+     "total": 3
+    },
+    "cards": [
+     {
+      "kind": "",
+      "label": "The verdict",
+      "big": "€130",
+      "tone": "bad",
+      "line": "You closed €130 over.",
+      "sub": ""
+     },
+     {
+      "kind": "",
+      "label": "Where it went",
+      "big": "Groceries",
+      "tone": "neutral",
+      "line": "Your three biggest were Groceries, Shopping and Eating out.",
+      "sub": "Groceries moved most — €100 up on last cycle."
+     },
+     {
+      "kind": "",
+      "label": "The series",
+      "big": "0",
+      "tone": "neutral",
+      "line": "Streak reset. Best so far: 2.",
+      "sub": "Best run: 2."
+     },
+     {
+      "kind": "mood",
+      "label": "And you?",
+      "big": "",
+      "tone": "info",
+      "line": "How do you feel about how this cycle went?",
+      "sub": ""
+     }
+    ]
+   }
+  },
+  {
+   "name": "thinCycleSkipped",
+   "budget": 500,
+   "history": [],
+   "cycles": [
+    {
+     "start": "2026-09-15",
+     "end": "2026-10-14"
+    }
+   ],
+   "tx": [
+    {
+     "id": "t41",
+     "date": "2026-09-16",
+     "merchant": "BILLA",
+     "amount": 60,
+     "category": "groceries"
+    },
+    {
+     "id": "t42",
+     "date": "2026-09-18",
+     "merchant": "Cafe Central",
+     "amount": 25,
+     "category": "eating_out"
+    },
+    {
+     "id": "t43",
+     "date": "2026-09-20",
+     "merchant": "Zara",
+     "amount": 80,
+     "category": "shopping"
+    }
+   ],
+   "expect": {
+    "history": [],
+    "closed": [
+     null
+    ],
+    "pending": null,
+    "streak": {
+     "current": 0,
+     "best": 0,
+     "total": 0
+    },
+    "cards": []
+   }
+  },
+  {
+   "name": "excludedDontCount",
+   "budget": 500,
+   "history": [],
+   "cycles": [
+    {
+     "start": "2026-09-15",
+     "end": "2026-10-14"
+    }
+   ],
+   "tx": [
+    {
+     "id": "t46",
+     "date": "2026-09-16",
+     "merchant": "BILLA",
+     "amount": 60,
+     "category": "groceries"
+    },
+    {
+     "id": "t47",
+     "date": "2026-09-18",
+     "merchant": "Cafe Central",
+     "amount": 25,
+     "category": "eating_out"
+    },
+    {
+     "id": "t48",
+     "date": "2026-09-20",
+     "merchant": "Zara",
+     "amount": 80,
+     "category": "shopping"
+    },
+    {
+     "id": "t51",
+     "date": "2026-09-30",
+     "merchant": "Transfer to savings",
+     "amount": 400,
+     "category": "other",
+     "excluded": true
+    }
+   ],
+   "expect": {
+    "history": [],
+    "closed": [
+     null
+    ],
+    "pending": null,
+    "streak": {
+     "current": 0,
+     "best": 0,
+     "total": 0
+    },
+    "cards": []
+   }
+  },
+  {
+   "name": "alreadyClosedIsFrozen",
+   "budget": 500,
+   "history": [
+    {
+     "start": "2026-09-15",
+     "end": "2026-10-14",
+     "budget": 500,
+     "actual": 999,
+     "verdict": "over",
+     "top": [
+      {
+       "category": "shopping",
+       "amount": 999
+      }
+     ]
+    }
+   ],
+   "cycles": [
+    {
+     "start": "2026-09-15",
+     "end": "2026-10-14"
+    }
+   ],
+   "tx": [
+    {
+     "id": "t52",
+     "date": "2026-09-16",
+     "merchant": "BILLA",
+     "amount": 60,
+     "category": "groceries"
+    },
+    {
+     "id": "t53",
+     "date": "2026-09-18",
+     "merchant": "Cafe Central",
+     "amount": 25,
+     "category": "eating_out"
+    },
+    {
+     "id": "t54",
+     "date": "2026-09-20",
+     "merchant": "Zara",
+     "amount": 80,
+     "category": "shopping"
+    },
+    {
+     "id": "t55",
+     "date": "2026-09-22",
+     "merchant": "Wiener Linien",
+     "amount": 10,
+     "category": "travel"
+    },
+    {
+     "id": "t56",
+     "date": "2026-09-25",
+     "merchant": "HOFER",
+     "amount": 40,
+     "category": "groceries"
+    }
+   ],
+   "expect": {
+    "history": [
+     {
+      "start": "2026-09-15",
+      "end": "2026-10-14",
+      "budget": 500,
+      "actual": 999,
+      "verdict": "over",
+      "top": [
+       {
+        "category": "shopping",
+        "amount": 999
+       }
+      ]
+     }
+    ],
+    "closed": [
+     null
+    ],
+    "pending": "2026-09-15",
+    "streak": {
+     "current": 0,
+     "best": 0,
+     "total": 1
+    },
+    "cards": [
+     {
+      "kind": "",
+      "label": "The verdict",
+      "big": "€499",
+      "tone": "bad",
+      "line": "You closed €499 over.",
+      "sub": ""
+     },
+     {
+      "kind": "",
+      "label": "Where it went",
+      "big": "Shopping",
+      "tone": "neutral",
+      "line": "Your three biggest were Shopping, — and —.",
+      "sub": ""
+     },
+     {
+      "kind": "",
+      "label": "The series",
+      "big": "0",
+      "tone": "neutral",
+      "line": "Cycle one. Jade will keep count from here.",
+      "sub": ""
+     },
+     {
+      "kind": "mood",
+      "label": "And you?",
+      "big": "",
+      "tone": "info",
+      "line": "How do you feel about how this cycle went?",
+      "sub": ""
+     }
+    ]
+   }
+  },
+  {
+   "name": "alreadySeen",
+   "budget": 500,
+   "history": [],
+   "cycles": [
+    {
+     "start": "2026-09-15",
+     "end": "2026-10-14"
+    }
+   ],
+   "tx": [
+    {
+     "id": "t57",
+     "date": "2026-09-16",
+     "merchant": "BILLA",
+     "amount": 60,
+     "category": "groceries"
+    },
+    {
+     "id": "t58",
+     "date": "2026-09-18",
+     "merchant": "Cafe Central",
+     "amount": 25,
+     "category": "eating_out"
+    },
+    {
+     "id": "t59",
+     "date": "2026-09-20",
+     "merchant": "Zara",
+     "amount": 80,
+     "category": "shopping"
+    },
+    {
+     "id": "t60",
+     "date": "2026-09-22",
+     "merchant": "Wiener Linien",
+     "amount": 10,
+     "category": "travel"
+    },
+    {
+     "id": "t61",
+     "date": "2026-09-25",
+     "merchant": "HOFER",
+     "amount": 40,
+     "category": "groceries"
+    }
+   ],
+   "seen": "2026-09-15",
+   "expect": {
+    "history": [
+     {
+      "start": "2026-09-15",
+      "end": "2026-10-14",
+      "budget": 500,
+      "actual": 215,
+      "verdict": "under",
+      "top": [
+       {
+        "category": "groceries",
+        "amount": 100
+       },
+       {
+        "category": "shopping",
+        "amount": 80
+       },
+       {
+        "category": "eating_out",
+        "amount": 25
+       }
+      ]
+     }
+    ],
+    "closed": [
+     "2026-09-15"
+    ],
+    "pending": null,
+    "streak": {
+     "current": 1,
+     "best": 1,
+     "total": 1
+    },
+    "cards": []
+   }
+  },
+  {
+   "name": "repeatMerchantSurprise",
+   "budget": 500,
+   "history": [],
+   "cycles": [
+    {
+     "start": "2026-09-15",
+     "end": "2026-10-14"
+    }
+   ],
+   "tx": [
+    {
+     "id": "t62",
+     "date": "2026-09-16",
+     "merchant": "BILLA",
+     "amount": 60,
+     "category": "groceries"
+    },
+    {
+     "id": "t63",
+     "date": "2026-09-18",
+     "merchant": "Cafe Central",
+     "amount": 25,
+     "category": "eating_out"
+    },
+    {
+     "id": "t64",
+     "date": "2026-09-20",
+     "merchant": "Zara",
+     "amount": 80,
+     "category": "shopping"
+    },
+    {
+     "id": "t65",
+     "date": "2026-09-22",
+     "merchant": "Wiener Linien",
+     "amount": 10,
+     "category": "travel"
+    },
+    {
+     "id": "t66",
+     "date": "2026-09-25",
+     "merchant": "HOFER",
+     "amount": 40,
+     "category": "groceries"
+    },
+    {
+     "id": "t67",
+     "date": "2026-09-17",
+     "merchant": "SPAR 1234",
+     "amount": 7.5,
+     "category": "groceries"
+    },
+    {
+     "id": "t68",
+     "date": "2026-09-19",
+     "merchant": "SPAR 1234",
+     "amount": 7.5,
+     "category": "groceries"
+    },
+    {
+     "id": "t69",
+     "date": "2026-09-21",
+     "merchant": "SPAR 1234",
+     "amount": 7.5,
+     "category": "groceries"
+    },
+    {
+     "id": "t70",
+     "date": "2026-09-23",
+     "merchant": "SPAR 1234",
+     "amount": 7.5,
+     "category": "groceries"
+    },
+    {
+     "id": "t71",
+     "date": "2026-09-26",
+     "merchant": "SPAR 1234",
+     "amount": 7.5,
+     "category": "groceries"
+    },
+    {
+     "id": "t72",
+     "date": "2026-09-28",
+     "merchant": "SPAR 1234",
+     "amount": 7.5,
+     "category": "groceries"
+    }
+   ],
+   "expect": {
+    "history": [
+     {
+      "start": "2026-09-15",
+      "end": "2026-10-14",
+      "budget": 500,
+      "actual": 260,
+      "verdict": "under",
+      "top": [
+       {
+        "category": "groceries",
+        "amount": 145
+       },
+       {
+        "category": "shopping",
+        "amount": 80
+       },
+       {
+        "category": "eating_out",
+        "amount": 25
+       }
+      ]
+     }
+    ],
+    "closed": [
+     "2026-09-15"
+    ],
+    "pending": "2026-09-15",
+    "streak": {
+     "current": 1,
+     "best": 1,
+     "total": 1
+    },
+    "cards": [
+     {
+      "kind": "",
+      "label": "The verdict",
+      "big": "€240",
+      "tone": "pop",
+      "line": "You closed €240 under.",
+      "sub": ""
+     },
+     {
+      "kind": "",
+      "label": "Where it went",
+      "big": "Groceries",
+      "tone": "neutral",
+      "line": "Your three biggest were Groceries, Shopping and Eating out.",
+      "sub": ""
+     },
+     {
+      "kind": "",
+      "label": "You may have missed",
+      "big": "6×",
+      "tone": "info",
+      "line": "SPAR 1234 appeared 6 times — €45 in total.",
+      "sub": ""
+     },
+     {
+      "kind": "",
+      "label": "The series",
+      "big": "1",
+      "tone": "neutral",
+      "line": "Cycle one. Jade will keep count from here.",
+      "sub": ""
+     },
+     {
+      "kind": "mood",
+      "label": "And you?",
+      "big": "",
+      "tone": "info",
+      "line": "How do you feel about how this cycle went?",
+      "sub": ""
+     }
+    ]
+   }
+  },
+  {
+   "name": "brokenThenBest",
+   "budget": 400,
+   "history": [
+    {
+     "start": "2026-04-15",
+     "end": "2026-05-14",
+     "budget": 400,
+     "actual": 300,
+     "verdict": "under",
+     "top": [
+      {
+       "category": "groceries",
+       "amount": 200
+      }
+     ]
+    },
+    {
+     "start": "2026-05-15",
+     "end": "2026-06-14",
+     "budget": 400,
+     "actual": 310,
+     "verdict": "under",
+     "top": [
+      {
+       "category": "groceries",
+       "amount": 210
+      }
+     ]
+    },
+    {
+     "start": "2026-06-15",
+     "end": "2026-07-14",
+     "budget": 400,
+     "actual": 320,
+     "verdict": "under",
+     "top": [
+      {
+       "category": "groceries",
+       "amount": 220
+      }
+     ]
+    }
+   ],
+   "cycles": [
+    {
+     "start": "2026-07-15",
+     "end": "2026-08-14"
+    },
+    {
+     "start": "2026-08-15",
+     "end": "2026-09-14"
+    }
+   ],
+   "tx": [
+    {
+     "id": "t73",
+     "date": "2026-07-16",
+     "merchant": "BILLA",
+     "amount": 120,
+     "category": "groceries"
+    },
+    {
+     "id": "t74",
+     "date": "2026-07-18",
+     "merchant": "Cafe Central",
+     "amount": 50,
+     "category": "eating_out"
+    },
+    {
+     "id": "t75",
+     "date": "2026-07-20",
+     "merchant": "Zara",
+     "amount": 160,
+     "category": "shopping"
+    },
+    {
+     "id": "t76",
+     "date": "2026-07-22",
+     "merchant": "Wiener Linien",
+     "amount": 20,
+     "category": "travel"
+    },
+    {
+     "id": "t77",
+     "date": "2026-07-25",
+     "merchant": "HOFER",
+     "amount": 80,
+     "category": "groceries"
+    },
+    {
+     "id": "t78",
+     "date": "2026-08-16",
+     "merchant": "BILLA",
+     "amount": 30,
+     "category": "groceries"
+    },
+    {
+     "id": "t79",
+     "date": "2026-08-18",
+     "merchant": "Cafe Central",
+     "amount": 12.5,
+     "category": "eating_out"
+    },
+    {
+     "id": "t80",
+     "date": "2026-08-20",
+     "merchant": "Zara",
+     "amount": 40,
+     "category": "shopping"
+    },
+    {
+     "id": "t81",
+     "date": "2026-08-22",
+     "merchant": "Wiener Linien",
+     "amount": 5,
+     "category": "travel"
+    },
+    {
+     "id": "t82",
+     "date": "2026-08-25",
+     "merchant": "HOFER",
+     "amount": 20,
+     "category": "groceries"
+    }
+   ],
+   "expect": {
+    "history": [
+     {
+      "start": "2026-04-15",
+      "end": "2026-05-14",
+      "budget": 400,
+      "actual": 300,
+      "verdict": "under",
+      "top": [
+       {
+        "category": "groceries",
+        "amount": 200
+       }
+      ]
+     },
+     {
+      "start": "2026-05-15",
+      "end": "2026-06-14",
+      "budget": 400,
+      "actual": 310,
+      "verdict": "under",
+      "top": [
+       {
+        "category": "groceries",
+        "amount": 210
+       }
+      ]
+     },
+     {
+      "start": "2026-06-15",
+      "end": "2026-07-14",
+      "budget": 400,
+      "actual": 320,
+      "verdict": "under",
+      "top": [
+       {
+        "category": "groceries",
+        "amount": 220
+       }
+      ]
+     },
+     {
+      "start": "2026-07-15",
+      "end": "2026-08-14",
+      "budget": 400,
+      "actual": 430,
+      "verdict": "over",
+      "top": [
+       {
+        "category": "groceries",
+        "amount": 200
+       },
+       {
+        "category": "shopping",
+        "amount": 160
+       },
+       {
+        "category": "eating_out",
+        "amount": 50
+       }
+      ]
+     },
+     {
+      "start": "2026-08-15",
+      "end": "2026-09-14",
+      "budget": 400,
+      "actual": 107.5,
+      "verdict": "under",
+      "top": [
+       {
+        "category": "groceries",
+        "amount": 50
+       },
+       {
+        "category": "shopping",
+        "amount": 40
+       },
+       {
+        "category": "eating_out",
+        "amount": 12.5
+       }
+      ]
+     }
+    ],
+    "closed": [
+     "2026-07-15",
+     "2026-08-15"
+    ],
+    "pending": "2026-08-15",
+    "streak": {
+     "current": 1,
+     "best": 3,
+     "total": 5
+    },
+    "cards": [
+     {
+      "kind": "",
+      "label": "The verdict",
+      "big": "€293",
+      "tone": "pop",
+      "line": "You closed €293 under.",
+      "sub": ""
+     },
+     {
+      "kind": "",
+      "label": "Where it went",
+      "big": "Groceries",
+      "tone": "neutral",
+      "line": "Your three biggest were Groceries, Shopping and Eating out.",
+      "sub": "Groceries moved most — €150 down on last cycle."
+     },
+     {
+      "kind": "",
+      "label": "The series",
+      "big": "1",
+      "tone": "neutral",
+      "line": "One cycle at or under.",
+      "sub": "Best run: 3."
+     },
+     {
+      "kind": "mood",
+      "label": "And you?",
+      "big": "",
+      "tone": "info",
+      "line": "How do you feel about how this cycle went?",
+      "sub": ""
+     }
+    ]
+   }
+  },
+  {
+   "name": "centsRounding",
+   "budget": 333.335,
+   "history": [],
+   "cycles": [
+    {
+     "start": "2026-09-15",
+     "end": "2026-10-14"
+    }
+   ],
+   "tx": [
+    {
+     "id": "t83",
+     "date": "2026-09-16",
+     "merchant": "BILLA",
+     "amount": 10.105,
+     "category": "groceries"
+    },
+    {
+     "id": "t84",
+     "date": "2026-09-17",
+     "merchant": "BILLA",
+     "amount": 20.205,
+     "category": "groceries"
+    },
+    {
+     "id": "t85",
+     "date": "2026-09-18",
+     "merchant": "Cafe",
+     "amount": 3.333,
+     "category": "eating_out"
+    },
+    {
+     "id": "t86",
+     "date": "2026-09-19",
+     "merchant": "Zara",
+     "amount": 0.01,
+     "category": "shopping"
+    }
+   ],
+   "expect": {
+    "history": [
+     {
+      "start": "2026-09-15",
+      "end": "2026-10-14",
+      "budget": 333.34,
+      "actual": 33.65,
+      "verdict": "under",
+      "top": [
+       {
+        "category": "groceries",
+        "amount": 30.31
+       },
+       {
+        "category": "eating_out",
+        "amount": 3.333
+       },
+       {
+        "category": "shopping",
+        "amount": 0.01
+       }
+      ]
+     }
+    ],
+    "closed": [
+     "2026-09-15"
+    ],
+    "pending": "2026-09-15",
+    "streak": {
+     "current": 1,
+     "best": 1,
+     "total": 1
+    },
+    "cards": [
+     {
+      "kind": "",
+      "label": "The verdict",
+      "big": "€300",
+      "tone": "pop",
+      "line": "You closed €300 under.",
+      "sub": ""
+     },
+     {
+      "kind": "",
+      "label": "Where it went",
+      "big": "Groceries",
+      "tone": "neutral",
+      "line": "Your three biggest were Groceries, Eating out and Shopping.",
+      "sub": ""
+     },
+     {
+      "kind": "",
+      "label": "The series",
+      "big": "1",
+      "tone": "neutral",
+      "line": "Cycle one. Jade will keep count from here.",
+      "sub": ""
+     },
+     {
+      "kind": "mood",
+      "label": "And you?",
+      "big": "",
+      "tone": "info",
+      "line": "How do you feel about how this cycle went?",
+      "sub": ""
+     }
+    ]
+   }
+  }
+ ]
+}
