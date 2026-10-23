@@ -137,7 +137,7 @@ struct PortfolioTests {
         #expect(items == [HoldingDraft(symbol: "VWCE", name: "Vanguard FTSE All-World", qty: 10, buyPrice: 98.5, currentPrice: 98.5),
                           HoldingDraft(symbol: "AAPL", name: "", qty: 2, buyPrice: 0, currentPrice: 190)])
         let db = try Self.db([["id": "old", "symbol": "MSFT", "qty": 1, "buy_price": 1, "current_price": 1]])
-        let free = try AskActions.apply(.addHoldings(items), question: "add my etf", to: db)
+        let free = try AskActions.apply(.addHoldings(items), question: "add my etf", to: db, tier: "free")
         #expect(free.entry == nil && free.db.holdings.count == 1 && free.note.contains("part of Plus"))
         let plus = try AskActions.addHoldings(items, question: "add my etf", db: db, now: Date(), tier: "plus")
         let entry = try #require(plus.entry)

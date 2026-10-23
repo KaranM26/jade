@@ -58,14 +58,16 @@ public enum Modules {
         return a.compactMap { $0.stringValue }.filter { info($0) != nil && seen.insert($0).inserted }
     }
 
-    /// The phone's tier. It has no entitlement of its own yet, so it reads as Free (Flow 09
-    /// brings the real tier). A DEBUG build launched with `-jadeTier plus` (or `max`) reads that
-    /// instead, so Portfolio can be looked at on the simulator; a release build never can.
+    /// The phone's tier. TEMPORARY (Karan, 2026-10-23): tier logic is off so Portfolio can be
+    /// tested by hand — every phone reads as Max, so Portfolio shows and the market calls are made
+    /// (the server still gates them by the account's real tier). Put back before release: return
+    /// "free" here until Flow 09 reads the real entitlement. A DEBUG build launched with
+    /// `-jadeTier free|plus|max` reads that instead.
     public static var phoneTier: String {
         #if DEBUG
-        if let t = UserDefaults.standard.string(forKey: "jadeTier"), ["plus", "max"].contains(t) { return t }
+        if let t = UserDefaults.standard.string(forKey: "jadeTier"), ["free", "plus", "max"].contains(t) { return t }
         #endif
-        return "free"
+        return "max"
     }
 
     /// `tierModules()`: Portfolio is Plus/Max — hidden on Free, not teased.
