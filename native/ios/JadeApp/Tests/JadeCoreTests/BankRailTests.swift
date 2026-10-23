@@ -36,6 +36,29 @@ struct BankRailTests {
         #expect(BankRail.parse(callback: URL(string: "com.karan.finly://bank-callback?code=")!) == .invalid)
     }
 
+    // ── 1b. a return that came back outside the web-auth session ─────────
+
+    @Test("a callback is acted on only while a fresh connect is pending")
+    func acceptsOnlyPending() {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        let p = BankRail.PendingConnect(bankName: "Erste Bank", startedAt: t0)
+        let ok = URL(string: "com.karan.finly://bank-callback?code=c")!
+        #expect(BankRail.accepts(ok, pending: p, now: t0.addingTimeInterval(120)))
+        #expect(BankRail.accepts(URL(string: "com.karan.finly://bank-callback?error=access_denied")!, pending: p, now: t0))
+        #expect(!BankRail.accepts(ok, pending: nil, now: t0))                                  // nobody asked
+        #expect(!BankRail.accepts(ok, pending: p, now: t0.addingTimeInterval(31 * 60)))        // too old
+        #expect(!BankRail.accepts(ok, pending: p, now: t0.addingTimeInterval(-5)))              // clock went back
+        #expect(!BankRail.accepts(URL(string: "com.karan.finly://other?code=c")!, pending: p, now: t0))
+        #expect(!BankRail.accepts(URL(string: "com.karan.finly://bank-callback")!, pending: p, now: t0))
+    }
+
+    @Test("a pending connect survives a relaunch (round-trips through JSON)")
+    func pendingCodable() throws {
+        let p = BankRail.PendingConnect(bankName: "Bank Austria", startedAt: Date(timeIntervalSince1970: 1_800_000_000))
+        let back = try JSONDecoder().decode(BankRail.PendingConnect.self, from: JSONEncoder().encode(p))
+        #expect(back == p)
+    }
+
     // ── 2. gating and lists ──────────────────────────────────────────────
 
     @Test("the trust screen shows before the first bank only")

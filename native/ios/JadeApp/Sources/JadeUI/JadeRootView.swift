@@ -416,6 +416,13 @@ public struct JadeRootView: View {
             await bank.refresh()
             if BankRail.isStale(bank.connections, now: Date()) { await bank.sync(silently: true) }
         }
+        .task(id: IncomingURL.shared.url) {
+            // Flow 02: the bank's return, when it came back outside the web-auth sheet.
+            guard sampleModel == nil, let url = IncomingURL.shared.take() else { return }
+            guard bank.accepts(url) else { return }
+            connecting = true
+            await bank.receive(url)
+        }
         .task(id: revision) { await treatCheck() }
         .sheet(isPresented: $offeringLock) { LockOptInSheet { offeringLock = false }.presentationDetents([.medium]) }
         .recapCover(item: $recap) { r in

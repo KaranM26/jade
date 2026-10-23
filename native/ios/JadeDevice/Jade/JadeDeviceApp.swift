@@ -20,6 +20,8 @@ struct JadeDeviceApp: App {
         WindowGroup {
             // A2: nothing behind this is built until the owner is confirmed (when they chose the lock)
             JadeLockGate { JadeRootView() }
+                // the bank's return when it comes back through the bank's own app (Flow 02)
+                .onOpenURL { IncomingURL.shared.receive($0) }
         }
     }
 }
