@@ -17,5 +17,15 @@
 			</array>
 		</dict>
 	</array>
+	<!-- G8 rung B: price targets checked a few times a day while the app is closed
+	     (PriceAlertsBackground). A plain Info.plist mode — no entitlement, works on a free team. -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+	</array>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>app.finly.mobile.preview.price-sweep</string>
+	</array>
 </dict>
 </plist>

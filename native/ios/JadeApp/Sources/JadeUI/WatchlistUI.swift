@@ -30,6 +30,7 @@ struct WatchlistScreen: View {
                     }
                 } else {
                 Section { hero }
+                PriceTargetCards(scope: items.map(\.key), write: write) { detail = StockSymbol(symbol: $0, read: true) }
                 Section {
                     HStack(spacing: 10) {
                         // live prices are Max; with no paywall on the phone yet, other tiers don't see the button
@@ -103,7 +104,7 @@ struct WatchlistScreen: View {
             .presentationDetents([.medium, .large])
         }
         .sheet(item: $detail, onDismiss: load) { d in
-            NavigationStack { StockDetailSheet(symbol: d.symbol, bank: bank, write: write, onClose: { detail = nil }) }
+            NavigationStack { StockDetailSheet(symbol: d.symbol, bank: bank, write: write, autoRead: d.read, onClose: { detail = nil }) }
                 .presentationDetents([.large])
         }
     }
@@ -139,6 +140,7 @@ struct WatchlistScreen: View {
                     Text(w.note).font(.jade(size: 12)).foregroundStyle(Jade.ink2).fixedSize(horizontal: false, vertical: true)
                 }
                 if !added.isEmpty { Text("added \(added)").font(.jade(size: 12)).foregroundStyle(Jade.ink3) }
+                PriceTargetMarker(symbol: w.key)
                 if MarketCache.enabled, let c = Watchlist.chip(w.symbol, fund: market.fund) {
                     Text(c).font(.jade(size: 11, weight: .semibold)).foregroundStyle(Jade.ink2)
                         .padding(.horizontal, 7).padding(.vertical, 2).background(Jade.hairline, in: Capsule())
@@ -169,6 +171,7 @@ struct WatchlistScreen: View {
     func load() {
         guard let db = (try? DeviceStore.load()) ?? nil else { return }
         items = db.watchlist
+        PriceAlerts.shared.reload()
     }
 
     /// `refreshWatchQuotes`: the new quotes join the session's; none at all → say so.

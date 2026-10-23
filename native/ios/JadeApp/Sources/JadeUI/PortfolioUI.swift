@@ -95,6 +95,7 @@ struct PortfolioScreen: View {
     struct HoldingTarget: Identifiable {
         let holding: Holding?
         var detail: String? = nil
+        var read = false
         var id: String { detail.map { "d:" + $0 } ?? holding?.id ?? "new" }
     }
 
@@ -103,6 +104,9 @@ struct PortfolioScreen: View {
         List {
             Group {
                 Section { hero(tot) }
+                PriceTargetCards(scope: holdings.map(\.key), write: write) { sym in
+                    editing = HoldingTarget(holding: holdings.first { $0.key == sym }, detail: sym, read: true)
+                }
                 if MarketCache.enabled, let ser = Portfolio.series(holdings, history: market.series) {
                     Section { valueLine(ser, cost: tot.cost) }
                 }
@@ -148,7 +152,7 @@ struct PortfolioScreen: View {
             NavigationStack {
                 if let sym = t.detail {
                     StockDetailSheet(symbol: sym, bank: bank, write: write, onEditHolding: { h in editing = HoldingTarget(holding: h) },
-                                     onClose: { editing = nil })
+                                     autoRead: t.read, onClose: { editing = nil })
                 } else {
                 HoldingForm(holding: t.holding, holdings: holdings, today: today, bank: bank, onSave: { draft in
                     await save(id: t.holding?.id, draft)
@@ -326,6 +330,7 @@ struct PortfolioScreen: View {
                 .frame(width: 44, height: 34).background(Jade.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 9))
             VStack(alignment: .leading, spacing: 2) {
                 Text(h.name.isEmpty ? h.symbol : h.name).font(.jade(size: 15)).foregroundStyle(Jade.ink).lineLimit(1)
+                PriceTargetMarker(symbol: h.key)
                 Text("\(JSNumber.string(h.qty)) × \(invCur)\(JSNumber.toFixed(h.currentPrice, 2)) · paid \(invCur)\(JSNumber.toFixed(h.buyPrice, 2))\(held)")
                     .font(.jade(size: 12)).foregroundStyle(Jade.ink3).lineLimit(3).fixedSize(horizontal: false, vertical: true)
             }
@@ -354,6 +359,7 @@ struct PortfolioScreen: View {
     func load() {
         guard let db = (try? DeviceStore.load()) ?? nil else { return }
         holdings = db.holdings
+        PriceAlerts.shared.reload()
     }
 
     /// `refreshPrices`: every holding with a quote takes it; none → say so, prices unchanged.

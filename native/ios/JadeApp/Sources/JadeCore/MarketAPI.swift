@@ -11,6 +11,9 @@ public struct Quote: Codable, Sendable, Equatable {
     public let changePct: Double?
     public let currency: String?
     public let asOf: String?
+    public init(price: Double, change: Double? = nil, changePct: Double? = nil, currency: String? = nil, asOf: String? = nil) {
+        self.price = price; self.change = change; self.changePct = changePct; self.currency = currency; self.asOf = asOf
+    }
 }
 
 public struct MarketAPI: Sendable {
