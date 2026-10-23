@@ -641,6 +641,8 @@ public struct JadeRootView: View {
             SavingsScreen(revision: revision, bank: bank, write: { write($0) })
         case .module("portfolio"):
             PortfolioScreen(revision: revision, bank: bank, write: { write($0) })
+        case .module("watchlist"):
+            WatchlistScreen(revision: revision, bank: bank, write: { write($0) })
         case .module("subscriptions"):
             SubscriptionsScreen(revision: revision, write: { write($0) })
         case .module(let m):

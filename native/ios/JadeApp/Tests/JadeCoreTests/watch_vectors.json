@@ -1,0 +1,219 @@
+{
+ "generatedFrom": "web/app.html secChip + watchSectorStrip",
+ "scenarios": [
+  {
+   "name": "empty",
+   "watch": [],
+   "fund": {},
+   "expect": {
+    "chips": {},
+    "strip": []
+   }
+  },
+  {
+   "name": "one",
+   "watch": [
+    "AAPL"
+   ],
+   "fund": {
+    "AAPL": {
+     "type": "equity",
+     "sector": "TECHNOLOGY"
+    }
+   },
+   "expect": {
+    "chips": {
+     "AAPL": "Technology"
+    },
+    "strip": []
+   }
+  },
+  {
+   "name": "unfetched",
+   "watch": [
+    "AAPL",
+    "MSFT"
+   ],
+   "fund": {},
+   "expect": {
+    "chips": {
+     "AAPL": null,
+     "MSFT": null
+    },
+    "strip": []
+   }
+  },
+  {
+   "name": "mixed",
+   "watch": [
+    "AAPL",
+    "msft",
+    "VWCE",
+    "SAP.DE",
+    "XYZ",
+    "OLD",
+    "FUNDX",
+    "JNJ",
+    "NEW"
+   ],
+   "fund": {
+    "AAPL": {
+     "type": "equity",
+     "sector": "TECHNOLOGY"
+    },
+    "MSFT": {
+     "type": "equity",
+     "sector": "technology"
+    },
+    "VWCE": {
+     "type": "etf"
+    },
+    "SAP.DE": {
+     "type": "unsupported",
+     "sector": "INDUSTRIALS"
+    },
+    "XYZ": null,
+    "OLD": {
+     "sector": "ENERGY"
+    },
+    "FUNDX": {
+     "type": "fund"
+    },
+    "JNJ": {
+     "type": "equity",
+     "sector": "HEALTH CARE"
+    }
+   },
+   "expect": {
+    "chips": {
+     "AAPL": "Technology",
+     "msft": "Technology",
+     "VWCE": "ETFs",
+     "SAP.DE": null,
+     "XYZ": null,
+     "OLD": "Energy",
+     "FUNDX": "ETFs",
+     "JNJ": "Health Care",
+     "NEW": null
+    },
+    "strip": [
+     {
+      "n": 2,
+      "label": "Technology"
+     },
+     {
+      "n": 1,
+      "label": "Energy"
+     },
+     {
+      "n": 1,
+      "label": "Health Care"
+     },
+     {
+      "n": 2,
+      "label": "ETFs"
+     }
+    ]
+   }
+  },
+  {
+   "name": "nine sectors",
+   "watch": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I"
+   ],
+   "fund": {
+    "A": {
+     "type": "equity",
+     "sector": "SA"
+    },
+    "B": {
+     "type": "equity",
+     "sector": "SB"
+    },
+    "C": {
+     "type": "equity",
+     "sector": "SC"
+    },
+    "D": {
+     "type": "equity",
+     "sector": "SD"
+    },
+    "E": {
+     "type": "equity",
+     "sector": "SE"
+    },
+    "F": {
+     "type": "equity",
+     "sector": "SF"
+    },
+    "G": {
+     "type": "equity",
+     "sector": "SG"
+    },
+    "H": {
+     "type": "equity",
+     "sector": "SH"
+    },
+    "I": {
+     "type": "equity",
+     "sector": "SI"
+    }
+   },
+   "expect": {
+    "chips": {
+     "A": "Sa",
+     "B": "Sb",
+     "C": "Sc",
+     "D": "Sd",
+     "E": "Se",
+     "F": "Sf",
+     "G": "Sg",
+     "H": "Sh",
+     "I": "Si"
+    },
+    "strip": [
+     {
+      "n": 1,
+      "label": "Sa"
+     },
+     {
+      "n": 1,
+      "label": "Sb"
+     },
+     {
+      "n": 1,
+      "label": "Sc"
+     },
+     {
+      "n": 1,
+      "label": "Sd"
+     },
+     {
+      "n": 1,
+      "label": "Se"
+     },
+     {
+      "n": 1,
+      "label": "Sf"
+     },
+     {
+      "n": 1,
+      "label": "Sg"
+     },
+     {
+      "n": 2,
+      "label": "Other"
+     }
+    ]
+   }
+  }
+ ]
+}

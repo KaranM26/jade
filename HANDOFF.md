@@ -10,10 +10,24 @@ _Last updated: 2026-10-23._
 > `tier: "free"` explicitly, so they cover the Free path either way. DEBUG: `-jadeTier free|plus|max` overrides,
 > `-JadeMarketDemo YES` fills canned market data. No demo Supabase user was made (Karan's call: test without tiers instead). **Open for Karan:** the sign-in test;
 > D8; ONE privacy decision on now FIVE context lines the model doesn't get (modules, upcoming, recurring payments, pantry,
-> and now `Portfolio (manual tracking)`). **Next:** G7 Watchlist (7 fns, the last Ask action `add_watchlist`, shares
-> `MarketCache`/`MarketAPI`/`sectorSplit` by count), then G4 stock detail (a holding tap opens the edit sheet until then).
+> and now `Portfolio (manual tracking)`). **Done since:** G7 Watchlist (entry below). **Next:** G4 stock detail (a holding/watch tap opens the edit sheet until
+> then), G6 Discover, G8 price targets. **In flight:** bank return fix (own session) waits on Karan's A/B call.
 > Simulator: screenshots lag one action; Toggles need a short drag; `xcrun simctl launch booted app.finly.mobile.preview
 > -jadeTier max -JadeMarketDemo YES` (launch arguments only — a plain relaunch is Free again).
+
+> **▶ 2026-10-23: WATCHLIST (G7 done) + Ask action add_watchlist (F1: 9 of 9 actions).** Invest → Watchlist: hero ("N
+> tracked"), Add to watchlist (symbol, name, note — an upsert by symbol), rows with the note, "added Oct 23", the sector chip and
+> sparkline (Max), live price + day change after Refresh prices (Max; held for the session, never stored), the **By sector**
+> count strip ("1 Technology · 1 ETFs", 2+ items, unclassified left out), swipe Remove (+ orphan price targets, the helper now
+> shared with Portfolio's delete), tap to edit name/note. `JadeCore/Watchlist.swift` checked against `watch_vectors.json`
+> (`scratchpad/gen_watch_vectors.mjs`, the real secChip + watchSectorStrip; 5 scenarios; 6 mutants fail — one survived the
+> first set, so the unsupported listing now carries a sector the web must ignore). **Native fixes:** a repeat symbol keeps
+> its id and added date (the web's local shim replaces both); add_watchlist has Undo, which also restores an updated entry's
+> old name and note. **Seen on the simulator** (`-JadeMarketDemo YES`): empty state; NVDA + note → "1 tracked", note, added
+> Oct 23, Technology chip, sparkline; relaunch keeps it; + VWCE → "2 tracked", By sector "1 Technology · 1 ETFs".
+> **Not seen:** live quotes (sign-in + Max), swipe Remove, the Ask action on screen (unit-tested). 203 tests in this commit (208 with the bank session's uncommitted ones). Committed
+> alone: the bank-return session's uncommitted edits share this checkout and were left out of the commit.
+> **STATE:** parity 29 done / 16 partial / 11 to do / 1 blocked. F1 stays partial only for the context lines (privacy call).
 
 > **▶ 2026-10-23: PORTFOLIO (G3 done) + Ask action add_holdings (F1: 8 of 9).** Invest → Portfolio: hero ($ value,
 > P/L badge, Invested / Value / P/L / Holdings), **Return by holding** (`returnBarsHtml`'s one-scale geometry), holdings

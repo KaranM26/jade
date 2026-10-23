@@ -34,7 +34,7 @@ public enum Modules {
         Info(id: "debt", label: "Debt", icon: "creditcard",
              description: "Track money you owe - to family, friends, or anyone - as a real balance you pay down over time.", built: true),
         Info(id: "watchlist", label: "Watchlist", icon: "sparkles",
-             description: "Stocks and ETFs you are keeping an eye on, with notes from your own research chats.", built: false),
+             description: "Stocks and ETFs you are keeping an eye on, with notes from your own research chats.", built: true),
     ]
     public static func info(_ id: String) -> Info? { all.first { $0.id == id } }
     public static let footnote = "Modules add tabs to your app. Turn on only what you use, keep it lean."

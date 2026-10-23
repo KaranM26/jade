@@ -352,14 +352,7 @@ extension JadeDB {
         let next = try JadeDB(plaintext: StoreWrite.apply(to: plaintext) { o in
             let kept = Self.table(o, "holdings").filter { !ids.contains($0["id"] as? String ?? "") }
             o["holdings"] = kept
-            let own = Set((kept + Self.table(o, "watchlist")).map { String(describing: $0["symbol"] ?? "").uppercased() })
-            let targets = Self.table(o, "price_targets")
-            let left = targets.filter { x in
-                let fired = x["fired_at"].map { !($0 is NSNull) && !(($0 as? String)?.isEmpty ?? false) } ?? false
-                return fired || own.contains(String(describing: x["symbol"] ?? "").uppercased())
-            }
-            removed = targets.count - left.count
-            if removed > 0 { o["price_targets"] = left }
+            removed = Self.droppingOrphanTargets(&o)
         })
         return (next, removed)
     }
