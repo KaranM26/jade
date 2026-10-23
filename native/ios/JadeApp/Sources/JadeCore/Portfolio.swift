@@ -111,11 +111,23 @@ public enum Portfolio {
         public let type: String
         public let sector: String?
         public let name: String?
+        /// The stock sheet's stats (`statCells`); nil where the provider has none.
+        public var eps, pe, peg, pb, marketCap, divYield, profitMargin, beta, wk52hi, wk52lo: Double?
+        public var industry, description: String?
+        /// `currency` is what the company figures are reported in; `listedCurrency` the price's, when
+        /// the figures were borrowed from another listing (`viaSymbol`).
+        public var currency, listedCurrency, viaSymbol: String?
         public init(type: String, sector: String? = nil, name: String? = nil) { self.type = type; self.sector = sector; self.name = name }
         public init(json: Any?) {
             guard let o = json as? [String: Any] else { self.init(type: "unknown"); return }
             let t = o["type"] as? String
             self.init(type: (t?.isEmpty == false ? t! : "equity"), sector: o["sector"] as? String, name: o["name"] as? String)
+            func n(_ k: String) -> Double? { (o[k] as? NSNumber).map(\.doubleValue).flatMap { $0.isFinite ? $0 : nil } }
+            func s(_ k: String) -> String? { (o[k] as? String).flatMap { $0.isEmpty ? nil : $0 } }
+            eps = n("eps"); pe = n("pe"); peg = n("peg"); pb = n("pb"); marketCap = n("marketCap"); divYield = n("divYield")
+            profitMargin = n("profitMargin"); beta = n("beta"); wk52hi = n("wk52hi"); wk52lo = n("wk52lo")
+            industry = s("industry"); description = s("description")
+            currency = s("currency"); listedCurrency = s("listedCurrency"); viaSymbol = s("viaSymbol")
         }
         public var isFundLike: Bool { type == "etf" || type == "fund" }
         public var hasStats: Bool { type == "equity" }

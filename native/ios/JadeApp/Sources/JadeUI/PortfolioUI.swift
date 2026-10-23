@@ -12,10 +12,10 @@ extension CalendarDay {
 }
 
 /// The web's `INVCUR`: the investment module prices in dollars, whatever the app's currency.
-private let invCur = "$"
+let invCur = "$"
 /// "+$121.50" / "−$393.00": the web prints "$-393.00"; the sign goes before the currency here.
-private func signedMoney(_ v: Double, _ digits: Int) -> String { (v >= 0 ? "+" : "−") + invCur + JSNumber.toFixed(abs(v), digits) }
-private func signedPct(_ v: Double) -> String { (v >= 0 ? "+" : "−") + JSNumber.toFixed(abs(v), 1) + "%" }
+func signedMoney(_ v: Double, _ digits: Int) -> String { (v >= 0 ? "+" : "−") + invCur + JSNumber.toFixed(abs(v), digits) }
+func signedPct(_ v: Double) -> String { (v >= 0 ? "+" : "−") + JSNumber.toFixed(abs(v), 1) + "%" }
 
 /// `MARKET_SERIES` / `MARKET_FUND`: market data cached for the session, in memory only, as on
 /// the web. Live data is Max (`marketEnabled()`); a gate from the server stops asking until relaunch.
@@ -26,6 +26,13 @@ final class MarketCache {
     var fund: [String: Portfolio.Fundamentals] = [:]
     /// `WATCH_QUOTES`: the watchlist's last live quotes (price and day change), never stored.
     var quotes: [String: Quote] = [:]
+    /// `MARKET_READ` / `MARKET_NEWS` / `MARKET_DISCOVER`: Jade's reads, the headlines behind them
+    /// and the last Discover list — all for this session only.
+    var reads: [String: StockDetail.Read] = [:]
+    var news: [String: [StockDetail.Headline]] = [:]
+    var discover: [DiscoverItem]?
+    /// Search results by the lower-cased query, so retyping costs nothing (never stored).
+    var searches: [String: [MarketAPI.SearchHit]] = [:]
     private(set) var gated = false
     private var asking = Set<String>()
 
@@ -59,7 +66,12 @@ final class MarketCache {
             let shape = { (d: Int) in 0.86 + 0.0016 * Double(d) + 0.03 * sin(Double(d) / 7 + seed) }
             let scale = (prices[s] ?? 100) / shape(89)   // the last close is the holding's own price
             series[s] = (0..<90).map { d in Portfolio.Close(d: CalendarDay(serial: today.serial - 89 + d).iso, c: scale * shape(d)) }
-            fund[s] = ["VWCE", "VOO", "SPY", "QQQ", "IWDA"].contains(s) ? .init(type: "etf") : .init(type: "equity", sector: sectors[i % sectors.count])
+            if ["VWCE", "VOO", "SPY", "QQQ", "IWDA"].contains(s) { fund[s] = .init(type: "etf"); continue }
+            var f = Portfolio.Fundamentals(type: "equity", sector: sectors[i % sectors.count])
+            f.eps = 6.42; f.pe = 31.27; f.peg = 2.1; f.marketCap = 3.1e12; f.divYield = 0.0045; f.profitMargin = 0.2531
+            f.beta = 1.24; f.pb = 47.3; f.wk52lo = scale * 0.8; f.wk52hi = scale * 1.05; f.industry = "Consumer Electronics"; f.currency = "USD"
+            f.description = "Demo text standing in for the provider's company description, which arrives cut at about six hundred characters."
+            fund[s] = f
         }
     }
     #endif
@@ -78,7 +90,13 @@ struct PortfolioScreen: View {
     private var api: MarketAPI { MarketAPI(client: bank.client) }
     private var today: CalendarDay { .today() }
 
-    struct HoldingTarget: Identifiable { let holding: Holding?; var id: String { holding?.id ?? "new" } }
+    /// One sheet slot: the stock sheet or the holding form. Swapping the item swaps the sheet, so
+    /// "Edit holding" inside the stock sheet hands over to the form.
+    struct HoldingTarget: Identifiable {
+        let holding: Holding?
+        var detail: String? = nil
+        var id: String { detail.map { "d:" + $0 } ?? holding?.id ?? "new" }
+    }
 
     var body: some View {
         let tot = Portfolio.totals(holdings)
@@ -99,7 +117,7 @@ struct PortfolioScreen: View {
                             .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
                     }
                     ForEach(holdings) { h in
-                        Button { editing = HoldingTarget(holding: h) } label: { row(h) }.buttonStyle(.plain)
+                        Button { editing = HoldingTarget(holding: h, detail: h.key) } label: { row(h) }.buttonStyle(.plain)
                     }
                     Button { editing = HoldingTarget(holding: nil) } label: { Label("Add holding", systemImage: "plus") }
                 } header: {
@@ -115,9 +133,10 @@ struct PortfolioScreen: View {
                 } footer: {
                     VStack(alignment: .leading, spacing: 6) {
                         if let note { Text(note).foregroundStyle(Jade.warn) }
-                        Text("Tap a holding to edit it or see how long you have held it. \(Brand.name) tracks and explains, it does not advise.")
+                        Text("Tap a holding for its chart, key stats and \(Brand.name)’s read, or to edit it. \(Brand.name) tracks and explains, it does not advise.")
                     }
                 }
+                Section { LearnRow() }
             }
             .listRowBackground(Jade.surface)
         }
@@ -127,13 +146,18 @@ struct PortfolioScreen: View {
         .task(id: revision) { load(); await market.ensure(holdings.map(\.symbol), api: api, prices: prices) }
         .sheet(item: $editing) { t in
             NavigationStack {
-                HoldingForm(holding: t.holding, holdings: holdings, today: today, onSave: { draft in
+                if let sym = t.detail {
+                    StockDetailSheet(symbol: sym, bank: bank, write: write, onEditHolding: { h in editing = HoldingTarget(holding: h) },
+                                     onClose: { editing = nil })
+                } else {
+                HoldingForm(holding: t.holding, holdings: holdings, today: today, bank: bank, onSave: { draft in
                     await save(id: t.holding?.id, draft)
                 }, onDelete: { id in
                     editing = nil
                     _ = write { try $0.deletingHoldings(ids: [id]).db }
                     load()
                 }, onCancel: { editing = nil })
+                }
             }
             .presentationDetents([.large])
         }
@@ -298,7 +322,7 @@ struct PortfolioScreen: View {
         let held = Portfolio.daysHeld(h, today: today).map { " · held \(Portfolio.heldLabel($0))" } ?? ""
         let spark = MarketCache.enabled ? market.series[h.key] : nil
         return HStack(spacing: 10) {
-            Text(String(h.symbol.prefix(5))).font(.jade(size: 10.5, weight: .bold)).foregroundStyle(Jade.accent)
+            Text(tickerBadge(h.symbol)).font(.jade(size: 10.5, weight: .bold)).foregroundStyle(Jade.accent)
                 .frame(width: 44, height: 34).background(Jade.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 9))
             VStack(alignment: .leading, spacing: 2) {
                 Text(h.name.isEmpty ? h.symbol : h.name).font(.jade(size: 15)).foregroundStyle(Jade.ink).lineLimit(1)
@@ -369,6 +393,7 @@ struct HoldingForm: View {
     let holding: Holding?
     let holdings: [Holding]
     let today: CalendarDay
+    var bank: BankModel? = nil
     let onSave: (Portfolio.Draft) async -> Void
     let onDelete: (String) -> Void
     let onCancel: () -> Void
@@ -381,11 +406,20 @@ struct HoldingForm: View {
     @State private var error: String?
     @State private var saving = false
     @State private var confirmingDelete = false
+    @State private var query = ""
+    @State private var search = SymbolSearchModel()
 
     var body: some View {
         Form {
             Group {
-                if let h = holding { since(h, Portfolio.calc(h)) }
+                if let h = holding { HoldSinceSection(holding: h, today: today) }
+                if holding == nil, let bank, MarketCache.enabled {
+                    Section {
+                        TextField("Search by name, e.g. Apple or All-World", text: $query).autocorrectionDisabled()
+                            .task(id: query) { await search.run(query, bank: bank) }
+                        SymbolSearchRows(search: search, onPick: { h in symbol = h.symbol; name = h.name; query = "" })
+                    } header: { Text("Find it") }
+                }
                 Section {
                     LabeledContent("Symbol") {
                         TextField("VWCE", text: $symbol).multilineTextAlignment(.trailing).autocorrectionDisabled()
@@ -459,9 +493,16 @@ struct HoldingForm: View {
             if let d = Portfolio.buyDate(h).flatMap(CalendarDay.init(iso:)) { date = d.localDate }
         }
     }
+}
+
+/// `holdSinceHtml`, shared by the holding sheet and the stock sheet.
+struct HoldSinceSection: View {
+    let holding: Holding
+    let today: CalendarDay
 
     /// `holdSinceHtml`: the heading agrees with the date under it — "added" is never "bought".
-    func since(_ h: Holding, _ c: Portfolio.Calc) -> some View {
+    var body: some View {
+        let h = holding, c = Portfolio.calc(holding)
         let conf = Portfolio.confirmed(h), days = Portfolio.daysHeld(h, today: today), up = c.pl >= 0
         let meta = [days.map { "held \(Portfolio.heldLabel($0))" },
                     Portfolio.buyDate(h).flatMap(CalendarDay.init(iso:)).map { (conf ? "bought " : "added ") + label($0) }]

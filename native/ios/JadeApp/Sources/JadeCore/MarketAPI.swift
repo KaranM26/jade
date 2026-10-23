@@ -62,6 +62,55 @@ public struct MarketAPI: Sendable {
         return out
     }
 
+    /// `news`: dated public headlines, most recent first — fetched only when a read is asked for.
+    public func news(_ symbol: String) async throws -> [StockDetail.Headline]? {
+        let syms = Self.symbols([symbol])
+        guard let k = syms.first else { return nil }
+        let n = try await call("market", ["op": "news", "symbols": syms])["news"] as? [String: Any] ?? [:]
+        guard n.keys.contains(k) else { return nil }   // absent = unresolved, ask again next time
+        return (n[k] as? [[String: Any]] ?? []).compactMap { h in
+            guard let t = h["title"] as? String, let d = h["date"] as? String else { return nil }
+            return StockDetail.Headline(title: t, date: d, source: h["source"] as? String ?? "")
+        }
+    }
+
+    /// A name or ticker the user is typing → listings the app can price, best first. The query
+    /// is forwarded to the data provider and never stored (see supabase/functions/market/search.ts).
+    public struct SearchHit: Sendable, Equatable, Identifiable {
+        public let symbol, name, exchange, type, currency: String
+        public var id: String { symbol }
+        public init(symbol: String, name: String, exchange: String, type: String, currency: String) {
+            self.symbol = symbol; self.name = name; self.exchange = exchange; self.type = type; self.currency = currency
+        }
+    }
+    public func search(_ query: String) async throws -> [SearchHit] {
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty else { return [] }
+        let r = try await call("market", ["op": "search", "q": String(q.prefix(40))])["results"] as? [[String: Any]] ?? []
+        return r.compactMap { h in
+            guard let s = h["symbol"] as? String, !s.isEmpty else { return nil }
+            return SearchHit(symbol: s, name: h["name"] as? String ?? "", exchange: h["exchange"] as? String ?? "",
+                             type: h["type"] as? String ?? "", currency: h["currency"] as? String ?? "")
+        }
+    }
+
+    /// `stock-read`: the two-part read. The body comes from `StockDetail.readPayload`.
+    public func stockRead(_ payload: sending [String: Any]) async throws -> StockDetail.Read {
+        let o = try await call("stock-read", payload)
+        let r = StockDetail.Read(moved: StockDetail.deDash(o["moved"] as? String ?? ""), read: StockDetail.deDash(o["read"] as? String ?? ""))
+        guard !r.moved.isEmpty || !r.read.isEmpty else { throw CloudError.decoding("stock-read") }
+        return r
+    }
+
+    /// `discover`: only the watchlist's symbols and names leave the phone — never a note.
+    public func discover(_ watch: [WatchItem]) async throws -> [DiscoverItem] {
+        let wl: [[String: String]] = watch.map { ["symbol": $0.symbol.uppercased(), "name": $0.name] }
+        guard !wl.isEmpty else { return [] }
+        let items = (try await call("discover", ["watchlist": wl, "lang": "en"])["discover"] as? [Any] ?? []).compactMap(DiscoverItem.init(json:))
+        guard !items.isEmpty else { throw CloudError.decoding("discover") }
+        return items
+    }
+
     private func call(_ fn: String, _ body: sending [String: Any]) async throws -> [String: Any] {
         let data = try await client.invoke(fn, body: body)
         struct Gate: Decodable { let error: String; let gate: GateDenial }

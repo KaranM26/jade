@@ -13,6 +13,9 @@ struct WatchlistScreen: View {
     @State private var editing: WatchTarget?
     @State private var refreshing = false
     @State private var note: String?
+    @State private var detail: StockSymbol?
+    @State private var query = ""
+    @State private var search = SymbolSearchModel()
     private var market: MarketCache { MarketCache.shared }
     private var api: MarketAPI { MarketAPI(client: bank.client) }
 
@@ -21,6 +24,11 @@ struct WatchlistScreen: View {
     var body: some View {
         List {
             Group {
+                if !query.trimmingCharacters(in: .whitespaces).isEmpty {
+                    Section("Results") {
+                        SymbolSearchRows(search: search, onPick: { detail = StockSymbol(symbol: $0.symbol) })
+                    }
+                } else {
                 Section { hero }
                 Section {
                     HStack(spacing: 10) {
@@ -51,15 +59,25 @@ struct WatchlistScreen: View {
                             .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
                     }
                     ForEach(items) { w in
-                        Button { editing = WatchTarget(item: w) } label: { row(w) }.buttonStyle(.plain)
+                        Button { detail = StockSymbol(symbol: w.key) } label: { row(w) }.buttonStyle(.plain)
                             .swipeActions {
                                 Button("Remove", role: .destructive) { _ = write { try $0.removingWatch(ids: [w.id]).db }; load() }
+                                Button("Edit") { editing = WatchTarget(item: w) }.tint(Jade.accent)
                             }
                     }
                 } header: {
                     Text("Watching")
                 } footer: {
-                    Text("A watchlist is a reading list, not a recommendation. Ask \(Brand.name) to research any of these; it can use live web search.")
+                    Text("A watchlist is a reading list, not a recommendation. Tap one for its chart and \(Brand.name)’s read; swipe to edit or remove.")
+                }
+                if MarketCache.enabled, !items.isEmpty {
+                    DiscoverSection(items: items, bank: bank, onOpen: { detail = StockSymbol(symbol: $0) }, onAdd: { d in
+                        _ = write { try $0.savingWatch(symbol: d.symbol, name: d.name, note: d.watchNote)?.db ?? $0 }
+                        load()
+                        Task { await market.ensure([d.symbol], api: api) }
+                    })
+                }
+                Section { LearnRow() }
                 }
             }
             .listRowBackground(Jade.surface)
@@ -67,13 +85,15 @@ struct WatchlistScreen: View {
         .jadeList()
         .tint(Jade.accent)
         .navigationTitle("Watchlist")
+        .modifier(StockSearchable(enabled: MarketCache.enabled, query: $query))
+        .task(id: query) { await search.run(query, bank: bank) }
         .task(id: revision) {
             load()
             await market.ensure(items.map(\.symbol), api: api, prices: market.quotes.mapValues(\.price))
         }
         .sheet(item: $editing) { t in
             NavigationStack {
-                WatchForm(item: t.item) { sym, name, note in
+                WatchForm(item: t.item, bank: bank) { sym, name, note in
                     editing = nil
                     _ = write { try $0.savingWatch(symbol: sym, name: name, note: note)?.db ?? $0 }
                     load()
@@ -81,6 +101,10 @@ struct WatchlistScreen: View {
                 } onCancel: { editing = nil }
             }
             .presentationDetents([.medium, .large])
+        }
+        .sheet(item: $detail, onDismiss: load) { d in
+            NavigationStack { StockDetailSheet(symbol: d.symbol, bank: bank, write: write, onClose: { detail = nil }) }
+                .presentationDetents([.large])
         }
     }
 
@@ -107,7 +131,7 @@ struct WatchlistScreen: View {
         let spark = MarketCache.enabled ? market.series[w.key] : nil
         let added = CalendarDay(iso: w.createdAt).map(shortDay) ?? ""
         return HStack(alignment: .top, spacing: 10) {
-            Text(String(w.symbol.prefix(5))).font(.jade(size: 10.5, weight: .bold)).foregroundStyle(Jade.warn)
+            Text(tickerBadge(w.symbol)).font(.jade(size: 10.5, weight: .bold)).foregroundStyle(Jade.warn)
                 .frame(width: 44, height: 34).background(Jade.warn.opacity(0.13), in: RoundedRectangle(cornerRadius: 9))
             VStack(alignment: .leading, spacing: 3) {
                 Text(w.name.isEmpty ? w.symbol : w.name).font(.jade(size: 15)).foregroundStyle(Jade.ink).lineLimit(1)
@@ -184,16 +208,26 @@ struct FlowChips: View {
 /// (the save is the same upsert by symbol).
 struct WatchForm: View {
     let item: WatchItem?
+    var bank: BankModel? = nil
     let onSave: (String, String, String) -> Void
     let onCancel: () -> Void
     @State private var symbol = ""
     @State private var name = ""
     @State private var note = ""
     @State private var error: String?
+    @State private var query = ""
+    @State private var search = SymbolSearchModel()
 
     var body: some View {
         Form {
             Group {
+                if item == nil, let bank, MarketCache.enabled {
+                    Section {
+                        TextField("Search by name, e.g. Apple or All-World", text: $query).autocorrectionDisabled()
+                            .task(id: query) { await search.run(query, bank: bank) }
+                        SymbolSearchRows(search: search, onPick: { h in symbol = h.symbol; name = h.name; query = "" })
+                    } header: { Text("Find it") }
+                }
                 Section {
                     LabeledContent("Symbol") {
                         TextField("VWCE", text: $symbol).multilineTextAlignment(.trailing).autocorrectionDisabled()
@@ -224,5 +258,14 @@ struct WatchForm: View {
             }
         }
         .onAppear { if let w = item { symbol = w.symbol; name = w.name; note = w.note } }
+    }
+}
+
+/// The search bar on Watchlist: Max only, as every market lookup is.
+struct StockSearchable: ViewModifier {
+    let enabled: Bool
+    @Binding var query: String
+    func body(content: Content) -> some View {
+        if enabled { content.searchable(text: $query, prompt: "Search stocks and ETFs") } else { content }
     }
 }

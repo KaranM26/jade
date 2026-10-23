@@ -3,7 +3,8 @@
 // Serves the research surface in the Invest tab: 3-month price history,
 // fundamentals (EPS, P/E, market cap, dividend yield, 52-week range, sector),
 // and recent headlines per symbol, with every API key held SERVER-SIDE.
-// Only PUBLIC ticker symbols are ever sent here — never any user financial data.
+// Only PUBLIC ticker symbols are ever sent here — never any user financial data —
+// plus, for op 'search', the name the user is typing (forwarded, never stored).
 //
 // THREE providers, routed by what each is cheap at (same policy as `quotes`):
 //   history      → Alpaca → Twelve Data → Alpha Vantage   (US); AV only (non-US)
@@ -31,6 +32,8 @@
 //   history      → { series:{ SYM:[{d,c}, ... ~90 daily closes] } }   (TTL 20h)
 //   fundamentals → { fundamentals:{ SYM:{ type, ... } } }             (TTL 7d)
 //   news         → { news:{ SYM:[{title,date,source,sentiment}] } }   (TTL 6h)
+//   search       { op:'search', q:'apple' } → { results:[{symbol,name,exchange,type,currency}] }
+//                Twelve Data, never cached here — see search.ts for why and what it filters
 //
 // 'news' exists so "Jade's read" can say WHY a stock moved instead of only that
 // it moved. Without headlines the model has nothing to reason from and will
@@ -62,6 +65,7 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { gate, gateDenial } from "../_shared/entitlements.ts";
 import { micOf, venueOf } from "../_shared/venues.ts";
+import { searchSymbols } from "./search.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -441,6 +445,10 @@ Deno.serve(async (req) => {
     const key = Deno.env.get("ALPHAVANTAGE_API_KEY");
 
     const body = await req.json().catch(() => ({}));
+    if (body.op === "search") {
+      const results = await searchSymbols(String(body.q ?? ""), Deno.env.get("TWELVEDATA_API_KEY") || undefined);
+      return results ? json({ results }) : json({ error: "Search unavailable" }, 502);
+    }
     const op = body.op === "fundamentals" ? "fundamentals" : body.op === "news" ? "news" : "history";
     const symbols: string[] = Array.isArray(body.symbols)
       ? [...new Set(body.symbols.map((s: unknown) => String(s).trim().toUpperCase()).filter(Boolean))].slice(0, 25)
