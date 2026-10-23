@@ -60,7 +60,7 @@ const ICON = { done: '✅ done', partial: '🟡 partial', todo: '⬜ to do', blo
 const count = (pred) => rows.filter(pred).length;
 const fnCount = (pred) => rows.filter(pred).reduce((a, r) => a + owners.get(r.id).length, 0);
 const edges = [...new Set(rows.flatMap(r => r.edge || []))].sort();
-const NATIVE_CLIENT = { 'ask-finly': 'AskAPI', 'bank': 'BankAPI' };
+const NATIVE_CLIENT = { 'ask-finly': 'AskAPI', 'bank': 'BankAPI', 'quotes': 'MarketAPI', 'market': 'MarketAPI', 'stock-read': 'MarketAPI', 'discover': 'MarketAPI' };
 
 let md = `# Web → native parity checklist
 

@@ -1,0 +1,1951 @@
+{
+ "generatedFrom": "web/app.html fmtBig + sPct + clampDesc + statCells + trendShape",
+ "fmtBig": [
+  {
+   "n": null,
+   "out": null
+  },
+  {
+   "n": 0,
+   "out": "0"
+  },
+  {
+   "n": 0.4,
+   "out": "0"
+  },
+  {
+   "n": -0.4,
+   "out": "0"
+  },
+  {
+   "n": 999999.5,
+   "out": "1000000"
+  },
+  {
+   "n": 1000000,
+   "out": "1M"
+  },
+  {
+   "n": 2500000,
+   "out": "3M"
+  },
+  {
+   "n": 1000000000,
+   "out": "1.0B"
+  },
+  {
+   "n": 1250000000,
+   "out": "1.3B"
+  },
+  {
+   "n": 999000000000,
+   "out": "999.0B"
+  },
+  {
+   "n": 1000000000000,
+   "out": "1.00T"
+  },
+  {
+   "n": 3141590000000,
+   "out": "3.14T"
+  },
+  {
+   "n": -2500000000,
+   "out": "-2.5B"
+  },
+  {
+   "n": 123456.5,
+   "out": "123457"
+  }
+ ],
+ "sPct": [
+  {
+   "n": 0,
+   "d": 2,
+   "out": "+0.00%"
+  },
+  {
+   "n": 1.234,
+   "d": 2,
+   "out": "+1.23%"
+  },
+  {
+   "n": -1.235,
+   "d": 2,
+   "out": "-1.24%"
+  },
+  {
+   "n": 12.345,
+   "d": 1,
+   "out": "+12.3%"
+  },
+  {
+   "n": -0.04,
+   "d": 1,
+   "out": "-0.0%"
+  },
+  {
+   "n": 100,
+   "d": 0,
+   "out": "+100%"
+  }
+ ],
+ "clampDesc": [
+  {
+   "s": "Short text.",
+   "out": "Short text."
+  },
+  {
+   "s": "  padded  ",
+   "out": "padded"
+  },
+  {
+   "s": "lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur First sentence ends here. lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet c",
+   "out": "lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur First sentence ends here."
+  },
+  {
+   "s": "A short one. lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lo",
+   "out": "A short one. lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur…"
+  },
+  {
+   "s": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "out": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+  },
+  {
+   "s": "lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur ",
+   "out": "lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum…"
+  },
+  {
+   "s": "lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur Ends early. lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lor",
+   "out": "lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur Ends early. lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur…"
+  },
+  {
+   "s": "lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur Is this a question? lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur Yes! lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet co",
+   "out": "lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur Is this a question? lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur lorem ipsum dolor sit amet consectetur Yes!"
+  }
+ ],
+ "stats": [
+  {
+   "name": "full",
+   "cur": "USD",
+   "f": {
+    "type": "equity",
+    "eps": 6.42,
+    "pe": 31.27,
+    "peg": 2.1,
+    "marketCap": 3100000000000,
+    "divYield": 0.0045,
+    "profitMargin": 0.2531,
+    "beta": 1.24,
+    "pb": 47.3,
+    "wk52lo": 164.08,
+    "wk52hi": 237.49,
+    "sector": "TECHNOLOGY",
+    "industry": "CONSUMER ELECTRONICS"
+   },
+   "out": [
+    {
+     "label": "EPS",
+     "value": "6.42 USD",
+     "sub": "",
+     "wide": false
+    },
+    {
+     "label": "P/E ratio",
+     "value": "31.3",
+     "sub": "PEG 2.10",
+     "wide": false
+    },
+    {
+     "label": "Market cap",
+     "value": "3.10T USD",
+     "sub": "",
+     "wide": false
+    },
+    {
+     "label": "Dividend yield",
+     "value": "0.45%",
+     "sub": "",
+     "wide": false
+    },
+    {
+     "label": "Profit margin",
+     "value": "25.3%",
+     "sub": "",
+     "wide": false
+    },
+    {
+     "label": "Beta",
+     "value": "1.24",
+     "sub": "P/B 47.3",
+     "wide": false
+    },
+    {
+     "label": "52-week range",
+     "value": "164.08 – 237.49",
+     "sub": "",
+     "wide": false
+    },
+    {
+     "label": "Sector",
+     "value": "TECHNOLOGY",
+     "sub": "CONSUMER ELECTRONICS",
+     "wide": true
+    }
+   ]
+  },
+  {
+   "name": "sparse",
+   "cur": "",
+   "f": {
+    "type": "equity",
+    "pe": 12,
+    "marketCap": 870000000,
+    "sector": "ENERGY"
+   },
+   "out": [
+    {
+     "label": "P/E ratio",
+     "value": "12.0",
+     "sub": "",
+     "wide": false
+    },
+    {
+     "label": "Market cap",
+     "value": "870M",
+     "sub": "",
+     "wide": false
+    },
+    {
+     "label": "Sector",
+     "value": "ENERGY",
+     "sub": "",
+     "wide": true
+    }
+   ]
+  },
+  {
+   "name": "billions",
+   "cur": "EUR",
+   "f": {
+    "type": "equity",
+    "marketCap": 41230000000,
+    "eps": -0.5,
+    "beta": 0.95
+   },
+   "out": [
+    {
+     "label": "EPS",
+     "value": "-0.50 EUR",
+     "sub": "",
+     "wide": false
+    },
+    {
+     "label": "Market cap",
+     "value": "41.2B EUR",
+     "sub": "",
+     "wide": false
+    },
+    {
+     "label": "Beta",
+     "value": "0.95",
+     "sub": "",
+     "wide": false
+    }
+   ]
+  },
+  {
+   "name": "half range",
+   "cur": "USD",
+   "f": {
+    "type": "equity",
+    "wk52lo": 10,
+    "marketCap": 512345
+   },
+   "out": [
+    {
+     "label": "Market cap",
+     "value": "512345 USD",
+     "sub": "",
+     "wide": false
+    }
+   ]
+  }
+ ],
+ "trend": [
+  {
+   "name": "too short",
+   "s": [
+    {
+     "d": "2026-07-01",
+     "c": 99.5
+    },
+    {
+     "d": "2026-07-02",
+     "c": 99.92
+    },
+    {
+     "d": "2026-07-03",
+     "c": 99.71
+    },
+    {
+     "d": "2026-07-04",
+     "c": 99.42
+    },
+    {
+     "d": "2026-07-05",
+     "c": 99.65
+    }
+   ],
+   "out": null
+  },
+  {
+   "name": "six",
+   "s": [
+    {
+     "d": "2026-07-01",
+     "c": 99.1
+    },
+    {
+     "d": "2026-07-02",
+     "c": 99.09
+    },
+    {
+     "d": "2026-07-03",
+     "c": 98.82
+    },
+    {
+     "d": "2026-07-04",
+     "c": 98.02
+    },
+    {
+     "d": "2026-07-05",
+     "c": 98.82
+    },
+    {
+     "d": "2026-07-06",
+     "c": 98.74
+    }
+   ],
+   "out": {
+    "window": {
+     "from": "2026-07-01",
+     "to": "2026-07-06",
+     "sessions": 6
+    },
+    "change_1w_pct": -0.4,
+    "change_1w_abs": -0.4,
+    "change_1m_pct": -0.4,
+    "change_1m_abs": -0.4,
+    "change_3m_pct": -0.4,
+    "change_3m_abs": -0.4,
+    "biggest_daily_moves": [],
+    "range_3m": {
+     "high": 99.1,
+     "low": 98,
+     "position_pct": 66.7
+    },
+    "daily_vol_recent_pct": 0.5,
+    "daily_vol_prior_pct": null,
+    "streak_sessions": -1
+   }
+  },
+  {
+   "name": "grind down",
+   "s": [
+    {
+     "d": "2026-07-01",
+     "c": 99.6
+    },
+    {
+     "d": "2026-07-02",
+     "c": 99.36
+    },
+    {
+     "d": "2026-07-03",
+     "c": 99.07
+    },
+    {
+     "d": "2026-07-04",
+     "c": 98.82
+    },
+    {
+     "d": "2026-07-05",
+     "c": 98.66
+    },
+    {
+     "d": "2026-07-06",
+     "c": 98.53
+    },
+    {
+     "d": "2026-07-07",
+     "c": 98.19
+    },
+    {
+     "d": "2026-07-08",
+     "c": 97.81
+    },
+    {
+     "d": "2026-07-09",
+     "c": 97.43
+    },
+    {
+     "d": "2026-07-10",
+     "c": 97.36
+    },
+    {
+     "d": "2026-07-11",
+     "c": 97.03
+    },
+    {
+     "d": "2026-07-12",
+     "c": 96.85
+    },
+    {
+     "d": "2026-07-13",
+     "c": 96.66
+    },
+    {
+     "d": "2026-07-14",
+     "c": 96.31
+    },
+    {
+     "d": "2026-07-15",
+     "c": 95.99
+    },
+    {
+     "d": "2026-07-16",
+     "c": 95.83
+    },
+    {
+     "d": "2026-07-17",
+     "c": 95.45
+    },
+    {
+     "d": "2026-07-18",
+     "c": 95.08
+    },
+    {
+     "d": "2026-07-19",
+     "c": 94.76
+    },
+    {
+     "d": "2026-07-20",
+     "c": 94.45
+    },
+    {
+     "d": "2026-07-21",
+     "c": 94.17
+    },
+    {
+     "d": "2026-07-22",
+     "c": 93.82
+    },
+    {
+     "d": "2026-07-23",
+     "c": 93.73
+    },
+    {
+     "d": "2026-07-24",
+     "c": 93.65
+    },
+    {
+     "d": "2026-07-25",
+     "c": 93.48
+    },
+    {
+     "d": "2026-07-26",
+     "c": 93.32
+    },
+    {
+     "d": "2026-07-27",
+     "c": 93.05
+    },
+    {
+     "d": "2026-07-28",
+     "c": 93.04
+    },
+    {
+     "d": "2026-07-29",
+     "c": 92.76
+    },
+    {
+     "d": "2026-07-30",
+     "c": 92.42
+    },
+    {
+     "d": "2026-07-31",
+     "c": 92.32
+    },
+    {
+     "d": "2026-08-01",
+     "c": 92.06
+    },
+    {
+     "d": "2026-08-02",
+     "c": 91.98
+    },
+    {
+     "d": "2026-08-03",
+     "c": 91.67
+    },
+    {
+     "d": "2026-08-04",
+     "c": 91.38
+    },
+    {
+     "d": "2026-08-05",
+     "c": 91.37
+    },
+    {
+     "d": "2026-08-06",
+     "c": 91.33
+    },
+    {
+     "d": "2026-08-07",
+     "c": 91.07
+    },
+    {
+     "d": "2026-08-08",
+     "c": 91.06
+    },
+    {
+     "d": "2026-08-09",
+     "c": 90.73
+    },
+    {
+     "d": "2026-08-10",
+     "c": 90.63
+    },
+    {
+     "d": "2026-08-11",
+     "c": 90.61
+    },
+    {
+     "d": "2026-08-12",
+     "c": 90.31
+    },
+    {
+     "d": "2026-08-13",
+     "c": 90.05
+    },
+    {
+     "d": "2026-08-14",
+     "c": 90.03
+    },
+    {
+     "d": "2026-08-15",
+     "c": 89.75
+    },
+    {
+     "d": "2026-08-16",
+     "c": 89.71
+    },
+    {
+     "d": "2026-08-17",
+     "c": 89.59
+    },
+    {
+     "d": "2026-08-18",
+     "c": 89.52
+    },
+    {
+     "d": "2026-08-19",
+     "c": 89.27
+    },
+    {
+     "d": "2026-08-20",
+     "c": 89.02
+    },
+    {
+     "d": "2026-08-21",
+     "c": 88.82
+    },
+    {
+     "d": "2026-08-22",
+     "c": 88.72
+    },
+    {
+     "d": "2026-08-23",
+     "c": 88.66
+    },
+    {
+     "d": "2026-08-24",
+     "c": 88.33
+    },
+    {
+     "d": "2026-08-25",
+     "c": 88.15
+    },
+    {
+     "d": "2026-08-26",
+     "c": 87.96
+    },
+    {
+     "d": "2026-08-27",
+     "c": 87.86
+    },
+    {
+     "d": "2026-08-28",
+     "c": 87.76
+    },
+    {
+     "d": "2026-08-29",
+     "c": 87.47
+    },
+    {
+     "d": "2026-08-30",
+     "c": 87.37
+    },
+    {
+     "d": "2026-08-31",
+     "c": 87.2
+    },
+    {
+     "d": "2026-09-01",
+     "c": 87.04
+    },
+    {
+     "d": "2026-09-02",
+     "c": 87.03
+    },
+    {
+     "d": "2026-09-03",
+     "c": 87.02
+    },
+    {
+     "d": "2026-09-04",
+     "c": 86.84
+    },
+    {
+     "d": "2026-09-05",
+     "c": 86.77
+    },
+    {
+     "d": "2026-09-06",
+     "c": 86.51
+    },
+    {
+     "d": "2026-09-07",
+     "c": 86.46
+    },
+    {
+     "d": "2026-09-08",
+     "c": 86.19
+    },
+    {
+     "d": "2026-09-09",
+     "c": 86.02
+    },
+    {
+     "d": "2026-09-10",
+     "c": 85.73
+    },
+    {
+     "d": "2026-09-11",
+     "c": 85.67
+    },
+    {
+     "d": "2026-09-12",
+     "c": 85.58
+    },
+    {
+     "d": "2026-09-13",
+     "c": 85.44
+    },
+    {
+     "d": "2026-09-14",
+     "c": 85.23
+    },
+    {
+     "d": "2026-09-15",
+     "c": 85.17
+    },
+    {
+     "d": "2026-09-16",
+     "c": 84.88
+    },
+    {
+     "d": "2026-09-17",
+     "c": 84.64
+    },
+    {
+     "d": "2026-09-18",
+     "c": 84.41
+    },
+    {
+     "d": "2026-09-19",
+     "c": 84.23
+    },
+    {
+     "d": "2026-09-20",
+     "c": 84.02
+    },
+    {
+     "d": "2026-09-21",
+     "c": 83.7
+    },
+    {
+     "d": "2026-09-22",
+     "c": 83.39
+    },
+    {
+     "d": "2026-09-23",
+     "c": 83.26
+    },
+    {
+     "d": "2026-09-24",
+     "c": 83.22
+    },
+    {
+     "d": "2026-09-25",
+     "c": 82.96
+    },
+    {
+     "d": "2026-09-26",
+     "c": 82.68
+    },
+    {
+     "d": "2026-09-27",
+     "c": 82.68
+    },
+    {
+     "d": "2026-09-28",
+     "c": 82.57
+    }
+   ],
+   "out": {
+    "window": {
+     "from": "2026-07-01",
+     "to": "2026-09-28",
+     "sessions": 90
+    },
+    "change_1w_pct": -0.8,
+    "change_1w_abs": -0.7,
+    "change_1m_pct": -4.5,
+    "change_1m_abs": -3.9,
+    "change_3m_pct": -17.1,
+    "change_3m_abs": -17,
+    "biggest_daily_moves": [],
+    "range_3m": {
+     "high": 99.6,
+     "low": 82.6,
+     "position_pct": 0
+    },
+    "daily_vol_recent_pct": 0.1,
+    "daily_vol_prior_pct": 0.1,
+    "streak_sessions": -1
+   }
+  },
+  {
+   "name": "two jumps",
+   "s": [
+    {
+     "d": "2026-07-01",
+     "c": 99.55
+    },
+    {
+     "d": "2026-07-02",
+     "c": 99.76
+    },
+    {
+     "d": "2026-07-03",
+     "c": 100.08
+    },
+    {
+     "d": "2026-07-04",
+     "c": 99.93
+    },
+    {
+     "d": "2026-07-05",
+     "c": 100.14
+    },
+    {
+     "d": "2026-07-06",
+     "c": 99.79
+    },
+    {
+     "d": "2026-07-07",
+     "c": 99.57
+    },
+    {
+     "d": "2026-07-08",
+     "c": 99.52
+    },
+    {
+     "d": "2026-07-09",
+     "c": 99.46
+    },
+    {
+     "d": "2026-07-10",
+     "c": 99.68
+    },
+    {
+     "d": "2026-07-11",
+     "c": 100.15
+    },
+    {
+     "d": "2026-07-12",
+     "c": 100.3
+    },
+    {
+     "d": "2026-07-13",
+     "c": 100
+    },
+    {
+     "d": "2026-07-14",
+     "c": 99.72
+    },
+    {
+     "d": "2026-07-15",
+     "c": 99.54
+    },
+    {
+     "d": "2026-07-16",
+     "c": 99.74
+    },
+    {
+     "d": "2026-07-17",
+     "c": 99.65
+    },
+    {
+     "d": "2026-07-18",
+     "c": 99.24
+    },
+    {
+     "d": "2026-07-19",
+     "c": 99.7
+    },
+    {
+     "d": "2026-07-20",
+     "c": 99.58
+    },
+    {
+     "d": "2026-07-21",
+     "c": 99.22
+    },
+    {
+     "d": "2026-07-22",
+     "c": 99.21
+    },
+    {
+     "d": "2026-07-23",
+     "c": 99.7
+    },
+    {
+     "d": "2026-07-24",
+     "c": 99.9
+    },
+    {
+     "d": "2026-07-25",
+     "c": 99.68
+    },
+    {
+     "d": "2026-07-26",
+     "c": 99.86
+    },
+    {
+     "d": "2026-07-27",
+     "c": 99.87
+    },
+    {
+     "d": "2026-07-28",
+     "c": 99.69
+    },
+    {
+     "d": "2026-07-29",
+     "c": 99.33
+    },
+    {
+     "d": "2026-07-30",
+     "c": 99.38
+    },
+    {
+     "d": "2026-07-31",
+     "c": 99.48
+    },
+    {
+     "d": "2026-08-01",
+     "c": 99.84
+    },
+    {
+     "d": "2026-08-02",
+     "c": 99.7
+    },
+    {
+     "d": "2026-08-03",
+     "c": 99.49
+    },
+    {
+     "d": "2026-08-04",
+     "c": 99.72
+    },
+    {
+     "d": "2026-08-05",
+     "c": 99.91
+    },
+    {
+     "d": "2026-08-06",
+     "c": 99.62
+    },
+    {
+     "d": "2026-08-07",
+     "c": 99.96
+    },
+    {
+     "d": "2026-08-08",
+     "c": 100.46
+    },
+    {
+     "d": "2026-08-09",
+     "c": 100.84
+    },
+    {
+     "d": "2026-08-10",
+     "c": 100.62
+    },
+    {
+     "d": "2026-08-11",
+     "c": 101.09
+    },
+    {
+     "d": "2026-08-12",
+     "c": 101.25
+    },
+    {
+     "d": "2026-08-13",
+     "c": 101.57
+    },
+    {
+     "d": "2026-08-14",
+     "c": 101.38
+    },
+    {
+     "d": "2026-08-15",
+     "c": 101.29
+    },
+    {
+     "d": "2026-08-16",
+     "c": 100.99
+    },
+    {
+     "d": "2026-08-17",
+     "c": 100.97
+    },
+    {
+     "d": "2026-08-18",
+     "c": 100.88
+    },
+    {
+     "d": "2026-08-19",
+     "c": 100.61
+    },
+    {
+     "d": "2026-08-20",
+     "c": 101
+    },
+    {
+     "d": "2026-08-21",
+     "c": 100.93
+    },
+    {
+     "d": "2026-08-22",
+     "c": 100.67
+    },
+    {
+     "d": "2026-08-23",
+     "c": 100.59
+    },
+    {
+     "d": "2026-08-24",
+     "c": 100.94
+    },
+    {
+     "d": "2026-08-25",
+     "c": 101.33
+    },
+    {
+     "d": "2026-08-26",
+     "c": 101.31
+    },
+    {
+     "d": "2026-08-27",
+     "c": 101.35
+    },
+    {
+     "d": "2026-08-28",
+     "c": 101.45
+    },
+    {
+     "d": "2026-08-29",
+     "c": 101.3
+    },
+    {
+     "d": "2026-08-30",
+     "c": 101.37
+    },
+    {
+     "d": "2026-08-31",
+     "c": 101.45
+    },
+    {
+     "d": "2026-09-01",
+     "c": 101.58
+    },
+    {
+     "d": "2026-09-02",
+     "c": 101.73
+    },
+    {
+     "d": "2026-09-03",
+     "c": 102.22
+    },
+    {
+     "d": "2026-09-04",
+     "c": 102.24
+    },
+    {
+     "d": "2026-09-05",
+     "c": 102.12
+    },
+    {
+     "d": "2026-09-06",
+     "c": 102.12
+    },
+    {
+     "d": "2026-09-07",
+     "c": 102.41
+    },
+    {
+     "d": "2026-09-08",
+     "c": 102.33
+    },
+    {
+     "d": "2026-09-09",
+     "c": 110.57
+    },
+    {
+     "d": "2026-09-10",
+     "c": 111.09
+    },
+    {
+     "d": "2026-09-11",
+     "c": 111.02
+    },
+    {
+     "d": "2026-09-12",
+     "c": 111.15
+    },
+    {
+     "d": "2026-09-13",
+     "c": 111.37
+    },
+    {
+     "d": "2026-09-14",
+     "c": 111.23
+    },
+    {
+     "d": "2026-09-15",
+     "c": 111.52
+    },
+    {
+     "d": "2026-09-16",
+     "c": 111.29
+    },
+    {
+     "d": "2026-09-17",
+     "c": 111.69
+    },
+    {
+     "d": "2026-09-18",
+     "c": 112.14
+    },
+    {
+     "d": "2026-09-19",
+     "c": 105.06
+    },
+    {
+     "d": "2026-09-20",
+     "c": 105.25
+    },
+    {
+     "d": "2026-09-21",
+     "c": 104.86
+    },
+    {
+     "d": "2026-09-22",
+     "c": 104.85
+    },
+    {
+     "d": "2026-09-23",
+     "c": 104.74
+    },
+    {
+     "d": "2026-09-24",
+     "c": 104.42
+    },
+    {
+     "d": "2026-09-25",
+     "c": 104.66
+    },
+    {
+     "d": "2026-09-26",
+     "c": 104.85
+    },
+    {
+     "d": "2026-09-27",
+     "c": 105.42
+    },
+    {
+     "d": "2026-09-28",
+     "c": 105.41
+    }
+   ],
+   "out": {
+    "window": {
+     "from": "2026-07-01",
+     "to": "2026-09-28",
+     "sessions": 90
+    },
+    "change_1w_pct": 0.6,
+    "change_1w_abs": 0.7,
+    "change_1m_pct": 2.9,
+    "change_1m_abs": 3,
+    "change_3m_pct": 5.9,
+    "change_3m_abs": 5.9,
+    "biggest_daily_moves": [
+     {
+      "date": "2026-09-09",
+      "pct": 8.1
+     },
+     {
+      "date": "2026-09-19",
+      "pct": -6.3
+     }
+    ],
+    "range_3m": {
+     "high": 112.1,
+     "low": 99.2,
+     "position_pct": 48
+    },
+    "daily_vol_recent_pct": 2.2,
+    "daily_vol_prior_pct": 0.3,
+    "streak_sessions": -1
+   }
+  },
+  {
+   "name": "choppy late",
+   "s": [
+    {
+     "d": "2026-07-01",
+     "c": 99.75
+    },
+    {
+     "d": "2026-07-02",
+     "c": 99.59
+    },
+    {
+     "d": "2026-07-03",
+     "c": 99.74
+    },
+    {
+     "d": "2026-07-04",
+     "c": 99.56
+    },
+    {
+     "d": "2026-07-05",
+     "c": 99.7
+    },
+    {
+     "d": "2026-07-06",
+     "c": 99.94
+    },
+    {
+     "d": "2026-07-07",
+     "c": 99.9
+    },
+    {
+     "d": "2026-07-08",
+     "c": 99.7
+    },
+    {
+     "d": "2026-07-09",
+     "c": 99.51
+    },
+    {
+     "d": "2026-07-10",
+     "c": 99.47
+    },
+    {
+     "d": "2026-07-11",
+     "c": 99.44
+    },
+    {
+     "d": "2026-07-12",
+     "c": 99.53
+    },
+    {
+     "d": "2026-07-13",
+     "c": 99.52
+    },
+    {
+     "d": "2026-07-14",
+     "c": 99.43
+    },
+    {
+     "d": "2026-07-15",
+     "c": 99.42
+    },
+    {
+     "d": "2026-07-16",
+     "c": 99.55
+    },
+    {
+     "d": "2026-07-17",
+     "c": 99.32
+    },
+    {
+     "d": "2026-07-18",
+     "c": 99.11
+    },
+    {
+     "d": "2026-07-19",
+     "c": 99.08
+    },
+    {
+     "d": "2026-07-20",
+     "c": 99.13
+    },
+    {
+     "d": "2026-07-21",
+     "c": 99.26
+    },
+    {
+     "d": "2026-07-22",
+     "c": 99.1
+    },
+    {
+     "d": "2026-07-23",
+     "c": 99
+    },
+    {
+     "d": "2026-07-24",
+     "c": 98.94
+    },
+    {
+     "d": "2026-07-25",
+     "c": 99
+    },
+    {
+     "d": "2026-07-26",
+     "c": 99.12
+    },
+    {
+     "d": "2026-07-27",
+     "c": 99.28
+    },
+    {
+     "d": "2026-07-28",
+     "c": 99.47
+    },
+    {
+     "d": "2026-07-29",
+     "c": 99.59
+    },
+    {
+     "d": "2026-07-30",
+     "c": 99.5
+    },
+    {
+     "d": "2026-07-31",
+     "c": 99.35
+    },
+    {
+     "d": "2026-08-01",
+     "c": 99.53
+    },
+    {
+     "d": "2026-08-02",
+     "c": 99.46
+    },
+    {
+     "d": "2026-08-03",
+     "c": 99.42
+    },
+    {
+     "d": "2026-08-04",
+     "c": 99.48
+    },
+    {
+     "d": "2026-08-05",
+     "c": 99.71
+    },
+    {
+     "d": "2026-08-06",
+     "c": 99.8
+    },
+    {
+     "d": "2026-08-07",
+     "c": 99.96
+    },
+    {
+     "d": "2026-08-08",
+     "c": 100.17
+    },
+    {
+     "d": "2026-08-09",
+     "c": 100.06
+    },
+    {
+     "d": "2026-08-10",
+     "c": 99.92
+    },
+    {
+     "d": "2026-08-11",
+     "c": 100.09
+    },
+    {
+     "d": "2026-08-12",
+     "c": 100.1
+    },
+    {
+     "d": "2026-08-13",
+     "c": 100.24
+    },
+    {
+     "d": "2026-08-14",
+     "c": 100.42
+    },
+    {
+     "d": "2026-08-15",
+     "c": 100.5
+    },
+    {
+     "d": "2026-08-16",
+     "c": 100.59
+    },
+    {
+     "d": "2026-08-17",
+     "c": 100.82
+    },
+    {
+     "d": "2026-08-18",
+     "c": 100.8
+    },
+    {
+     "d": "2026-08-19",
+     "c": 101.01
+    },
+    {
+     "d": "2026-08-20",
+     "c": 101.22
+    },
+    {
+     "d": "2026-08-21",
+     "c": 101.11
+    },
+    {
+     "d": "2026-08-22",
+     "c": 100.93
+    },
+    {
+     "d": "2026-08-23",
+     "c": 100.92
+    },
+    {
+     "d": "2026-08-24",
+     "c": 100.78
+    },
+    {
+     "d": "2026-08-25",
+     "c": 100.78
+    },
+    {
+     "d": "2026-08-26",
+     "c": 100.72
+    },
+    {
+     "d": "2026-08-27",
+     "c": 100.51
+    },
+    {
+     "d": "2026-08-28",
+     "c": 100.35
+    },
+    {
+     "d": "2026-08-29",
+     "c": 100.37
+    },
+    {
+     "d": "2026-08-30",
+     "c": 100.19
+    },
+    {
+     "d": "2026-08-31",
+     "c": 100.21
+    },
+    {
+     "d": "2026-09-01",
+     "c": 100.29
+    },
+    {
+     "d": "2026-09-02",
+     "c": 100.47
+    },
+    {
+     "d": "2026-09-03",
+     "c": 100.67
+    },
+    {
+     "d": "2026-09-04",
+     "c": 100.64
+    },
+    {
+     "d": "2026-09-05",
+     "c": 100.59
+    },
+    {
+     "d": "2026-09-06",
+     "c": 100.74
+    },
+    {
+     "d": "2026-09-07",
+     "c": 100.76
+    },
+    {
+     "d": "2026-09-08",
+     "c": 103.87
+    },
+    {
+     "d": "2026-09-09",
+     "c": 97.82
+    },
+    {
+     "d": "2026-09-10",
+     "c": 103.84
+    },
+    {
+     "d": "2026-09-11",
+     "c": 97.8
+    },
+    {
+     "d": "2026-09-12",
+     "c": 103.7
+    },
+    {
+     "d": "2026-09-13",
+     "c": 97.8
+    },
+    {
+     "d": "2026-09-14",
+     "c": 103.67
+    },
+    {
+     "d": "2026-09-15",
+     "c": 97.62
+    },
+    {
+     "d": "2026-09-16",
+     "c": 103.63
+    },
+    {
+     "d": "2026-09-17",
+     "c": 97.77
+    },
+    {
+     "d": "2026-09-18",
+     "c": 104.04
+    },
+    {
+     "d": "2026-09-19",
+     "c": 97.95
+    },
+    {
+     "d": "2026-09-20",
+     "c": 103.82
+    },
+    {
+     "d": "2026-09-21",
+     "c": 97.6
+    },
+    {
+     "d": "2026-09-22",
+     "c": 103.47
+    },
+    {
+     "d": "2026-09-23",
+     "c": 97.6
+    },
+    {
+     "d": "2026-09-24",
+     "c": 103.73
+    },
+    {
+     "d": "2026-09-25",
+     "c": 97.75
+    },
+    {
+     "d": "2026-09-26",
+     "c": 103.8
+    },
+    {
+     "d": "2026-09-27",
+     "c": 98
+    },
+    {
+     "d": "2026-09-28",
+     "c": 104.32
+    }
+   ],
+   "out": {
+    "window": {
+     "from": "2026-07-01",
+     "to": "2026-09-28",
+     "sessions": 90
+    },
+    "change_1w_pct": 6.9,
+    "change_1w_abs": 6.7,
+    "change_1m_pct": 3.5,
+    "change_1m_abs": 3.6,
+    "change_3m_pct": 4.6,
+    "change_3m_abs": 4.6,
+    "biggest_daily_moves": [
+     {
+      "date": "2026-09-18",
+      "pct": 6.4
+     },
+     {
+      "date": "2026-09-28",
+      "pct": 6.4
+     },
+     {
+      "date": "2026-09-24",
+      "pct": 6.3
+     }
+    ],
+    "range_3m": {
+     "high": 104.3,
+     "low": 97.6,
+     "position_pct": 100
+    },
+    "daily_vol_recent_pct": 5.9,
+    "daily_vol_prior_pct": 0.1,
+    "streak_sessions": 1
+   }
+  },
+  {
+   "name": "flat end",
+   "s": [
+    {
+     "d": "2026-07-01",
+     "c": 99.6
+    },
+    {
+     "d": "2026-07-02",
+     "c": 99.91
+    },
+    {
+     "d": "2026-07-03",
+     "c": 100.33
+    },
+    {
+     "d": "2026-07-04",
+     "c": 100.9
+    },
+    {
+     "d": "2026-07-05",
+     "c": 101.43
+    },
+    {
+     "d": "2026-07-06",
+     "c": 101.88
+    },
+    {
+     "d": "2026-07-07",
+     "c": 102.09
+    },
+    {
+     "d": "2026-07-08",
+     "c": 102.53
+    },
+    {
+     "d": "2026-07-09",
+     "c": 102.97
+    },
+    {
+     "d": "2026-07-10",
+     "c": 102.71
+    },
+    {
+     "d": "2026-07-11",
+     "c": 103.32
+    },
+    {
+     "d": "2026-07-12",
+     "c": 103.68
+    },
+    {
+     "d": "2026-07-13",
+     "c": 104.1
+    },
+    {
+     "d": "2026-07-14",
+     "c": 104.15
+    },
+    {
+     "d": "2026-07-15",
+     "c": 104.46
+    },
+    {
+     "d": "2026-07-16",
+     "c": 104.96
+    },
+    {
+     "d": "2026-07-17",
+     "c": 105.3
+    },
+    {
+     "d": "2026-07-18",
+     "c": 104.99
+    },
+    {
+     "d": "2026-07-19",
+     "c": 105.6
+    },
+    {
+     "d": "2026-07-20",
+     "c": 106.1
+    },
+    {
+     "d": "2026-07-21",
+     "c": 106.13
+    },
+    {
+     "d": "2026-07-22",
+     "c": 106.69
+    },
+    {
+     "d": "2026-07-23",
+     "c": 106.96
+    },
+    {
+     "d": "2026-07-24",
+     "c": 106.64
+    },
+    {
+     "d": "2026-07-25",
+     "c": 106.21
+    },
+    {
+     "d": "2026-07-26",
+     "c": 106.69
+    },
+    {
+     "d": "2026-07-27",
+     "c": 106.47
+    },
+    {
+     "d": "2026-07-28",
+     "c": 106.58
+    },
+    {
+     "d": "2026-07-29",
+     "c": 106.58
+    },
+    {
+     "d": "2026-07-30",
+     "c": 106.28
+    },
+    {
+     "d": "2026-07-31",
+     "c": 106.74
+    },
+    {
+     "d": "2026-08-01",
+     "c": 107.29
+    },
+    {
+     "d": "2026-08-02",
+     "c": 107.3
+    },
+    {
+     "d": "2026-08-03",
+     "c": 107.53
+    },
+    {
+     "d": "2026-08-04",
+     "c": 107.71
+    },
+    {
+     "d": "2026-08-05",
+     "c": 107.57
+    },
+    {
+     "d": "2026-08-06",
+     "c": 107.38
+    },
+    {
+     "d": "2026-08-07",
+     "c": 107.85
+    },
+    {
+     "d": "2026-08-08",
+     "c": 108.37
+    },
+    {
+     "d": "2026-08-09",
+     "c": 108.75
+    },
+    {
+     "d": "2026-08-10",
+     "c": 108.75
+    },
+    {
+     "d": "2026-08-11",
+     "c": 108.75
+    },
+    {
+     "d": "2026-08-12",
+     "c": 108.75
+    }
+   ],
+   "out": {
+    "window": {
+     "from": "2026-07-01",
+     "to": "2026-08-12",
+     "sessions": 43
+    },
+    "change_1w_pct": 0.8,
+    "change_1w_abs": 0.9,
+    "change_1m_pct": 1.9,
+    "change_1m_abs": 2.1,
+    "change_3m_pct": 9.2,
+    "change_3m_abs": 9.2,
+    "biggest_daily_moves": [],
+    "range_3m": {
+     "high": 108.8,
+     "low": 99.6,
+     "position_pct": 100
+    },
+    "daily_vol_recent_pct": 0.3,
+    "daily_vol_prior_pct": 0.2,
+    "streak_sessions": 0
+   }
+  },
+  {
+   "name": "up streak",
+   "s": [
+    {
+     "d": "2026-07-01",
+     "c": 99.5
+    },
+    {
+     "d": "2026-07-02",
+     "c": 99.24
+    },
+    {
+     "d": "2026-07-03",
+     "c": 99.58
+    },
+    {
+     "d": "2026-07-04",
+     "c": 99.88
+    },
+    {
+     "d": "2026-07-05",
+     "c": 99.43
+    },
+    {
+     "d": "2026-07-06",
+     "c": 99.65
+    },
+    {
+     "d": "2026-07-07",
+     "c": 99.95
+    },
+    {
+     "d": "2026-07-08",
+     "c": 99.99
+    },
+    {
+     "d": "2026-07-09",
+     "c": 100.04
+    },
+    {
+     "d": "2026-07-10",
+     "c": 100.43
+    },
+    {
+     "d": "2026-07-11",
+     "c": 100.45
+    },
+    {
+     "d": "2026-07-12",
+     "c": 100.78
+    },
+    {
+     "d": "2026-07-13",
+     "c": 100.41
+    },
+    {
+     "d": "2026-07-14",
+     "c": 100.49
+    },
+    {
+     "d": "2026-07-15",
+     "c": 100.91
+    },
+    {
+     "d": "2026-07-16",
+     "c": 100.41
+    },
+    {
+     "d": "2026-07-17",
+     "c": 100.32
+    },
+    {
+     "d": "2026-07-18",
+     "c": 99.95
+    },
+    {
+     "d": "2026-07-19",
+     "c": 99.96
+    },
+    {
+     "d": "2026-07-20",
+     "c": 99.6
+    },
+    {
+     "d": "2026-07-21",
+     "c": 99.2
+    },
+    {
+     "d": "2026-07-22",
+     "c": 99.37
+    },
+    {
+     "d": "2026-07-23",
+     "c": 98.89
+    },
+    {
+     "d": "2026-07-24",
+     "c": 99.2
+    },
+    {
+     "d": "2026-07-25",
+     "c": 99.09
+    },
+    {
+     "d": "2026-07-26",
+     "c": 100.09
+    },
+    {
+     "d": "2026-07-27",
+     "c": 101.09
+    },
+    {
+     "d": "2026-07-28",
+     "c": 102.09
+    },
+    {
+     "d": "2026-07-29",
+     "c": 103.09
+    },
+    {
+     "d": "2026-07-30",
+     "c": 104.09
+    }
+   ],
+   "out": {
+    "window": {
+     "from": "2026-07-01",
+     "to": "2026-07-30",
+     "sessions": 30
+    },
+    "change_1w_pct": 5,
+    "change_1w_abs": 5,
+    "change_1m_pct": 4,
+    "change_1m_abs": 4,
+    "change_3m_pct": 4.6,
+    "change_3m_abs": 4.6,
+    "biggest_daily_moves": [],
+    "range_3m": {
+     "high": 104.1,
+     "low": 98.9,
+     "position_pct": 100
+    },
+    "daily_vol_recent_pct": 0.5,
+    "daily_vol_prior_pct": 0.3,
+    "streak_sessions": 5
+   }
+  },
+  {
+   "name": "tied jumps",
+   "s": [
+    {
+     "d": "2026-09-01",
+     "c": 100
+    },
+    {
+     "d": "2026-09-02",
+     "c": 100
+    },
+    {
+     "d": "2026-09-03",
+     "c": 105
+    },
+    {
+     "d": "2026-09-04",
+     "c": 105
+    },
+    {
+     "d": "2026-09-05",
+     "c": 110.25
+    },
+    {
+     "d": "2026-09-06",
+     "c": 110.25
+    },
+    {
+     "d": "2026-09-07",
+     "c": 110.25
+    },
+    {
+     "d": "2026-09-08",
+     "c": 110.25
+    }
+   ],
+   "out": {
+    "window": {
+     "from": "2026-09-01",
+     "to": "2026-09-08",
+     "sessions": 8
+    },
+    "change_1w_pct": 5,
+    "change_1w_abs": 5.3,
+    "change_1m_pct": 10.3,
+    "change_1m_abs": 10.3,
+    "change_3m_pct": 10.3,
+    "change_3m_abs": 10.3,
+    "biggest_daily_moves": [
+     {
+      "date": "2026-09-03",
+      "pct": 5
+     },
+     {
+      "date": "2026-09-05",
+      "pct": 5
+     }
+    ],
+    "range_3m": {
+     "high": 110.3,
+     "low": 100,
+     "position_pct": 100
+    },
+    "daily_vol_recent_pct": 2.3,
+    "daily_vol_prior_pct": null,
+    "streak_sessions": 0
+   }
+  }
+ ]
+}

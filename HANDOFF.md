@@ -2,6 +2,25 @@
 
 _Last updated: 2026-10-23._
 
+> **▶ 2026-10-23 (third): STOCK SHEET (G4) + DISCOVER (G6) + SYMBOL SEARCH — native.** Karan asked for search
+> ("remembering symbols is hard"), the stock view (key insights, a read on the stock) and Discover. **Deployed:** `market`
+> v8 (Karan, 2026-10-23) — op `search` + `market/search.ts` confirmed in the live bundle. `stock-read` and `discover`
+> are unchanged, nothing else to deploy.
+> **Search (new, not on the web; privacy widening signed off by Karan 2026-10-23):** Twelve Data `symbol_search` (free, no
+> credits), filtered to listings the app can price, re-spelt in the app's suffixes (VWCE.DE, ASML.AS), leveraged ETPs /
+> warrants / income-option funds dropped, US + main EU venues first. The typed query is forwarded and **never stored**
+> (no `market_cache` row, by design). Max-gated like all `market` ops. Probed live: microsoft→MSFT, vwce→VWCE.DE,
+> sap→SAP.DE, asml→ASML.AS, iwda→IWDA.L, nestle→NESR.DE/NESN.SW. Where: Watchlist's search bar (tap → stock sheet) and
+> "Find it" in both add forms (tap fills symbol + name). **G4:** tap a holding / watch row / Discover card / search hit →
+> stock sheet (chart, Day/3-mo, since-you-bought, Jade's read with the held-position privacy line, key stats, About, Edit
+> holding hands over to the form, Add to watchlist). Watchlist edit moved to a swipe action. **G6:** Discover on
+> Watchlist + "The basics" explainers on both tabs. `JadeCore/StockDetail.swift` checked against `stock_vectors.json`
+> (`scratchpad/gen_stock_vectors.mjs`, real JS); 211 tests (205 + 6); 4 mutants fail. **Seen on the simulator**
+> (`-jadeTier max -JadeMarketDemo YES`, which now also cans search hits, a read and two Discover cards): search →
+> AAPL sheet; holding → sheet → Edit holding → form; Discover → add SAP.DE → "On your watchlist"; NVDA read renders
+> both halves. **Not seen:** any of it against the live server (needs the deploy + Karan's Max sign-in).
+> **Next:** G8 price targets (`ptDetailHtml` goes in the stock sheet).
+
 > **■ SESSION WRAP 2026-10-23 (second) — START HERE.** This session: **G3 Portfolio done** (W3 begun) + Ask `add_holdings`
 > (F1: 8 of 9). 199 tests green (193 + 6). **⚠ TIER LOGIC TEMPORARILY OFF (Karan, 2026-10-23, to test Portfolio by hand):**
 > `Modules.phoneTier` returns "max" — Portfolio shows, its market calls are made (the server still gates them by the
@@ -10,8 +29,7 @@ _Last updated: 2026-10-23._
 > `tier: "free"` explicitly, so they cover the Free path either way. DEBUG: `-jadeTier free|plus|max` overrides,
 > `-JadeMarketDemo YES` fills canned market data. No demo Supabase user was made (Karan's call: test without tiers instead). **Open for Karan:** the sign-in test;
 > D8; ONE privacy decision on now FIVE context lines the model doesn't get (modules, upcoming, recurring payments, pantry,
-> and now `Portfolio (manual tracking)`). **Done since:** G7 Watchlist (entry below). **Next:** G4 stock detail (a holding/watch tap opens the edit sheet until
-> then), G6 Discover, G8 price targets. **In flight:** bank return fix (own session) waits on Karan's A/B call.
+> and now `Portfolio (manual tracking)`). **Done since:** G7 Watchlist (entry below). **Next:** ~~G4~~ ~~G6~~ (done, entry above), G8 price targets. **In flight:** bank return fix (own session) waits on Karan's A/B call.
 > Simulator: screenshots lag one action; Toggles need a short drag; `xcrun simctl launch booted app.finly.mobile.preview
 > -jadeTier max -JadeMarketDemo YES` (launch arguments only — a plain relaunch is Free again).
 
