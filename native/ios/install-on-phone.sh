@@ -15,9 +15,10 @@ HERE="${0:A:h}"
 DD="${TMPDIR:-/tmp}/jade-device-build"
 
 echo "→ Looking for your iPhone…"
-JSON="$(mktemp)"
-xcrun devicectl list devices --json-output "$JSON" >/dev/null 2>&1 || true
-UDID="$(python3 - "$JSON" <<'PY'
+find_phone() {
+  local json="$(mktemp)"
+  xcrun devicectl list devices --json-output "$json" >/dev/null 2>&1 || true
+  python3 - "$json" <<'PY'
 import json, sys
 try: devs = json.load(open(sys.argv[1]))["result"]["devices"]
 except Exception: devs = []
@@ -26,11 +27,18 @@ phones = [d for d in devs
           and d.get("hardwareProperties", {}).get("reality") != "simulated"]
 live = [d for d in phones if d.get("connectionProperties", {}).get("tunnelState") != "disconnected"]
 if live: print(live[0]["hardwareProperties"]["udid"])
-elif phones: print("DISCONNECTED")
+elif phones: print("DISCONNECTED " + phones[0]["hardwareProperties"]["udid"])
 PY
-)"
-rm -f "$JSON"
-if [[ "$UDID" == "DISCONNECTED" ]]; then
+  rm -f "$json"
+}
+UDID="$(find_phone)"
+# A paired, plugged-in phone still lists as "disconnected" until something asks it for
+# anything: the connection opens on demand. Ask once, then look again.
+if [[ "$UDID" == DISCONNECTED* ]]; then
+  xcrun devicectl device info details --device "${UDID#DISCONNECTED }" >/dev/null 2>&1 || true
+  UDID="$(find_phone)"
+fi
+if [[ "$UDID" == DISCONNECTED* ]]; then
   echo "✗ Your iPhone is known but not connected. Plug it in, unlock it, and run this again."
   exit 1
 elif [[ -z "$UDID" ]]; then
