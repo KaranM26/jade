@@ -71,3 +71,32 @@ struct SavingsTests {
         #expect(Savings.defaultMonthly(start) == 300)
     }
 }
+
+// Overview's "In your accounts" card.
+struct BankSummaryTests {
+    static func acct(_ id: String, _ bank: String, _ bal: Double?, at: String?, adj: Double = 0) -> Savings.Account {
+        Savings.Account(id: id, accountUID: id, bankName: bank, accountName: nil, ibanMasked: "", isCard: false,
+                        balance: bal, balanceAt: at, balanceType: "CLBD", reported: [], adjustment: adj)
+    }
+
+    @Test("adds every reported balance minus its adjustment, names each bank once, dates by the oldest")
+    func sums() throws {
+        let s = try #require(Savings.bankSummary([
+            Self.acct("1", "Bank Austria", 1210.40, at: "2026-10-23T14:00:00Z", adj: 200),
+            Self.acct("2", "Revolut", 380.25, at: "2026-10-23T16:40:00Z"),
+            Self.acct("3", "Revolut", 19.10, at: "2026-10-23T16:40:00Z"),
+        ]))
+        #expect(s.total == 1409.75)                 // 1010.40 + 380.25 + 19.10
+        #expect(s.banks == ["Bank Austria", "Revolut"])
+        #expect(s.asOf == "2026-10-23T14:00:00Z")   // never fresher than the stalest account
+        #expect(s.accounts == 3)
+    }
+
+    @Test("a bank that never reported is left out, not counted as zero; none at all is no card")
+    func missing() {
+        #expect(Savings.bankSummary([]) == nil)
+        #expect(Savings.bankSummary([Self.acct("1", "Revolut", nil, at: nil)]) == nil)
+        let s = Savings.bankSummary([Self.acct("1", "Revolut", nil, at: nil), Self.acct("2", "Bank Austria", 50, at: "2026-10-23T10:00:00Z")])
+        #expect(s?.banks == ["Bank Austria"] && s?.total == 50 && s?.accounts == 1)
+    }
+}

@@ -14,7 +14,17 @@ struct AskBarTests {
 
     func route(_ s: String) -> AskBar.Route { AskBar.route(s, index: Self.index) }
 
-    @Test("empty and whitespace are .empty")
+    @Test("inside a conversation every reply asks Jade, even one that names a merchant")
+    func inThread() {
+        let r = { (s: String) in AskBar.route(s, index: Self.index, inThread: true) }
+        #expect(route("Thanks") == .noMatch)        // the bug: a fresh bar reads this as a failed lookup
+        #expect(r("Thanks") == .ask)
+        #expect(r("yes do it") == .ask)
+        #expect(r("billa") == .ask)                 // a follow-up about Billa, not a filter
+        #expect(r("   ") == .empty)
+    }
+
+        @Test("empty and whitespace are .empty")
     func empty() {
         #expect(route("") == .empty)
         #expect(route("   ") == .empty)

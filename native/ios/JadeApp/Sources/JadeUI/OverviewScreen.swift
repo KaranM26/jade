@@ -34,6 +34,8 @@ public struct OverviewScreen: View {
     var onSummary: (run: (Bool) -> Void, toChat: (String) -> Void)? = nil
     /// Flow 07: bring the data up to date (reconnect the bank, or import), or start fresh.
     var onWelcomeBack: (update: () -> Void, fresh: () -> Void)? = nil
+    /// "In your accounts" opens where the per-account balances live.
+    var onBankTotal: (() -> Void)? = nil
     /// "Show the old numbers anyway" — for this visit only, as the web's WB_OVERRIDE.
     @State private var showingOldNumbers = false
     /// D4's arrangeable band, kept on the device (flags only, like the setup state).
@@ -50,11 +52,27 @@ public struct OverviewScreen: View {
          onCorrect: ((JadeCore.Transaction) -> Void)? = nil, onSeeAll: (() -> Void)? = nil,
          treat: Treat.Suggestion? = nil, onDismissTreat: (() -> Void)? = nil,
          onWelcomeBack: (update: () -> Void, fresh: () -> Void)? = nil,
+         onBankTotal: (() -> Void)? = nil,
          summary: SummaryState = .idle, onSummary: (run: (Bool) -> Void, toChat: (String) -> Void)? = nil) {
         self.model = model; self.onImportAgain = onImportAgain; self.setup = setup; self.onAdd = onAdd; self.review = review
         self.onCorrect = onCorrect; self.onSeeAll = onSeeAll; self.treat = treat; self.onDismissTreat = onDismissTreat
-        self.onWelcomeBack = onWelcomeBack
+        self.onWelcomeBack = onWelcomeBack; self.onBankTotal = onBankTotal
         self.summary = summary; self.onSummary = onSummary
+    }
+
+    var bankSummary: Savings.BankSummary? {
+        #if DEBUG
+        // Simulator-only (`-JadeBalanceDemo YES`): a canned two-bank total to look at the card.
+        if model.bankSummary == nil, UserDefaults.standard.bool(forKey: "JadeBalanceDemo") {
+            return Savings.bankSummary([
+                .init(id: "d1", accountUID: nil, bankName: "Bank Austria", accountName: nil, ibanMasked: "", isCard: false,
+                      balance: 1842.17, balanceAt: ISO8601DateFormatter().string(from: Date().addingTimeInterval(-3600)),
+                      balanceType: "CLBD", reported: [], adjustment: 0),
+                .init(id: "d2", accountUID: nil, bankName: "Revolut", accountName: nil, ibanMasked: "", isCard: false,
+                      balance: 412.50, balanceAt: ISO8601DateFormatter().string(from: Date()), balanceType: "CLAV", reported: [], adjustment: 0)])
+        }
+        #endif
+        return model.bankSummary
     }
 
     public var body: some View {
@@ -91,6 +109,12 @@ public struct OverviewScreen: View {
 
                     SpentRow(spent: model.totals.spent, budget: model.budget.viewBudget,
                              currency: model.currency, rail: model.rail, days: model.days)
+
+                    // Kept OUT of the hero on purpose: a bank total still holds money already
+                    // promised (rent, bills), and beside the per-day number people trust the bigger one.
+                    if let b = bankSummary {
+                        BankTotalCard(summary: b, currency: model.currency, onOpen: onBankTotal)
+                    }
                 }
 
                 // Everything above is pinned: the slot, the hero and the budget line are what
@@ -186,19 +210,59 @@ struct StatCell: Hashable { let label: String; let value: String; var tint: Colo
 /// Fey's strip: a row of small label-over-value cells.
 struct StatStrip: View {
     let cells: [StatCell]
+    /// On the dark hero card (trial): light label and value, a faint divider.
+    var onHero = false
     var body: some View {
         HStack(spacing: 0) {
             ForEach(cells, id: \.self) { c in
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(c.label).font(.jade(size: 11)).foregroundStyle(Jade.ink3)
+                    Text(c.label).font(.jade(size: 11)).foregroundStyle(onHero ? Jade.heroInk2 : Jade.ink3)
                     Text(c.value).font(.jade(size: 14, weight: .semibold)).monospacedDigit()
-                        .foregroundStyle(c.tint ?? Jade.ink)
+                        .foregroundStyle(c.tint ?? (onHero ? Jade.heroInk : Jade.ink))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .padding(.top, 10)
-        .overlay(alignment: .top) { Rectangle().fill(Jade.hairline).frame(height: 1) }
+        .overlay(alignment: .top) { Rectangle().fill(onHero ? Jade.heroInk.opacity(0.18) : Jade.hairline).frame(height: 1) }
+    }
+}
+
+/// "In your accounts": every connected account's latest balance, added up, dated by the oldest.
+struct BankTotalCard: View {
+    let summary: Savings.BankSummary
+    let currency: String
+    let onOpen: (() -> Void)?
+
+    var body: some View {
+        Button { onOpen?() } label: {
+            HStack(alignment: .center, spacing: 10) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("In your accounts").font(.jade(size: 12.5)).foregroundStyle(Jade.ink3)
+                    Text(currency + JSNumber.toFixed(summary.total, 2))
+                        .font(.jade(size: 20, weight: .semibold)).monospacedDigit().foregroundStyle(Jade.ink)
+                    Text((summary.banks + [asOf]).joined(separator: " · "))
+                        .font(.jade(size: 11.5)).foregroundStyle(Jade.ink3).lineLimit(1)
+                }
+                Spacer(minLength: 4)
+                if onOpen != nil {
+                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Jade.ink3)
+                }
+            }
+            .padding(14)
+            .background(Jade.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Jade.hairline))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("In your accounts, \(currency)\(JSNumber.toFixed(summary.total, 2)), \(summary.banks.joined(separator: " and ")), \(asOf)")
+    }
+
+    /// "as of 16:40" today, "as of Oct 21" before.
+    var asOf: String {
+        guard let d = summary.asOfDate else { return "" }
+        return "as of " + (Calendar.current.isDateInToday(d) ? d.formatted(date: .omitted, time: .shortened)
+                                                             : d.formatted(.dateTime.month(.abbreviated).day()))
     }
 }
 

@@ -44,9 +44,13 @@ public enum AskBar {
         "hilf", "erkläre", "plane", "leg",
     ]
 
-    public static func route(_ input: String, index: SearchIndex) -> Route {
+    /// `inThread`: a conversation is under way. Then anything typed is a reply to Jade ("thanks",
+    /// "yes, do it", "include them") — none of which reads as a question, and none of which is a
+    /// lookup. Only a fresh bar chooses between searching and asking.
+    public static func route(_ input: String, index: SearchIndex, inThread: Bool = false) -> Route {
         let text = input.trimmingCharacters(in: .whitespacesAndNewlines)
         if text.isEmpty { return .empty }
+        if inThread { return .ask }
         if isQuestion(text) { return .ask }
         if index.matches(text) { return .search }
         if words(text).count > maxLookupWords { return .ask }

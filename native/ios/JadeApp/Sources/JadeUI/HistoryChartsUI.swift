@@ -25,19 +25,19 @@ struct SpendingOverTimeSection: View {
                     ForEach(HistoryCharts.Range.allCases) { Text($0.pill).tag($0) }
                 }
                 .pickerStyle(.segmented)
-                Chart(s.buckets) { b in
-                    BarMark(x: .value("Period", b.start), y: .value("Spent", b.total))
-                        .foregroundStyle(Jade.accent.opacity(0.75)).cornerRadius(4)
-                }
+                // Bars sit at their index, not their date string: iOS 27 ignores a filtered value list on a
+                // categorical axis and labelled all 30 days on top of each other. A numeric axis honours it.
+                let n = s.buckets.count, step = max(1, n / 6)
+                Chart(Array(s.buckets.enumerated()), id: \.offset) { i, b in spendBar(i, b.total) }
+                .chartXScale(domain: -0.5...(Double(n) - 0.5))
                 .chartXAxis {
-                    let step = max(1, s.buckets.count / 6)
                     // counted back from today's bar, so the newest is always labelled and none sit on the clipped edge
-                    AxisMarks(values: s.buckets.enumerated().filter { (s.buckets.count - 1 - $0.offset) % step == 0 && $0.offset > 0 }.map(\.element.start)) { v in
-                        AxisValueLabel { Text(s.buckets.first { $0.start == v.as(String.self) }?.short ?? "").fixedSize() }
+                    AxisMarks(values: (1..<max(n, 1)).filter { (n - 1 - $0) % step == 0 }) { v in
+                        AxisValueLabel(anchor: .top) { Text(v.as(Int.self).map { s.buckets[$0].short } ?? "").fixedSize() }
                     }
                 }
                 .chartYAxis { AxisMarks { v in AxisGridLine(); AxisValueLabel { Text("\(currency)\(v.as(Int.self) ?? 0)") } } }
-                .chartOverlay { proxy in tapLayer(proxy) { x in s.buckets.first { $0.start == x }.map(onPick) } }
+                .chartOverlay { proxy in indexTapLayer(proxy) { i in if s.buckets.indices.contains(i) { onPick(s.buckets[i]) } } }
                 .frame(height: 170)
                 .accessibilityLabel("Spending over the \(range.span), \(currency)\(s.total) in total")
                 Text("Tap a bar to see what you spent and received that \(range.byMonth ? "month" : "day").")
@@ -241,6 +241,25 @@ struct DrillSheet: View {
                 guard let frame = proxy.plotFrame else { return }
                 let x = p.x - g[frame].origin.x
                 if let v: String = proxy.value(atX: x) { pick(v) }
+            }
+    }
+}
+
+/// One spending bar at index `i`, from zero to `total` (either side of it).
+func spendBar(_ i: Int, _ total: Int) -> some ChartContent {
+    let x0: Double = Double(i) - 0.3, x1: Double = Double(i) + 0.3, y: Double = Double(total)
+    let bar = RectangleMark(xStart: .value("Period", x0), xEnd: .value("Period", x1),
+                      yStart: .value("Zero", 0.0), yEnd: .value("Spent", y))
+    return bar.foregroundStyle(Jade.accent.opacity(0.75)).cornerRadius(4)
+}
+
+/// `tapLayer` for a chart whose x is a bar index.
+@ViewBuilder func indexTapLayer(_ proxy: ChartProxy, _ pick: @escaping (Int) -> Void) -> some View {
+    GeometryReader { g in
+        Rectangle().fill(.clear).contentShape(Rectangle())
+            .onTapGesture { p in
+                guard let frame = proxy.plotFrame else { return }
+                if let v: Double = proxy.value(atX: p.x - g[frame].origin.x) { pick(Int(v.rounded())) }
             }
     }
 }

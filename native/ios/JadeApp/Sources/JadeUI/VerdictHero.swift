@@ -73,12 +73,16 @@ public struct VerdictHero: View {
     /// thin per-day figure warns, everything else is fine. No adjective anywhere
     /// in the copy does this job — the number says it.
     var tint: Color {
+        let d = Jade.darkHero
+        let pos = d ? Jade.heroPos : Jade.positive, warn = d ? Jade.heroWarn : Jade.warn, neg = d ? Jade.heroNeg : Jade.negative
         switch mood {
-        case .over: return Jade.negative
-        case .verdict: return perDay < heroPerDayFloor * 3 ? Jade.warn : Jade.positive
-        case .shape: return remaining > 60 ? Jade.positive : remaining > 0 ? Jade.warn : Jade.negative
+        case .over: return neg
+        case .verdict: return perDay < heroPerDayFloor * 3 ? warn : pos
+        case .shape: return remaining > 60 ? pos : remaining > 0 ? warn : neg
         }
     }
+    private var ink2: Color { Jade.darkHero ? Jade.heroInk2 : Jade.ink2 }
+    private var ink3: Color { Jade.darkHero ? Jade.heroInk2 : Jade.ink3 }
 
     func money(_ v: Double) -> String { "\(currency)\(Int(v.rounded()))" }
 
@@ -87,13 +91,13 @@ public struct VerdictHero: View {
             HStack {
                 Text(label.uppercased())
                     .font(.jade(size: 12, weight: .semibold)).kerning(0.8)
-                    .foregroundStyle(Jade.ink3)
+                    .foregroundStyle(ink3)
                 Spacer()
                 Text("Day \(days.passed)/\(days.total)")
                     .font(.jade(size: 12, weight: .medium))
-                    .foregroundStyle(Jade.ink3)
+                    .foregroundStyle(Jade.darkHero ? Jade.heroInk : Jade.ink3)
                     .padding(.horizontal, 8).padding(.vertical, 3)
-                    .background(Jade.hairline, in: Capsule())
+                    .background(Jade.darkHero ? Jade.heroChip : Jade.hairline, in: Capsule())
             }
             Text(money(amount))
                 .font(.jade(size: 44, weight: .bold))
@@ -101,24 +105,24 @@ public struct VerdictHero: View {
                 .foregroundStyle(tint)
                 .contentTransition(.numericText())
             HStack(spacing: 6) {
-                Text(line).font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+                Text(line).font(.jade(size: 13)).foregroundStyle(ink2)
                 if let asOf {
                     // Flow 03: a stale number is dated in the hero itself, not only
                     // in a banner above it. The banner can be scrolled past.
                     Text("· as of \(asOf)")
                         .font(.jade(size: 13, weight: .semibold))
-                        .foregroundStyle(Jade.warn)
+                        .foregroundStyle(Jade.darkHero ? Jade.heroWarn : Jade.warn)
                 }
             }
             if let sub {
-                Text(sub).font(.jade(size: 12.5)).foregroundStyle(Jade.ink3)
+                Text(sub).font(.jade(size: 12.5)).foregroundStyle(ink3)
             }
-            if !strip.isEmpty { StatStrip(cells: strip).padding(.top, 8) }
+            if !strip.isEmpty { StatStrip(cells: strip, onHero: Jade.darkHero).padding(.top, 8) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
-        .background(Jade.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Jade.hairline))
+        .background(Jade.darkHero ? Jade.hero : Jade.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Jade.darkHero ? .clear : Jade.hairline))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(label), \(money(amount)), \(line)" + strip.map { ", \($0.label) \($0.value)" }.joined())
     }

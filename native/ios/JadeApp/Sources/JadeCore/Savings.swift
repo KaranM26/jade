@@ -26,6 +26,14 @@ public enum Savings {
         /// `bankBal(c)`: reported minus the adjustment; a bank that never reported is 0.
         public var effective: Double { (balance ?? 0) - adjustment }
 
+        public init(id: String, accountUID: String?, bankName: String, accountName: String?, ibanMasked: String, isCard: Bool,
+                    balance: Double?, balanceAt: String?, balanceType: String?,
+                    reported: [(type: String, amount: Double, creditLimit: Bool)], adjustment: Double) {
+            self.id = id; self.accountUID = accountUID; self.bankName = bankName; self.accountName = accountName
+            self.ibanMasked = ibanMasked; self.isCard = isCard; self.balance = balance; self.balanceAt = balanceAt
+            self.balanceType = balanceType; self.reported = reported; self.adjustment = adjustment
+        }
+
         public static func == (a: Account, b: Account) -> Bool {
             a.id == b.id && a.balance == b.balance && a.balanceAt == b.balanceAt && a.adjustment == b.adjustment && a.balanceType == b.balanceType
         }
@@ -151,6 +159,27 @@ public enum Savings {
     /// Where the projection starts, as the web seeds it: the invest goal, else €100.
     public static func defaultMonthly(_ db: JadeDB) -> Double {
         db.profile.map { max(0, Budget(profile: $0).investGoal) }.flatMap { $0 > 0 ? $0 : nil } ?? 100
+    }
+
+    /// Overview's "In your accounts" card: the same total as Savings' Bank figure (adjustments
+    /// subtracted), the banks it covers, and the OLDEST "as of" among them, so the card never
+    /// looks fresher than its stalest account. Nil until at least one balance has landed: a
+    /// connected bank that never reported is not €0.
+    public struct BankSummary: Sendable, Equatable {
+        public let total: Double
+        public let banks: [String]
+        public let asOf: String
+        public let accounts: Int
+        public var asOfDate: Date? { ISO8601DateFormatter.flexible(asOf) }
+    }
+    public static func bankSummary(_ accounts: [Account]) -> BankSummary? {
+        let have = accounts.filter { $0.balance != nil && $0.balanceAt != nil }
+        guard !have.isEmpty else { return nil }
+        var banks: [String] = []
+        for a in have where !banks.contains(a.bankName) { banks.append(a.bankName) }
+        let oldest = have.compactMap(\.balanceAt).min { (ISO8601DateFormatter.flexible($0) ?? .distantPast) < (ISO8601DateFormatter.flexible($1) ?? .distantPast) }!
+        return BankSummary(total: (have.reduce(0) { $0 + $1.effective } * 100).rounded() / 100,
+                           banks: banks, asOf: oldest, accounts: have.count)
     }
 
     /// The web refreshes balances older than six hours, or never fetched, when Savings opens.

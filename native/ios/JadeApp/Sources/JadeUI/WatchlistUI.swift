@@ -23,6 +23,7 @@ struct WatchlistScreen: View {
 
     var body: some View {
         List {
+            GroupHeaderRow()
             Group {
                 if !query.trimmingCharacters(in: .whitespaces).isEmpty {
                     Section("Results") {

@@ -22,6 +22,8 @@ public struct JadeRootView: View {
     /// Settings section, so both always show the same connections.
     @State private var bank: BankModel
     @State private var connecting = false
+    /// Overview's bank total, tapped while Savings is off: the per-account balances on their own.
+    @State private var showingAccounts = false
     /// Flow 05 · the Ask sheet, opened from the bar above the tab bar.
     @State private var ask: AskModel
     @State private var asking = false
@@ -379,11 +381,11 @@ public struct JadeRootView: View {
                         if sampleModel != nil { SampleDataBanner() }
                         if case .group(let g) = t {
                             let pick = groupPick[g].flatMap { present.contains($0) ? $0 : nil } ?? present[0]
-                            // The chips ride the page's top edge rather than sitting above it in the stack: as a
-                            // sibling of the List they froze while the List rubber-banded beneath them, and the
+                            // The chips are the page's first row (GroupHeaderRow), so they scroll with it. As a
+                            // sibling above the List they froze while the List rubber-banded beneath them, and the
                             // large title never collapsed (Karan's recording, 2026-10-23: History, Watchlist).
                             content(for: Tab(view: pick))
-                                .groupBar { GroupBar(present: present, selection: pick) { v in groupPick[g] = v; GroupPick.save(groupPick) } }
+                                .environment(\.groupHeader, GroupHeader(present: present, selection: pick) { v in groupPick[g] = v; GroupPick.save(groupPick) })
                         } else {
                             content(for: t)
                         }
@@ -409,6 +411,9 @@ public struct JadeRootView: View {
                 ConnectBankFlow(model: bank) { connecting = false }
             }
         }
+        .sheet(isPresented: $showingAccounts, onDismiss: reloadFromStore) {
+            NavigationStack { AccountsSheet(bank: bank, revision: revision, write: { write($0) }) { showingAccounts = false } }
+        }
         .task {
             // Web `autoSyncIfStale`: a silent sync when the newest bank data is
             // 6h+ old. Never on sample data — those numbers are not anyone's.
@@ -420,6 +425,9 @@ public struct JadeRootView: View {
             if recap == nil, AppLock.shared.offerDue { offeringLock = true }
             await bank.refresh()
             if BankRail.isStale(bank.connections, now: Date()) { await bank.sync(silently: true) }
+            // Overview's bank total: balances older than six hours refresh quietly, as Savings does
+            if let db = (try? DeviceStore.load()) ?? nil, Savings.balancesStale(Savings.accounts(db), now: Date()),
+               await bank.refreshBalances() { reloadFromStore() }
         }
         .onChange(of: scenePhase, initial: true) { _, p in
             // G8 rung A: targets are checked when the app opens (Max; public tickers only)
@@ -615,6 +623,7 @@ public struct JadeRootView: View {
                                onWelcomeBack: (update: {
                                    if m.lapse?.source == .bank { bank.begin(); connecting = true } else { importingStatement = true }
                                }, fresh: { setupOpen = true }),
+                               onBankTotal: { if nav.contains(where: { $0.present.contains("mod_savings") }) { go("mod_savings") } else { showingAccounts = true } },
                                summary: summary,
                                onSummary: (run: { force in Task { await runSummary(force: force) } }, toChat: summaryToChat))
             case .needsImport:
@@ -833,15 +842,6 @@ struct NotBuiltYet: View {
 }
 
 private extension View {
-    /// A bar pinned under the navigation bar that scrolls with the page's edge (iOS 26 `safeAreaBar`).
-    @ViewBuilder func groupBar<B: View>(@ViewBuilder _ bar: () -> B) -> some View {
-        #if os(iOS)
-        self.safeAreaBar(edge: .top) { bar() }
-        #else
-        VStack(spacing: 0) { bar(); self }
-        #endif
-    }
-
     /// The Ask bar, where the platform has a tab-bar accessory (iOS 26.1+).
     /// The package also builds for macOS so `swift test` runs there; it has none.
     @ViewBuilder func askAccessory(enabled: Bool, action: @escaping () -> Void) -> some View {
