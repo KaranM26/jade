@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Merged into the generated Info.plist. Outside Jade/ on purpose: that folder is a
+	     synchronized group and would copy this file in as a resource too. -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<!-- The bank's return (Flow 02, BankRail.callbackScheme), when the bank's own app
+			     approves. The Capacitor app claims it too: never install both (undefined on iOS). -->
+			<key>CFBundleURLName</key>
+			<string>app.finly.mobile.preview.bank</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.karan.finly</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

@@ -15,6 +15,25 @@ _Last updated: 2026-10-23._
 > Simulator: screenshots lag one action; Toggles need a short drag; `xcrun simctl launch booted app.finly.mobile.preview
 > -jadeTier max -JadeMarketDemo YES` (launch arguments only — a plain relaunch is Free again).
 
+> **▶ 2026-10-23: BANK RETURN FIX (native) — the bank's own app now comes back to Jade Native.** Karan's report:
+> Revolut and Bank Austria both opened their own app after the consent and never came back. **Cause:** Jade Native
+> registered no URL scheme and had no `onOpenURL`; `ASWebAuthenticationSession` only catches the redirect inside its own
+> browser, but a bank-app approval returns bank app → Safari → `bank-callback` 302 → `com.karan.finly://`, which only the
+> old Capacitor app ("Jade", `com.karan.finly`) claimed. **Decided (Karan):** the Capacitor app is retired and deleted
+> from the phone; Jade Native registers `com.karan.finly` itself (`native/ios/JadeDevice/Jade-Info.plist`, merged via
+> `INFOPLIST_FILE`). **Never install both** — two apps on one scheme is undefined on iOS. No edge-function change, no deploy.
+> **Native:** `connect` races the auth sheet against `IncomingURL` (device app `onOpenURL` → `JadeRootView` `.task(id:)`
+> → `BankModel.receive`); first wins, the abandoned sheet is cancelled. A `PendingConnect` (bank, start time) is saved
+> in UserDefaults `jade_bank_pending` so a relaunch mid-consent still finalizes; `BankRail.accepts` only acts on a
+> callback while one is pending and < 30 min old. 3 new BankRail tests; 205 pass. Installed on the phone.
+> **Second cause, server:** `bank-callback` was live with `verify_jwt: true` (v7, deployed 2026-08-03 without the flag),
+> so Safari got "Missing authorization header" — every bank's return was blocked, old app included. Karan redeployed
+> with `--no-verify-jwt` (v8, verified: unauthenticated GET → 302 into `com.karan.finly://`). Any redeploy of it MUST
+> keep that flag; `supabase/config.toml` (new) now sets `[functions.bank-callback] verify_jwt = false` so a plain
+> deploy does too (CLI loads it cleanly; not yet exercised by a real deploy).
+> **Not yet seen on the device:** the full Revolut / Bank Austria round trip (Karan testing). Untested: whether
+> cancelling the task actually dismisses the abandoned sheet. If a dead sheet stays up, that is the next fix.
+
 > **▶ 2026-10-23: WATCHLIST (G7 done) + Ask action add_watchlist (F1: 9 of 9 actions).** Invest → Watchlist: hero ("N
 > tracked"), Add to watchlist (symbol, name, note — an upsert by symbol), rows with the note, "added Oct 23", the sector chip and
 > sparkline (Max), live price + day change after Refresh prices (Max; held for the session, never stored), the **By sector**

@@ -82,28 +82,84 @@ public final class BankModel {
     }
 
     /// The whole round trip: consent URL → the bank, in a web-auth sheet →
-    /// the bridge's redirect back → finalize → store → first sync.
+    /// the bridge's redirect back → finalize → store → first sync. The redirect
+    /// arrives one of two ways, whichever is first: inside the web-auth session,
+    /// or — when the bank hands off to its own app — through `onOpenURL`
+    /// (`receive(_:)`), which then closes the abandoned session.
     func connect(_ bank: BankListing, auth: WebAuthenticationSession) async {
         step = .working("Opening \(bank.name)…")
         let callback: URL
         do {
             let consent = try await api.connect(bankName: bank.name, country: country, redirectURL: config.bankCallbackURL)
-            // `.shared`: the user's Safari session, so a bank that remembers
-            // the device does not make them log in from scratch.
-            callback = try await auth.authenticate(using: consent, callback: .customScheme(BankRail.callbackScheme),
-                                                   preferredBrowserSession: .shared, additionalHeaderFields: [:])
+            Self.savePending(BankRail.PendingConnect(bankName: bank.name, startedAt: Date()))
+            callback = try await withCheckedThrowingContinuation { c in
+                waiting = c
+                // `.shared`: the user's Safari session, so a bank that remembers
+                // the device does not make them log in from scratch.
+                authTask = Task {
+                    do {
+                        let url = try await auth.authenticate(using: consent, callback: .customScheme(BankRail.callbackScheme),
+                                                              preferredBrowserSession: .shared, additionalHeaderFields: [:])
+                        resume(.success(url))
+                    } catch { resume(.failure(error)) }
+                }
+            }
         } catch let e as ASWebAuthenticationSessionError where e.code == .canceledLogin {
+            Self.savePending(nil)
             step = .pick   // backing out is not a failure
             return
         } catch {
+            Self.savePending(nil)
             step = .failed(BankRail.message(for: error))
             return
         }
+        await finish(callback, bankName: bank.name)
+    }
+
+    /// The web-auth session's answer and `receive(_:)` race; the first wins.
+    private var waiting: CheckedContinuation<URL, Error>?
+    private var authTask: Task<Void, Never>?
+    private func resume(_ result: Result<URL, Error>) {
+        guard let c = waiting else { return }
+        waiting = nil
+        c.resume(with: result)
+    }
+
+    /// Whether a URL opened into the app is the bank return this device is
+    /// waiting for. Anything else (no pending connect, too old, not a
+    /// callback) is ignored, so a stray link can never reach `finalize`.
+    func accepts(_ url: URL) -> Bool { BankRail.accepts(url, pending: Self.loadPending(), now: Date()) }
+
+    /// Takes an accepted bank return (`accepts` first).
+    func receive(_ url: URL) async {
+        guard let pending = Self.loadPending(), BankRail.accepts(url, pending: pending, now: Date()) else { return }
+        if waiting != nil {
+            resume(.success(url))      // `connect` carries on from here
+            authTask?.cancel()         // and the abandoned web-auth sheet goes away
+            return
+        }
+        // A cold return: the app was relaunched while the bank's app was in front.
+        step = .working("Getting your accounts from \(pending.bankName)…")
+        if session == nil { await refresh() }
+        await finish(url, bankName: pending.bankName)
+    }
+
+    private func finish(_ callback: URL, bankName: String) async {
+        Self.savePending(nil)
         switch BankRail.parse(callback: callback) {
-        case .code(let code): await finalize(code: code, bankName: bank.name)
-        case .denied(let why): step = .failed("\(bank.name) did not grant access\(why.map { " (\($0))" } ?? ""). Nothing was connected.")
+        case .code(let code): await finalize(code: code, bankName: bankName)
+        case .denied(let why): step = .failed("\(bankName) did not grant access\(why.map { " (\($0))" } ?? ""). Nothing was connected.")
         case .invalid: step = .failed("The bank sent back something \(Brand.name) can't read. Nothing was connected.")
         }
+    }
+
+    private static let pendingKey = "jade_bank_pending"
+    static func loadPending() -> BankRail.PendingConnect? {
+        UserDefaults.standard.data(forKey: pendingKey).flatMap { try? JSONDecoder().decode(BankRail.PendingConnect.self, from: $0) }
+    }
+    static func savePending(_ p: BankRail.PendingConnect?) {
+        if let p { UserDefaults.standard.set(try? JSONEncoder().encode(p), forKey: pendingKey) }
+        else { UserDefaults.standard.removeObject(forKey: pendingKey) }
     }
 
     private func finalize(code: String, bankName: String) async {

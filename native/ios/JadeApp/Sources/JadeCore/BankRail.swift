@@ -9,6 +9,13 @@ import Foundation
 // https `bank-callback` edge function → which 302s to
 // `com.karan.finly://bank-callback?code=…` → the session hands that URL
 // back → `finalize` turns the code into accounts.
+//
+// Many banks (Revolut, Bank Austria) hand the approval to their own app. The
+// return then goes bank app → Safari → the bridge → the scheme, OUTSIDE the
+// session, and reaches Jade only through the scheme registered in the device
+// app's Info.plist and its `onOpenURL`. The old Capacitor app claims the same
+// scheme — two apps on one scheme is undefined on iOS, so it must not be
+// installed beside this one (decided 2026-10-23: it is retired).
 // ══════════════════════════════════════════════════════════════════════
 
 public enum BankRail {
@@ -39,6 +46,28 @@ public enum BankRail {
         if let error = value("error") { return .denied(value("error_description") ?? error) }
         if let code = value("code") { return .code(code) }
         return .invalid
+    }
+
+    /// A connect that left for the bank and has not come back yet. Saved, so
+    /// a return that relaunches the app (iOS may kill it while the bank's
+    /// app is in front) can still finalize — and so a URL nobody asked for
+    /// never reaches `finalize`.
+    public struct PendingConnect: Codable, Equatable, Sendable {
+        public var bankName: String
+        public var startedAt: Date
+        public init(bankName: String, startedAt: Date) { self.bankName = bankName; self.startedAt = startedAt }
+    }
+
+    /// How long a consent may take. Enable Banking's own auth link expires
+    /// well inside this; past it, a callback is stale or not ours.
+    public static let pendingWindow: TimeInterval = 30 * 60
+
+    /// Whether an incoming URL should be acted on: it parses as a bank
+    /// callback AND a connect is pending and fresh.
+    public static func accepts(_ url: URL, pending: PendingConnect?, now: Date) -> Bool {
+        guard let pending, parse(callback: url) != .invalid else { return false }
+        let age = now.timeIntervalSince(pending.startedAt)
+        return age >= 0 && age <= pendingWindow
     }
 
     /// `COUNTRIES` in web/app.html minus `OTHER` — the list `list_banks` takes.

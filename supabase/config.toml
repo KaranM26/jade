@@ -1,0 +1,10 @@
+# Read by `supabase functions deploy`. Only what the deploys need lives here.
+project_id = "finly-cloud"
+
+# The bank's redirect lands here with no Jade JWT, so the gateway must not ask for one.
+# Without this, a plain `supabase functions deploy` re-enables the check and every bank
+# return fails with "Missing authorization header" (happened 2026-08-03 → 2026-10-23).
+# Safe public: it only 302s code/state/error into com.karan.finly://; finalize goes
+# through `bank`, which keeps verify_jwt on.
+[functions.bank-callback]
+verify_jwt = false
