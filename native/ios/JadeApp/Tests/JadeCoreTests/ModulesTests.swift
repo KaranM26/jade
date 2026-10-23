@@ -93,7 +93,7 @@ struct ModulesTests {
     @Test("Portfolio is Plus: Ask does not switch on a tab Free would hide")
     func portfolioLocked() throws {
         let start = try Self.db(["plan"])
-        let out = try AskActions.apply(.enableModule("portfolio"), question: "q", to: start)
+        let out = try AskActions.apply(.enableModule("portfolio"), question: "q", to: start, tier: "free")
         #expect(out.entry == nil && out.db.plaintext == start.plaintext)
         #expect(out.note.contains("Nothing was changed"))
     }

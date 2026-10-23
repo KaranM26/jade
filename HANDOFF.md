@@ -3,9 +3,12 @@
 _Last updated: 2026-10-23._
 
 > **■ SESSION WRAP 2026-10-23 (second) — START HERE.** This session: **G3 Portfolio done** (W3 begun) + Ask `add_holdings`
-> (F1: 8 of 9). 199 tests green (193 + 6). **Decided (Karan):** Portfolio stays hidden on Free. The phone still has no tier, so
-> `Modules.phoneTier` reads "free" everywhere; a DEBUG build launched with `-jadeTier plus|max` reads that instead (never in
-> release), and `-JadeMarketDemo YES` fills canned market data for the Max-only charts. **Open for Karan:** the sign-in test;
+> (F1: 8 of 9). 199 tests green (193 + 6). **⚠ TIER LOGIC TEMPORARILY OFF (Karan, 2026-10-23, to test Portfolio by hand):**
+> `Modules.phoneTier` returns "max" — Portfolio shows, its market calls are made (the server still gates them by the
+> account's real tier; Karan's account is max/comp), Ask add_holdings/enable_module(portfolio) are allowed. **Put back before
+> release:** return "free" there (one line, Modules.swift) until Flow 09 reads the `entitlement` function. Tests pin
+> `tier: "free"` explicitly, so they cover the Free path either way. DEBUG: `-jadeTier free|plus|max` overrides,
+> `-JadeMarketDemo YES` fills canned market data. No demo Supabase user was made (Karan's call: test without tiers instead). **Open for Karan:** the sign-in test;
 > D8; ONE privacy decision on now FIVE context lines the model doesn't get (modules, upcoming, recurring payments, pantry,
 > and now `Portfolio (manual tracking)`). **Next:** G7 Watchlist (7 fns, the last Ask action `add_watchlist`, shares
 > `MarketCache`/`MarketAPI`/`sectorSplit` by count), then G4 stock detail (a holding tap opens the edit sheet until then).

@@ -269,7 +269,7 @@ public enum AskActions {
     /// `runAIActions()`'s back half: one write to the store holding the change
     /// AND its `ai_log` row, so a change can never exist without its undo.
     public static func apply(_ action: AIAction, question: String, to db: JadeDB,
-                             now: Date = Date(), today: CalendarDay = .today()) throws -> Outcome {
+                             now: Date = Date(), today: CalendarDay = .today(), tier: String = Modules.phoneTier) throws -> Outcome {
         let fields: [String: JSONValue]
         switch action {
         case .notYetOnPhone:
@@ -284,12 +284,12 @@ public enum AskActions {
         case .addPantry(let items):
             return try addPantry(items, question: question, db: db, now: now, today: today)
         case .addHoldings(let items):
-            return try addHoldings(items, question: question, db: db, now: now)
+            return try addHoldings(items, question: question, db: db, now: now, tier: tier)
         case .enableModule(let m):
             let label = Modules.info(m)?.label ?? m
             if db.profile != nil, db.enabledModules.contains(m) { return Outcome(db: db, entry: nil, note: "The \(label) tab is already on.") }
             // the web enables Portfolio on Free too, where the tab is then hidden; say so instead
-            if Modules.locked(m) { return Outcome(db: db, entry: nil, note: "\(label) is part of Plus, which this phone does not have yet. Nothing was changed.") }
+            if Modules.locked(m, tier: tier) { return Outcome(db: db, entry: nil, note: "\(label) is part of Plus, which this phone does not have yet. Nothing was changed.") }
             fields = Modules.field(Modules.toggled(db.enabledModules, m, on: true))
         }
         guard db.profile != nil else {
