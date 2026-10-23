@@ -1,0 +1,3384 @@
+{
+ "generatedFrom": "web/app.html price-target block (PT_MAX_PER_SYMBOL … ptOpenRead), en-AT, UTC",
+ "now": "2026-10-23T14:00:00.000Z",
+ "nowMs": 1792764000000,
+ "evalTargets": [
+  {
+   "id": "a1",
+   "symbol": "AAPL",
+   "target_price": 200,
+   "direction": "above",
+   "created_at": "2026-10-13T14:00:00.000Z",
+   "expires_at": "2027-01-11T14:00:00.000Z",
+   "fired_at": null,
+   "note": ""
+  },
+  {
+   "id": "a2",
+   "symbol": "aapl",
+   "target_price": 190,
+   "direction": "below",
+   "created_at": "2026-10-13T14:00:00.000Z",
+   "expires_at": "2027-01-11T14:00:00.000Z",
+   "fired_at": null,
+   "note": ""
+  },
+  {
+   "id": "a3",
+   "symbol": "MSFT",
+   "target_price": 400,
+   "direction": "above",
+   "created_at": "2026-10-13T14:00:00.000Z",
+   "expires_at": "2027-01-11T14:00:00.000Z",
+   "fired_at": null,
+   "note": ""
+  },
+  {
+   "id": "a4",
+   "symbol": "MSFT",
+   "target_price": 400,
+   "direction": "below",
+   "created_at": "2026-10-13T14:00:00.000Z",
+   "expires_at": "2027-01-11T14:00:00.000Z",
+   "fired_at": null,
+   "note": ""
+  },
+  {
+   "id": "a5",
+   "symbol": "NVDA",
+   "target_price": 100,
+   "direction": "below",
+   "created_at": "2026-10-13T14:00:00.000Z",
+   "expires_at": "2027-01-11T14:00:00.000Z",
+   "fired_at": "2026-10-22T14:00:00.000Z",
+   "note": ""
+  },
+  {
+   "id": "a6",
+   "symbol": "NVDA",
+   "target_price": 150,
+   "direction": "above",
+   "created_at": "2026-10-13T14:00:00.000Z",
+   "expires_at": "2026-10-23T14:00:00.000Z",
+   "fired_at": null,
+   "note": ""
+  },
+  {
+   "id": "a7",
+   "symbol": "NVDA",
+   "target_price": 150,
+   "direction": "above",
+   "created_at": "2026-10-13T14:00:00.000Z",
+   "expires_at": "2026-10-23T14:00:00.001Z",
+   "fired_at": null,
+   "note": ""
+  },
+  {
+   "id": "a8",
+   "symbol": "SAP.DE",
+   "target_price": 0,
+   "direction": "above",
+   "created_at": "2026-10-13T14:00:00.000Z",
+   "expires_at": "2027-01-11T14:00:00.000Z",
+   "fired_at": null,
+   "note": ""
+  },
+  {
+   "id": "a9",
+   "symbol": "SAP.DE",
+   "target_price": "230.5",
+   "direction": "below",
+   "created_at": "2026-10-13T14:00:00.000Z",
+   "expires_at": "2027-01-11T14:00:00.000Z",
+   "fired_at": null,
+   "note": ""
+  },
+  {
+   "id": "a10",
+   "symbol": "ZERO",
+   "target_price": 5,
+   "direction": "below",
+   "created_at": "2026-10-13T14:00:00.000Z",
+   "expires_at": "2027-01-11T14:00:00.000Z",
+   "fired_at": null,
+   "note": ""
+  },
+  {
+   "id": "a11",
+   "symbol": "NOQ",
+   "target_price": 5,
+   "direction": "above",
+   "created_at": "2026-10-13T14:00:00.000Z",
+   "expires_at": "2027-01-11T14:00:00.000Z",
+   "fired_at": null,
+   "note": ""
+  },
+  {
+   "id": "a12",
+   "symbol": "NVDA",
+   "target_price": 120,
+   "direction": "sideways",
+   "created_at": "2026-10-13T14:00:00.000Z",
+   "expires_at": "2027-01-11T14:00:00.000Z",
+   "fired_at": null,
+   "note": ""
+  },
+  {
+   "id": "a13",
+   "symbol": "STR",
+   "target_price": 10,
+   "direction": "above",
+   "created_at": "2026-10-13T14:00:00.000Z",
+   "expires_at": "2027-01-11T14:00:00.000Z",
+   "fired_at": null,
+   "note": ""
+  },
+  {
+   "id": "a14",
+   "symbol": "NAN",
+   "target_price": 10,
+   "direction": "above",
+   "created_at": "2026-10-13T14:00:00.000Z",
+   "expires_at": "2027-01-11T14:00:00.000Z",
+   "fired_at": null,
+   "note": ""
+  },
+  {
+   "id": "a15",
+   "symbol": "NEG",
+   "target_price": -3,
+   "direction": "below",
+   "created_at": "2026-10-13T14:00:00.000Z",
+   "expires_at": "2027-01-11T14:00:00.000Z",
+   "fired_at": null,
+   "note": ""
+  },
+  {
+   "id": "a16",
+   "symbol": "NVDA",
+   "target_price": "abc",
+   "direction": "below",
+   "created_at": "2026-10-13T14:00:00.000Z",
+   "expires_at": "2027-01-11T14:00:00.000Z",
+   "fired_at": null,
+   "note": ""
+  },
+  {
+   "id": "a17",
+   "symbol": "AAPL",
+   "target_price": 210,
+   "direction": "above",
+   "created_at": "2026-10-13T14:00:00.000Z",
+   "expires_at": null,
+   "fired_at": null,
+   "note": ""
+  }
+ ],
+ "evaluate": [
+  {
+   "quotes": {
+    "AAPL": {
+     "price": 205
+    },
+    "MSFT": {
+     "price": 400
+    },
+    "NVDA": {
+     "price": 160
+    },
+    "SAP.DE": {
+     "price": 230.5
+    },
+    "ZERO": {
+     "price": 0
+    },
+    "STR": {
+     "price": "12.5"
+    },
+    "NAN": {
+     "price": "x"
+    },
+    "NEG": {
+     "price": 1
+    }
+   },
+   "out": [
+    {
+     "id": "a1",
+     "symbol": "AAPL",
+     "direction": "above",
+     "target": 200,
+     "price": 205,
+     "at": 1792764000000
+    },
+    {
+     "id": "a3",
+     "symbol": "MSFT",
+     "direction": "above",
+     "target": 400,
+     "price": 400,
+     "at": 1792764000000
+    },
+    {
+     "id": "a4",
+     "symbol": "MSFT",
+     "direction": "below",
+     "target": 400,
+     "price": 400,
+     "at": 1792764000000
+    },
+    {
+     "id": "a7",
+     "symbol": "NVDA",
+     "direction": "above",
+     "target": 150,
+     "price": 160,
+     "at": 1792764000000
+    },
+    {
+     "id": "a9",
+     "symbol": "SAP.DE",
+     "direction": "below",
+     "target": 230.5,
+     "price": 230.5,
+     "at": 1792764000000
+    },
+    {
+     "id": "a12",
+     "symbol": "NVDA",
+     "direction": "sideways",
+     "target": 120,
+     "price": 160,
+     "at": 1792764000000
+    },
+    {
+     "id": "a13",
+     "symbol": "STR",
+     "direction": "above",
+     "target": 10,
+     "price": 12.5,
+     "at": 1792764000000
+    }
+   ]
+  },
+  {
+   "quotes": {
+    "AAPL": {
+     "price": 185
+    },
+    "MSFT": {
+     "price": 399.99
+    },
+    "NVDA": {
+     "price": 90
+    },
+    "SAP.DE": {
+     "price": 231
+    }
+   },
+   "out": [
+    {
+     "id": "a2",
+     "symbol": "AAPL",
+     "direction": "below",
+     "target": 190,
+     "price": 185,
+     "at": 1792764000000
+    },
+    {
+     "id": "a4",
+     "symbol": "MSFT",
+     "direction": "below",
+     "target": 400,
+     "price": 399.99,
+     "at": 1792764000000
+    }
+   ]
+  },
+  {
+   "quotes": {},
+   "out": []
+  },
+  {
+   "quotes": {
+    "AAPL": {
+     "price": 210
+    }
+   },
+   "out": [
+    {
+     "id": "a1",
+     "symbol": "AAPL",
+     "direction": "above",
+     "target": 200,
+     "price": 210,
+     "at": 1792764000000
+    },
+    {
+     "id": "a17",
+     "symbol": "AAPL",
+     "direction": "above",
+     "target": 210,
+     "price": 210,
+     "at": 1792764000000
+    }
+   ]
+  }
+ ],
+ "horizonOf": [
+  {
+   "created_at": "2026-10-23T14:00:00.000Z",
+   "expires_at": "2026-11-22T14:00:00.000Z",
+   "out": 30
+  },
+  {
+   "created_at": "2026-10-23T14:00:00.000Z",
+   "expires_at": "2027-01-21T04:24:00.000Z",
+   "out": 90
+  },
+  {
+   "created_at": "2026-10-23T14:00:00.000Z",
+   "expires_at": "2027-01-22T14:00:00.000Z",
+   "out": 90
+  },
+  {
+   "created_at": "2026-10-23T14:00:00.000Z",
+   "expires_at": "2026-12-22T14:00:00.000Z",
+   "out": 30
+  },
+  {
+   "created_at": "2026-10-23T14:00:00.000Z",
+   "expires_at": "2027-03-07T14:00:00.000Z",
+   "out": 90
+  },
+  {
+   "created_at": "2026-10-23T14:00:00.000Z",
+   "expires_at": "2027-07-23T14:00:00.000Z",
+   "out": 365
+  },
+  {
+   "created_at": "2026-10-23T14:00:00.000Z",
+   "expires_at": "2027-07-22T14:00:00.000Z",
+   "out": 180
+  },
+  {
+   "created_at": "2026-10-23T14:00:00.000Z",
+   "expires_at": "2029-07-19T14:00:00.000Z",
+   "out": 365
+  },
+  {
+   "created_at": "2026-10-23T14:00:00.000Z",
+   "expires_at": "2026-10-23T14:00:00.000Z",
+   "out": 90
+  },
+  {
+   "created_at": "2026-10-23T14:00:00.000Z",
+   "expires_at": "2026-10-18T14:00:00.000Z",
+   "out": 90
+  },
+  {
+   "created_at": "2026-10-23T14:00:00.000Z",
+   "expires_at": null,
+   "out": 90
+  },
+  {
+   "created_at": "2026-10-23T14:00:00.000Z",
+   "expires_at": "2027-11-27T14:00:00.000Z",
+   "out": 365
+  },
+  {
+   "created_at": "2026-10-23T14:00:00.000Z",
+   "expires_at": "2026-12-07T14:00:00.000Z",
+   "out": 30
+  },
+  {
+   "created_at": "2026-10-23T14:00:00.000Z",
+   "expires_at": "2026-12-07T11:36:00.000Z",
+   "out": 30
+  },
+  {
+   "created_at": "2026-10-23T14:00:00.000Z",
+   "expires_at": "2026-12-07T16:24:00.000Z",
+   "out": 30
+  },
+  {
+   "created_at": null,
+   "expires_at": "2026-10-23T14:00:00.000Z",
+   "out": 90
+  }
+ ],
+ "clause": [
+  {
+   "direction": "above",
+   "price": 210,
+   "out": "rise to $210.00"
+  },
+  {
+   "direction": "below",
+   "price": 95.5,
+   "out": "fall to $95.50"
+  },
+  {
+   "direction": "below",
+   "price": "107.125",
+   "out": "fall to $107.13"
+  },
+  {
+   "direction": "above",
+   "price": 0.004,
+   "out": "rise to $0.00"
+  },
+  {
+   "direction": "up",
+   "price": 3,
+   "out": "rise to $3.00"
+  }
+ ],
+ "horizonLabel": [
+  {
+   "n": 30,
+   "out": "30 days"
+  },
+  {
+   "n": 90,
+   "out": "90 days"
+  },
+  {
+   "n": 180,
+   "out": "6 months"
+  },
+  {
+   "n": 365,
+   "out": "1 year"
+  },
+  {
+   "n": 7,
+   "out": "90 days"
+  },
+  {
+   "n": null,
+   "out": "90 days"
+  },
+  {
+   "n": "180",
+   "out": "6 months"
+  }
+ ],
+ "when": [
+  {
+   "minutes": null,
+   "out": "not checked yet"
+  },
+  {
+   "minutes": 0,
+   "out": "checked this minute"
+  },
+  {
+   "minutes": -0.4,
+   "out": "checked this minute"
+  },
+  {
+   "minutes": -0.6,
+   "out": "checked 1 minute ago"
+  },
+  {
+   "minutes": -1,
+   "out": "checked 1 minute ago"
+  },
+  {
+   "minutes": -1.4,
+   "out": "checked 1 minute ago"
+  },
+  {
+   "minutes": -59,
+   "out": "checked 59 minutes ago"
+  },
+  {
+   "minutes": -59.6,
+   "out": "checked 1 hour ago"
+  },
+  {
+   "minutes": -60,
+   "out": "checked 1 hour ago"
+  },
+  {
+   "minutes": -89,
+   "out": "checked 1 hour ago"
+  },
+  {
+   "minutes": -90,
+   "out": "checked 1 hour ago"
+  },
+  {
+   "minutes": -91,
+   "out": "checked 2 hours ago"
+  },
+  {
+   "minutes": -150,
+   "out": "checked 2 hours ago"
+  },
+  {
+   "minutes": -1439,
+   "out": "checked 24 hours ago"
+  },
+  {
+   "minutes": -1440,
+   "out": "checked yesterday"
+  },
+  {
+   "minutes": -2159,
+   "out": "checked yesterday"
+  },
+  {
+   "minutes": -2160,
+   "out": "checked yesterday"
+  },
+  {
+   "minutes": -2161,
+   "out": "checked 2 days ago"
+  },
+  {
+   "minutes": -3000,
+   "out": "checked 2 days ago"
+  },
+  {
+   "minutes": -4320,
+   "out": "checked 3 days ago"
+  },
+  {
+   "minutes": -43200,
+   "out": "checked 30 days ago"
+  },
+  {
+   "minutes": 5,
+   "out": "checked in 5 minutes"
+  },
+  {
+   "minutes": 90,
+   "out": "checked in 2 hours"
+  },
+  {
+   "minutes": 1500,
+   "out": "checked tomorrow"
+  }
+ ],
+ "distance": [
+  {
+   "price": "95",
+   "now": 107,
+   "farPct": -11.214953271028039,
+   "text": "$12.00 to go (-11.2%)"
+  },
+  {
+   "price": "95.00",
+   "now": 107,
+   "farPct": -11.214953271028039,
+   "text": "$12.00 to go (-11.2%)"
+  },
+  {
+   "price": "120",
+   "now": 107,
+   "farPct": 12.149532710280365,
+   "text": "$13.00 to go (+12.1%)"
+  },
+  {
+   "price": "200",
+   "now": 107,
+   "farPct": 86.91588785046729,
+   "text": "$93.00 to go (+86.9%)\nThat is a long way from $107.00. Targets this far out usually expire before they are reached."
+  },
+  {
+   "price": "30",
+   "now": 107,
+   "farPct": -71.96261682242991,
+   "text": "$77.00 to go (-72.0%)\nThat is a long way from $107.00. Targets this far out usually expire before they are reached."
+  },
+  {
+   "price": "53.5",
+   "now": 107,
+   "farPct": -50,
+   "text": "$53.50 to go (-50.0%)"
+  },
+  {
+   "price": "53.49",
+   "now": 107,
+   "farPct": -50.00934579439252,
+   "text": "$53.51 to go (-50.0%)\nThat is a long way from $107.00. Targets this far out usually expire before they are reached."
+  },
+  {
+   "price": "",
+   "now": 107,
+   "farPct": null,
+   "text": ""
+  },
+  {
+   "price": "0",
+   "now": 107,
+   "farPct": null,
+   "text": ""
+  },
+  {
+   "price": "-5",
+   "now": 107,
+   "farPct": null,
+   "text": ""
+  },
+  {
+   "price": "95abc",
+   "now": 107,
+   "farPct": -11.214953271028039,
+   "text": "$12.00 to go (-11.2%)"
+  },
+  {
+   "price": "abc",
+   "now": 107,
+   "farPct": null,
+   "text": ""
+  },
+  {
+   "price": "95",
+   "now": null,
+   "farPct": null,
+   "text": "No live price for X right now, so the distance is hidden. The target still saves."
+  },
+  {
+   "price": "107",
+   "now": 107,
+   "farPct": 0,
+   "text": "$0.00 to go (+0.0%)"
+  },
+  {
+   "price": "160.5",
+   "now": 107,
+   "farPct": 50,
+   "text": "$53.50 to go (+50.0%)"
+  },
+  {
+   "price": "1e2",
+   "now": 107,
+   "farPct": -6.542056074766355,
+   "text": "$7.00 to go (-6.5%)"
+  }
+ ],
+ "lists": {
+  "targets": [
+   {
+    "id": "l1",
+    "symbol": "AAPL",
+    "target_price": 200,
+    "direction": "above",
+    "created_at": "2026-10-18T14:00:00.000Z",
+    "expires_at": "2027-01-11T14:00:00.000Z",
+    "fired_at": null,
+    "note": ""
+   },
+   {
+    "id": "l2",
+    "symbol": "AAPL",
+    "target_price": 150,
+    "direction": "below",
+    "created_at": "2026-10-13T14:00:00.000Z",
+    "expires_at": "2027-01-11T14:00:00.000Z",
+    "fired_at": "2026-10-21T14:00:00.000Z",
+    "note": "",
+    "fired_price": 149.2
+   },
+   {
+    "id": "l3",
+    "symbol": "MSFT",
+    "target_price": 300,
+    "direction": "below",
+    "created_at": "2026-10-13T14:00:00.000Z",
+    "expires_at": "2027-01-11T14:00:00.000Z",
+    "fired_at": "2026-10-20T14:00:00.000Z",
+    "note": "",
+    "ack_at": "2026-10-22T14:00:00.000Z"
+   },
+   {
+    "id": "l4",
+    "symbol": "MSFT",
+    "target_price": 500,
+    "direction": "above",
+    "created_at": "2026-09-20T14:00:00.000Z",
+    "expires_at": "2026-10-20T14:00:00.000Z",
+    "fired_at": null,
+    "note": ""
+   },
+   {
+    "id": "l5",
+    "symbol": "NVDA",
+    "target_price": 90,
+    "direction": "below",
+    "created_at": "2026-07-15T14:00:00.000Z",
+    "expires_at": "2026-10-13T14:00:00.000Z",
+    "fired_at": null,
+    "note": ""
+   },
+   {
+    "id": "l6",
+    "symbol": "nvda",
+    "target_price": 200,
+    "direction": "above",
+    "created_at": "2026-10-13T14:00:00.000Z",
+    "expires_at": "2027-01-11T14:00:00.000Z",
+    "fired_at": null,
+    "note": ""
+   },
+   {
+    "id": "l7",
+    "symbol": "SAP.DE",
+    "target_price": 250,
+    "direction": "above",
+    "created_at": "2026-10-13T14:00:00.000Z",
+    "expires_at": "2027-01-11T14:00:00.000Z",
+    "fired_at": "2026-10-22T14:00:00.000Z",
+    "note": "",
+    "fired_price": 251
+   },
+   {
+    "id": "l8",
+    "symbol": "VWCE.DE",
+    "target_price": 140,
+    "direction": "above",
+    "created_at": "2026-10-13T14:00:00.000Z",
+    "expires_at": "2026-10-23T14:00:00.000Z",
+    "fired_at": null,
+    "note": ""
+   },
+   {
+    "id": "l9",
+    "symbol": "TSLA",
+    "target_price": 300,
+    "direction": "above",
+    "created_at": "2026-10-13T14:00:00.000Z",
+    "expires_at": "2026-10-22T14:00:00.000Z",
+    "fired_at": "2026-10-18T14:00:00.000Z",
+    "note": ""
+   }
+  ],
+  "staleSeen": [
+   "l5"
+  ],
+  "live": [
+   "l1",
+   "l6"
+  ],
+  "liveNVDA": [
+   "l6"
+  ],
+  "unacked": [
+   "l7",
+   "l2",
+   "l9"
+  ],
+  "stale": [
+   "l4",
+   "l8"
+  ],
+  "expired": [
+   false,
+   false,
+   false,
+   true,
+   true,
+   false,
+   false,
+   true,
+   true
+  ]
+ },
+ "rung": [
+  {
+   "stored": null,
+   "wake": false,
+   "chosen": "A",
+   "effective": "A",
+   "states": [
+    {
+     "ok": true
+    },
+    {
+     "ok": false,
+     "why": "pt.rung.bWhy"
+    },
+    {
+     "ok": false,
+     "why": "pt.rung.cWhy"
+    },
+    {
+     "ok": false,
+     "why": "pt.rung.dWhy"
+    }
+   ]
+  },
+  {
+   "stored": null,
+   "wake": true,
+   "chosen": "A",
+   "effective": "A",
+   "states": [
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": false,
+     "why": "pt.rung.cWhy"
+    },
+    {
+     "ok": false,
+     "why": "pt.rung.dWhy"
+    }
+   ]
+  },
+  {
+   "stored": "A",
+   "wake": false,
+   "chosen": "A",
+   "effective": "A",
+   "states": [
+    {
+     "ok": true
+    },
+    {
+     "ok": false,
+     "why": "pt.rung.bWhy"
+    },
+    {
+     "ok": false,
+     "why": "pt.rung.cWhy"
+    },
+    {
+     "ok": false,
+     "why": "pt.rung.dWhy"
+    }
+   ]
+  },
+  {
+   "stored": "A",
+   "wake": true,
+   "chosen": "A",
+   "effective": "A",
+   "states": [
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": false,
+     "why": "pt.rung.cWhy"
+    },
+    {
+     "ok": false,
+     "why": "pt.rung.dWhy"
+    }
+   ]
+  },
+  {
+   "stored": "B",
+   "wake": false,
+   "chosen": "B",
+   "effective": "A",
+   "states": [
+    {
+     "ok": true
+    },
+    {
+     "ok": false,
+     "why": "pt.rung.bWhy"
+    },
+    {
+     "ok": false,
+     "why": "pt.rung.cWhy"
+    },
+    {
+     "ok": false,
+     "why": "pt.rung.dWhy"
+    }
+   ]
+  },
+  {
+   "stored": "B",
+   "wake": true,
+   "chosen": "B",
+   "effective": "B",
+   "states": [
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": false,
+     "why": "pt.rung.cWhy"
+    },
+    {
+     "ok": false,
+     "why": "pt.rung.dWhy"
+    }
+   ]
+  },
+  {
+   "stored": "C",
+   "wake": false,
+   "chosen": "C",
+   "effective": "A",
+   "states": [
+    {
+     "ok": true
+    },
+    {
+     "ok": false,
+     "why": "pt.rung.bWhy"
+    },
+    {
+     "ok": false,
+     "why": "pt.rung.cWhy"
+    },
+    {
+     "ok": false,
+     "why": "pt.rung.dWhy"
+    }
+   ]
+  },
+  {
+   "stored": "C",
+   "wake": true,
+   "chosen": "C",
+   "effective": "A",
+   "states": [
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": false,
+     "why": "pt.rung.cWhy"
+    },
+    {
+     "ok": false,
+     "why": "pt.rung.dWhy"
+    }
+   ]
+  },
+  {
+   "stored": "D",
+   "wake": false,
+   "chosen": "D",
+   "effective": "A",
+   "states": [
+    {
+     "ok": true
+    },
+    {
+     "ok": false,
+     "why": "pt.rung.bWhy"
+    },
+    {
+     "ok": false,
+     "why": "pt.rung.cWhy"
+    },
+    {
+     "ok": false,
+     "why": "pt.rung.dWhy"
+    }
+   ]
+  },
+  {
+   "stored": "D",
+   "wake": true,
+   "chosen": "D",
+   "effective": "A",
+   "states": [
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": false,
+     "why": "pt.rung.cWhy"
+    },
+    {
+     "ok": false,
+     "why": "pt.rung.dWhy"
+    }
+   ]
+  },
+  {
+   "stored": "Z",
+   "wake": false,
+   "chosen": "A",
+   "effective": "A",
+   "states": [
+    {
+     "ok": true
+    },
+    {
+     "ok": false,
+     "why": "pt.rung.bWhy"
+    },
+    {
+     "ok": false,
+     "why": "pt.rung.cWhy"
+    },
+    {
+     "ok": false,
+     "why": "pt.rung.dWhy"
+    }
+   ]
+  },
+  {
+   "stored": "Z",
+   "wake": true,
+   "chosen": "A",
+   "effective": "A",
+   "states": [
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": false,
+     "why": "pt.rung.cWhy"
+    },
+    {
+     "ok": false,
+     "why": "pt.rung.dWhy"
+    }
+   ]
+  }
+ ],
+ "sweeps": [
+  {
+   "name": "nothing live",
+   "targets": [
+    {
+     "id": "s1",
+     "symbol": "AAPL",
+     "target_price": 1,
+     "direction": "above",
+     "created_at": "2026-10-13T14:00:00.000Z",
+     "expires_at": "2027-01-11T14:00:00.000Z",
+     "fired_at": "2026-10-23T14:00:00.000Z",
+     "note": ""
+    }
+   ],
+   "quotes": {
+    "AAPL": {
+     "price": 9
+    }
+   },
+   "failIds": [],
+   "out": {
+    "checked": [],
+    "hits": [],
+    "quotesNull": true
+   },
+   "calls": {
+    "quotes": [],
+    "marked": [],
+    "notified": []
+   }
+  },
+  {
+   "name": "provider miss",
+   "targets": [
+    {
+     "id": "s1",
+     "symbol": "AAPL",
+     "target_price": 1,
+     "direction": "above",
+     "created_at": "2026-10-13T14:00:00.000Z",
+     "expires_at": "2027-01-11T14:00:00.000Z",
+     "fired_at": null,
+     "note": ""
+    }
+   ],
+   "quotes": {},
+   "failIds": [],
+   "out": {
+    "checked": [],
+    "hits": [],
+    "quotesNull": true
+   },
+   "calls": {
+    "quotes": [
+     [
+      "AAPL"
+     ]
+    ],
+    "marked": [],
+    "notified": []
+   }
+  },
+  {
+   "name": "one hit, one quiet",
+   "targets": [
+    {
+     "id": "s1",
+     "symbol": "AAPL",
+     "target_price": 200,
+     "direction": "above",
+     "created_at": "2026-10-13T14:00:00.000Z",
+     "expires_at": "2027-01-11T14:00:00.000Z",
+     "fired_at": null,
+     "note": ""
+    },
+    {
+     "id": "s2",
+     "symbol": "msft",
+     "target_price": 300,
+     "direction": "below",
+     "created_at": "2026-10-13T14:00:00.000Z",
+     "expires_at": "2027-01-11T14:00:00.000Z",
+     "fired_at": null,
+     "note": ""
+    },
+    {
+     "id": "s3",
+     "symbol": "AAPL",
+     "target_price": 100,
+     "direction": "below",
+     "created_at": "2026-10-13T14:00:00.000Z",
+     "expires_at": "2027-01-11T14:00:00.000Z",
+     "fired_at": null,
+     "note": ""
+    }
+   ],
+   "quotes": {
+    "AAPL": {
+     "price": 201
+    },
+    "MSFT": {
+     "price": 310
+    }
+   },
+   "failIds": [],
+   "out": {
+    "checked": [
+     "AAPL",
+     "MSFT"
+    ],
+    "hits": [
+     {
+      "id": "s1",
+      "symbol": "AAPL",
+      "direction": "above",
+      "target": 200,
+      "price": 201,
+      "at": 1792764000000
+     }
+    ],
+    "quotesNull": false
+   },
+   "calls": {
+    "quotes": [
+     [
+      "AAPL",
+      "MSFT"
+     ]
+    ],
+    "marked": [
+     "s1"
+    ],
+    "notified": [
+     [
+      "s1"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "record fails → not told",
+   "targets": [
+    {
+     "id": "s1",
+     "symbol": "AAPL",
+     "target_price": 200,
+     "direction": "above",
+     "created_at": "2026-10-13T14:00:00.000Z",
+     "expires_at": "2027-01-11T14:00:00.000Z",
+     "fired_at": null,
+     "note": ""
+    },
+    {
+     "id": "s2",
+     "symbol": "MSFT",
+     "target_price": 300,
+     "direction": "below",
+     "created_at": "2026-10-13T14:00:00.000Z",
+     "expires_at": "2027-01-11T14:00:00.000Z",
+     "fired_at": null,
+     "note": ""
+    }
+   ],
+   "quotes": {
+    "AAPL": {
+     "price": 201
+    },
+    "MSFT": {
+     "price": 290
+    }
+   },
+   "failIds": [
+    "s1"
+   ],
+   "out": {
+    "checked": [
+     "AAPL",
+     "MSFT"
+    ],
+    "hits": [
+     {
+      "id": "s2",
+      "symbol": "MSFT",
+      "direction": "below",
+      "target": 300,
+      "price": 290,
+      "at": 1792764000000
+     }
+    ],
+    "quotesNull": false
+   },
+   "calls": {
+    "quotes": [
+     [
+      "AAPL",
+      "MSFT"
+     ]
+    ],
+    "marked": [
+     "s1",
+     "s2"
+    ],
+    "notified": [
+     [
+      "s2"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "all fail → no notify",
+   "targets": [
+    {
+     "id": "s1",
+     "symbol": "AAPL",
+     "target_price": 200,
+     "direction": "above",
+     "created_at": "2026-10-13T14:00:00.000Z",
+     "expires_at": "2027-01-11T14:00:00.000Z",
+     "fired_at": null,
+     "note": ""
+    }
+   ],
+   "quotes": {
+    "AAPL": {
+     "price": 201
+    }
+   },
+   "failIds": [
+    "s1"
+   ],
+   "out": {
+    "checked": [
+     "AAPL"
+    ],
+    "hits": [],
+    "quotesNull": false
+   },
+   "calls": {
+    "quotes": [
+     [
+      "AAPL"
+     ]
+    ],
+    "marked": [
+     "s1"
+    ],
+    "notified": []
+   }
+  },
+  {
+   "name": "expired is not asked for",
+   "targets": [
+    {
+     "id": "s1",
+     "symbol": "AAPL",
+     "target_price": 200,
+     "direction": "above",
+     "created_at": "2026-10-13T14:00:00.000Z",
+     "expires_at": "2026-10-23T13:59:59.999Z",
+     "fired_at": null,
+     "note": ""
+    },
+    {
+     "id": "s2",
+     "symbol": "NVDA",
+     "target_price": 100,
+     "direction": "above",
+     "created_at": "2026-10-13T14:00:00.000Z",
+     "expires_at": "2027-01-11T14:00:00.000Z",
+     "fired_at": null,
+     "note": ""
+    }
+   ],
+   "quotes": {
+    "NVDA": {
+     "price": 99
+    }
+   },
+   "failIds": [],
+   "out": {
+    "checked": [
+     "NVDA"
+    ],
+    "hits": [],
+    "quotesNull": false
+   },
+   "calls": {
+    "quotes": [
+     [
+      "NVDA"
+     ]
+    ],
+    "marked": [],
+    "notified": []
+   }
+  },
+  {
+   "name": "partial quotes",
+   "targets": [
+    {
+     "id": "s1",
+     "symbol": "AAPL",
+     "target_price": 200,
+     "direction": "above",
+     "created_at": "2026-10-13T14:00:00.000Z",
+     "expires_at": "2027-01-11T14:00:00.000Z",
+     "fired_at": null,
+     "note": ""
+    },
+    {
+     "id": "s2",
+     "symbol": "SAP.DE",
+     "target_price": 100,
+     "direction": "below",
+     "created_at": "2026-10-13T14:00:00.000Z",
+     "expires_at": "2027-01-11T14:00:00.000Z",
+     "fired_at": null,
+     "note": ""
+    }
+   ],
+   "quotes": {
+    "SAP.DE": {
+     "price": 99
+    }
+   },
+   "failIds": [],
+   "out": {
+    "checked": [
+     "SAP.DE"
+    ],
+    "hits": [
+     {
+      "id": "s2",
+      "symbol": "SAP.DE",
+      "direction": "below",
+      "target": 100,
+      "price": 99,
+      "at": 1792764000000
+     }
+    ],
+    "quotesNull": false
+   },
+   "calls": {
+    "quotes": [
+     [
+      "AAPL",
+      "SAP.DE"
+     ]
+    ],
+    "marked": [
+     "s2"
+    ],
+    "notified": [
+     [
+      "s2"
+     ]
+    ]
+   }
+  }
+ ],
+ "notify": [
+  {
+   "hits": [
+    {
+     "id": "AAPL",
+     "symbol": "AAPL",
+     "direction": "above",
+     "target": 200,
+     "price": 201.456,
+     "at": 1792764000000
+    }
+   ],
+   "out": [
+    {
+     "title": "AAPL hit your number",
+     "body": "AAPL reached $201.46. You were watching for it to rise to $200.00."
+    }
+   ]
+  },
+  {
+   "hits": [
+    {
+     "id": "MSFT",
+     "symbol": "MSFT",
+     "direction": "below",
+     "target": 300,
+     "price": 299,
+     "at": 1792764000000
+    },
+    {
+     "id": "AAPL",
+     "symbol": "AAPL",
+     "direction": "above",
+     "target": 200,
+     "price": 201,
+     "at": 1792764000000
+    }
+   ],
+   "out": [
+    {
+     "title": "MSFT and 1 more hit their numbers",
+     "body": "MSFT reached $299.00, and 1 more crossed as well. You were watching for it to fall to $300.00."
+    }
+   ]
+  },
+  {
+   "hits": [
+    {
+     "id": "NVDA",
+     "symbol": "NVDA",
+     "direction": "below",
+     "target": 95.5,
+     "price": 94.1,
+     "at": 1792764000000
+    },
+    {
+     "id": "A",
+     "symbol": "A",
+     "direction": "above",
+     "target": 1,
+     "price": 2,
+     "at": 1792764000000
+    },
+    {
+     "id": "B",
+     "symbol": "B",
+     "direction": "above",
+     "target": 1,
+     "price": 2,
+     "at": 1792764000000
+    }
+   ],
+   "out": [
+    {
+     "title": "NVDA and 2 more hit their numbers",
+     "body": "NVDA reached $94.10, and 2 more crossed as well. You were watching for it to fall to $95.50."
+    }
+   ]
+  },
+  {
+   "hits": [
+    {
+     "id": "AAPL",
+     "symbol": "AAPL",
+     "direction": "above",
+     "target": 200,
+     "price": 201,
+     "at": 1792764000000
+    }
+   ],
+   "alertsOff": true,
+   "out": []
+  }
+ ],
+ "saves": [
+  {
+   "name": "default below, 10% under",
+   "sym": "aapl",
+   "id": null,
+   "state": {
+    "WATCH_QUOTES": {
+     "AAPL": {
+      "price": 107
+     }
+    }
+   },
+   "edit": {},
+   "opened": {
+    "sym": "AAPL",
+    "id": null,
+    "price": "96.30",
+    "dir": "below",
+    "days": 90,
+    "note": "",
+    "err": "",
+    "far": false,
+    "flip": false
+   },
+   "out": {
+    "err": "",
+    "flip": false,
+    "saved": true,
+    "row": {
+     "user_id": "u1",
+     "symbol": "AAPL",
+     "target_price": 96.3,
+     "direction": "below",
+     "note": "",
+     "expires_at": "2027-01-21T14:00:00.000Z"
+    },
+    "toast": "Watching AAPL for $96.30."
+   }
+  },
+  {
+   "name": "no price known → above, blank",
+   "sym": "NVDA",
+   "id": null,
+   "state": {},
+   "edit": {},
+   "opened": {
+    "sym": "NVDA",
+    "id": null,
+    "price": "",
+    "dir": "above",
+    "days": 90,
+    "note": "",
+    "err": "",
+    "far": false,
+    "flip": false
+   },
+   "out": {
+    "err": "Enter a price above zero.",
+    "flip": false,
+    "saved": false,
+    "row": null,
+    "toast": null
+   }
+  },
+  {
+   "name": "blank price",
+   "sym": "AAPL",
+   "id": null,
+   "state": {
+    "WATCH_QUOTES": {
+     "AAPL": {
+      "price": 107
+     }
+    }
+   },
+   "edit": {
+    "price": ""
+   },
+   "opened": {
+    "sym": "AAPL",
+    "id": null,
+    "price": "96.30",
+    "dir": "below",
+    "days": 90,
+    "note": "",
+    "err": "",
+    "far": false,
+    "flip": false
+   },
+   "out": {
+    "err": "Enter a price above zero.",
+    "flip": false,
+    "saved": false,
+    "row": null,
+    "toast": null
+   }
+  },
+  {
+   "name": "zero price",
+   "sym": "AAPL",
+   "id": null,
+   "state": {
+    "WATCH_QUOTES": {
+     "AAPL": {
+      "price": 107
+     }
+    }
+   },
+   "edit": {
+    "price": "0"
+   },
+   "opened": {
+    "sym": "AAPL",
+    "id": null,
+    "price": "96.30",
+    "dir": "below",
+    "days": 90,
+    "note": "",
+    "err": "",
+    "far": false,
+    "flip": false
+   },
+   "out": {
+    "err": "Enter a price above zero.",
+    "flip": false,
+    "saved": false,
+    "row": null,
+    "toast": null
+   }
+  },
+  {
+   "name": "rounds to cents",
+   "sym": "AAPL",
+   "id": null,
+   "state": {
+    "WATCH_QUOTES": {
+     "AAPL": {
+      "price": 107
+     }
+    }
+   },
+   "edit": {
+    "price": "95.456",
+    "note": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "opened": {
+    "sym": "AAPL",
+    "id": null,
+    "price": "96.30",
+    "dir": "below",
+    "days": 90,
+    "note": "",
+    "err": "",
+    "far": false,
+    "flip": false
+   },
+   "out": {
+    "err": "",
+    "flip": false,
+    "saved": true,
+    "row": {
+     "user_id": "u1",
+     "symbol": "AAPL",
+     "target_price": 95.46,
+     "direction": "below",
+     "note": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "expires_at": "2027-01-21T14:00:00.000Z"
+    },
+    "toast": "Watching AAPL for $95.46."
+   }
+  },
+  {
+   "name": "wrong side above",
+   "sym": "AAPL",
+   "id": null,
+   "state": {
+    "WATCH_QUOTES": {
+     "AAPL": {
+      "price": 107
+     }
+    }
+   },
+   "edit": {
+    "price": "100",
+    "dir": "above"
+   },
+   "opened": {
+    "sym": "AAPL",
+    "id": null,
+    "price": "96.30",
+    "dir": "below",
+    "days": 90,
+    "note": "",
+    "err": "",
+    "far": false,
+    "flip": false
+   },
+   "out": {
+    "err": "",
+    "flip": true,
+    "saved": false,
+    "row": null,
+    "toast": null
+   }
+  },
+  {
+   "name": "wrong side below",
+   "sym": "AAPL",
+   "id": null,
+   "state": {
+    "WATCH_QUOTES": {
+     "AAPL": {
+      "price": 107
+     }
+    }
+   },
+   "edit": {
+    "price": "120",
+    "dir": "below"
+   },
+   "opened": {
+    "sym": "AAPL",
+    "id": null,
+    "price": "96.30",
+    "dir": "below",
+    "days": 90,
+    "note": "",
+    "err": "",
+    "far": false,
+    "flip": false
+   },
+   "out": {
+    "err": "",
+    "flip": true,
+    "saved": false,
+    "row": null,
+    "toast": null
+   }
+  },
+  {
+   "name": "equal is wrong side",
+   "sym": "AAPL",
+   "id": null,
+   "state": {
+    "WATCH_QUOTES": {
+     "AAPL": {
+      "price": 107
+     }
+    }
+   },
+   "edit": {
+    "price": "107",
+    "dir": "above"
+   },
+   "opened": {
+    "sym": "AAPL",
+    "id": null,
+    "price": "96.30",
+    "dir": "below",
+    "days": 90,
+    "note": "",
+    "err": "",
+    "far": false,
+    "flip": false
+   },
+   "out": {
+    "err": "",
+    "flip": true,
+    "saved": false,
+    "row": null,
+    "toast": null
+   }
+  },
+  {
+   "name": "above saves",
+   "sym": "AAPL",
+   "id": null,
+   "state": {
+    "WATCH_QUOTES": {
+     "AAPL": {
+      "price": 107
+     }
+    }
+   },
+   "edit": {
+    "price": "150",
+    "dir": "above",
+    "days": 365
+   },
+   "opened": {
+    "sym": "AAPL",
+    "id": null,
+    "price": "96.30",
+    "dir": "below",
+    "days": 90,
+    "note": "",
+    "err": "",
+    "far": false,
+    "flip": false
+   },
+   "out": {
+    "err": "",
+    "flip": false,
+    "saved": true,
+    "row": {
+     "user_id": "u1",
+     "symbol": "AAPL",
+     "target_price": 150,
+     "direction": "above",
+     "note": "",
+     "expires_at": "2027-10-23T14:00:00.000Z"
+    },
+    "toast": "Watching AAPL for $150.00."
+   }
+  },
+  {
+   "name": "odd horizon → 90",
+   "sym": "AAPL",
+   "id": null,
+   "state": {
+    "WATCH_QUOTES": {
+     "AAPL": {
+      "price": 107
+     }
+    }
+   },
+   "edit": {
+    "price": "150",
+    "dir": "above",
+    "days": 45
+   },
+   "opened": {
+    "sym": "AAPL",
+    "id": null,
+    "price": "96.30",
+    "dir": "below",
+    "days": 90,
+    "note": "",
+    "err": "",
+    "far": false,
+    "flip": false
+   },
+   "out": {
+    "err": "",
+    "flip": false,
+    "saved": true,
+    "row": {
+     "user_id": "u1",
+     "symbol": "AAPL",
+     "target_price": 150,
+     "direction": "above",
+     "note": "",
+     "expires_at": "2027-01-21T14:00:00.000Z"
+    },
+    "toast": "Watching AAPL for $150.00."
+   }
+  },
+  {
+   "name": "no price → saves either side",
+   "sym": "ZZZ",
+   "id": null,
+   "state": {},
+   "edit": {
+    "price": "5",
+    "dir": "below"
+   },
+   "opened": {
+    "sym": "ZZZ",
+    "id": null,
+    "price": "",
+    "dir": "above",
+    "days": 90,
+    "note": "",
+    "err": "",
+    "far": false,
+    "flip": false
+   },
+   "out": {
+    "err": "",
+    "flip": false,
+    "saved": true,
+    "row": {
+     "user_id": "u1",
+     "symbol": "ZZZ",
+     "target_price": 5,
+     "direction": "below",
+     "note": "",
+     "expires_at": "2027-01-21T14:00:00.000Z"
+    },
+    "toast": "Watching ZZZ for $5.00."
+   }
+  },
+  {
+   "name": "cap",
+   "sym": "AAPL",
+   "id": null,
+   "state": {
+    "WATCH_QUOTES": {
+     "AAPL": {
+      "price": 107
+     }
+    },
+    "PTARG": [
+     {
+      "id": "c1",
+      "symbol": "AAPL",
+      "target_price": 90,
+      "direction": "below",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     },
+     {
+      "id": "c2",
+      "symbol": "AAPL",
+      "target_price": 150,
+      "direction": "above",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     }
+    ]
+   },
+   "edit": {
+    "price": "80"
+   },
+   "opened": {
+    "sym": "AAPL",
+    "id": null,
+    "price": "96.30",
+    "dir": "below",
+    "days": 90,
+    "note": "",
+    "err": "",
+    "far": false,
+    "flip": false
+   },
+   "out": {
+    "err": "2 alerts per symbol is the limit. Remove one first.",
+    "flip": false,
+    "saved": false,
+    "row": null,
+    "toast": null
+   }
+  },
+  {
+   "name": "cap ignores fired",
+   "sym": "AAPL",
+   "id": null,
+   "state": {
+    "WATCH_QUOTES": {
+     "AAPL": {
+      "price": 107
+     }
+    },
+    "PTARG": [
+     {
+      "id": "c1",
+      "symbol": "AAPL",
+      "target_price": 90,
+      "direction": "below",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     },
+     {
+      "id": "c2",
+      "symbol": "AAPL",
+      "target_price": 150,
+      "direction": "above",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": "2026-10-23T14:00:00.000Z",
+      "note": ""
+     }
+    ]
+   },
+   "edit": {
+    "price": "80"
+   },
+   "opened": {
+    "sym": "AAPL",
+    "id": null,
+    "price": "96.30",
+    "dir": "below",
+    "days": 90,
+    "note": "",
+    "err": "",
+    "far": false,
+    "flip": false
+   },
+   "out": {
+    "err": "",
+    "flip": false,
+    "saved": true,
+    "row": {
+     "user_id": "u1",
+     "symbol": "AAPL",
+     "target_price": 80,
+     "direction": "below",
+     "note": "",
+     "expires_at": "2027-01-21T14:00:00.000Z"
+    },
+    "toast": "Watching AAPL for $80.00."
+   }
+  },
+  {
+   "name": "edit is not counted",
+   "sym": "AAPL",
+   "id": "c1",
+   "state": {
+    "WATCH_QUOTES": {
+     "AAPL": {
+      "price": 107
+     }
+    },
+    "PTARG": [
+     {
+      "id": "c1",
+      "symbol": "AAPL",
+      "target_price": 90,
+      "direction": "below",
+      "created_at": "2026-07-15T14:00:00.000Z",
+      "expires_at": "2026-08-14T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     },
+     {
+      "id": "c2",
+      "symbol": "AAPL",
+      "target_price": 150,
+      "direction": "above",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     }
+    ]
+   },
+   "edit": {
+    "price": "85"
+   },
+   "opened": {
+    "sym": "AAPL",
+    "id": "c1",
+    "price": "90",
+    "dir": "below",
+    "days": 30,
+    "note": "",
+    "err": "",
+    "far": false,
+    "flip": false
+   },
+   "out": {
+    "err": "",
+    "flip": false,
+    "saved": true,
+    "row": {
+     "user_id": "u1",
+     "symbol": "AAPL",
+     "target_price": 85,
+     "direction": "below",
+     "note": "",
+     "expires_at": "2026-11-22T14:00:00.000Z"
+    },
+    "toast": "Watching AAPL for $85.00."
+   }
+  },
+  {
+   "name": "series price used",
+   "sym": "MSFT",
+   "id": null,
+   "state": {
+    "MARKET_SERIES": {
+     "MSFT": [
+      {
+       "d": "2026-10-22",
+       "c": 400
+      },
+      {
+       "d": "2026-10-23",
+       "c": 410
+      }
+     ]
+    }
+   },
+   "edit": {},
+   "opened": {
+    "sym": "MSFT",
+    "id": null,
+    "price": "369.00",
+    "dir": "below",
+    "days": 90,
+    "note": "",
+    "err": "",
+    "far": false,
+    "flip": false
+   },
+   "out": {
+    "err": "",
+    "flip": false,
+    "saved": true,
+    "row": {
+     "user_id": "u1",
+     "symbol": "MSFT",
+     "target_price": 369,
+     "direction": "below",
+     "note": "",
+     "expires_at": "2027-01-21T14:00:00.000Z"
+    },
+    "toast": "Watching MSFT for $369.00."
+   }
+  },
+  {
+   "name": "holding price used",
+   "sym": "VWCE.DE",
+   "id": null,
+   "state": {
+    "HOLD": [
+     {
+      "symbol": "vwce.de",
+      "current_price": 140
+     }
+    ]
+   },
+   "edit": {},
+   "opened": {
+    "sym": "VWCE.DE",
+    "id": null,
+    "price": "126.00",
+    "dir": "below",
+    "days": 90,
+    "note": "",
+    "err": "",
+    "far": false,
+    "flip": false
+   },
+   "out": {
+    "err": "",
+    "flip": false,
+    "saved": true,
+    "row": {
+     "user_id": "u1",
+     "symbol": "VWCE.DE",
+     "target_price": 126,
+     "direction": "below",
+     "note": "",
+     "expires_at": "2027-01-21T14:00:00.000Z"
+    },
+    "toast": "Watching VWCE.DE for $126.00."
+   }
+  },
+  {
+   "name": "price comma junk",
+   "sym": "AAPL",
+   "id": null,
+   "state": {
+    "WATCH_QUOTES": {
+     "AAPL": {
+      "price": 107
+     }
+    }
+   },
+   "edit": {
+    "price": "95,5"
+   },
+   "opened": {
+    "sym": "AAPL",
+    "id": null,
+    "price": "96.30",
+    "dir": "below",
+    "days": 90,
+    "note": "",
+    "err": "",
+    "far": false,
+    "flip": false
+   },
+   "out": {
+    "err": "",
+    "flip": false,
+    "saved": true,
+    "row": {
+     "user_id": "u1",
+     "symbol": "AAPL",
+     "target_price": 95,
+     "direction": "below",
+     "note": "",
+     "expires_at": "2027-01-21T14:00:00.000Z"
+    },
+    "toast": "Watching AAPL for $95.00."
+   }
+  }
+ ],
+ "markers": [
+  {
+   "name": "none",
+   "state": {
+    "PTARG": []
+   },
+   "sym": "AAPL",
+   "market": true,
+   "checked": [],
+   "text": "",
+   "kind": "none",
+   "animate": false
+  },
+  {
+   "name": "never checked",
+   "state": {
+    "WATCH_QUOTES": {
+     "AAPL": {
+      "price": 107
+     }
+    },
+    "PTARG": [
+     {
+      "id": "m1",
+      "symbol": "AAPL",
+      "target_price": 95,
+      "direction": "below",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     }
+    ]
+   },
+   "sym": "AAPL",
+   "market": true,
+   "checked": [],
+   "text": "$95.00 -11%",
+   "kind": "muted",
+   "animate": false
+  },
+  {
+   "name": "checked",
+   "state": {
+    "WATCH_QUOTES": {
+     "AAPL": {
+      "price": 107
+     }
+    },
+    "PTARG": [
+     {
+      "id": "m1",
+      "symbol": "AAPL",
+      "target_price": 95,
+      "direction": "below",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     }
+    ]
+   },
+   "sym": "aapl",
+   "market": true,
+   "checked": [
+    "AAPL"
+   ],
+   "text": "$95.00 -11%",
+   "kind": "live",
+   "animate": false
+  },
+  {
+   "name": "no price",
+   "state": {
+    "PTARG": [
+     {
+      "id": "m1",
+      "symbol": "AAPL",
+      "target_price": 95,
+      "direction": "below",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     }
+    ]
+   },
+   "sym": "AAPL",
+   "market": true,
+   "checked": [
+    "AAPL"
+   ],
+   "text": "$95.00",
+   "kind": "live",
+   "animate": false
+  },
+  {
+   "name": "first live wins",
+   "state": {
+    "WATCH_QUOTES": {
+     "AAPL": {
+      "price": 107
+     }
+    },
+    "PTARG": [
+     {
+      "id": "m1",
+      "symbol": "AAPL",
+      "target_price": 150,
+      "direction": "above",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     },
+     {
+      "id": "m2",
+      "symbol": "AAPL",
+      "target_price": 95,
+      "direction": "below",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     }
+    ]
+   },
+   "sym": "AAPL",
+   "market": true,
+   "checked": [
+    "AAPL"
+   ],
+   "text": "$150.00 +40%",
+   "kind": "live",
+   "animate": false
+  },
+  {
+   "name": "hit beats live",
+   "state": {
+    "WATCH_QUOTES": {
+     "AAPL": {
+      "price": 107
+     }
+    },
+    "PTARG": [
+     {
+      "id": "m1",
+      "symbol": "AAPL",
+      "target_price": 150,
+      "direction": "above",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     },
+     {
+      "id": "m2",
+      "symbol": "AAPL",
+      "target_price": 95,
+      "direction": "below",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": "2026-10-23T14:00:00.000Z",
+      "note": ""
+     }
+    ]
+   },
+   "sym": "AAPL",
+   "market": true,
+   "checked": [],
+   "text": "hit",
+   "kind": "hit",
+   "animate": false
+  },
+  {
+   "name": "acked hit is not hit",
+   "state": {
+    "WATCH_QUOTES": {
+     "AAPL": {
+      "price": 107
+     }
+    },
+    "PTARG": [
+     {
+      "id": "m2",
+      "symbol": "AAPL",
+      "target_price": 95,
+      "direction": "below",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": "2026-10-23T14:00:00.000Z",
+      "note": "",
+      "ack_at": "2026-10-23T14:00:00.000Z"
+     }
+    ]
+   },
+   "sym": "AAPL",
+   "market": true,
+   "checked": [],
+   "text": "",
+   "kind": "none",
+   "animate": false
+  },
+  {
+   "name": "paused",
+   "state": {
+    "PTARG": [
+     {
+      "id": "m1",
+      "symbol": "AAPL",
+      "target_price": 95.5,
+      "direction": "below",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2026-10-22T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     }
+    ]
+   },
+   "sym": "AAPL",
+   "market": false,
+   "checked": [],
+   "text": "$95.50",
+   "kind": "paused",
+   "animate": false
+  },
+  {
+   "name": "paused fired only",
+   "state": {
+    "PTARG": [
+     {
+      "id": "m1",
+      "symbol": "AAPL",
+      "target_price": 95.5,
+      "direction": "below",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": "2026-10-23T14:00:00.000Z",
+      "note": ""
+     }
+    ]
+   },
+   "sym": "AAPL",
+   "market": false,
+   "checked": [],
+   "text": "",
+   "kind": "none",
+   "animate": false
+  },
+  {
+   "name": "just set",
+   "state": {
+    "WATCH_QUOTES": {
+     "AAPL": {
+      "price": 107
+     }
+    },
+    "PTARG": [
+     {
+      "id": "m1",
+      "symbol": "AAPL",
+      "target_price": 95,
+      "direction": "below",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     }
+    ],
+    "PT_JUST_SET": "AAPL"
+   },
+   "sym": "AAPL",
+   "market": true,
+   "checked": [
+    "AAPL"
+   ],
+   "text": "$95.00 -11%",
+   "kind": "live",
+   "animate": true
+  },
+  {
+   "name": "expired only",
+   "state": {
+    "WATCH_QUOTES": {
+     "AAPL": {
+      "price": 107
+     }
+    },
+    "PTARG": [
+     {
+      "id": "m1",
+      "symbol": "AAPL",
+      "target_price": 95,
+      "direction": "below",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2026-10-22T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     }
+    ]
+   },
+   "sym": "AAPL",
+   "market": true,
+   "checked": [],
+   "text": "",
+   "kind": "none",
+   "animate": false
+  },
+  {
+   "name": "rounds pct",
+   "state": {
+    "WATCH_QUOTES": {
+     "AAPL": {
+      "price": 100
+     }
+    },
+    "PTARG": [
+     {
+      "id": "m1",
+      "symbol": "AAPL",
+      "target_price": 99.5,
+      "direction": "below",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     }
+    ]
+   },
+   "sym": "AAPL",
+   "market": true,
+   "checked": [
+    "AAPL"
+   ],
+   "text": "$99.50 -1%",
+   "kind": "live",
+   "animate": false
+  }
+ ],
+ "cards": [
+  {
+   "name": "all, no scope",
+   "state": {
+    "HOLD": [
+     {
+      "symbol": "AAPL",
+      "current_price": 190
+     }
+    ],
+    "WATCH": [
+     {
+      "symbol": "MSFT"
+     },
+     {
+      "symbol": "NVDA"
+     }
+    ],
+    "PTARG": [
+     {
+      "id": "k1",
+      "symbol": "AAPL",
+      "target_price": 200,
+      "direction": "above",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": "2026-10-23T11:00:00.000Z",
+      "note": "trim here",
+      "fired_price": 201.5
+     },
+     {
+      "id": "k2",
+      "symbol": "MSFT",
+      "target_price": 300,
+      "direction": "below",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": "2026-10-21T14:00:00.000Z",
+      "note": "",
+      "fired_price": 299
+     },
+     {
+      "id": "k3",
+      "symbol": "GONE",
+      "target_price": 10,
+      "direction": "above",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": "2026-10-23T13:30:00.000Z",
+      "note": ""
+     },
+     {
+      "id": "k4",
+      "symbol": "NVDA",
+      "target_price": 90,
+      "direction": "below",
+      "created_at": "2026-09-13T14:00:00.000Z",
+      "expires_at": "2026-10-13T14:00:00.000Z",
+      "fired_at": null,
+      "note": "buy more"
+     },
+     {
+      "id": "k5",
+      "symbol": "AAPL",
+      "target_price": 150,
+      "direction": "below",
+      "created_at": "2026-04-06T14:00:00.000Z",
+      "expires_at": "2026-10-03T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     },
+     {
+      "id": "k6",
+      "symbol": "MSFT",
+      "target_price": 450,
+      "direction": "above",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     },
+     {
+      "id": "k7",
+      "symbol": "MSFT",
+      "target_price": 350,
+      "direction": "below",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     }
+    ],
+    "WATCH_QUOTES": {
+     "AAPL": {
+      "price": 205
+     },
+     "MSFT": {
+      "price": 299
+     }
+    }
+   },
+   "market": true,
+   "checked": [],
+   "staleSeen": [],
+   "scope": null,
+   "detailSym": null,
+   "crossing": [
+    "GONE hit your number\nYou were watching for it to rise to $10.00. It crossed at —.\n· checked 30 minutes ago\n✕\nWhat moved it?",
+    "AAPL hit your number\nYou were watching for it to rise to $200.00. It crossed at $201.50.\n· now $205.00 · checked 3 hours ago\ntrim here\n✕\nWhat moved it?",
+    "MSFT hit your number\nYou were watching for it to fall to $300.00. It crossed at $299.00.\n· checked 2 days ago\n✕\nWhat moved it?"
+   ],
+   "stale": [
+    "AAPL stopped being watched\nYou were waiting for it to fall to $150.00. It never got there, and the alert ran out on 3 Oct. It is at $205.00 now.\n✕\nLet it go\nKeep watching (6 months)",
+    "NVDA stopped being watched\nYou were waiting for it to fall to $90.00. It never got there, and the alert ran out on 13 Oct.\nbuy more\n✕\nLet it go\nKeep watching (30 days)"
+   ],
+   "detail": null
+  },
+  {
+   "name": "portfolio scope",
+   "state": {
+    "HOLD": [
+     {
+      "symbol": "AAPL",
+      "current_price": 190
+     }
+    ],
+    "WATCH": [
+     {
+      "symbol": "MSFT"
+     },
+     {
+      "symbol": "NVDA"
+     }
+    ],
+    "PTARG": [
+     {
+      "id": "k1",
+      "symbol": "AAPL",
+      "target_price": 200,
+      "direction": "above",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": "2026-10-23T11:00:00.000Z",
+      "note": "trim here",
+      "fired_price": 201.5
+     },
+     {
+      "id": "k2",
+      "symbol": "MSFT",
+      "target_price": 300,
+      "direction": "below",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": "2026-10-21T14:00:00.000Z",
+      "note": "",
+      "fired_price": 299
+     },
+     {
+      "id": "k3",
+      "symbol": "GONE",
+      "target_price": 10,
+      "direction": "above",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": "2026-10-23T13:30:00.000Z",
+      "note": ""
+     },
+     {
+      "id": "k4",
+      "symbol": "NVDA",
+      "target_price": 90,
+      "direction": "below",
+      "created_at": "2026-09-13T14:00:00.000Z",
+      "expires_at": "2026-10-13T14:00:00.000Z",
+      "fired_at": null,
+      "note": "buy more"
+     },
+     {
+      "id": "k5",
+      "symbol": "AAPL",
+      "target_price": 150,
+      "direction": "below",
+      "created_at": "2026-04-06T14:00:00.000Z",
+      "expires_at": "2026-10-03T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     },
+     {
+      "id": "k6",
+      "symbol": "MSFT",
+      "target_price": 450,
+      "direction": "above",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     },
+     {
+      "id": "k7",
+      "symbol": "MSFT",
+      "target_price": 350,
+      "direction": "below",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     }
+    ],
+    "WATCH_QUOTES": {
+     "AAPL": {
+      "price": 201.5
+     }
+    }
+   },
+   "market": true,
+   "checked": [],
+   "staleSeen": [],
+   "scope": [
+    "AAPL"
+   ],
+   "detailSym": null,
+   "crossing": [
+    "GONE hit your number\nYou were watching for it to rise to $10.00. It crossed at —.\n· checked 30 minutes ago\n✕\nWhat moved it?",
+    "AAPL hit your number\nYou were watching for it to rise to $200.00. It crossed at $201.50.\n· checked 3 hours ago\ntrim here\n✕\nWhat moved it?"
+   ],
+   "stale": [
+    "AAPL stopped being watched\nYou were waiting for it to fall to $150.00. It never got there, and the alert ran out on 3 Oct. It is at $201.50 now.\n✕\nLet it go\nKeep watching (6 months)"
+   ],
+   "detail": null
+  },
+  {
+   "name": "watch scope, seen",
+   "state": {
+    "HOLD": [
+     {
+      "symbol": "AAPL",
+      "current_price": 190
+     }
+    ],
+    "WATCH": [
+     {
+      "symbol": "MSFT"
+     },
+     {
+      "symbol": "NVDA"
+     }
+    ],
+    "PTARG": [
+     {
+      "id": "k1",
+      "symbol": "AAPL",
+      "target_price": 200,
+      "direction": "above",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": "2026-10-23T11:00:00.000Z",
+      "note": "trim here",
+      "fired_price": 201.5
+     },
+     {
+      "id": "k2",
+      "symbol": "MSFT",
+      "target_price": 300,
+      "direction": "below",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": "2026-10-21T14:00:00.000Z",
+      "note": "",
+      "fired_price": 299
+     },
+     {
+      "id": "k3",
+      "symbol": "GONE",
+      "target_price": 10,
+      "direction": "above",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": "2026-10-23T13:30:00.000Z",
+      "note": ""
+     },
+     {
+      "id": "k4",
+      "symbol": "NVDA",
+      "target_price": 90,
+      "direction": "below",
+      "created_at": "2026-09-13T14:00:00.000Z",
+      "expires_at": "2026-10-13T14:00:00.000Z",
+      "fired_at": null,
+      "note": "buy more"
+     },
+     {
+      "id": "k5",
+      "symbol": "AAPL",
+      "target_price": 150,
+      "direction": "below",
+      "created_at": "2026-04-06T14:00:00.000Z",
+      "expires_at": "2026-10-03T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     },
+     {
+      "id": "k6",
+      "symbol": "MSFT",
+      "target_price": 450,
+      "direction": "above",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     },
+     {
+      "id": "k7",
+      "symbol": "MSFT",
+      "target_price": 350,
+      "direction": "below",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     }
+    ]
+   },
+   "market": true,
+   "checked": [],
+   "staleSeen": [
+    "k4"
+   ],
+   "scope": [
+    "MSFT",
+    "NVDA"
+   ],
+   "detailSym": null,
+   "crossing": [
+    "GONE hit your number\nYou were watching for it to rise to $10.00. It crossed at —.\n· checked 30 minutes ago\n✕\nWhat moved it?",
+    "MSFT hit your number\nYou were watching for it to fall to $300.00. It crossed at $299.00.\n· checked 2 days ago\n✕\nWhat moved it?"
+   ],
+   "stale": [],
+   "detail": null
+  },
+  {
+   "name": "paused",
+   "state": {
+    "HOLD": [
+     {
+      "symbol": "AAPL",
+      "current_price": 190
+     }
+    ],
+    "WATCH": [
+     {
+      "symbol": "MSFT"
+     },
+     {
+      "symbol": "NVDA"
+     }
+    ],
+    "PTARG": [
+     {
+      "id": "k1",
+      "symbol": "AAPL",
+      "target_price": 200,
+      "direction": "above",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": "2026-10-23T11:00:00.000Z",
+      "note": "trim here",
+      "fired_price": 201.5
+     },
+     {
+      "id": "k2",
+      "symbol": "MSFT",
+      "target_price": 300,
+      "direction": "below",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": "2026-10-21T14:00:00.000Z",
+      "note": "",
+      "fired_price": 299
+     },
+     {
+      "id": "k3",
+      "symbol": "GONE",
+      "target_price": 10,
+      "direction": "above",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": "2026-10-23T13:30:00.000Z",
+      "note": ""
+     },
+     {
+      "id": "k4",
+      "symbol": "NVDA",
+      "target_price": 90,
+      "direction": "below",
+      "created_at": "2026-09-13T14:00:00.000Z",
+      "expires_at": "2026-10-13T14:00:00.000Z",
+      "fired_at": null,
+      "note": "buy more"
+     },
+     {
+      "id": "k5",
+      "symbol": "AAPL",
+      "target_price": 150,
+      "direction": "below",
+      "created_at": "2026-04-06T14:00:00.000Z",
+      "expires_at": "2026-10-03T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     },
+     {
+      "id": "k6",
+      "symbol": "MSFT",
+      "target_price": 450,
+      "direction": "above",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     },
+     {
+      "id": "k7",
+      "symbol": "MSFT",
+      "target_price": 350,
+      "direction": "below",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     }
+    ]
+   },
+   "market": false,
+   "checked": [],
+   "staleSeen": [],
+   "scope": [
+    "AAPL"
+   ],
+   "detailSym": "MSFT",
+   "crossing": [
+    "GONE hit your number\nYou were watching for it to rise to $10.00. It crossed at —.\n· checked 30 minutes ago\n✕\nWhat moved it?",
+    "AAPL hit your number\nYou were watching for it to rise to $200.00. It crossed at $201.50.\n· now $190.00 · checked 3 hours ago\ntrim here\n✕\nWhat moved it?"
+   ],
+   "stale": [],
+   "detail": "Watching for\nrises to $450.00\nfalls to $350.00 Watching is paused. Price alerts need live prices, which are part of Max — your targets are kept exactly as you left them and start being checked again the moment it is back."
+  },
+  {
+   "name": "detail two live",
+   "state": {
+    "HOLD": [
+     {
+      "symbol": "AAPL",
+      "current_price": 190
+     }
+    ],
+    "WATCH": [
+     {
+      "symbol": "MSFT"
+     },
+     {
+      "symbol": "NVDA"
+     }
+    ],
+    "PTARG": [
+     {
+      "id": "k1",
+      "symbol": "AAPL",
+      "target_price": 200,
+      "direction": "above",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": "2026-10-23T11:00:00.000Z",
+      "note": "trim here",
+      "fired_price": 201.5
+     },
+     {
+      "id": "k2",
+      "symbol": "MSFT",
+      "target_price": 300,
+      "direction": "below",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": "2026-10-21T14:00:00.000Z",
+      "note": "",
+      "fired_price": 299
+     },
+     {
+      "id": "k3",
+      "symbol": "GONE",
+      "target_price": 10,
+      "direction": "above",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": "2026-10-23T13:30:00.000Z",
+      "note": ""
+     },
+     {
+      "id": "k4",
+      "symbol": "NVDA",
+      "target_price": 90,
+      "direction": "below",
+      "created_at": "2026-09-13T14:00:00.000Z",
+      "expires_at": "2026-10-13T14:00:00.000Z",
+      "fired_at": null,
+      "note": "buy more"
+     },
+     {
+      "id": "k5",
+      "symbol": "AAPL",
+      "target_price": 150,
+      "direction": "below",
+      "created_at": "2026-04-06T14:00:00.000Z",
+      "expires_at": "2026-10-03T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     },
+     {
+      "id": "k6",
+      "symbol": "MSFT",
+      "target_price": 450,
+      "direction": "above",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     },
+     {
+      "id": "k7",
+      "symbol": "MSFT",
+      "target_price": 350,
+      "direction": "below",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     }
+    ],
+    "WATCH_QUOTES": {
+     "MSFT": {
+      "price": 400
+     }
+    }
+   },
+   "market": true,
+   "checked": [
+    "MSFT"
+   ],
+   "staleSeen": [],
+   "scope": null,
+   "detailSym": "MSFT",
+   "crossing": [
+    "GONE hit your number\nYou were watching for it to rise to $10.00. It crossed at —.\n· checked 30 minutes ago\n✕\nWhat moved it?",
+    "AAPL hit your number\nYou were watching for it to rise to $200.00. It crossed at $201.50.\n· now $190.00 · checked 3 hours ago\ntrim here\n✕\nWhat moved it?",
+    "MSFT hit your number\nYou were watching for it to fall to $300.00. It crossed at $299.00.\n· now $400.00 · checked 2 days ago\n✕\nWhat moved it?"
+   ],
+   "stale": [
+    "AAPL stopped being watched\nYou were waiting for it to fall to $150.00. It never got there, and the alert ran out on 3 Oct. It is at $190.00 now.\n✕\nLet it go\nKeep watching (6 months)",
+    "NVDA stopped being watched\nYou were waiting for it to fall to $90.00. It never got there, and the alert ran out on 13 Oct.\nbuy more\n✕\nLet it go\nKeep watching (30 days)"
+   ],
+   "detail": "Watching for\nrises to $450.00\n$50.00 to go (+12.5%) · checked 2 hours ago\nfalls to $350.00\n$50.00 to go (-12.5%) · checked 2 hours ago"
+  },
+  {
+   "name": "detail no price",
+   "state": {
+    "HOLD": [
+     {
+      "symbol": "AAPL",
+      "current_price": 190
+     }
+    ],
+    "WATCH": [
+     {
+      "symbol": "MSFT"
+     },
+     {
+      "symbol": "NVDA"
+     }
+    ],
+    "PTARG": [
+     {
+      "id": "k1",
+      "symbol": "AAPL",
+      "target_price": 200,
+      "direction": "above",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": "2026-10-23T11:00:00.000Z",
+      "note": "trim here",
+      "fired_price": 201.5
+     },
+     {
+      "id": "k2",
+      "symbol": "MSFT",
+      "target_price": 300,
+      "direction": "below",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": "2026-10-21T14:00:00.000Z",
+      "note": "",
+      "fired_price": 299
+     },
+     {
+      "id": "k3",
+      "symbol": "GONE",
+      "target_price": 10,
+      "direction": "above",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": "2026-10-23T13:30:00.000Z",
+      "note": ""
+     },
+     {
+      "id": "k4",
+      "symbol": "NVDA",
+      "target_price": 90,
+      "direction": "below",
+      "created_at": "2026-09-13T14:00:00.000Z",
+      "expires_at": "2026-10-13T14:00:00.000Z",
+      "fired_at": null,
+      "note": "buy more"
+     },
+     {
+      "id": "k5",
+      "symbol": "AAPL",
+      "target_price": 150,
+      "direction": "below",
+      "created_at": "2026-04-06T14:00:00.000Z",
+      "expires_at": "2026-10-03T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     },
+     {
+      "id": "k6",
+      "symbol": "MSFT",
+      "target_price": 450,
+      "direction": "above",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     },
+     {
+      "id": "k7",
+      "symbol": "MSFT",
+      "target_price": 350,
+      "direction": "below",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     }
+    ]
+   },
+   "market": true,
+   "checked": [],
+   "staleSeen": [],
+   "scope": null,
+   "detailSym": "MSFT",
+   "crossing": [
+    "GONE hit your number\nYou were watching for it to rise to $10.00. It crossed at —.\n· checked 30 minutes ago\n✕\nWhat moved it?",
+    "AAPL hit your number\nYou were watching for it to rise to $200.00. It crossed at $201.50.\n· now $190.00 · checked 3 hours ago\ntrim here\n✕\nWhat moved it?",
+    "MSFT hit your number\nYou were watching for it to fall to $300.00. It crossed at $299.00.\n· checked 2 days ago\n✕\nWhat moved it?"
+   ],
+   "stale": [
+    "AAPL stopped being watched\nYou were waiting for it to fall to $150.00. It never got there, and the alert ran out on 3 Oct. It is at $190.00 now.\n✕\nLet it go\nKeep watching (6 months)",
+    "NVDA stopped being watched\nYou were waiting for it to fall to $90.00. It never got there, and the alert ran out on 13 Oct.\nbuy more\n✕\nLet it go\nKeep watching (30 days)"
+   ],
+   "detail": "Watching for\nrises to $450.00\nfalls to $350.00"
+  },
+  {
+   "name": "detail one live",
+   "state": {
+    "HOLD": [
+     {
+      "symbol": "AAPL",
+      "current_price": 190
+     }
+    ],
+    "WATCH": [
+     {
+      "symbol": "MSFT"
+     },
+     {
+      "symbol": "NVDA"
+     }
+    ],
+    "PTARG": [
+     {
+      "id": "d1",
+      "symbol": "AAPL",
+      "target_price": 95,
+      "direction": "below",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     }
+    ],
+    "WATCH_QUOTES": {
+     "AAPL": {
+      "price": 107
+     }
+    }
+   },
+   "market": true,
+   "checked": [
+    "AAPL"
+   ],
+   "staleSeen": [],
+   "scope": null,
+   "detailSym": "AAPL",
+   "crossing": [],
+   "stale": [],
+   "detail": "Watching for\nfalls to $95.00\n$12.00 to go (-11.2%) · checked 2 hours ago\nAdd a second alert"
+  },
+  {
+   "name": "detail empty, first ever",
+   "state": {
+    "HOLD": [
+     {
+      "symbol": "AAPL",
+      "current_price": 190
+     }
+    ],
+    "WATCH": [
+     {
+      "symbol": "MSFT"
+     },
+     {
+      "symbol": "NVDA"
+     }
+    ],
+    "PTARG": []
+   },
+   "market": true,
+   "checked": [],
+   "staleSeen": [],
+   "scope": null,
+   "detailSym": "AAPL",
+   "crossing": [],
+   "stale": [],
+   "detail": "No alert on this one. Set a price and Jade tells you when it gets there, so you do not have to keep looking. Alert me at a price"
+  },
+  {
+   "name": "detail empty, has others",
+   "state": {
+    "HOLD": [
+     {
+      "symbol": "AAPL",
+      "current_price": 190
+     }
+    ],
+    "WATCH": [
+     {
+      "symbol": "MSFT"
+     },
+     {
+      "symbol": "NVDA"
+     }
+    ],
+    "PTARG": [
+     {
+      "id": "d1",
+      "symbol": "MSFT",
+      "target_price": 95,
+      "direction": "below",
+      "created_at": "2026-10-13T14:00:00.000Z",
+      "expires_at": "2027-01-11T14:00:00.000Z",
+      "fired_at": null,
+      "note": ""
+     }
+    ]
+   },
+   "market": true,
+   "checked": [],
+   "staleSeen": [],
+   "scope": null,
+   "detailSym": "AAPL",
+   "crossing": [],
+   "stale": [],
+   "detail": "Alert me at a price"
+  },
+  {
+   "name": "paused detail none",
+   "state": {
+    "HOLD": [
+     {
+      "symbol": "AAPL",
+      "current_price": 190
+     }
+    ],
+    "WATCH": [
+     {
+      "symbol": "MSFT"
+     },
+     {
+      "symbol": "NVDA"
+     }
+    ],
+    "PTARG": []
+   },
+   "market": false,
+   "checked": [],
+   "staleSeen": [],
+   "scope": null,
+   "detailSym": "AAPL",
+   "crossing": [],
+   "stale": [],
+   "detail": ""
+  }
+ ],
+ "renew": {
+  "before": {
+   "created_at": "2026-09-13T14:00:00.000Z",
+   "expires_at": "2026-10-13T14:00:00.000Z"
+  },
+  "patch": {
+   "expires_at": "2026-11-22T14:00:00.000Z",
+   "created_at": "2026-10-23T14:00:00.000Z"
+  },
+  "toast": "Watching NVDA again for 30 days."
+ },
+ "cleanup": {
+  "removed": 2,
+  "toast": "2 price alerts were removed along with the symbols they were watching.",
+  "left": [
+   "o3",
+   "o4"
+  ],
+  "toastOne": "GONE is gone, so its price alert went with it."
+ },
+ "rollup": "Price alerts\nWhen a stock or ETF you follow hits a price you set. Separate from the nudges above — turning this off leaves those on.\nHow Jade watches\nWhen you open Jade\nAAPL · rises to $200.00 watching · expires 11 Jan\nAAPL · falls to $150.00 hit 21 Oct\nMSFT · falls to $300.00 hit 20 Oct\nNVDA · rises to $200.00 watching · expires 11 Jan\nSAP.DE · rises to $250.00 hit 22 Oct\nVWCE.DE · rises to $140.00 expired\nTSLA · rises to $300.00 hit 18 Oct\nMSFT · rises to $500.00 expired\nNVDA · falls to $90.00 expired"
+}

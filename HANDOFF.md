@@ -2,6 +2,33 @@
 
 _Last updated: 2026-10-23._
 
+> **▶ 2026-10-23 (fifth): PRICE TARGETS + THE DELIVERY LADDER (G8 done) — native. W3 Invest is complete except G5.**
+> No edge-function change, nothing to deploy. **What:** the stock sheet's target block under the price (`ptDetailHtml`);
+> the editor (falls/rises, live distance, >50% warning, note, 30d/90d/6mo/1y, cadence line for non-US listings, the
+> wrong-side refusal + flip, 2 per symbol); the ladder once at the first target and from Settings → Price alerts
+> (A pre-selected; B selectable when Background App Refresh is on; C/D greyed with reasons; permission asked only on
+> "Turn on alerts", a refusal falls back to A and says so); crossing + stale cards on Portfolio and Watchlist; row
+> markers; the roll-up. **Rung A:** a sweep on every return to the app (`scenePhase` in `JadeRootView`) — public tickers
+> only, record-then-notify, one local notification per sweep on its own switch (none in the foreground: the card is it).
+> **Rung B (built, not seen firing):** `BGAppRefreshTask` `app.finly.mobile.preview.price-sweep` registered in
+> `JadeDeviceApp`, `UIBackgroundModes: fetch` in `Jade-Info.plist` — a plain Info.plist mode, **no entitlement, works on
+> the free team**. The store opens in the background because the device secret is `AfterFirstUnlock` (the wall that kept
+> it off the web). Scheduled on going to the background when rung B is chosen and a target is live.
+> `JadeCore/PriceTargets.swift` checked against `pt_vectors.json` (`scratchpad/gen_pt_vectors.mjs` runs the REAL
+> price-target block in a vm, UTC, en-AT); 225 tests (211 + 14); 9 mutants fail. **Native fixes:** "95,5" is 95.5 (the
+> web's parseFloat says 95 — the decimal key on a European phone types a comma); an edited target's `created_at` moves
+> with its new end so the horizon reads back as picked (the web re-labels a 30-day edit of an old target "90 days").
+> **Web quirk kept:** the crossing card says "checked 3 hours ago" for when it CROSSED (`ptWhen` reused) — Karan's call.
+> **Seen on the simulator** (`-jadeTier max -JadeMarketDemo YES`, new `-JadeDemoQuotePct 85` = demo quotes at 85% of
+> the close): NVDA sheet → Alert me at a price → 90.00 / "$10.00 to go (-10.0%)" → Rises to → refused + flip → saved →
+> ladder → Turn on alerts → Don't Allow → "No problem. You are on…"; sheet row "falls to $90.00 · checked this minute";
+> relaunch at 85% → "NVDA hit your number … It crossed at $85.00", row "hit", What moved it? → sheet + read by itself;
+> Settings → Price alerts → "NVDA · falls to $90.00 · hit 23 Oct". **Not seen:** a real background fire (device + iOS's
+> schedule), a live-quotes sweep (Max sign-in), the stale card and the paused state on screen (both vector-tested), a
+> delivered banner. **Not ported:** quiet hours (H4); tapping the notification only opens the app; the orphan-cleanup
+> toast. **STATE:** parity 32 done / 16 partial / 8 to do. **Next:** G5 is "port the replacement" (Flow 08), or H4
+> notifications (quiet hours would then apply to alerts too).
+
 > **▶ 2026-10-23 (third): STOCK SHEET (G4) + DISCOVER (G6) + SYMBOL SEARCH — native.** Karan asked for search
 > ("remembering symbols is hard"), the stock view (key insights, a read on the stock) and Discover. **Deployed:** `market`
 > v8 (Karan, 2026-10-23) — op `search` + `market/search.ts` confirmed in the live bundle. `stock-read` and `discover`

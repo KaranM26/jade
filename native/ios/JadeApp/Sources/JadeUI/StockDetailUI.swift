@@ -5,7 +5,7 @@ import JadeCore
 /// G4 — the stock sheet (`openStockDetail`, `renderStockDetail`, `getStockRead`): the 3-month
 /// chart, the since-you-bought block, Jade's read, key stats and About. Opens from a holding, a
 /// watchlist row, a Discover card or a search result. The logic is `JadeCore/StockDetail.swift`.
-struct StockSymbol: Identifiable, Hashable { let symbol: String; var id: String { symbol } }
+struct StockSymbol: Identifiable, Hashable { let symbol: String; var read = false; var id: String { symbol } }
 
 /// The tile's ticker: as is up to five characters ("BRK.B"), else the part before the exchange
 /// suffix ("SAP.DE" → "SAP", "VWCE.DE" → "VWCE") — the web's `slice(0,5)` showed "SAP.D".
@@ -19,6 +19,8 @@ struct StockDetailSheet: View {
     let bank: BankModel
     let write: ((JadeDB) throws -> JadeDB) -> Bool
     var onEditHolding: ((Holding) -> Void)? = nil
+    /// `ptOpenRead`: opened from a crossing card — start the read straight away.
+    var autoRead = false
     let onClose: () -> Void
     @State private var holdings: [Holding] = []
     @State private var watch: [WatchItem] = []
@@ -26,6 +28,8 @@ struct StockDetailSheet: View {
     @State private var loading = true
     @State private var reading = false
     @State private var readNote: String?
+    @State private var targetEdit: TargetEdit?
+    @State private var ladder = false
     private var market: MarketCache { MarketCache.shared }
     private var api: MarketAPI { MarketAPI(client: bank.client) }
     private var today: CalendarDay { .today() }
@@ -39,6 +43,10 @@ struct StockDetailSheet: View {
             Group {
                 Section { header(hero, f) }
                 if let h = hold { HoldSinceSection(holding: h, today: today) }
+                PriceTargetSection(symbol: sym) { id in
+                    let now = PriceAlerts.shared.priceNow(sym)
+                    targetEdit = TargetEdit(draft: PriceTargets.draft(symbol: sym, existing: PriceAlerts.shared.targets.first { $0.id == id }, now: now))
+                }
                 if !MarketCache.enabled {
                     Section { Text("Charts, key stats and \(Brand.name)’s read are part of Max.").font(.jade(size: 13)).foregroundStyle(Jade.ink2) }
                 } else if loading && s == nil {
@@ -65,7 +73,19 @@ struct StockDetailSheet: View {
             load()
             await market.ensure([sym], api: api, prices: hold.map { [sym: $0.currentPrice] } ?? [:])
             loading = false
+            if autoRead, MarketCache.enabled, market.reads[sym] == nil { await getRead() }
         }
+        .sheet(item: $targetEdit) { e in
+            NavigationStack {
+                TargetEditorSheet(draft: e.draft, bank: bank, write: write) { saved in
+                    targetEdit = nil
+                    // the ladder is asked once, at the first target — the first moment the question is real
+                    if saved, !PriceAlerts.shared.prefs.ladderSeen { Task { try? await Task.sleep(for: .milliseconds(500)); ladder = true } }
+                }
+            }
+            .presentationDetents([.large])
+        }
+        .sheet(isPresented: $ladder) { NavigationStack { LadderSheet { ladder = false } }.presentationDetents([.large]) }
     }
 
     func header(_ h: StockDetail.Hero, _ f: Portfolio.Fundamentals?) -> some View {
@@ -242,6 +262,7 @@ struct StockDetailSheet: View {
     func load() {
         guard let db = (try? DeviceStore.load()) ?? nil else { return }
         holdings = db.holdings; watch = db.watchlist
+        PriceAlerts.shared.reload()
         if let c = db.profile?.currency, !c.isEmpty { currency = c }
     }
 }

@@ -50,6 +50,8 @@ public struct JadeRootView: View {
     @State private var setup = SetupStore.load()
     /// Bumped whenever the store changes underneath, so the Log re-reads it.
     @State private var revision = 0
+    /// G8: a price-target sweep on every return to the app; rung B asks for a background one on leaving.
+    @Environment(\.scenePhase) private var scenePhase
     /// D6: the treat on show (this launch only, as on the web), and whether one was looked for.
     @State private var treat: Treat.Suggestion?
     @State private var treatAsked = false
@@ -377,8 +379,11 @@ public struct JadeRootView: View {
                         if sampleModel != nil { SampleDataBanner() }
                         if case .group(let g) = t {
                             let pick = groupPick[g].flatMap { present.contains($0) ? $0 : nil } ?? present[0]
-                            GroupBar(present: present, selection: pick) { v in groupPick[g] = v; GroupPick.save(groupPick) }
+                            // The chips ride the page's top edge rather than sitting above it in the stack: as a
+                            // sibling of the List they froze while the List rubber-banded beneath them, and the
+                            // large title never collapsed (Karan's recording, 2026-10-23: History, Watchlist).
                             content(for: Tab(view: pick))
+                                .groupBar { GroupBar(present: present, selection: pick) { v in groupPick[g] = v; GroupPick.save(groupPick) } }
                         } else {
                             content(for: t)
                         }
@@ -415,6 +420,12 @@ public struct JadeRootView: View {
             if recap == nil, AppLock.shared.offerDue { offeringLock = true }
             await bank.refresh()
             if BankRail.isStale(bank.connections, now: Date()) { await bank.sync(silently: true) }
+        }
+        .onChange(of: scenePhase, initial: true) { _, p in
+            // G8 rung A: targets are checked when the app opens (Max; public tickers only)
+            guard sampleModel == nil else { return }
+            if p == .active { Task { await PriceAlerts.shared.sweep(bank: bank, write: { write($0) }) } }
+            if p == .background { PriceAlerts.shared.scheduleBackground() }
         }
         .task(id: IncomingURL.shared.url) {
             // Flow 02: the bank's return, when it came back outside the web-auth sheet.
@@ -715,6 +726,7 @@ struct SettingsScreen: View {
                         NavigationLink("Modules") { ModulesSettingsScreen(revision: revision, write: write) }
                         NavigationLink("Debts") { DebtsScreen(revision: revision, write: write) }
                         NavigationLink("Categories") { CategoriesScreen(revision: revision, write: write) }
+                        NavigationLink("Price alerts") { PriceAlertsSettingsScreen(bank: bank, write: write) }
                     }
                     LockSection()
                     Section {
@@ -821,6 +833,15 @@ struct NotBuiltYet: View {
 }
 
 private extension View {
+    /// A bar pinned under the navigation bar that scrolls with the page's edge (iOS 26 `safeAreaBar`).
+    @ViewBuilder func groupBar<B: View>(@ViewBuilder _ bar: () -> B) -> some View {
+        #if os(iOS)
+        self.safeAreaBar(edge: .top) { bar() }
+        #else
+        VStack(spacing: 0) { bar(); self }
+        #endif
+    }
+
     /// The Ask bar, where the platform has a tab-bar accessory (iOS 26.1+).
     /// The package also builds for macOS so `swift test` runs there; it has none.
     @ViewBuilder func askAccessory(enabled: Bool, action: @escaping () -> Void) -> some View {

@@ -23,5 +23,7 @@ struct JadeDeviceApp: App {
                 // the bank's return when it comes back through the bank's own app (Flow 02)
                 .onOpenURL { IncomingURL.shared.receive($0) }
         }
+        // G8 rung B: price targets checked while the app is closed (Background App Refresh, no entitlement)
+        .backgroundTask(.appRefresh(PriceAlertsBackground.taskID)) { await PriceAlertsBackground.run() }
     }
 }
