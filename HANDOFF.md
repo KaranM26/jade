@@ -29,6 +29,30 @@ _Last updated: 2026-10-23._
 > toast. **STATE:** parity 32 done / 16 partial / 8 to do. **Next:** G5 is "port the replacement" (Flow 08), or H4
 > notifications (quiet hours would then apply to alerts too).
 
+> **▶ 2026-10-23 (fourth): History "Spending over time" axis fixed for iOS 27.** On Karan's iPhone (iOS 27.0.1) the
+> Month view labelled all 30 days on top of each other; the iOS 26.5 simulator labelled every 5th. Cause: iOS 27 ignores
+> a filtered value list on a categorical (String) x axis. Now bars sit at their index on a numeric axis (RectangleMark
+> from 0, so negative refund days still draw downward) and taps map index → bucket (`indexTapLayer`). Seen on the
+> simulator: labels 28·3·8·13·18·23, tap on 8 Oct → €89.00 + €12.50 = €102 sheet. Installed on the phone; **not yet
+> confirmed there by Karan.** Same categorical-axis pattern may lurk in the other History charts if they show it too.
+> **Grouped pages' scroll fixed** (Karan's screen recording: History, Watchlist). The group chips sat ABOVE the List
+> in a VStack, so on a pull the List rubber-banded under a frozen title + chips and the large title never collapsed.
+> Now the chips are the List's first row (`GroupHeaderRow`, fed by an environment value from the root), so the page
+> moves as one, like Overview. `safeAreaBar` was tried first and rejected: it hid the large title and the search field.
+> All 8 grouped screens; ModuleComingScreen keeps them as a top inset. Recorded on the simulator (pull + scroll).
+> **Dark hero card — KEPT (Karan, 2026-10-23):** `Jade.darkHero = true` in JadePalette (moss light / olive dark, lifted
+> status colours for the number; `node scratchpad/hero_contrast.mjs` passes). Closes the 2026-10-21 open item.
+> **Ask: replies inside a conversation always go to Jade** (Karan: "Thanks" offered only Search). `AskBar.route` takes
+> `inThread`; a fresh bar still chooses search vs ask. Test added (226).
+> **Overview "In your accounts" card** (Karan asked where his combined Bank Austria + Revolut balance is). Under the
+> Spent row, deliberately NOT in the hero (a bank total includes money already promised; beside per-day people trust
+> the bigger number). `Savings.bankSummary`: same total as Savings' Bank (adjustments subtracted), banks named once,
+> dated by the OLDEST balance; nil until a balance has landed (never a fake €0). Tap → Savings if on, else the
+> accounts sheet. Balances >6h old refresh quietly at launch. DEBUG `-JadeBalanceDemo YES` shows a canned total.
+> 2 tests (228). Seen on the simulator; not yet with Karan's real banks.
+> All of the above committed together and installed on the phone. **Next:** Karan checks the bank card with his real
+> Bank Austria + Revolut balances and the Month chart on iOS 27; review the G8 session's commit 299abb9 (unreviewed).
+
 > **▶ 2026-10-23 (third): STOCK SHEET (G4) + DISCOVER (G6) + SYMBOL SEARCH — native.** Karan asked for search
 > ("remembering symbols is hard"), the stock view (key insights, a read on the stock) and Discover. **Deployed:** `market`
 > v8 (Karan, 2026-10-23) — op `search` + `market/search.ts` confirmed in the live bundle. `stock-read` and `discover`

@@ -102,6 +102,7 @@ struct PortfolioScreen: View {
     var body: some View {
         let tot = Portfolio.totals(holdings)
         List {
+            GroupHeaderRow()
             Group {
                 Section { hero(tot) }
                 PriceTargetCards(scope: holdings.map(\.key), write: write) { sym in

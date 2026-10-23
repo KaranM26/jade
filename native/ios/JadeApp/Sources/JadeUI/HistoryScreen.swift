@@ -26,6 +26,7 @@ struct HistoryScreen: View {
 
     var body: some View {
         List {
+            GroupHeaderRow()
             Group {
                 if db?.profile == nil {
                     Text("No budget on this device yet.").foregroundStyle(Jade.ink3)

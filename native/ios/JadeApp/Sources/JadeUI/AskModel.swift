@@ -40,7 +40,7 @@ final class AskModel {
 
     init(bank: BankModel) { self.bank = bank }
 
-    var route: AskBar.Route { AskBar.route(input, index: index) }
+    var route: AskBar.Route { AskBar.route(input, index: index, inThread: !messages.isEmpty) }
     var currency: String { AskContext.currencySymbol(db?.profile?.currency) }
     var emptyState: AskEmptyState? { db.map { AskEmptyState.make(db: $0, today: .today()) } }
     var results: [JadeCore.Transaction] { searchQuery.flatMap { q in db.map { AskBar.results(q, in: $0) } } ?? [] }

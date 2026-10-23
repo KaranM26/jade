@@ -150,6 +150,7 @@ struct SavingsScreen: View {
 
     var body: some View {
         List {
+            GroupHeaderRow()
             Group {
                 Section { hero }
                 Section("Where it sits") {

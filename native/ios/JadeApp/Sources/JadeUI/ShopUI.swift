@@ -15,6 +15,7 @@ struct ShopScreen: View {
 
     var body: some View {
         List {
+            GroupHeaderRow()
             Group {
                 if let p = page {
                     Section { hero(p) }

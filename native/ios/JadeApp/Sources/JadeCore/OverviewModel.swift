@@ -40,6 +40,8 @@ public struct OverviewModel: Sendable {
     public internal(set) var insights: [Insight] = []
     /// D7: today's read of this cycle, when one is cached and still stands.
     public internal(set) var cachedSummary: CycleSummary.Cached?
+    /// "In your accounts": the connected banks' latest balances, added up. Store init only.
+    public internal(set) var bankSummary: Savings.BankSummary?
 
     public var remaining: Double { ((budget.viewBudget - totals.spent) * 100).rounded() / 100 }
     public var perDay: Double { remaining / Double(max(days.left, 1)) }
@@ -93,5 +95,6 @@ public struct OverviewModel: Sendable {
         self.whereItGoes = History.whereItGoes(db: db, offset: 0, today: today)
         self.insights = Insights.generate(db: db, today: today, currency: AskContext.currencySymbol(profile.currency))
         self.cachedSummary = CycleSummary.valid(db.cycleSummary, today: today, cycleStart: days.start.iso, spent: totals.spent)
+        self.bankSummary = Savings.bankSummary(Savings.accounts(db))
     }
 }

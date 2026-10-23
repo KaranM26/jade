@@ -23,6 +23,20 @@ public enum Jade {
     public static let warn      = dyn(light: 0x86611F, dark: 0xE2B65A)
     public static let hairline  = dyn(light: 0xE7E1CF, dark: 0x363126)
 
+    // MARK: Dark hero card — TRIAL (Karan, 2026-10-23). The mock-ups' filled hero: Zest moss in
+    // light, Garden Party olive in dark. `darkHero = false` puts the plain card back; to drop it
+    // for good, delete this block and the `Jade.darkHero` branches in VerdictHero and StatStrip.
+    // Contrast: `node scratchpad/hero_contrast.mjs` (every text colour ≥ 4.5:1 on the fill).
+    public static let darkHero = true
+    public static let hero      = dyn(light: 0x424D40, dark: 0x3B3319)
+    public static let heroInk   = dyn(light: 0xF3EFE2, dark: 0xF3EAF6)
+    public static let heroInk2  = dyn(light: 0xD3D8CC, dark: 0xD5C7DD)
+    public static let heroChip  = dyn(light: 0x56614F, dark: 0x4E4529)
+    /// The number's status colours, lifted so they read on the dark fill (the usual green is 1.4:1 there).
+    public static let heroPos   = dyn(light: 0xBFE0A0, dark: 0xB9DC8F)
+    public static let heroWarn  = dyn(light: 0xFADD43, dark: 0xF2C95A)
+    public static let heroNeg   = dyn(light: 0xFFB4A2, dark: 0xFFA48E)
+
     static func dyn(light: UInt32, dark: UInt32) -> Color {
         #if canImport(UIKit)
         Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(rgb: dark) : UIColor(rgb: light) })

@@ -14,10 +14,37 @@ enum GroupPick {
 }
 
 /// The web's sub-tab row: one chip per member present, scrolling when Money has all six.
+/// What a grouped page needs to draw its chips (handed down by the root).
+struct GroupHeader {
+    let present: [String]
+    let selection: String
+    let onPick: (String) -> Void
+}
+
+extension EnvironmentValues {
+    @Entry var groupHeader: GroupHeader? = nil
+}
+
+/// The group's chips as the first row of a page's List, so they scroll with the page. Nothing
+/// when the page is not in a group.
+struct GroupHeaderRow: View {
+    @Environment(\.groupHeader) private var header
+    var body: some View {
+        if let h = header {
+            GroupBar(present: h.present, selection: h.selection, onPick: h.onPick, inset: 0)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+                .listRowSeparator(.hidden)
+        }
+    }
+}
+
 struct GroupBar: View {
     let present: [String]
     let selection: String
     let onPick: (String) -> Void
+    /// Side padding: 16 on its own, 0 as a List row (the list's own margin lines it up with the cards).
+    var inset: CGFloat = 16
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -36,7 +63,7 @@ struct GroupBar: View {
                     .accessibilityAddTraits(on ? .isSelected : [])
                 }
             }
-            .padding(.horizontal, 16).padding(.vertical, 8)
+            .padding(.horizontal, inset).padding(.vertical, 8)
         }
         .background(Jade.bg)
     }
@@ -59,6 +86,8 @@ struct ModuleComingScreen: View {
         }
         .padding(28)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // nothing scrolls here, so the chips simply sit on top
+        .safeAreaInset(edge: .top, spacing: 0) { GroupHeaderRow() }
         .background(Jade.bg)
         .navigationTitle(m?.label ?? id)
     }

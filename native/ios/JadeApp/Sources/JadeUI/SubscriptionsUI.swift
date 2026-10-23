@@ -17,6 +17,7 @@ struct SubscriptionsScreen: View {
 
     var body: some View {
         List {
+            GroupHeaderRow()
             Group {
                 Section { hero }
                 Section("Detected recurring payments") {

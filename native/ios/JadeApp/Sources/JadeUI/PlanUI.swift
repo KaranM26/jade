@@ -19,6 +19,7 @@ struct PlanScreen: View {
 
     var body: some View {
         List {
+            GroupHeaderRow()
             Group {
                 if let p = plan {
                     Section { hero(p) }
