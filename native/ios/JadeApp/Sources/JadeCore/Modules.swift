@@ -26,7 +26,7 @@ public enum Modules {
         Info(id: "shop", label: "Smart Shop", icon: "cart",
              description: "Pantry tracker that learns what you buy regularly and auto-builds your shopping list before you run out.", built: true),
         Info(id: "portfolio", label: "Portfolio", icon: "chart.line.uptrend.xyaxis",
-             description: "Track investments you own: value and profit/loss. Tracking only, never advice.", built: false),
+             description: "Track investments you own: value and profit/loss. Tracking only, never advice.", built: true),
         Info(id: "subscriptions", label: "Subscriptions", icon: "repeat",
              description: "Finds recurring payments in your transactions and shows what they really cost per month and year.", built: true),
         Info(id: "savings", label: "Savings", icon: "dollarsign.circle",
@@ -58,13 +58,22 @@ public enum Modules {
         return a.compactMap { $0.stringValue }.filter { info($0) != nil && seen.insert($0).inserted }
     }
 
-    /// `tierModules()`: Portfolio is Plus/Max — hidden on Free, not teased. The phone has no
-    /// entitlement of its own yet, so it reads as Free (Flow 09 brings the real tier).
-    public static func visible(_ enabled: [String], tier: String = "free") -> [String] {
+    /// The phone's tier. It has no entitlement of its own yet, so it reads as Free (Flow 09
+    /// brings the real tier). A DEBUG build launched with `-jadeTier plus` (or `max`) reads that
+    /// instead, so Portfolio can be looked at on the simulator; a release build never can.
+    public static var phoneTier: String {
+        #if DEBUG
+        if let t = UserDefaults.standard.string(forKey: "jadeTier"), ["plus", "max"].contains(t) { return t }
+        #endif
+        return "free"
+    }
+
+    /// `tierModules()`: Portfolio is Plus/Max — hidden on Free, not teased.
+    public static func visible(_ enabled: [String], tier: String = phoneTier) -> [String] {
         enabled.filter { !($0 == "portfolio" && tier == "free") }
     }
     /// Whether a module can be switched on here (`pageModules`' lock).
-    public static func locked(_ id: String, tier: String = "free") -> Bool { id == "portfolio" && tier == "free" }
+    public static func locked(_ id: String, tier: String = phoneTier) -> Bool { id == "portfolio" && tier == "free" }
 
     /// One entry of the tab bar, before Settings is appended: a view ("cycle", "history",
     /// "mod_<id>", "ai" — the web's ids) or a group with the members that are present.

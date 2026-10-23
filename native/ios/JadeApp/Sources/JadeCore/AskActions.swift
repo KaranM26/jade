@@ -99,6 +99,12 @@ public struct PantryDraft: Equatable, Sendable {
     public let freqDays: Int
 }
 
+/// One holding as the model asked for it, after the guardrails.
+public struct HoldingDraft: Equatable, Sendable {
+    public let symbol, name: String
+    public let qty, buyPrice, currentPrice: Double
+}
+
 /// One field Jade changed, as it was and as it became.
 public struct FieldChange: Codable, Equatable, Sendable {
     public let field: String
@@ -132,10 +138,12 @@ public enum AIAction: Equatable, Sendable {
     case cleanSubscriptions([String])
     /// Action 1: groceries onto the Smart Shop list (already clamped).
     case addPantry([PantryDraft])
+    /// Action 3: holdings onto the Portfolio tab (already clamped).
+    case addHoldings([HoldingDraft])
     /// A real web action this build cannot run yet. Named in the thread.
     case notYetOnPhone(String)
 
-    static let webOnly: Set<String> = ["add_holdings", "add_watchlist"]
+    static let webOnly: Set<String> = ["add_watchlist"]
 
     /// `runAIActions()`'s front half: the first ```json block, parsed and
     /// clamped. nil means "nothing to do" — no block, bad JSON, an unknown
@@ -171,6 +179,21 @@ public enum AIAction: Equatable, Sendable {
                                    freqDays: max(1, min(120, freqRaw == 0 ? 14 : freqRaw)))
             }
             return items.isEmpty ? nil : .addPantry(items)
+        case "add_holdings":
+            // the web's guardrails: 15 items, symbol upper-cased to 8, name to 60, prices ≥ 0, the
+            // current price falling back to the buy price. The web clamps qty UP to 0.000001, so an
+            // item with no quantity lands as a sliver of a share; here it is dropped instead.
+            guard case .array(let list)? = a["items"] else { return nil }
+            func cut(_ s: String, _ n: Int) -> String { String(decoding: Array(s.utf16.prefix(n)), as: UTF16.self) }
+            let items = list.prefix(15).compactMap { e -> HoldingDraft? in
+                guard case .object(let o) = e else { return nil }
+                let sym = cut(jsString(o["symbol"]).uppercased(), 8), qty = o["qty"]?.parseFloat ?? 0
+                guard !sym.isEmpty, qty > 0 else { return nil }
+                let buy = o["buy_price"]?.parseFloat ?? 0, cur = o["current_price"]?.parseFloat ?? 0
+                return HoldingDraft(symbol: sym, name: cut(jsString(o["name"]), 60), qty: qty, buyPrice: max(0, buy),
+                                    currentPrice: max(0, cur != 0 ? cur : buy))
+            }
+            return items.isEmpty ? nil : .addHoldings(items)
         case "clean_subscriptions":
             // the web's `Array.isArray(a.exclude)`, first 20
             guard case .array(let list)? = a["exclude"] else { return nil }
@@ -260,6 +283,8 @@ public enum AskActions {
             return try cleanSubscriptions(names, question: question, db: db, now: now)
         case .addPantry(let items):
             return try addPantry(items, question: question, db: db, now: now, today: today)
+        case .addHoldings(let items):
+            return try addHoldings(items, question: question, db: db, now: now)
         case .enableModule(let m):
             let label = Modules.info(m)?.label ?? m
             if db.profile != nil, db.enabledModules.contains(m) { return Outcome(db: db, entry: nil, note: "The \(label) tab is already on.") }
@@ -350,6 +375,35 @@ public enum AskActions {
                        note: "✓ Added \(n) item\(n == 1 ? "" : "s") to your Smart Shop list: \(items.map(\.name).joined(separator: ", ")).\(switched) Find it \(group ? "under Money" : "in the tab bar").")
     }
 
+    /// The field that marks holdings added by Jade (its `after` is their ids).
+    static let holdingsField = "holdings:added"
+
+    /// Action 3. Portfolio is Plus: on Free nothing is written (the web adds rows to a tab it
+    /// then hides). Rows carry no purchase date, so the tab shows when they were added. The tab
+    /// is switched on if it was off; one log row holds the ids and the old module list for Undo.
+    static func addHoldings(_ items: [HoldingDraft], question: String, db: JadeDB, now: Date, tier: String = Modules.phoneTier) throws -> Outcome {
+        guard db.profile != nil else { return Outcome(db: db, entry: nil, note: "There is no budget on this phone yet, so nothing was changed.") }
+        if Modules.locked("portfolio", tier: tier) {
+            return Outcome(db: db, entry: nil, note: "Portfolio is part of Plus, which this phone does not have yet. Nothing was changed.")
+        }
+        let made = try db.addingHoldings(items, now: now)
+        var next = made.db
+        var changes = [FieldChange(field: holdingsField, before: .null, after: .array(made.ids.map(JSONValue.string)))]
+        var switched = ""
+        if !db.enabledModules.contains("portfolio") {
+            let before = db.profileValues(["enabled_modules"])["enabled_modules"] ?? .null
+            next = try next.settingModule("portfolio", on: true)
+            changes.append(FieldChange(field: "enabled_modules", before: before, after: next.profileValues(["enabled_modules"])["enabled_modules"] ?? .null))
+            switched = " I also switched on the Portfolio tab for you."
+        }
+        let row = AILogEntry(id: UUID().uuidString.lowercased(), createdAt: JadeDB.isoNow(now), question: String(question.prefix(300)),
+                             changes: changes, status: "applied")
+        let group = Modules.topLevel(Modules.visible(next.enabledModules, tier: tier)).contains { if case .group(_, let p) = $0 { return p.contains("mod_portfolio") }; return false }
+        let n = items.count
+        return Outcome(db: try next.appendingAILog(row), entry: row,
+                       note: "✓ Added \(n) holding\(n == 1 ? "" : "s") to your Portfolio tab: \(items.map(\.symbol).joined(separator: ", ")).\(switched) Find it \(group ? "under Invest" : "in the tab bar").")
+    }
+
     /// The field that marks a Subscriptions clean-up in `ai_log` (its `before` is each key's old status).
     static let subsField = "subscriptions:excluded"
 
@@ -389,6 +443,14 @@ public enum AskActions {
             for f in entry.changes.dropFirst() { fields[f.field] = f.before }
             if !fields.isEmpty { next = try next.settingProfileFields(fields) }
             return (try next.settingAILogStatus(id: entryID, to: "reverted"), "Reverted. Those items are off your Smart Shop list.")
+        }
+        if let c = entry.changes.first, c.field == holdingsField, case .array(let ids) = c.after {
+            // already deleted by hand: those ids simply match nothing
+            var next = try db.deletingHoldings(ids: ids.compactMap(\.stringValue)).db
+            var fields: [String: JSONValue] = [:]
+            for f in entry.changes.dropFirst() { fields[f.field] = f.before }
+            if !fields.isEmpty { next = try next.settingProfileFields(fields) }
+            return (try next.settingAILogStatus(id: entryID, to: "reverted"), "Reverted. Those holdings are off your Portfolio tab.")
         }
         if let c = entry.changes.first, c.field == subsField, case .object(let b) = c.before {
             var next = db
@@ -440,7 +502,7 @@ public enum AskActions {
                 if case .group(let g, let present) = n, present.contains("mod_" + m) { return g.label }; return nil
             }.first
             return "✓ \(label) tab enabled. Find it \(group.map { "under \($0)" } ?? "in the tab bar")."
-        case .notYetOnPhone, .recategorize, .cleanSubscriptions, .addPantry:
+        case .notYetOnPhone, .recategorize, .cleanSubscriptions, .addPantry, .addHoldings:
             return ""
         }
     }
@@ -449,6 +511,9 @@ public enum AskActions {
     public static func diffLine(_ c: FieldChange, cur: String) -> String {
         if c.field == pantryField, case .array(let ids) = c.after {
             return "Smart Shop: \(ids.count) item\(ids.count == 1 ? "" : "s") added"
+        }
+        if c.field == holdingsField, case .array(let ids) = c.after {
+            return "Portfolio: \(ids.count) holding\(ids.count == 1 ? "" : "s") added"
         }
         if c.field == subsField, case .object(let b) = c.before {
             let labels = b.values.compactMap { v -> String? in if case .object(let o) = v { return o["label"]?.stringValue }; return nil }.sorted()

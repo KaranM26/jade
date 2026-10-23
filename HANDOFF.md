@@ -2,18 +2,40 @@
 
 _Last updated: 2026-10-23._
 
-> **■ SESSION WRAP 2026-10-23 — START HERE.** This session: A10 modules + tabs (Money/Invest groups), G1 Plan + D9 pause,
-> G9 Subscriptions, G10 Savings + money tree + bank balances, G2 Smart Shop + receipt learning, G11 Debt page — **W2 done**;
-> Ask actions now 7 of 9 natively (enable_module, clean_subscriptions, add_pantry_items added, all with Undo). Dates in
-> docs fixed (entries said 10-23 on 10-22). 193 tests, all green; every entry below says what was seen vs unit-tested.
-> **Decided:** unbuilt modules get real switches + honest "coming" tabs (Karan); native keeps Put back for subscriptions,
-> refuses Portfolio-on-Free via Ask, keeps receipts on the phone (no `parse-receipt`). **Open for Karan:** the sign-in
-> test (list in STATE below), D8, ONE privacy decision on four context lines the model doesn't get (modules, upcoming,
-> recurring payments, pantry). **Next session: G3 Portfolio (W3)** — 33 web fns, edge `quotes` + `market`; start with
-> `scratchpad/gen_portfolio_vectors.mjs` against `holdingCalc` / `daysHeld` / `sectorSplit` / value-over-time, the same
-> method as every W2 module; Portfolio is Plus-only and the phone has no tier yet, so decide first how it shows on Free
-> (today: hidden + "Plus" in Settings → Modules). Simulator tips: the tool's screenshots lag one action; a SwiftUI Toggle
-> needs a short drag, not a tap.
+> **■ SESSION WRAP 2026-10-23 (second) — START HERE.** This session: **G3 Portfolio done** (W3 begun) + Ask `add_holdings`
+> (F1: 8 of 9). 199 tests green (193 + 6). **Decided (Karan):** Portfolio stays hidden on Free. The phone still has no tier, so
+> `Modules.phoneTier` reads "free" everywhere; a DEBUG build launched with `-jadeTier plus|max` reads that instead (never in
+> release), and `-JadeMarketDemo YES` fills canned market data for the Max-only charts. **Open for Karan:** the sign-in test;
+> D8; ONE privacy decision on now FIVE context lines the model doesn't get (modules, upcoming, recurring payments, pantry,
+> and now `Portfolio (manual tracking)`). **Next:** G7 Watchlist (7 fns, the last Ask action `add_watchlist`, shares
+> `MarketCache`/`MarketAPI`/`sectorSplit` by count), then G4 stock detail (a holding tap opens the edit sheet until then).
+> Simulator: screenshots lag one action; Toggles need a short drag; `xcrun simctl launch booted app.finly.mobile.preview
+> -jadeTier max -JadeMarketDemo YES` (launch arguments only — a plain relaunch is Free again).
+
+> **▶ 2026-10-23: PORTFOLIO (G3 done) + Ask action add_holdings (F1: 8 of 9).** Invest → Portfolio: hero ($ value,
+> P/L badge, Invested / Value / P/L / Holdings), **Return by holding** (`returnBarsHtml`'s one-scale geometry), holdings
+> rows ("3 × $190.50 · paid $150.00 · held 0 days", sparkline on Max, value + P/L), add / edit / delete in one sheet that
+> carries `holdSinceHtml` (Since you bought / Since you added it, held, date, annualised only past a year from a TYPED
+> date + its caveat). Delete also drops unfired price targets on symbols no longer held or watched (`ptCleanupOrphans`, same
+> write). **Max only, as on the web:** Refresh prices (`quotes`), Value over time (dashed "What you paid"), sparklines and the
+> sector donut (`market` history + fundamentals), cached in memory per session; a gate stops asking. `JadeCore/MarketAPI.swift`
+> sends public tickers only — no edge change, nothing to deploy. `JadeCore/Portfolio.swift` checked against
+> `portfolio_vectors.json` (`scratchpad/gen_portfolio_vectors.mjs`: the real JS run **in UTC**; 16 scenarios + 19 held-label
+> cases; 14 mutants fail — three survived the first set, so exactly-8 sectors, exactly-4/5 shared dates and buy_date-over-
+> created_at got their own scenarios). **Web bugs found (noted, native fixed):** (1) `daysHeld` floors two LOCAL midnights,
+> so across a spring-forward it is a day short (Vienna: 2024-03-15 → today says 951, true 952); (2) all holdings down → the
+> bars still say the least-bad one "is doing the most work" (native: "has held up best"); (3) `add_holdings` clamps a missing
+> qty UP to 0.000001 shares (native drops the item); (4) "$-393.00" → native "−$393.00". **Ask add_holdings:** web clamps,
+> refused on Free with "part of Plus… Nothing was changed", on Plus adds + switches the tab on, Undo removes exactly those rows
+> and the switch. **Seen on the simulator** (`-jadeTier max -JadeMarketDemo YES`): Modules shows Portfolio unlocked → on →
+> Invest group (Portfolio | Watchlist); empty-state copy; empty Add → "Please fill symbol, quantity and buy price"; AAPL 3 @
+> $150, now $190.50 → $571.50, +$121.50 (+27.0%), hero $572 / +$122 / +27.0%; value line ends at $572 over dashed $450,
+> "Up $122 on what you paid"; + VWCE 10 @ $98.50, $112.30 → bars AAPL +27.0% / VWCE +14.0%, "Whole portfolio: +18.1%"
+> ((571.5+1123−1435)/1435 = 18.08% ✓), donut Technology 34% $572 / ETFs 66% $1123. Relaunched with NO flags → Portfolio gone,
+> Invest collapses to Watchlist, the rows still in the store. **Not seen:** live quotes / real `market` data (Max account +
+> sign-in), Refresh prices, delete + target cleanup on screen (unit-tested), the Ask action on screen. **Simulator store:**
+> Portfolio + Watchlist on; AAPL and VWCE held. 199 tests.
+> **STATE (2026-10-23, second):** parity 28 done / 16 partial / 12 to do / 1 blocked.
 
 > **▶ 2026-10-23: DEBT MODULE PAGE (G11 done) — W2 complete.** The Debt tab (and Settings → Debts, same screen) now has
 > `renderDebt`'s hero: TOTAL YOU OWE, "N debts" / "all clear", the sub line, Owed / Paid down / Debts (+ "Owed to you" only

@@ -1,0 +1,3207 @@
+{
+ "generatedFrom": "web/app.html holdingCalc..returnBarsHtml (see scratchpad/gen_portfolio_vectors.mjs)",
+ "held": [
+  {
+   "d": 0,
+   "label": "0 days"
+  },
+  {
+   "d": 1,
+   "label": "1 day"
+  },
+  {
+   "d": 2,
+   "label": "2 days"
+  },
+  {
+   "d": 30,
+   "label": "30 days"
+  },
+  {
+   "d": 31,
+   "label": "1 month"
+  },
+  {
+   "d": 45,
+   "label": "1 month"
+  },
+  {
+   "d": 46,
+   "label": "2 months"
+  },
+  {
+   "d": 364,
+   "label": "1 year"
+  },
+  {
+   "d": 365,
+   "label": "1 year"
+  },
+  {
+   "d": 366,
+   "label": "1 year"
+  },
+  {
+   "d": 400,
+   "label": "1y 1m"
+  },
+  {
+   "d": 547,
+   "label": "1y 6m"
+  },
+  {
+   "d": 548,
+   "label": "1y 6m"
+  },
+  {
+   "d": 729,
+   "label": "2 years"
+  },
+  {
+   "d": 730,
+   "label": "2 years"
+  },
+  {
+   "d": 731,
+   "label": "2 years"
+  },
+  {
+   "d": 1000,
+   "label": "2y 9m"
+  },
+  {
+   "d": 1095,
+   "label": "3 years"
+  },
+  {
+   "d": 3650,
+   "label": "10 years"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "empty",
+   "today": "2026-10-23",
+   "holdings": [],
+   "expect": {
+    "holdings": [],
+    "sectors": {
+     "buckets": [],
+     "total": 0,
+     "n": 0,
+     "classified": 0
+    },
+    "watchSectors": {
+     "buckets": [],
+     "total": 0,
+     "n": 0,
+     "classified": 0
+    },
+    "series": null,
+    "bars": "",
+    "spark": {}
+   }
+  },
+  {
+   "name": "one confirmed",
+   "today": "2026-10-23",
+   "holdings": [
+    {
+     "id": "vwce",
+     "symbol": "VWCE",
+     "name": "",
+     "qty": 10,
+     "buy_price": 98.5,
+     "current_price": 112.3,
+     "buy_date": "2024-03-15",
+     "buy_date_confirmed": true
+    }
+   ],
+   "expect": {
+    "holdings": [
+     {
+      "calc": {
+       "val": 1123,
+       "cost": 985,
+       "pl": 138,
+       "plp": 14.01015228426396
+      },
+      "buyDate": "2024-03-15",
+      "confirmed": true,
+      "days": 952,
+      "held": "2y 7m",
+      "cagr": 5.159204672233697,
+      "since": {
+       "basis": "bought",
+       "month": "2024-03",
+       "months_held": 31,
+       "pct": 14
+      }
+     }
+    ],
+    "sectors": {
+     "buckets": [
+      {
+       "label": "Unclassified",
+       "value": 1123,
+       "pct": 100,
+       "color": "--sec-nc"
+      }
+     ],
+     "total": 1123,
+     "n": 1,
+     "classified": 0
+    },
+    "watchSectors": {
+     "buckets": [
+      {
+       "label": "Unclassified",
+       "value": 1,
+       "pct": 100,
+       "color": "--sec-nc"
+      }
+     ],
+     "total": 1,
+     "n": 1,
+     "classified": 0
+    },
+    "series": null,
+    "bars": "",
+    "spark": {}
+   }
+  },
+  {
+   "name": "estimated and text",
+   "today": "2026-10-23",
+   "holdings": [
+    {
+     "id": "aapl",
+     "symbol": "AAPL",
+     "name": "",
+     "qty": "3",
+     "buy_price": "150",
+     "current_price": "190.5",
+     "created_at": "2023-01-10T12:00:00Z"
+    },
+    {
+     "id": "sap.de",
+     "symbol": "SAP.DE",
+     "name": "",
+     "qty": 2,
+     "buy_price": 210,
+     "current_price": 180,
+     "buy_date": "2026-09-30",
+     "buy_date_confirmed": true
+    }
+   ],
+   "expect": {
+    "holdings": [
+     {
+      "calc": {
+       "val": 571.5,
+       "cost": 450,
+       "pl": 121.5,
+       "plp": 27
+      },
+      "buyDate": "2023-01-10",
+      "confirmed": false,
+      "days": 1382,
+      "held": "3y 9m",
+      "cagr": null,
+      "since": {
+       "basis": "added",
+       "month": "2023-01",
+       "months_held": 45,
+       "pct": 27
+      }
+     },
+     {
+      "calc": {
+       "val": 360,
+       "cost": 420,
+       "pl": -60,
+       "plp": -14.285714285714285
+      },
+      "buyDate": "2026-09-30",
+      "confirmed": true,
+      "days": 23,
+      "held": "23 days",
+      "cagr": null,
+      "since": {
+       "basis": "bought",
+       "month": "2026-09",
+       "months_held": 1,
+       "pct": -14.3
+      }
+     }
+    ],
+    "sectors": {
+     "buckets": [
+      {
+       "label": "Unclassified",
+       "value": 931.5,
+       "pct": 100,
+       "color": "--sec-nc"
+      }
+     ],
+     "total": 931.5,
+     "n": 2,
+     "classified": 0
+    },
+    "watchSectors": {
+     "buckets": [
+      {
+       "label": "Unclassified",
+       "value": 2,
+       "pct": 100,
+       "color": "--sec-nc"
+      }
+     ],
+     "total": 2,
+     "n": 2,
+     "classified": 0
+    },
+    "series": null,
+    "bars": {
+     "rows": [
+      {
+       "sym": "AAPL",
+       "zero": 50,
+       "ref": "62.8",
+       "pos": true,
+       "left": "50.0",
+       "width": "49.0",
+       "label": "+27.0%"
+      },
+      {
+       "sym": "SAP.DE",
+       "zero": 50,
+       "ref": "62.8",
+       "pos": false,
+       "left": "24.1",
+       "width": "25.9",
+       "label": "−14.3%"
+      }
+     ],
+     "verdict": "AAPL is doing the most work at +27.0%.",
+     "ref": "Whole portfolio: +7.1%"
+    },
+    "spark": {}
+   }
+  },
+  {
+   "name": "dates edge",
+   "today": "2026-10-23",
+   "holdings": [
+    {
+     "id": "msft",
+     "symbol": "MSFT",
+     "name": "",
+     "qty": 1,
+     "buy_price": 300,
+     "current_price": 420,
+     "buy_date": "2026-11-01",
+     "buy_date_confirmed": true
+    },
+    {
+     "id": "nvda",
+     "symbol": "NVDA",
+     "name": "",
+     "qty": 4,
+     "buy_price": 50,
+     "current_price": 140,
+     "buy_date": "2025-10-24",
+     "buy_date_confirmed": true
+    },
+    {
+     "id": "tsla",
+     "symbol": "TSLA",
+     "name": "",
+     "qty": 2,
+     "buy_price": 250,
+     "current_price": 250,
+     "buy_date": "2025-10-23",
+     "buy_date_confirmed": true
+    },
+    {
+     "id": "xxx",
+     "symbol": "XXX",
+     "name": "",
+     "qty": 5,
+     "buy_price": 10,
+     "current_price": 8,
+     "buy_date": "23/10/2025"
+    }
+   ],
+   "expect": {
+    "holdings": [
+     {
+      "calc": {
+       "val": 420,
+       "cost": 300,
+       "pl": 120,
+       "plp": 40
+      },
+      "buyDate": "2026-11-01",
+      "confirmed": true,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 560,
+       "cost": 200,
+       "pl": 360,
+       "plp": 180
+      },
+      "buyDate": "2025-10-24",
+      "confirmed": true,
+      "days": 364,
+      "held": "1 year",
+      "cagr": null,
+      "since": {
+       "basis": "bought",
+       "month": "2025-10",
+       "months_held": 12,
+       "pct": 180
+      }
+     },
+     {
+      "calc": {
+       "val": 500,
+       "cost": 500,
+       "pl": 0,
+       "plp": 0
+      },
+      "buyDate": "2025-10-23",
+      "confirmed": true,
+      "days": 365,
+      "held": "1 year",
+      "cagr": 0,
+      "since": {
+       "basis": "bought",
+       "month": "2025-10",
+       "months_held": 12,
+       "pct": 0
+      }
+     },
+     {
+      "calc": {
+       "val": 40,
+       "cost": 50,
+       "pl": -10,
+       "plp": -20
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     }
+    ],
+    "sectors": {
+     "buckets": [
+      {
+       "label": "Unclassified",
+       "value": 1520,
+       "pct": 100,
+       "color": "--sec-nc"
+      }
+     ],
+     "total": 1520,
+     "n": 4,
+     "classified": 0
+    },
+    "watchSectors": {
+     "buckets": [
+      {
+       "label": "Unclassified",
+       "value": 4,
+       "pct": 100,
+       "color": "--sec-nc"
+      }
+     ],
+     "total": 4,
+     "n": 4,
+     "classified": 0
+    },
+    "series": null,
+    "bars": {
+     "rows": [
+      {
+       "sym": "NVDA",
+       "zero": 50,
+       "ref": "62.2",
+       "pos": true,
+       "left": "50.0",
+       "width": "49.0",
+       "label": "+180.0%"
+      },
+      {
+       "sym": "MSFT",
+       "zero": 50,
+       "ref": "62.2",
+       "pos": true,
+       "left": "50.0",
+       "width": "10.9",
+       "label": "+40.0%"
+      },
+      {
+       "sym": "TSLA",
+       "zero": 50,
+       "ref": "62.2",
+       "pos": true,
+       "left": "50.0",
+       "width": "0.0",
+       "label": "+0.0%"
+      },
+      {
+       "sym": "XXX",
+       "zero": 50,
+       "ref": "62.2",
+       "pos": false,
+       "left": "44.6",
+       "width": "5.4",
+       "label": "−20.0%"
+      }
+     ],
+     "verdict": "NVDA is doing the most work at +180.0%.",
+     "ref": "Whole portfolio: +44.8%"
+    },
+    "spark": {}
+   }
+  },
+  {
+   "name": "zeros",
+   "today": "2026-10-23",
+   "holdings": [
+    {
+     "id": "gift",
+     "symbol": "GIFT",
+     "name": "",
+     "qty": 10,
+     "buy_price": 0,
+     "current_price": 12,
+     "buy_date": "2020-01-01",
+     "buy_date_confirmed": true
+    },
+    {
+     "id": "bust",
+     "symbol": "BUST",
+     "name": "",
+     "qty": 10,
+     "buy_price": 5,
+     "current_price": 0,
+     "buy_date": "2020-01-01",
+     "buy_date_confirmed": true
+    }
+   ],
+   "expect": {
+    "holdings": [
+     {
+      "calc": {
+       "val": 120,
+       "cost": 0,
+       "pl": 120,
+       "plp": 0
+      },
+      "buyDate": "2020-01-01",
+      "confirmed": true,
+      "days": 2487,
+      "held": "6y 10m",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 0,
+       "cost": 50,
+       "pl": -50,
+       "plp": -100
+      },
+      "buyDate": "2020-01-01",
+      "confirmed": true,
+      "days": 2487,
+      "held": "6y 10m",
+      "cagr": null,
+      "since": {
+       "basis": "bought",
+       "month": "2020-01",
+       "months_held": 82,
+       "pct": -100
+      }
+     }
+    ],
+    "sectors": {
+     "buckets": [
+      {
+       "label": "Unclassified",
+       "value": 120,
+       "pct": 100,
+       "color": "--sec-nc"
+      }
+     ],
+     "total": 120,
+     "n": 1,
+     "classified": 0
+    },
+    "watchSectors": {
+     "buckets": [
+      {
+       "label": "Unclassified",
+       "value": 2,
+       "pct": 100,
+       "color": "--sec-nc"
+      }
+     ],
+     "total": 2,
+     "n": 2,
+     "classified": 0
+    },
+    "series": null,
+    "bars": {
+     "rows": [
+      {
+       "sym": "GIFT",
+       "zero": 50,
+       "ref": "99.0",
+       "pos": true,
+       "left": "50.0",
+       "width": "0.0",
+       "label": "+0.0%"
+      },
+      {
+       "sym": "BUST",
+       "zero": 50,
+       "ref": "99.0",
+       "pos": false,
+       "left": "15.0",
+       "width": "35.0",
+       "label": "−100.0%"
+      }
+     ],
+     "verdict": "GIFT is doing the most work at +0.0%.",
+     "ref": "Whole portfolio: +140.0%"
+    },
+    "spark": {}
+   }
+  },
+  {
+   "name": "all up",
+   "today": "2026-10-23",
+   "holdings": [
+    {
+     "id": "a",
+     "symbol": "A",
+     "name": "",
+     "qty": 1,
+     "buy_price": 100,
+     "current_price": 103
+    },
+    {
+     "id": "b",
+     "symbol": "B",
+     "name": "",
+     "qty": 2,
+     "buy_price": 50,
+     "current_price": 80
+    },
+    {
+     "id": "c",
+     "symbol": "C",
+     "name": "",
+     "qty": 1,
+     "buy_price": 10,
+     "current_price": 10
+    }
+   ],
+   "expect": {
+    "holdings": [
+     {
+      "calc": {
+       "val": 103,
+       "cost": 100,
+       "pl": 3,
+       "plp": 3
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 160,
+       "cost": 100,
+       "pl": 60,
+       "plp": 60
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 10,
+       "cost": 10,
+       "pl": 0,
+       "plp": 0
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     }
+    ],
+    "sectors": {
+     "buckets": [
+      {
+       "label": "Unclassified",
+       "value": 273,
+       "pct": 100,
+       "color": "--sec-nc"
+      }
+     ],
+     "total": 273,
+     "n": 3,
+     "classified": 0
+    },
+    "watchSectors": {
+     "buckets": [
+      {
+       "label": "Unclassified",
+       "value": 3,
+       "pct": 100,
+       "color": "--sec-nc"
+      }
+     ],
+     "total": 3,
+     "n": 3,
+     "classified": 0
+    },
+    "series": null,
+    "bars": {
+     "rows": [
+      {
+       "sym": "B",
+       "zero": 0,
+       "ref": "49.0",
+       "pos": true,
+       "left": "0.0",
+       "width": "98.0",
+       "label": "+60.0%"
+      },
+      {
+       "sym": "A",
+       "zero": 0,
+       "ref": "49.0",
+       "pos": true,
+       "left": "0.0",
+       "width": "4.9",
+       "label": "+3.0%"
+      },
+      {
+       "sym": "C",
+       "zero": 0,
+       "ref": "49.0",
+       "pos": true,
+       "left": "0.0",
+       "width": "0.0",
+       "label": "+0.0%"
+      }
+     ],
+     "verdict": "B is doing the most work at +60.0%.",
+     "ref": "Whole portfolio: +30.0%"
+    },
+    "spark": {}
+   }
+  },
+  {
+   "name": "all down",
+   "today": "2026-10-23",
+   "holdings": [
+    {
+     "id": "d",
+     "symbol": "D",
+     "name": "",
+     "qty": 1,
+     "buy_price": 100,
+     "current_price": 97
+    },
+    {
+     "id": "e",
+     "symbol": "E",
+     "name": "",
+     "qty": 2,
+     "buy_price": 50,
+     "current_price": 20
+    }
+   ],
+   "expect": {
+    "holdings": [
+     {
+      "calc": {
+       "val": 97,
+       "cost": 100,
+       "pl": -3,
+       "plp": -3
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 40,
+       "cost": 100,
+       "pl": -60,
+       "plp": -60
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     }
+    ],
+    "sectors": {
+     "buckets": [
+      {
+       "label": "Unclassified",
+       "value": 137,
+       "pct": 100,
+       "color": "--sec-nc"
+      }
+     ],
+     "total": 137,
+     "n": 2,
+     "classified": 0
+    },
+    "watchSectors": {
+     "buckets": [
+      {
+       "label": "Unclassified",
+       "value": 2,
+       "pct": 100,
+       "color": "--sec-nc"
+      }
+     ],
+     "total": 2,
+     "n": 2,
+     "classified": 0
+    },
+    "series": null,
+    "bars": {
+     "rows": [
+      {
+       "sym": "D",
+       "zero": 100,
+       "ref": "48.5",
+       "pos": false,
+       "left": "95.1",
+       "width": "4.9",
+       "label": "−3.0%"
+      },
+      {
+       "sym": "E",
+       "zero": 100,
+       "ref": "48.5",
+       "pos": false,
+       "left": "2.0",
+       "width": "98.0",
+       "label": "−60.0%"
+      }
+     ],
+     "verdict": "D is doing the most work at −3.0%.",
+     "ref": "Whole portfolio: −31.5%"
+    },
+    "spark": {}
+   }
+  },
+  {
+   "name": "mixed small",
+   "today": "2026-10-23",
+   "holdings": [
+    {
+     "id": "f",
+     "symbol": "F",
+     "name": "",
+     "qty": 1,
+     "buy_price": 100,
+     "current_price": 102
+    },
+    {
+     "id": "g",
+     "symbol": "G",
+     "name": "",
+     "qty": 1,
+     "buy_price": 100,
+     "current_price": 99
+    },
+    {
+     "id": "h",
+     "symbol": "H",
+     "name": "",
+     "qty": 10,
+     "buy_price": 10,
+     "current_price": 10.1
+    }
+   ],
+   "expect": {
+    "holdings": [
+     {
+      "calc": {
+       "val": 102,
+       "cost": 100,
+       "pl": 2,
+       "plp": 2
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 99,
+       "cost": 100,
+       "pl": -1,
+       "plp": -1
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 101,
+       "cost": 100,
+       "pl": 1,
+       "plp": 1
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     }
+    ],
+    "sectors": {
+     "buckets": [
+      {
+       "label": "Unclassified",
+       "value": 302,
+       "pct": 100,
+       "color": "--sec-nc"
+      }
+     ],
+     "total": 302,
+     "n": 3,
+     "classified": 0
+    },
+    "watchSectors": {
+     "buckets": [
+      {
+       "label": "Unclassified",
+       "value": 3,
+       "pct": 100,
+       "color": "--sec-nc"
+      }
+     ],
+     "total": 3,
+     "n": 3,
+     "classified": 0
+    },
+    "series": null,
+    "bars": {
+     "rows": [
+      {
+       "sym": "F",
+       "zero": 50,
+       "ref": "56.5",
+       "pos": true,
+       "left": "50.0",
+       "width": "19.6",
+       "label": "+2.0%"
+      },
+      {
+       "sym": "H",
+       "zero": 50,
+       "ref": "56.5",
+       "pos": true,
+       "left": "50.0",
+       "width": "9.8",
+       "label": "+1.0%"
+      },
+      {
+       "sym": "G",
+       "zero": 50,
+       "ref": "56.5",
+       "pos": false,
+       "left": "40.2",
+       "width": "9.8",
+       "label": "−1.0%"
+      }
+     ],
+     "verdict": "F is doing the most work at +2.0%.",
+     "ref": "Whole portfolio: +0.7%"
+    },
+    "spark": {}
+   }
+  },
+  {
+   "name": "sectors",
+   "today": "2026-10-23",
+   "holdings": [
+    {
+     "id": "aapl",
+     "symbol": "AAPL",
+     "name": "",
+     "qty": 2,
+     "buy_price": 100,
+     "current_price": 200
+    },
+    {
+     "id": "msft",
+     "symbol": "MSFT",
+     "name": "",
+     "qty": 1,
+     "buy_price": 300,
+     "current_price": 400
+    },
+    {
+     "id": "vwce",
+     "symbol": "VWCE",
+     "name": "",
+     "qty": 10,
+     "buy_price": 90,
+     "current_price": 110
+    },
+    {
+     "id": "sap.de",
+     "symbol": "SAP.DE",
+     "name": "",
+     "qty": 2,
+     "buy_price": 200,
+     "current_price": 180
+    },
+    {
+     "id": "xyz",
+     "symbol": "XYZ",
+     "name": "",
+     "qty": 3,
+     "buy_price": 10,
+     "current_price": 10
+    },
+    {
+     "id": "old",
+     "symbol": "OLD",
+     "name": "",
+     "qty": 1,
+     "buy_price": 50,
+     "current_price": 60
+    },
+    {
+     "id": "new",
+     "symbol": "NEW",
+     "name": "",
+     "qty": 1,
+     "buy_price": 5,
+     "current_price": 5
+    },
+    {
+     "id": "fundx",
+     "symbol": "FUNDX",
+     "name": "",
+     "qty": 1,
+     "buy_price": 1,
+     "current_price": 30
+    },
+    {
+     "id": "jnj",
+     "symbol": "JNJ",
+     "name": "",
+     "qty": 1,
+     "buy_price": 150,
+     "current_price": 160
+    },
+    {
+     "id": "zero",
+     "symbol": "ZERO",
+     "name": "",
+     "qty": 0,
+     "buy_price": 1,
+     "current_price": 1
+    }
+   ],
+   "fund": {
+    "AAPL": {
+     "type": "equity",
+     "sector": "TECHNOLOGY"
+    },
+    "MSFT": {
+     "type": "equity",
+     "sector": "technology"
+    },
+    "VWCE": {
+     "type": "etf"
+    },
+    "SAP.DE": {
+     "type": "unsupported"
+    },
+    "XYZ": null,
+    "OLD": {
+     "sector": "ENERGY"
+    },
+    "FUNDX": {
+     "type": "fund"
+    },
+    "JNJ": {
+     "type": "equity",
+     "sector": "HEALTH CARE"
+    },
+    "ZERO": {
+     "type": "equity",
+     "sector": "X"
+    }
+   },
+   "expect": {
+    "holdings": [
+     {
+      "calc": {
+       "val": 400,
+       "cost": 200,
+       "pl": 200,
+       "plp": 100
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 400,
+       "cost": 300,
+       "pl": 100,
+       "plp": 33.33333333333333
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 1100,
+       "cost": 900,
+       "pl": 200,
+       "plp": 22.22222222222222
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 360,
+       "cost": 400,
+       "pl": -40,
+       "plp": -10
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 30,
+       "cost": 30,
+       "pl": 0,
+       "plp": 0
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 60,
+       "cost": 50,
+       "pl": 10,
+       "plp": 20
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 5,
+       "cost": 5,
+       "pl": 0,
+       "plp": 0
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 30,
+       "cost": 1,
+       "pl": 29,
+       "plp": 2900
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 160,
+       "cost": 150,
+       "pl": 10,
+       "plp": 6.666666666666667
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 0,
+       "cost": 0,
+       "pl": 0,
+       "plp": 0
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     }
+    ],
+    "sectors": {
+     "buckets": [
+      {
+       "label": "Technology",
+       "value": 800,
+       "pct": 31.43418467583497,
+       "color": "--sec-1"
+      },
+      {
+       "label": "Health Care",
+       "value": 160,
+       "pct": 6.286836935166994,
+       "color": "--sec-2"
+      },
+      {
+       "label": "Energy",
+       "value": 60,
+       "pct": 2.357563850687623,
+       "color": "--sec-3"
+      },
+      {
+       "label": "ETFs",
+       "value": 1130,
+       "pct": 44.4007858546169,
+       "color": "--sec-etf"
+      },
+      {
+       "label": "Unclassified",
+       "value": 395,
+       "pct": 15.520628683693516,
+       "color": "--sec-nc"
+      }
+     ],
+     "total": 2545,
+     "n": 9,
+     "classified": 6
+    },
+    "watchSectors": {
+     "buckets": [
+      {
+       "label": "Technology",
+       "value": 2,
+       "pct": 20,
+       "color": "--sec-1"
+      },
+      {
+       "label": "Energy",
+       "value": 1,
+       "pct": 10,
+       "color": "--sec-2"
+      },
+      {
+       "label": "Health Care",
+       "value": 1,
+       "pct": 10,
+       "color": "--sec-3"
+      },
+      {
+       "label": "X",
+       "value": 1,
+       "pct": 10,
+       "color": "--sec-4"
+      },
+      {
+       "label": "ETFs",
+       "value": 2,
+       "pct": 20,
+       "color": "--sec-etf"
+      },
+      {
+       "label": "Unclassified",
+       "value": 3,
+       "pct": 30,
+       "color": "--sec-nc"
+      }
+     ],
+     "total": 10,
+     "n": 10,
+     "classified": 7
+    },
+    "series": null,
+    "bars": {
+     "rows": [
+      {
+       "sym": "FUNDX",
+       "zero": 50,
+       "ref": "50.4",
+       "pos": true,
+       "left": "50.0",
+       "width": "49.0",
+       "label": "+2900.0%"
+      },
+      {
+       "sym": "AAPL",
+       "zero": 50,
+       "ref": "50.4",
+       "pos": true,
+       "left": "50.0",
+       "width": "1.7",
+       "label": "+100.0%"
+      },
+      {
+       "sym": "MSFT",
+       "zero": 50,
+       "ref": "50.4",
+       "pos": true,
+       "left": "50.0",
+       "width": "0.6",
+       "label": "+33.3%"
+      },
+      {
+       "sym": "VWCE",
+       "zero": 50,
+       "ref": "50.4",
+       "pos": true,
+       "left": "50.0",
+       "width": "0.4",
+       "label": "+22.2%"
+      },
+      {
+       "sym": "OLD",
+       "zero": 50,
+       "ref": "50.4",
+       "pos": true,
+       "left": "50.0",
+       "width": "0.3",
+       "label": "+20.0%"
+      },
+      {
+       "sym": "JNJ",
+       "zero": 50,
+       "ref": "50.4",
+       "pos": true,
+       "left": "50.0",
+       "width": "0.1",
+       "label": "+6.7%"
+      },
+      {
+       "sym": "XYZ",
+       "zero": 50,
+       "ref": "50.4",
+       "pos": true,
+       "left": "50.0",
+       "width": "0.0",
+       "label": "+0.0%"
+      },
+      {
+       "sym": "NEW",
+       "zero": 50,
+       "ref": "50.4",
+       "pos": true,
+       "left": "50.0",
+       "width": "0.0",
+       "label": "+0.0%"
+      },
+      {
+       "sym": "ZERO",
+       "zero": 50,
+       "ref": "50.4",
+       "pos": true,
+       "left": "50.0",
+       "width": "0.0",
+       "label": "+0.0%"
+      },
+      {
+       "sym": "SAP.DE",
+       "zero": 50,
+       "ref": "50.4",
+       "pos": false,
+       "left": "49.8",
+       "width": "0.2",
+       "label": "−10.0%"
+      }
+     ],
+     "verdict": "FUNDX is doing the most work at +2900.0%.",
+     "ref": "Whole portfolio: +25.0%"
+    },
+    "spark": {}
+   }
+  },
+  {
+   "name": "eight sectors",
+   "today": "2026-10-23",
+   "holdings": [
+    {
+     "id": "a",
+     "symbol": "A",
+     "name": "",
+     "qty": 1,
+     "buy_price": 1,
+     "current_price": 10
+    },
+    {
+     "id": "b",
+     "symbol": "B",
+     "name": "",
+     "qty": 1,
+     "buy_price": 1,
+     "current_price": 11
+    },
+    {
+     "id": "c",
+     "symbol": "C",
+     "name": "",
+     "qty": 1,
+     "buy_price": 1,
+     "current_price": 12
+    },
+    {
+     "id": "d",
+     "symbol": "D",
+     "name": "",
+     "qty": 1,
+     "buy_price": 1,
+     "current_price": 10
+    },
+    {
+     "id": "e",
+     "symbol": "E",
+     "name": "",
+     "qty": 1,
+     "buy_price": 1,
+     "current_price": 11
+    },
+    {
+     "id": "f",
+     "symbol": "F",
+     "name": "",
+     "qty": 1,
+     "buy_price": 1,
+     "current_price": 12
+    },
+    {
+     "id": "g",
+     "symbol": "G",
+     "name": "",
+     "qty": 1,
+     "buy_price": 1,
+     "current_price": 10
+    },
+    {
+     "id": "h",
+     "symbol": "H",
+     "name": "",
+     "qty": 1,
+     "buy_price": 1,
+     "current_price": 11
+    },
+    {
+     "id": "i",
+     "symbol": "I",
+     "name": "",
+     "qty": 1,
+     "buy_price": 1,
+     "current_price": 12
+    }
+   ],
+   "fund": {
+    "A": {
+     "type": "equity",
+     "sector": "sector a & co"
+    },
+    "B": {
+     "type": "equity",
+     "sector": "sector b & co"
+    },
+    "C": {
+     "type": "equity",
+     "sector": "sector c & co"
+    },
+    "D": {
+     "type": "equity",
+     "sector": "sector d & co"
+    },
+    "E": {
+     "type": "equity",
+     "sector": "sector e & co"
+    },
+    "F": {
+     "type": "equity",
+     "sector": "sector f & co"
+    },
+    "G": {
+     "type": "equity",
+     "sector": "sector g & co"
+    },
+    "H": {
+     "type": "equity",
+     "sector": "sector h & co"
+    },
+    "I": {
+     "type": "equity",
+     "sector": "sector i & co"
+    }
+   },
+   "expect": {
+    "holdings": [
+     {
+      "calc": {
+       "val": 10,
+       "cost": 1,
+       "pl": 9,
+       "plp": 900
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 11,
+       "cost": 1,
+       "pl": 10,
+       "plp": 1000
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 12,
+       "cost": 1,
+       "pl": 11,
+       "plp": 1100
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 10,
+       "cost": 1,
+       "pl": 9,
+       "plp": 900
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 11,
+       "cost": 1,
+       "pl": 10,
+       "plp": 1000
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 12,
+       "cost": 1,
+       "pl": 11,
+       "plp": 1100
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 10,
+       "cost": 1,
+       "pl": 9,
+       "plp": 900
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 11,
+       "cost": 1,
+       "pl": 10,
+       "plp": 1000
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 12,
+       "cost": 1,
+       "pl": 11,
+       "plp": 1100
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     }
+    ],
+    "sectors": {
+     "buckets": [
+      {
+       "label": "Sector C & Co",
+       "value": 12,
+       "pct": 12.121212121212121,
+       "color": "--sec-1"
+      },
+      {
+       "label": "Sector F & Co",
+       "value": 12,
+       "pct": 12.121212121212121,
+       "color": "--sec-2"
+      },
+      {
+       "label": "Sector I & Co",
+       "value": 12,
+       "pct": 12.121212121212121,
+       "color": "--sec-3"
+      },
+      {
+       "label": "Sector B & Co",
+       "value": 11,
+       "pct": 11.11111111111111,
+       "color": "--sec-4"
+      },
+      {
+       "label": "Sector E & Co",
+       "value": 11,
+       "pct": 11.11111111111111,
+       "color": "--sec-5"
+      },
+      {
+       "label": "Sector H & Co",
+       "value": 11,
+       "pct": 11.11111111111111,
+       "color": "--sec-6"
+      },
+      {
+       "label": "Sector A & Co",
+       "value": 10,
+       "pct": 10.1010101010101,
+       "color": "--sec-7"
+      },
+      {
+       "label": "Other",
+       "value": 20,
+       "pct": 20.2020202020202,
+       "color": "--sec-8"
+      }
+     ],
+     "total": 99,
+     "n": 9,
+     "classified": 9
+    },
+    "watchSectors": {
+     "buckets": [
+      {
+       "label": "Sector A & Co",
+       "value": 1,
+       "pct": 11.11111111111111,
+       "color": "--sec-1"
+      },
+      {
+       "label": "Sector B & Co",
+       "value": 1,
+       "pct": 11.11111111111111,
+       "color": "--sec-2"
+      },
+      {
+       "label": "Sector C & Co",
+       "value": 1,
+       "pct": 11.11111111111111,
+       "color": "--sec-3"
+      },
+      {
+       "label": "Sector D & Co",
+       "value": 1,
+       "pct": 11.11111111111111,
+       "color": "--sec-4"
+      },
+      {
+       "label": "Sector E & Co",
+       "value": 1,
+       "pct": 11.11111111111111,
+       "color": "--sec-5"
+      },
+      {
+       "label": "Sector F & Co",
+       "value": 1,
+       "pct": 11.11111111111111,
+       "color": "--sec-6"
+      },
+      {
+       "label": "Sector G & Co",
+       "value": 1,
+       "pct": 11.11111111111111,
+       "color": "--sec-7"
+      },
+      {
+       "label": "Other",
+       "value": 2,
+       "pct": 22.22222222222222,
+       "color": "--sec-8"
+      }
+     ],
+     "total": 9,
+     "n": 9,
+     "classified": 9
+    },
+    "series": null,
+    "bars": {
+     "rows": [
+      {
+       "sym": "C",
+       "zero": 0,
+       "ref": "89.1",
+       "pos": true,
+       "left": "0.0",
+       "width": "98.0",
+       "label": "+1100.0%"
+      },
+      {
+       "sym": "F",
+       "zero": 0,
+       "ref": "89.1",
+       "pos": true,
+       "left": "0.0",
+       "width": "98.0",
+       "label": "+1100.0%"
+      },
+      {
+       "sym": "I",
+       "zero": 0,
+       "ref": "89.1",
+       "pos": true,
+       "left": "0.0",
+       "width": "98.0",
+       "label": "+1100.0%"
+      },
+      {
+       "sym": "B",
+       "zero": 0,
+       "ref": "89.1",
+       "pos": true,
+       "left": "0.0",
+       "width": "89.1",
+       "label": "+1000.0%"
+      },
+      {
+       "sym": "E",
+       "zero": 0,
+       "ref": "89.1",
+       "pos": true,
+       "left": "0.0",
+       "width": "89.1",
+       "label": "+1000.0%"
+      },
+      {
+       "sym": "H",
+       "zero": 0,
+       "ref": "89.1",
+       "pos": true,
+       "left": "0.0",
+       "width": "89.1",
+       "label": "+1000.0%"
+      },
+      {
+       "sym": "A",
+       "zero": 0,
+       "ref": "89.1",
+       "pos": true,
+       "left": "0.0",
+       "width": "80.2",
+       "label": "+900.0%"
+      },
+      {
+       "sym": "D",
+       "zero": 0,
+       "ref": "89.1",
+       "pos": true,
+       "left": "0.0",
+       "width": "80.2",
+       "label": "+900.0%"
+      },
+      {
+       "sym": "G",
+       "zero": 0,
+       "ref": "89.1",
+       "pos": true,
+       "left": "0.0",
+       "width": "80.2",
+       "label": "+900.0%"
+      }
+     ],
+     "verdict": "C is doing the most work at +1100.0%.",
+     "ref": "Whole portfolio: +1000.0%"
+    },
+    "spark": {}
+   }
+  },
+  {
+   "name": "series",
+   "today": "2026-10-23",
+   "holdings": [
+    {
+     "id": "a",
+     "symbol": "A",
+     "name": "",
+     "qty": 2,
+     "buy_price": 10,
+     "current_price": 12
+    },
+    {
+     "id": "b",
+     "symbol": "B",
+     "name": "",
+     "qty": 1,
+     "buy_price": 100,
+     "current_price": 90
+    },
+    {
+     "id": "c",
+     "symbol": "C",
+     "name": "",
+     "qty": 3,
+     "buy_price": 5,
+     "current_price": 6
+    }
+   ],
+   "series": {
+    "A": [
+     {
+      "d": "2026-07-01",
+      "c": 10
+     },
+     {
+      "d": "2026-07-02",
+      "c": 11
+     },
+     {
+      "d": "2026-07-03",
+      "c": 12
+     },
+     {
+      "d": "2026-07-04",
+      "c": 11.5
+     },
+     {
+      "d": "2026-07-05",
+      "c": 12
+     },
+     {
+      "d": "2026-07-06",
+      "c": 12.5
+     },
+     {
+      "d": "2026-07-07",
+      "c": 13
+     }
+    ],
+    "B": [
+     {
+      "d": "2026-07-02",
+      "c": 80
+     },
+     {
+      "d": "2026-07-03",
+      "c": 82
+     },
+     {
+      "d": "2026-07-04",
+      "c": 84
+     },
+     {
+      "d": "2026-07-05",
+      "c": 86
+     },
+     {
+      "d": "2026-07-06",
+      "c": 88
+     },
+     {
+      "d": "2026-07-07",
+      "c": 90
+     },
+     {
+      "d": "2026-07-08",
+      "c": 92
+     },
+     {
+      "d": "2026-07-09",
+      "c": 94
+     }
+    ],
+    "C": [
+     {
+      "d": "2026-07-01",
+      "c": 5
+     }
+    ]
+   },
+   "expect": {
+    "holdings": [
+     {
+      "calc": {
+       "val": 24,
+       "cost": 20,
+       "pl": 4,
+       "plp": 20
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 90,
+       "cost": 100,
+       "pl": -10,
+       "plp": -10
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 18,
+       "cost": 15,
+       "pl": 3,
+       "plp": 20
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     }
+    ],
+    "sectors": {
+     "buckets": [
+      {
+       "label": "Unclassified",
+       "value": 132,
+       "pct": 100,
+       "color": "--sec-nc"
+      }
+     ],
+     "total": 132,
+     "n": 3,
+     "classified": 0
+    },
+    "watchSectors": {
+     "buckets": [
+      {
+       "label": "Unclassified",
+       "value": 3,
+       "pct": 100,
+       "color": "--sec-nc"
+      }
+     ],
+     "total": 3,
+     "n": 3,
+     "classified": 0
+    },
+    "series": {
+     "dates": [
+      "2026-07-02",
+      "2026-07-03",
+      "2026-07-04",
+      "2026-07-05",
+      "2026-07-06",
+      "2026-07-07"
+     ],
+     "vals": [
+      120,
+      124,
+      125,
+      128,
+      131,
+      134
+     ]
+    },
+    "bars": {
+     "rows": [
+      {
+       "sym": "A",
+       "zero": 50,
+       "ref": "44.6",
+       "pos": true,
+       "left": "50.0",
+       "width": "49.0",
+       "label": "+20.0%"
+      },
+      {
+       "sym": "C",
+       "zero": 50,
+       "ref": "44.6",
+       "pos": true,
+       "left": "50.0",
+       "width": "49.0",
+       "label": "+20.0%"
+      },
+      {
+       "sym": "B",
+       "zero": 50,
+       "ref": "44.6",
+       "pos": false,
+       "left": "25.5",
+       "width": "24.5",
+       "label": "−10.0%"
+      }
+     ],
+     "verdict": "A is doing the most work at +20.0%.",
+     "ref": "Whole portfolio: −2.2%"
+    },
+    "spark": {
+     "A": "--pos",
+     "B": "--pos",
+     "C": "--ink-3"
+    }
+   }
+  },
+  {
+   "name": "series too short",
+   "today": "2026-10-23",
+   "holdings": [
+    {
+     "id": "a",
+     "symbol": "A",
+     "name": "",
+     "qty": 2,
+     "buy_price": 10,
+     "current_price": 12
+    },
+    {
+     "id": "b",
+     "symbol": "B",
+     "name": "",
+     "qty": 1,
+     "buy_price": 100,
+     "current_price": 90
+    }
+   ],
+   "series": {
+    "A": [
+     {
+      "d": "2026-07-01",
+      "c": 10
+     },
+     {
+      "d": "2026-07-02",
+      "c": 11
+     },
+     {
+      "d": "2026-07-03",
+      "c": 12
+     },
+     {
+      "d": "2026-07-04",
+      "c": 11.5
+     },
+     {
+      "d": "2026-07-05",
+      "c": 12
+     }
+    ],
+    "B": [
+     {
+      "d": "2026-07-03",
+      "c": 80
+     },
+     {
+      "d": "2026-07-04",
+      "c": 82
+     },
+     {
+      "d": "2026-07-05",
+      "c": 84
+     },
+     {
+      "d": "2026-07-06",
+      "c": 86
+     },
+     {
+      "d": "2026-07-07",
+      "c": 88
+     }
+    ]
+   },
+   "expect": {
+    "holdings": [
+     {
+      "calc": {
+       "val": 24,
+       "cost": 20,
+       "pl": 4,
+       "plp": 20
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 90,
+       "cost": 100,
+       "pl": -10,
+       "plp": -10
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     }
+    ],
+    "sectors": {
+     "buckets": [
+      {
+       "label": "Unclassified",
+       "value": 114,
+       "pct": 100,
+       "color": "--sec-nc"
+      }
+     ],
+     "total": 114,
+     "n": 2,
+     "classified": 0
+    },
+    "watchSectors": {
+     "buckets": [
+      {
+       "label": "Unclassified",
+       "value": 2,
+       "pct": 100,
+       "color": "--sec-nc"
+      }
+     ],
+     "total": 2,
+     "n": 2,
+     "classified": 0
+    },
+    "series": null,
+    "bars": {
+     "rows": [
+      {
+       "sym": "A",
+       "zero": 50,
+       "ref": "37.8",
+       "pos": true,
+       "left": "50.0",
+       "width": "49.0",
+       "label": "+20.0%"
+      },
+      {
+       "sym": "B",
+       "zero": 50,
+       "ref": "37.8",
+       "pos": false,
+       "left": "25.5",
+       "width": "24.5",
+       "label": "−10.0%"
+      }
+     ],
+     "verdict": "A is doing the most work at +20.0%.",
+     "ref": "Whole portfolio: −5.0%"
+    },
+    "spark": {
+     "A": "--pos",
+     "B": "--pos"
+    }
+   }
+  },
+  {
+   "name": "eight exactly",
+   "today": "2026-10-23",
+   "holdings": [
+    {
+     "id": "a",
+     "symbol": "A",
+     "name": "",
+     "qty": 1,
+     "buy_price": 1,
+     "current_price": 20
+    },
+    {
+     "id": "b",
+     "symbol": "B",
+     "name": "",
+     "qty": 1,
+     "buy_price": 1,
+     "current_price": 19
+    },
+    {
+     "id": "c",
+     "symbol": "C",
+     "name": "",
+     "qty": 1,
+     "buy_price": 1,
+     "current_price": 18
+    },
+    {
+     "id": "d",
+     "symbol": "D",
+     "name": "",
+     "qty": 1,
+     "buy_price": 1,
+     "current_price": 17
+    },
+    {
+     "id": "e",
+     "symbol": "E",
+     "name": "",
+     "qty": 1,
+     "buy_price": 1,
+     "current_price": 16
+    },
+    {
+     "id": "f",
+     "symbol": "F",
+     "name": "",
+     "qty": 1,
+     "buy_price": 1,
+     "current_price": 15
+    },
+    {
+     "id": "g",
+     "symbol": "G",
+     "name": "",
+     "qty": 1,
+     "buy_price": 1,
+     "current_price": 14
+    },
+    {
+     "id": "h",
+     "symbol": "H",
+     "name": "",
+     "qty": 1,
+     "buy_price": 1,
+     "current_price": 13
+    }
+   ],
+   "fund": {
+    "A": {
+     "type": "equity",
+     "sector": "SA"
+    },
+    "B": {
+     "type": "equity",
+     "sector": "SB"
+    },
+    "C": {
+     "type": "equity",
+     "sector": "SC"
+    },
+    "D": {
+     "type": "equity",
+     "sector": "SD"
+    },
+    "E": {
+     "type": "equity",
+     "sector": "SE"
+    },
+    "F": {
+     "type": "equity",
+     "sector": "SF"
+    },
+    "G": {
+     "type": "equity",
+     "sector": "SG"
+    },
+    "H": {
+     "type": "equity",
+     "sector": "SH"
+    }
+   },
+   "expect": {
+    "holdings": [
+     {
+      "calc": {
+       "val": 20,
+       "cost": 1,
+       "pl": 19,
+       "plp": 1900
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 19,
+       "cost": 1,
+       "pl": 18,
+       "plp": 1800
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 18,
+       "cost": 1,
+       "pl": 17,
+       "plp": 1700
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 17,
+       "cost": 1,
+       "pl": 16,
+       "plp": 1600
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 16,
+       "cost": 1,
+       "pl": 15,
+       "plp": 1500
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 15,
+       "cost": 1,
+       "pl": 14,
+       "plp": 1400
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 14,
+       "cost": 1,
+       "pl": 13,
+       "plp": 1300
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 13,
+       "cost": 1,
+       "pl": 12,
+       "plp": 1200
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     }
+    ],
+    "sectors": {
+     "buckets": [
+      {
+       "label": "Sa",
+       "value": 20,
+       "pct": 15.151515151515152,
+       "color": "--sec-1"
+      },
+      {
+       "label": "Sb",
+       "value": 19,
+       "pct": 14.393939393939394,
+       "color": "--sec-2"
+      },
+      {
+       "label": "Sc",
+       "value": 18,
+       "pct": 13.636363636363635,
+       "color": "--sec-3"
+      },
+      {
+       "label": "Sd",
+       "value": 17,
+       "pct": 12.878787878787879,
+       "color": "--sec-4"
+      },
+      {
+       "label": "Se",
+       "value": 16,
+       "pct": 12.121212121212121,
+       "color": "--sec-5"
+      },
+      {
+       "label": "Sf",
+       "value": 15,
+       "pct": 11.363636363636363,
+       "color": "--sec-6"
+      },
+      {
+       "label": "Sg",
+       "value": 14,
+       "pct": 10.606060606060606,
+       "color": "--sec-7"
+      },
+      {
+       "label": "Other",
+       "value": 13,
+       "pct": 9.848484848484848,
+       "color": "--sec-8"
+      }
+     ],
+     "total": 132,
+     "n": 8,
+     "classified": 8
+    },
+    "watchSectors": {
+     "buckets": [
+      {
+       "label": "Sa",
+       "value": 1,
+       "pct": 12.5,
+       "color": "--sec-1"
+      },
+      {
+       "label": "Sb",
+       "value": 1,
+       "pct": 12.5,
+       "color": "--sec-2"
+      },
+      {
+       "label": "Sc",
+       "value": 1,
+       "pct": 12.5,
+       "color": "--sec-3"
+      },
+      {
+       "label": "Sd",
+       "value": 1,
+       "pct": 12.5,
+       "color": "--sec-4"
+      },
+      {
+       "label": "Se",
+       "value": 1,
+       "pct": 12.5,
+       "color": "--sec-5"
+      },
+      {
+       "label": "Sf",
+       "value": 1,
+       "pct": 12.5,
+       "color": "--sec-6"
+      },
+      {
+       "label": "Sg",
+       "value": 1,
+       "pct": 12.5,
+       "color": "--sec-7"
+      },
+      {
+       "label": "Other",
+       "value": 1,
+       "pct": 12.5,
+       "color": "--sec-8"
+      }
+     ],
+     "total": 8,
+     "n": 8,
+     "classified": 8
+    },
+    "series": null,
+    "bars": {
+     "rows": [
+      {
+       "sym": "A",
+       "zero": 0,
+       "ref": "79.9",
+       "pos": true,
+       "left": "0.0",
+       "width": "98.0",
+       "label": "+1900.0%"
+      },
+      {
+       "sym": "B",
+       "zero": 0,
+       "ref": "79.9",
+       "pos": true,
+       "left": "0.0",
+       "width": "92.8",
+       "label": "+1800.0%"
+      },
+      {
+       "sym": "C",
+       "zero": 0,
+       "ref": "79.9",
+       "pos": true,
+       "left": "0.0",
+       "width": "87.7",
+       "label": "+1700.0%"
+      },
+      {
+       "sym": "D",
+       "zero": 0,
+       "ref": "79.9",
+       "pos": true,
+       "left": "0.0",
+       "width": "82.5",
+       "label": "+1600.0%"
+      },
+      {
+       "sym": "E",
+       "zero": 0,
+       "ref": "79.9",
+       "pos": true,
+       "left": "0.0",
+       "width": "77.4",
+       "label": "+1500.0%"
+      },
+      {
+       "sym": "F",
+       "zero": 0,
+       "ref": "79.9",
+       "pos": true,
+       "left": "0.0",
+       "width": "72.2",
+       "label": "+1400.0%"
+      },
+      {
+       "sym": "G",
+       "zero": 0,
+       "ref": "79.9",
+       "pos": true,
+       "left": "0.0",
+       "width": "67.1",
+       "label": "+1300.0%"
+      },
+      {
+       "sym": "H",
+       "zero": 0,
+       "ref": "79.9",
+       "pos": true,
+       "left": "0.0",
+       "width": "61.9",
+       "label": "+1200.0%"
+      }
+     ],
+     "verdict": "A is doing the most work at +1900.0%.",
+     "ref": "Whole portfolio: +1550.0%"
+    },
+    "spark": {}
+   }
+  },
+  {
+   "name": "series four",
+   "today": "2026-10-23",
+   "holdings": [
+    {
+     "id": "a",
+     "symbol": "A",
+     "name": "",
+     "qty": 2,
+     "buy_price": 10,
+     "current_price": 12
+    },
+    {
+     "id": "b",
+     "symbol": "B",
+     "name": "",
+     "qty": 1,
+     "buy_price": 100,
+     "current_price": 90
+    }
+   ],
+   "series": {
+    "A": [
+     {
+      "d": "2026-07-01",
+      "c": 10
+     },
+     {
+      "d": "2026-07-02",
+      "c": 11
+     },
+     {
+      "d": "2026-07-03",
+      "c": 12
+     },
+     {
+      "d": "2026-07-04",
+      "c": 11.5
+     },
+     {
+      "d": "2026-07-05",
+      "c": 12
+     }
+    ],
+    "B": [
+     {
+      "d": "2026-07-02",
+      "c": 80
+     },
+     {
+      "d": "2026-07-03",
+      "c": 82
+     },
+     {
+      "d": "2026-07-04",
+      "c": 84
+     },
+     {
+      "d": "2026-07-05",
+      "c": 86
+     },
+     {
+      "d": "2026-07-06",
+      "c": 88
+     }
+    ]
+   },
+   "expect": {
+    "holdings": [
+     {
+      "calc": {
+       "val": 24,
+       "cost": 20,
+       "pl": 4,
+       "plp": 20
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 90,
+       "cost": 100,
+       "pl": -10,
+       "plp": -10
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     }
+    ],
+    "sectors": {
+     "buckets": [
+      {
+       "label": "Unclassified",
+       "value": 114,
+       "pct": 100,
+       "color": "--sec-nc"
+      }
+     ],
+     "total": 114,
+     "n": 2,
+     "classified": 0
+    },
+    "watchSectors": {
+     "buckets": [
+      {
+       "label": "Unclassified",
+       "value": 2,
+       "pct": 100,
+       "color": "--sec-nc"
+      }
+     ],
+     "total": 2,
+     "n": 2,
+     "classified": 0
+    },
+    "series": null,
+    "bars": {
+     "rows": [
+      {
+       "sym": "A",
+       "zero": 50,
+       "ref": "37.8",
+       "pos": true,
+       "left": "50.0",
+       "width": "49.0",
+       "label": "+20.0%"
+      },
+      {
+       "sym": "B",
+       "zero": 50,
+       "ref": "37.8",
+       "pos": false,
+       "left": "25.5",
+       "width": "24.5",
+       "label": "−10.0%"
+      }
+     ],
+     "verdict": "A is doing the most work at +20.0%.",
+     "ref": "Whole portfolio: −5.0%"
+    },
+    "spark": {
+     "A": "--pos",
+     "B": "--pos"
+    }
+   }
+  },
+  {
+   "name": "series five",
+   "today": "2026-10-23",
+   "holdings": [
+    {
+     "id": "a",
+     "symbol": "A",
+     "name": "",
+     "qty": 2,
+     "buy_price": 10,
+     "current_price": 12
+    },
+    {
+     "id": "b",
+     "symbol": "B",
+     "name": "",
+     "qty": 1,
+     "buy_price": 100,
+     "current_price": 90
+    }
+   ],
+   "series": {
+    "A": [
+     {
+      "d": "2026-07-01",
+      "c": 10
+     },
+     {
+      "d": "2026-07-02",
+      "c": 11
+     },
+     {
+      "d": "2026-07-03",
+      "c": 12
+     },
+     {
+      "d": "2026-07-04",
+      "c": 11.5
+     },
+     {
+      "d": "2026-07-05",
+      "c": 12
+     },
+     {
+      "d": "2026-07-06",
+      "c": 13
+     }
+    ],
+    "B": [
+     {
+      "d": "2026-07-02",
+      "c": 80
+     },
+     {
+      "d": "2026-07-03",
+      "c": 82
+     },
+     {
+      "d": "2026-07-04",
+      "c": 84
+     },
+     {
+      "d": "2026-07-05",
+      "c": 86
+     },
+     {
+      "d": "2026-07-06",
+      "c": 88
+     }
+    ]
+   },
+   "expect": {
+    "holdings": [
+     {
+      "calc": {
+       "val": 24,
+       "cost": 20,
+       "pl": 4,
+       "plp": 20
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     },
+     {
+      "calc": {
+       "val": 90,
+       "cost": 100,
+       "pl": -10,
+       "plp": -10
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     }
+    ],
+    "sectors": {
+     "buckets": [
+      {
+       "label": "Unclassified",
+       "value": 114,
+       "pct": 100,
+       "color": "--sec-nc"
+      }
+     ],
+     "total": 114,
+     "n": 2,
+     "classified": 0
+    },
+    "watchSectors": {
+     "buckets": [
+      {
+       "label": "Unclassified",
+       "value": 2,
+       "pct": 100,
+       "color": "--sec-nc"
+      }
+     ],
+     "total": 2,
+     "n": 2,
+     "classified": 0
+    },
+    "series": {
+     "dates": [
+      "2026-07-02",
+      "2026-07-03",
+      "2026-07-04",
+      "2026-07-05",
+      "2026-07-06"
+     ],
+     "vals": [
+      102,
+      106,
+      107,
+      110,
+      114
+     ]
+    },
+    "bars": {
+     "rows": [
+      {
+       "sym": "A",
+       "zero": 50,
+       "ref": "37.8",
+       "pos": true,
+       "left": "50.0",
+       "width": "49.0",
+       "label": "+20.0%"
+      },
+      {
+       "sym": "B",
+       "zero": 50,
+       "ref": "37.8",
+       "pos": false,
+       "left": "25.5",
+       "width": "24.5",
+       "label": "−10.0%"
+      }
+     ],
+     "verdict": "A is doing the most work at +20.0%.",
+     "ref": "Whole portfolio: −5.0%"
+    },
+    "spark": {
+     "A": "--pos",
+     "B": "--pos"
+    }
+   }
+  },
+  {
+   "name": "date precedence",
+   "today": "2026-10-23",
+   "holdings": [
+    {
+     "id": "p",
+     "symbol": "P",
+     "name": "",
+     "qty": 1,
+     "buy_price": 10,
+     "current_price": 20,
+     "buy_date": "2022-05-05",
+     "buy_date_confirmed": true,
+     "created_at": "2026-01-01T09:00:00Z"
+    },
+    {
+     "id": "q",
+     "symbol": "Q",
+     "name": "",
+     "qty": 1,
+     "buy_price": 10,
+     "current_price": 20,
+     "buy_date": "2022-05-05",
+     "created_at": "2026-01-01T09:00:00Z"
+    },
+    {
+     "id": "r",
+     "symbol": "R",
+     "name": "",
+     "qty": 1,
+     "buy_price": 10,
+     "current_price": 20,
+     "buy_date": "",
+     "buy_date_confirmed": true,
+     "created_at": "2026-01-01T09:00:00Z"
+    }
+   ],
+   "expect": {
+    "holdings": [
+     {
+      "calc": {
+       "val": 20,
+       "cost": 10,
+       "pl": 10,
+       "plp": 100
+      },
+      "buyDate": "2022-05-05",
+      "confirmed": true,
+      "days": 1632,
+      "held": "4y 6m",
+      "cagr": 16.780965752560096,
+      "since": {
+       "basis": "bought",
+       "month": "2022-05",
+       "months_held": 54,
+       "pct": 100
+      }
+     },
+     {
+      "calc": {
+       "val": 20,
+       "cost": 10,
+       "pl": 10,
+       "plp": 100
+      },
+      "buyDate": "2022-05-05",
+      "confirmed": false,
+      "days": 1632,
+      "held": "4y 6m",
+      "cagr": null,
+      "since": {
+       "basis": "added",
+       "month": "2022-05",
+       "months_held": 54,
+       "pct": 100
+      }
+     },
+     {
+      "calc": {
+       "val": 20,
+       "cost": 10,
+       "pl": 10,
+       "plp": 100
+      },
+      "buyDate": "2026-01-01",
+      "confirmed": false,
+      "days": 295,
+      "held": "10 months",
+      "cagr": null,
+      "since": {
+       "basis": "added",
+       "month": "2026-01",
+       "months_held": 10,
+       "pct": 100
+      }
+     }
+    ],
+    "sectors": {
+     "buckets": [
+      {
+       "label": "Unclassified",
+       "value": 60,
+       "pct": 100,
+       "color": "--sec-nc"
+      }
+     ],
+     "total": 60,
+     "n": 3,
+     "classified": 0
+    },
+    "watchSectors": {
+     "buckets": [
+      {
+       "label": "Unclassified",
+       "value": 3,
+       "pct": 100,
+       "color": "--sec-nc"
+      }
+     ],
+     "total": 3,
+     "n": 3,
+     "classified": 0
+    },
+    "series": null,
+    "bars": {
+     "rows": [
+      {
+       "sym": "P",
+       "zero": 0,
+       "ref": "98.0",
+       "pos": true,
+       "left": "0.0",
+       "width": "98.0",
+       "label": "+100.0%"
+      },
+      {
+       "sym": "Q",
+       "zero": 0,
+       "ref": "98.0",
+       "pos": true,
+       "left": "0.0",
+       "width": "98.0",
+       "label": "+100.0%"
+      },
+      {
+       "sym": "R",
+       "zero": 0,
+       "ref": "98.0",
+       "pos": true,
+       "left": "0.0",
+       "width": "98.0",
+       "label": "+100.0%"
+      }
+     ],
+     "verdict": "P is doing the most work at +100.0%.",
+     "ref": "Whole portfolio: +100.0%"
+    },
+    "spark": {}
+   }
+  },
+  {
+   "name": "series none",
+   "today": "2026-10-23",
+   "holdings": [
+    {
+     "id": "a",
+     "symbol": "A",
+     "name": "",
+     "qty": 2,
+     "buy_price": 10,
+     "current_price": 12
+    }
+   ],
+   "series": {
+    "A": []
+   },
+   "expect": {
+    "holdings": [
+     {
+      "calc": {
+       "val": 24,
+       "cost": 20,
+       "pl": 4,
+       "plp": 20
+      },
+      "buyDate": null,
+      "confirmed": false,
+      "days": null,
+      "held": "",
+      "cagr": null,
+      "since": null
+     }
+    ],
+    "sectors": {
+     "buckets": [
+      {
+       "label": "Unclassified",
+       "value": 24,
+       "pct": 100,
+       "color": "--sec-nc"
+      }
+     ],
+     "total": 24,
+     "n": 1,
+     "classified": 0
+    },
+    "watchSectors": {
+     "buckets": [
+      {
+       "label": "Unclassified",
+       "value": 1,
+       "pct": 100,
+       "color": "--sec-nc"
+      }
+     ],
+     "total": 1,
+     "n": 1,
+     "classified": 0
+    },
+    "series": null,
+    "bars": "",
+    "spark": {
+     "A": "--ink-3"
+    }
+   }
+  }
+ ]
+}
