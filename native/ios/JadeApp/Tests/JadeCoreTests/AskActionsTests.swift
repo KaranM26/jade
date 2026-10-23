@@ -40,7 +40,7 @@ struct AskActionsTests {
         #expect(AIAction.parse("Just prose.", currency: "€") == nil)
         #expect(AIAction.parse("```json\n{not json\n```", currency: "€") == nil)
         #expect(AIAction.parse(Self.reply(#"{"action":"launch_rocket"}"#), currency: "€") == nil)
-        #expect(AIAction.parse(Self.reply(#"{"action":"add_watchlist","items":[]}"#), currency: "€") == .notYetOnPhone("add_watchlist"))
+        #expect(AIAction.parse(Self.reply(#"{"action":"add_watchlist","items":[]}"#), currency: "€") == nil)
         #expect(AIAction.parse(Self.reply(#"{"action":"add_holdings","items":[]}"#), currency: "€") == nil)
         // native now, and like the web an empty list is nothing to do
         #expect(AIAction.parse(Self.reply(#"{"action":"add_pantry_items","items":[]}"#), currency: "€") == nil)

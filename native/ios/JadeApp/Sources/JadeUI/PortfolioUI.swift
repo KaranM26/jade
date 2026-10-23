@@ -24,6 +24,8 @@ final class MarketCache {
     static let shared = MarketCache()
     var series: [String: [Portfolio.Close]] = [:]
     var fund: [String: Portfolio.Fundamentals] = [:]
+    /// `WATCH_QUOTES`: the watchlist's last live quotes (price and day change), never stored.
+    var quotes: [String: Quote] = [:]
     private(set) var gated = false
     private var asking = Set<String>()
 

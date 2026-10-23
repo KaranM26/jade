@@ -105,6 +105,11 @@ public struct HoldingDraft: Equatable, Sendable {
     public let qty, buyPrice, currentPrice: Double
 }
 
+/// One watchlist entry as the model asked for it, after the guardrails.
+public struct WatchDraft: Equatable, Sendable {
+    public let symbol, name, note: String
+}
+
 /// One field Jade changed, as it was and as it became.
 public struct FieldChange: Codable, Equatable, Sendable {
     public let field: String
@@ -140,10 +145,12 @@ public enum AIAction: Equatable, Sendable {
     case addPantry([PantryDraft])
     /// Action 3: holdings onto the Portfolio tab (already clamped).
     case addHoldings([HoldingDraft])
+    /// Action 6: instruments onto the Watchlist tab (already clamped).
+    case addWatchlist([WatchDraft])
     /// A real web action this build cannot run yet. Named in the thread.
     case notYetOnPhone(String)
 
-    static let webOnly: Set<String> = ["add_watchlist"]
+    static let webOnly: Set<String> = []
 
     /// `runAIActions()`'s front half: the first ```json block, parsed and
     /// clamped. nil means "nothing to do" — no block, bad JSON, an unknown
@@ -194,6 +201,15 @@ public enum AIAction: Equatable, Sendable {
                                     currentPrice: max(0, cur != 0 ? cur : buy))
             }
             return items.isEmpty ? nil : .addHoldings(items)
+        case "add_watchlist":
+            // the web's guardrails: 10 items, symbol upper-cased to 8, name to 80, note to 300
+            guard case .array(let list)? = a["items"] else { return nil }
+            let items = list.prefix(10).compactMap { e -> WatchDraft? in
+                guard case .object(let o) = e else { return nil }
+                let sym = jsString(o["symbol"]).trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+                return sym.isEmpty ? nil : WatchDraft(symbol: sym, name: jsString(o["name"]), note: jsString(o["note"]))
+            }
+            return items.isEmpty ? nil : .addWatchlist(items)
         case "clean_subscriptions":
             // the web's `Array.isArray(a.exclude)`, first 20
             guard case .array(let list)? = a["exclude"] else { return nil }
@@ -285,6 +301,8 @@ public enum AskActions {
             return try addPantry(items, question: question, db: db, now: now, today: today)
         case .addHoldings(let items):
             return try addHoldings(items, question: question, db: db, now: now, tier: tier)
+        case .addWatchlist(let items):
+            return try addWatchlist(items, question: question, db: db, now: now)
         case .enableModule(let m):
             let label = Modules.info(m)?.label ?? m
             if db.profile != nil, db.enabledModules.contains(m) { return Outcome(db: db, entry: nil, note: "The \(label) tab is already on.") }
@@ -404,6 +422,36 @@ public enum AskActions {
                        note: "✓ Added \(n) holding\(n == 1 ? "" : "s") to your Portfolio tab: \(items.map(\.symbol).joined(separator: ", ")).\(switched) Find it \(group ? "under Invest" : "in the tab bar").")
     }
 
+    /// The field that marks a Watchlist add (its `before` maps each symbol that was already on
+    /// the list to its old name and note; its `after` is the ids touched).
+    static let watchField = "watchlist:added"
+
+    /// Action 6. Each item is an upsert by symbol, as on the web; the tab is switched on if off.
+    /// Undo removes what was new and gives an existing entry its old name and note back.
+    static func addWatchlist(_ items: [WatchDraft], question: String, db: JadeDB, now: Date) throws -> Outcome {
+        guard db.profile != nil else { return Outcome(db: db, entry: nil, note: "There is no budget on this phone yet, so nothing was changed.") }
+        var next = db, ids: [String] = [], added: [String] = []
+        var before: [String: JSONValue] = [:]
+        for i in items {
+            if let old = next.watchlist.first(where: { $0.key == String(i.symbol.prefix(8)) }), before[old.id] == nil {
+                before[old.id] = .object(["name": .string(old.name), "note": .string(old.note)])
+            }
+            guard let made = try next.savingWatch(symbol: i.symbol, name: i.name, note: i.note, now: now) else { continue }
+            next = made.db
+            if !ids.contains(made.id) { ids.append(made.id); added.append(String(i.symbol.prefix(8))) }
+        }
+        guard !ids.isEmpty else { return Outcome(db: db, entry: nil, note: "Nothing was added.") }
+        var changes = [FieldChange(field: watchField, before: .object(before), after: .array(ids.map(JSONValue.string)))]
+        if !db.enabledModules.contains("watchlist") {
+            let b = db.profileValues(["enabled_modules"])["enabled_modules"] ?? .null
+            next = try next.settingModule("watchlist", on: true)
+            changes.append(FieldChange(field: "enabled_modules", before: b, after: next.profileValues(["enabled_modules"])["enabled_modules"] ?? .null))
+        }
+        let row = AILogEntry(id: UUID().uuidString.lowercased(), createdAt: JadeDB.isoNow(now), question: String(question.prefix(300)),
+                             changes: changes, status: "applied")
+        return Outcome(db: try next.appendingAILog(row), entry: row, note: "✓ Added to your Watchlist tab: \(added.joined(separator: ", ")).")
+    }
+
     /// The field that marks a Subscriptions clean-up in `ai_log` (its `before` is each key's old status).
     static let subsField = "subscriptions:excluded"
 
@@ -443,6 +491,24 @@ public enum AskActions {
             for f in entry.changes.dropFirst() { fields[f.field] = f.before }
             if !fields.isEmpty { next = try next.settingProfileFields(fields) }
             return (try next.settingAILogStatus(id: entryID, to: "reverted"), "Reverted. Those items are off your Smart Shop list.")
+        }
+        if let c = entry.changes.first, c.field == watchField, case .array(let ids) = c.after, case .object(let before) = c.before {
+            let fresh = ids.compactMap(\.stringValue).filter { before[$0] == nil }
+            var next = try db.removingWatch(ids: fresh).db
+            for (id, v) in before {
+                guard case .object(let o) = v else { continue }
+                next = try JadeDB(plaintext: StoreWrite.apply(to: next.plaintext) { root in
+                    var t = JadeDB.table(root, "watchlist")
+                    if let i = t.firstIndex(where: { $0["id"] as? String == id }) {
+                        t[i]["name"] = o["name"]?.stringValue ?? ""; t[i]["note"] = o["note"]?.stringValue ?? ""
+                    }
+                    root["watchlist"] = t
+                })
+            }
+            var fields: [String: JSONValue] = [:]
+            for f in entry.changes.dropFirst() { fields[f.field] = f.before }
+            if !fields.isEmpty { next = try next.settingProfileFields(fields) }
+            return (try next.settingAILogStatus(id: entryID, to: "reverted"), "Reverted. Your Watchlist is as it was.")
         }
         if let c = entry.changes.first, c.field == holdingsField, case .array(let ids) = c.after {
             // already deleted by hand: those ids simply match nothing
@@ -502,7 +568,7 @@ public enum AskActions {
                 if case .group(let g, let present) = n, present.contains("mod_" + m) { return g.label }; return nil
             }.first
             return "✓ \(label) tab enabled. Find it \(group.map { "under \($0)" } ?? "in the tab bar")."
-        case .notYetOnPhone, .recategorize, .cleanSubscriptions, .addPantry, .addHoldings:
+        case .notYetOnPhone, .recategorize, .cleanSubscriptions, .addPantry, .addHoldings, .addWatchlist:
             return ""
         }
     }
@@ -511,6 +577,9 @@ public enum AskActions {
     public static func diffLine(_ c: FieldChange, cur: String) -> String {
         if c.field == pantryField, case .array(let ids) = c.after {
             return "Smart Shop: \(ids.count) item\(ids.count == 1 ? "" : "s") added"
+        }
+        if c.field == watchField, case .array(let ids) = c.after {
+            return "Watchlist: \(ids.count) added or updated"
         }
         if c.field == holdingsField, case .array(let ids) = c.after {
             return "Portfolio: \(ids.count) holding\(ids.count == 1 ? "" : "s") added"
