@@ -2,6 +2,20 @@
 
 _Last updated: 2026-10-24._
 
+> **▶ 2026-10-24: RECEIPT LINE ITEMS → SMART SHOP (B5 done) — native.** No edge-function change, nothing to deploy.
+> After a scanned receipt is SAVED, signed in with Smart Shop on, the sheet offers "Find the items for Smart Shop";
+> only that tap calls `parse-receipt`, with the web's body: `text` = the OCR text after `redactPII` (display name as
+> holder) **plus a native masked-card pass**, `currency`, the category keys. Returned items are clamped as
+> `sanitizeReceiptItems`, ticked (already-tracked off), added with the receipt day logged, then the text teaches the
+> new ones (existing items already learned at save, so never twice). Signed out / Smart Shop off: no offer, nothing
+> leaves. Gate / error / offline: a note, the expense stays saved. `JadeCore/ReceiptItems.swift`, vectors
+> `receipt_items_vectors.json` from `node scratchpad/gen_receipt_items_vectors.mjs` (real JS); 6 mutants fail; 259 tests.
+> **Web bugs found (web frozen, not fixed):** (1) `**** **** **** 4821` passes `redactPII` AND the server backstop
+> (`\b` cannot precede `*`) — the web sends a card's last four; native removes it. (2) the IBAN rule's `\s?` crosses a
+> newline and can swallow the next receipt/statement line (shared with B4's native redactor, left as the web).
+> **Not seen:** the offer and item list on screen, and a live `parse-receipt` call (simulator is signed out). **STATE:**
+> parity 39 done / 12 partial. **Next:** see the offer with a signed-in simulator + a receipt file (`-JadeReceiptFile`).
+
 > **▶ 2026-10-24: H4 NOTIFICATIONS + B2 nudge + B3 trust sheet + A6 account — native.** No edge-function change, nothing
 > to deploy. **Decided (Karan, 2026-10-24):** finish iOS's LOGIC rows before Android (look/motion I1/I2/H2 and German A8
 > later — separate work on Android anyway); **D8 folds into the recap** (Flow 06); the **five Ask context lines stay out**
