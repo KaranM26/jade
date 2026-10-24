@@ -424,6 +424,7 @@ public struct JadeRootView: View {
             dedupeCategoryColors()
             if recap == nil, AppLock.shared.offerDue { offeringLock = true }
             await bank.refresh()
+            Task { await recapCheckin() }
             if BankRail.isStale(bank.connections, now: Date()) { await bank.sync(silently: true) }
             // Overview's bank total: balances older than six hours refresh quietly, as Savings does
             if let db = (try? DeviceStore.load()) ?? nil, Savings.balancesStale(Savings.accounts(db), now: Date()),
@@ -445,7 +446,7 @@ public struct JadeRootView: View {
         .task(id: revision) { await treatCheck() }
         .sheet(isPresented: $offeringLock) { LockOptInSheet { offeringLock = false }.presentationDetents([.medium]) }
         .recapCover(item: $recap) { r in
-            RecapView(cards: r.cards, mood: r.mood,
+            RecapView(cards: r.cards, mood: r.mood, prose: r.prose, harvest: r.harvest,
                       onMood: { v in if write({ try $0.savingMood(v, cycle: r.id) }) { recap?.mood = v } },
                       onDone: { RecapSeen.mark(r.id); recap = nil })   // dismissing mid-way counts as seen
         }
@@ -577,7 +578,30 @@ public struct JadeRootView: View {
         recap = PendingRecap(id: r.start,
                              cards: Recap.cards(for: r, history: now.cycleHistory, transactions: now.transactions,
                                                 currency: AskContext.currencySymbol(now.profile?.currency)),
-                             mood: now.moodLog.first { $0.cycle == r.start }?.mood)
+                             mood: now.moodLog.first { $0.cycle == r.start }?.mood,
+                             prose: now.recapCheckin(cycle: r.start),
+                             harvest: Recap.harvest(for: r, currency: AskContext.currencySymbol(now.profile?.currency)))
+    }
+
+    /// D8: card 1's prose, fetched while the recap already plays. Signed in only (no sign-in
+    /// prompt over a recap), D7's `cycle_check` gate; a gate, an error or offline shows nothing.
+    func recapCheckin() async {
+        guard let r = recap, r.prose == nil, let db = (try? DeviceStore.load()) ?? nil,
+              let row = db.cycleHistory.first(where: { $0.start == r.id }) else { return }
+        var text: String?
+        #if DEBUG
+        // the simulator is signed out: a canned answer, through the same cleaner and cache
+        if ProcessInfo.processInfo.arguments.contains("-JadeDemoCheckin") {
+            text = "A calm cycle. Groceries were your biggest movable cost, so a set list before the weekly shop is the easiest place to find room. Try one no-spend weekend this cycle."
+        }
+        #endif
+        if text == nil, bank.session != nil, let context = AskContext.build(db: db, today: .today()),
+           let raw = try? await AskAPI(client: bank.client).ask(question: Recap.checkinQuestion(for: row), history: [], context: context, kind: "cycle_check") {
+            text = CycleSummary.clean(raw)
+        }
+        guard let text, !text.isEmpty else { return }
+        if let fresh = (try? DeviceStore.load()) ?? nil, let next = try? fresh.settingRecapCheckin(text, cycle: r.id) { try? DeviceStore.save(next) }
+        if recap?.id == r.id { recap?.prose = text }
     }
 
     /// Rebuilds the Overview from disk after the bank rail wrote to the store.

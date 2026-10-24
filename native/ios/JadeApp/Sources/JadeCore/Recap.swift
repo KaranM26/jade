@@ -136,6 +136,27 @@ public enum Recap {
         return cards
     }
 
+    /// D8 — the web's monthly check-in harvest (`harvestHtml` + its line), attached to the
+    /// streak card. Visual only, as on the web: NO money moves; the tree "banks" nothing.
+    /// Coins as the web: one per €50 under, at least 1, at most 5. Native fix: the web shows a
+    /// harvest for a cycle closed exactly on budget ("€0 under"); Flow 06 says nothing to
+    /// harvest drops the offer, so under a whole unit of currency there is none.
+    public struct Harvest: Equatable, Sendable { public let coins: Int; public let line: String }
+
+    public static func harvest(for row: CycleRecord, currency: String) -> Harvest? {
+        let diff = row.budget - row.actual
+        guard row.isUnder, diff >= 1 else { return nil }
+        return Harvest(coins: min(5, max(1, Int((diff / 50).rounded(.up)))),
+                       line: "\(currency)\(JSNumber.toFixed(diff, 0)) under budget. Your tree banked it.")
+    }
+
+    /// D8 — `monthlyReviewWithAI`'s question, now card 1's optional prose for the cycle that
+    /// closed. Same `ask-finly` call and gate as D7 (`kind: "cycle_check"`); the recap never
+    /// waits for it and shows nothing when it is gated, offline or signed out.
+    public static func checkinQuestion(for row: CycleRecord) -> String {
+        "My cycle from \(row.start) to \(row.end) just closed. Give me a short, encouraging check-in on it in at most 70 words: how it went versus my budget, my biggest movable cost, how I am doing on debt if I have any, and one concrete thing to try this cycle. Plain text only."
+    }
+
     /// The five faces of the reflection, with their spoken names.
     public static let moods: [(value: Int, face: String, name: String)] =
         [(1, "😖", "Rough"), (2, "😕", "Not great"), (3, "😐", "Okay"), (4, "🙂", "Good"), (5, "😄", "Really good")]
@@ -163,6 +184,22 @@ extension JadeDB {
         let dicts = try rows.map { try Self.asDict($0) }
         return try JadeDB(plaintext: StoreWrite.apply(to: plaintext) { o in
             o["cycle_history"] = Self.table(o, "cycle_history") + dicts
+        })
+    }
+
+    /// D8: the check-in prose per closed cycle, in the ENCRYPTED store (`recap_checkin`) — a
+    /// paragraph about someone's money, and a rationed check is not spent twice on one cycle.
+    public func recapCheckin(cycle: String) -> String? {
+        guard let o = try? JSONSerialization.jsonObject(with: plaintext) as? [String: Any],
+              let rows = o["recap_checkin"] as? [[String: Any]] else { return nil }
+        return rows.first { $0["cycle"] as? String == cycle }?["text"] as? String
+    }
+
+    /// One per cycle, the last 6 kept.
+    public func settingRecapCheckin(_ text: String, cycle: String) throws -> JadeDB {
+        try JadeDB(plaintext: StoreWrite.apply(to: plaintext) { o in
+            let rows = Self.table(o, "recap_checkin").filter { $0["cycle"] as? String != cycle } + [["cycle": cycle, "text": text]]
+            o["recap_checkin"] = Array(rows.suffix(6))
         })
     }
 

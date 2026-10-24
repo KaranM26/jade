@@ -1,6 +1,20 @@
 # Jade — project handoff / current state
 
-_Last updated: 2026-10-23._
+_Last updated: 2026-10-24._
+
+> **▶ 2026-10-24: MONTHLY CHECK-IN + HARVEST (D8 done) — folded into the native recap (E2), as Karan decided.**
+> No separate monthly screen; no edge-function change, nothing to deploy. **Card 1** gets optional prose from
+> `ask-finly` (`kind: "cycle_check"`, the SAME gate as D7's Cycle check: on Free the recap and Overview share one check
+> a week), asked about the cycle that just closed (`Recap.checkinQuestion`). It is fetched after `bank.refresh()` while
+> the recap already plays, signed in only (no sign-in prompt over the recap); gated / offline / error shows nothing.
+> Cached per cycle in the encrypted store (`recap_checkin`, last 6) so a relaunch does not spend a second check.
+> **Card 4 (streak)** carries the harvest: MoneyTree + 1–5 coins (one per €50, as `harvestHtml`) + "€N under budget.
+> Your tree banked it." **Visual only, exactly as the web: no money moves** (the journey doc's "money actually moves"
+> is wrong about the web). Native fix: the web harvests "€0 under" on a cycle closed exactly on budget; native drops it
+> under one unit (Flow 06: "nothing to harvest drops the offer"). Not ported: the web modal's "Ask Jade for more".
+> DEBUG `-JadeDemoCheckin` gives canned prose (the simulator is signed out). 230 tests (228 + 2). App builds for the
+> simulator. **Not seen on screen** (simulator too slow to answer this session): the prose arriving on card 1, the
+> harvest on card 4, a real `cycle_check` call. **Next:** look at it with `-JadeSeedDemo -JadeDemoCheckin` on a fresh store.
 
 > **▶ 2026-10-23 (fifth): PRICE TARGETS + THE DELIVERY LADDER (G8 done) — native. W3 Invest is complete except G5.**
 > No edge-function change, nothing to deploy. **What:** the stock sheet's target block under the price (`ptDetailHtml`);
