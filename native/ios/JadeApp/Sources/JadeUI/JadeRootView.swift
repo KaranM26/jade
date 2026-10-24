@@ -453,6 +453,7 @@ public struct JadeRootView: View {
                await bank.refreshBalances() { reloadFromStore() }
         }
         .onChange(of: scenePhase, initial: true) { _, p in
+            if p == .active { Appearance.apply() }   // H2: the app's own light/dark choice
             // G8 rung A: targets are checked when the app opens (Max; public tickers only)
             guard sampleModel == nil else { return }
             if p == .active { Task { await PriceAlerts.shared.sweep(bank: bank, write: { write($0) }); await NudgeScheduler.reschedule() } }
@@ -794,6 +795,7 @@ struct SettingsScreen: View {
                         Text("When you put a shop in a category yourself, its name and that category are shared, so other people's imports land right. Never amounts, dates, people, or your name; a name is only published once several devices agree.")
                     }
                 }
+                AppearanceSection()
                 Section {
                     if hasStore {
                         Button("Export a backup…") { exporting = true }

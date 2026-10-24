@@ -267,6 +267,7 @@ final class CoverWindow {
         guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else { return }
         let w = window ?? UIWindow(windowScene: scene)
         w.windowLevel = .alert + 1
+        w.overrideUserInterfaceStyle = Appearance.current.style
         w.rootViewController = UIHostingController(rootView: view)
         w.isHidden = false
         window = w
