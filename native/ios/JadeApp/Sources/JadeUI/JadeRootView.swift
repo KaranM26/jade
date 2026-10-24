@@ -232,7 +232,9 @@ public struct JadeRootView: View {
         }
         .sheet(isPresented: $reviewing) {
             NavigationStack {
-                ReviewSheet(revision: revision, onPick: { t, k in pick(t, k) }, onExclude: { toggleExcluded($0) }, onClose: { reviewing = false })
+                ReviewSheet(revision: revision, onPick: { t, k in pick(t, k) }, onExclude: { toggleExcluded($0) },
+                            onFixCurrencies: { let n = await convertForeign(); show(FX.toast(n, base: ((try? DeviceStore.load()) ?? nil)?.profile?.currency)) },
+                            onClose: { reviewing = false })
             }
             // a sheet covers the root's banner, and this one is where "from now on" matters most
             .overlay(alignment: .bottom) { bannerLayer(bottom: 24) }
@@ -307,6 +309,21 @@ public struct JadeRootView: View {
     var model: OverviewModel? { if case .ready(let m) = state { return m } else { return nil } }
 
     // MARK: Flow 04 — every correction is one store write, then one reload
+
+    /// A7 · `normalizeCurrencies`: rows stored in another currency, in the base one (then the
+    /// exclude rules and debt links, as the web runs them after). Rates are asked for only when
+    /// such a row exists. Returns how many rows changed.
+    @discardableResult
+    func convertForeign() async -> Int {
+        guard let db = (try? DeviceStore.load()) ?? nil, FX.hasForeign(db) else { return 0 }
+        let live = await FXRates.shared.current()
+        var n = 0
+        write { fresh in
+            let r = try fresh.normalizingCurrencies(live: live); n = r.count
+            return n > 0 ? try r.db.afterInsert() : fresh
+        }
+        return n
+    }
 
     /// Load the store fresh, apply `change`, save, reload Overview. False if it failed.
     @discardableResult
@@ -423,6 +440,7 @@ public struct JadeRootView: View {
             closeCycles()
             dedupeCategoryColors()
             if recap == nil, AppLock.shared.offerDue { offeringLock = true }
+            await convertForeign()   // A7: the web converts foreign rows on every open
             await bank.refresh()
             if BankRail.isStale(bank.connections, now: Date()) { await bank.sync(silently: true) }
             // Overview's bank total: balances older than six hours refresh quietly, as Savings does

@@ -96,8 +96,11 @@ struct ReviewSheet: View {
     let revision: Int
     let onPick: (PickTarget, String) -> Void
     let onExclude: (PickTarget) -> Void
+    let onFixCurrencies: () async -> Void
     let onClose: () -> Void
     @State private var model: OverviewModel?
+    @State private var foreign = false
+    @State private var converting = false
     @State private var keys: [String] = Categories.builtIn
 
     var body: some View {
@@ -134,6 +137,22 @@ struct ReviewSheet: View {
                 } else {
                     Text("Everything this cycle has a category.").font(.jade(size: 15)).foregroundStyle(Jade.ink2)
                 }
+                // A7 `fixCurrenciesBtn`: launch and every sync already convert; this is the retry,
+                // shown only while some row is still in another currency (the web shows it always)
+                if foreign {
+                    Section {
+                        Button {
+                            converting = true
+                            Task { await onFixCurrencies(); converting = false }
+                        } label: {
+                            Label(converting ? "Converting…" : "Fix foreign-currency amounts", systemImage: "arrow.triangle.2.circlepath")
+                                .font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.accent)
+                        }
+                        .disabled(converting)
+                    } footer: {
+                        Text("Some amounts are in another currency. Converting puts them in yours at today’s ECB rate and keeps the original in the name.")
+                    }
+                }
             }
             .listRowBackground(Jade.surface)
         }
@@ -147,6 +166,7 @@ struct ReviewSheet: View {
             let db = try? DeviceStore.load()
             model = db.flatMap { OverviewModel(db: $0) }
             keys = db?.categoryKeys ?? Categories.builtIn
+            foreign = db.map(FX.hasForeign) ?? false
         }
     }
 }

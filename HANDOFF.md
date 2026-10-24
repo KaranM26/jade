@@ -1,6 +1,19 @@
 # Jade — project handoff / current state
 
-_Last updated: 2026-10-23._
+_Last updated: 2026-10-24._
+
+> **▶ 2026-10-24: FX CONVERSION (A7 done) — native.** No edge function involved, nothing to deploy: the rates come
+> straight from Frankfurter (ECB), the web's own source — one GET of `api.frankfurter.app/latest?from=EUR` with nothing
+> of the user's in it. `JadeCore/FX.swift`: the static `FX_TO_EUR` fallback, `toBase`, and `normalizingCurrencies`
+> (a foreign transaction/income → base currency, cents, original kept as "(32906.00 INR)" in the merchant, idempotent).
+> Runs where the web runs it: at launch (before bank sync), in `BankSync.run` after a sync that added rows (before
+> exclude rules + debt links read amounts), and Review's "Fix foreign-currency amounts" (shown only while a row is
+> still foreign). Holdings, debts, bank balances never converted. Checked against `fx_vectors.json`
+> (`node scratchpad/gen_fx_vectors.mjs`, 11 scenarios + a BankSync test; 8 mutants fail; 235 tests). **Native fixes**
+> are listed in the A7 note in `parity_map.json`. **Flagged, kept as the web:** a currency no rate covers (XAF) counts
+> at face value; switching base currency later converts tagged rows but not untagged manual ones — Karan's call.
+> DEBUG `-JadeFXDemo` (with `-JadeSeedDemo` on a fresh store) seeds USD/INR/XAF rows. **Not seen on the simulator:** CoreSimulator was wedged (other sessions' `simctl` calls hung too) and the laptop hung; session closed. Last confirmed green: 235 tests, before the `-JadeFXDemo` seed edit (DEBUG UI only) — re-run `swift test` once.
+> **Next:** see it on the simulator if not seen above; decide the two flagged behaviours.
 
 > **▶ 2026-10-23 (fifth): PRICE TARGETS + THE DELIVERY LADDER (G8 done) — native. W3 Invest is complete except G5.**
 > No edge-function change, nothing to deploy. **What:** the stock sheet's target block under the price (`ptDetailHtml`);

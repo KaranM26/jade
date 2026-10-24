@@ -1,0 +1,1208 @@
+{
+ "generatedFrom": "web/app.html FX_TO_EUR + fetchFxRates + toBase + normalizeCurrencies + fixCurrenciesBtn",
+ "live": {
+  "amount": 1,
+  "base": "EUR",
+  "date": "2026-10-23",
+  "rates": {
+   "AUD": 1.5939,
+   "BRL": 5.6485,
+   "CAD": 1.5665,
+   "CHF": 0.9227,
+   "CNY": 7.466,
+   "CZK": 24.327,
+   "DKK": 7.4748,
+   "GBP": 0.83728,
+   "HKD": 8.7793,
+   "HUF": 366.73,
+   "IDR": 20268.06,
+   "ILS": 3.4939,
+   "INR": 106.272,
+   "ISK": 136.2,
+   "JPY": 175.51,
+   "KRW": 1482.46,
+   "MXN": 21.0226,
+   "MYR": 4.5729,
+   "NOK": 10.4665,
+   "NZD": 1.9682,
+   "PHP": 71.235,
+   "PLN": 4.3945,
+   "RON": 5.3492,
+   "SEK": 11.131,
+   "SGD": 1.431,
+   "THB": 37.771,
+   "TRY": 55.6715,
+   "USD": 1.1193,
+   "ZAR": 18.5777
+  }
+ },
+ "short": {
+  "rates": {
+   "USD": 1.1193,
+   "GBP": 0.83728,
+   "CHF": 0.9227,
+   "JPY": 0,
+   "SEK": -1
+  }
+ },
+ "scenarios": [
+  {
+   "name": "eur base, live rates",
+   "feed": "live",
+   "profile": {
+    "currency": "EUR"
+   },
+   "tx": [
+    {
+     "id": "a",
+     "date": "2026-10-20",
+     "amount": 32906,
+     "currency": "INR",
+     "merchant": "Taj Hotel Mumbai",
+     "category": "other"
+    },
+    {
+     "id": "b",
+     "date": "2026-10-20",
+     "amount": 12.5,
+     "currency": "USD",
+     "merchant": "Uber",
+     "category": "other"
+    },
+    {
+     "id": "c",
+     "date": "2026-10-20",
+     "amount": 40,
+     "currency": "EUR",
+     "merchant": "Shop",
+     "category": "other"
+    },
+    {
+     "id": "d",
+     "date": "2026-10-20",
+     "amount": 9.99,
+     "currency": null,
+     "merchant": "Shop",
+     "category": "other"
+    },
+    {
+     "id": "e",
+     "date": "2026-10-20",
+     "amount": 100,
+     "currency": "thb",
+     "merchant": "Bangkok 7-Eleven",
+     "category": "other"
+    },
+    {
+     "id": "f",
+     "date": "2026-10-20",
+     "amount": 5,
+     "currency": "XYZ",
+     "merchant": "Mystery",
+     "category": "other"
+    }
+   ],
+   "inc": [
+    {
+     "id": "i1",
+     "date": "2026-10-01",
+     "amount": 1000,
+     "currency": "GBP",
+     "label": "Salary"
+    },
+    {
+     "id": "i2",
+     "date": "2026-10-01",
+     "amount": 2600,
+     "currency": "EUR",
+     "label": "Salary"
+    }
+   ],
+   "toBase": [
+    [
+     100,
+     "USD"
+    ],
+    [
+     100,
+     "thb"
+    ],
+    [
+     100,
+     null
+    ],
+    [
+     100,
+     "XYZ"
+    ],
+    [
+     -12.34,
+     "GBP"
+    ]
+   ],
+   "expect": {
+    "tx": [
+     {
+      "id": "a",
+      "date": "2026-10-20",
+      "amount": 309.64,
+      "currency": "EUR",
+      "merchant": "Taj Hotel Mumbai (32906.00 INR)",
+      "category": "other"
+     },
+     {
+      "id": "b",
+      "date": "2026-10-20",
+      "amount": 11.17,
+      "currency": "EUR",
+      "merchant": "Uber (12.50 USD)",
+      "category": "other"
+     },
+     {
+      "id": "c",
+      "date": "2026-10-20",
+      "amount": 40,
+      "currency": "EUR",
+      "merchant": "Shop",
+      "category": "other"
+     },
+     {
+      "id": "d",
+      "date": "2026-10-20",
+      "amount": 9.99,
+      "currency": null,
+      "merchant": "Shop",
+      "category": "other"
+     },
+     {
+      "id": "e",
+      "date": "2026-10-20",
+      "amount": 2.65,
+      "currency": "EUR",
+      "merchant": "Bangkok 7-Eleven (100.00 THB)",
+      "category": "other"
+     },
+     {
+      "id": "f",
+      "date": "2026-10-20",
+      "amount": 5,
+      "currency": "XYZ",
+      "merchant": "Mystery",
+      "category": "other"
+     }
+    ],
+    "inc": [
+     {
+      "id": "i1",
+      "date": "2026-10-01",
+      "amount": 1194.34,
+      "currency": "EUR",
+      "label": "Salary"
+     },
+     {
+      "id": "i2",
+      "date": "2026-10-01",
+      "amount": 2600,
+      "currency": "EUR",
+      "label": "Salary"
+     }
+    ],
+    "n": 4,
+    "toast": "Converted 4 foreign-currency entries to EUR. Amounts now count correctly.",
+    "url": "https://api.frankfurter.app/latest?from=EUR",
+    "live": true,
+    "toBase": [
+     {
+      "amt": 100,
+      "cur": "USD",
+      "out": 89.3415527561869
+     },
+     {
+      "amt": 100,
+      "cur": "thb",
+      "out": 2.6475338222445792
+     },
+     {
+      "amt": 100,
+      "cur": null,
+      "out": 100
+     },
+     {
+      "amt": 100,
+      "cur": "XYZ",
+      "out": 100
+     },
+     {
+      "amt": -12.34,
+      "cur": "GBP",
+      "out": -14.738199885343017
+     }
+    ]
+   }
+  },
+  {
+   "name": "eur base, offline",
+   "feed": "down",
+   "profile": {
+    "currency": "EUR"
+   },
+   "tx": [
+    {
+     "id": "a",
+     "date": "2026-10-20",
+     "amount": 32906,
+     "currency": "INR",
+     "merchant": "Taj Hotel Mumbai",
+     "category": "other"
+    },
+    {
+     "id": "b",
+     "date": "2026-10-20",
+     "amount": 12.5,
+     "currency": "USD",
+     "merchant": "Uber",
+     "category": "other"
+    },
+    {
+     "id": "e",
+     "date": "2026-10-20",
+     "amount": 100,
+     "currency": "THB",
+     "merchant": "Shop",
+     "category": "other"
+    },
+    {
+     "id": "g",
+     "date": "2026-10-20",
+     "amount": 3000,
+     "currency": "JPY",
+     "merchant": "Lawson",
+     "category": "other"
+    }
+   ],
+   "inc": [
+    {
+     "id": "i1",
+     "date": "2026-10-01",
+     "amount": 1000,
+     "currency": "GBP",
+     "label": "Salary"
+    }
+   ],
+   "toBase": [
+    [
+     100,
+     "USD"
+    ],
+    [
+     100,
+     "THB"
+    ],
+    [
+     1,
+     "HRK"
+    ]
+   ],
+   "expect": {
+    "tx": [
+     {
+      "id": "a",
+      "date": "2026-10-20",
+      "amount": 361.97,
+      "currency": "EUR",
+      "merchant": "Taj Hotel Mumbai (32906.00 INR)",
+      "category": "other"
+     },
+     {
+      "id": "b",
+      "date": "2026-10-20",
+      "amount": 11.5,
+      "currency": "EUR",
+      "merchant": "Uber (12.50 USD)",
+      "category": "other"
+     },
+     {
+      "id": "e",
+      "date": "2026-10-20",
+      "amount": 100,
+      "currency": "THB",
+      "merchant": "Shop",
+      "category": "other"
+     },
+     {
+      "id": "g",
+      "date": "2026-10-20",
+      "amount": 18,
+      "currency": "EUR",
+      "merchant": "Lawson (3000.00 JPY)",
+      "category": "other"
+     }
+    ],
+    "inc": [
+     {
+      "id": "i1",
+      "date": "2026-10-01",
+      "amount": 1170,
+      "currency": "EUR",
+      "label": "Salary"
+     }
+    ],
+    "n": 4,
+    "toast": "Converted 4 foreign-currency entries to EUR. Amounts now count correctly.",
+    "url": "https://api.frankfurter.app/latest?from=EUR",
+    "live": false,
+    "toBase": [
+     {
+      "amt": 100,
+      "cur": "USD",
+      "out": 92
+     },
+     {
+      "amt": 100,
+      "cur": "THB",
+      "out": 100
+     },
+     {
+      "amt": 1,
+      "cur": "HRK",
+      "out": 0.133
+     }
+    ]
+   }
+  },
+  {
+   "name": "too few live rates falls back",
+   "feed": "short",
+   "profile": {
+    "currency": "EUR"
+   },
+   "tx": [
+    {
+     "id": "b",
+     "date": "2026-10-20",
+     "amount": 12.5,
+     "currency": "USD",
+     "merchant": "Shop",
+     "category": "other"
+    },
+    {
+     "id": "e",
+     "date": "2026-10-20",
+     "amount": 100,
+     "currency": "THB",
+     "merchant": "Shop",
+     "category": "other"
+    }
+   ],
+   "inc": [],
+   "toBase": [
+    [
+     100,
+     "USD"
+    ]
+   ],
+   "expect": {
+    "tx": [
+     {
+      "id": "b",
+      "date": "2026-10-20",
+      "amount": 11.5,
+      "currency": "EUR",
+      "merchant": "Shop (12.50 USD)",
+      "category": "other"
+     },
+     {
+      "id": "e",
+      "date": "2026-10-20",
+      "amount": 100,
+      "currency": "THB",
+      "merchant": "Shop",
+      "category": "other"
+     }
+    ],
+    "inc": [],
+    "n": 1,
+    "toast": "Converted 1 foreign-currency entry to EUR. Amounts now count correctly.",
+    "url": "https://api.frankfurter.app/latest?from=EUR",
+    "live": false,
+    "toBase": [
+     {
+      "amt": 100,
+      "cur": "USD",
+      "out": 92
+     }
+    ]
+   }
+  },
+  {
+   "name": "gbp base",
+   "feed": "live",
+   "profile": {
+    "currency": "GBP"
+   },
+   "tx": [
+    {
+     "id": "a",
+     "date": "2026-10-20",
+     "amount": 40,
+     "currency": "EUR",
+     "merchant": "Lidl Wien",
+     "category": "other"
+    },
+    {
+     "id": "b",
+     "date": "2026-10-20",
+     "amount": 20,
+     "currency": "GBP",
+     "merchant": "Shop",
+     "category": "other"
+    },
+    {
+     "id": "c",
+     "date": "2026-10-20",
+     "amount": 15,
+     "currency": "USD",
+     "merchant": "Netflix",
+     "category": "other"
+    },
+    {
+     "id": "d",
+     "date": "2026-10-20",
+     "amount": 7,
+     "merchant": "Shop",
+     "category": "other"
+    }
+   ],
+   "inc": [
+    {
+     "id": "i1",
+     "date": "2026-10-01",
+     "amount": 500,
+     "currency": "EUR",
+     "label": "Salary"
+    }
+   ],
+   "toBase": [
+    [
+     40,
+     "EUR"
+    ],
+    [
+     15,
+     "USD"
+    ],
+    [
+     7,
+     "GBP"
+    ]
+   ],
+   "expect": {
+    "tx": [
+     {
+      "id": "a",
+      "date": "2026-10-20",
+      "amount": 33.49,
+      "currency": "GBP",
+      "merchant": "Lidl Wien (40.00 EUR)",
+      "category": "other"
+     },
+     {
+      "id": "b",
+      "date": "2026-10-20",
+      "amount": 20,
+      "currency": "GBP",
+      "merchant": "Shop",
+      "category": "other"
+     },
+     {
+      "id": "c",
+      "date": "2026-10-20",
+      "amount": 11.22,
+      "currency": "GBP",
+      "merchant": "Netflix (15.00 USD)",
+      "category": "other"
+     },
+     {
+      "id": "d",
+      "date": "2026-10-20",
+      "amount": 7,
+      "merchant": "Shop",
+      "category": "other"
+     }
+    ],
+    "inc": [
+     {
+      "id": "i1",
+      "date": "2026-10-01",
+      "amount": 418.64,
+      "currency": "GBP",
+      "label": "Salary"
+     }
+    ],
+    "n": 3,
+    "toast": "Converted 3 foreign-currency entries to GBP. Amounts now count correctly.",
+    "url": "https://api.frankfurter.app/latest?from=EUR",
+    "live": true,
+    "toBase": [
+     {
+      "amt": 40,
+      "cur": "EUR",
+      "out": 33.4912
+     },
+     {
+      "amt": 15,
+      "cur": "USD",
+      "out": 11.220584293755024
+     },
+     {
+      "amt": 7,
+      "cur": "GBP",
+      "out": 7
+     }
+    ]
+   }
+  },
+  {
+   "name": "lowercase base",
+   "feed": "live",
+   "profile": {
+    "currency": "usd"
+   },
+   "tx": [
+    {
+     "id": "a",
+     "date": "2026-10-20",
+     "amount": 10,
+     "currency": "EUR",
+     "merchant": "Shop",
+     "category": "other"
+    },
+    {
+     "id": "b",
+     "date": "2026-10-20",
+     "amount": 10,
+     "currency": "USD",
+     "merchant": "Shop",
+     "category": "other"
+    }
+   ],
+   "inc": [],
+   "toBase": [
+    [
+     10,
+     "EUR"
+    ]
+   ],
+   "expect": {
+    "tx": [
+     {
+      "id": "a",
+      "date": "2026-10-20",
+      "amount": 11.19,
+      "currency": "USD",
+      "merchant": "Shop (10.00 EUR)",
+      "category": "other"
+     },
+     {
+      "id": "b",
+      "date": "2026-10-20",
+      "amount": 10,
+      "currency": "USD",
+      "merchant": "Shop",
+      "category": "other"
+     }
+    ],
+    "inc": [],
+    "n": 1,
+    "toast": "Converted 1 foreign-currency entry to usd. Amounts now count correctly.",
+    "url": "https://api.frankfurter.app/latest?from=EUR",
+    "live": true,
+    "toBase": [
+     {
+      "amt": 10,
+      "cur": "EUR",
+      "out": 11.193
+     }
+    ]
+   }
+  },
+  {
+   "name": "no profile currency",
+   "feed": "live",
+   "profile": {},
+   "tx": [
+    {
+     "id": "a",
+     "date": "2026-10-20",
+     "amount": 10,
+     "currency": "CHF",
+     "merchant": "Migros",
+     "category": "other"
+    }
+   ],
+   "inc": [],
+   "toBase": [
+    [
+     10,
+     "CHF"
+    ]
+   ],
+   "expect": {
+    "tx": [
+     {
+      "id": "a",
+      "date": "2026-10-20",
+      "amount": 10.84,
+      "currency": "EUR",
+      "merchant": "Migros (10.00 CHF)",
+      "category": "other"
+     }
+    ],
+    "inc": [],
+    "n": 1,
+    "toast": "Converted 1 foreign-currency entry to EUR. Amounts now count correctly.",
+    "url": "https://api.frankfurter.app/latest?from=EUR",
+    "live": true,
+    "toBase": [
+     {
+      "amt": 10,
+      "cur": "CHF",
+      "out": 10.837758751490192
+     }
+    ]
+   }
+  },
+  {
+   "name": "unknown base",
+   "feed": "live",
+   "profile": {
+    "currency": "XAF"
+   },
+   "tx": [
+    {
+     "id": "a",
+     "date": "2026-10-20",
+     "amount": 10,
+     "currency": "EUR",
+     "merchant": "Shop",
+     "category": "other"
+    },
+    {
+     "id": "b",
+     "date": "2026-10-20",
+     "amount": 10,
+     "currency": "USD",
+     "merchant": "Shop",
+     "category": "other"
+    }
+   ],
+   "inc": [
+    {
+     "id": "i1",
+     "date": "2026-10-01",
+     "amount": 10,
+     "currency": "EUR",
+     "label": "Salary"
+    }
+   ],
+   "toBase": [
+    [
+     10,
+     "EUR"
+    ]
+   ],
+   "expect": {
+    "tx": [
+     {
+      "id": "a",
+      "date": "2026-10-20",
+      "amount": 10,
+      "currency": "EUR",
+      "merchant": "Shop",
+      "category": "other"
+     },
+     {
+      "id": "b",
+      "date": "2026-10-20",
+      "amount": 10,
+      "currency": "USD",
+      "merchant": "Shop",
+      "category": "other"
+     }
+    ],
+    "inc": [
+     {
+      "id": "i1",
+      "date": "2026-10-01",
+      "amount": 10,
+      "currency": "EUR",
+      "label": "Salary"
+     }
+    ],
+    "n": 0,
+    "toast": "Nothing to convert - everything is already in your base currency.",
+    "url": "https://api.frankfurter.app/latest?from=EUR",
+    "live": true,
+    "toBase": [
+     {
+      "amt": 10,
+      "cur": "EUR",
+      "out": 10
+     }
+    ]
+   }
+  },
+  {
+   "name": "merchant notes",
+   "feed": "live",
+   "profile": {
+    "currency": "EUR"
+   },
+   "tx": [
+    {
+     "id": "a",
+     "date": "2026-10-20",
+     "amount": 25,
+     "currency": "USD",
+     "merchant": "AMAZON MARKETPLACE EU SARL LUXEMBOURG ORDER 302-7788123-4455667 REF 99887766 PAYMENT",
+     "category": "other"
+    },
+    {
+     "id": "b",
+     "date": "2026-10-20",
+     "amount": 25,
+     "currency": "USD",
+     "merchant": "Hotel (120.00 USD)",
+     "category": "other"
+    },
+    {
+     "id": "c",
+     "date": "2026-10-20",
+     "amount": 1234567.891,
+     "currency": "HUF",
+     "merchant": "X",
+     "category": "other"
+    },
+    {
+     "id": "d",
+     "date": "2026-10-20",
+     "amount": 25,
+     "currency": "USD",
+     "merchant": "",
+     "category": "other"
+    },
+    {
+     "id": "e",
+     "date": "2026-10-20",
+     "amount": -18.4,
+     "currency": "USD",
+     "merchant": "Refund Amazon",
+     "category": "other"
+    },
+    {
+     "id": "f",
+     "date": "2026-10-20",
+     "amount": 0,
+     "currency": "USD",
+     "merchant": "Zero",
+     "category": "other"
+    },
+    {
+     "id": "g",
+     "date": "2026-10-20",
+     "amount": "19.90",
+     "currency": "CHF",
+     "merchant": "String amount",
+     "category": "other"
+    },
+    {
+     "id": "h",
+     "date": "2026-10-20",
+     "amount": "abc",
+     "currency": "USD",
+     "merchant": "Bad amount",
+     "category": "other"
+    },
+    {
+     "id": "i",
+     "date": "2026-10-20",
+     "amount": 25,
+     "currency": "USD",
+     "merchant": "Café Zürich ☕ Bahnhofstraße 1 Filiale Hauptbahnhof Untergeschoss Ausgang Süd",
+     "category": "other"
+    },
+    {
+     "id": "j",
+     "date": "2026-10-20",
+     "amount": 25,
+     "currency": "",
+     "merchant": "Blank currency",
+     "category": "other"
+    }
+   ],
+   "inc": [
+    {
+     "id": "i1",
+     "date": "2026-10-01",
+     "amount": 0.005,
+     "currency": "USD",
+     "label": "Salary"
+    },
+    {
+     "id": "i2",
+     "date": "2026-10-01",
+     "amount": -50,
+     "currency": "GBP",
+     "label": "Salary"
+    }
+   ],
+   "toBase": [],
+   "expect": {
+    "tx": [
+     {
+      "id": "a",
+      "date": "2026-10-20",
+      "amount": 22.34,
+      "currency": "EUR",
+      "merchant": "AMAZON MARKETPLACE EU SARL LUXEMBOURG ORDER 302-7788123-4455667 REF  (25.00 USD)",
+      "category": "other"
+     },
+     {
+      "id": "b",
+      "date": "2026-10-20",
+      "amount": 22.34,
+      "currency": "EUR",
+      "merchant": "Hotel (120.00 USD)",
+      "category": "other"
+     },
+     {
+      "id": "c",
+      "date": "2026-10-20",
+      "amount": 3366.42,
+      "currency": "EUR",
+      "merchant": "X (1234567.89 HUF)",
+      "category": "other"
+     },
+     {
+      "id": "d",
+      "date": "2026-10-20",
+      "amount": 22.34,
+      "currency": "EUR",
+      "merchant": " (25.00 USD)",
+      "category": "other"
+     },
+     {
+      "id": "e",
+      "date": "2026-10-20",
+      "amount": -16.44,
+      "currency": "EUR",
+      "merchant": "Refund Amazon (-18.40 USD)",
+      "category": "other"
+     },
+     {
+      "id": "f",
+      "date": "2026-10-20",
+      "amount": 0,
+      "currency": "EUR",
+      "merchant": "Zero (0.00 USD)",
+      "category": "other"
+     },
+     {
+      "id": "g",
+      "date": "2026-10-20",
+      "amount": 21.57,
+      "currency": "EUR",
+      "merchant": "String amount (19.90 CHF)",
+      "category": "other"
+     },
+     {
+      "id": "h",
+      "date": "2026-10-20",
+      "amount": 0,
+      "currency": "EUR",
+      "merchant": "Bad amount (NaN USD)",
+      "category": "other"
+     },
+     {
+      "id": "i",
+      "date": "2026-10-20",
+      "amount": 22.34,
+      "currency": "EUR",
+      "merchant": "Café Zürich ☕ Bahnhofstraße 1 Filiale Hauptbahnhof Untergeschoss Aus (25.00 USD)",
+      "category": "other"
+     },
+     {
+      "id": "j",
+      "date": "2026-10-20",
+      "amount": 25,
+      "currency": "",
+      "merchant": "Blank currency",
+      "category": "other"
+     }
+    ],
+    "inc": [
+     {
+      "id": "i1",
+      "date": "2026-10-01",
+      "amount": 0,
+      "currency": "EUR",
+      "label": "Salary"
+     },
+     {
+      "id": "i2",
+      "date": "2026-10-01",
+      "amount": -59.72,
+      "currency": "EUR",
+      "label": "Salary"
+     }
+    ],
+    "n": 11,
+    "toast": "Converted 11 foreign-currency entries to EUR. Amounts now count correctly.",
+    "url": "https://api.frankfurter.app/latest?from=EUR",
+    "live": true,
+    "toBase": []
+   }
+  },
+  {
+   "name": "rounding ties",
+   "feed": "down",
+   "profile": {
+    "currency": "EUR"
+   },
+   "tx": [
+    {
+     "id": "a",
+     "date": "2026-10-20",
+     "amount": 0.0625,
+     "currency": "USD",
+     "merchant": "Shop",
+     "category": "other"
+    },
+    {
+     "id": "b",
+     "date": "2026-10-20",
+     "amount": -0.0625,
+     "currency": "USD",
+     "merchant": "Shop",
+     "category": "other"
+    },
+    {
+     "id": "c",
+     "date": "2026-10-20",
+     "amount": 1.125,
+     "currency": "EUR",
+     "merchant": "Shop",
+     "category": "other"
+    },
+    {
+     "id": "d",
+     "date": "2026-10-20",
+     "amount": 2.5,
+     "currency": "GBP",
+     "merchant": "Shop",
+     "category": "other"
+    },
+    {
+     "id": "e",
+     "date": "2026-10-20",
+     "amount": 0.1,
+     "currency": "HUF",
+     "merchant": "Shop",
+     "category": "other"
+    },
+    {
+     "id": "f",
+     "date": "2026-10-20",
+     "amount": 3,
+     "currency": "HUF",
+     "merchant": "Shop",
+     "category": "other"
+    }
+   ],
+   "inc": [],
+   "toBase": [
+    [
+     0.0625,
+     "USD"
+    ],
+    [
+     -0.0625,
+     "USD"
+    ]
+   ],
+   "expect": {
+    "tx": [
+     {
+      "id": "a",
+      "date": "2026-10-20",
+      "amount": 0.06,
+      "currency": "EUR",
+      "merchant": "Shop (0.06 USD)",
+      "category": "other"
+     },
+     {
+      "id": "b",
+      "date": "2026-10-20",
+      "amount": -0.06,
+      "currency": "EUR",
+      "merchant": "Shop (-0.06 USD)",
+      "category": "other"
+     },
+     {
+      "id": "c",
+      "date": "2026-10-20",
+      "amount": 1.125,
+      "currency": "EUR",
+      "merchant": "Shop",
+      "category": "other"
+     },
+     {
+      "id": "d",
+      "date": "2026-10-20",
+      "amount": 2.93,
+      "currency": "EUR",
+      "merchant": "Shop (2.50 GBP)",
+      "category": "other"
+     },
+     {
+      "id": "e",
+      "date": "2026-10-20",
+      "amount": 0,
+      "currency": "EUR",
+      "merchant": "Shop (0.10 HUF)",
+      "category": "other"
+     },
+     {
+      "id": "f",
+      "date": "2026-10-20",
+      "amount": 0.01,
+      "currency": "EUR",
+      "merchant": "Shop (3.00 HUF)",
+      "category": "other"
+     }
+    ],
+    "inc": [],
+    "n": 5,
+    "toast": "Converted 5 foreign-currency entries to EUR. Amounts now count correctly.",
+    "url": "https://api.frankfurter.app/latest?from=EUR",
+    "live": false,
+    "toBase": [
+     {
+      "amt": 0.0625,
+      "cur": "USD",
+      "out": 0.0575
+     },
+     {
+      "amt": -0.0625,
+      "cur": "USD",
+      "out": -0.0575
+     }
+    ]
+   }
+  },
+  {
+   "name": "nothing to convert",
+   "feed": "live",
+   "profile": {
+    "currency": "EUR"
+   },
+   "tx": [
+    {
+     "id": "a",
+     "date": "2026-10-20",
+     "amount": 10,
+     "currency": "EUR",
+     "merchant": "Shop",
+     "category": "other"
+    },
+    {
+     "id": "b",
+     "date": "2026-10-20",
+     "amount": 10,
+     "currency": null,
+     "merchant": "Shop",
+     "category": "other"
+    }
+   ],
+   "inc": [
+    {
+     "id": "i1",
+     "date": "2026-10-01",
+     "amount": 10,
+     "currency": "EUR",
+     "label": "Salary"
+    }
+   ],
+   "toBase": [],
+   "expect": {
+    "tx": [
+     {
+      "id": "a",
+      "date": "2026-10-20",
+      "amount": 10,
+      "currency": "EUR",
+      "merchant": "Shop",
+      "category": "other"
+     },
+     {
+      "id": "b",
+      "date": "2026-10-20",
+      "amount": 10,
+      "currency": null,
+      "merchant": "Shop",
+      "category": "other"
+     }
+    ],
+    "inc": [
+     {
+      "id": "i1",
+      "date": "2026-10-01",
+      "amount": 10,
+      "currency": "EUR",
+      "label": "Salary"
+     }
+    ],
+    "n": 0,
+    "toast": "Nothing to convert - everything is already in your base currency.",
+    "url": "https://api.frankfurter.app/latest?from=EUR",
+    "live": true,
+    "toBase": []
+   }
+  },
+  {
+   "name": "one entry",
+   "feed": "live",
+   "profile": {
+    "currency": "EUR"
+   },
+   "tx": [],
+   "inc": [
+    {
+     "id": "i1",
+     "date": "2026-10-01",
+     "amount": 10,
+     "currency": "USD",
+     "label": "Salary"
+    }
+   ],
+   "toBase": [],
+   "expect": {
+    "tx": [],
+    "inc": [
+     {
+      "id": "i1",
+      "date": "2026-10-01",
+      "amount": 8.93,
+      "currency": "EUR",
+      "label": "Salary"
+     }
+    ],
+    "n": 1,
+    "toast": "Converted 1 foreign-currency entry to EUR. Amounts now count correctly.",
+    "url": "https://api.frankfurter.app/latest?from=EUR",
+    "live": true,
+    "toBase": []
+   }
+  }
+ ]
+}
