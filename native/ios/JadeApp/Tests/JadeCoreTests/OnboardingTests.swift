@@ -4,7 +4,8 @@ import Foundation
 
 // Flow 01. Under test: journeyPreset, the income step's per-day line, the country table
 // and its order, all against onboarding_vectors.json (the real JS); the profile write
-// in the web's field names; and when the setup card shows.
+// in the web's field names; the concierge's call and fallback; the modules step's write;
+// and when the setup card shows.
 
 struct OnboardingTests {
     struct Vectors: Decodable {
@@ -16,6 +17,15 @@ struct OnboardingTests {
         let presets: [Case]
         let countryDefaults: [String: [String]]
         let countries: [[String]]
+        struct Fixed: Decodable { let label: String; let amount: Double }
+        struct CDraft: Decodable {
+            let income: Double?; let cycle_day: Int?; let stability: String?; let goal: String?; let gap: String?
+            let fixed: [Fixed]?; let situation: String?; let situationText: String?
+        }
+        struct CCase: Decodable { let cur: String; let draft: CDraft; let sit: String; let fallback: String; let ctx: String; let q: String }
+        let concierge: [CCase]
+        struct MCase: Decodable { let picked: [String]?; let preset: [String]; let written: [String] }
+        let modules: [MCase]
     }
     static let v: Vectors = {
         let url = Bundle.module.url(forResource: "onboarding_vectors", withExtension: "json")!
@@ -61,6 +71,40 @@ struct OnboardingTests {
         #expect(fx?.count == 1 && fx?.first?["label"] as? String == "Rent")
         #expect(db.profile?.cycleDay == 25)
         #expect(Onboarding.cycleBudget(d) == 2600 - 789 - 130)   // the draft still holds the unlabelled €9
+    }
+
+    @Test("the concierge's context line, question and fallback are the web's")
+    func concierge() {
+        #expect(Self.v.concierge.count == 7)
+        for c in Self.v.concierge {
+            var d = Onboarding.Draft()
+            d.income = c.draft.income ?? 0; d.cycleDay = c.draft.cycle_day ?? 1; d.stability = c.draft.stability
+            d.goal = c.draft.goal; d.gap = c.draft.gap ?? "no"
+            d.fixed = (c.draft.fixed ?? []).map { FixedExpense(label: $0.label, amount: $0.amount) }
+            d.situation = c.draft.situation; d.situationText = c.draft.situationText ?? ""
+            #expect(Concierge.said(d) == c.sit)
+            #expect(Concierge.context(d, cur: c.cur) == c.ctx)
+            #expect(Concierge.fallback(d) == c.fallback)
+            #expect(Concierge.question == c.q)
+        }
+    }
+
+    @Test("the modules step: picks are written, none falls back to the preset; toggling")
+    func modules() throws {
+        for c in Self.v.modules {
+            var d = Onboarding.Draft()   // its preset is plan + subscriptions
+            d.modules = c.picked
+            #expect(d.preset.mods == c.preset)
+            #expect(Onboarding.writtenModules(d) == c.written)
+            let db = try Onboarding.finish(d, into: JadeDB.empty())
+            let row = try #require((try JSONSerialization.jsonObject(with: db.plaintext) as? [String: Any])?["profiles"] as? [[String: Any]]).first!
+            #expect(row["enabled_modules"] as? [String] == c.written)
+        }
+        var d = Onboarding.Draft()
+        d.modules = Onboarding.toggling("shop", in: d)
+        #expect(d.modules == ["plan", "subscriptions", "shop"])
+        d.modules = Onboarding.toggling("plan", in: d)
+        #expect(d.modules == ["subscriptions", "shop"])
     }
 
     @Test("the setup card: deferred, no data, not dismissed this cycle")

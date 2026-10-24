@@ -186,7 +186,7 @@ public struct JadeRootView: View {
         Group {
             if case .needsImport = state {
                 // Flow 01: a fresh install onboards, full screen, no tabs behind it.
-                OnboardingFlow(onImport: { replacing = true }) { rail in
+                OnboardingFlow(cloud: bank.session == nil ? nil : bank.client, onImport: { replacing = true }) { rail in
                     if (try? DeviceStore.load())??.transactions.isEmpty ?? true { SetupStore.deferIfFirst() }
                     setup = SetupStore.load()
                     reloadFromStore()

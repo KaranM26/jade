@@ -1,5 +1,5 @@
 {
- "generatedFrom": "web/app.html journeyPreset + COUNTRY_DEFAULTS + COUNTRIES",
+ "generatedFrom": "web/app.html journeyPreset + COUNTRY_DEFAULTS + COUNTRIES + onbAskJade + onbFinalizeWrite",
  "presets": [
   {
    "goal": null,
@@ -6771,5 +6771,170 @@
    "OTHER",
    "Other"
   ]
+ ],
+ "concierge": [
+  {
+   "cur": "€",
+   "draft": {
+    "gap": "no"
+   },
+   "sit": "",
+   "fallback": "A simple start: your plan and a subscriptions audit are on. Add more from Settings any time.",
+   "ctx": "New user onboarding. Cycle income €0, cycle starts day 1, income steady, fixed costs €0, goal unset. They said: nothing specific.",
+   "q": "In two warm, encouraging sentences, reflect on my situation and reassure me about getting started. Plain text only, no lists, no advice, and no numbers I did not give you."
+  },
+  {
+   "cur": "€",
+   "draft": {
+    "income": 2600,
+    "cycle_day": 25,
+    "stability": "steady",
+    "goal": "saving",
+    "gap": "no",
+    "fixed": [
+     {
+      "label": "Rent",
+      "amount": 780
+     },
+     {
+      "label": "",
+      "amount": 9.5
+     }
+    ],
+    "situation": "save",
+    "situationText": "a flat deposit"
+   },
+   "sit": "Saving for something specific — a flat deposit",
+   "fallback": "Saving mode: your balances and a steady-saving projection are on, with a small monthly save target set.",
+   "ctx": "New user onboarding. Cycle income €2600, cycle starts day 25, income steady, fixed costs €790, goal saving. They said: Saving for something specific — a flat deposit.",
+   "q": "In two warm, encouraging sentences, reflect on my situation and reassure me about getting started. Plain text only, no lists, no advice, and no numbers I did not give you."
+  },
+  {
+   "cur": "£",
+   "draft": {
+    "income": 1234.5,
+    "stability": "irregular",
+    "goal": "investing",
+    "gap": "no",
+    "situation": "invest"
+   },
+   "sit": "Ready to start investing",
+   "fallback": "Growth mode: savings plus a manual investment tracker and watchlist are on. Tracking only, never advice.",
+   "ctx": "New user onboarding. Cycle income £1235, cycle starts day 1, income irregular, fixed costs £0, goal investing. They said: Ready to start investing.",
+   "q": "In two warm, encouraging sentences, reflect on my situation and reassure me about getting started. Plain text only, no lists, no advice, and no numbers I did not give you."
+  },
+  {
+   "cur": "€",
+   "draft": {
+    "income": 3333,
+    "cycle_day": 1,
+    "stability": "varies",
+    "goal": "debt",
+    "gap": "family",
+    "fixed": [
+     {
+      "label": "Gym",
+      "amount": 0.5
+     }
+    ],
+    "situationText": "my sister lent me 2k"
+   },
+   "sit": "my sister lent me 2k",
+   "fallback": "Stability-first: budget to your income, watch subscriptions and groceries for leaks, and track what you owe. Investing stays off until you are steady.",
+   "ctx": "New user onboarding. Cycle income €3333, cycle starts day 1, income varies, fixed costs €1, goal debt. They said: my sister lent me 2k.",
+   "q": "In two warm, encouraging sentences, reflect on my situation and reassure me about getting started. Plain text only, no lists, no advice, and no numbers I did not give you."
+  },
+  {
+   "cur": "$",
+   "draft": {
+    "income": 4095,
+    "cycle_day": 15,
+    "stability": "irregular",
+    "goal": null,
+    "gap": "no"
+   },
+   "sit": "",
+   "fallback": "A simple start: your plan and a subscriptions audit are on. Add more from Settings any time.",
+   "ctx": "New user onboarding. Cycle income $4095, cycle starts day 15, income irregular, fixed costs $0, goal unset. They said: nothing specific.",
+   "q": "In two warm, encouraging sentences, reflect on my situation and reassure me about getting started. Plain text only, no lists, no advice, and no numbers I did not give you."
+  },
+  {
+   "cur": "€",
+   "draft": {
+    "income": 2000,
+    "goal": "budgeting",
+    "gap": "no",
+    "situation": "control"
+   },
+   "sit": "Just want to stop leaking money",
+   "fallback": "Stability-first: budget to your income, watch subscriptions and groceries for leaks, and track what you owe. Investing stays off until you are steady.",
+   "ctx": "New user onboarding. Cycle income €2000, cycle starts day 1, income steady, fixed costs €0, goal budgeting. They said: Just want to stop leaking money.",
+   "q": "In two warm, encouraging sentences, reflect on my situation and reassure me about getting started. Plain text only, no lists, no advice, and no numbers I did not give you."
+  },
+  {
+   "cur": "€",
+   "draft": {
+    "income": 2000,
+    "goal": null,
+    "gap": "savings",
+    "situation": "debt"
+   },
+   "sit": "Getting out from under debt",
+   "fallback": "Stability-first: budget to your income, watch subscriptions and groceries for leaks, and track what you owe. Investing stays off until you are steady.",
+   "ctx": "New user onboarding. Cycle income €2000, cycle starts day 1, income steady, fixed costs €0, goal unset. They said: Getting out from under debt.",
+   "q": "In two warm, encouraging sentences, reflect on my situation and reassure me about getting started. Plain text only, no lists, no advice, and no numbers I did not give you."
+  }
+ ],
+ "modules": [
+  {
+   "picked": null,
+   "preset": [
+    "plan",
+    "subscriptions"
+   ],
+   "written": [
+    "plan",
+    "subscriptions"
+   ]
+  },
+  {
+   "picked": [],
+   "preset": [
+    "plan",
+    "subscriptions"
+   ],
+   "written": [
+    "plan",
+    "subscriptions"
+   ]
+  },
+  {
+   "picked": [
+    "plan"
+   ],
+   "preset": [
+    "plan",
+    "subscriptions"
+   ],
+   "written": [
+    "plan"
+   ]
+  },
+  {
+   "picked": [
+    "shop",
+    "plan",
+    "watchlist"
+   ],
+   "preset": [
+    "plan",
+    "subscriptions"
+   ],
+   "written": [
+    "shop",
+    "plan",
+    "watchlist"
+   ]
+  }
  ]
 }

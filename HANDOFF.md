@@ -2,6 +2,17 @@
 
 _Last updated: 2026-10-24._
 
+> **▶ 2026-10-24: ONBOARDING FINISHED (B1 done) — native.** No edge-function change, nothing to deploy. `OnboardingFlow`
+> now runs the web's `ONB_STEPS` order: … gap → data doors (remember the rail, carry on) → **AI concierge** (signed in
+> only; skipped otherwise — no account asked for mid-onboarding) → **modules** (A10's registry, from journeyPreset; the
+> profile is written on leaving it) → **building beat** (3 lines, CTA locked until done) → first look → **nudges**
+> (`onbFinish(notify)`: master set either way, permission asked in the Enable tap, then reschedule). `JadeCore`:
+> `Concierge` (exact question + context line, 9s, `jn.msg` fallback), `Onboarding.writtenModules/toggling`.
+> `onboarding_vectors.json` extended from the real `onbAskJade`/`onbFinalizeWrite` (7 + 4 cases; 4 mutants fail). 256 tests.
+> **Native differences (flag if wrong):** the concierge's currency is the drafted country's; the last button says
+> "Enable nudges" (the web's says "Finish" and silently turns nudges on). **On a fresh install the concierge never shows**
+> (no session yet) — by design per the brief. **STATE:** parity 39 done / 12 partial. **Next:** remaining logic partials.
+
 > **▶ 2026-10-24: H4 NOTIFICATIONS + B2 nudge + B3 trust sheet + A6 account — native.** No edge-function change, nothing
 > to deploy. **Decided (Karan, 2026-10-24):** finish iOS's LOGIC rows before Android (look/motion I1/I2/H2 and German A8
 > later — separate work on Android anyway); **D8 folds into the recap** (Flow 06); the **five Ask context lines stay out**
