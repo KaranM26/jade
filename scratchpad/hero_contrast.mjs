@@ -1,13 +1,13 @@
 // Dark hero card trial — contrast of every text colour on the hero fill, light and dark.
 import { cr } from "./w0_palettes/palettes.mjs";
-const hero = { light: "#424D40", dark: "#3B3319" };   // Zest moss / Garden Party olive (the mock-ups)
+const hero = { light: "#424D40", dark: "#E9A5A1" };   // Zest moss / Garden Party apricot (2026-10-24; was olive #3B3319)
 const C = {
-  heroInk:   { light: "#F3EFE2", dark: "#F3EAF6" },
-  heroInk2:  { light: "#D3D8CC", dark: "#D5C7DD" },
-  heroPos:   { light: "#BFE0A0", dark: "#B9DC8F" },
-  heroWarn:  { light: "#FADD43", dark: "#F2C95A" },
-  heroNeg:   { light: "#FFB4A2", dark: "#FFA48E" },
-  heroChip:  { light: "#56614F", dark: "#4E4529" },  // the Day n/N capsule fill (non-text)
+  heroInk:   { light: "#F3EFE2", dark: "#13110C" },
+  heroInk2:  { light: "#D3D8CC", dark: "#4A3430" },
+  heroPos:   { light: "#BFE0A0", dark: "#1F4A1C" },
+  heroWarn:  { light: "#FADD43", dark: "#5A3D06" },
+  heroNeg:   { light: "#FFB4A2", dark: "#6E1508" },
+  heroChip:  { light: "#56614F", dark: "#D88F8A" },  // the Day n/N capsule fill (non-text)
 };
 let bad = 0;
 for (const m of ["light", "dark"]) for (const [k, v] of Object.entries(C)) {

@@ -58,6 +58,49 @@ struct CloudClientTests {
         #expect(stored.userID == "user-1")
     }
 
+    // MARK: - A6. signUp
+
+    @Test("signUp posts email, password and display_name; a session comes back signed in")
+    func signUpWithSession() async throws {
+        StubURLProtocol.reset()
+        StubURLProtocol.handler = { _ in
+            Self.jsonResponse(200, ["access_token": "AT9", "expires_in": 3600, "refresh_token": "RT9", "user": ["id": "u9", "email": "n@b.com"]])
+        }
+        let store = InMemorySessionStore()
+        let s = try await Self.makeClient(store: store).signUp(email: "n@b.com", password: "Secret12", name: "Nia")
+        #expect(s?.userID == "u9")
+        #expect(try store.load()?.userID == "u9")
+        let rec = StubURLProtocol.recorded
+        #expect(rec.count == 1 && rec[0].url.path == "/auth/v1/signup" && rec[0].method == "POST" && rec[0].headers["apikey"] == Self.anonKey)
+        let body = try JSONSerialization.jsonObject(with: rec[0].body!) as! [String: Any]
+        #expect(body["email"] as? String == "n@b.com" && body["password"] as? String == "Secret12")
+        #expect((body["data"] as? [String: String])?["display_name"] == "Nia")
+    }
+
+    @Test("signUp that needs the email confirmed returns nil and stores nothing")
+    func signUpNeedsConfirmation() async throws {
+        StubURLProtocol.reset()
+        StubURLProtocol.handler = { _ in Self.jsonResponse(200, ["id": "u9", "email": "n@b.com", "confirmation_sent_at": "2026-10-24T10:00:00Z"]) }
+        let store = InMemorySessionStore()
+        let s = try await Self.makeClient(store: store).signUp(email: "n@b.com", password: "Secret12", name: "Nia")
+        #expect(s == nil)
+        #expect(try store.load() == nil)
+    }
+
+    @Test("signUp surfaces a GoTrue error")
+    func signUpError() async throws {
+        StubURLProtocol.reset()
+        StubURLProtocol.handler = { _ in Self.jsonResponse(422, ["code": 422, "error_code": "user_already_exists", "msg": "User already registered"]) }
+        await #expect(throws: CloudError.self) { _ = try await Self.makeClient().signUp(email: "n@b.com", password: "Secret12", name: "") }
+    }
+
+    @Test("password rules match index.html's PW_RULES")
+    func passwordRules() {
+        #expect(PasswordRules.all.map(\.label) == ["At least 8 characters", "One capital letter", "One lowercase letter", "One number"])
+        #expect(PasswordRules.ok("Secret12") && !PasswordRules.ok("secret12") && !PasswordRules.ok("SECRET12") && !PasswordRules.ok("Secretxx") && !PasswordRules.ok("Secre1"))
+        #expect(PasswordRules.all[0].test("Aa1😀😀ab"))   // 8 UTF-16 units, as JS counts
+    }
+
     // MARK: - 2. signIn — the newer GoTrue error shape
 
     @Test("signIn surfaces the newer GoTrue error shape and stores nothing")

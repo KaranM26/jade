@@ -30,6 +30,7 @@ public struct JadeRootView: View {
     @State private var adding = false
     @State private var setupOpen = false
     @State private var importingStatement = false
+    @State private var importInstead = false
     @State private var scanningReceipt = false
     // Flow 04
     @State private var picking: PickTarget?
@@ -406,9 +407,12 @@ public struct JadeRootView: View {
                 AskSheet(model: ask) { asking = false }
             }
         }
-        .sheet(isPresented: $connecting) {
+        .sheet(isPresented: $connecting, onDismiss: {
+            // Flow 02's escape: the statement sheet opens once the bank sheet has gone
+            if importInstead { importInstead = false; importingStatement = true }
+        }) {
             NavigationStack {
-                ConnectBankFlow(model: bank) { connecting = false }
+                ConnectBankFlow(model: bank, onImport: { importInstead = true; connecting = false }) { connecting = false }
             }
         }
         .sheet(isPresented: $showingAccounts, onDismiss: reloadFromStore) {
@@ -432,8 +436,9 @@ public struct JadeRootView: View {
         .onChange(of: scenePhase, initial: true) { _, p in
             // G8 rung A: targets are checked when the app opens (Max; public tickers only)
             guard sampleModel == nil else { return }
-            if p == .active { Task { await PriceAlerts.shared.sweep(bank: bank, write: { write($0) }) } }
-            if p == .background { PriceAlerts.shared.scheduleBackground() }
+            if p == .active { Task { await PriceAlerts.shared.sweep(bank: bank, write: { write($0) }); await NudgeScheduler.reschedule() } }
+            // H4: rebuilt on leaving too, so the edge nudge and the amounts carry this visit's spending
+            if p == .background { PriceAlerts.shared.scheduleBackground(); Task { await NudgeScheduler.reschedule() } }
         }
         .task(id: IncomingURL.shared.url) {
             // Flow 02: the bank's return, when it came back outside the web-auth sheet.
@@ -638,7 +643,7 @@ public struct JadeRootView: View {
                            onConnect: { bank.begin(); connecting = true },
                            onImport: { importingStatement = true },
                            onReplace: { replacing = true },
-                           onClear: { try? DeviceStore.clear(); SetupStore.clear(); RecapSeen.clear(); OverviewCardsStore.clear(); TreatStore.clear(); GroupPick.clear(); TreeNetStore.clear(); groupPick = [:]; modules = []; treat = nil; AppLock.shared.reset(); setup = SetupState(); state = .needsImport; Task { await bank.refresh() } })
+                           onClear: { try? DeviceStore.clear(); SetupStore.clear(); NudgePrefs().clear(); Task { await NudgeScheduler.removePending() }; RecapSeen.clear(); OverviewCardsStore.clear(); TreatStore.clear(); GroupPick.clear(); TreeNetStore.clear(); groupPick = [:]; modules = []; treat = nil; AppLock.shared.reset(); setup = SetupState(); state = .needsImport; Task { await bank.refresh() } })
         case .chats:
             ChatsScreen(model: ask, revision: revision) { asking = true }
         case .history:
@@ -735,8 +740,9 @@ struct SettingsScreen: View {
                         NavigationLink("Modules") { ModulesSettingsScreen(revision: revision, write: write) }
                         NavigationLink("Debts") { DebtsScreen(revision: revision, write: write) }
                         NavigationLink("Categories") { CategoriesScreen(revision: revision, write: write) }
-                        NavigationLink("Price alerts") { PriceAlertsSettingsScreen(bank: bank, write: write) }
+                        NavigationLink("Notifications") { NotificationsSettingsScreen(bank: bank, write: write) }
                     }
+                    AccountSection(bank: bank)
                     LockSection()
                     Section {
                         Toggle("Help other \(Brand.name) users", isOn: Binding(

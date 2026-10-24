@@ -69,6 +69,20 @@ public final class BankModel {
         }
     }
 
+    /// A6: an account from the phone. Returns what to say when the address must be confirmed
+    /// first, or an error; nil once signed in.
+    func signUp(email: String, password: String, name: String) async -> String? {
+        let e = email.trimmingCharacters(in: .whitespaces)
+        do {
+            let n = name.trimmingCharacters(in: .whitespaces)
+            guard let s = try await client.signUp(email: e, password: password, name: n.isEmpty ? String(e.split(separator: "@").first ?? "") : n) else {
+                return "Check your email to confirm your account, then sign in."
+            }
+            session = s
+            return nil
+        } catch { return BankRail.message(for: error) }
+    }
+
     func signOut() async {
         await client.signOut()
         session = nil

@@ -1,0 +1,2569 @@
+{
+ "generated": "scratchpad/gen_notif_vectors.mjs",
+ "tz": "Europe/Vienna",
+ "scenarios": [
+  {
+   "name": "only the calendar rules, quiet hours on by default",
+   "input": {
+    "now": 1792836000000,
+    "viewBudget": 1200,
+    "cycleDay": 1,
+    "perWeek": 210.4,
+    "days": {
+     "total": 31,
+     "passed": 24,
+     "left": 8,
+     "isCurrent": true
+    },
+    "spent": 700,
+    "txCount": 40
+   },
+   "scheduled": [
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793001600000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1793469600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1793520000000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793606400000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794211200000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794816000000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1796061600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1796112000000
+    }
+   ]
+  },
+  {
+   "name": "master off schedules nothing",
+   "input": {
+    "now": 1792836000000,
+    "viewBudget": 1200,
+    "cycleDay": 1,
+    "perWeek": 210.4,
+    "days": {
+     "total": 31,
+     "passed": 24,
+     "left": 8,
+     "isCurrent": true
+    },
+    "spent": 700,
+    "txCount": 40,
+    "master": false
+   },
+   "scheduled": []
+  },
+  {
+   "name": "demo schedules nothing",
+   "input": {
+    "now": 1792836000000,
+    "viewBudget": 1200,
+    "cycleDay": 1,
+    "perWeek": 210.4,
+    "days": {
+     "total": 31,
+     "passed": 24,
+     "left": 8,
+     "isCurrent": true
+    },
+    "spent": 700,
+    "txCount": 40,
+    "demo": true
+   },
+   "scheduled": []
+  },
+  {
+   "name": "every rule switched off but weekly",
+   "input": {
+    "now": 1792836000000,
+    "viewBudget": 1200,
+    "cycleDay": 1,
+    "perWeek": 210.4,
+    "days": {
+     "total": 31,
+     "passed": 24,
+     "left": 8,
+     "isCurrent": true
+    },
+    "spent": 700,
+    "txCount": 40,
+    "rules": {
+     "cycle_start": false,
+     "harvest": false,
+     "edge": false,
+     "upcoming": false,
+     "consent_expiring": false,
+     "setup_nudge": false
+    }
+   },
+   "scheduled": [
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793001600000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793606400000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794211200000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794816000000
+    }
+   ]
+  },
+  {
+   "name": "quiet hours off",
+   "input": {
+    "now": 1792836000000,
+    "viewBudget": 1200,
+    "cycleDay": 1,
+    "perWeek": 210.4,
+    "days": {
+     "total": 31,
+     "passed": 24,
+     "left": 8,
+     "isCurrent": true
+    },
+    "spent": 700,
+    "txCount": 40,
+    "quiet": {
+     "on": false,
+     "start": 22,
+     "end": 8
+    }
+   },
+   "scheduled": [
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793001600000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1793469600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1793520000000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793606400000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794211200000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794816000000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1796061600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1796112000000
+    }
+   ]
+  },
+  {
+   "name": "quiet 07–10 holds the 09:00 nudges to 10:00",
+   "input": {
+    "now": 1792836000000,
+    "viewBudget": 1200,
+    "cycleDay": 1,
+    "perWeek": 210.4,
+    "days": {
+     "total": 31,
+     "passed": 24,
+     "left": 8,
+     "isCurrent": true
+    },
+    "spent": 700,
+    "txCount": 40,
+    "quiet": {
+     "on": true,
+     "start": 7,
+     "end": 10
+    }
+   },
+   "scheduled": [
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793005200000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1793469600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1793523600000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793610000000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794214800000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794819600000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1796061600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1796115600000
+    }
+   ]
+  },
+  {
+   "name": "quiet start equals end is no window",
+   "input": {
+    "now": 1792836000000,
+    "viewBudget": 1200,
+    "cycleDay": 1,
+    "perWeek": 210.4,
+    "days": {
+     "total": 31,
+     "passed": 24,
+     "left": 8,
+     "isCurrent": true
+    },
+    "spent": 700,
+    "txCount": 40,
+    "quiet": {
+     "on": true,
+     "start": 9,
+     "end": 9
+    }
+   },
+   "scheduled": [
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793001600000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1793469600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1793520000000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793606400000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794211200000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794816000000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1796061600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1796112000000
+    }
+   ]
+  },
+  {
+   "name": "cycle day 15, on the 3rd (still last month's cycle)",
+   "input": {
+    "now": 1793689200000,
+    "viewBudget": 1200,
+    "cycleDay": 15,
+    "perWeek": 210.4,
+    "days": {
+     "total": 31,
+     "passed": 24,
+     "left": 8,
+     "isCurrent": true
+    },
+    "spent": 700,
+    "txCount": 40
+   },
+   "scheduled": [
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794211200000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1794679200000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1794729600000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794816000000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1795420800000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1796025600000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1797271200000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1797321600000
+    }
+   ]
+  },
+  {
+   "name": "cycle day 31 rolls over short months",
+   "input": {
+    "now": 1801422000000,
+    "viewBudget": 1200,
+    "cycleDay": 31,
+    "perWeek": 210.4,
+    "days": {
+     "total": 31,
+     "passed": 24,
+     "left": 8,
+     "isCurrent": true
+    },
+    "spent": 700,
+    "txCount": 40
+   },
+   "scheduled": [
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1801468800000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1802073600000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1802678400000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1803283200000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1804010400000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1804060800000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1806426000000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1806476400000
+    }
+   ]
+  },
+  {
+   "name": "across the DST change (25 Oct 2026)",
+   "input": {
+    "now": 1792877400000,
+    "viewBudget": 1200,
+    "cycleDay": 1,
+    "perWeek": 210.4,
+    "days": {
+     "total": 31,
+     "passed": 24,
+     "left": 8,
+     "isCurrent": true
+    },
+    "spent": 700,
+    "txCount": 40
+   },
+   "scheduled": [
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793001600000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1793469600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1793520000000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793606400000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794211200000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794816000000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1796061600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1796112000000
+    }
+   ]
+  },
+  {
+   "name": "weekly across the spring DST change (28 Mar 2027)",
+   "input": {
+    "now": 1805281200000,
+    "viewBudget": 1200,
+    "cycleDay": 1,
+    "perWeek": 210.4,
+    "days": {
+     "total": 31,
+     "passed": 24,
+     "left": 8,
+     "isCurrent": true
+    },
+    "spent": 700,
+    "txCount": 40,
+    "nativeFix": "weekly-dst"
+   },
+   "scheduled": [
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1805702400000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1806307200000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1806512400000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1806562800000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1806912000000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1807516800000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1809104400000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1809154800000
+    }
+   ]
+  },
+  {
+   "name": "edge: projected over budget",
+   "input": {
+    "now": 1792836000000,
+    "viewBudget": 1200,
+    "cycleDay": 1,
+    "perWeek": 210.4,
+    "days": {
+     "total": 31,
+     "passed": 20,
+     "left": 12,
+     "isCurrent": true
+    },
+    "spent": 1100,
+    "txCount": 40
+   },
+   "scheduled": [
+    {
+     "title": "Watch your pace",
+     "body": "€100 left for 12 days — you’re close to the edge.",
+     "at": 1792947600000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793001600000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1793469600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1793520000000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793606400000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794211200000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794816000000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1796061600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1796112000000
+    }
+   ]
+  },
+  {
+   "name": "edge: already over",
+   "input": {
+    "now": 1792836000000,
+    "viewBudget": 1200,
+    "cycleDay": 1,
+    "perWeek": 210.4,
+    "days": {
+     "total": 31,
+     "passed": 24,
+     "left": 8,
+     "isCurrent": true
+    },
+    "spent": 1320.6,
+    "txCount": 40
+   },
+   "scheduled": [
+    {
+     "title": "Watch your pace",
+     "body": "You’re €121 over with 8 days left — ease off where you can.",
+     "at": 1792947600000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793001600000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1793469600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1793520000000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793606400000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794211200000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794816000000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1796061600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1796112000000
+    }
+   ]
+  },
+  {
+   "name": "edge: last day is no nudge",
+   "input": {
+    "now": 1792836000000,
+    "viewBudget": 1200,
+    "cycleDay": 1,
+    "perWeek": 210.4,
+    "days": {
+     "total": 31,
+     "passed": 31,
+     "left": 1,
+     "isCurrent": true
+    },
+    "spent": 1300,
+    "txCount": 40
+   },
+   "scheduled": [
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793001600000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1793469600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1793520000000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793606400000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794211200000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794816000000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1796061600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1796112000000
+    }
+   ]
+  },
+  {
+   "name": "edge: on pace is no nudge",
+   "input": {
+    "now": 1792836000000,
+    "viewBudget": 1200,
+    "cycleDay": 1,
+    "perWeek": 210.4,
+    "days": {
+     "total": 31,
+     "passed": 24,
+     "left": 8,
+     "isCurrent": true
+    },
+    "spent": 300,
+    "txCount": 40
+   },
+   "scheduled": [
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793001600000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1793469600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1793520000000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793606400000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794211200000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794816000000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1796061600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1796112000000
+    }
+   ]
+  },
+  {
+   "name": "edge: past cycle is no nudge",
+   "input": {
+    "now": 1792836000000,
+    "viewBudget": 1200,
+    "cycleDay": 1,
+    "perWeek": 210.4,
+    "days": {
+     "total": 31,
+     "passed": 31,
+     "left": 0,
+     "isCurrent": false
+    },
+    "spent": 1300,
+    "txCount": 40
+   },
+   "scheduled": [
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793001600000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1793469600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1793520000000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793606400000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794211200000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794816000000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1796061600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1796112000000
+    }
+   ]
+  },
+  {
+   "name": "edge: tomorrow 18:00 falls in quiet 17–20",
+   "input": {
+    "now": 1792836000000,
+    "viewBudget": 1200,
+    "cycleDay": 1,
+    "perWeek": 210.4,
+    "days": {
+     "total": 31,
+     "passed": 20,
+     "left": 12,
+     "isCurrent": true
+    },
+    "spent": 1100,
+    "txCount": 40,
+    "quiet": {
+     "on": true,
+     "start": 17,
+     "end": 20
+    }
+   },
+   "scheduled": [
+    {
+     "title": "Watch your pace",
+     "body": "€100 left for 12 days — you’re close to the edge.",
+     "at": 1792954800000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793001600000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1793473200000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1793520000000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793606400000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794211200000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794816000000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1796065200000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1796112000000
+    }
+   ]
+  },
+  {
+   "name": "no plan falls back to a quarter of the budget? (planCalc throws → 0)",
+   "input": {
+    "now": 1792836000000,
+    "viewBudget": 1200,
+    "cycleDay": 1,
+    "perWeek": null,
+    "days": {
+     "total": 31,
+     "passed": 24,
+     "left": 8,
+     "isCurrent": true
+    },
+    "spent": 700,
+    "txCount": 40
+   },
+   "scheduled": [
+    {
+     "title": "This week’s spending",
+     "body": "€0 safe to spend this week.",
+     "at": 1793001600000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1793469600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1793520000000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€0 safe to spend this week.",
+     "at": 1793606400000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€0 safe to spend this week.",
+     "at": 1794211200000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€0 safe to spend this week.",
+     "at": 1794816000000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1796061600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1796112000000
+    }
+   ]
+  },
+  {
+   "name": "negative per-week is floored at 0",
+   "input": {
+    "now": 1792836000000,
+    "viewBudget": 1200,
+    "cycleDay": 1,
+    "perWeek": -55.5,
+    "days": {
+     "total": 31,
+     "passed": 24,
+     "left": 8,
+     "isCurrent": true
+    },
+    "spent": 700,
+    "txCount": 40
+   },
+   "scheduled": [
+    {
+     "title": "This week’s spending",
+     "body": "€0 safe to spend this week.",
+     "at": 1793001600000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1793469600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1793520000000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€0 safe to spend this week.",
+     "at": 1793606400000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€0 safe to spend this week.",
+     "at": 1794211200000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€0 safe to spend this week.",
+     "at": 1794816000000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1796061600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1796112000000
+    }
+   ]
+  },
+  {
+   "name": "setup nudge 48h after deferring, nothing landed",
+   "input": {
+    "now": 1792836000000,
+    "viewBudget": 1200,
+    "cycleDay": 1,
+    "perWeek": 210.4,
+    "days": {
+     "total": 31,
+     "passed": 24,
+     "left": 8,
+     "isCurrent": true
+    },
+    "spent": 700,
+    "txCount": 0,
+    "deferred": "2026-10-23T13:00:00.000Z"
+   },
+   "scheduled": [
+    {
+     "title": "Still want to finish setting up?",
+     "body": "Jade still has no spending to work with. Two minutes makes the number real.",
+     "at": 1792933200000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793001600000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1793469600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1793520000000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793606400000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794211200000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794816000000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1796061600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1796112000000
+    }
+   ]
+  },
+  {
+   "name": "setup nudge due in 30s is under the 60s floor",
+   "input": {
+    "now": 1792836000000,
+    "viewBudget": 1200,
+    "cycleDay": 1,
+    "perWeek": 210.4,
+    "days": {
+     "total": 31,
+     "passed": 24,
+     "left": 8,
+     "isCurrent": true
+    },
+    "spent": 700,
+    "txCount": 0,
+    "deferred": "2026-10-22T10:00:30.000Z"
+   },
+   "scheduled": [
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793001600000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1793469600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1793520000000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793606400000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794211200000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794816000000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1796061600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1796112000000
+    }
+   ]
+  },
+  {
+   "name": "setup nudge due in 90s clears the floor",
+   "input": {
+    "now": 1792836000000,
+    "viewBudget": 1200,
+    "cycleDay": 1,
+    "perWeek": 210.4,
+    "days": {
+     "total": 31,
+     "passed": 24,
+     "left": 8,
+     "isCurrent": true
+    },
+    "spent": 700,
+    "txCount": 0,
+    "deferred": "2026-10-22T10:01:30.000Z"
+   },
+   "scheduled": [
+    {
+     "title": "Still want to finish setting up?",
+     "body": "Jade still has no spending to work with. Two minutes makes the number real.",
+     "at": 1792836090000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793001600000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1793469600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1793520000000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793606400000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794211200000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794816000000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1796061600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1796112000000
+    }
+   ]
+  },
+  {
+   "name": "setup nudge window passed",
+   "input": {
+    "now": 1792836000000,
+    "viewBudget": 1200,
+    "cycleDay": 1,
+    "perWeek": 210.4,
+    "days": {
+     "total": 31,
+     "passed": 24,
+     "left": 8,
+     "isCurrent": true
+    },
+    "spent": 700,
+    "txCount": 0,
+    "deferred": "2026-10-20T13:00:00.000Z"
+   },
+   "scheduled": [
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793001600000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1793469600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1793520000000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793606400000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794211200000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794816000000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1796061600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1796112000000
+    }
+   ]
+  },
+  {
+   "name": "setup nudge gone once a rail landed",
+   "input": {
+    "now": 1792836000000,
+    "viewBudget": 1200,
+    "cycleDay": 1,
+    "perWeek": 210.4,
+    "days": {
+     "total": 31,
+     "passed": 24,
+     "left": 8,
+     "isCurrent": true
+    },
+    "spent": 700,
+    "txCount": 3,
+    "deferred": "2026-10-23T13:00:00.000Z"
+   },
+   "scheduled": [
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793001600000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1793469600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1793520000000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793606400000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794211200000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794816000000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1796061600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1796112000000
+    }
+   ]
+  },
+  {
+   "name": "consent: soonest of two banks, T-14 and T-3",
+   "input": {
+    "now": 1792836000000,
+    "viewBudget": 1200,
+    "cycleDay": 1,
+    "perWeek": 210.4,
+    "days": {
+     "total": 31,
+     "passed": 24,
+     "left": 8,
+     "isCurrent": true
+    },
+    "spent": 700,
+    "txCount": 40,
+    "banks": [
+     {
+      "bank_name": "Revolut",
+      "valid_until": "2027-01-20T10:00:00Z"
+     },
+     {
+      "bank_name": "Bank Austria",
+      "valid_until": "2026-12-01T10:00:00Z"
+     },
+     {
+      "bank_name": "N26"
+     }
+    ]
+   },
+   "scheduled": [
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793001600000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1793469600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1793520000000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793606400000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794211200000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794816000000
+    },
+    {
+     "title": "Bank access runs out soon",
+     "body": "Bank Austria access runs out on 1 Dec. Renewing takes about a minute.",
+     "at": 1794902400000
+    },
+    {
+     "title": "Bank access runs out soon",
+     "body": "Bank Austria access runs out on 1 Dec. Renewing takes about a minute.",
+     "at": 1795852800000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1796061600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1796112000000
+    }
+   ]
+  },
+  {
+   "name": "consent: inside 14 days, only T-3 left",
+   "input": {
+    "now": 1792836000000,
+    "viewBudget": 1200,
+    "cycleDay": 1,
+    "perWeek": 210.4,
+    "days": {
+     "total": 31,
+     "passed": 24,
+     "left": 8,
+     "isCurrent": true
+    },
+    "spent": 700,
+    "txCount": 40,
+    "banks": [
+     {
+      "bank_name": "Revolut",
+      "valid_until": "2026-11-02T10:00:00Z"
+     }
+    ]
+   },
+   "scheduled": [
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793001600000
+    },
+    {
+     "title": "Bank access runs out soon",
+     "body": "Revolut access runs out on 2 Nov. Renewing takes about a minute.",
+     "at": 1793347200000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1793469600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1793520000000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793606400000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794211200000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794816000000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1796061600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1796112000000
+    }
+   ]
+  },
+  {
+   "name": "consent: expired is no nudge",
+   "input": {
+    "now": 1792836000000,
+    "viewBudget": 1200,
+    "cycleDay": 1,
+    "perWeek": 210.4,
+    "days": {
+     "total": 31,
+     "passed": 24,
+     "left": 8,
+     "isCurrent": true
+    },
+    "spent": 700,
+    "txCount": 40,
+    "banks": [
+     {
+      "bank_name": "Revolut",
+      "valid_until": "2026-10-01T10:00:00Z"
+     }
+    ]
+   },
+   "scheduled": [
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793001600000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1793469600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1793520000000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793606400000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794211200000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794816000000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1796061600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1796112000000
+    }
+   ]
+  },
+  {
+   "name": "consent: no bank name",
+   "input": {
+    "now": 1792836000000,
+    "viewBudget": 1200,
+    "cycleDay": 1,
+    "perWeek": 210.4,
+    "days": {
+     "total": 31,
+     "passed": 24,
+     "left": 8,
+     "isCurrent": true
+    },
+    "spent": 700,
+    "txCount": 40,
+    "banks": [
+     {
+      "valid_until": "2026-12-01T10:00:00Z"
+     }
+    ]
+   },
+   "scheduled": [
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793001600000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1793469600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1793520000000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793606400000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794211200000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794816000000
+    },
+    {
+     "title": "Bank access runs out soon",
+     "body": "Bank access runs out on 1 Dec. Renewing takes about a minute.",
+     "at": 1794902400000
+    },
+    {
+     "title": "Bank access runs out soon",
+     "body": "Bank access runs out on 1 Dec. Renewing takes about a minute.",
+     "at": 1795852800000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1796061600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1796112000000
+    }
+   ]
+  },
+  {
+   "name": "upcoming: 2 days before, imminent, past, beyond 21 days, income ignored",
+   "input": {
+    "now": 1792836000000,
+    "viewBudget": 1200,
+    "cycleDay": 1,
+    "perWeek": 210.4,
+    "days": {
+     "total": 31,
+     "passed": 24,
+     "left": 8,
+     "isCurrent": true
+    },
+    "spent": 700,
+    "txCount": 40,
+    "upcoming": [
+     {
+      "id": "u1",
+      "kind": "out",
+      "label": "Car insurance",
+      "amount": 412.5,
+      "date": "2026-11-04"
+     },
+     {
+      "id": "u2",
+      "kind": "out",
+      "label": "",
+      "amount": 60,
+      "date": "2026-10-25"
+     },
+     {
+      "id": "u3",
+      "kind": "out",
+      "label": "Old",
+      "amount": 10,
+      "date": "2026-10-20"
+     },
+     {
+      "id": "u4",
+      "kind": "out",
+      "label": "Far",
+      "amount": 10,
+      "date": "2026-11-20"
+     },
+     {
+      "id": "u5",
+      "kind": "in",
+      "label": "Bonus",
+      "amount": 900,
+      "date": "2026-11-01"
+     },
+     {
+      "id": "u6",
+      "kind": "out",
+      "label": "Today",
+      "amount": 5,
+      "date": "2026-10-24"
+     },
+     {
+      "id": "u7",
+      "kind": "out",
+      "label": "Edge of window",
+      "amount": 7,
+      "date": "2026-11-15"
+     },
+     {
+      "id": "u8",
+      "kind": "out",
+      "label": "Inside window",
+      "amount": 8,
+      "date": "2026-11-14"
+     }
+    ]
+   },
+   "scheduled": [
+    {
+     "title": "Coming up",
+     "body": "Expense (~€60) is due 25 Oct.",
+     "at": 1792839600000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793001600000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1793469600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1793520000000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793606400000
+    },
+    {
+     "title": "Coming up",
+     "body": "Car insurance (~€413) is due 4 Nov.",
+     "at": 1793606400000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794211200000
+    },
+    {
+     "title": "Coming up",
+     "body": "Inside window (~€8) is due 14 Nov.",
+     "at": 1794470400000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1794816000000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1796061600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1796112000000
+    }
+   ]
+  },
+  {
+   "name": "the 32 cap keeps the soonest",
+   "input": {
+    "now": 1792836000000,
+    "viewBudget": 1200,
+    "cycleDay": 1,
+    "perWeek": 210.4,
+    "days": {
+     "total": 31,
+     "passed": 24,
+     "left": 8,
+     "isCurrent": true
+    },
+    "spent": 700,
+    "txCount": 40,
+    "upcoming": [
+     {
+      "id": "b0",
+      "kind": "out",
+      "label": "Bill 0",
+      "amount": 10,
+      "date": "2026-10-27"
+     },
+     {
+      "id": "b1",
+      "kind": "out",
+      "label": "Bill 1",
+      "amount": 11,
+      "date": "2026-10-28"
+     },
+     {
+      "id": "b2",
+      "kind": "out",
+      "label": "Bill 2",
+      "amount": 12,
+      "date": "2026-10-29"
+     },
+     {
+      "id": "b3",
+      "kind": "out",
+      "label": "Bill 3",
+      "amount": 13,
+      "date": "2026-10-30"
+     },
+     {
+      "id": "b4",
+      "kind": "out",
+      "label": "Bill 4",
+      "amount": 14,
+      "date": "2026-10-31"
+     },
+     {
+      "id": "b5",
+      "kind": "out",
+      "label": "Bill 5",
+      "amount": 15,
+      "date": "2026-11-01"
+     },
+     {
+      "id": "b6",
+      "kind": "out",
+      "label": "Bill 6",
+      "amount": 16,
+      "date": "2026-11-02"
+     },
+     {
+      "id": "b7",
+      "kind": "out",
+      "label": "Bill 7",
+      "amount": 17,
+      "date": "2026-11-03"
+     },
+     {
+      "id": "b8",
+      "kind": "out",
+      "label": "Bill 8",
+      "amount": 18,
+      "date": "2026-11-04"
+     },
+     {
+      "id": "b9",
+      "kind": "out",
+      "label": "Bill 9",
+      "amount": 19,
+      "date": "2026-11-05"
+     },
+     {
+      "id": "b10",
+      "kind": "out",
+      "label": "Bill 10",
+      "amount": 20,
+      "date": "2026-10-27"
+     },
+     {
+      "id": "b11",
+      "kind": "out",
+      "label": "Bill 11",
+      "amount": 21,
+      "date": "2026-10-28"
+     },
+     {
+      "id": "b12",
+      "kind": "out",
+      "label": "Bill 12",
+      "amount": 22,
+      "date": "2026-10-29"
+     },
+     {
+      "id": "b13",
+      "kind": "out",
+      "label": "Bill 13",
+      "amount": 23,
+      "date": "2026-10-30"
+     },
+     {
+      "id": "b14",
+      "kind": "out",
+      "label": "Bill 14",
+      "amount": 24,
+      "date": "2026-10-31"
+     },
+     {
+      "id": "b15",
+      "kind": "out",
+      "label": "Bill 15",
+      "amount": 25,
+      "date": "2026-11-01"
+     },
+     {
+      "id": "b16",
+      "kind": "out",
+      "label": "Bill 16",
+      "amount": 26,
+      "date": "2026-11-02"
+     },
+     {
+      "id": "b17",
+      "kind": "out",
+      "label": "Bill 17",
+      "amount": 27,
+      "date": "2026-11-03"
+     },
+     {
+      "id": "b18",
+      "kind": "out",
+      "label": "Bill 18",
+      "amount": 28,
+      "date": "2026-11-04"
+     },
+     {
+      "id": "b19",
+      "kind": "out",
+      "label": "Bill 19",
+      "amount": 29,
+      "date": "2026-11-05"
+     },
+     {
+      "id": "b20",
+      "kind": "out",
+      "label": "Bill 20",
+      "amount": 30,
+      "date": "2026-10-27"
+     },
+     {
+      "id": "b21",
+      "kind": "out",
+      "label": "Bill 21",
+      "amount": 31,
+      "date": "2026-10-28"
+     },
+     {
+      "id": "b22",
+      "kind": "out",
+      "label": "Bill 22",
+      "amount": 32,
+      "date": "2026-10-29"
+     },
+     {
+      "id": "b23",
+      "kind": "out",
+      "label": "Bill 23",
+      "amount": 33,
+      "date": "2026-10-30"
+     },
+     {
+      "id": "b24",
+      "kind": "out",
+      "label": "Bill 24",
+      "amount": 34,
+      "date": "2026-10-31"
+     },
+     {
+      "id": "b25",
+      "kind": "out",
+      "label": "Bill 25",
+      "amount": 35,
+      "date": "2026-11-01"
+     },
+     {
+      "id": "b26",
+      "kind": "out",
+      "label": "Bill 26",
+      "amount": 36,
+      "date": "2026-11-02"
+     },
+     {
+      "id": "b27",
+      "kind": "out",
+      "label": "Bill 27",
+      "amount": 37,
+      "date": "2026-11-03"
+     },
+     {
+      "id": "b28",
+      "kind": "out",
+      "label": "Bill 28",
+      "amount": 38,
+      "date": "2026-11-04"
+     },
+     {
+      "id": "b29",
+      "kind": "out",
+      "label": "Bill 29",
+      "amount": 39,
+      "date": "2026-11-05"
+     }
+    ]
+   },
+   "scheduled": [
+    {
+     "title": "Coming up",
+     "body": "Bill 0 (~€10) is due 27 Oct.",
+     "at": 1792915200000
+    },
+    {
+     "title": "Coming up",
+     "body": "Bill 10 (~€20) is due 27 Oct.",
+     "at": 1792915200000
+    },
+    {
+     "title": "Coming up",
+     "body": "Bill 20 (~€30) is due 27 Oct.",
+     "at": 1792915200000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793001600000
+    },
+    {
+     "title": "Coming up",
+     "body": "Bill 1 (~€11) is due 28 Oct.",
+     "at": 1793001600000
+    },
+    {
+     "title": "Coming up",
+     "body": "Bill 11 (~€21) is due 28 Oct.",
+     "at": 1793001600000
+    },
+    {
+     "title": "Coming up",
+     "body": "Bill 21 (~€31) is due 28 Oct.",
+     "at": 1793001600000
+    },
+    {
+     "title": "Coming up",
+     "body": "Bill 2 (~€12) is due 29 Oct.",
+     "at": 1793088000000
+    },
+    {
+     "title": "Coming up",
+     "body": "Bill 12 (~€22) is due 29 Oct.",
+     "at": 1793088000000
+    },
+    {
+     "title": "Coming up",
+     "body": "Bill 22 (~€32) is due 29 Oct.",
+     "at": 1793088000000
+    },
+    {
+     "title": "Coming up",
+     "body": "Bill 3 (~€13) is due 30 Oct.",
+     "at": 1793174400000
+    },
+    {
+     "title": "Coming up",
+     "body": "Bill 13 (~€23) is due 30 Oct.",
+     "at": 1793174400000
+    },
+    {
+     "title": "Coming up",
+     "body": "Bill 23 (~€33) is due 30 Oct.",
+     "at": 1793174400000
+    },
+    {
+     "title": "Coming up",
+     "body": "Bill 4 (~€14) is due 31 Oct.",
+     "at": 1793260800000
+    },
+    {
+     "title": "Coming up",
+     "body": "Bill 14 (~€24) is due 31 Oct.",
+     "at": 1793260800000
+    },
+    {
+     "title": "Coming up",
+     "body": "Bill 24 (~€34) is due 31 Oct.",
+     "at": 1793260800000
+    },
+    {
+     "title": "Coming up",
+     "body": "Bill 5 (~€15) is due 1 Nov.",
+     "at": 1793347200000
+    },
+    {
+     "title": "Coming up",
+     "body": "Bill 15 (~€25) is due 1 Nov.",
+     "at": 1793347200000
+    },
+    {
+     "title": "Coming up",
+     "body": "Bill 25 (~€35) is due 1 Nov.",
+     "at": 1793347200000
+    },
+    {
+     "title": "Coming up",
+     "body": "Bill 6 (~€16) is due 2 Nov.",
+     "at": 1793433600000
+    },
+    {
+     "title": "Coming up",
+     "body": "Bill 16 (~€26) is due 2 Nov.",
+     "at": 1793433600000
+    },
+    {
+     "title": "Coming up",
+     "body": "Bill 26 (~€36) is due 2 Nov.",
+     "at": 1793433600000
+    },
+    {
+     "title": "Your cycle just closed",
+     "body": "Open Jade to see how you did — and harvest your tree.",
+     "at": 1793469600000
+    },
+    {
+     "title": "New cycle started",
+     "body": "You’ve got about €1200 to work with this cycle.",
+     "at": 1793520000000
+    },
+    {
+     "title": "Coming up",
+     "body": "Bill 7 (~€17) is due 3 Nov.",
+     "at": 1793520000000
+    },
+    {
+     "title": "Coming up",
+     "body": "Bill 17 (~€27) is due 3 Nov.",
+     "at": 1793520000000
+    },
+    {
+     "title": "Coming up",
+     "body": "Bill 27 (~€37) is due 3 Nov.",
+     "at": 1793520000000
+    },
+    {
+     "title": "This week’s spending",
+     "body": "€210 safe to spend this week.",
+     "at": 1793606400000
+    },
+    {
+     "title": "Coming up",
+     "body": "Bill 8 (~€18) is due 4 Nov.",
+     "at": 1793606400000
+    },
+    {
+     "title": "Coming up",
+     "body": "Bill 18 (~€28) is due 4 Nov.",
+     "at": 1793606400000
+    },
+    {
+     "title": "Coming up",
+     "body": "Bill 28 (~€38) is due 4 Nov.",
+     "at": 1793606400000
+    },
+    {
+     "title": "Coming up",
+     "body": "Bill 9 (~€19) is due 5 Nov.",
+     "at": 1793692800000
+    }
+   ]
+  }
+ ],
+ "quiet": [
+  {
+   "q": {
+    "on": true,
+    "start": 22,
+    "end": 8
+   },
+   "hours": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    true
+   ],
+   "applied": [
+    {
+     "ms": 1792876500000,
+     "out": 1792911600000
+    },
+    {
+     "ms": 1792803600000,
+     "out": 1792821600000
+    },
+    {
+     "ms": 1792821600000,
+     "out": 1792821600000
+    },
+    {
+     "ms": 1792821540000,
+     "out": 1792821600000
+    },
+    {
+     "ms": 1792827000000,
+     "out": 1792827000000
+    },
+    {
+     "ms": 1792871940000,
+     "out": 1792871940000
+    },
+    {
+     "ms": 1792884600000,
+     "out": 1792911600000
+    },
+    {
+     "ms": 1774744200000,
+     "out": 1774764000000
+    }
+   ]
+  },
+  {
+   "q": {
+    "on": true,
+    "start": 7,
+    "end": 10
+   },
+   "hours": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "applied": [
+    {
+     "ms": 1792876500000,
+     "out": 1792876500000
+    },
+    {
+     "ms": 1792803600000,
+     "out": 1792803600000
+    },
+    {
+     "ms": 1792821600000,
+     "out": 1792828800000
+    },
+    {
+     "ms": 1792821540000,
+     "out": 1792828800000
+    },
+    {
+     "ms": 1792827000000,
+     "out": 1792828800000
+    },
+    {
+     "ms": 1792871940000,
+     "out": 1792871940000
+    },
+    {
+     "ms": 1792884600000,
+     "out": 1792884600000
+    },
+    {
+     "ms": 1774744200000,
+     "out": 1774744200000
+    }
+   ]
+  },
+  {
+   "q": {
+    "on": true,
+    "start": 9,
+    "end": 9
+   },
+   "hours": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "applied": [
+    {
+     "ms": 1792876500000,
+     "out": 1792876500000
+    },
+    {
+     "ms": 1792803600000,
+     "out": 1792803600000
+    },
+    {
+     "ms": 1792821600000,
+     "out": 1792821600000
+    },
+    {
+     "ms": 1792821540000,
+     "out": 1792821540000
+    },
+    {
+     "ms": 1792827000000,
+     "out": 1792827000000
+    },
+    {
+     "ms": 1792871940000,
+     "out": 1792871940000
+    },
+    {
+     "ms": 1792884600000,
+     "out": 1792884600000
+    },
+    {
+     "ms": 1774744200000,
+     "out": 1774744200000
+    }
+   ]
+  },
+  {
+   "q": {
+    "on": false,
+    "start": 22,
+    "end": 8
+   },
+   "hours": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "applied": [
+    {
+     "ms": 1792876500000,
+     "out": 1792876500000
+    },
+    {
+     "ms": 1792803600000,
+     "out": 1792803600000
+    },
+    {
+     "ms": 1792821600000,
+     "out": 1792821600000
+    },
+    {
+     "ms": 1792821540000,
+     "out": 1792821540000
+    },
+    {
+     "ms": 1792827000000,
+     "out": 1792827000000
+    },
+    {
+     "ms": 1792871940000,
+     "out": 1792871940000
+    },
+    {
+     "ms": 1792884600000,
+     "out": 1792884600000
+    },
+    {
+     "ms": 1774744200000,
+     "out": 1774744200000
+    }
+   ]
+  },
+  {
+   "q": {
+    "on": true,
+    "start": 0,
+    "end": 23
+   },
+   "hours": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false
+   ],
+   "applied": [
+    {
+     "ms": 1792876500000,
+     "out": 1792876500000
+    },
+    {
+     "ms": 1792803600000,
+     "out": 1792875600000
+    },
+    {
+     "ms": 1792821600000,
+     "out": 1792875600000
+    },
+    {
+     "ms": 1792821540000,
+     "out": 1792875600000
+    },
+    {
+     "ms": 1792827000000,
+     "out": 1792875600000
+    },
+    {
+     "ms": 1792871940000,
+     "out": 1792875600000
+    },
+    {
+     "ms": 1792884600000,
+     "out": 1792965600000
+    },
+    {
+     "ms": 1774744200000,
+     "out": 1774818000000
+    }
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "id": "setup_nudge",
+   "label": "Finish setup",
+   "desc": "One reminder, 48 hours after you defer. Never again after that."
+  },
+  {
+   "id": "consent_expiring",
+   "label": "Bank access expiring",
+   "desc": "Two reminders before your bank consent runs out, so renewing never becomes urgent."
+  },
+  {
+   "id": "cycle_start",
+   "label": "New cycle",
+   "desc": "When payday lands and a fresh cycle begins."
+  },
+  {
+   "id": "weekly",
+   "label": "Weekly check-in",
+   "desc": "Your safe-to-spend for the week ahead."
+  },
+  {
+   "id": "harvest",
+   "label": "Cycle close",
+   "desc": "When a cycle ends and your tree banks what you saved."
+  },
+  {
+   "id": "edge",
+   "label": "Near the edge",
+   "desc": "A heads-up when you’re on track to overspend."
+  },
+  {
+   "id": "upcoming",
+   "label": "Upcoming expense",
+   "desc": "A reminder before a planned expense is due."
+  }
+ ]
+}
