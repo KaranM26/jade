@@ -28,6 +28,7 @@ public struct JadeRootView: View {
     @State private var ask: AskModel
     @State private var asking = false
     @State private var adding = false
+    @State private var prefill: (amount: Double?, note: String)?
     @State private var setupOpen = false
     @State private var importingStatement = false
     @State private var importInstead = false
@@ -202,7 +203,7 @@ public struct JadeRootView: View {
         }
         .sheet(isPresented: $adding) {
             NavigationStack {
-                AddEntrySheet(onSaved: { adding = false; reloadFromStore() }, onCancel: { adding = false })
+                AddEntrySheet(prefill: prefill, onSaved: { adding = false; prefill = nil; reloadFromStore() }, onCancel: { adding = false; prefill = nil })
             }
         }
         .sheet(isPresented: $setupOpen) {
@@ -263,6 +264,8 @@ public struct JadeRootView: View {
                                        show("Filed \(ids.count) as \(k.label.lowercased())\(k.isExcluded ? ", not counted" : ""). \(Brand.name) will do the same for these senders from now on.")
                                    }
                                },
+                               onPickMerchant: { t, k in pick(t, k) },
+                               onToggleMerchant: { toggleExcluded($0) },
                                onClose: { findEditing = false })
             }
             .overlay(alignment: .bottom) { bannerLayer(bottom: 72) }
@@ -463,6 +466,12 @@ public struct JadeRootView: View {
         .task(id: IncomingURL.shared.url) {
             // Flow 02: the bank's return, when it came back outside the web-auth sheet.
             guard sampleModel == nil, let url = IncomingURL.shared.take() else { return }
+            // A5: an expense link opens the add sheet pre-filled; it never writes by itself
+            if case .addExpense(let amount, let note)? = DeepLink.parse(url) {
+                guard hasRealData || ((try? DeviceStore.load()) ?? nil)?.profile != nil else { return }
+                prefill = (amount, note); adding = true
+                return
+            }
             guard bank.accepts(url) else { return }
             connecting = true
             await bank.receive(url)
@@ -819,6 +828,13 @@ struct SettingsScreen: View {
                     LabeledContent("Key", value: "Keychain, this device only")
                     Text("Nothing here is uploaded or backed up to iCloud. A connected bank sends transactions to this phone; they go nowhere else. Removing the data removes the key with it.")
                         .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
+                }
+                // H1 `pageAbout`: the name, the line, and the two legal texts
+                Section {
+                    NavigationLink("Privacy policy") { LegalScreen(kind: .privacy) }
+                    NavigationLink("Terms of use") { LegalScreen(kind: .terms) }
+                } footer: {
+                    Text("\(Brand.name) \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") · Private, local-first budgeting.")
                 }
             }
             .listRowBackground(Jade.surface)
