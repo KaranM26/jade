@@ -18,6 +18,9 @@ _Last updated: 2026-10-24._
 > Banks). Google/Apple OAuth not ported. 237 tests. **Parity:** 35 done / 14 partial / 7 to do / 1 blocked.
 > **Dark hero → Garden Party apricot #E9A5A1 (Karan, 2026-10-24; was olive)** — a light fill, so its text flips dark
 > (ink #13110C, pos #1F4A1C, warn #5A3D06, neg #6E1508, all ≥4.5:1; `node scratchpad/hero_contrast.mjs`). Seen on the simulator.
+> **Appearance switch (Karan, 2026-10-24):** Settings → Appearance: System / Light / Dark (`AppearanceUI.swift`), applied as
+> `overrideUserInterfaceStyle` on every window so the lock cover, sheets and `Jade.dyn` colours all follow; UserDefaults
+> `jade_appearance`. Seen on the simulator: Light chosen on a dark-mode phone turns the whole app light.
 > **Seen on the simulator:** Settings → Notifications (all sections) and Account rows. **Not seen:** a delivered nudge on a device; sign-up against the live project. **STATE:** parity 38 done / 13 partial / 5 to do / 1 blocked.
 > **Next:** the remaining logic partials (A4 demo, A5 deep links, B1, B4, B5, C4, D4, H1, I3), then Android.
 
