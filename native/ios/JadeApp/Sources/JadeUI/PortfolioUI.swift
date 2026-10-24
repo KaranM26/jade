@@ -82,6 +82,7 @@ struct PortfolioScreen: View {
     let bank: BankModel
     let write: ((JadeDB) throws -> JadeDB) -> Bool
     @State private var holdings: [Holding] = []
+    @State private var baseCurrency: String?
     @State private var editing: HoldingTarget?
     @State private var divOpen = true
     @State private var refreshing = false
@@ -112,6 +113,9 @@ struct PortfolioScreen: View {
                     Section { valueLine(ser, cost: tot.cost) }
                 }
                 if let bars = Portfolio.returnBars(holdings) { Section { returnBars(bars) } }
+                // G5: the local cards that replaced Portfolio Pulse — Plus, nothing leaves the phone
+                if let c = Pulse.concentration(holdings, fund: MarketCache.enabled ? market.fund : [:]) { Section { concentration(c) } }
+                if let c = Pulse.currencies(holdings, base: baseCurrency, fund: MarketCache.enabled ? market.fund : [:]) { Section { currencies(c) } }
                 if MarketCache.enabled, holdings.count >= 2 {
                     let sp = Portfolio.sectorSplit(holdings, fund: market.fund)
                     if !sp.buckets.isEmpty { Section { diversification(sp) } }
@@ -266,6 +270,61 @@ struct PortfolioScreen: View {
         .padding(.vertical, 6)
     }
 
+    // MARK: Concentration and currency (G5)
+
+    func shareBar(_ label: String, _ pct: Double, _ value: Double, _ col: Color) -> some View {
+        HStack(spacing: 8) {
+            Text(label).font(.jade(size: 12, weight: .semibold)).foregroundStyle(Jade.ink).frame(width: 58, alignment: .leading).lineLimit(1)
+            GeometryReader { g in
+                ZStack(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: 3).fill(Jade.hairline).frame(height: 10)
+                    RoundedRectangle(cornerRadius: 3).fill(col).frame(width: max(1, g.size.width * pct / 100), height: 10)
+                }
+                .frame(height: 16)
+            }
+            .frame(height: 16)
+            Text("\(JSNumber.toFixed(pct, 0))%").font(.jade(size: 12, weight: .semibold)).monospacedDigit().foregroundStyle(Jade.ink).frame(width: 40, alignment: .trailing)
+            Text("\(invCur)\(JSNumber.toFixed(value, 0))").font(.jade(size: 11)).monospacedDigit().foregroundStyle(Jade.ink3).frame(width: 62, alignment: .trailing)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(label) \(JSNumber.toFixed(pct, 0)) percent")
+    }
+
+    func concentration(_ c: Pulse.Concentration) -> some View {
+        let shown = Array(c.shares.prefix(5)), rest = c.shares.dropFirst(5)
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("How concentrated").font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
+            Text(PulseCopy.concentrationHeadline(c)).font(.jade(size: 13, weight: .semibold)).foregroundStyle(Jade.ink)
+            VStack(spacing: 7) {
+                ForEach(shown) { s in shareBar(s.symbol, s.pct, s.value, s.fund == true ? Jade.categoryColors["other"]! : Jade.accent) }
+                if !rest.isEmpty {
+                    shareBar("\(rest.count) more", rest.reduce(0) { $0 + $1.pct }, rest.reduce(0) { $0 + $1.value }, Jade.ink3)
+                }
+            }
+            Text(PulseCopy.concentrationBody(c)).font(.jade(size: 12)).foregroundStyle(Jade.ink2).fixedSize(horizontal: false, vertical: true)
+            Text(PulseCopy.footnote).font(.jade(size: 11)).foregroundStyle(Jade.ink3)
+        }
+        .padding(.vertical, 6)
+    }
+
+    func currencies(_ c: Pulse.Currencies) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Which currencies").font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
+            Text(PulseCopy.currencyHeadline(c)).font(.jade(size: 13, weight: .semibold)).foregroundStyle(Jade.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: 7) {
+                ForEach(c.slices) { s in shareBar(s.code, s.pct, s.value, s.code == c.base ? Jade.accent : Jade.categoryColors["travel"]!) }
+            }
+            if let b = PulseCopy.currencyBody(c) {
+                Text(b).font(.jade(size: 12)).foregroundStyle(Jade.ink2).fixedSize(horizontal: false, vertical: true)
+            }
+            if let f = PulseCopy.currencyFootnote(c) {
+                Text(f).font(.jade(size: 11)).foregroundStyle(Jade.ink3).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.vertical, 6)
+    }
+
     // MARK: Diversification
 
     static func color(_ s: Portfolio.Bucket.Slot) -> Color {
@@ -360,6 +419,7 @@ struct PortfolioScreen: View {
     func load() {
         guard let db = (try? DeviceStore.load()) ?? nil else { return }
         holdings = db.holdings
+        baseCurrency = db.profile?.currency
         PriceAlerts.shared.reload()
     }
 
