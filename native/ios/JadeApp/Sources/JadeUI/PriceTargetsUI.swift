@@ -92,7 +92,7 @@ final class PriceAlerts {
     /// Ask iOS for the next background check — only on rung B, only with something to watch.
     func scheduleBackground() {
         reload()
-        guard enabled, effectiveRung == .b, !PriceTargets.live(targets, now: now).isEmpty else { return }
+        guard enabled, !Demo.isOn, effectiveRung == .b, !PriceTargets.live(targets, now: now).isEmpty else { return }
         PriceAlertsBackground.schedule()
     }
 }
@@ -115,7 +115,7 @@ public enum PriceAlertsBackground {
     @discardableResult
     public static func run() async -> Int {
         let prefs = PriceTargetPrefs()
-        guard Modules.phoneTier == "max", PriceTargets.rung(stored: prefs.storedRung) == .b,
+        guard !Demo.isOn, Modules.phoneTier == "max", PriceTargets.rung(stored: prefs.storedRung) == .b,
               let db = (try? DeviceStore.load()) ?? nil else { return 0 }
         let api = MarketAPI(client: CloudClient(config: .production, store: KeychainSessionStore()))
         let targets = db.priceTargets, now = (Date().timeIntervalSince1970 * 1000).rounded()
@@ -148,7 +148,7 @@ enum PriceNotifier {
     /// `notifyCrossings`: several crossings, one notification. With the app open iOS shows none
     /// (no foreground presentation), so the card is the whole of it — as the build plan wants.
     static func post(_ hits: [PriceTargets.Hit]) async {
-        guard NudgePrefs().master, PriceTargetPrefs().alertsOn, await permission() == .granted, let h = hits.first else { return }
+        guard !Demo.isOn, NudgePrefs().master, PriceTargetPrefs().alertsOn, await permission() == .granted, let h = hits.first else { return }
         // Quiet hours defer the BANNER, not the crossing: a held alert names the clock time it
         // happened, because "AAPL reached 214.30" at 08:00 reads as "just now".
         let soon = (Date().timeIntervalSince1970 * 1000).rounded() + 1200

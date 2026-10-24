@@ -141,6 +141,7 @@ public actor FXRates {
 
     public func current(fetch: @Sendable (URL) async throws -> Data = FXRates.get) async -> [String: Double]? {
         if let live { return live }
+        if Demo.isOn { return nil }   // A4: the demo is all euros; it asks nothing of anyone
         if let data = try? await fetch(FX.ratesURL), let m = FX.liveMap(data) { live = m }
         return live
     }

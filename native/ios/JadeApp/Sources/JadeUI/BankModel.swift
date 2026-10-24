@@ -202,7 +202,7 @@ public final class BankModel {
 
     /// Manual "Sync now", and the silent launch sync when data is 6h+ old.
     func sync(silently: Bool = false) async {
-        guard !syncing, !connections.isEmpty, session != nil else { return }
+        guard !syncing, !connections.isEmpty, session != nil, !Demo.isOn else { return }   // A4: the demo's banks are canned
         let outcome = await runSync(only: nil)
         if !silently || !outcome.failures.isEmpty {
             note = outcome.failures.isEmpty ? Self.added(outcome) : outcome.failures.joined(separator: "\n")
@@ -229,7 +229,7 @@ public final class BankModel {
     var refreshingBalances = false
     @discardableResult
     func refreshBalances() async -> Bool {
-        guard !refreshingBalances, session != nil, let db = (try? DeviceStore.load()) ?? nil else { return false }
+        guard !refreshingBalances, session != nil, !Demo.isOn, let db = (try? DeviceStore.load()) ?? nil else { return false }
         let uids = Savings.accounts(db).compactMap(\.accountUID)
         guard !uids.isEmpty else { return false }
         refreshingBalances = true

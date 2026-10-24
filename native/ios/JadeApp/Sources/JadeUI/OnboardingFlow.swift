@@ -72,6 +72,7 @@ struct OnboardingFlow: View {
             if step == .welcome {
                 Button("Already use \(Brand.name)? Import a backup", action: onImport)
                     .font(.jade(size: 14, weight: .medium)).foregroundStyle(Jade.accent)
+                DemoEntryButton()   // A4: shown only where the root supplies `startDemo`
             }
         }
         .padding(.horizontal, 22).padding(.bottom, 12)
