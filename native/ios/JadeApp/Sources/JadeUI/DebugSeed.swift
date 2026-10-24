@@ -53,6 +53,15 @@ enum DebugSeed {
                 NewTransaction(date: day(8), merchant: "Zara", amount: 89.0, category: "shopping"),
                 NewTransaction(date: day(9), merchant: "Pizza Mari", amount: 26.0, category: "eating_out"),
             ] + earlierCycles(today), incomes: salaries(today), userID: nil)
+            if ProcessInfo.processInfo.arguments.contains("-JadeFXDemo") {
+                // A7: rows as a bank in another currency sends them. Launch converts the USD and
+                // INR ones; no rate covers XAF, so it stays and Review offers the button.
+                db = try db.inserting(transactions: [
+                    NewTransaction(date: day(7), merchant: "UBER *TRIP NEW YORK", amount: 12.5, category: "travel", source: "bank", currency: "USD"),
+                    NewTransaction(date: day(7), merchant: "Taj Hotel Mumbai", amount: 32906, category: "other", source: "bank", currency: "INR"),
+                    NewTransaction(date: day(8), merchant: "Marche Sandaga Dakar", amount: 3000, category: "other", source: "bank", currency: "XAF"),
+                ], incomes: [], userID: nil)
+            }
             // Two saved chats for the Chats tab: a question, and one that made a real
             // change through AskActions, so its ai_log row and undo are genuine.
             let q1 = "Why is eating out higher this cycle?"
