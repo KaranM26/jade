@@ -157,7 +157,8 @@ public enum BankSync {
     /// The runner. For each connection in `db.bankConnections` (or only
     /// `connectionIDs` when given): `dateFrom` → `source.fetchTransactions` →
     /// `plan` → `db.inserting(...)` → `db.settingLastSynced(...)` →
-    /// `persist(db)` — in that order, so a failure on a later connection keeps
+    /// `persist(db)` — in that order (with `fx`, rows in another currency are converted
+    /// after the insert, as the web's `normalizeCurrencies` runs after an import), so a failure on a later connection keeps
     /// an earlier connection's rows both in memory and on disk.
     ///
     /// A `CloudError.gate` STOPS the whole run (web: "one denial covers every
@@ -168,6 +169,7 @@ public enum BankSync {
     /// with a failure entry and never reaches the network.
     public static func run(db: JadeDB, source: any TransactionSource, userID: String?, historyDays: Int,
                             connectionIDs: [String]? = nil, now: @Sendable () -> Date = Date.init,
+                            fx: (@Sendable () async -> [String: Double]?)? = nil,
                             persist: @Sendable (JadeDB) throws -> Void) async -> (db: JadeDB, outcome: Outcome) {
         var db = db
         var outcome = Outcome()
@@ -191,8 +193,12 @@ public enum BankSync {
                 let syncPlan = plan(fetched: rows, connection: connection, db: db, classifier: cls)
                 let nowDate = now()
                 var next = try db.inserting(transactions: syncPlan.transactions, incomes: syncPlan.incomes,
-                                             userID: userID, now: nowDate).afterInsert()
-                    .sortingCredits()   // credits the phone is sure about: refunds, own transfers, salary
+                                             userID: userID, now: nowDate)
+                // A7: foreign rows in the base currency BEFORE debt links read their amounts (web order)
+                if let fx, !(syncPlan.transactions.isEmpty && syncPlan.incomes.isEmpty), FX.hasForeign(next) {
+                    next = try next.normalizingCurrencies(live: await fx()).db
+                }
+                next = try next.afterInsert().sortingCredits()   // credits the phone is sure about: refunds, own transfers, salary
                 next = try next.settingLastSynced(connectionID: id, to: JadeDB.isoNow(nowDate))
                 try persist(next)
                 db = next

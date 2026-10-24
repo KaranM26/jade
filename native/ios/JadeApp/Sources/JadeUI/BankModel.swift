@@ -217,6 +217,7 @@ public final class BankModel {
         }
         let (after, outcome) = await BankSync.run(db: db, source: api, userID: session?.userID,
                                                    historyDays: historyDays, connectionIDs: ids,
+                                                   fx: { await FXRates.shared.current() },
                                                    persist: { try DeviceStore.save($0) })
         connections = after.bankConnections
         if outcome.addedTransactions + outcome.addedIncomes > 0 || outcome.connectionsSynced > 0 { onStoreChanged() }
