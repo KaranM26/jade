@@ -5,8 +5,8 @@ _Last updated: 2026-10-24._
 > **▶ 2026-10-24: H4 NOTIFICATIONS + B2 nudge + B3 trust sheet + A6 account — native.** No edge-function change, nothing
 > to deploy. **Decided (Karan, 2026-10-24):** finish iOS's LOGIC rows before Android (look/motion I1/I2/H2 and German A8
 > later — separate work on Android anyway); **D8 folds into the recap** (Flow 06); the **five Ask context lines stay out**
-> (F1 stays partial by design). G5, D8 and A7 run in their own worktree sessions (branches `claude/jovial-hellman-497861`,
-> `claude/dazzling-sammet-ce18d2`, `claude/cool-wilson-ceb21f`) — merge each after review.
+> (F1 stays partial by design). G5, D8 and A7 run in their own worktree sessions — **all three merged into main 2026-10-24**
+> (122a34e G5, 66548e7 A7, then D8); 254 tests green on the merge.
 > **H4:** `JadeCore/Nudges.swift` — the web's seven NOTIF_RULES, the 60s floor, quiet hours (on, 22–08), soonest first, cap 32;
 > `notif_vectors.json` from `TZ=Europe/Vienna node scratchpad/gen_notif_vectors.mjs` (30 scenarios incl. both DST changes;
 > 8 mutants all fail). **Native fix:** weekly steps calendar weeks (web lands at 10:00 after the spring change). Settings →
@@ -18,8 +18,8 @@ _Last updated: 2026-10-24._
 > Banks). Google/Apple OAuth not ported. 237 tests. **Parity:** 35 done / 14 partial / 7 to do / 1 blocked.
 > **Dark hero → Garden Party apricot #E9A5A1 (Karan, 2026-10-24; was olive)** — a light fill, so its text flips dark
 > (ink #13110C, pos #1F4A1C, warn #5A3D06, neg #6E1508, all ≥4.5:1; `node scratchpad/hero_contrast.mjs`). Seen on the simulator.
-> **Seen on the simulator:** Settings → Notifications (all sections) and Account rows. **Not seen:** a delivered nudge on a device; sign-up against the live project. **Next:** review + merge the three
-> branches; then the remaining logic partials (A4 demo, A5 deep links, A7 if not merged, B1, B4, B5, C4, D4, H1, I3).
+> **Seen on the simulator:** Settings → Notifications (all sections) and Account rows. **Not seen:** a delivered nudge on a device; sign-up against the live project. **STATE:** parity 38 done / 13 partial / 5 to do / 1 blocked.
+> **Next:** the remaining logic partials (A4 demo, A5 deep links, B1, B4, B5, C4, D4, H1, I3), then Android.
 
 > **▶ 2026-10-24: PORTFOLIO PULSE'S REPLACEMENT (G5 done) — native. W3 Invest is complete.** No edge-function change,
 > nothing to deploy. Per the 2026-09-06 decision the AI report (`analyze-portfolio`, which sent holdings off the phone)
@@ -53,6 +53,20 @@ _Last updated: 2026-10-24._
 > at face value; switching base currency later converts tagged rows but not untagged manual ones — Karan's call.
 > DEBUG `-JadeFXDemo` (with `-JadeSeedDemo` on a fresh store) seeds USD/INR/XAF rows. **Not seen on the simulator:** CoreSimulator was wedged (other sessions' `simctl` calls hung too) and the laptop hung; session closed. Last confirmed green: 235 tests, before the `-JadeFXDemo` seed edit (DEBUG UI only) — re-run `swift test` once.
 > **Next:** see it on the simulator if not seen above; decide the two flagged behaviours.
+
+> **▶ 2026-10-24: MONTHLY CHECK-IN + HARVEST (D8 done) — folded into the native recap (E2), as Karan decided.**
+> No separate monthly screen; no edge-function change, nothing to deploy. **Card 1** gets optional prose from
+> `ask-finly` (`kind: "cycle_check"`, the SAME gate as D7's Cycle check: on Free the recap and Overview share one check
+> a week), asked about the cycle that just closed (`Recap.checkinQuestion`). It is fetched after `bank.refresh()` while
+> the recap already plays, signed in only (no sign-in prompt over the recap); gated / offline / error shows nothing.
+> Cached per cycle in the encrypted store (`recap_checkin`, last 6) so a relaunch does not spend a second check.
+> **Card 4 (streak)** carries the harvest: MoneyTree + 1–5 coins (one per €50, as `harvestHtml`) + "€N under budget.
+> Your tree banked it." **Visual only, exactly as the web: no money moves** (the journey doc's "money actually moves"
+> is wrong about the web). Native fix: the web harvests "€0 under" on a cycle closed exactly on budget; native drops it
+> under one unit (Flow 06: "nothing to harvest drops the offer"). Not ported: the web modal's "Ask Jade for more".
+> DEBUG `-JadeDemoCheckin` gives canned prose (the simulator is signed out). 230 tests (228 + 2). App builds for the
+> simulator. **Not seen on screen** (simulator too slow to answer this session): the prose arriving on card 1, the
+> harvest on card 4, a real `cycle_check` call. **Next:** look at it with `-JadeSeedDemo -JadeDemoCheckin` on a fresh store.
 
 > **▶ 2026-10-23 (fifth): PRICE TARGETS + THE DELIVERY LADDER (G8 done) — native. W3 Invest is complete except G5.**
 > No edge-function change, nothing to deploy. **What:** the stock sheet's target block under the price (`ptDetailHtml`);

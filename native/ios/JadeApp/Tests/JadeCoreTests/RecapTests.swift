@@ -103,4 +103,35 @@ struct RecapTests {
         #expect(a.moodLog.map(\.mood) == [4, 5])
         #expect(a.moodLog.first?.cycle == "2026-09-15")
     }
+
+    // D8 — the monthly check-in folded into the recap
+    static func rec(budget: Double, actual: Double) -> CycleRecord {
+        CycleRecord(start: "2026-09-15", end: "2026-10-14", budget: budget, actual: actual,
+                    verdict: actual <= budget ? "under" : "over", top: [], closedAt: nil)
+    }
+
+    @Test("harvest: the web's coins (one per €50, 1…5) and only when there is something to bank")
+    func harvest() {
+        #expect(Recap.harvest(for: Self.rec(budget: 1000, actual: 990), currency: "€") == .init(coins: 1, line: "€10 under budget. Your tree banked it."))
+        #expect(Recap.harvest(for: Self.rec(budget: 1000, actual: 900), currency: "€")?.coins == 2)   // ceil(100/50)
+        #expect(Recap.harvest(for: Self.rec(budget: 1000, actual: 899), currency: "€")?.coins == 3)   // ceil(101/50)
+        #expect(Recap.harvest(for: Self.rec(budget: 1485, actual: 185.99), currency: "€")?.coins == 5)
+        #expect(Recap.harvest(for: Self.rec(budget: 1000, actual: 1001), currency: "€") == nil)      // over: no harvest, as the web
+        // native fix: the web harvests "€0 under" when a cycle closes exactly on budget
+        #expect(Recap.harvest(for: Self.rec(budget: 1000, actual: 1000), currency: "€") == nil)
+        #expect(Recap.harvest(for: Self.rec(budget: 1000, actual: 999.5), currency: "€") == nil)
+    }
+
+    @Test("check-in prose: names the closed cycle, cached per cycle in the encrypted store, six kept")
+    func checkin() throws {
+        #expect(Recap.checkinQuestion(for: Self.rec(budget: 1, actual: 0)).contains("from 2026-09-15 to 2026-10-14"))
+        var db = try JadeDB(plaintext: Data(#"{"profiles":[],"transactions":[]}"#.utf8))
+        #expect(db.recapCheckin(cycle: "2026-09-15") == nil)
+        db = try db.settingRecapCheckin("first", cycle: "2026-09-15").settingRecapCheckin("again", cycle: "2026-09-15")
+        #expect(db.recapCheckin(cycle: "2026-09-15") == "again")
+        for m in 1...7 { db = try db.settingRecapCheckin("m\(m)", cycle: "2026-0\(m)-15") }
+        #expect(db.recapCheckin(cycle: "2026-01-15") == nil)
+        #expect(db.recapCheckin(cycle: "2026-07-15") == "m7")
+        #expect(db.recapCheckin(cycle: "2026-09-15") == nil)   // oldest dropped first
+    }
 }
