@@ -158,6 +158,25 @@ public actor CloudClient {
         return s
     }
 
+    /// `sb.auth.signUp` as index.html calls it, with the display name in the user's metadata.
+    /// nil when the project wants the address confirmed first: there is no session yet, and the
+    /// caller says "check your email" (the web's `auth.confirmEmail`).
+    public func signUp(email: String, password: String, name: String) async throws -> CloudSession? {
+        var req = URLRequest(url: config.url.appendingPathComponent("auth/v1/signup"))
+        req.httpMethod = "POST"
+        req.setValue(config.anonKey, forHTTPHeaderField: "apikey")
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = try JSONSerialization.data(withJSONObject: ["email": email, "password": password, "data": ["display_name": name]])
+        let (data, http) = try await send(req)
+        if (200..<300).contains(http.statusCode),
+           (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["access_token"] == nil { return nil }
+        let s = try decodeSession(data: data, http: http)
+        cachedSession = s
+        loadedFromStore = true
+        try store.save(s)
+        return s
+    }
+
     /// Clears the session everywhere first — a failed logout call must never
     /// leave the app looking signed in. Best-effort: the token is one-time use
     /// on the wire either way once the store is cleared.
@@ -296,4 +315,15 @@ public actor CloudClient {
         return CloudSession(accessToken: body.access_token, refreshToken: body.refresh_token,
                              expiresAt: expiresAt, userID: user.id, email: user.email)
     }
+}
+
+/// index.html's `PW_RULES`: the four ticks under the password field on sign-up.
+public enum PasswordRules {
+    public static let all: [(label: String, test: @Sendable (String) -> Bool)] = [
+        ("At least 8 characters", { $0.utf16.count >= 8 }),   // JS length counts UTF-16 units
+        ("One capital letter", { $0.range(of: "[A-Z]", options: .regularExpression) != nil }),
+        ("One lowercase letter", { $0.range(of: "[a-z]", options: .regularExpression) != nil }),
+        ("One number", { $0.range(of: "[0-9]", options: .regularExpression) != nil }),
+    ]
+    public static func ok(_ p: String) -> Bool { all.allSatisfy { $0.test(p) } }
 }

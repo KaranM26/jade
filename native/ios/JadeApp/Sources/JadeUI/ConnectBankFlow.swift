@@ -7,12 +7,14 @@ import JadeCore
 /// back here to finalize and import.
 struct ConnectBankFlow: View {
     @Bindable var model: BankModel
+    /// The trust screen's escape: import a statement instead, nothing connects.
+    var onImport: (() -> Void)?
     let onClose: () -> Void
 
     var body: some View {
         Group {
             switch model.step {
-            case .trust: TrustStep(onContinue: model.afterTrust, onClose: onClose)
+            case .trust: TrustStep(onContinue: model.afterTrust, onImport: onImport, onClose: onClose)
             case .signIn: SignInStep(model: model)
             case .pick: PickBankStep(model: model)
             case .working(let what): Working(text: what)
@@ -40,7 +42,9 @@ extension BankModel.Step {
 
 private struct TrustStep: View {
     let onContinue: () -> Void
+    let onImport: (() -> Void)?
     let onClose: () -> Void
+    @State private var how = false
 
     var body: some View {
         ScrollView {
@@ -54,12 +58,22 @@ private struct TrustStep: View {
                     Fact(icon: "xmark.circle", "You can disconnect at any time, here or at your bank.")
                 }
                 PrimaryButton("Continue to your bank", action: onContinue)
+                // The sceptic's door: privacy-motivated people tap it, and they are this product's users
+                Button { how = true } label: { Label("How can the data stay on my phone?", systemImage: "info.circle") }
+                    .font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.accent)
+                    .frame(maxWidth: .infinity)
+                if let onImport {
+                    Button("Import a statement instead — free, and nothing connects.", action: onImport)
+                        .font(.jade(size: 13)).foregroundStyle(Jade.ink2).multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                }
                 Button("Not now", action: onClose)
                     .font(.jade(size: 14)).foregroundStyle(Jade.ink3)
                     .frame(maxWidth: .infinity)
             }
             .padding(20)
         }
+        .sheet(isPresented: $how) { TrustHowSheet { how = false } }
     }
 
     private struct Fact: View {
@@ -71,6 +85,33 @@ private struct TrustStep: View {
                 Text(text).font(.jade(size: 14)).foregroundStyle(Jade.ink2)
             }
         }
+    }
+}
+
+/// `trustHowSheet`: four plain paragraphs, and Back returns to the trust screen, never a blank one.
+private struct TrustHowSheet: View {
+    let onBack: () -> Void
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach([
+                        "Your transactions are encrypted and stored on this device. The key lives in the device keychain — \(Brand.name) cannot read them, and neither could anyone with access to our servers.",
+                        "The server holds a login and a subscription tier. Nothing financial. There is no copy of your transactions anywhere but this phone.",
+                        "During a sync a request goes to your bank through Enable Banking, the licensed provider, and the response comes straight back to this device.",
+                        "The trade-off is real, so here it is plainly: if you lose this phone and have no backup, the data is gone. \(Brand.name) can export an encrypted backup file — keep one somewhere safe.",
+                    ], id: \.self) { Text($0).font(.jade(size: 14)).foregroundStyle(Jade.ink2).lineSpacing(3) }
+                }
+                .padding(20)
+            }
+            .background(Jade.bg)
+            .navigationTitle("How the data stays here")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Back", action: onBack) } }
+        }
+        .presentationDetents([.medium, .large])
     }
 }
 
@@ -256,9 +297,6 @@ struct BankConnectionsSection: View {
                 .disabled(model.syncing || model.session == nil)
             }
             Button(model.connections.isEmpty ? "Connect a bank" : "Add another bank", action: onAdd)
-            if let email = model.session?.email {
-                Button("Sign out (\(email))", role: .destructive) { Task { await model.signOut() } }
-            }
         } header: {
             Text("Banks")
         } footer: {

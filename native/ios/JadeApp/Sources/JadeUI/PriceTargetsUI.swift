@@ -148,11 +148,19 @@ enum PriceNotifier {
     /// `notifyCrossings`: several crossings, one notification. With the app open iOS shows none
     /// (no foreground presentation), so the card is the whole of it — as the build plan wants.
     static func post(_ hits: [PriceTargets.Hit]) async {
-        guard PriceTargetPrefs().alertsOn, await permission() == .granted, let m = PriceTargets.notification(hits) else { return }
+        guard NudgePrefs().master, PriceTargetPrefs().alertsOn, await permission() == .granted, let h = hits.first else { return }
+        // Quiet hours defer the BANNER, not the crossing: a held alert names the clock time it
+        // happened, because "AAPL reached 214.30" at 08:00 reads as "just now".
+        let soon = (Date().timeIntervalSince1970 * 1000).rounded() + 1200
+        let at = NudgePrefs().quiet.apply(soon, calendar: .current), held = at > soon + 60_000
+        let time = Date(timeIntervalSince1970: (h.at > 0 ? h.at : soon) / 1000).formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
+        guard let m = PriceTargets.notification(hits, heldAt: held ? time : nil) else { return }
         let c = UNMutableNotificationContent()
         c.title = m.title; c.body = m.body; c.sound = .default; c.threadIdentifier = "jade-price-alerts"
         let id = "jade-pt-" + hits.map(\.id).joined(separator: "-")
-        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: c, trigger: nil))
+        let trigger = held ? UNCalendarNotificationTrigger(dateMatching: Calendar.current.dateComponents([.year, .month, .day, .hour, .minute],
+                                                                    from: Date(timeIntervalSince1970: at / 1000)), repeats: false) : nil
+        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: c, trigger: trigger))
     }
 }
 
@@ -514,7 +522,7 @@ struct LadderSheet: View {
         let ok = await PriceNotifier.request()
         perm = await PriceNotifier.permission()
         asking = false
-        if ok { alerts.alertsOn = true; note = nil }
+        if ok { NudgePrefs().master = true; alerts.alertsOn = true; note = nil }   // the web turns the master on here too
         else { alerts.setRung(.a); note = "No problem. You are on “when you open \(Brand.name)”, which needs no permission at all, and a crossing will be waiting as a card." }
     }
 }
