@@ -9,14 +9,21 @@ import JadeCore
 
 /// B5 — scan a receipt into an expense, entirely on the phone: the camera's document
 /// scanner, a photo, or a file → Vision OCR → `Receipt.read` → a form to check → saved as
-/// the web's `saveReceiptExpense` saves it (`source: "ocr"`). Nothing is sent anywhere.
+/// the web's `saveReceiptExpense` saves it (`source: "ocr"`). Nothing is sent to save it.
+///
+/// Once saved, when signed in with Smart Shop on, the sheet OFFERS to read the line items
+/// (`parse-receipt`, the redacted text only, on a tap) so new things can join the pantry.
 struct ReceiptScanSheet: View {
+    /// Signed in or not, and the client for `parse-receipt`.
+    var bank: BankModel? = nil
     /// DEBUG: a file to read at once (`-JadeReceiptFile <path>`), for the simulator.
     var preload: URL? = nil
     let onSaved: () -> Void
     let onCancel: () -> Void
 
-    enum Phase: Equatable { case pick, reading, form, failed(String) }
+    enum Phase: Equatable { case pick, reading, form, failed(String), shop(ShopStep) }
+    /// After the save: the offer, the call, the ticks, the outcome.
+    enum ShopStep: Equatable { case offer, finding, pick, note(String) }
     @State private var phase = Phase.pick
     @State private var scanning = false
     @State private var picking = false
@@ -29,6 +36,10 @@ struct ReceiptScanSheet: View {
     @State private var creatingCategory = false
     @State private var confirmDup = false
     @State private var db: JadeDB?
+    @State private var savedISO = ""
+    @State private var items: [ReceiptItems.Item] = []
+    @State private var ticked = Set<Int>()
+    @State private var tracked = Set<String>()
 
     private var cur: String { AskContext.currencySymbol(db?.profile?.currency).trimmingCharacters(in: .whitespaces) }
     private var amount: Double { OnboardingFlow.number(amountText) }
@@ -40,6 +51,7 @@ struct ReceiptScanSheet: View {
             case .reading: VStack(spacing: 14) { ProgressView(); Text("Reading the receipt on this phone…").font(.jade(size: 15)).foregroundStyle(Jade.ink2) }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             case .form: form
+            case .shop(let step): shopStep(step)
             case .failed(let msg):
                 VStack(spacing: 14) {
                     Text(msg).font(.jade(size: 15)).foregroundStyle(Jade.negative).multilineTextAlignment(.center)
@@ -49,12 +61,18 @@ struct ReceiptScanSheet: View {
             }
         }
         .background(Jade.bg)
+        // the expense is saved by then: leave through Done, which reloads the screens behind
+        .interactiveDismissDisabled({ if case .shop = phase { true } else { false } }())
         .navigationTitle("Scan a receipt")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onCancel) }
+            if case .shop = phase {
+                ToolbarItem(placement: .confirmationAction) { Button("Done", action: onSaved) }
+            } else {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onCancel) }
+            }
             if phase == .form {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") { save(force: false) }.disabled(merchant.trimmingCharacters(in: .whitespaces).isEmpty || amount <= 0)
@@ -107,7 +125,7 @@ struct ReceiptScanSheet: View {
                     PhotosPicker(selection: $photo, matching: .images) { Label("Choose a photo", systemImage: "photo") }
                     Button { picking = true } label: { Label("Choose a file", systemImage: "folder") }
                 } footer: {
-                    Text("The receipt is read on this phone and never leaves it. You check the date, the total and the shop before anything is saved.")
+                    Text("The receipt is read on this phone; the photo never leaves it. You check the date, the total and the shop before anything is saved.")
                 }
             }
             .listRowBackground(Jade.surface)
@@ -155,6 +173,108 @@ struct ReceiptScanSheet: View {
         .jadeList()
     }
 
+    // MARK: Smart Shop, after the save
+
+    @ViewBuilder private func shopStep(_ step: ShopStep) -> some View {
+        switch step {
+        case .offer:
+            List {
+                Section {
+                    Button { Task { await findItems() } } label: { Label("Find the items for Smart Shop", systemImage: "cart") }
+                    Button("Not now", action: onSaved).foregroundStyle(Jade.ink2)
+                } header: {
+                    Text("Expense saved.")
+                } footer: {
+                    Text("To list what you bought, the scanned text is sent to \(Brand.name)’s receipt reader — after card numbers, IBANs, phone, customer and tax numbers, email addresses and your name are removed on this phone. The photo never leaves it. You pick which items to add.")
+                }
+                .listRowBackground(Jade.surface)
+                .font(.jade(size: 16, weight: .medium))
+            }
+            .jadeList()
+        case .finding:
+            VStack(spacing: 14) { ProgressView(); Text("Finding the items…").font(.jade(size: 15)).foregroundStyle(Jade.ink2) }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        case .pick:
+            List {
+                Section {
+                    ForEach(items.indices, id: \.self) { i in
+                        let it = items[i], known = tracked.contains(it.name.lowercased())
+                        Button {
+                            if ticked.contains(i) { ticked.remove(i) } else { ticked.insert(i) }
+                        } label: {
+                            HStack(spacing: 10) {
+                                Image(systemName: ticked.contains(i) ? "checkmark.circle.fill" : "circle")
+                                    .foregroundStyle(ticked.contains(i) ? Jade.accent : Jade.ink3)
+                                Text(it.emoji)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(it.name).foregroundStyle(Jade.ink)
+                                    if known { Text("already tracked").font(.jade(size: 12)).foregroundStyle(Jade.ink3) }
+                                }
+                                Spacer()
+                                if it.price > 0 { Text(cur + JSNumber.toFixed(it.price, 2)).foregroundStyle(Jade.ink2).monospacedDigit() }
+                            }
+                        }
+                        .disabled(known)
+                    }
+                } header: {
+                    Text("Items on this receipt")
+                } footer: {
+                    Text("Tick the ones to add to your Smart Shop list — it learns how often you rebuy them.")
+                }
+                .listRowBackground(Jade.surface)
+                .font(.jade(size: 15))
+                Section {
+                    Button(ticked.isEmpty ? "Add nothing" : "Add \(ticked.count) to Smart Shop") { addItems() }
+                        .font(.jade(size: 16, weight: .semibold))
+                }
+                .listRowBackground(Jade.surface)
+            }
+            .jadeList()
+        case .note(let msg):
+            VStack(spacing: 14) {
+                Text(msg).font(.jade(size: 15)).foregroundStyle(Jade.ink2).multilineTextAlignment(.center)
+                Button("Done", action: onSaved).font(.jade(size: 15, weight: .semibold))
+            }
+            .padding(24).frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    /// The one call, on the user's tap. A failure never touches the saved expense.
+    private func findItems() async {
+        guard let bank else { onSaved(); return }
+        phase = .shop(.finding)
+        let fresh = (try? DeviceStore.load()) ?? db
+        let holder = fresh?.profileValues(["display_name"])["display_name"].flatMap { if case .string(let s) = $0 { s } else { nil } } ?? ""
+        do {
+            let found = try await ReceiptItems.fetch(raw: raw, holder: holder, currency: fresh?.profile?.currency,
+                                                     categories: fresh?.categoryKeys ?? Categories.builtIn, client: bank.client)
+            guard !found.isEmpty else { phase = .shop(.note("No items could be picked out of this receipt. The expense is saved.")); return }
+            tracked = Set((fresh?.pantry ?? []).map { $0.name.lowercased().trimmingCharacters(in: .whitespaces) })
+            items = found
+            ticked = Set(found.indices.filter { !tracked.contains(found[$0].name.lowercased()) })
+            phase = .shop(.pick)
+        } catch CloudError.gate {
+            phase = .shop(.note("This month’s receipt reading is used. The expense is saved; Smart Shop still learns the items it already tracks."))
+        } catch CloudError.notSignedIn {
+            phase = .shop(.note("Sign in to read the items. The expense is saved."))
+        } catch {
+            phase = .shop(.note("The items could not be read (\(BankRail.message(for: error))). The expense is saved."))
+        }
+    }
+
+    private func addItems() {
+        let picked = ticked.sorted().map { items[$0] }
+        guard !picked.isEmpty, let fresh = try? DeviceStore.load() else { onSaved(); return }
+        do {
+            let out = try fresh.addingReceiptItems(picked, receiptText: raw, date: savedISO)
+            if !out.added.isEmpty { try DeviceStore.save(out.db) }
+            phase = .shop(.note(out.added.isEmpty ? "Those are already on your Smart Shop list."
+                                : "Added to Smart Shop: \(out.added.joined(separator: ", "))."))
+        } catch {
+            phase = .shop(.note("Not added: \(error.localizedDescription). The expense is saved."))
+        }
+    }
+
     // MARK: work
 
     /// OCR off the main thread's way, then fill the form from `Receipt.read`.
@@ -196,7 +316,10 @@ struct ReceiptScanSheet: View {
             // phone's own OCR text, matched on the phone; nothing is sent anywhere
             let learned = (try? next.learningPantry(fromReceipt: raw, date: iso).db) ?? next
             try DeviceStore.save(learned)
-            onSaved()
+            // the offer, never the call: only signed in, only with Smart Shop on
+            if bank?.session != nil, learned.enabledModules.contains("shop") {
+                savedISO = iso; db = learned; phase = .shop(.offer)
+            } else { onSaved() }
         } catch {
             phase = .failed("Not saved: \(error.localizedDescription)")
         }

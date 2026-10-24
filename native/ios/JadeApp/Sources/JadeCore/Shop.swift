@@ -160,9 +160,10 @@ extension JadeDB {
 
     /// `learnPantryFromReceipt`, applied: every pantry item the receipt names gets the purchase.
     /// Returns the names it touched. Runs on the phone's own OCR text; nothing leaves the device.
-    public func learningPantry(fromReceipt text: String, date: String) throws -> (db: JadeDB, matched: [String]) {
+    /// `only` limits it to those ids (new items added from the same receipt).
+    public func learningPantry(fromReceipt text: String, date: String, only: Set<String>? = nil) throws -> (db: JadeDB, matched: [String]) {
         var next = self, names: [String] = []
-        let items = pantry
+        let items = pantry.filter { only?.contains($0.id) ?? true }
         for m in Shop.receiptMatches(text, pantry: items) {
             next = try next.loggingPantryBought(id: m.id, on: date, price: m.price)
             names.append(items.first { $0.id == m.id }!.name)

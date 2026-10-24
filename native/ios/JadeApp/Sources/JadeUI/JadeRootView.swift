@@ -290,7 +290,7 @@ public struct JadeRootView: View {
         .animation(.snappy, value: banner)
         .sheet(isPresented: $scanningReceipt) {
             NavigationStack {
-                ReceiptScanSheet(preload: receiptFile,
+                ReceiptScanSheet(bank: bank, preload: receiptFile,
                                  onSaved: { scanningReceipt = false; receiptFile = nil; reloadFromStore() },
                                  onCancel: { scanningReceipt = false; receiptFile = nil })
             }
