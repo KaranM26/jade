@@ -12,7 +12,7 @@ enum NudgeScheduler {
     /// permission. Called on every return to the app and on leaving it, and after a toggle.
     static func reschedule(_ db: JadeDB? = (try? DeviceStore.load()) ?? nil) async {
         let prefs = NudgePrefs()
-        guard let db, let profile = db.profile, prefs.master, await PriceNotifier.permission() == .granted else { return }
+        guard !Demo.isOn, let db, let profile = db.profile, prefs.master, await PriceNotifier.permission() == .granted else { return }
         let c = UNUserNotificationCenter.current()
         await removePending()
         let now = Date(), today = CalendarDay.today(now), b = Budget(profile: profile)
