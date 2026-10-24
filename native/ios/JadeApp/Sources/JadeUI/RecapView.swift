@@ -7,6 +7,10 @@ import JadeCore
 struct RecapView: View {
     let cards: [RecapCard]
     let mood: Int?
+    /// D8: card 1's optional prose (nil until it lands, and for good when gated or offline).
+    var prose: String? = nil
+    /// D8: the harvest on the streak card, nil when there is nothing to bank.
+    var harvest: Recap.Harvest? = nil
     let onMood: (Int) -> Void
     let onDone: () -> Void
 
@@ -52,6 +56,7 @@ struct RecapView: View {
                         .padding(.vertical, 10)
                 }
                 Spacer()
+                if card.kind == .streak, let harvest { HarvestHead(harvest: harvest).padding(.bottom, 12) }
                 Text(card.label.uppercased()).font(.jade(size: 13, weight: .semibold)).tracking(1).foregroundStyle(Jade.ink2)
                 if card.kind == .mood {
                     HStack(spacing: 10) {
@@ -76,6 +81,15 @@ struct RecapView: View {
                     Text(card.sub).font(.jade(size: 16)).foregroundStyle(Jade.ink2).padding(.top, 10)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                if card.kind == .verdict, let prose {
+                    Text(prose).font(.jade(size: 16)).foregroundStyle(Jade.ink2).padding(.top, 14)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .transition(.opacity)
+                }
+                if card.kind == .streak, let harvest {
+                    Text(harvest.line).font(.jade(size: 16, weight: .medium)).foregroundStyle(Jade.positive).padding(.top, 10)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Spacer()
                 if last {
                     Button(action: onDone) {
@@ -94,6 +108,7 @@ struct RecapView: View {
             .accessibilityAction(named: "Previous") { back() }
         }
         .animation(.easeOut(duration: 0.2), value: i)
+        .animation(.easeOut(duration: 0.4), value: prose)
         // auto-advance, never past the last card; reduced motion gets no timer at all
         .task(id: i) {
             // reset without animation, then start the fill a frame later: done in one frame the
@@ -121,6 +136,34 @@ struct RecapView: View {
     }
 }
 
+/// D8 — `harvestHtml`: the money tree with its coins dropping in. Visual only — no money moves.
+private struct HarvestHead: View {
+    let harvest: Recap.Harvest
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var landed = false
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            MoneyTree(h: 0.85, size: 104)
+            HStack(spacing: 6) {
+                ForEach(0..<harvest.coins, id: \.self) { k in
+                    Circle().fill(Color(hex: 0xE2B33C)).frame(width: 16, height: 16)
+                        .overlay(Circle().strokeBorder(Color(hex: 0xB0852A), lineWidth: 1.5))
+                        .overlay(Text(verbatim: "€").font(.system(size: 9, weight: .bold)).foregroundStyle(Color(hex: 0x8A6420)))
+                        .offset(y: landed ? 0 : -40).opacity(landed ? 1 : 0)
+                        .animation(reduceMotion ? nil : .spring(duration: 0.5).delay(0.15 + Double(k) * 0.22), value: landed)
+                }
+            }
+            .offset(y: 96)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(height: 120, alignment: .top)
+        .onAppear { landed = true }
+        .accessibilityElement()
+        .accessibilityLabel("The money tree with \(harvest.coins) coin\(harvest.coins == 1 ? "" : "s") harvested")
+    }
+}
+
 /// The web's `finly_recap_seen`: which closed cycle has been shown. A date, nothing
 /// personal, so UserDefaults; cleared with the store.
 enum RecapSeen {
@@ -135,6 +178,8 @@ struct PendingRecap: Identifiable {
     let id: String
     let cards: [RecapCard]
     var mood: Int?
+    var prose: String? = nil
+    var harvest: Recap.Harvest? = nil
 }
 
 extension View {
@@ -146,4 +191,8 @@ extension View {
         sheet(item: item, content: content)
         #endif
     }
+}
+
+private extension Color {
+    init(hex: UInt32) { self.init(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255) }
 }
