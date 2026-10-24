@@ -21,6 +21,26 @@ _Last updated: 2026-10-24._
 > **Seen on the simulator:** Settings → Notifications (all sections) and Account rows. **Not seen:** a delivered nudge on a device; sign-up against the live project. **Next:** review + merge the three
 > branches; then the remaining logic partials (A4 demo, A5 deep links, A7 if not merged, B1, B4, B5, C4, D4, H1, I3).
 
+> **▶ 2026-10-24: PORTFOLIO PULSE'S REPLACEMENT (G5 done) — native. W3 Invest is complete.** No edge-function change,
+> nothing to deploy. Per the 2026-09-06 decision the AI report (`analyze-portfolio`, which sent holdings off the phone)
+> is NOT ported; its two locally-computable sections are now cards on Portfolio (Plus), after Return by holding:
+> **How concentrated** (each holding's share by value, top five + "N more", the top-three share from four holdings, a
+> band sentence — one / ≥50% / ≥25% / under 25% — "VWCE is a fund, so that share is itself spread…" when a fund is on
+> top, and "Single companies are X%, funds the other Y%" only when every holding's kind is known, i.e. Max market data)
+> and **Which currencies** (value by listing currency vs the profile's currency: market data's `listedCurrency`/`currency`
+> first, else the ticker's exchange suffix — the same table as `_shared/venues.ts`; a bare ticker or share class = USD;
+> a footnote counts how many were read from the ticker). `JadeCore/Pulse.swift`; **no vectors** — no web JS computes
+> these (the web only printed the model's sentences), so `PulseTests` (8) encodes the rules; 5 mutants, all now fail.
+> 236 tests green. Flow 08 never got a spec for these cards; the rules and copy are mine, written to describe, never
+> advise (a test bans buy/sell/should/rebalance/recommend). **Open for Karan:** values are not FX-converted (the module
+> sums prices as one currency, like the web's `INVCUR`), so the % split is by listed-price value; `.L` reads GBP though
+> some London lines quote in USD (market data overrides when it has a currency). **Seen on the simulator**
+> (`-jadeTier max -JadeMarketDemo YES`): "How concentrated · VWCE is 66% of your portfolio", VWCE 66% $1123 / AAPL 34%
+> $572, the fund sentence. **Not seen:** the currency card (the shared simulator hung before I could scroll to it), the
+> Plus tier (no market data) on screen. **Spotted, not touched:** demo "Value over time" says Up $137 while the hero
+> says +$260 (pre-existing; the demo series' last close vs current price). **STATE:** parity 33 done / 16 partial / 7 to do / 1 blocked on this branch (parallel H4/D8/A7/B3/A6 sessions add theirs). **Next:** the Android port can take Pulse as-is.
+
+
 > **▶ 2026-10-23 (fifth): PRICE TARGETS + THE DELIVERY LADDER (G8 done) — native. W3 Invest is complete except G5.**
 > No edge-function change, nothing to deploy. **What:** the stock sheet's target block under the price (`ptDetailHtml`);
 > the editor (falls/rises, live distance, >50% warning, note, 30d/90d/6mo/1y, cadence line for non-US listings, the
