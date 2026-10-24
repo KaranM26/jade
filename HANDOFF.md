@@ -11,7 +11,7 @@ _Last updated: 2026-10-24._
 > `onboarding_vectors.json` extended from the real `onbAskJade`/`onbFinalizeWrite` (7 + 4 cases; 4 mutants fail). 256 tests.
 > **Native differences (flag if wrong):** the concierge's currency is the drafted country's; the last button says
 > "Enable nudges" (the web's says "Finish" and silently turns nudges on). **On a fresh install the concierge never shows**
-> (no session yet) — by design per the brief. **STATE:** parity 39 done / 12 partial. **Next:** remaining logic partials.
+> (no session yet) — by design per the brief. **Seen:** only the welcome screen on a fresh simulator ("Jade B1"); the new steps are **unseen** (simulator access was not granted). **STATE:** parity 39 done / 12 partial. **Next:** remaining logic partials.
 
 > **▶ 2026-10-24: H4 NOTIFICATIONS + B2 nudge + B3 trust sheet + A6 account — native.** No edge-function change, nothing
 > to deploy. **Decided (Karan, 2026-10-24):** finish iOS's LOGIC rows before Android (look/motion I1/I2/H2 and German A8
