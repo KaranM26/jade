@@ -43,6 +43,45 @@ public enum Corrections {
         public var reviewDue: Bool { count >= 5 || share >= 0.10 }
     }
 
+    /// One merchant across every transaction ever: `merchantGroups` + `merchantExcluded`.
+    public struct Merchant: Equatable, Sendable, Identifiable {
+        public let key: String, label: String
+        public let count: Int, total: Double
+        /// The category most of its rows carry (a tie keeps the first one seen).
+        public let category: String
+        /// Every row is "don't count" (a transfer or a card bill).
+        public let excluded: Bool
+        public var id: String { key }
+    }
+
+    /// `merchantGroups()` for the all-merchants review: `other` first, then the most rows;
+    /// equal ones stay in the order their first row was seen, as the web's stable sort keeps them.
+    public static func merchants(_ transactions: [Transaction]) -> [Merchant] {
+        var order: [String] = []
+        var g: [String: (label: String, count: Int, total: Double, cats: [String], tally: [String: Int], allExcluded: Bool)] = [:]
+        for t in transactions {
+            let k = key(t.merchant)
+            if g[k] == nil { order.append(k); g[k] = (t.merchant.isEmpty ? "Unknown" : t.merchant, 0, 0, [], [:], true) }
+            let c = t.category
+            g[k]!.count += 1; g[k]!.total += abs(t.amount)
+            if g[k]!.tally[c] == nil { g[k]!.cats.append(c) }
+            g[k]!.tally[c, default: 0] += 1
+            if t.excluded != true { g[k]!.allExcluded = false }
+        }
+        let list = order.map { k -> Merchant in
+            let x = g[k]!
+            var top = x.cats[0]
+            for c in x.cats where x.tally[c]! > x.tally[top]! { top = c }   // strictly more: a tie keeps the first seen
+            return Merchant(key: k, label: x.label, count: x.count, total: x.total, category: top, excluded: x.allExcluded)
+        }
+        return list.enumerated().sorted { a, b in
+            let oa = a.element.category == "other" ? 0 : 1, ob = b.element.category == "other" ? 0 : 1
+            if oa != ob { return oa < ob }
+            if a.element.count != b.element.count { return a.element.count > b.element.count }
+            return a.offset < b.offset
+        }.map(\.element)
+    }
+
     /// `uncategorisedSummary` over one cycle: unplaced, counted (not excluded) rows.
     public static func unplaced(_ db: JadeDB, bounds: CycleBounds, cycleSpend: Double) -> Unplaced {
         unplaced(db.transactions, bounds: bounds, cycleSpend: cycleSpend)

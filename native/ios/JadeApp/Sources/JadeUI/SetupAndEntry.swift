@@ -116,6 +116,8 @@ struct SetupChecklist: View {
 /// B6 — an expense or income by hand, written to the encrypted store as the web's
 /// `saveExpense()` / `saveIncome()` write it (`source: "manual"`, the profile's currency).
 struct AddEntrySheet: View {
+    /// A5: an expense link's values, shown for confirmation — never saved unseen.
+    var prefill: (amount: Double?, note: String)? = nil
     let onSaved: () -> Void
     let onCancel: () -> Void
 
@@ -192,7 +194,13 @@ struct AddEntrySheet: View {
             Button("Add it again") { save(force: true) }
             Button("Cancel", role: .cancel) {}
         }
-        .task { db = try? DeviceStore.load() }
+        .task {
+            db = try? DeviceStore.load()
+            if let p = prefill {
+                what = p.note
+                if let a = p.amount { amountText = JSNumber.toFixed(a, 2).replacingOccurrences(of: ".00", with: "") }
+            }
+        }
     }
 
     private func save(force: Bool) {

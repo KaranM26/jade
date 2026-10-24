@@ -2,6 +2,17 @@
 
 _Last updated: 2026-10-24._
 
+> **▶ 2026-10-24 (later): C4 + H1 + A5 done; B4 + D4 notes were stale (now done).** No edge-function change.
+> **C4:** Find & edit → "Select all shown", and **By merchant** (every merchant, unplaced first; category menu + Don't
+> count / Count it), `Corrections.merchants` vs `merchant_groups_vectors.json` (real JS; 4 mutants fail). **H1:** Settings →
+> Privacy policy / Terms of use rendered natively from `Sources/JadeUI/Legal/legal.json` (`node scratchpad/gen_legal_json.mjs`,
+> `--check` on drift) — not a web view, because the web pages load Google Fonts. **⚠ For Karan:** the legal text is the web's
+> and says "inside your browser" / Google sign-in — needs native wording before release. **A5:** `com.karan.finly://add-expense
+> ?amount=…&note=…` pre-fills the add sheet (never writes); usable from Shortcuts now, Siri/widget later (H6). 259 tests.
+> **Not seen on the simulator** (it stopped taking input; also the OLD Capacitor apps `app.finly.mobile` + `com.karan.finly`
+> are still installed there and grabbed the link — delete them from the simulator to test links). In flight as cards: A4 demo,
+> B1 onboarding, B5 receipt → pantry.
+
 > **▶ 2026-10-24: H4 NOTIFICATIONS + B2 nudge + B3 trust sheet + A6 account — native.** No edge-function change, nothing
 > to deploy. **Decided (Karan, 2026-10-24):** finish iOS's LOGIC rows before Android (look/motion I1/I2/H2 and German A8
 > later — separate work on Android anyway); **D8 folds into the recap** (Flow 06); the **five Ask context lines stay out**

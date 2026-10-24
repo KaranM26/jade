@@ -1,0 +1,430 @@
+{
+ "generated": "scratchpad/gen_merchant_groups_vectors.mjs",
+ "scenarios": [
+  {
+   "name": "other first, then by count; label is the first row seen",
+   "tx": [
+    {
+     "id": "t1",
+     "merchant": "BILLA 1234 Wien",
+     "amount": 12.5,
+     "category": "groceries",
+     "excluded": false,
+     "date": "2026-10-02"
+    },
+    {
+     "id": "t2",
+     "merchant": "Billa 0099",
+     "amount": 30,
+     "category": "groceries",
+     "excluded": false,
+     "date": "2026-10-03"
+    },
+    {
+     "id": "t3",
+     "merchant": "SPAR",
+     "amount": 9,
+     "category": "groceries",
+     "excluded": false,
+     "date": "2026-10-04"
+    },
+    {
+     "id": "t4",
+     "merchant": "Mystery Shop",
+     "amount": 5,
+     "category": "other",
+     "excluded": false,
+     "date": "2026-10-05"
+    },
+    {
+     "id": "t5",
+     "merchant": "Netflix.com",
+     "amount": 12.99,
+     "category": "subscriptions",
+     "excluded": false,
+     "date": "2026-10-06"
+    },
+    {
+     "id": "t6",
+     "merchant": "netflix com",
+     "amount": 12.99,
+     "category": "subscriptions",
+     "excluded": false,
+     "date": "2026-10-07"
+    },
+    {
+     "id": "t7",
+     "merchant": "Netflix",
+     "amount": 12.99,
+     "category": "subscriptions",
+     "excluded": false,
+     "date": "2026-10-08"
+    },
+    {
+     "id": "t8",
+     "merchant": "Unknown thing",
+     "amount": -4,
+     "category": "other",
+     "excluded": false,
+     "date": "2026-10-09"
+    }
+   ],
+   "inc": [
+    {
+     "label": "BILLA refund"
+    },
+    {
+     "label": "Billa"
+    }
+   ],
+   "groups": [
+    {
+     "key": "mystery shop",
+     "label": "Mystery Shop",
+     "count": 1,
+     "total": 5,
+     "cat": "other",
+     "incCount": 0,
+     "excluded": false
+    },
+    {
+     "key": "unknown thing",
+     "label": "Unknown thing",
+     "count": 1,
+     "total": 4,
+     "cat": "other",
+     "incCount": 0,
+     "excluded": false
+    },
+    {
+     "key": "netflix com",
+     "label": "Netflix.com",
+     "count": 2,
+     "total": 25.98,
+     "cat": "subscriptions",
+     "incCount": 0,
+     "excluded": false
+    },
+    {
+     "key": "billa wien",
+     "label": "BILLA 1234 Wien",
+     "count": 1,
+     "total": 12.5,
+     "cat": "groceries",
+     "incCount": 0,
+     "excluded": false
+    },
+    {
+     "key": "billa",
+     "label": "Billa 0099",
+     "count": 1,
+     "total": 30,
+     "cat": "groceries",
+     "incCount": 1,
+     "excluded": false
+    },
+    {
+     "key": "spar",
+     "label": "SPAR",
+     "count": 1,
+     "total": 9,
+     "cat": "groceries",
+     "incCount": 0,
+     "excluded": false
+    },
+    {
+     "key": "netflix",
+     "label": "Netflix",
+     "count": 1,
+     "total": 12.99,
+     "cat": "subscriptions",
+     "incCount": 0,
+     "excluded": false
+    }
+   ]
+  },
+  {
+   "name": "tie on categories keeps the first one seen",
+   "tx": [
+    {
+     "id": "t1",
+     "merchant": "Amazon",
+     "amount": 20,
+     "category": "shopping",
+     "excluded": false,
+     "date": "2026-10-02"
+    },
+    {
+     "id": "t2",
+     "merchant": "Amazon",
+     "amount": 15,
+     "category": "groceries",
+     "excluded": false,
+     "date": "2026-10-03"
+    },
+    {
+     "id": "t3",
+     "merchant": "Amazon",
+     "amount": 8,
+     "category": "groceries",
+     "excluded": false,
+     "date": "2026-10-04"
+    },
+    {
+     "id": "t4",
+     "merchant": "Amazon",
+     "amount": 9,
+     "category": "shopping",
+     "excluded": false,
+     "date": "2026-10-05"
+    },
+    {
+     "id": "t5",
+     "merchant": "DM",
+     "amount": 3,
+     "category": "personal",
+     "excluded": false,
+     "date": "2026-10-06"
+    },
+    {
+     "id": "t6",
+     "merchant": "dm 22",
+     "amount": 4,
+     "category": "other",
+     "excluded": false,
+     "date": "2026-10-07"
+    }
+   ],
+   "inc": [],
+   "groups": [
+    {
+     "key": "amazon",
+     "label": "Amazon",
+     "count": 4,
+     "total": 52,
+     "cat": "shopping",
+     "incCount": 0,
+     "excluded": false
+    },
+    {
+     "key": "dm",
+     "label": "DM",
+     "count": 2,
+     "total": 7,
+     "cat": "personal",
+     "incCount": 0,
+     "excluded": false
+    }
+   ]
+  },
+  {
+   "name": "excluded only when every row is",
+   "tx": [
+    {
+     "id": "t1",
+     "merchant": "Revolut transfer",
+     "amount": 100,
+     "category": "other",
+     "excluded": true,
+     "date": "2026-10-02"
+    },
+    {
+     "id": "t2",
+     "merchant": "Revolut Transfer",
+     "amount": 50,
+     "category": "other",
+     "excluded": true,
+     "date": "2026-10-03"
+    },
+    {
+     "id": "t3",
+     "merchant": "Card payment",
+     "amount": 300,
+     "category": "other",
+     "excluded": true,
+     "date": "2026-10-04"
+    },
+    {
+     "id": "t4",
+     "merchant": "Card payment",
+     "amount": 20,
+     "category": "shopping",
+     "excluded": false,
+     "date": "2026-10-05"
+    },
+    {
+     "id": "t5",
+     "merchant": "",
+     "amount": 7,
+     "category": "other",
+     "excluded": false,
+     "date": "2026-10-06"
+    },
+    {
+     "id": "t6",
+     "merchant": "1234",
+     "amount": 2,
+     "category": "eating",
+     "excluded": false,
+     "date": "2026-10-07"
+    },
+    {
+     "id": "t7",
+     "merchant": "Wise transfer",
+     "amount": 60,
+     "category": "other",
+     "excluded": true,
+     "date": "2026-10-08"
+    },
+    {
+     "id": "t8",
+     "merchant": "Wise Transfer",
+     "amount": 5,
+     "category": "other",
+     "date": "2026-10-08"
+    }
+   ],
+   "inc": [],
+   "groups": [
+    {
+     "key": "revolut transfer",
+     "label": "Revolut transfer",
+     "count": 2,
+     "total": 150,
+     "cat": "other",
+     "incCount": 0,
+     "excluded": true
+    },
+    {
+     "key": "card payment",
+     "label": "Card payment",
+     "count": 2,
+     "total": 320,
+     "cat": "other",
+     "incCount": 0,
+     "excluded": false
+    },
+    {
+     "key": "wise transfer",
+     "label": "Wise transfer",
+     "count": 2,
+     "total": 65,
+     "cat": "other",
+     "incCount": 0,
+     "excluded": false
+    },
+    {
+     "key": "unknown",
+     "label": "Unknown",
+     "count": 1,
+     "total": 7,
+     "cat": "other",
+     "incCount": 0,
+     "excluded": false
+    },
+    {
+     "key": "1234",
+     "label": "1234",
+     "count": 1,
+     "total": 2,
+     "cat": "eating",
+     "incCount": 0,
+     "excluded": false
+    }
+   ]
+  },
+  {
+   "name": "equal counts keep first-seen order",
+   "tx": [
+    {
+     "id": "t1",
+     "merchant": "Zara",
+     "amount": 40,
+     "category": "shopping",
+     "excluded": false,
+     "date": "2026-10-02"
+    },
+    {
+     "id": "t2",
+     "merchant": "Apple",
+     "amount": 1,
+     "category": "shopping",
+     "excluded": false,
+     "date": "2026-10-03"
+    },
+    {
+     "id": "t3",
+     "merchant": "Mueller",
+     "amount": 4,
+     "category": "personal",
+     "excluded": false,
+     "date": "2026-10-04"
+    },
+    {
+     "id": "t4",
+     "merchant": "Café Ümlaut",
+     "amount": 3.5,
+     "category": "eating",
+     "excluded": false,
+     "date": "2026-10-05"
+    },
+    {
+     "id": "t5",
+     "merchant": "cafe umlaut",
+     "amount": 3.5,
+     "category": "eating",
+     "excluded": false,
+     "date": "2026-10-06"
+    }
+   ],
+   "inc": [],
+   "groups": [
+    {
+     "key": "zara",
+     "label": "Zara",
+     "count": 1,
+     "total": 40,
+     "cat": "shopping",
+     "incCount": 0,
+     "excluded": false
+    },
+    {
+     "key": "apple",
+     "label": "Apple",
+     "count": 1,
+     "total": 1,
+     "cat": "shopping",
+     "incCount": 0,
+     "excluded": false
+    },
+    {
+     "key": "mueller",
+     "label": "Mueller",
+     "count": 1,
+     "total": 4,
+     "cat": "personal",
+     "incCount": 0,
+     "excluded": false
+    },
+    {
+     "key": "café ümlaut",
+     "label": "Café Ümlaut",
+     "count": 1,
+     "total": 3.5,
+     "cat": "eating",
+     "incCount": 0,
+     "excluded": false
+    },
+    {
+     "key": "cafe umlaut",
+     "label": "cafe umlaut",
+     "count": 1,
+     "total": 3.5,
+     "cat": "eating",
+     "incCount": 0,
+     "excluded": false
+    }
+   ]
+  }
+ ]
+}

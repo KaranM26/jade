@@ -181,6 +181,9 @@ struct FindEditScreen: View {
     var onSendToDebt: (Set<String>) -> Void = { _ in }
     /// Re-files the selected money in (and remembers it for those senders).
     var onSetKind: (Set<String>, CreditKind) -> Void = { _, _ in }
+    /// The all-merchants review (`openCategorizeModal()` without the unplaced filter).
+    var onPickMerchant: (PickTarget, String) -> Void = { _, _ in }
+    var onToggleMerchant: (PickTarget) -> Void = { _ in }
     let onClose: () -> Void
 
     /// `category` nil: an income row. `credit`: what a row of money IN is (incomes and money back).
@@ -224,7 +227,15 @@ struct FindEditScreen: View {
                         }
                     }
                 } header: {
-                    Text(selection.isEmpty ? "\(shown.count) shown · select rows to edit" : "\(selection.count) of \(shown.count) selected")
+                    HStack {
+                        Text(selection.isEmpty ? "\(shown.count) shown · select rows to edit" : "\(selection.count) of \(shown.count) selected")
+                        Spacer()
+                        // `manageSelectAll`: every row the search is showing, or none
+                        let all = !shown.isEmpty && shown.allSatisfy { selection.contains($0.id) }
+                        Button(all ? "Deselect all" : "Select all shown") { selection = all ? [] : Set(shown.map(\.id)) }
+                            .font(.jade(size: 13, weight: .semibold)).textCase(nil)
+                            .disabled(shown.isEmpty)
+                    }
                 }
             }
             .listRowBackground(Jade.surface)
@@ -240,6 +251,9 @@ struct FindEditScreen: View {
         #endif
         .toolbar {
             ToolbarItem(placement: .confirmationAction) { Button("Done", action: onClose) }
+            ToolbarItem(placement: .cancellationAction) {
+                NavigationLink("By merchant") { MerchantsReview(revision: revision, onPick: onPickMerchant, onToggle: onToggleMerchant) }
+            }
             #if os(iOS)
             ToolbarItemGroup(placement: .bottomBar) {
                 Menu("Set category") {
@@ -275,6 +289,72 @@ struct FindEditScreen: View {
                              credit: e.kind.flatMap(CreditKind.init(rawValue:)) ?? .income)
                      })
                 .sorted { $0.date > $1.date }
+        }
+    }
+}
+
+/// C4 — every merchant at once (`openCategorizeModal()`): the unplaced first, then the busiest.
+/// One choice per merchant, remembered for future imports, exactly like the review card's sheet.
+struct MerchantsReview: View {
+    let revision: Int
+    let onPick: (PickTarget, String) -> Void
+    let onToggle: (PickTarget) -> Void
+    @State private var merchants: [Corrections.Merchant] = []
+    @State private var keys: [String] = Categories.builtIn
+    @State private var currency = "€"
+    @State private var query = ""
+
+    private var shown: [Corrections.Merchant] {
+        let q = query.lowercased().trimmingCharacters(in: .whitespaces)
+        return q.isEmpty ? merchants : merchants.filter { $0.label.lowercased().contains(q) || Categories.label($0.category).lowercased().contains(q) }
+    }
+
+    var body: some View {
+        List {
+            Group {
+                Section {
+                    ForEach(shown) { m in
+                        HStack {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(m.label).font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink).lineLimit(1)
+                                Text("\(m.count)× · \(currency)\(JSNumber.toFixed(m.total, 0))\(m.excluded ? " · not counted" : "")")
+                                    .font(.jade(size: 12.5).monospacedDigit()).foregroundStyle(Jade.ink3)
+                            }
+                            Spacer()
+                            let t = PickTarget(key: m.key, label: m.label, current: m.category)
+                            if m.excluded {
+                                Button("Count it") { onToggle(t) }.font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.accent)
+                            } else {
+                                Menu {
+                                    ForEach(keys, id: \.self) { k in
+                                        Button { onPick(t, k) } label: { k == m.category ? Label(Categories.label(k), systemImage: "checkmark") : Label(Categories.label(k), systemImage: "") }
+                                    }
+                                    Divider()
+                                    Button("Don’t count these") { onToggle(t) }
+                                } label: {
+                                    Text(Categories.label(m.category)).font(.jade(size: 14, weight: .semibold))
+                                        .foregroundStyle(Corrections.isUnplaced(m.category) ? Jade.warn : Jade.accent)
+                                }
+                            }
+                        }
+                    }
+                } footer: {
+                    Text("Set the right category for each merchant. \(Brand.name) remembers your choice and applies it to future imports automatically.")
+                }
+            }
+            .listRowBackground(Jade.surface)
+        }
+        .jadeList()
+        .searchable(text: $query, prompt: "Search merchant or category")
+        .navigationTitle("By merchant")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+        .task(id: revision) {
+            guard let db = try? DeviceStore.load() else { return }
+            keys = db.categoryKeys
+            currency = AskContext.currencySymbol(db.profile?.currency)
+            merchants = Corrections.merchants(db.transactions)
         }
     }
 }
