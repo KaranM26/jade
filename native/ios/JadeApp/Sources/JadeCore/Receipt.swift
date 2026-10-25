@@ -4,10 +4,9 @@ import Foundation
 /// `parseReceipt` in web/app.html and checked against `receipt_vectors.json`
 /// (scratchpad/gen_receipt_vectors.mjs runs the real JS).
 ///
-/// The web also sends the text to `parse-receipt` for line items, which exist only to offer
-/// NEW Smart Shop items. The phone does not make that call (a receipt never leaves the
-/// device and needs no sign-in); items already in the pantry still learn from the text
-/// locally (`JadeDB.learningPantry`, G2).
+/// Line items for NEW Smart Shop items come from `parse-receipt` (`ReceiptItems`), offered only
+/// after the expense is saved and sent only on a tap; items already in the pantry learn from the
+/// text locally at save (`JadeDB.learningPantry`, G2).
 ///
 /// Native fixes over the web, all pinned in ReceiptTests:
 /// - an ISO date is read before day-first ("2026-10-19" was read as 2019-10-26);
