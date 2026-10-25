@@ -12,9 +12,9 @@ Function counts show the size of each feature; they are not effort estimates.
 
 | | Rows | Web functions |
 |---|---|---|
-| ✅ done | 51 | 559 |
+| ✅ done | 52 | 574 |
 | 🟡 partial | 3 | 43 |
-| ⬜ to do | 3 | 30 |
+| ⬜ to do | 2 | 15 |
 | 🔒 blocked | 0 | 0 |
 | **Total** | **57** | **632** |
 
@@ -130,7 +130,7 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 | | Feature | iOS | Android | Wave | Web functions | Notes |
 |---|---|---|---|---|---|---|
 | I1 | Icon set, category icons, illustrations, empty states | ⬜ to do | ⬜ to do | W0 | 5 | Native uses SF Symbols today; the web's own icon set and illustrations are not carried over. |
-| I2 | Motion: count-up, stagger, reveal, chart draw-on, drag-to-reveal, nav slider | ⬜ to do | ⬜ to do | W0 | 15 |  |
+| I2 | Motion: count-up, stagger, reveal, chart draw-on, drag-to-reveal, nav slider | ✅ done | ⬜ to do | W0 | 15 | Native 2026-10-25: JadeUI/Motion.swift with the web's rules (off under Reduce Motion, nothing on first paint, content never left invisible). countUp → the hero rolls old→new (.numericText + a monotone ease-out, 0.6s); markDelta → a 1.1s green/red pulse when the hero figure moves; staggerIn → hero, spent row and the card band rise 12pt, 45ms apart, capped at 8 (the rest arrive together, standing in for revealOnScroll); animateRail → rail bars grow from the baseline, ≤40ms apart, once per arrival; drawOn → a 0.42s left-to-right wipe on the pace curve and Portfolio's value line. Not ported: positionNavSlider / gesture holds (the web's own tab bar; native uses the system's). Seen on the simulator: the settled Overview (all content visible); the motion itself is not capturable in a screenshot. Also fixed: the hero's 'as of' read a raw ISO date. |
 | I3 | Shared helpers: toasts, escaping, date formatting | ✅ done | ⬜ to do | W0 | 6 | Native 2026-10-25: DayText (JadeCore/CalendarDay.swift) is fmtDate — '31 Oct', a year only when it is not this one, '–' for junk; ranges '1 – 31 Oct'. Used by the Overview's cycle label (was raw ISO), History, Find & edit, Ask's search rows, statement preview and Siri. 3 tests (agrees with Insights.fmtDate). Toasts: the native equivalent is the Banner (CorrectionsUI) and each feature's inline note; esc is web-only by nature. |
 
 ## Edge functions the native apps must call
