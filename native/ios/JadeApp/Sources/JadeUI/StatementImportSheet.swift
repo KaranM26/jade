@@ -126,7 +126,7 @@ struct StatementImportSheet: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(r.merchant).font(.jade(size: 15, weight: .medium)).foregroundStyle(Jade.ink).lineLimit(1)
                 HStack(spacing: 6) {
-                    Text(r.date).font(.jade(size: 12).monospacedDigit()).foregroundStyle(Jade.ink3)
+                    Text(DayText.short(r.date)).font(.jade(size: 12).monospacedDigit()).foregroundStyle(Jade.ink3)
                     if r.duplicate { Text("already in \(Brand.name)").font(.jade(size: 12)).foregroundStyle(Jade.warn) }
                 }
                 if let k = r.credit {

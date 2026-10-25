@@ -12,9 +12,9 @@ Function counts show the size of each feature; they are not effort estimates.
 
 | | Rows | Web functions |
 |---|---|---|
-| ✅ done | 46 | 527 |
-| 🟡 partial | 6 | 68 |
-| ⬜ to do | 5 | 37 |
+| ✅ done | 48 | 535 |
+| 🟡 partial | 5 | 62 |
+| ⬜ to do | 4 | 35 |
 | 🔒 blocked | 0 | 0 |
 | **Total** | **57** | **632** |
 
@@ -96,7 +96,7 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 | | Feature | iOS | Android | Wave | Web functions | Notes |
 |---|---|---|---|---|---|---|
 | F1 | Ask Jade: chat, context, actions, undo, conversations | 🟡 partial | ⬜ to do | W1 | 30 | Ask bar, sheet, local search, context (vector-checked), 9 of 9 actions with undo (add_watchlist added 2026-10-23 with G7; add_holdings added 2026-10-23 with G3, refused on Free; add_pantry_items added 2026-10-23 with G2; clean_subscriptions added 2026-10-22 with G9; enable_module added 2026-10-22 with A10; recategorize_merchant added 2026-10-22: grouped by mKey like every native correction, also learns the rule, one-write undo of rows + rule), and the Chats tab (saved, multiple, deletable conversations in the ENCRYPTED store, each holding its changes; Changes by Jade one tap away) are done. All 9 actions are native (add_watchlist added 2026-10-23 with G7). Edge: `ask-finly`. |
-| F2 | On-device AI (Foundation Models) | ⬜ to do | ⬜ to do | W4 | 2 | The Capacitor app has OnDeviceAIPlugin.swift and JadeLanguageModel.swift to carry over. |
+| F2 | On-device AI (Foundation Models) | ✅ done | ⬜ to do | W4 | 2 | Native: carried over as OnDeviceCategorizer (C3, Foundation Models first, one merchant per generation, DynamicGenerationSchema) and OnDeviceTreat (D6, the server blocklist applied on the phone) — the Capacitor plugin's two jobs (categorize, suggestTreat) plus availability. Row was stale; confirmed 2026-10-25. |
 
 ## G · Modules
 
@@ -131,7 +131,7 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 |---|---|---|---|---|---|---|
 | I1 | Icon set, category icons, illustrations, empty states | ⬜ to do | ⬜ to do | W0 | 5 | Native uses SF Symbols today; the web's own icon set and illustrations are not carried over. |
 | I2 | Motion: count-up, stagger, reveal, chart draw-on, drag-to-reveal, nav slider | ⬜ to do | ⬜ to do | W0 | 15 |  |
-| I3 | Shared helpers: toasts, escaping, date formatting | 🟡 partial | ⬜ to do | W0 | 6 | esc is web-only by nature. Toasts and a shared date format are not built natively. |
+| I3 | Shared helpers: toasts, escaping, date formatting | ✅ done | ⬜ to do | W0 | 6 | Native 2026-10-25: DayText (JadeCore/CalendarDay.swift) is fmtDate — '31 Oct', a year only when it is not this one, '–' for junk; ranges '1 – 31 Oct'. Used by the Overview's cycle label (was raw ISO), History, Find & edit, Ask's search rows, statement preview and Siri. 3 tests (agrees with Insights.fmtDate). Toasts: the native equivalent is the Banner (CorrectionsUI) and each feature's inline note; esc is web-only by nature. |
 
 ## Edge functions the native apps must call
 

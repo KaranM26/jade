@@ -183,7 +183,7 @@ private struct SearchResults: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(t.merchant).font(.jade(size: 14)).foregroundStyle(Jade.ink).lineLimit(1)
-                        Text("\(t.date) · \(Categories.label(t.category))").font(.jade(size: 12)).foregroundStyle(Jade.ink3)
+                        Text("\(DayText.short(t.date)) · \(Categories.label(t.category))").font(.jade(size: 12)).foregroundStyle(Jade.ink3)
                     }
                     Spacer()
                     Text("\(currency)\(JSNumber.toFixed(t.amount, 2))").font(.jade(size: 14).monospacedDigit()).foregroundStyle(Jade.ink)

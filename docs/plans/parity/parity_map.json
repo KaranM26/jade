@@ -131,7 +131,7 @@
         "ios": "partial", "note": "Ask bar, sheet, local search, context (vector-checked), 9 of 9 actions with undo (add_watchlist added 2026-10-23 with G7; add_holdings added 2026-10-23 with G3, refused on Free; add_pantry_items added 2026-10-23 with G2; clean_subscriptions added 2026-10-22 with G9; enable_module added 2026-10-22 with A10; recategorize_merchant added 2026-10-22: grouped by mKey like every native correction, also learns the rule, one-write undo of rows + rule), and the Chats tab (saved, multiple, deletable conversations in the ENCRYPTED store, each holding its changes; Changes by Jade one tap away) are done. All 9 actions are native (add_watchlist added 2026-10-23 with G7)." },
       { "id": "F2", "feature": "On-device AI (Foundation Models)", "wave": "W4",
         "fns": ["nativeAI", "onDeviceReady"],
-        "ios": "todo", "note": "The Capacitor app has OnDeviceAIPlugin.swift and JadeLanguageModel.swift to carry over." }
+        "ios": "done", "note": "Native: OnDeviceCategorizer + OnDeviceTreat." }
     ]},
     { "id": "G", "title": "Modules", "rows": [
       { "id": "G1", "feature": "Plan: upcoming items, safe-to-spend per week, plan with AI", "wave": "W2",
@@ -197,7 +197,7 @@
         "ios": "todo" },
       { "id": "I3", "feature": "Shared helpers: toasts, escaping, date formatting", "wave": "W0",
         "fns": ["toast", "toastErr", "toastWarn", "esc", "fmtDate", "fmtISO"],
-        "ios": "partial", "note": "esc is web-only by nature. Toasts and a shared date format are not built natively." }
+        "ios": "done", "note": "Native 2026-10-25: DayText; Banner is the toast." }
     ]}
   ]
 }

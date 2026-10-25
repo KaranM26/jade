@@ -212,7 +212,7 @@ struct TxRow: View {
                             .background(Jade.positive.opacity(0.14), in: Capsule())
                     }
                 }
-                Text("\(tx.date) · \(Categories.label(tx.category))\(back.map { " · \($0.label.lowercased())" } ?? "")\(tx.excluded == true ? " · not counted" : "")")
+                Text("\(DayText.short(tx.date)) · \(Categories.label(tx.category))\(back.map { " · \($0.label.lowercased())" } ?? "")\(tx.excluded == true ? " · not counted" : "")")
                     .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
             }
             Spacer()
