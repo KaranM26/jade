@@ -1,6 +1,25 @@
 # Jade — project handoff / current state
 
-_Last updated: 2026-10-24._
+_Last updated: 2026-10-25._
+
+> **▶ 2026-10-25: H6 SIRI/SHORTCUTS + A6 GOOGLE + H3 ICON + I2 MOTION + I3 DATES — native; A4/B1/B5 merged.** No
+> edge-function change, nothing to deploy. Karan asked for H6 then "the remaining stuff", unattended (AFK, no approvals).
+> **Merged into main** the three finished worktree branches (`claude/epic-chatelet-ebd9fd` B1, `claude/magical-bartik-d3eed1`
+> A4, `claude/sad-jones-24bac0` B5); only docs + Package.swift resources conflicted. **H6:** `JadeDevice/Jade/JadeAppIntents.swift`
+> — Check safe to spend / days left (answered in-process from the store via `JadeCore/Voice.swift`, the hero's own numbers;
+> silent behind the app lock and in the demo; a lapsed store is not read out) and Log an expense (opens the add sheet
+> pre-filled through A5's link, never writes). Listed in Shortcuts on the simulator; **running them cannot be seen there**
+> (ad-hoc sim build has no team id → linkd refuses; a team-signed one won't launch). **⚠ For Karan:** try them on the phone
+> (`./native/ios/install-on-phone.sh`, then Shortcuts → Jade Native). Voice still needs paid enrolment. **Bug fixed:**
+> `OverviewModel(db:)` never passed the profile currency — a USD/GBP profile showed € on the Overview. **A6:** Continue with
+> Google (PKCE, existing `login-callback`, Supabase 302→Google checked live); **Apple is off in Supabase** ("provider is not
+> enabled" — the web's Apple button fails too), so not shown. **H3:** the native app had NO icon at all; now the Capacitor
+> icon + 4 alternates, Settings → App icon (seen switching on the simulator). **I2:** `JadeUI/Motion.swift` (hero roll +
+> delta pulse, stagger, rail grow, draw-on; off under Reduce Motion). **I3:** `DayText` — no raw ISO dates on screen.
+> **F2, H2** rows were stale (already done). 292 tests. **Not done:** A8 German — sized, plan in its parity row
+> (`scratchpad/de_coverage.py`: web DE covers 40% of native copy); I1 icons/illustrations (design, after the palette review).
+> **STATE:** parity 52 done / 3 partial (A9 paywall + H6 voice/widgets = enrolment; F1 by design) / 2 to do (A8, I1).
+> **Next:** A8 German, then Android.
 
 > **▶ 2026-10-24: RECEIPT LINE ITEMS → SMART SHOP (B5 done) — native.** No edge-function change, nothing to deploy.
 > After a scanned receipt is SAVED, signed in with Smart Shop on, the sheet offers "Find the items for Smart Shop";
