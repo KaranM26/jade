@@ -20,6 +20,8 @@ public final class BankModel {
 
     var step: Step = .pick
     var session: CloudSession?
+    /// False until the Keychain has been read once, so the login gate never flashes at launch.
+    var sessionKnown = false
     var connections: [BankConnection] = []
 
     var country = "AT"
@@ -47,6 +49,7 @@ public final class BankModel {
 
     func refresh() async {
         session = await client.currentSession()
+        sessionKnown = true
         connections = (try? DeviceStore.load())?.bankConnections ?? []
     }
 

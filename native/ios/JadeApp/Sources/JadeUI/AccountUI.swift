@@ -7,12 +7,18 @@ import JadeCore
 struct AccountSection: View {
     @Bindable var bank: BankModel
     @State private var mode: AccountAuthSheet.Mode?
+    @State private var confirmingSignOut = false
 
     var body: some View {
         Section {
             if let email = bank.session?.email {
                 LabeledContent("Signed in", value: email)
-                Button("Sign out", role: .destructive) { Task { await bank.signOut() } }
+                Button("Sign out", role: .destructive) { confirmingSignOut = true }
+                    .confirmationDialog("Sign out of \(Brand.name)?", isPresented: $confirmingSignOut, titleVisibility: .visible) {
+                        Button("Sign out", role: .destructive) { Task { await bank.signOut() } }
+                    } message: {
+                        Text("Your numbers stay on this phone. You’ll need to sign in again to open \(Brand.name).")
+                    }
             } else {
                 Button("Sign in") { mode = .signIn }
                 Button("Create an account") { mode = .signUp }
@@ -22,7 +28,7 @@ struct AccountSection: View {
         } footer: {
             Text(bank.session == nil
                  ? String(localized: "An account is only needed to connect a bank and to ask \(Brand.name). Your money data stays on this phone either way.")
-                 : String(localized: "Signing out keeps everything on this phone. Bank sync and Ask wait until you sign in again."))
+                 : String(localized: "Signing out keeps everything on this phone, and takes you to the sign-in screen."))
         }
         .sheet(item: $mode) { m in AccountAuthSheet(bank: bank, mode: m) { mode = nil } }
     }
@@ -48,11 +54,13 @@ struct AccountAuthSheet: View {
         NavigationStack {
             Form {
                 Group {
-                    // index.html's Google button; one tap signs in or creates the account, either way.
-                    // Its Apple button is NOT offered: the Apple provider is off in Supabase Auth
-                    // ("provider is not enabled", checked 2026-10-25) and needs an Apple Services ID,
-                    // i.e. paid enrolment. `.apple` is wired; add the button when the provider is on.
+                    // index.html's Apple and Google buttons; one tap signs in or creates the account.
+                    // Apple shows only once `CloudClient.appleEnabled` is on: the provider is off in
+                    // Supabase Auth ("provider is not enabled", checked 2026-10-25).
                     Section {
+                        if CloudClient.appleEnabled {
+                            Button { Task { await oauth(.apple) } } label: { Label("Continue with Apple", systemImage: "apple.logo") }
+                        }
                         Button { Task { await oauth(.google) } } label: { Label("Continue with Google", systemImage: "globe") }
                     } footer: { Text("Or use your email:") }
                     .disabled(busy)
