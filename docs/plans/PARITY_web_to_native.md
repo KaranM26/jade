@@ -13,9 +13,9 @@ Function counts show the size of each feature; they are not effort estimates.
 | | Rows | Web functions |
 |---|---|---|
 | ✅ done | 46 | 527 |
-| 🟡 partial | 5 | 66 |
+| 🟡 partial | 6 | 68 |
 | ⬜ to do | 5 | 37 |
-| 🔒 blocked | 1 | 2 |
+| 🔒 blocked | 0 | 0 |
 | **Total** | **57** | **632** |
 
 iOS is measured above. **Android: every row is to do**, because no Android code exists yet.
@@ -123,7 +123,7 @@ iOS is measured above. **Android: every row is to do**, because no Android code 
 | H3 | Alternate app icons | ⬜ to do | ⬜ to do | W4 | 5 | AppIconPlugin.swift exists in the Capacitor app. |
 | H4 | Local notifications: rules, quiet hours, price-alert settings | ✅ done | ⬜ to do | W1 | 21 | Native 2026-10-24: JadeCore/Nudges.swift — the seven rules of NOTIF_RULES in the web's order (finish setup 48h after deferring, bank consent T-14/T-3 at 09:00 for the soonest expiry naming its bank, new cycle 09:00 ×2, weekly safe-to-spend Mondays 09:00 ×4, cycle close 19:00 ×2, near the edge tomorrow 18:00 only while projected over, a planned expense 2 days before at 09:00 within 21 days), the 60s floor, quiet hours (default on 22–08, wraps midnight, start=end is no window), soonest first, at most 32. Checked against notif_vectors.json (gen_notif_vectors.mjs runs the real block in Europe/Vienna, incl. both DST changes; 30 scenarios; mutants on the 48h, 18:00, the tie order, the last-day guard and the 60s floor fail). Settings → Notifications: the master switch (off by default as on the web; ON for someone who already enabled price alerts through the ladder, which also sets it, as the web's does), one switch per rule, Price alerts (moved inside), quiet hours with From/Until, Send a test, the permission-denied line. Rescheduled on every return to the app and on leaving it (UNCalendarNotificationTrigger, ids jade-nudge-*; only those are ever removed). Price alerts now obey the master and quiet hours: a held banner is scheduled for the window's end and names the clock time it crossed. Reset clears the switches and the pending nudges. Native fix: the weekly nudge steps calendar weeks (the web's fixed 7×24h lands at 10:00 after the spring change). Not ported: the onboarding 'notify me' choice (native onboarding has no such step); tapping a nudge only opens the app. |
 | H5 | Reset / start fresh | ✅ done | ⬜ to do | W1 | 2 | Native 2026-10-22: 'Clear my data, keep my setup' (the web's doReset(false): its eight tables emptied, plus chats and the cached cycle read, which live in the store natively) and 'Remove data from this device' (the full reset: store, key and every local flag). Unit-tested; not run on the simulator (it would empty the demo store). |
-| H6 | Widgets and Siri (App Intents) | 🔒 blocked | ⬜ to do | W4 | 2 | Built for the Capacitor app; App Groups and the Siri entitlement need paid enrolment. |
+| H6 | Widgets and Siri (App Intents) | 🟡 partial | ⬜ to do | W4 | 2 | Native 2026-10-25: three App Intents in the device app target (JadeDevice/Jade/JadeAppIntents.swift) — Check safe to spend, Check days left, Log an expense — with the old phrases. They open the store in-process (no blob, no App Group) and say what the hero says (JadeCore/Voice.swift, 11 tests: stale 'as of', lapse refuses the old number, the profile's currency); they say nothing when the app lock is on or the demo is running. Log an expense hands A5's link over, so it pre-fills and never writes. Seen on the simulator: all three listed in Shortcuts under Jade Native; RUNNING them cannot be seen there (an ad-hoc simulator build has no team id, so linkd refuses it; a team-signed one will not launch). Blocked on paid enrolment: voice ('Hey Siri…' needs com.apple.developer.siri) and widgets (App Groups). |
 
 ## I · Look and feel
 

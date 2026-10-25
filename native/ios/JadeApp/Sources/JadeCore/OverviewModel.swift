@@ -91,6 +91,7 @@ public struct OverviewModel: Sendable {
         guard let profile = db.profile else { return nil }
         self.init(profile: profile, transactions: db.transactions, income: db.incomes,
                   banks: db.bankConnections, today: today, now: now,
+                  currency: AskContext.currencySymbol(profile.currency ?? "EUR"),
                   categoryKeys: db.categoryKeys, calendar: calendar)
         self.whereItGoes = History.whereItGoes(db: db, offset: 0, today: today)
         self.insights = Insights.generate(db: db, today: today, currency: AskContext.currencySymbol(profile.currency))
