@@ -73,7 +73,7 @@ struct PlanScreen: View {
             HStack {
                 Text("SAFE TO SPEND / WEEK").font(.jade(size: 12, weight: .semibold)).kerning(0.8).foregroundStyle(Jade.ink3)
                 Spacer()
-                Text(p.perWeek > 0 ? "\(p.daysLeft) days left" : "over budget")
+                Text(p.perWeek > 0 ? String(localized: "\(p.daysLeft) days left") : String(localized: "over budget"))
                     .font(.jade(size: 12, weight: .semibold)).foregroundStyle(Jade.onAccent)
                     .padding(.horizontal, 8).padding(.vertical, 3)
                     .background(tone, in: Capsule())
@@ -82,10 +82,10 @@ struct PlanScreen: View {
             Text("spread across ~\(JSNumber.toFixed(p.weeksLeft, 1)) weeks left in this cycle")
                 .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
             StatStrip(cells: [
-                StatCell(label: "Budget", value: m(p.baseRemaining)),
-                StatCell(label: "Planned", value: "−" + currency + JSNumber.toFixed(p.upOut, 0), tint: p.upOut > 0 ? Jade.negative : nil),
-                StatCell(label: "Safe", value: m(max(0, p.safe))),
-                StatCell(label: "Days left", value: String(p.daysLeft)),
+                StatCell(label: String(localized: "Budget"), value: m(p.baseRemaining)),
+                StatCell(label: String(localized: "Planned"), value: "−" + currency + JSNumber.toFixed(p.upOut, 0), tint: p.upOut > 0 ? Jade.negative : nil),
+                StatCell(label: String(localized: "Safe"), value: m(max(0, p.safe))),
+                StatCell(label: String(localized: "Days left"), value: String(p.daysLeft)),
             ]).padding(.top, 8)
         }
         .padding(.vertical, 6)
@@ -99,8 +99,8 @@ struct PlanScreen: View {
             Image(systemName: u.isIn ? "arrow.down.circle.fill" : "cart.fill")
                 .font(.jade(size: 18)).foregroundStyle(u.isIn ? Jade.positive : Jade.negative).frame(width: 26)
             VStack(alignment: .leading, spacing: 2) {
-                Text(u.label.isEmpty ? (u.isIn ? "Income" : "Expense") : u.label).font(.jade(size: 15)).foregroundStyle(Jade.ink)
-                Text(day + (passed ? " · already passed" : "") + (u.note.isEmpty ? "" : " · \(u.note)"))
+                Text(u.label.isEmpty ? (u.isIn ? String(localized: "Income") : String(localized: "Expense")) : u.label).font(.jade(size: 15)).foregroundStyle(Jade.ink)
+                Text(day + (passed ? String(localized: " · already passed") : "") + (u.note.isEmpty ? "" : " · \(u.note)"))
                     .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
             }
             Spacer()
@@ -146,7 +146,7 @@ struct UpcomingForm: View {
             Form {
                 Group {
                     LabeledContent("What is it") {
-                        TextField(kind == "in" ? "e.g. 13th salary, tax refund" : "e.g. Weekend trip", text: $label).multilineTextAlignment(.trailing)
+                        TextField(kind == "in" ? String(localized: "e.g. 13th salary, tax refund") : String(localized: "e.g. Weekend trip"), text: $label).multilineTextAlignment(.trailing)
                     }
                     LabeledContent("Amount (\(currency.trimmingCharacters(in: .whitespaces)))") {
                         TextField("0.00", text: $amountText).multilineTextAlignment(.trailing)
@@ -159,7 +159,7 @@ struct UpcomingForm: View {
                 .listRowBackground(Jade.surface)
             }
             .jadeList()
-            .navigationTitle(kind == "in" ? "Income coming" : "Planned expense")
+            .navigationTitle(kind == "in" ? String(localized: "Income coming") : String(localized: "Planned expense"))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
@@ -206,12 +206,12 @@ struct PauseMoment: View {
                 Text("\(label) is about \(n) \(n == 1 ? "day" : "days") of your everyday spending.")
                     .font(.jade(size: 14)).foregroundStyle(Jade.ink2).multilineTextAlignment(.center)
             }
-            Text(pause.after >= 0 ? "\(Money.text(pause.after, currency)) would be left for the rest of this cycle."
-                                  : "That would put you \(Money.text(-pause.after, currency)) over for this cycle.")
+            Text(pause.after >= 0 ? String(localized: "\(Money.text(pause.after, currency)) would be left for the rest of this cycle.")
+                                  : String(localized: "That would put you \(Money.text(-pause.after, currency)) over for this cycle."))
                 .font(.jade(size: 13)).foregroundStyle(Jade.ink3).multilineTextAlignment(.center)
             Spacer(minLength: 8)
             Button(action: onGo) {
-                Text(left > 0 ? "Add it · \(left)s" : "Add it").frame(maxWidth: .infinity)
+                Text(left > 0 ? String(localized: "Add it · \(left)s") : String(localized: "Add it")).frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent).controlSize(.large)
             .disabled(left > 0)

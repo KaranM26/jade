@@ -61,7 +61,7 @@ public struct BankAPI: Sendable {
             "op": "connect", "bank_name": bankName, "country": country, "redirect_url": redirectURL.absoluteString,
         ])
         let resp = try Self.decode(Resp.self, from: data)
-        guard let url = URL(string: resp.url) else { throw CloudError.decoding("connect: not a URL: \(resp.url)") }
+        guard let url = URL(string: resp.url) else { throw CloudError.decoding(String(localized: "connect: not a URL: \(resp.url)")) }
         return url
     }
 

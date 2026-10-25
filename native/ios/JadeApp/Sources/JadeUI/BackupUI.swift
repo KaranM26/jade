@@ -35,7 +35,7 @@ struct BackupExportSheet: View {
                             return ShareFile.write(data, name: Backup.fileName(.portable))
                         }.value
                         sealing = false
-                        if let url { file = url } else { error = "Could not seal the backup. Nothing was saved." }
+                        if let url { file = url } else { error = String(localized: "Could not seal the backup. Nothing was saved.") }
                     }
                 } label: {
                     HStack { Text("Export"); if sealing { Spacer(); ProgressView() } }

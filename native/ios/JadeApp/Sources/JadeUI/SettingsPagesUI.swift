@@ -47,7 +47,7 @@ struct ProfileSettingsScreen: View {
         .tint(Jade.accent)
         .navigationTitle("Profile")
         .toolbar {
-            Button(saved ? "Saved" : "Save") {
+            Button(saved ? String(localized: "Saved") : String(localized: "Save")) {
                 let f = SettingsEdit.profileFields(name: name, currentName: currentName, country: country, currency: currency, ageBand: ageBand, goal: goal)
                 saved = write { try $0.settingProfileFields(f) }
             }
@@ -109,10 +109,10 @@ struct BudgetSettingsScreen: View {
                     }
                     Section {
                         Picker("Cycle starts on", selection: Binding(get: { draft.cycleDay }, set: { d?.cycleDay = $0; saved = false })) {
-                            ForEach(1...28, id: \.self) { n in Text("\(n)\(OnboardingFlow.suffix(n)) of the month").tag(n) }
+                            ForEach(1...28, id: \.self) { n in Text(OnboardingFlow.dayOfMonth(n)).tag(n) }
                         }
                     } footer: {
-                        Text("Current cycle: \(AskContext.period(CycleBounds.offset(0, cycleDay: draft.cycleDay, today: .today())))")
+                        Text("Current cycle: \(AskContext.periodLabel(CycleBounds.offset(0, cycleDay: draft.cycleDay, today: .today())))")
                     }
                     Section {
                         Picker("Salary arrives", selection: Binding(get: { draft.salaryMonthEnd }, set: { d?.salaryMonthEnd = $0; saved = false })) {
@@ -132,7 +132,7 @@ struct BudgetSettingsScreen: View {
         .tint(Jade.accent)
         .navigationTitle("Budget")
         .toolbar {
-            Button(saved ? "Saved" : "Save") {
+            Button(saved ? String(localized: "Saved") : String(localized: "Save")) {
                 guard let d else { return }
                 saved = write { try $0.settingProfileFields(SettingsEdit.budgetFields(d)) }
             }

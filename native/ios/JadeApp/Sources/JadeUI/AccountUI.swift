@@ -21,8 +21,8 @@ struct AccountSection: View {
             Text("Account")
         } footer: {
             Text(bank.session == nil
-                 ? "An account is only needed to connect a bank and to ask \(Brand.name). Your money data stays on this phone either way."
-                 : "Signing out keeps everything on this phone. Bank sync and Ask wait until you sign in again.")
+                 ? String(localized: "An account is only needed to connect a bank and to ask \(Brand.name). Your money data stays on this phone either way.")
+                 : String(localized: "Signing out keeps everything on this phone. Bank sync and Ask wait until you sign in again."))
         }
         .sheet(item: $mode) { m in AccountAuthSheet(bank: bank, mode: m) { mode = nil } }
     }
@@ -77,13 +77,13 @@ struct AccountAuthSheet: View {
                         }
                     }
                     Section {
-                        Button(busy ? "One moment…" : (mode == .signUp ? "Create account" : "Sign in")) { Task { await submit() } }
+                        Button(busy ? String(localized: "One moment…") : (mode == .signUp ? String(localized: "Create account") : String(localized: "Sign in"))) { Task { await submit() } }
                             .disabled(busy || email.isEmpty || password.isEmpty || (mode == .signUp && !PasswordRules.ok(password)))
                     } footer: {
                         if let note { Text(note).foregroundStyle(Jade.warn) }
                     }
                     Section {
-                        Button(mode == .signUp ? "Already have an account? Sign in" : "New to \(Brand.name)? Create an account") {
+                        Button(mode == .signUp ? String(localized: "Already have an account? Sign in") : String(localized: "New to \(Brand.name)? Create an account")) {
                             mode = mode == .signUp ? .signIn : .signUp; note = nil
                         }
                         .font(.jade(size: 14))
@@ -92,7 +92,7 @@ struct AccountAuthSheet: View {
                 .listRowBackground(Jade.surface)
             }
             .jadeList()
-            .navigationTitle(mode == .signUp ? "Create your free account" : "Sign in")
+            .navigationTitle(mode == .signUp ? String(localized: "Create your free account") : String(localized: "Sign in"))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
@@ -111,7 +111,7 @@ struct AccountAuthSheet: View {
         if mode == .signUp {
             note = await bank.signUp(email: email, password: password, name: name)
             if note == nil { onDone() }
-            else if note?.hasPrefix("Check your email") == true { mode = .signIn; password = "" }
+            else if note == BankModel.confirmEmail { mode = .signIn; password = "" }
         } else {
             await bank.signIn(email: email, password: password)
             if bank.session != nil { onDone() } else if case .failed(let why) = bank.step { note = why }

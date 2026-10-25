@@ -115,7 +115,7 @@ struct CategoryEditor: View {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 8), spacing: 10) {
                     ForEach(CustomCategories.palette, id: \.self) { c in
                         Button { color = c } label: { swatch(c) }.buttonStyle(.plain)
-                            .accessibilityLabel(used.contains(c) ? "Colour, already used" : "Colour")
+                            .accessibilityLabel(used.contains(c) ? String(localized: "Colour, already used") : String(localized: "Colour"))
                             .accessibilityAddTraits(color == c ? .isSelected : [])
                     }
                 }
@@ -140,11 +140,11 @@ struct CategoryEditor: View {
         }
         .scrollContentBackground(.hidden)
         .background(Jade.bg)
-        .navigationTitle(category == nil ? "New category" : "Edit category")
+        .navigationTitle(category == nil ? String(localized: "New category") : String(localized: "Edit category"))
         .inlineTitle()
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("Cancel") { onSave(nil) } }
-            ToolbarItem(placement: .confirmationAction) { Button(category == nil ? "Add" : "Save") { onSave(draft) }.disabled(draft == nil) }
+            ToolbarItem(placement: .confirmationAction) { Button(category == nil ? String(localized: "Add") : String(localized: "Save")) { onSave(draft) }.disabled(draft == nil) }
         }
         .confirmationDialog("Delete \(category?.label ?? "this category")?", isPresented: $confirmingDelete, titleVisibility: .visible) {
             Button("Delete", role: .destructive, action: onDelete)

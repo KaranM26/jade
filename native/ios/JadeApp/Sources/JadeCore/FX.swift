@@ -54,8 +54,9 @@ public enum FX {
 
     /// `fixCurrenciesBtn`'s toast.
     public static func toast(_ n: Int, base profileCurrency: String?) -> String {
-        n > 0 ? "Converted \(n) foreign-currency \(n == 1 ? "entry" : "entries") to \(profileCurrency?.isEmpty == false ? profileCurrency! : "EUR"). Amounts now count correctly."
-              : "Nothing to convert - everything is already in your base currency."
+        n > 0 ? (n == 1 ? String(localized: "Converted 1 foreign-currency entry to \(profileCurrency?.isEmpty == false ? profileCurrency! : "EUR"). Amounts now count correctly.")
+                : String(localized: "Converted \(n) foreign-currency entries to \(profileCurrency?.isEmpty == false ? profileCurrency! : "EUR"). Amounts now count correctly."))
+              : String(localized: "Nothing to convert - everything is already in your base currency.")
     }
 
     /// The idempotency marker `normalizeCurrencies` looks for: "(32906.00 INR)".

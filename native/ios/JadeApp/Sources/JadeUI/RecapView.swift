@@ -104,8 +104,8 @@ struct RecapView: View {
             }
             .padding(.horizontal, 24).padding(.vertical, 12)
             .accessibilityElement(children: .contain)
-            .accessibilityAction(named: "Next") { next() }
-            .accessibilityAction(named: "Previous") { back() }
+            .accessibilityAction(named: String(localized: "Next")) { next() }
+            .accessibilityAction(named: String(localized: "Previous")) { back() }
         }
         .animation(.easeOut(duration: 0.2), value: i)
         .animation(.easeOut(duration: 0.4), value: prose)
@@ -160,7 +160,7 @@ private struct HarvestHead: View {
         .frame(height: 120, alignment: .top)
         .onAppear { landed = true }
         .accessibilityElement()
-        .accessibilityLabel("The money tree with \(harvest.coins) coin\(harvest.coins == 1 ? "" : "s") harvested")
+        .accessibilityLabel(harvest.coins == 1 ? String(localized: "The money tree with 1 coin harvested") : String(localized: "The money tree with \(harvest.coins) coins harvested"))
     }
 }
 

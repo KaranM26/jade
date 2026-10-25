@@ -17,13 +17,13 @@ public enum Nudges {
     }
     /// The web's order, which is also Settings' order.
     public static let rules: [Rule] = [
-        Rule(id: "setup_nudge", label: "Finish setup", desc: "One reminder, 48 hours after you defer. Never again after that."),
-        Rule(id: "consent_expiring", label: "Bank access expiring", desc: "Two reminders before your bank consent runs out, so renewing never becomes urgent."),
-        Rule(id: "cycle_start", label: "New cycle", desc: "When payday lands and a fresh cycle begins."),
-        Rule(id: "weekly", label: "Weekly check-in", desc: "Your safe-to-spend for the week ahead."),
-        Rule(id: "harvest", label: "Cycle close", desc: "When a cycle ends and your tree banks what you saved."),
-        Rule(id: "edge", label: "Near the edge", desc: "A heads-up when you’re on track to overspend."),
-        Rule(id: "upcoming", label: "Upcoming expense", desc: "A reminder before a planned expense is due."),
+        Rule(id: "setup_nudge", label: String(localized: "Finish setup"), desc: String(localized: "One reminder, 48 hours after you defer. Never again after that.")),
+        Rule(id: "consent_expiring", label: String(localized: "Bank access expiring"), desc: String(localized: "Two reminders before your bank consent runs out, so renewing never becomes urgent.")),
+        Rule(id: "cycle_start", label: String(localized: "New cycle"), desc: String(localized: "When payday lands and a fresh cycle begins.")),
+        Rule(id: "weekly", label: String(localized: "Weekly check-in"), desc: String(localized: "Your safe-to-spend for the week ahead.")),
+        Rule(id: "harvest", label: String(localized: "Cycle close"), desc: String(localized: "When a cycle ends and your tree banks what you saved.")),
+        Rule(id: "edge", label: String(localized: "Near the edge"), desc: String(localized: "A heads-up when you’re on track to overspend.")),
+        Rule(id: "upcoming", label: String(localized: "Upcoming expense"), desc: String(localized: "A reminder before a planned expense is due.")),
     ]
 
     public struct Item: Sendable, Equatable {
@@ -108,8 +108,8 @@ public enum Nudges {
             // Flow 01 · exactly one nudge, 48h after the deferral; a landed rail removes the reason.
             guard let s = i.setupDeferred, let d = Freshness.isoTimestamp(s), i.transactionCount == 0 else { return [] }
             let t = ms(d) + 48 * 3_600_000
-            return t <= now ? [] : [Item(id: "setup_nudge", at: t, title: "Still want to finish setting up?",
-                                          body: "\(Brand.name) still has no spending to work with. Two minutes makes the number real.")]
+            return t <= now ? [] : [Item(id: "setup_nudge", at: t, title: String(localized: "Still want to finish setting up?"),
+                                          body: String(localized: "\(Brand.name) still has no spending to work with. Two minutes makes the number real."))]
         case "consent_expiring":
             // Flow 07 · T-14 and T-3 before the EARLIEST expiry, 09:00, naming that bank.
             guard let soonest = i.banks.filter({ !($0.validUntil ?? "").isEmpty }).min(by: { $0.validUntil! < $1.validUntil! }),
@@ -118,21 +118,21 @@ public enum Nudges {
                 let d = Date(timeIntervalSince1970: (ms(end) - Double(lead) * 86_400_000) / 1000)
                 let t = ms(cal.date(bySettingHour: 9, minute: 0, second: 0, of: d)!)
                 guard t > now else { return nil }
-                return Item(id: "consent_\(lead)", at: t, title: "Bank access runs out soon",
-                            body: "\(soonest.bankName ?? "Bank") access runs out on \(Insights.fmtDate(soonest.validUntil!)). Renewing takes about a minute.")
+                return Item(id: "consent_\(lead)", at: t, title: String(localized: "Bank access runs out soon"),
+                            body: String(localized: "\(soonest.bankName ?? String(localized: "Bank")) access runs out on \(Insights.fmtDate(soonest.validUntil!)). Renewing takes about a minute."))
             }
         case "cycle_start":
-            return (1...2).map { n in Item(id: "cycle_start_\(n)", at: at(future(n).start, 9), title: "New cycle started",
-                                          body: "You’ve got about \(amt(max(0, i.viewBudget))) to work with this cycle.") }
+            return (1...2).map { n in Item(id: "cycle_start_\(n)", at: at(future(n).start, 9), title: String(localized: "New cycle started"),
+                                          body: String(localized: "You’ve got about \(amt(max(0, i.viewBudget))) to work with this cycle.")) }
         case "weekly":
             let perWeek = max(0, i.perWeek ?? 0)
             let dow = cal.component(.weekday, from: i.now) - 1            // JS getDay: 0 is Sunday
             let monday = CalendarDay(serial: today.serial + (((8 - dow) % 7) == 0 ? 7 : (8 - dow) % 7))
             return (0..<4).map { k in Item(id: "weekly_\(k)", at: at(CalendarDay(serial: monday.serial + 7 * k), 9),
-                                          title: "This week’s spending", body: "\(amt(perWeek)) safe to spend this week.") }
+                                          title: String(localized: "This week’s spending"), body: String(localized: "\(amt(perWeek)) safe to spend this week.")) }
         case "harvest":
-            return (0...1).map { n in Item(id: "harvest_\(n)", at: at(future(n).end, 19), title: "Your cycle just closed",
-                                          body: "Open \(Brand.name) to see how you did — and harvest your tree.") }
+            return (0...1).map { n in Item(id: "harvest_\(n)", at: at(future(n).end, 19), title: String(localized: "Your cycle just closed"),
+                                          body: String(localized: "Open \(Brand.name) to see how you did — and harvest your tree.")) }
         case "edge":
             // Only while projected to overspend. Rescheduled on every open, so it fires only once the
             // user has gone quiet WHILE tight.
@@ -142,9 +142,9 @@ public enum Nudges {
             guard remaining < 0 || proj > i.viewBudget else { return [] }
             var t = at(CalendarDay(serial: today.serial + 1), 18)
             if t <= now { t = now + 3_600_000 }
-            let body = remaining < 0 ? "You’re \(amt(abs(remaining))) over with \(d.left) days left — ease off where you can."
-                                     : "\(amt(max(0, remaining))) left for \(d.left) days — you’re close to the edge."
-            return [Item(id: "edge", at: t, title: "Watch your pace", body: body)]
+            let body = remaining < 0 ? String(localized: "You’re \(amt(abs(remaining))) over with \(d.left) days left — ease off where you can.")
+                                     : String(localized: "\(amt(max(0, remaining))) left for \(d.left) days — you’re close to the edge.")
+            return [Item(id: "edge", at: t, title: String(localized: "Watch your pace"), body: body)]
         case "upcoming":
             // A planned expense: a heads-up two days before at 09:00, within three weeks.
             return i.upcoming.compactMap { u in
@@ -153,8 +153,8 @@ public enum Nudges {
                 guard due > now, due <= now + 21 * 86_400_000 else { return nil }
                 var t = at(CalendarDay(serial: day.serial - 2), 9)
                 if t <= now { t = now + 3_600_000 }
-                return Item(id: "bill_\(u.id)", at: t, title: "Coming up",
-                            body: "\(u.label.isEmpty ? "Expense" : u.label) (~\(amt(u.amount))) is due \(Insights.fmtDate(u.date)).")
+                return Item(id: "bill_\(u.id)", at: t, title: String(localized: "Coming up"),
+                            body: String(localized: "\(u.label.isEmpty ? String(localized: "Expense") : u.label) (~\(amt(u.amount))) is due \(Insights.fmtDate(u.date))."))
             }
         default: return []
         }

@@ -37,9 +37,9 @@ public struct VerdictHero: View {
 
     var label: String {
         switch mood {
-        case .over: return "Over budget"
-        case .verdict: return emphasis == .today ? "Yours today" : "Yours per day"
-        case .shape: return "Left this cycle"
+        case .over: return String(localized: "Over budget")
+        case .verdict: return emphasis == .today ? String(localized: "Yours today") : String(localized: "Yours per day")
+        case .shape: return String(localized: "Left this cycle")
         }
     }
 
@@ -54,19 +54,19 @@ public struct VerdictHero: View {
     var line: String {
         switch mood {
         case .over:
-            return lastDay ? "on the last day of this cycle" : "with \(days.left) days still to go"
+            return lastDay ? String(localized: "on the last day of this cycle") : String(localized: "with \(days.left) days still to go")
         case .verdict:
-            return lastDay ? "the last day of this cycle" : "for each of the \(days.left) days left"
+            return lastDay ? String(localized: "the last day of this cycle") : String(localized: "for each of the \(days.left) days left")
         case .shape:
-            return "across the \(days.left) days left"
+            return String(localized: "across the \(days.left) days left")
         }
     }
 
     var sub: String? {
         switch mood {
-        case .over: return "of a \(money(budget)) budget"
-        case .verdict: return "\(money(remaining)) left in total"
-        case .shape: return days.left > 0 ? "about \(money(max(0, perDay))) a day" : nil
+        case .over: return String(localized: "of a \(money(budget)) budget")
+        case .verdict: return String(localized: "\(money(remaining)) left in total")
+        case .shape: return days.left > 0 ? String(localized: "about \(money(max(0, perDay))) a day") : nil
         }
     }
 

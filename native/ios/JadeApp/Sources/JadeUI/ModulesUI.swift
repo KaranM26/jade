@@ -108,7 +108,7 @@ struct ModulesSettingsScreen: View {
             }
             .listRowBackground(Jade.surface)
             Section {} footer: {
-                Text(Modules.footnote + " Turning one off only hides its tab: nothing in it is deleted.")
+                Text(String(localized: "\(Modules.footnote) Turning one off only hides its tab: nothing in it is deleted."))
             }
         }
         .jadeList()

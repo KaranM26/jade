@@ -18,8 +18,8 @@ struct ConnectBankFlow: View {
             case .signIn: SignInStep(model: model)
             case .pick: PickBankStep(model: model)
             case .working(let what): Working(text: what)
-            case .done(let what): Outcome(ok: true, text: what, action: ("Done", onClose))
-            case .failed(let why): Outcome(ok: false, text: why, action: ("Try again", { model.begin() }))
+            case .done(let what): Outcome(ok: true, text: what, action: (String(localized: "Done"), onClose))
+            case .failed(let why): Outcome(ok: false, text: why, action: (String(localized: "Try again"), { model.begin() }))
             }
         }
         .background(Jade.bg)
@@ -52,10 +52,10 @@ private struct TrustStep: View {
                 Text("Your transactions stay on this phone. \(Brand.name) has no copy of them.")
                     .font(.jade(size: 20, weight: .bold)).foregroundStyle(Jade.ink)
                 VStack(alignment: .leading, spacing: 12) {
-                    Fact(icon: "eye", "Read-only. \(Brand.name) cannot move money, and never sees your bank login.")
-                    Fact(icon: "checkmark.shield", "The connection runs through Enable Banking, licensed under PSD2 in the EU.")
-                    Fact(icon: "calendar", "Banks grant access 90 days at a time. \(Brand.name) reminds you before it runs out — renewing takes about a minute.")
-                    Fact(icon: "xmark.circle", "You can disconnect at any time, here or at your bank.")
+                    Fact(icon: "eye", String(localized: "Read-only. \(Brand.name) cannot move money, and never sees your bank login."))
+                    Fact(icon: "checkmark.shield", String(localized: "The connection runs through Enable Banking, licensed under PSD2 in the EU."))
+                    Fact(icon: "calendar", String(localized: "Banks grant access 90 days at a time. \(Brand.name) reminds you before it runs out — renewing takes about a minute."))
+                    Fact(icon: "xmark.circle", String(localized: "You can disconnect at any time, here or at your bank."))
                 }
                 PrimaryButton("Continue to your bank", action: onContinue)
                 // The sceptic's door: privacy-motivated people tap it, and they are this product's users
@@ -96,10 +96,10 @@ private struct TrustHowSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     ForEach([
-                        "Your transactions are encrypted and stored on this device. The key lives in the device keychain — \(Brand.name) cannot read them, and neither could anyone with access to our servers.",
-                        "The server holds a login and a subscription tier. Nothing financial. There is no copy of your transactions anywhere but this phone.",
-                        "During a sync a request goes to your bank through Enable Banking, the licensed provider, and the response comes straight back to this device.",
-                        "The trade-off is real, so here it is plainly: if you lose this phone and have no backup, the data is gone. \(Brand.name) can export an encrypted backup file — keep one somewhere safe.",
+                        String(localized: "Your transactions are encrypted and stored on this device. The key lives in the device keychain — \(Brand.name) cannot read them, and neither could anyone with access to our servers."),
+                        String(localized: "The server holds a login and a subscription tier. Nothing financial. There is no copy of your transactions anywhere but this phone."),
+                        String(localized: "During a sync a request goes to your bank through Enable Banking, the licensed provider, and the response comes straight back to this device."),
+                        String(localized: "The trade-off is real, so here it is plainly: if you lose this phone and have no backup, the data is gone. \(Brand.name) can export an encrypted backup file — keep one somewhere safe."),
                     ], id: \.self) { Text($0).font(.jade(size: 14)).foregroundStyle(Jade.ink2).lineSpacing(3) }
                 }
                 .padding(20)
@@ -120,7 +120,7 @@ private struct TrustHowSheet: View {
 private struct SignInStep: View {
     let model: BankModel
     var body: some View {
-        SignInForm(footer: "The bank connection runs through your \(Brand.name) account, so the consent can be renewed. Your transactions still stay on this phone.") { email, password in
+        SignInForm(footer: String(localized: "The bank connection runs through your \(Brand.name) account, so the consent can be renewed. Your transactions still stay on this phone.")) { email, password in
             await model.signIn(email: email, password: password)
         }
     }
@@ -202,7 +202,7 @@ private struct PickBankStep: View {
             .listRowBackground(Jade.surface)
         }
         .jadeList()
-        .searchable(text: $model.query, prompt: "Your bank")
+        .searchable(text: $model.query, prompt: String(localized: "Your bank"))
         .task(id: model.country) { await model.loadBanks() }
     }
 }
@@ -279,7 +279,7 @@ struct BankConnectionsSection: View {
             ForEach(model.connections, id: \.id) { c in
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
-                        Text(c.bankName ?? "Bank").font(.jade(size: 15, weight: .semibold))
+                        Text(c.bankName ?? String(localized: "Bank")).font(.jade(size: 15, weight: .semibold))
                         if let iban = c.ibanMasked { Text(iban).font(.jade(size: 12)).foregroundStyle(Jade.ink3) }
                     }
                     Text(Self.status(c)).font(.jade(size: 12)).foregroundStyle(Jade.ink3)
@@ -292,11 +292,11 @@ struct BankConnectionsSection: View {
                 Button {
                     Task { await model.sync() }
                 } label: {
-                    HStack { Text(model.syncing ? "Syncing…" : "Sync now"); if model.syncing { Spacer(); ProgressView() } }
+                    HStack { Text(model.syncing ? String(localized: "Syncing…") : String(localized: "Sync now")); if model.syncing { Spacer(); ProgressView() } }
                 }
                 .disabled(model.syncing || model.session == nil)
             }
-            Button(model.connections.isEmpty ? "Connect a bank" : "Add another bank", action: onAdd)
+            Button(model.connections.isEmpty ? String(localized: "Connect a bank") : String(localized: "Add another bank"), action: onAdd)
         } header: {
             Text("Banks")
         } footer: {
@@ -319,10 +319,10 @@ struct BankConnectionsSection: View {
 
     static func status(_ c: BankConnection) -> String {
         var parts: [String] = []
-        if let s = c.lastSynced { parts.append("synced \(s.prefix(10))") } else { parts.append("never synced") }
+        if let s = c.lastSynced { parts.append("synced \(s.prefix(10))") } else { parts.append(String(localized: "never synced")) }
         if let v = c.validUntil, let until = CalendarDay(iso: String(v.prefix(10))) {
             let days = until.serial - CalendarDay.today().serial
-            parts.append(days > 0 ? "consent \(days)d left" : "consent expired")
+            parts.append(days > 0 ? String(localized: "consent \(days)d left") : String(localized: "consent expired"))
         }
         return parts.joined(separator: " · ")
     }

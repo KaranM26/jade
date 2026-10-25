@@ -124,7 +124,7 @@ public struct PaceCopy: Sendable {
 
     public init(card c: Pace.Card, days: CycleDays, currency: String) {
         func fill(_ k: String, _ v: [String: String]) -> String {
-            v.reduce(Self.templates[k]!) { $0.replacingOccurrences(of: "{\($1.key)}", with: $1.value) }
+            v.reduce(L10n.web(k, english: Self.templates[k]!)) { $0.replacingOccurrences(of: "{\($1.key)}", with: $1.value) }
         }
         title = fill("pace.title.\(c.mood.rawValue)", [:])
         sub = c.mood == .same ? fill("pace.sub.same", ["amt": currency + JSNumber.toFixed(c.band, 0)])
@@ -143,12 +143,12 @@ public struct OverviewCards: Codable, Sendable, Equatable {
         case pace, recent, insights, summary, spending, ledger
         public var label: String {
             switch self {
-            case .pace: return "Spending pace"
-            case .recent: return "Recent transactions"
-            case .insights: return "Insights"
-            case .summary: return "Cycle summary"
-            case .spending: return "Where it goes"
-            case .ledger: return "Income and fixed costs"
+            case .pace: return String(localized: "Spending pace")
+            case .recent: return String(localized: "Recent transactions")
+            case .insights: return String(localized: "Insights")
+            case .summary: return String(localized: "Cycle summary")
+            case .spending: return String(localized: "Where it goes")
+            case .ledger: return String(localized: "Income and fixed costs")
             }
         }
     }

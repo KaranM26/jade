@@ -11,7 +11,7 @@ enum OnDeviceText {
     /// an image is OCR'd. Nothing here touches the network.
     static func text(from url: URL) async throws -> String {
         if url.pathExtension.lowercased() == "pdf" {
-            guard let pdf = PDFDocument(url: url) else { throw CloudError.server("That PDF could not be opened.") }
+            guard let pdf = PDFDocument(url: url) else { throw CloudError.server(String(localized: "That PDF could not be opened.")) }
             let text = pdf.string ?? ""
             if text.filter({ !$0.isWhitespace }).count >= 80 { return text }
             var out = ""
@@ -22,7 +22,7 @@ enum OnDeviceText {
             return out
         }
         guard let src = CGImageSourceCreateWithURL(url as CFURL, nil), let img = CGImageSourceCreateImageAtIndex(src, 0, nil) else {
-            throw CloudError.server("That image could not be opened.")
+            throw CloudError.server(String(localized: "That image could not be opened."))
         }
         return try ocr(img)
     }

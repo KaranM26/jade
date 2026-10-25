@@ -8,7 +8,7 @@ import Foundation
 /// web keeps it in plain localStorage: it is a paragraph about someone's money, and losing
 /// it on a relaunch would spend a check that is rationed.
 public enum CycleSummary {
-    public static let question = "Give me a quick read of my current cycle in at most 80 words: am I on track for my budget, what's driving my spending, and one concrete suggestion for the remaining days. Plain text only."
+    public static let question = String(localized: "Give me a quick read of my current cycle in at most 80 words: am I on track for my budget, what's driving my spending, and one concrete suggestion for the remaining days. Plain text only.")
 
     public struct Cached: Codable, Equatable, Sendable {
         public let date: String

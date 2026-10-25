@@ -28,9 +28,9 @@ public struct Budget: Sendable, Equatable {
             self.fixedExpenses = list.filter { !$0.label.trimmingCharacters(in: .whitespaces).isEmpty }
         } else {
             var legacy: [FixedExpense] = []
-            if let r = profile.rent, r != 0 { legacy.append(FixedExpense(label: "Rent", amount: r)) }
-            if let g = profile.gym, g != 0 { legacy.append(FixedExpense(label: "Gym", amount: g)) }
-            if let p = profile.phone, p != 0 { legacy.append(FixedExpense(label: "Phone", amount: p)) }
+            if let r = profile.rent, r != 0 { legacy.append(FixedExpense(label: String(localized: "Rent"), amount: r)) }
+            if let g = profile.gym, g != 0 { legacy.append(FixedExpense(label: String(localized: "Gym"), amount: g)) }
+            if let p = profile.phone, p != 0 { legacy.append(FixedExpense(label: String(localized: "Phone"), amount: p)) }
             self.fixedExpenses = legacy
         }
         self.fixed = self.fixedExpenses.reduce(0) { $0 + $1.amount }

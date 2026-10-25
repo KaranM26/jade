@@ -23,7 +23,7 @@ public enum History {
         public let budget: Double
         public let income: Double
         /// "Sept 1 – Sept 30", as the web labels a cycle.
-        public var period: String { AskContext.period(bounds) }
+        public var period: String { AskContext.periodLabel(bounds) }
     }
 
     public static func summary(db: JadeDB, offset: Int, today: CalendarDay) -> Summary? {
@@ -62,9 +62,9 @@ public enum History {
 
         public func sentence(currency cur: String) -> String {
             switch self {
-            case .more(let a, let c): return "\(cur)\(JSNumber.toFixed(a, 0)) more than usual on \(c)"
-            case .less(let a, let c): return "\(cur)\(JSNumber.toFixed(a, 0)) less than usual on \(c)"
-            case .steady: return "Every category is close to its usual."
+            case .more(let a, let c): return String(localized: "\(cur)\(JSNumber.toFixed(a, 0)) more than usual on \(c)")
+            case .less(let a, let c): return String(localized: "\(cur)\(JSNumber.toFixed(a, 0)) less than usual on \(c)")
+            case .steady: return String(localized: "Every category is close to its usual.")
             }
         }
     }
@@ -103,7 +103,7 @@ public enum History {
         if small.count > 1 {
             // merge the tail — never as "Other", which is a real category
             raw = raw.filter { $0.total >= base * 0.03 }
-            raw.append((key: nil, keys: small.compactMap(\.key), label: "Smaller categories",
+            raw.append((key: nil, keys: small.compactMap(\.key), label: String(localized: "Smaller categories"),
                         total: (small.reduce(0) { $0 + $1.total } * 100).rounded() / 100))
         }
 

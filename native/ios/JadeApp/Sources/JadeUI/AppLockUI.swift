@@ -43,10 +43,10 @@ enum Biometrics {
     static var hasBiometrics: Bool { [.faceID, .touchID, .opticID].contains(kind) }
     static var name: String {
         switch kind {
-        case .faceID: return "Face ID"
-        case .touchID: return "Touch ID"
-        case .opticID: return "Optic ID"
-        default: return "your passcode"
+        case .faceID: return String(localized: "Face ID")
+        case .touchID: return String(localized: "Touch ID")
+        case .opticID: return String(localized: "Optic ID")
+        default: return String(localized: "your passcode")
         }
     }
 
@@ -55,7 +55,7 @@ enum Biometrics {
     static func authenticate(_ reason: String) async -> Bool {
         #if canImport(LocalAuthentication)
         let c = LAContext()
-        c.localizedCancelTitle = "Not now"
+        c.localizedCancelTitle = String(localized: "Not now")
         return (try? await c.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) ?? false
         #else
         return true
@@ -88,10 +88,10 @@ final class AppLock {
     func unlock() async {
         guard isLocked, !authenticating else { return }
         authenticating = true; error = nil
-        let ok = await Biometrics.authenticate("Unlock \(Brand.name)")
+        let ok = await Biometrics.authenticate(String(localized: "Unlock \(Brand.name)"))
         authenticating = false
         if ok { everUnlocked = true; relocked = false }
-        else { error = "\(Biometrics.name) could not confirm it was you. Try again." }
+        else { error = String(localized: "\(Biometrics.name) could not confirm it was you. Try again.") }
     }
 
     func phase(_ p: ScenePhase) {
@@ -124,7 +124,7 @@ final class AppLock {
     /// not be able to switch the lock off, and turning it on proves the check works.
     @discardableResult
     func set(enabled: Bool) async -> Bool {
-        guard await Biometrics.authenticate(enabled ? "Lock \(Brand.name) with \(Biometrics.name)" : "Turn off the lock") else { return false }
+        guard await Biometrics.authenticate(enabled ? String(localized: "Lock \(Brand.name) with \(Biometrics.name)") : String(localized: "Turn off the lock")) else { return false }
         settings.enabled = enabled; settings.asked = true; LockStore.save(settings)
         return true
     }

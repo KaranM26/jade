@@ -87,7 +87,7 @@ struct ReceiptScanSheet: View {
             run {
                 guard let data = try await photo.loadTransferable(type: Data.self),
                       let src = CGImageSourceCreateWithData(data as CFData, nil),
-                      let img = CGImageSourceCreateImageAtIndex(src, 0, nil) else { throw CloudError.server("That photo could not be opened.") }
+                      let img = CGImageSourceCreateImageAtIndex(src, 0, nil) else { throw CloudError.server(String(localized: "That photo could not be opened.")) }
                 return try OnDeviceText.ocr(img)
             }
         }
@@ -163,7 +163,7 @@ struct ReceiptScanSheet: View {
                     Text("Here’s what was read. Check and adjust.")
                 }
                 Section {
-                    DisclosureGroup("Show the scanned text") {
+                    DisclosureGroup(String(localized: "Show the scanned text")) {
                         Text(raw).font(.jade(size: 12).monospaced()).foregroundStyle(Jade.ink2).textSelection(.enabled)
                     }
                 }
@@ -224,7 +224,7 @@ struct ReceiptScanSheet: View {
                 .listRowBackground(Jade.surface)
                 .font(.jade(size: 15))
                 Section {
-                    Button(ticked.isEmpty ? "Add nothing" : "Add \(ticked.count) to Smart Shop") { addItems() }
+                    Button(ticked.isEmpty ? String(localized: "Add nothing") : String(localized: "Add \(ticked.count) to Smart Shop")) { addItems() }
                         .font(.jade(size: 16, weight: .semibold))
                 }
                 .listRowBackground(Jade.surface)
@@ -248,17 +248,17 @@ struct ReceiptScanSheet: View {
         do {
             let found = try await ReceiptItems.fetch(raw: raw, holder: holder, currency: fresh?.profile?.currency,
                                                      categories: fresh?.categoryKeys ?? Categories.builtIn, client: bank.client)
-            guard !found.isEmpty else { phase = .shop(.note("No items could be picked out of this receipt. The expense is saved.")); return }
+            guard !found.isEmpty else { phase = .shop(.note(String(localized: "No items could be picked out of this receipt. The expense is saved."))); return }
             tracked = Set((fresh?.pantry ?? []).map { $0.name.lowercased().trimmingCharacters(in: .whitespaces) })
             items = found
             ticked = Set(found.indices.filter { !tracked.contains(found[$0].name.lowercased()) })
             phase = .shop(.pick)
         } catch CloudError.gate {
-            phase = .shop(.note("This month’s receipt reading is used. The expense is saved; Smart Shop still learns the items it already tracks."))
+            phase = .shop(.note(String(localized: "This month’s receipt reading is used. The expense is saved; Smart Shop still learns the items it already tracks.")))
         } catch CloudError.notSignedIn {
-            phase = .shop(.note("Sign in to read the items. The expense is saved."))
+            phase = .shop(.note(String(localized: "Sign in to read the items. The expense is saved.")))
         } catch {
-            phase = .shop(.note("The items could not be read (\(BankRail.message(for: error))). The expense is saved."))
+            phase = .shop(.note(String(localized: "The items could not be read (\(BankRail.message(for: error))). The expense is saved.")))
         }
     }
 
@@ -268,10 +268,10 @@ struct ReceiptScanSheet: View {
         do {
             let out = try fresh.addingReceiptItems(picked, receiptText: raw, date: savedISO)
             if !out.added.isEmpty { try DeviceStore.save(out.db) }
-            phase = .shop(.note(out.added.isEmpty ? "Those are already on your Smart Shop list."
-                                : "Added to Smart Shop: \(out.added.joined(separator: ", "))."))
+            phase = .shop(.note(out.added.isEmpty ? String(localized: "Those are already on your Smart Shop list.")
+                                : String(localized: "Added to Smart Shop: \(out.added.joined(separator: ", ")).")))
         } catch {
-            phase = .shop(.note("Not added: \(error.localizedDescription). The expense is saved."))
+            phase = .shop(.note(String(localized: "Not added: \(error.localizedDescription). The expense is saved.")))
         }
     }
 
@@ -284,7 +284,7 @@ struct ReceiptScanSheet: View {
             do {
                 let text = try await ocr()
                 guard text.trimmingCharacters(in: .whitespacesAndNewlines).count >= 5 else {
-                    phase = .failed("No text could be read. Try a clearer photo, or add the expense by hand."); return
+                    phase = .failed(String(localized: "No text could be read. Try a clearer photo, or add the expense by hand.")); return
                 }
                 let r = Receipt.read(text)
                 raw = text
@@ -294,7 +294,7 @@ struct ReceiptScanSheet: View {
                 category = db.map { BankSync.classifier(for: $0).classify(r.merchant) } ?? "other"
                 phase = .form
             } catch {
-                phase = .failed("Could not read this (\(error.localizedDescription)). Try a clearer photo, or add the expense by hand.")
+                phase = .failed(String(localized: "Could not read this (\(error.localizedDescription)). Try a clearer photo, or add the expense by hand."))
             }
         }
     }
@@ -321,7 +321,7 @@ struct ReceiptScanSheet: View {
                 savedISO = iso; db = learned; phase = .shop(.offer)
             } else { onSaved() }
         } catch {
-            phase = .failed("Not saved: \(error.localizedDescription)")
+            phase = .failed(String(localized: "Not saved: \(error.localizedDescription)"))
         }
     }
 

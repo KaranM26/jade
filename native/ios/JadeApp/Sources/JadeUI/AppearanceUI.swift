@@ -1,4 +1,5 @@
 import SwiftUI
+import JadeCore
 
 /// H2 — light, dark, or follow the phone. Set on the WINDOWS rather than with
 /// `preferredColorScheme`, so the lock screen's own window, sheets, alerts and every
@@ -7,7 +8,7 @@ import SwiftUI
 enum Appearance: String, CaseIterable, Identifiable {
     case system, light, dark
     var id: String { rawValue }
-    var label: String { switch self { case .system: "System"; case .light: "Light"; case .dark: "Dark" } }
+    var label: String { switch self { case .system: String(localized: "System"); case .light: String(localized: "Light"); case .dark: String(localized: "Dark") } }
 
     static let key = "jade_appearance"
     @MainActor static var current: Appearance {
@@ -54,11 +55,11 @@ struct AppIconChoice: Identifiable, Equatable {
     let id: String?   // nil = the main icon
     let label: String
     let swatch: Color
-    static let all = [AppIconChoice(id: nil, label: "Jade", swatch: Color(red: 0.28, green: 0.36, blue: 0.31)),
-                      AppIconChoice(id: "AppIcon-Amber", label: "Amber", swatch: Color(red: 0.67, green: 0.47, blue: 0.0)),
-                      AppIconChoice(id: "AppIcon-Dusk", label: "Dusk", swatch: Color(red: 0.16, green: 0.45, blue: 0.80)),
-                      AppIconChoice(id: "AppIcon-Rouge", label: "Rouge", swatch: Color(red: 0.80, green: 0.32, blue: 0.32)),
-                      AppIconChoice(id: "AppIcon-Orchid", label: "Orchid", swatch: Color(red: 0.53, green: 0.35, blue: 0.75))]
+    static let all = [AppIconChoice(id: nil, label: String(localized: "Jade"), swatch: Color(red: 0.28, green: 0.36, blue: 0.31)),
+                      AppIconChoice(id: "AppIcon-Amber", label: String(localized: "Amber"), swatch: Color(red: 0.67, green: 0.47, blue: 0.0)),
+                      AppIconChoice(id: "AppIcon-Dusk", label: String(localized: "Dusk"), swatch: Color(red: 0.16, green: 0.45, blue: 0.80)),
+                      AppIconChoice(id: "AppIcon-Rouge", label: String(localized: "Rouge"), swatch: Color(red: 0.80, green: 0.32, blue: 0.32)),
+                      AppIconChoice(id: "AppIcon-Orchid", label: String(localized: "Orchid"), swatch: Color(red: 0.53, green: 0.35, blue: 0.75))]
 }
 
 struct AppIconSection: View {
@@ -85,7 +86,7 @@ struct AppIconSection: View {
             } header: {
                 Text("App icon")
             } footer: {
-                Text(failure ?? "Changes the icon on your home screen. iOS will tell you it changed.")
+                Text(failure ?? String(localized: "Changes the icon on your home screen. iOS will tell you it changed."))
             }
             .onAppear { current = UIApplication.shared.alternateIconName }
         }
@@ -98,9 +99,28 @@ struct AppIconSection: View {
         guard id != UIApplication.shared.alternateIconName else { return }
         UIApplication.shared.setAlternateIconName(id) { e in
             Task { @MainActor in
-                if let e { failure = "Could not change the app icon: \(e.localizedDescription)" }
+                if let e { failure = String(localized: "Could not change the app icon: \(e.localizedDescription)") }
                 else { failure = nil; current = id }
             }
+        }
+        #endif
+    }
+}
+
+/// A8 — the language. iOS owns the choice (Settings → this app → Language, shown once the app
+/// ships two localizations), so this opens that page rather than keeping a second setting that
+/// could disagree with it — the web's `setLang`, in the phone's own place for it.
+struct LanguageSection: View {
+    var body: some View {
+        #if canImport(UIKit)
+        Section {
+            Button {
+                if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+            } label: {
+                LabeledContent("Language", value: L10n.isGerman ? "Deutsch" : "English")
+            }
+        } footer: {
+            Text("\(Brand.name) speaks English and German. Change it in iOS Settings → \(Brand.name) → Language.")
         }
         #endif
     }

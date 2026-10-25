@@ -40,7 +40,7 @@ struct SpendingOverTimeSection: View {
                 .chartOverlay { proxy in indexTapLayer(proxy) { i in if s.buckets.indices.contains(i) { onPick(s.buckets[i]) } } }
                 .frame(height: 170)
                 .accessibilityLabel("Spending over the \(range.span), \(currency)\(s.total) in total")
-                Text("Tap a bar to see what you spent and received that \(range.byMonth ? "month" : "day").")
+                Text(range.byMonth ? String(localized: "Tap a bar to see what you spent and received that month.") : String(localized: "Tap a bar to see what you spent and received that day."))
                     .font(.jade(size: 11.5)).foregroundStyle(Jade.ink3).frame(maxWidth: .infinity)
             }
             .padding(.vertical, 6)
@@ -57,19 +57,19 @@ struct IncomeVsSpendingSection: View {
             VStack(alignment: .leading, spacing: 10) {
                 if let v = cycles.verdict(currency: currency) {
                     Text(v).font(.jade(size: 13, weight: .medium))
-                        .foregroundStyle(v.hasPrefix("You kept") ? Jade.positive : Jade.negative)
+                        .foregroundStyle(cycles.kept ? Jade.positive : Jade.negative)
                 }
                 Chart(cycles.columns) { c in
-                    BarMark(x: .value("Cycle", c.label), y: .value("€", c.income))
-                        .position(by: .value("Series", "Income")).foregroundStyle(Jade.positive.opacity(0.7)).cornerRadius(4)
-                    BarMark(x: .value("Cycle", c.label), y: .value("€", c.outflow))
-                        .position(by: .value("Series", "Spending (incl. fixed)"))
+                    BarMark(x: .value(String(localized: "Cycle"), c.label), y: .value("€", c.income))
+                        .position(by: .value(String(localized: "Series"), String(localized: "Income"))).foregroundStyle(Jade.positive.opacity(0.7)).cornerRadius(4)
+                    BarMark(x: .value(String(localized: "Cycle"), c.label), y: .value("€", c.outflow))
+                        .position(by: .value(String(localized: "Series"), "Spending (incl. fixed)"))
                         .foregroundStyle((c.outflow > c.income ? Jade.negative : Jade.accent).opacity(0.7)).cornerRadius(4)
                 }
                 .chartYAxis { AxisMarks { v in AxisGridLine(); AxisValueLabel { Text("\(currency)\(v.as(Int.self) ?? 0)") } } }
                 .frame(height: 170)
                 HStack(spacing: 14) {
-                    Legend(color: Jade.positive, label: "Income")
+                    Legend(color: Jade.positive, label: String(localized: "Income"))
                     Legend(color: Jade.accent, label: "Spending (incl. fixed)")
                 }
             }
@@ -95,9 +95,9 @@ struct CompareSection: View {
                     ForEach(c.keys.filter(on.contains), id: \.self) { k in
                         let values = c.series[k] ?? []
                         ForEach(Array(zip(cycles.columns, values)), id: \.0.offset) { col, v in
-                            LineMark(x: .value("Cycle", col.label), y: .value("€", v), series: .value("Category", k))
+                            LineMark(x: .value(String(localized: "Cycle"), col.label), y: .value("€", v), series: .value(String(localized: "Category"), k))
                                 .foregroundStyle(Jade.category(k)).interpolationMethod(.monotone)
-                            PointMark(x: .value("Cycle", col.label), y: .value("€", v)).foregroundStyle(Jade.category(k)).symbolSize(28)
+                            PointMark(x: .value(String(localized: "Cycle"), col.label), y: .value("€", v)).foregroundStyle(Jade.category(k)).symbolSize(28)
                         }
                     }
                 }
@@ -141,7 +141,7 @@ struct WhereItGoesDonut: View {
 
     var body: some View {
         Chart(Array(slices.enumerated()), id: \.offset) { _, s in
-            SectorMark(angle: .value("Spent", s.total), innerRadius: .ratio(0.62), angularInset: 1.5)
+            SectorMark(angle: .value(String(localized: "Spent"), s.total), innerRadius: .ratio(0.62), angularInset: 1.5)
                 .cornerRadius(4).foregroundStyle(Jade.category(s.key))
         }
         .chartAngleSelection(value: $angle)
@@ -174,8 +174,8 @@ struct PeriodSheet: View {
             Group {
                 Section {
                     HStack(spacing: 10) {
-                        Tile(label: "Spent", value: "\(currency)\(JSNumber.toFixed(period.spent, 0))", color: Jade.ink)
-                        Tile(label: "Received", value: "\(currency)\(JSNumber.toFixed(period.received, 0))", color: Jade.positive)
+                        Tile(label: String(localized: "Spent"), value: "\(currency)\(JSNumber.toFixed(period.spent, 0))", color: Jade.ink)
+                        Tile(label: String(localized: "Received"), value: "\(currency)\(JSNumber.toFixed(period.received, 0))", color: Jade.positive)
                     }
                 }
                 Section {
@@ -183,7 +183,7 @@ struct PeriodSheet: View {
                         Text("Nothing in this period.").foregroundStyle(Jade.ink3)
                     }
                     ForEach(period.incomes, id: \.id) { e in
-                        Row(name: e.label ?? "Income", date: e.date, amount: "+\(currency)\(JSNumber.toFixed(e.amount, 2))", color: Jade.positive)
+                        Row(name: e.label ?? String(localized: "Income"), date: e.date, amount: "+\(currency)\(JSNumber.toFixed(e.amount, 2))", color: Jade.positive)
                     }
                     ForEach(period.expenses, id: \.id) { t in
                         Row(name: t.merchant, date: t.date, amount: "−\(currency)\(JSNumber.toFixed(t.amount, 2))", color: Jade.ink)
@@ -248,8 +248,8 @@ struct DrillSheet: View {
 /// One spending bar at index `i`, from zero to `total` (either side of it).
 func spendBar(_ i: Int, _ total: Int) -> some ChartContent {
     let x0: Double = Double(i) - 0.3, x1: Double = Double(i) + 0.3, y: Double = Double(total)
-    let bar = RectangleMark(xStart: .value("Period", x0), xEnd: .value("Period", x1),
-                      yStart: .value("Zero", 0.0), yEnd: .value("Spent", y))
+    let bar = RectangleMark(xStart: .value(String(localized: "Period"), x0), xEnd: .value(String(localized: "Period"), x1),
+                      yStart: .value(String(localized: "Zero"), 0.0), yEnd: .value(String(localized: "Spent"), y))
     return bar.foregroundStyle(Jade.accent.opacity(0.75)).cornerRadius(4)
 }
 

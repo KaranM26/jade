@@ -4,6 +4,8 @@ import Foundation
 /// `clampDesc`, `statCells`, `trendShape`, the hero of `renderStockDetail` and the payload of
 /// `getStockRead` in web/app.html; checked against stock_vectors.json (`scratchpad/gen_stock_vectors.mjs`).
 public enum StockDetail {
+    /// The fundamentals row the view styles differently (sector names go through `Portfolio.secLabel`); one constant so the comparison holds in any language.
+    public static let sectorLabel = String(localized: "Sector")
     /// `stockDisplayName`: the provider's name, else the holding's, else the watch entry's, else the symbol.
     public static func displayName(_ sym: String, fund: Portfolio.Fundamentals?, holdings: [Holding], watch: [WatchItem]) -> String {
         let k = sym.uppercased()
@@ -60,13 +62,13 @@ public enum StockDetail {
             if let v, !v.isEmpty { out.append(Stat(label: l, value: v, sub: sub, wide: wide)) }
         }
         push("EPS", f.eps.map { JSNumber.toFixed($0, 2) + c })
-        push("P/E ratio", f.pe.map { JSNumber.toFixed($0, 1) }, f.peg.map { "PEG " + JSNumber.toFixed($0, 2) } ?? "")
-        push("Market cap", fmtBig(f.marketCap).map { $0 + c })
-        push("Dividend yield", f.divYield.map { JSNumber.toFixed($0 * 100, 2) + "%" })
-        push("Profit margin", f.profitMargin.map { JSNumber.toFixed($0 * 100, 1) + "%" })
-        push("Beta", f.beta.map { JSNumber.toFixed($0, 2) }, f.pb.map { "P/B " + JSNumber.toFixed($0, 1) } ?? "")
-        if let lo = f.wk52lo, let hi = f.wk52hi { push("52-week range", JSNumber.toFixed(lo, 2) + " – " + JSNumber.toFixed(hi, 2)) }
-        push("Sector", f.sector, f.industry ?? "", wide: true)
+        push(String(localized: "P/E ratio"), f.pe.map { JSNumber.toFixed($0, 1) }, f.peg.map { "PEG " + JSNumber.toFixed($0, 2) } ?? "")
+        push(String(localized: "Market cap"), fmtBig(f.marketCap).map { $0 + c })
+        push(String(localized: "Dividend yield"), f.divYield.map { JSNumber.toFixed($0 * 100, 2) + "%" })
+        push(String(localized: "Profit margin"), f.profitMargin.map { JSNumber.toFixed($0 * 100, 1) + "%" })
+        push(String(localized: "Beta"), f.beta.map { JSNumber.toFixed($0, 2) }, f.pb.map { "P/B " + JSNumber.toFixed($0, 1) } ?? "")
+        if let lo = f.wk52lo, let hi = f.wk52hi { push(String(localized: "52-week range"), JSNumber.toFixed(lo, 2) + " – " + JSNumber.toFixed(hi, 2)) }
+        push(sectorLabel, f.sector, f.industry ?? "", wide: true)
         return out
     }
 
@@ -173,7 +175,7 @@ public enum StockDetail {
         }
         var tr: Any = NSNull()
         if let t = Self.trend(s), let d = try? JSONEncoder().encode(t), let o = try? JSONSerialization.jsonObject(with: d) { tr = o }
-        var o: [String: Any] = ["symbol": sym.uppercased(), "name": name, "lang": "en", "price": price, "change_3mo_pct": chg3, "trend": tr]
+        var o: [String: Any] = ["symbol": sym.uppercased(), "name": name, "lang": L10n.language, "price": price, "change_3mo_pct": chg3, "trend": tr]
         o["currency"] = f?.currency ?? fallbackCurrency
         o["fundamentals"] = f.map(fundJSON) ?? NSNull()
         let heads: [[String: String]]? = news.map { $0.prefix(8).map { ["title": $0.title, "date": $0.date, "source": $0.source] } }
@@ -231,32 +233,32 @@ public struct DiscoverItem: Sendable, Equatable, Identifiable {
 /// The explainer library (`LEARN`, `openLearn`): static, offline, nothing leaves the device.
 public enum Learn {
     public struct Topic: Sendable, Identifiable { public let id, title: String; public let body: [String] }
-    public static let blurb = "Short explanations of the words this screen uses. No jargon, no advice — just what they mean."
-    public static var foot: String { "Explanation only. \(Brand.name) tracks and explains, it does not advise." }
+    public static let blurb = String(localized: "Short explanations of the words this screen uses. No jargon, no advice — just what they mean.")
+    public static var foot: String { String(localized: "Explanation only. \(Brand.name) tracks and explains, it does not advise.") }
     public static var topics: [Topic] { [
-        Topic(id: "portfolio", title: "What is a portfolio?", body: [
-            "Your portfolio is simply everything you own that you bought as an investment, counted together. Three ETFs and one share of a company is a portfolio. So is one ETF.",
-            "The reason to look at it as one thing rather than as separate holdings is that the total is what actually matters to you. A holding down 30% barely registers if it is 2% of the total, and a holding up 3% matters a lot if it is most of what you own.",
-            "In \(Brand.name), the portfolio value is just the price of each holding multiplied by how many units you own, added up. Nothing is predicted and nothing is recommended — it is arithmetic on numbers you entered and prices we look up."]),
-        Topic(id: "market", title: "What is the stock market?", body: [
-            "A stock is a small piece of ownership in a company. The stock market is the set of places where people buy and sell those pieces from each other.",
-            "When you buy a share, you are almost never buying it from the company — you are buying it from someone else who wants to sell. The price is simply whatever a buyer and a seller last agreed on. That is why it moves all day: it is a running record of what people are willing to pay right now.",
-            "Companies are worth something because they earn money. Over long periods, prices tend to follow that. Over short periods, they follow mood, news and everyone guessing what everyone else will do."]),
-        Topic(id: "etf", title: "What is an ETF?", body: [
-            "An ETF is a single thing you can buy that holds a basket of many other things. Buy one share of a world ETF and you own a sliver of a few thousand companies at once.",
-            "That is the appeal for most people: it takes one decision instead of a thousand, and it spreads what happens to any single company very thin.",
-            "ETFs charge a small ongoing fee, usually written as a percentage per year — the \"ongoing charge\" or \"TER\". It comes out of the value quietly rather than as a bill, which is exactly why it is worth looking up before you buy."]),
-        Topic(id: "diversify", title: "What does “diversification” mean?", body: [
-            "Not having everything depend on the same thing going right.",
-            "If all of your holdings are technology companies, then you do not own eight different investments — you own one bet, eight times. When that sector has a bad year, every line goes red together.",
-            "This is why \(Brand.name) shows you a sector breakdown rather than only a list. The point is not that concentration is wrong; plenty of people choose it deliberately. The point is that you should be able to see it, so it is a decision rather than an accident."]),
-        Topic(id: "dividend", title: "What is a dividend?", body: [
-            "Some companies pay out part of their profit to the people who own their shares. That payment is a dividend, and it usually arrives a few times a year as cash.",
-            "A dividend is not free money. On the day it is paid, the share price typically drops by roughly the same amount — the company now holds less cash. You have moved value from the share price into your account, not created it.",
-            "Dividend yield is the yearly dividend as a percentage of the price. A very high yield is worth a second look rather than a celebration: it often means the price has fallen, not that the payment has grown."]),
-        Topic(id: "volatility", title: "Why does the price move every day?", body: [
-            "Because the price is not a measurement of what a company is worth. It is the last price at which two people agreed to trade, and that changes constantly.",
-            "Earnings, interest rates, news, and plain sentiment all push it around. Most daily movement is noise: it tells you almost nothing about the next year and quite a lot about today's mood.",
-            "The practical consequence is that checking a price often mostly makes you feel things. What actually changes your outcome — how much you put in, how spread out it is, how long you leave it — moves very slowly and is not visible on a chart."]),
+        Topic(id: "portfolio", title: String(localized: "What is a portfolio?"), body: [
+            String(localized: "Your portfolio is simply everything you own that you bought as an investment, counted together. Three ETFs and one share of a company is a portfolio. So is one ETF."),
+            String(localized: "The reason to look at it as one thing rather than as separate holdings is that the total is what actually matters to you. A holding down 30% barely registers if it is 2% of the total, and a holding up 3% matters a lot if it is most of what you own."),
+            String(localized: "In \(Brand.name), the portfolio value is just the price of each holding multiplied by how many units you own, added up. Nothing is predicted and nothing is recommended — it is arithmetic on numbers you entered and prices we look up.")]),
+        Topic(id: "market", title: String(localized: "What is the stock market?"), body: [
+            String(localized: "A stock is a small piece of ownership in a company. The stock market is the set of places where people buy and sell those pieces from each other."),
+            String(localized: "When you buy a share, you are almost never buying it from the company — you are buying it from someone else who wants to sell. The price is simply whatever a buyer and a seller last agreed on. That is why it moves all day: it is a running record of what people are willing to pay right now."),
+            String(localized: "Companies are worth something because they earn money. Over long periods, prices tend to follow that. Over short periods, they follow mood, news and everyone guessing what everyone else will do.")]),
+        Topic(id: "etf", title: String(localized: "What is an ETF?"), body: [
+            String(localized: "An ETF is a single thing you can buy that holds a basket of many other things. Buy one share of a world ETF and you own a sliver of a few thousand companies at once."),
+            String(localized: "That is the appeal for most people: it takes one decision instead of a thousand, and it spreads what happens to any single company very thin."),
+            String(localized: "ETFs charge a small ongoing fee, usually written as a percentage per year — the \"ongoing charge\" or \"TER\". It comes out of the value quietly rather than as a bill, which is exactly why it is worth looking up before you buy.")]),
+        Topic(id: "diversify", title: String(localized: "What does “diversification” mean?"), body: [
+            String(localized: "Not having everything depend on the same thing going right."),
+            String(localized: "If all of your holdings are technology companies, then you do not own eight different investments — you own one bet, eight times. When that sector has a bad year, every line goes red together."),
+            String(localized: "This is why \(Brand.name) shows you a sector breakdown rather than only a list. The point is not that concentration is wrong; plenty of people choose it deliberately. The point is that you should be able to see it, so it is a decision rather than an accident.")]),
+        Topic(id: "dividend", title: String(localized: "What is a dividend?"), body: [
+            String(localized: "Some companies pay out part of their profit to the people who own their shares. That payment is a dividend, and it usually arrives a few times a year as cash."),
+            String(localized: "A dividend is not free money. On the day it is paid, the share price typically drops by roughly the same amount — the company now holds less cash. You have moved value from the share price into your account, not created it."),
+            String(localized: "Dividend yield is the yearly dividend as a percentage of the price. A very high yield is worth a second look rather than a celebration: it often means the price has fallen, not that the payment has grown.")]),
+        Topic(id: "volatility", title: String(localized: "Why does the price move every day?"), body: [
+            String(localized: "Because the price is not a measurement of what a company is worth. It is the last price at which two people agreed to trade, and that changes constantly."),
+            String(localized: "Earnings, interest rates, news, and plain sentiment all push it around. Most daily movement is noise: it tells you almost nothing about the next year and quite a lot about today's mood."),
+            String(localized: "The practical consequence is that checking a price often mostly makes you feel things. What actually changes your outcome — how much you put in, how spread out it is, how long you leave it — moves very slowly and is not visible on a chart.")]),
     ] }
 }

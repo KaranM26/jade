@@ -2,6 +2,20 @@
 
 _Last updated: 2026-10-25._
 
+> **▶ 2026-10-25 (later): A8 GERMAN — native.** **⚠ Deploy:** `supabase functions deploy suggest-treat` — its alcohol /
+> gambling blocklist was English-only while German users already get German treats ("Bier", "Wein", "Sportwetten" got
+> through, on the web too); German terms added there and on-device. The app now speaks the phone's language (EN/DE):
+> `JadeDevice/Jade/Localizable.xcstrings` (1260 strings, 565 from the web's German, 695 written natively), `JadeCore/L10n.swift`,
+> generated `JadeCore/WebStrings.swift`. **To add a string:** write it as a SwiftUI literal or `String(localized:)`, then
+> rebuild with `SWIFT_EMIT_LOC_STRINGS=YES`, `xcrun xcstringstool sync` the catalog, add the German to
+> `scratchpad/de_native.json`, and `python3 -I scratchpad/l10n_catalog.py --check` (fails on a missing translation or a
+> placeholder mismatch). `scratchpad/l10n_codemod.py` did the wrapping; it is conservative, and its misses were fixed by hand
+> (HTTP headers, exchange-code tables and money-in keywords were wrongly wrapped once and unwrapped — **never wrap data**).
+> Stays English on purpose: AI context, demo data, CSV columns, parsing keywords. Also: icon concepts (the "sprout") in
+> `design/icon-concepts/` — design only, Karan is having a friend draw the real icon; don't touch the app icon. **Seen in
+> German on the simulator:** Overview, Settings, Savings. **Not seen:** onboarding, Ask, recap. Grouped amounts ("€6,695")
+> keep the English separator, as on the web. 295 tests. **STATE:** parity 53 done / 3 partial / 1 to do (I1). **Next:** Android.
+
 > **▶ 2026-10-25: H6 SIRI/SHORTCUTS + A6 GOOGLE + H3 ICON + I2 MOTION + I3 DATES — native; A4/B1/B5 merged.** No
 > edge-function change, nothing to deploy. Karan asked for H6 then "the remaining stuff", unattended (AFK, no approvals).
 > **Merged into main** the three finished worktree branches (`claude/epic-chatelet-ebd9fd` B1, `claude/magical-bartik-d3eed1`

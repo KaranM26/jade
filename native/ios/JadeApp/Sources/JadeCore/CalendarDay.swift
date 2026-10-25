@@ -88,25 +88,27 @@ public struct CalendarDay: Codable, Sendable, Equatable, Comparable, CustomStrin
 /// label and spoken answer goes through here, so no screen shows a raw `2026-10-31`.
 /// Fixed English month names, like every native string until A8.
 public enum DayText {
-    static let longMonths = ["January", "February", "March", "April", "May", "June", "July", "August",
-                             "September", "October", "November", "December"]
+    public static var short: [String] { L10n.monthsShort[L10n.language]! }
+    /// "31 Oct" / "31. Okt." (the web's de-AT); German puts a dot after the day.
+    public static func dm(_ d: CalendarDay) -> String { L10n.isGerman ? "\(d.day). \(short[d.month - 1])" : "\(d.day) \(short[d.month - 1])" }
 
     /// "31 Oct"; a day from another year carries it ("31 Oct 2025"), so a row from last
     /// October cannot pass for this one. Anything unparseable is the web's "–".
     public static func short(_ iso: String, today: CalendarDay = .today()) -> String {
         guard let d = CalendarDay(iso: iso) else { return "–" }
-        let s = "\(d.day) \(AskContext.shortMonths[d.month - 1])"
-        return d.year == today.year ? s : "\(s) \(d.year)"
+        return d.year == today.year ? dm(d) : "\(dm(d)) \(d.year)"
     }
 
-    /// "31 October" — read out by Siri.
-    public static func long(_ d: CalendarDay) -> String { "\(d.day) \(longMonths[d.month - 1])" }
+    /// "31 October" / "31. Oktober" — read out by Siri.
+    public static func long(_ d: CalendarDay) -> String {
+        let m = L10n.monthsLong[L10n.language]![d.month - 1]
+        return L10n.isGerman ? "\(d.day). \(m)" : "\(d.day) \(m)"
+    }
 
     /// A cycle: "1 – 31 Oct" inside one month, "15 Oct – 14 Nov" across two, years only when they differ.
     public static func range(_ a: CalendarDay, _ b: CalendarDay) -> String {
-        let m = AskContext.shortMonths
-        if a.year != b.year { return "\(a.day) \(m[a.month - 1]) \(a.year) – \(b.day) \(m[b.month - 1]) \(b.year)" }
-        if a.month == b.month { return "\(a.day) – \(b.day) \(m[b.month - 1])" }
-        return "\(a.day) \(m[a.month - 1]) – \(b.day) \(m[b.month - 1])"
+        if a.year != b.year { return "\(dm(a)) \(a.year) – \(dm(b)) \(b.year)" }
+        if a.month == b.month { return L10n.isGerman ? "\(a.day). – \(dm(b))" : "\(a.day) – \(dm(b))" }
+        return "\(dm(a)) – \(dm(b))"
     }
 }

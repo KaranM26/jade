@@ -98,7 +98,7 @@ public struct OverviewScreen: View {
                         ConsentBanner(consent: consent)
                     } else {
                         StaleBanner(freshness: model.freshness,
-                                    actionTitle: "Import again", onRefresh: onImportAgain)
+                                    actionTitle: String(localized: "Import again"), onRefresh: onImportAgain)
                     }
                     // Flow 04: shares the slot, below consent and staleness, which explain the number first.
                     if let review, model.consent == nil, model.freshness.state != .stale {
@@ -160,11 +160,11 @@ extension OverviewScreen {
                             emphasis: model.emphasis,
                             currency: model.currency, asOf: model.heroAsOf)
         let m = { (v: Double) in Money.text(v, model.currency) }
-        h.strip = [StatCell(label: "Earned", value: m(model.totals.income)),
-                   StatCell(label: "Spent", value: m(model.totals.spent)),
-                   StatCell(label: "Budget", value: m(model.budget.viewBudget))]
+        h.strip = [StatCell(label: String(localized: "Earned"), value: m(model.totals.income)),
+                   StatCell(label: String(localized: "Spent"), value: m(model.totals.spent)),
+                   StatCell(label: String(localized: "Budget"), value: m(model.budget.viewBudget))]
             // "usual by now" only exists with two past cycles to compare against
-            + (model.usualByNow.map { [StatCell(label: "Usual", value: m($0))] } ?? [])
+            + (model.usualByNow.map { [StatCell(label: String(localized: "Usual"), value: m($0))] } ?? [])
         return h
     }
 
@@ -262,8 +262,9 @@ struct BankTotalCard: View {
     /// "as of 16:40" today, "as of Oct 21" before.
     var asOf: String {
         guard let d = summary.asOfDate else { return "" }
-        return "as of " + (Calendar.current.isDateInToday(d) ? d.formatted(date: .omitted, time: .shortened)
-                                                             : d.formatted(.dateTime.month(.abbreviated).day()))
+        let when = Calendar.current.isDateInToday(d) ? d.formatted(date: .omitted, time: .shortened)
+                                                     : d.formatted(.dateTime.month(.abbreviated).day())
+        return String(localized: "as of \(when)")
     }
 }
 
@@ -321,15 +322,15 @@ struct WelcomeBackCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Welcome back.").font(.jade(size: 20, weight: .bold)).foregroundStyle(Jade.ink)
-            Text(lapse.missed == 1 ? "Last updated \(Insights.fmtDate(lapse.since)). One cycle has closed since."
-                 : "Last updated \(Insights.fmtDate(lapse.since)). \(lapse.missed) cycles have closed since.")
+            Text(lapse.missed == 1 ? String(localized: "Last updated \(Insights.fmtDate(lapse.since)). One cycle has closed since.")
+                 : String(localized: "Last updated \(Insights.fmtDate(lapse.since)). \(lapse.missed) cycles have closed since."))
                 .font(.jade(size: 14)).foregroundStyle(Jade.ink2)
-            Text(isBank ? "Reconnecting \(lapse.bank ?? "your bank") brings it up to date — about a minute."
-                 : "Importing a recent statement brings it up to date.")
+            Text(isBank ? (lapse.bank.map { String(localized: "Reconnecting \($0) brings it up to date — about a minute.") } ?? String(localized: "Reconnecting your bank brings it up to date — about a minute."))
+                 : String(localized: "Importing a recent statement brings it up to date."))
                 .font(.jade(size: 13)).foregroundStyle(Jade.ink3)
             if let onUpdate {
                 Button(action: onUpdate) {
-                    Text(isBank ? "Reconnect" : "Import a statement").font(.jade(size: 15, weight: .semibold))
+                    Text(isBank ? String(localized: "Reconnect") : String(localized: "Import a statement")).font(.jade(size: 15, weight: .semibold))
                         .frame(maxWidth: .infinity).padding(.vertical, 12)
                         .background(Jade.accent, in: Capsule()).foregroundStyle(Jade.onAccent)
                 }
@@ -360,7 +361,7 @@ struct ReviewCard: View {
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: "questionmark.circle").foregroundStyle(Jade.warn)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("\(unplaced.count) transaction\(unplaced.count == 1 ? " needs" : "s need") a category").font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
+                    Text(unplaced.count == 1 ? String(localized: "1 transaction needs a category") : String(localized: "\(unplaced.count) transactions need a category")).font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
                     Text("That’s \(currency)\(JSNumber.toFixed(unplaced.amount, 0)) of this cycle \(Brand.name) can’t place. Fixing it makes the number right.")
                         .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
                 }

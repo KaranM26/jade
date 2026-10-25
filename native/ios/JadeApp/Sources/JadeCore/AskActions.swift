@@ -232,7 +232,7 @@ public enum AIAction: Equatable, Sendable {
                 noted.append("\(label) \(cur)\(JSNumber.string(cents))")
             }
             money("income", "income")
-            money("invest_goal", "invest goal")
+            money("invest_goal", String(localized: "invest goal"))
             if case .array(let list)? = a["fixed_expenses"] {
                 let fx: [(String, Double)] = list.prefix(20).compactMap { e in
                     guard case .object(let o) = e else { return nil }
@@ -242,7 +242,7 @@ public enum AIAction: Equatable, Sendable {
                 }
                 fields["fixed_expenses"] = .array(fx.map { .object(["label": .string($0.0), "amount": .number($0.1)]) })
                 let shown = fx.map { "\($0.0) \(cur)\(JSNumber.string($0.1))" }.joined(separator: ", ")
-                noted.append("fixed costs: " + (shown.isEmpty ? "none" : shown))
+                noted.append(shown.isEmpty ? String(localized: "fixed costs: none") : String(localized: "fixed costs: \(shown)"))
             }
             return fields.isEmpty ? nil : .updateProfile(fields: fields, noted: noted)
         default:
@@ -289,7 +289,7 @@ public enum AskActions {
         let fields: [String: JSONValue]
         switch action {
         case .notYetOnPhone:
-            return Outcome(db: db, entry: nil, note: "That change can only be made in the web app for now. Nothing was changed here.")
+            return Outcome(db: db, entry: nil, note: String(localized: "That change can only be made in the web app for now. Nothing was changed here."))
         case .salaryTiming(let t): fields = ["salary_timing": t.map(JSONValue.string) ?? .null]
         case .chartsIncludeFixed(let on): fields = ["charts_include_fixed": .bool(on)]
         case .updateProfile(let f, _): fields = f
@@ -305,13 +305,13 @@ public enum AskActions {
             return try addWatchlist(items, question: question, db: db, now: now)
         case .enableModule(let m):
             let label = Modules.info(m)?.label ?? m
-            if db.profile != nil, db.enabledModules.contains(m) { return Outcome(db: db, entry: nil, note: "The \(label) tab is already on.") }
+            if db.profile != nil, db.enabledModules.contains(m) { return Outcome(db: db, entry: nil, note: String(localized: "The \(label) tab is already on.")) }
             // the web enables Portfolio on Free too, where the tab is then hidden; say so instead
-            if Modules.locked(m, tier: tier) { return Outcome(db: db, entry: nil, note: "\(label) is part of Plus, which this phone does not have yet. Nothing was changed.") }
+            if Modules.locked(m, tier: tier) { return Outcome(db: db, entry: nil, note: String(localized: "\(label) is part of Plus, which this phone does not have yet. Nothing was changed.")) }
             fields = Modules.field(Modules.toggled(db.enabledModules, m, on: true))
         }
         guard db.profile != nil else {
-            return Outcome(db: db, entry: nil, note: "There is no budget on this phone yet, so nothing was changed.")
+            return Outcome(db: db, entry: nil, note: String(localized: "There is no budget on this phone yet, so nothing was changed."))
         }
         // runAIActions() keeps the order the fields were set in (income,
         // invest goal, fixed costs); the revert note names the first one.
@@ -344,15 +344,15 @@ public enum AskActions {
     /// row's previous category: Undo restores exactly those, in one write.
     static func recategorize(merchant: String, category: String, question: String, db: JadeDB, now: Date) throws -> Outcome {
         guard db.categoryKeys.contains(category) else {
-            return Outcome(db: db, entry: nil, note: "I tried to recategorize but \"\(category)\" is not a category.")
+            return Outcome(db: db, entry: nil, note: String(localized: "I tried to recategorize but \"\(category)\" is not a category."))
         }
         let key = Corrections.key(merchant)
         let snap = db.merchantSnapshot(key: key, label: merchant)
         let moving = snap.categories.filter { $0.value != category }
-        guard !snap.categories.isEmpty else { return Outcome(db: db, entry: nil, note: "No transactions found for \(merchant).") }
+        guard !snap.categories.isEmpty else { return Outcome(db: db, entry: nil, note: String(localized: "No transactions found for \(merchant).")) }
         let written = try db.settingMerchantCategory(key: key, to: category)
         guard !moving.isEmpty || snap.prevRule != category else {
-            return Outcome(db: written, entry: nil, note: "\(merchant) is already in \(Categories.label(category)).")
+            return Outcome(db: written, entry: nil, note: String(localized: "\(merchant) is already in \(Categories.label(category))."))
         }
         let before: JSONValue = .object(["rule": snap.prevRule.map(JSONValue.string) ?? .null, "label": .string(merchant),
                                          "categories": .object(snap.categories.mapValues(JSONValue.string))])
@@ -360,7 +360,8 @@ public enum AskActions {
                              changes: [FieldChange(field: merchantField + key, before: before, after: .string(category))], status: "applied")
         let n = moving.count
         return Outcome(db: try written.appendingAILog(row), entry: row,
-                       note: "✓ Moved \(n) transaction\(n == 1 ? "" : "s") from \(merchant) to \(Categories.label(category)). Future imports from it land there too.")
+                       note: n == 1 ? String(localized: "✓ Moved 1 transaction from \(merchant) to \(Categories.label(category)). Future imports from it land there too.")
+                                   : String(localized: "✓ Moved \(n) transactions from \(merchant) to \(Categories.label(category)). Future imports from it land there too."))
     }
 
     /// The field that marks Smart Shop items added by Jade (its `after` is their ids).
@@ -370,7 +371,7 @@ public enum AskActions {
     /// and the Smart Shop tab is switched on if it was off. One log row holds the new ids and
     /// the old module list, so Undo removes exactly those items and puts the tab back.
     static func addPantry(_ items: [PantryDraft], question: String, db: JadeDB, now: Date, today: CalendarDay) throws -> Outcome {
-        guard db.profile != nil else { return Outcome(db: db, entry: nil, note: "There is no budget on this phone yet, so nothing was changed.") }
+        guard db.profile != nil else { return Outcome(db: db, entry: nil, note: String(localized: "There is no budget on this phone yet, so nothing was changed.")) }
         var next = db, ids: [String] = []
         for i in items {
             let made = try next.addingPantryItem(emoji: i.emoji, name: i.name, price: i.price, freqDays: i.freqDays,
@@ -383,14 +384,15 @@ public enum AskActions {
             let before = db.profileValues(["enabled_modules"])["enabled_modules"] ?? .null
             next = try next.settingModule("shop", on: true)
             changes.append(FieldChange(field: "enabled_modules", before: before, after: next.profileValues(["enabled_modules"])["enabled_modules"] ?? .null))
-            switched = " I also switched on the Smart Shop tab for you."
+            switched = String(localized: " I also switched on the Smart Shop tab for you.")
         }
         let row = AILogEntry(id: UUID().uuidString.lowercased(), createdAt: JadeDB.isoNow(now), question: String(question.prefix(300)),
                              changes: changes, status: "applied")
         let group = Modules.topLevel(Modules.visible(next.enabledModules)).contains { if case .group(_, let p) = $0 { return p.contains("mod_shop") }; return false }
         let n = items.count
         return Outcome(db: try next.appendingAILog(row), entry: row,
-                       note: "✓ Added \(n) item\(n == 1 ? "" : "s") to your Smart Shop list: \(items.map(\.name).joined(separator: ", ")).\(switched) Find it \(group ? "under Money" : "in the tab bar").")
+                       note: (n == 1 ? String(localized: "✓ Added 1 item to your Smart Shop list: \(items.map(\.name).joined(separator: ", ")).")
+                                   : String(localized: "✓ Added \(n) items to your Smart Shop list: \(items.map(\.name).joined(separator: ", ")).")) + switched + " " + (group ? String(localized: "Find it under Money.") : String(localized: "Find it in the tab bar.")))
     }
 
     /// The field that marks holdings added by Jade (its `after` is their ids).
@@ -400,9 +402,9 @@ public enum AskActions {
     /// then hides). Rows carry no purchase date, so the tab shows when they were added. The tab
     /// is switched on if it was off; one log row holds the ids and the old module list for Undo.
     static func addHoldings(_ items: [HoldingDraft], question: String, db: JadeDB, now: Date, tier: String = Modules.phoneTier) throws -> Outcome {
-        guard db.profile != nil else { return Outcome(db: db, entry: nil, note: "There is no budget on this phone yet, so nothing was changed.") }
+        guard db.profile != nil else { return Outcome(db: db, entry: nil, note: String(localized: "There is no budget on this phone yet, so nothing was changed.")) }
         if Modules.locked("portfolio", tier: tier) {
-            return Outcome(db: db, entry: nil, note: "Portfolio is part of Plus, which this phone does not have yet. Nothing was changed.")
+            return Outcome(db: db, entry: nil, note: String(localized: "Portfolio is part of Plus, which this phone does not have yet. Nothing was changed."))
         }
         let made = try db.addingHoldings(items, now: now)
         var next = made.db
@@ -412,14 +414,15 @@ public enum AskActions {
             let before = db.profileValues(["enabled_modules"])["enabled_modules"] ?? .null
             next = try next.settingModule("portfolio", on: true)
             changes.append(FieldChange(field: "enabled_modules", before: before, after: next.profileValues(["enabled_modules"])["enabled_modules"] ?? .null))
-            switched = " I also switched on the Portfolio tab for you."
+            switched = String(localized: " I also switched on the Portfolio tab for you.")
         }
         let row = AILogEntry(id: UUID().uuidString.lowercased(), createdAt: JadeDB.isoNow(now), question: String(question.prefix(300)),
                              changes: changes, status: "applied")
         let group = Modules.topLevel(Modules.visible(next.enabledModules, tier: tier)).contains { if case .group(_, let p) = $0 { return p.contains("mod_portfolio") }; return false }
         let n = items.count
         return Outcome(db: try next.appendingAILog(row), entry: row,
-                       note: "✓ Added \(n) holding\(n == 1 ? "" : "s") to your Portfolio tab: \(items.map(\.symbol).joined(separator: ", ")).\(switched) Find it \(group ? "under Invest" : "in the tab bar").")
+                       note: (n == 1 ? String(localized: "✓ Added 1 holding to your Portfolio tab: \(items.map(\.symbol).joined(separator: ", ")).")
+                                   : String(localized: "✓ Added \(n) holdings to your Portfolio tab: \(items.map(\.symbol).joined(separator: ", ")).")) + switched + " " + (group ? String(localized: "Find it under Invest.") : String(localized: "Find it in the tab bar.")))
     }
 
     /// The field that marks a Watchlist add (its `before` maps each symbol that was already on
@@ -429,7 +432,7 @@ public enum AskActions {
     /// Action 6. Each item is an upsert by symbol, as on the web; the tab is switched on if off.
     /// Undo removes what was new and gives an existing entry its old name and note back.
     static func addWatchlist(_ items: [WatchDraft], question: String, db: JadeDB, now: Date) throws -> Outcome {
-        guard db.profile != nil else { return Outcome(db: db, entry: nil, note: "There is no budget on this phone yet, so nothing was changed.") }
+        guard db.profile != nil else { return Outcome(db: db, entry: nil, note: String(localized: "There is no budget on this phone yet, so nothing was changed.")) }
         var next = db, ids: [String] = [], added: [String] = []
         var before: [String: JSONValue] = [:]
         for i in items {
@@ -440,7 +443,7 @@ public enum AskActions {
             next = made.db
             if !ids.contains(made.id) { ids.append(made.id); added.append(String(i.symbol.prefix(8))) }
         }
-        guard !ids.isEmpty else { return Outcome(db: db, entry: nil, note: "Nothing was added.") }
+        guard !ids.isEmpty else { return Outcome(db: db, entry: nil, note: String(localized: "Nothing was added.")) }
         var changes = [FieldChange(field: watchField, before: .object(before), after: .array(ids.map(JSONValue.string)))]
         if !db.enabledModules.contains("watchlist") {
             let b = db.profileValues(["enabled_modules"])["enabled_modules"] ?? .null
@@ -449,7 +452,7 @@ public enum AskActions {
         }
         let row = AILogEntry(id: UUID().uuidString.lowercased(), createdAt: JadeDB.isoNow(now), question: String(question.prefix(300)),
                              changes: changes, status: "applied")
-        return Outcome(db: try next.appendingAILog(row), entry: row, note: "✓ Added to your Watchlist tab: \(added.joined(separator: ", ")).")
+        return Outcome(db: try next.appendingAILog(row), entry: row, note: String(localized: "✓ Added to your Watchlist tab: \(added.joined(separator: ", "))."))
     }
 
     /// The field that marks a Subscriptions clean-up in `ai_log` (its `before` is each key's old status).
@@ -464,7 +467,7 @@ public enum AskActions {
         var keys: [String] = []
         for n in names { let k = Subscriptions.key(n); if listed[k] != nil, !keys.contains(k) { keys.append(k) } }
         guard !keys.isEmpty else {
-            return Outcome(db: db, entry: nil, note: "None of those are on your Subscriptions list, so nothing was changed.")
+            return Outcome(db: db, entry: nil, note: String(localized: "None of those are on your Subscriptions list, so nothing was changed."))
         }
         let prior = db.subscriptionOverrides
         var next = db
@@ -474,7 +477,7 @@ public enum AskActions {
         let row = AILogEntry(id: UUID().uuidString.lowercased(), createdAt: JadeDB.isoNow(now), question: String(question.prefix(300)),
                              changes: [FieldChange(field: subsField, before: before, after: .array(keys.map(JSONValue.string)))], status: "applied")
         return Outcome(db: try next.appendingAILog(row), entry: row,
-                       note: "✓ Removed from subscriptions: \(keys.map { listed[$0]! }.joined(separator: ", ")). Undo puts them back.")
+                       note: String(localized: "✓ Removed from subscriptions: \(keys.map { listed[$0]! }.joined(separator: ", ")). Undo puts them back."))
     }
 
     /// Restores every `before` of an applied entry and marks it reverted —
@@ -490,7 +493,7 @@ public enum AskActions {
             var fields: [String: JSONValue] = [:]
             for f in entry.changes.dropFirst() { fields[f.field] = f.before }
             if !fields.isEmpty { next = try next.settingProfileFields(fields) }
-            return (try next.settingAILogStatus(id: entryID, to: "reverted"), "Reverted. Those items are off your Smart Shop list.")
+            return (try next.settingAILogStatus(id: entryID, to: "reverted"), String(localized: "Reverted. Those items are off your Smart Shop list."))
         }
         if let c = entry.changes.first, c.field == watchField, case .array(let ids) = c.after, case .object(let before) = c.before {
             let fresh = ids.compactMap(\.stringValue).filter { before[$0] == nil }
@@ -508,7 +511,7 @@ public enum AskActions {
             var fields: [String: JSONValue] = [:]
             for f in entry.changes.dropFirst() { fields[f.field] = f.before }
             if !fields.isEmpty { next = try next.settingProfileFields(fields) }
-            return (try next.settingAILogStatus(id: entryID, to: "reverted"), "Reverted. Your Watchlist is as it was.")
+            return (try next.settingAILogStatus(id: entryID, to: "reverted"), String(localized: "Reverted. Your Watchlist is as it was."))
         }
         if let c = entry.changes.first, c.field == holdingsField, case .array(let ids) = c.after {
             // already deleted by hand: those ids simply match nothing
@@ -516,7 +519,7 @@ public enum AskActions {
             var fields: [String: JSONValue] = [:]
             for f in entry.changes.dropFirst() { fields[f.field] = f.before }
             if !fields.isEmpty { next = try next.settingProfileFields(fields) }
-            return (try next.settingAILogStatus(id: entryID, to: "reverted"), "Reverted. Those holdings are off your Portfolio tab.")
+            return (try next.settingAILogStatus(id: entryID, to: "reverted"), String(localized: "Reverted. Those holdings are off your Portfolio tab."))
         }
         if let c = entry.changes.first, c.field == subsField, case .object(let b) = c.before {
             var next = db
@@ -524,7 +527,7 @@ public enum AskActions {
                 guard case .object(let o) = v else { continue }
                 next = try next.settingSubOverride(k, o["status"]?.stringValue)
             }
-            return (try next.settingAILogStatus(id: entryID, to: "reverted"), "Reverted. They are back on your Subscriptions list.")
+            return (try next.settingAILogStatus(id: entryID, to: "reverted"), String(localized: "Reverted. They are back on your Subscriptions list."))
         }
         // a merchant move restores its rows and rule; anything else is profile fields
         if let c = entry.changes.first, c.field.hasPrefix(merchantField), case .object(let b) = c.before {
@@ -534,14 +537,14 @@ public enum AskActions {
             let label = b["label"]?.stringValue ?? key
             let snap = Corrections.Snapshot(key: key, label: label, prevRule: b["rule"]?.stringValue, categories: cats)
             let restored = try db.restoring(snap).settingAILogStatus(id: entryID, to: "reverted")
-            return (restored, "Reverted. \(label) is back where it was.")
+            return (restored, String(localized: "Reverted. \(label) is back where it was."))
         }
         var fields: [String: JSONValue] = [:]
         for c in entry.changes { fields[c.field] = c.before }
         let restored = try db.settingProfileFields(fields).settingAILogStatus(id: entryID, to: "reverted")
         let cur = AskContext.currencySymbol(db.profile?.currency)
         let first = entry.changes[0]
-        return (restored, "Reverted. \(fieldLabel(first.field, cur: cur)) is back to \(format(first.before, field: first.field, cur: cur)).")
+        return (restored, String(localized: "Reverted. \(fieldLabel(first.field, cur: cur)) is back to \(format(first.before, field: first.field, cur: cur))."))
     }
 
     // MARK: - The confirmation copy, ported from runAIActions()
@@ -552,22 +555,22 @@ public enum AskActions {
         let cur = AskContext.currencySymbol(p.currency)
         switch action {
         case .salaryTiming(let t):
-            guard t != nil else { return "✓ Salary timing reset: income is expected any time in the cycle." }
+            guard t != nil else { return String(localized: "✓ Salary timing reset: income is expected any time in the cycle.") }
             let due = AskContext.lastWorkingDay(year: today.year, month: today.month)
-            return "✓ Noted: your salary lands on the last working day of the month. The overview won’t flag low income before it’s due (this month: \(due.day) \(AskContext.shortMonths[due.month - 1]))."
+            return String(localized: "✓ Noted: your salary lands on the last working day of the month. The overview won’t flag low income before it’s due (this month: \(DayText.dm(due))).")
         case .chartsIncludeFixed(let on):
             return on
-                ? "✓ Charts now include your fixed costs (\(cur)\(JSNumber.toFixed(b.fixed, 0))/mo) in cycle totals. The budget bar compares against income minus invest goal (\(cur)\(JSNumber.toFixed(b.viewBudget, 0))). You can flip this back by asking me."
-                : "✓ Charts are back to discretionary spending only; fixed costs are tracked separately again."
+                ? String(localized: "✓ Charts now include your fixed costs (\(cur)\(JSNumber.toFixed(b.fixed, 0))/mo) in cycle totals. The budget bar compares against income minus invest goal (\(cur)\(JSNumber.toFixed(b.viewBudget, 0))). You can flip this back by asking me.")
+                : String(localized: "✓ Charts are back to discretionary spending only; fixed costs are tracked separately again.")
         case .updateProfile(_, let noted):
-            return "✓ Updated your profile: \(noted.joined(separator: "; ")). New discretionary budget: \(cur)\(JSNumber.toFixed(b.ccBudget, 2))/cycle."
+            return String(localized: "✓ Updated your profile: \(noted.joined(separator: "; ")). New discretionary budget: \(cur)\(JSNumber.toFixed(b.ccBudget, 2))/cycle.")
         case .enableModule(let m):
             let label = Modules.info(m)?.label ?? m
             // the web says "in the top bar"; here it is the tab bar, or a group in it
             let group = Modules.topLevel(Modules.visible(db.enabledModules)).compactMap { n -> String? in
                 if case .group(let g, let present) = n, present.contains("mod_" + m) { return g.label }; return nil
             }.first
-            return "✓ \(label) tab enabled. Find it \(group.map { "under \($0)" } ?? "in the tab bar")."
+            return (group.map { String(localized: "✓ \(label) tab enabled. Find it under \($0).") } ?? String(localized: "✓ \(label) tab enabled. Find it in the tab bar."))
         case .notYetOnPhone, .recategorize, .cleanSubscriptions, .addPantry, .addHoldings, .addWatchlist:
             return ""
         }
@@ -576,10 +579,10 @@ public enum AskActions {
     /// `chat.action.diff`: "{field}: {before} → {after}", one line per field.
     public static func diffLine(_ c: FieldChange, cur: String) -> String {
         if c.field == pantryField, case .array(let ids) = c.after {
-            return "Smart Shop: \(ids.count) item\(ids.count == 1 ? "" : "s") added"
+            return ids.count == 1 ? String(localized: "Smart Shop: 1 item added") : String(localized: "Smart Shop: \(ids.count) items added")
         }
         if c.field == watchField, case .array(let ids) = c.after {
-            return "Watchlist: \(ids.count) added or updated"
+            return String(localized: "Watchlist: \(ids.count) added or updated")
         }
         if c.field == holdingsField, case .array(let ids) = c.after {
             return "Portfolio: \(ids.count) holding\(ids.count == 1 ? "" : "s") added"
@@ -600,13 +603,13 @@ public enum AskActions {
     public static func fieldLabel(_ key: String, cur: String) -> String {
         let c = cur.trimmingCharacters(in: .whitespaces)
         switch key {
-        case "income": return "Monthly income (\(c))"
-        case "invest_goal": return "Investment goal (\(c)/month)"
-        case "cycle_day": return "Cycle starts on"
-        case "fixed_expenses": return "Fixed costs"
-        case "charts_include_fixed": return "Fixed costs in totals"
-        case "salary_timing": return "Salary timing"
-        case "enabled_modules": return "Modules"
+        case "income": return String(localized: "Monthly income (\(c))")
+        case "invest_goal": return String(localized: "Investment goal (\(c)/month)")
+        case "cycle_day": return String(localized: "Cycle starts on")
+        case "fixed_expenses": return String(localized: "Fixed costs")
+        case "charts_include_fixed": return String(localized: "Fixed costs in totals")
+        case "salary_timing": return String(localized: "Salary timing")
+        case "enabled_modules": return String(localized: "Modules")
         default: return key.replacingOccurrences(of: "_", with: " ")
         }
     }
@@ -617,10 +620,10 @@ public enum AskActions {
         switch v {
         // Unset has a meaning for these two, so say it: "back to —" read as a glitch.
         case .null where field == "charts_include_fixed": return "off"
-        case .null where field == "salary_timing": return "any time in the cycle"
+        case .null where field == "salary_timing": return String(localized: "any time in the cycle")
         case .null: return "—"
         case .string(let s) where s.isEmpty: return "—"
-        case .string("month_end") where field == "salary_timing": return "end of month"
+        case .string("month_end") where field == "salary_timing": return String(localized: "end of month")
         case .string(let s): return s
         case .bool(let b): return b ? "on" : "off"
         case .number(let n): return cur + JSNumber.toFixed(n, 0)
@@ -650,7 +653,7 @@ public struct AskEmptyState: Sendable, Equatable {
 
     public static func make(db: JadeDB, today: CalendarDay) -> AskEmptyState {
         guard let p = db.profile else {
-            return AskEmptyState(opener: "Nothing has landed yet this cycle, so there’s nothing to read into.",
+            return AskEmptyState(opener: String(localized: "Nothing has landed yet this cycle, so there’s nothing to read into."),
                                  questions: [], tasks: [], hasData: false)
         }
         let b = Budget(profile: p)
@@ -659,15 +662,15 @@ public struct AskEmptyState: Sendable, Equatable {
         let t = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds,
                              budget: b, categoryKeys: db.categoryKeys)
         let hasData = !db.transactions.isEmpty
-        var opener = "Nothing has landed yet this cycle, so there’s nothing to read into."
+        var opener = String(localized: "Nothing has landed yet this cycle, so there’s nothing to read into.")
         if hasData {
             let d = CycleDays.of(bounds, isCurrent: true, today: today)
             let fixAdj = b.chartsIncludeFixed ? b.fixed : 0
             let raw = (t.spent - fixAdj) - (b.viewBudget - fixAdj) * Double(d.passed) / Double(d.total)
             let pacer = (raw + 0.5).rounded(.down)                     // Math.round
             let amt = cur + JSNumber.toFixed(abs(pacer), 0)
-            opener = pacer > 0 ? "You’re \(amt) behind pace with \(d.left) days left."
-                               : "You’re \(amt) ahead of pace with \(d.left) days left."
+            opener = pacer > 0 ? String(localized: "You’re \(amt) behind pace with \(d.left) days left.")
+                               : String(localized: "You’re \(amt) ahead of pace with \(d.left) days left.")
         }
         let cats = AskContext.chartCategories(db: db, budget: b)
         let top = cats.enumerated()
@@ -678,14 +681,14 @@ public struct AskEmptyState: Sendable, Equatable {
             .sorted { $0.2 != $1.2 ? $0.2 > $1.2 : $0.0 < $1.0 }
             .first
         var qs: [String] = []
-        if let top { qs.append("Why is \(top.1) so high this cycle?") }
-        qs.append("What’s still to leave my account this cycle?")
-        qs.append("Am I on track for the rest of this cycle?")
+        if let top { qs.append(String(localized: "Why is \(top.1) so high this cycle?")) }
+        qs.append(String(localized: "What’s still to leave my account this cycle?"))
+        qs.append(String(localized: "Am I on track for the rest of this cycle?"))
 
         var tasks: [String] = []
-        tasks.append(b.chartsIncludeFixed ? "Show my spending without fixed costs" : "Include my fixed costs in the totals")
-        if p.salaryTiming != "month_end" { tasks.append("My salary arrives at the end of the month") }
-        tasks.append("Update my income or fixed costs")
+        tasks.append(b.chartsIncludeFixed ? String(localized: "Show my spending without fixed costs") : String(localized: "Include my fixed costs in the totals"))
+        if p.salaryTiming != "month_end" { tasks.append(String(localized: "My salary arrives at the end of the month")) }
+        tasks.append(String(localized: "Update my income or fixed costs"))
         return AskEmptyState(opener: opener, questions: Array(qs.prefix(3)), tasks: Array(tasks.prefix(2)), hasData: hasData)
     }
 }

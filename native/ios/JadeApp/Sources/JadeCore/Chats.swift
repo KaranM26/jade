@@ -46,7 +46,7 @@ public enum Chats {
     /// The web's `convTitleFrom`: whitespace collapsed, cut at 42 characters.
     public static func title(from text: String) -> String {
         let t = text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
-        if t.isEmpty { return "New chat" }
+        if t.isEmpty { return String(localized: "New chat") }
         return t.count > 42 ? String(t.prefix(42)) + "…" : t
     }
 

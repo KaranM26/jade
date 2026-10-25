@@ -54,13 +54,13 @@ public enum Insights {
     ]
 
     static func t(_ key: String, _ vars: [String: String] = [:]) -> String {
-        vars.reduce(templates[key]!) { $0.replacingOccurrences(of: "{\($1.key)}", with: $1.value) }
+        vars.reduce(L10n.web(key, english: templates[key]!)) { $0.replacingOccurrences(of: "{\($1.key)}", with: $1.value) }
     }
 
     /// The web's fmtDate under en-AT: "31 Oct", "30 Sept".
     public static func fmtDate(_ iso: String) -> String {
         guard let d = CalendarDay(iso: iso) else { return "–" }
-        return "\(d.day) \(AskContext.shortMonths[d.month - 1])"
+        return DayText.dm(d)
     }
 
     /// The last Monday–Friday of a month (`lastWorkingDay`).
@@ -193,7 +193,7 @@ public enum Treat {
         public struct Merchant: Equatable, Sendable { public let merchant: String; public let category: String }
 
         public var body: [String: Any] {
-            ["surplus": surplus, "cap": cap, "currency": currency, "lang": "en",
+            ["surplus": surplus, "cap": cap, "currency": currency, "lang": L10n.language,
              "recent_merchants": merchants.map { ["merchant": $0.merchant, "category": $0.category] }]
         }
     }

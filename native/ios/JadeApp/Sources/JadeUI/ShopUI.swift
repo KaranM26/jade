@@ -93,22 +93,22 @@ struct ShopScreen: View {
                 Text("left").font(.jade(size: 16, weight: .semibold)).foregroundStyle(Jade.ink2)
             }
             Text("of \(whole(w.budget))/week · avg \(whole(w.actual))/week this cycle").font(.jade(size: 13)).foregroundStyle(Jade.ink2)
-            StatStrip(cells: [StatCell(label: "Spent", value: whole(w.actual)),
-                              StatCell(label: "Budget", value: whole(w.budget)),
-                              StatCell(label: "Left", value: whole(w.left), tint: w.left < 0 ? Jade.negative : nil),
-                              StatCell(label: "Cycle", value: whole(p.cycleBudget))]).padding(.top, 8)
+            StatStrip(cells: [StatCell(label: String(localized: "Spent"), value: whole(w.actual)),
+                              StatCell(label: String(localized: "Budget"), value: whole(w.budget)),
+                              StatCell(label: String(localized: "Left"), value: whole(w.left), tint: w.left < 0 ? Jade.negative : nil),
+                              StatCell(label: String(localized: "Cycle"), value: whole(p.cycleBudget))]).padding(.top, 8)
         }
         .padding(.vertical, 6)
         .accessibilityElement(children: .combine)
     }
 
     func insight(_ p: Shop.Page) -> some View {
-        let md = "Groceries are running at **\(whole(p.week.actual))/week** this cycle, **\(p.week.pctUsed)%** of your weekly budget."
+        let md = String(localized: "Groceries are running at **\(whole(p.week.actual))/week** this cycle, **\(p.week.pctUsed)%** of your weekly budget.")
         return Text((try? AttributedString(markdown: md)) ?? AttributedString(md)).font(.jade(size: 13)).foregroundStyle(Jade.ink2)
     }
 
     func urgency(_ r: Shop.Row) -> some View {
-        let text = r.days < 0 ? "\(-r.days)d overdue" : "due in \(r.days)d"
+        let text = r.days < 0 ? String(localized: "\(-r.days)d overdue") : String(localized: "due in \(r.days)d")
         let c = r.status == .overdue ? Jade.negative : Jade.warn
         return Text(text).font(.jade(size: 11, weight: .semibold)).foregroundStyle(c)
             .padding(.horizontal, 6).padding(.vertical, 2).background(c.opacity(0.14), in: Capsule())
@@ -116,7 +116,7 @@ struct ShopScreen: View {
 
     func row(_ r: Shop.Row) -> some View {
         let i = r.item
-        let due = r.days < 0 ? "\(-r.days)d overdue" : r.days == 0 ? "Due today" : "Due in \(r.days)d"
+        let due = r.days < 0 ? String(localized: "\(-r.days)d overdue") : r.days == 0 ? String(localized: "Due today") : String(localized: "Due in \(r.days)d")
         let last = CalendarDay(iso: i.lastBought).map(shortDay) ?? i.lastBought
         let tone: Color = r.status == .overdue ? Jade.negative : r.status == .soon ? Jade.warn : Jade.ink3
         return HStack(alignment: .center, spacing: 12) {
