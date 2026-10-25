@@ -4,9 +4,9 @@ import Foundation
 /// in web/app.html and checked against `onboarding_vectors.json`
 /// (scratchpad/gen_onboarding_vectors.mjs, which runs the real JS).
 ///
-/// Native v1 asks the same questions minus three steps the phone cannot carry yet: the AI
-/// concierge (needs an account mid-onboarding; native is local-first until a bank or Jade
-/// is used), modules (none natively — the preset is still written), and notifications.
+/// Every web step is here (B1 finished 2026-10-24): the AI concierge shows only when the phone
+/// is already signed in — native is local-first, so a fresh install skips it rather than asking
+/// for an account mid-onboarding.
 public enum Onboarding {
     /// Everything the steps collect. Committed to the store once, at the data step.
     public struct Draft: Equatable, Sendable {
@@ -18,6 +18,11 @@ public enum Onboarding {
         public var stability: String?            // steady | varies | irregular
         public var fixed: [FixedExpense] = []
         public var gap = "no"                    // no | family | savings
+        /// The modules step's switches. Nil until that step first shows (it starts from the preset).
+        public var modules: [String]?
+        /// The concierge step: a situation (`situations`) and free text. Never written to the store.
+        public var situation: String?
+        public var situationText = ""
         public init() {}
 
         public var fixedTotal: Double { fixed.reduce(0) { $0 + $1.amount } }
@@ -80,11 +85,25 @@ public enum Onboarding {
         let name = d.name.trimmingCharacters(in: .whitespaces)
         var raw: [String: JSONValue] = [
             "locale": .string(def.locale),
-            "enabled_modules": .array(p.mods.map(JSONValue.string)),
+            "enabled_modules": .array(writtenModules(d).map(JSONValue.string)),
             "onboarded": .bool(true),
         ]
         if !name.isEmpty { raw["display_name"] = .string(name) }
         return try db.settingProfile(profile).settingProfileFields(raw)
+    }
+
+    /// `onbFinalizeWrite`'s module set: the user's picks when there are any, else the preset.
+    /// Switching every module off writes the preset back, as on the web.
+    public static func writtenModules(_ d: Draft) -> [String] {
+        if let m = d.modules, !m.isEmpty { return m }
+        return d.preset.mods
+    }
+
+    /// `onbToggleModule`: on goes to the end, off is removed.
+    public static func toggling(_ id: String, in d: Draft) -> [String] {
+        var on = d.modules ?? d.preset.mods
+        if let i = on.firstIndex(of: id) { on.remove(at: i) } else { on.append(id) }
+        return on
     }
 
     /// `COUNTRY_DEFAULTS`: currency and number locale per country.
@@ -115,6 +134,50 @@ public enum Onboarding {
 
     /// JavaScript's `Math.round`: halves go up, toward +∞ (Swift's `.rounded()` goes away from zero).
     static func jsRound(_ x: Double) -> Double { (x + 0.5).rounded(.down) }
+}
+
+/// The concierge step (`ai_intro` / `onbAskJade`): a situation, optional free text, and an
+/// optional two-sentence reflection from `ask-finly`. Checked against onboarding_vectors.json.
+/// What the call sends is exactly the web's: the question, this context line, no history.
+public enum Concierge {
+    /// `ONB_SITUATIONS` with `onb.sit.*`.
+    public static let situations: [(key: String, label: String)] = [
+        ("control", "Just want to stop leaking money"), ("save", "Saving for something specific"),
+        ("debt", "Getting out from under debt"), ("invest", "Ready to start investing"),
+    ]
+    public static let question = "In two warm, encouraging sentences, reflect on my situation and reassure me about getting started. Plain text only, no lists, no advice, and no numbers I did not give you."
+    /// The web waits nine seconds, then falls back.
+    public static let timeout: TimeInterval = 9
+
+    /// `sit`: the picked situation and the free text, joined by " — ".
+    public static func said(_ d: Onboarding.Draft) -> String {
+        [d.situation.flatMap { k in situations.first { $0.key == k }?.label } ?? "",
+         d.situationText.trimmingCharacters(in: .whitespacesAndNewlines)].filter { !$0.isEmpty }.joined(separator: " — ")
+    }
+
+    /// `ctx`. `cur` is the currency symbol. Natively it is the drafted country's — the web
+    /// still had the pre-onboarding currency at this step, because its profile is written later.
+    public static func context(_ d: Onboarding.Draft, cur: String) -> String {
+        let s = said(d)
+        return "New user onboarding. Cycle income \(cur)\(fixed0(d.income)), cycle starts day \(d.cycleDay), income \(d.stability ?? "steady"), fixed costs \(cur)\(fixed0(d.fixedTotal)), goal \(d.goal ?? "unset"). They said: \(s.isEmpty ? "nothing specific" : s)."
+    }
+
+    /// What shows when the call fails, times out, or hits a gate: `jn.msg.*` by goal.
+    /// Not journeyPreset's choice — irregular income alone does not make it "tight" here.
+    public static func fallback(_ d: Onboarding.Draft) -> String {
+        let k = d.goal == "saving" ? "saving" : d.goal == "investing" ? "investing"
+            : (d.goal == "debt" || d.goal == "budgeting" || d.gap != "no") ? "tight" : "simple"
+        return messages[k]!
+    }
+    static let messages = [
+        "tight": "Stability-first: budget to your income, watch subscriptions and groceries for leaks, and track what you owe. Investing stays off until you are steady.",
+        "saving": "Saving mode: your balances and a steady-saving projection are on, with a small monthly save target set.",
+        "investing": "Growth mode: savings plus a manual investment tracker and watchlist are on. Tracking only, never advice.",
+        "simple": "A simple start: your plan and a subscriptions audit are on. Add more from Settings any time.",
+    ]
+
+    /// JavaScript's `x.toFixed(0)` for the amounts a person types (halves up).
+    static func fixed0(_ x: Double) -> String { String(Int(Onboarding.jsRound(x))) }
 }
 
 /// Flow 01 §4, the leak's fix: leaving onboarding with no data leaves a trace.

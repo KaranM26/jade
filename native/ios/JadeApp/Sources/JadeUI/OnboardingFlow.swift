@@ -1,13 +1,17 @@
 import SwiftUI
 import JadeCore
 
-/// Flow 01 on the phone: one question per screen, the profile written at the data
-/// step, then the real cycle budget. Every number comes from `Onboarding` (JadeCore),
-/// which is checked against the web's own journeyPreset.
+/// Flow 01 on the phone: one question per screen, in the web's `ONB_STEPS` order — the data
+/// doors, the concierge (signed in only), the modules (the profile is written on leaving it),
+/// the building beat, the real cycle budget, then nudges. Every number comes from `Onboarding`
+/// (JadeCore), which is checked against the web's own journeyPreset.
 struct OnboardingFlow: View {
     /// Where the user chose to bring data in. Nil = "I'll add data later".
     enum Rail { case bank, manual }
 
+    /// Set only while signed in: the concierge's reflection needs `ask-finly`, so a phone
+    /// without an account skips that step rather than asking for one mid-onboarding.
+    let cloud: CloudClient?
     let onImport: () -> Void
     let onDone: (Rail?) -> Void
 
@@ -20,17 +24,30 @@ struct OnboardingFlow: View {
     @State private var rail: Rail?
     @State private var budget: (amount: Double, perDay: Double, daysLeft: Int)?
     @State private var error: String?
+    /// The concierge's reflection (or its fallback), and whether the call is out.
+    @State private var aiNote: String?
+    @State private var thinking = false
+    /// The building beat's line, 0…2; the beat is done when `beatDone`.
+    @State private var beat = 0
+    @State private var beatDone = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The whole box focuses its field, not just the text: the box is what looks tappable.
     @FocusState private var focus: Field?
     enum Field { case name, income }
 
-    enum Step: Int, CaseIterable { case welcome, namePlace, goal, income, stability, fixed, gap, connect, firstLook }
+    enum Step: Int, CaseIterable { case welcome, namePlace, goal, income, stability, fixed, gap, connect, concierge, modules, building, firstLook, nudges }
+
+    /// `onbVisible()`: the concierge shows only with an account.
+    private var steps: [Step] { Step.allCases.filter { $0 != .concierge || cloud != nil } }
+    private var index: Int { steps.firstIndex(of: step) ?? 0 }
+    /// The web's `canBack:false` steps, plus the welcome: no back, no progress bar.
+    private var bare: Bool { [.welcome, .building, .firstLook, .nudges].contains(step) }
 
     private var cur: String { AskContext.currencySymbol(Onboarding.countryDefaults[d.country]?.currency) }
 
     var body: some View {
         VStack(spacing: 0) {
-            if step != .welcome && step != .firstLook { progress }
+            if !bare { progress }
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) { content }
                     .padding(.horizontal, 22).padding(.top, 28).padding(.bottom, 24)
@@ -46,13 +63,13 @@ struct OnboardingFlow: View {
 
     private var progress: some View {
         HStack(spacing: 12) {
-            Button { step = Step(rawValue: step.rawValue - 1) ?? .welcome } label: {
+            Button { step = steps[max(0, index - 1)] } label: {
                 Image(systemName: "chevron.left").font(.jade(size: 17, weight: .semibold))
             }
             .accessibilityLabel("Back")
-            ProgressView(value: Double(step.rawValue), total: Double(Step.firstLook.rawValue))
+            ProgressView(value: Double(index), total: Double(steps.count - 1))
                 .tint(Jade.accent)
-            Text("\(step.rawValue)/\(Step.firstLook.rawValue)")
+            Text("\(index)/\(steps.count - 1)")
                 .font(.jade(size: 12).monospacedDigit()).foregroundStyle(Jade.ink3)
         }
         .foregroundStyle(Jade.accent)
@@ -73,6 +90,10 @@ struct OnboardingFlow: View {
                 Button("Already use \(Brand.name)? Import a backup", action: onImport)
                     .font(.jade(size: 14, weight: .medium)).foregroundStyle(Jade.accent)
             }
+            if step == .nudges {
+                Button("Maybe later") { finish(notify: false) }
+                    .font(.jade(size: 14, weight: .medium)).foregroundStyle(Jade.accent)
+            }
         }
         .padding(.horizontal, 22).padding(.bottom, 12)
     }
@@ -81,7 +102,10 @@ struct OnboardingFlow: View {
         switch step {
         case .welcome: return "Get started"
         case .connect: return "I’ll add data later"
-        case .firstLook: return "Start using \(Brand.name)"
+        case .building: return "See it"
+        // The web's last step reads "Finish" (its last-step label wins over nextKey), which hides
+        // that the tap turns nudges on. The step's own label says what it does.
+        case .nudges: return "Enable nudges"
         default: return "Continue"
         }
     }
@@ -91,31 +115,86 @@ struct OnboardingFlow: View {
         switch step {
         case .goal: return d.goal != nil
         case .stability: return d.stability != nil
+        case .building: return beatDone              // the beat has to finish
         default: return true
         }
     }
 
     private func next() {
         switch step {
-        case .connect: commit(nil)
-        case .firstLook: onDone(rail)
-        default: step = Step(rawValue: step.rawValue + 1)!
+        case .connect: pick(nil)
+        case .modules: if commit() { advance() }
+        case .nudges: finish(notify: true)
+        default: advance()
         }
     }
 
-    /// The web writes the profile on leaving its modules step; here it is the data step,
-    /// so whichever door is taken, the budget exists before First look shows it.
-    private func commit(_ chosen: Rail?) {
+    private func advance() {
+        let i = index + 1
+        guard i < steps.count else { return }
+        step = steps[i]
+        if step == .modules && d.modules == nil { d.modules = d.preset.mods }   // starts from the preset
+    }
+
+    /// `onbConnectPick`: a door is remembered and onboarding carries on underneath; the chosen
+    /// rail opens once it ends (it needs the profile, which is written after the modules step).
+    private func pick(_ chosen: Rail?) { rail = chosen; advance() }
+
+    /// `onbFinalizeWrite`, on leaving the modules step, so First look shows the real budget.
+    private func commit() -> Bool {
         do {
             let db = try Onboarding.finish(d, into: DeviceStore.load() ?? DeviceStore.createEmpty())
             try DeviceStore.save(db)
-            guard let model = OverviewModel(db: db) else { return }
-            budget = (model.budget.viewBudget, model.budget.viewBudget / Double(max(model.days.left, 1)), model.days.left)
-            rail = chosen; error = nil
-            step = .firstLook
+            if let model = OverviewModel(db: db) {
+                budget = (model.budget.viewBudget, model.budget.viewBudget / Double(max(model.days.left, 1)), model.days.left)
+            }
+            error = nil
+            return true
         } catch {
             // Flow 01 §7: a failed write blocks the advance and keeps the draft.
             self.error = "Could not save your budget: \(error.localizedDescription)"
+            return false
+        }
+    }
+
+    /// `onbFinish(notify)`: the master switch follows the choice either way, and the permission
+    /// is asked inside the tap that turned it on. The rail opens after the system prompt so the
+    /// two never stack; nudges are scheduled after the root has recorded any deferral.
+    private func finish(notify: Bool) {
+        NudgePrefs().master = notify
+        Task {
+            if notify { _ = await PriceNotifier.request() }
+            onDone(rail)
+            if notify { await NudgeScheduler.reschedule() }
+        }
+    }
+
+    /// `onbAskJade`: the web's question and context line, nothing else; nine seconds, then the
+    /// goal's canned message. A gate, an error or an empty reply all fall back the same way.
+    private func askJade() async {
+        guard let cloud, !thinking else { return }
+        thinking = true
+        defer { thinking = false }
+        let ctx = Concierge.context(d, cur: cur), fallback = Concierge.fallback(d)
+        let reply: String? = await withTaskGroup(of: String?.self) { g in
+            g.addTask { try? await AskAPI(client: cloud).ask(question: Concierge.question, history: [], context: ctx) }
+            g.addTask { try? await Task.sleep(for: .seconds(Concierge.timeout)); return nil }
+            let first = await g.next() ?? nil
+            g.cancelAll()
+            return first
+        }
+        let prose = reply.map(AskReply.prose) ?? ""
+        aiNote = prose.isEmpty ? fallback : prose
+    }
+
+    /// The building beat: three true lines, 1.5s apart (0.45s with Reduce Motion), then the CTA.
+    private func runBeat() async {
+        beat = 0; beatDone = false
+        let gap = reduceMotion ? 0.45 : 1.5
+        for i in 1...3 {
+            try? await Task.sleep(for: .seconds(gap))
+            if Task.isCancelled { return }
+            if i < 3 { withAnimation(.easeInOut(duration: 0.3)) { beat = i } } else { beatDone = true }
         }
     }
 
@@ -228,9 +307,80 @@ struct OnboardingFlow: View {
             title("Bring in your spending")
             lede("Pick how \(Brand.name) gets your transactions — you can always add more later.")
             door(icon: "building.columns", name: "Connect a bank", tag: "Autopilot",
-                 desc: "Read-only and secure. Balances and up to a year of history fill in automatically. Part of Autopilot, the paid plan.") { commit(.bank) }
+                 desc: "Read-only and secure. Balances and up to a year of history fill in automatically. Part of Autopilot, the paid plan.") { pick(.bank) }
             door(icon: "square.and.pencil", name: "Add spending by hand", tag: "Free",
-                 desc: "About thirty seconds an entry. Good for cash, and for trying \(Brand.name) out.") { commit(.manual) }
+                 desc: "About thirty seconds an entry. Good for cash, and for trying \(Brand.name) out.") { pick(.manual) }
+
+        case .concierge:
+            HStack(spacing: 12) {
+                Image(systemName: "sparkles").font(.jade(size: 20, weight: .semibold)).foregroundStyle(Jade.accent)
+                    .frame(width: 48, height: 48).background(Jade.surface, in: Circle())
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("\(Brand.name) AI").font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
+                    Text("Your money concierge").font(.jade(size: 13)).foregroundStyle(Jade.ink3)
+                }
+            }
+            title("Let’s make it yours")
+            lede("Tell \(Brand.name) what’s on your mind — it tailors your setup around it.")
+            ForEach(Concierge.situations, id: \.key) { s in
+                choice(selected: d.situation == s.key, action: { d.situation = s.key }) {
+                    Text(s.label).font(.jade(size: 15, weight: .medium)).foregroundStyle(Jade.ink)
+                }
+            }
+            TextField("Anything else on your mind? (optional)", text: $d.situationText, axis: .vertical)
+                .lineLimit(2...4).font(.jade(size: 15)).padding(12)
+                .background(Jade.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            HStack(alignment: .top, spacing: 8) {
+                if thinking { ProgressView().controlSize(.small) }
+                Text(thinking ? "\(Brand.name)’s thinking…"
+                     : aiNote ?? "Whatever you pick, \(Brand.name) keeps it private on your device and adjusts as it learns your habits.")
+                    .font(.jade(size: 14)).foregroundStyle(aiNote == nil || thinking ? Jade.ink3 : Jade.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Button { Task { await askJade() } } label: {
+                Label("Get \(Brand.name)’s take", systemImage: "sparkles").font(.jade(size: 14, weight: .semibold))
+                    .padding(.horizontal, 14).padding(.vertical, 9)
+                    .overlay(Capsule().strokeBorder(Jade.hairline))
+            }
+            .foregroundStyle(Jade.accent).disabled(thinking)
+
+        case .modules:
+            title("Here’s what I’d switch on")
+            lede("Based on your answers. Tap any to turn it on or off — it’s your app.")
+            ForEach(Modules.all) { m in
+                let on = (d.modules ?? d.preset.mods).contains(m.id)
+                choice(selected: on, action: { d.modules = Onboarding.toggling(m.id, in: d) }) {
+                    HStack(alignment: .top, spacing: 12) {
+                        Image(systemName: m.icon).font(.jade(size: 17)).foregroundStyle(Jade.accent)
+                            .frame(width: 36, height: 36).background(Jade.bg, in: Circle())
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(m.label).font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
+                            Text(m.description).font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+                        }
+                    }
+                }
+            }
+
+        case .building:
+            VStack(spacing: 22) {
+                ZStack {
+                    ForEach(0..<3, id: \.self) { i in
+                        Circle().strokeBorder(Jade.accent.opacity(0.35 - Double(i) * 0.1), lineWidth: 1.5)
+                            .frame(width: 96 + CGFloat(i) * 36, height: 96 + CGFloat(i) * 36)
+                            .scaleEffect(beatDone || reduceMotion ? 1 : 0.92 + CGFloat(beat) * 0.04)
+                    }
+                    Image(systemName: "leaf.fill").font(.jade(size: 28)).foregroundStyle(Jade.accent)
+                        .frame(width: 72, height: 72).background(Jade.surface, in: Circle())
+                }
+                .frame(height: 180)
+                Text(["Building your cycle…", "Reading your pay date…", "Setting your daily figure…"][beat])
+                    .font(.jade(size: 20, weight: .semibold)).foregroundStyle(Jade.ink)
+                    .id(beat).transition(.opacity)
+                Text("All of this happens on your device. Nothing is being sent anywhere.")
+                    .font(.jade(size: 14)).foregroundStyle(Jade.ink3).multilineTextAlignment(.center)
+            }
+            .frame(maxWidth: .infinity).padding(.top, 40)
+            .task { await runBeat() }
 
         case .firstLook:
             Image(systemName: "checkmark").font(.jade(size: 30, weight: .bold)).foregroundStyle(Jade.positive)
@@ -259,6 +409,19 @@ struct OnboardingFlow: View {
                 .padding(18)
                 .background(Jade.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Jade.hairline))
+            }
+
+        case .nudges:
+            Image(systemName: "sparkles").font(.jade(size: 30, weight: .semibold)).foregroundStyle(Jade.accent)
+                .frame(width: 72, height: 72).background(Jade.surface, in: Circle())
+            title("Want me to keep watch?")
+            lede("\(Brand.name) can nudge you at the moments that matter — nothing spammy.")
+            ForEach(["When payday lands and a fresh cycle starts", "If you’re getting close to the edge",
+                     "When a cycle closes and your tree banks what you saved"], id: \.self) { line in
+                HStack(alignment: .top, spacing: 10) {
+                    Image(systemName: "checkmark").font(.jade(size: 13, weight: .bold)).foregroundStyle(Jade.positive).padding(.top, 3)
+                    Text(line).font(.jade(size: 15)).foregroundStyle(Jade.ink2)
+                }
             }
         }
     }

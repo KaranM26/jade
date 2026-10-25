@@ -2,6 +2,16 @@
 
 _Last updated: 2026-10-24._
 
+> **▶ 2026-10-24: ONBOARDING FINISHED (B1 done) — native.** No edge-function change, nothing to deploy. `OnboardingFlow`
+> now runs the web's `ONB_STEPS` order: … gap → data doors (remember the rail, carry on) → **AI concierge** (signed in
+> only; skipped otherwise — no account asked for mid-onboarding) → **modules** (A10's registry, from journeyPreset; the
+> profile is written on leaving it) → **building beat** (3 lines, CTA locked until done) → first look → **nudges**
+> (`onbFinish(notify)`: master set either way, permission asked in the Enable tap, then reschedule). `JadeCore`:
+> `Concierge` (exact question + context line, 9s, `jn.msg` fallback), `Onboarding.writtenModules/toggling`.
+> `onboarding_vectors.json` extended from the real `onbAskJade`/`onbFinalizeWrite` (7 + 4 cases; 4 mutants fail). 256 tests.
+> **Native differences (flag if wrong):** the concierge's currency is the drafted country's; the last button says
+> "Enable nudges" (the web's says "Finish" and silently turns nudges on). **On a fresh install the concierge never shows**
+> (no session yet) — by design per the brief. **Seen:** only the welcome screen on a fresh simulator ("Jade B1"); the new steps are **unseen** (simulator access was not granted). **STATE:** parity 39 done / 12 partial. **Next:** remaining logic partials.
 > **▶ 2026-10-24 (later): C4 + H1 + A5 done; B4 + D4 notes were stale (now done).** No edge-function change.
 > **C4:** Find & edit → "Select all shown", and **By merchant** (every merchant, unplaced first; category menu + Don't
 > count / Count it), `Corrections.merchants` vs `merchant_groups_vectors.json` (real JS; 4 mutants fail). **H1:** Settings →
