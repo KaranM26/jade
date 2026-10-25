@@ -105,10 +105,11 @@ public struct OverviewScreen: View {
                         ReviewCard(unplaced: model.unplaced, currency: model.currency, onOpen: review.open, onDismiss: review.dismiss)
                     }
 
-                    hero
+                    hero.riseIn(0)
 
                     SpentRow(spent: model.totals.spent, budget: model.budget.viewBudget,
                              currency: model.currency, rail: model.rail, days: model.days)
+                        .riseIn(1)
 
                     // Kept OUT of the hero on purpose: a bank total still holds money already
                     // promised (rent, bills), and beside the per-day number people trust the bigger one.
@@ -119,7 +120,7 @@ public struct OverviewScreen: View {
 
                 // Everything above is pinned: the slot, the hero and the budget line are what
                 // make this the Overview. Only the band below can be hidden or reordered.
-                ForEach(cards.visible, id: \.self) { card($0) }
+                ForEach(Array(cards.visible.enumerated()), id: \.element) { i, k in card(k).riseIn(i + 2) }
 
                 Button { editingCards = true } label: {
                     Label("Customise this screen", systemImage: "square.grid.2x2")

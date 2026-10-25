@@ -194,7 +194,7 @@
         "ios": "todo", "note": "Native uses SF Symbols today; the web's own icon set and illustrations are not carried over." },
       { "id": "I2", "feature": "Motion: count-up, stagger, reveal, chart draw-on, drag-to-reveal, nav slider", "wave": "W0",
         "fns": ["REDUCED", "listGroup", "MONEY_EASE", "countUp", "staggerIn", "revealOnScroll", "markDelta", "resetRailAnimation", "markArrival", "drawOnCls", "animateRail", "positionNavSlider", "gestureStart", "gestureEnd", "holdRendersDuringGestures"],
-        "ios": "todo" },
+        "ios": "done", "note": "Native 2026-10-25: JadeUI/Motion.swift." },
       { "id": "I3", "feature": "Shared helpers: toasts, escaping, date formatting", "wave": "W0",
         "fns": ["toast", "toastErr", "toastWarn", "esc", "fmtDate", "fmtISO"],
         "ios": "done", "note": "Native 2026-10-25: DayText; Banner is the toast." }

@@ -18,6 +18,9 @@ func shortDay(_ d: CalendarDay) -> String { "\(AskContext.shortMonths[d.month - 
 struct RhythmRail: View {
     let rail: Pace.Rail
     let days: CycleDays
+    @Environment(\.accessibilityReduceMotion) private var reduce
+    /// `animateRail`: once per arrival, not on every re-render under the user's thumb.
+    @State private var grown = false
 
     func fill(_ k: Pace.Rail.Kind) -> some ShapeStyle {
         switch k {
@@ -32,12 +35,16 @@ struct RhythmRail: View {
     var body: some View {
         VStack(spacing: 4) {
             HStack(alignment: .bottom, spacing: 2) {
-                ForEach(Array(rail.bars.enumerated()), id: \.offset) { _, b in
+                ForEach(Array(rail.bars.enumerated()), id: \.offset) { i, b in
                     RoundedRectangle(cornerRadius: 2).fill(fill(b.kind))
                         .frame(maxWidth: .infinity).frame(height: 32 * CGFloat(b.height) / 100)
+                        .scaleEffect(x: 1, y: grown || reduce ? 1 : 0.06, anchor: .bottom)
+                        // bars at most 40ms apart, so a 31-day cycle does not take over a second
+                        .animation(Motion.spring.delay(Double(i) * min(0.04, 0.6 / Double(max(rail.bars.count, 1)))), value: grown)
                 }
             }
             .frame(height: 32, alignment: .bottom)
+            .onAppear { if !reduce { grown = true } }
             GeometryReader { g in
                 ZStack(alignment: .topLeading) {
                     Text(shortDay(days.start).uppercased())
@@ -78,7 +85,7 @@ struct PaceCard: View {
                 figure("THIS CYCLE", card.now, tint)
                 figure("USUAL BY NOW", card.usual, Jade.ink2)
             }
-            chart.frame(height: 84)
+            chart.frame(height: 84).drawOn()
             HStack {
                 Text(shortDay(days.start))
                 Spacer()

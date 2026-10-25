@@ -23,6 +23,7 @@ public struct VerdictHero: View {
     public let asOf: String?
     /// The stat strip under the sentence (D4): label, value, and a colour only when the value needs one.
     var strip: [StatCell] = []
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(mood: HeroMood, remaining: Double, perDay: Double, budget: Double,
                 days: CycleDays, emphasis: HeroEmphasis = .perDay,
@@ -103,13 +104,16 @@ public struct VerdictHero: View {
                 .font(.jade(size: 44, weight: .bold))
                 .monospacedDigit()
                 .foregroundStyle(tint)
-                .contentTransition(.numericText())
+                // countUp: rolls old → new (direction is the honesty signal), never on first paint
+                .contentTransition(.numericText(value: amount))
+                .animation(reduceMotion ? nil : Motion.money, value: amount)
+                .deltaFlash(amount)
             HStack(spacing: 6) {
                 Text(line).font(.jade(size: 13)).foregroundStyle(ink2)
                 if let asOf {
                     // Flow 03: a stale number is dated in the hero itself, not only
                     // in a banner above it. The banner can be scrolled past.
-                    Text("· as of \(asOf)")
+                    Text("· as of \(DayText.short(asOf))")
                         .font(.jade(size: 13, weight: .semibold))
                         .foregroundStyle(Jade.darkHero ? Jade.heroWarn : Jade.warn)
                 }

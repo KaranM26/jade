@@ -225,6 +225,7 @@ struct PortfolioScreen: View {
                 AxisGridLine(); AxisValueLabel { if let d = v.as(Double.self) { Text(invCur + JSNumber.string(d)) } }
             } }
             .frame(height: 150)
+            .drawOn()
             .accessibilityLabel("Portfolio value over the last 90 days, now \(invCur)\(JSNumber.toFixed(now, 0)) against \(invCur)\(JSNumber.toFixed(cost, 0)) paid")
             Label { Text("What you paid: \(invCur)\(JSNumber.toFixed(cost, 0))") } icon: {
                 Rectangle().fill(Jade.ink3).frame(width: 12, height: 1.5)
