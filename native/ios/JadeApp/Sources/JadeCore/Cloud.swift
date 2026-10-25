@@ -186,6 +186,9 @@ public actor CloudClient {
     /// returns to `login-callback` (already allowed in Supabase Auth for the Capacitor app).
     /// PKCE, so the code that comes back is useless without the verifier kept on this phone.
     public enum OAuthProvider: String, Sendable { case google, apple }
+    /// The one switch for "Continue with Apple". Off: the Apple provider is not enabled in
+    /// Supabase Auth (it needs an Apple Services ID + key, i.e. paid enrolment). Turn on with it.
+    public static let appleEnabled = false
     public static let loginCallback = URL(string: "com.karan.finly://login-callback")!
 
     public nonisolated func oauthURL(_ provider: OAuthProvider, challenge: String) -> URL {
