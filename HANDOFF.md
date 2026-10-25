@@ -2,6 +2,22 @@
 
 _Last updated: 2026-10-24._
 
+> **▶ 2026-10-24: DEMO MODE (A4 done) — native.** No edge-function change, nothing to deploy. "Try it with sample data"
+> under the onboarding welcome's import link (one line in `OnboardingFlow.swift`) opens the web's `makeDemoSb` budget, built
+> from today and held **in memory only**: while `Demo.isOn`, `DeviceStore.load/save` use it and persist/adopt/createEmpty/clear
+> throw, so the sealed file and its key are never touched. `CloudClient.invoke` answers from canned copies of every web demo
+> answer (Ask, recap check-in, treat, quotes, history, fundamentals, news, stock read, discover…) — nothing leaves the phone.
+> Bank sync, nudges, price-alert banners, the background sweep and the Face ID offer are off in the demo; device preferences
+> are saved aside and put back on leaving (or at the next launch after a close mid-demo). A DEMO bar on every tab:
+> "Leave the demo" (back to the welcome) + ••• "Play the cycle story". `JadeCore/Demo.swift`, `JadeUI/DemoUI.swift`;
+> `demo_vectors.json` from `TZ=Europe/Vienna node scratchpad/gen_demo_vectors.mjs` (real makeDemoSb + demoSeries, frozen
+> clock, 10 dates; every table and canned answer compared exactly). 8 tests, 8 mutants fail; 262 tests green.
+> **Native fix:** after midday the web demo carries a row dated tomorrow (it rounds the days into the cycle); native counts
+> whole days. **Flagged (web text kept):** the canned Ask answer says "€5,000 you owe your sister" and "€610 of your cycle
+> budget" whatever the numbers are (the debt starts at €5,800). **Not seen on the simulator:** the iOS build succeeded but
+> CoreSimulator hung installing it (four simulators booted). **Note:** sessions in different worktrees sharing
+> `--scratch-path ~/Library/Caches/jade-swiftpm/JadeApp` rebuild each other's sources; this one used `…/JadeApp-a4demo`.
+> **STATE:** parity 39 done / 12 partial on this branch. **Next:** see the demo on a simulator (enter, browse, Ask, leave).
 > **▶ 2026-10-24: ONBOARDING FINISHED (B1 done) — native.** No edge-function change, nothing to deploy. `OnboardingFlow`
 > now runs the web's `ONB_STEPS` order: … gap → data doors (remember the rail, carry on) → **AI concierge** (signed in
 > only; skipped otherwise — no account asked for mid-onboarding) → **modules** (A10's registry, from journeyPreset; the

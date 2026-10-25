@@ -118,7 +118,7 @@ final class AppLock {
         return LockPolicy.relockAfter
     }
 
-    var offerDue: Bool { LockPolicy.offerDue(settings, hasBiometrics: Biometrics.hasBiometrics, hasData: DeviceStore.hasStore) }
+    var offerDue: Bool { !Demo.isOn && LockPolicy.offerDue(settings, hasBiometrics: Biometrics.hasBiometrics, hasData: DeviceStore.hasStore) }
 
     /// Turning it on or off both need the owner: someone holding an unlocked phone must
     /// not be able to switch the lock off, and turning it on proves the check works.

@@ -78,6 +78,7 @@ public struct JadeRootView: View {
         #if DEBUG
         DebugSeed.runIfRequested()
         #endif
+        Demo.recoverIfInterrupted()   // A4: a demo the app was closed in gives the preferences back
         _state = State(initialValue: AppState.initial())
         let b = BankModel()
         _bank = State(initialValue: b); _ask = State(initialValue: AskModel(bank: b))
@@ -197,6 +198,7 @@ public struct JadeRootView: View {
                     case nil: if AppLock.shared.offerDue { offeringLock = true }
                     }
                 }
+                .environment(\.startDemo, enterDemo)
             } else {
                 tabs
             }
@@ -400,6 +402,7 @@ public struct JadeRootView: View {
                 NavigationStack {
                     VStack(spacing: 0) {
                         if sampleModel != nil { SampleDataBanner() }
+                        if Demo.isOn { DemoBanner(onStory: playDemoStory, onLeave: leaveDemo) }
                         if case .group(let g) = t {
                             let pick = groupPick[g].flatMap { present.contains($0) ? $0 : nil } ?? present[0]
                             // The chips are the page's first row (GroupHeaderRow), so they scroll with it. As a
@@ -525,7 +528,7 @@ public struct JadeRootView: View {
         guard let ask = Treat.ask(db: db, record: rec, today: today, now: now) else { return }
         var found: Treat.Suggestion?
         let local = OnDeviceTreat()
-        if local.isAvailable, let raw = await local.suggest(ask) { found = Treat.clean(raw, ask: ask) }
+        if !Demo.isOn, local.isAvailable, let raw = await local.suggest(ask) { found = Treat.clean(raw, ask: ask) }
         #if DEBUG
         // the simulator's model service fails: a canned answer, through the same gate and sanitiser
         if ProcessInfo.processInfo.arguments.contains("-JadeDemoTreat") {
@@ -635,6 +638,42 @@ public struct JadeRootView: View {
         guard let text, !text.isEmpty else { return }
         if let fresh = (try? DeviceStore.load()) ?? nil, let next = try? fresh.settingRecapCheckin(text, cycle: r.id) { try? DeviceStore.save(next) }
         if recap?.id == r.id { recap?.prose = text }
+    }
+
+    // MARK: A4 — the demo
+
+    /// The sample budget in memory (never on disk), then the app opens on it as on a store.
+    func enterDemo() {
+        do { try Demo.start() } catch { return }
+        tab = .overview
+        reloadFromStore()
+        ask.reload()
+    }
+
+    /// Back to the welcome, with nothing of the demo left: its store, the session-only caches
+    /// (prices, reads, the treat, the summary, the open chat) and the preferences it changed.
+    func leaveDemo() {
+        recap = nil; asking = false; treat = nil; treatAsked = false; summary = .idle; banner = nil; undo = nil; reviewDismissedAt = nil
+        Demo.end()
+        Appearance.apply()
+        MarketCache.shared.forgetDemo()
+        PriceAlerts.shared.reload()
+        ask.newChat()
+        ask.reload()
+        setup = SetupStore.load()
+        groupPick = GroupPick.load()
+        tab = .overview
+        reloadFromStore()
+        Task { await bank.refresh() }
+    }
+
+    /// `demoPlayRecap`: the most recent closed cycle's recap, again.
+    func playDemoStory() {
+        guard let db = (try? DeviceStore.load()) ?? nil, let r = db.cycleHistory.max(by: { $0.start < $1.start }) else { return }
+        let cur = AskContext.currencySymbol(db.profile?.currency)
+        recap = PendingRecap(id: r.start, cards: Recap.cards(for: r, history: db.cycleHistory, transactions: db.transactions, currency: cur),
+                             mood: db.moodLog.first { $0.cycle == r.start }?.mood, prose: db.recapCheckin(cycle: r.start),
+                             harvest: Recap.harvest(for: r, currency: cur))
     }
 
     /// Rebuilds the Overview from disk after the bank rail wrote to the store.

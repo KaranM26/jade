@@ -17,6 +17,8 @@ public enum DeviceStore {
     public enum StoreError: Error, Equatable {
         case keychain(OSStatus)
         case noSecret
+        /// A4: the demo is running, so the real store is not to be written or removed.
+        case demo
     }
 
     // MARK: - Where
@@ -87,7 +89,9 @@ public enum DeviceStore {
 
     // MARK: - The store
 
-    public static var hasStore: Bool { FileManager.default.fileExists(atPath: fileURL.path) }
+    /// A4: while the demo runs, the store is `Demo.memory` — every read and save below goes
+    /// there, and nothing may write, adopt over or clear the real file.
+    public static var hasStore: Bool { Demo.isOn || FileManager.default.fileExists(atPath: fileURL.path) }
 
     /// Opens a portable (v2) backup with its passphrase and adopts it as this
     /// device's store. Returns the decoded DB.
@@ -106,6 +110,7 @@ public enum DeviceStore {
     /// throws, because that is a different situation and must not look like
     /// "you have not imported yet".
     public static func load() throws -> JadeDB? {
+        if let demo = Demo.memory { return try JadeDB(plaintext: demo) }
         guard hasStore else { return nil }
         guard let secret = try readSecret() else { throw StoreError.noSecret }
         return try read(secret: secret)
@@ -130,13 +135,14 @@ public enum DeviceStore {
     /// mid-write cannot leave a truncated store, and file protection so the bytes
     /// are unreadable until the phone has been unlocked once since boot.
     public static func persist(plaintext: Data, secret: String) throws {
+        if Demo.isOn { throw StoreError.demo }
         let envelope = try JadeStore.seal(plaintext: plaintext, secret: secret)
         try JSONEncoder().encode(envelope)
             .write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
 
     public static func read(secret: String) throws -> JadeDB? {
-        guard hasStore else { return nil }
+        guard !Demo.isOn, hasStore else { return nil }
         let plaintext = try JadeStore.open(rawEnvelopeJSON: try Data(contentsOf: fileURL), secret: secret)
         let db = try JadeDB(plaintext: plaintext)
         CategoryRegistry.register(db.customCategories)   // C7: labels and colours everywhere follow the store
@@ -148,6 +154,7 @@ public enum DeviceStore {
     /// when there is none yet — a store must have been adopted (or created with
     /// `createEmpty()`) before anything can be saved to it.
     public static func save(_ db: JadeDB) throws {
+        if Demo.isOn { Demo.memory = db.plaintext; CategoryRegistry.register(db.customCategories); return }
         guard let secret = try readSecret() else { throw StoreError.noSecret }
         try persist(plaintext: db.plaintext, secret: secret)
         CategoryRegistry.register(db.customCategories)
@@ -167,6 +174,7 @@ public enum DeviceStore {
     /// Removes the store AND the key. Both, always: leaving the key behind is how
     /// "remove my data" turns into "the data is still there, just orphaned".
     public static func clear() throws {
+        if Demo.isOn { throw StoreError.demo }
         try? FileManager.default.removeItem(at: fileURL)
         SecItemDelete([
             kSecClass as String: kSecClassGenericPassword,
