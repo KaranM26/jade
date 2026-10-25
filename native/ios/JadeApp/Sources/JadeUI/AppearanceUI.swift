@@ -44,3 +44,64 @@ struct AppearanceSection: View {
         }
     }
 }
+
+/// H3 — the home-screen icon (`setAppIcon`). Its own deliberate choice, never a side effect:
+/// iOS shows "You have changed the icon" on every change and it cannot be silenced. The icons
+/// are the Capacitor app's; the main one is Jade's green, the rest are alternates declared by
+/// ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES in the device project. The phone remembers
+/// which is in use, so nothing is stored here.
+struct AppIconChoice: Identifiable, Equatable {
+    let id: String?   // nil = the main icon
+    let label: String
+    let swatch: Color
+    static let all = [AppIconChoice(id: nil, label: "Jade", swatch: Color(red: 0.28, green: 0.36, blue: 0.31)),
+                      AppIconChoice(id: "AppIcon-Amber", label: "Amber", swatch: Color(red: 0.67, green: 0.47, blue: 0.0)),
+                      AppIconChoice(id: "AppIcon-Dusk", label: "Dusk", swatch: Color(red: 0.16, green: 0.45, blue: 0.80)),
+                      AppIconChoice(id: "AppIcon-Rouge", label: "Rouge", swatch: Color(red: 0.80, green: 0.32, blue: 0.32)),
+                      AppIconChoice(id: "AppIcon-Orchid", label: "Orchid", swatch: Color(red: 0.53, green: 0.35, blue: 0.75))]
+}
+
+struct AppIconSection: View {
+    @State private var current: String?
+    @State private var failure: String?
+    var body: some View {
+        #if canImport(UIKit)
+        if UIApplication.shared.supportsAlternateIcons {
+            Section {
+                HStack(spacing: 10) {
+                    ForEach(AppIconChoice.all) { c in
+                        Button { set(c.id) } label: {
+                            VStack(spacing: 6) {
+                                RoundedRectangle(cornerRadius: 10).fill(c.swatch).frame(width: 44, height: 44)
+                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Jade.ink, lineWidth: current == c.id ? 2 : 0).padding(-3))
+                                Text(c.label).font(.jade(size: 11)).foregroundStyle(Jade.ink2)
+                            }.frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("\(c.label) app icon")
+                        .accessibilityAddTraits(current == c.id ? .isSelected : [])
+                    }
+                }.padding(.vertical, 4)
+            } header: {
+                Text("App icon")
+            } footer: {
+                Text(failure ?? "Changes the icon on your home screen. iOS will tell you it changed.")
+            }
+            .onAppear { current = UIApplication.shared.alternateIconName }
+        }
+        #endif
+    }
+
+    private func set(_ id: String?) {
+        #if canImport(UIKit)
+        // setting the icon already in use still shows the system alert, so skip it
+        guard id != UIApplication.shared.alternateIconName else { return }
+        UIApplication.shared.setAlternateIconName(id) { e in
+            Task { @MainActor in
+                if let e { failure = "Could not change the app icon: \(e.localizedDescription)" }
+                else { failure = nil; current = id }
+            }
+        }
+        #endif
+    }
+}

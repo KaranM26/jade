@@ -844,6 +844,7 @@ struct SettingsScreen: View {
                     }
                 }
                 AppearanceSection()
+                AppIconSection()
                 Section {
                     if hasStore {
                         Button("Export a backup…") { exporting = true }
