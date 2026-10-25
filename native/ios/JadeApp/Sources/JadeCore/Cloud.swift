@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 import Security
 
 // ══════════════════════════════════════════════════════════════════════
@@ -180,6 +181,46 @@ public actor CloudClient {
         return s
     }
 
+    /// A6 — Continue with Google / Apple: index.html's `signInWithOAuth` with
+    /// `skipBrowserRedirect`, done by hand. The provider's page opens in a web-auth sheet and
+    /// returns to `login-callback` (already allowed in Supabase Auth for the Capacitor app).
+    /// PKCE, so the code that comes back is useless without the verifier kept on this phone.
+    public enum OAuthProvider: String, Sendable { case google, apple }
+    public static let loginCallback = URL(string: "com.karan.finly://login-callback")!
+
+    public nonisolated func oauthURL(_ provider: OAuthProvider, challenge: String) -> URL {
+        var c = URLComponents(url: config.url.appendingPathComponent("auth/v1/authorize"), resolvingAgainstBaseURL: false)!
+        c.queryItems = [URLQueryItem(name: "provider", value: provider.rawValue),
+                        URLQueryItem(name: "redirect_to", value: Self.loginCallback.absoluteString),
+                        URLQueryItem(name: "code_challenge", value: challenge),
+                        URLQueryItem(name: "code_challenge_method", value: "s256")]
+        return c.url!
+    }
+
+    /// The return, either shape the web's handler accepts: a PKCE `?code=` (exchanged with the
+    /// verifier), or an implicit `#access_token=…&refresh_token=…` (the refresh token is traded
+    /// for a full session, so the user id and email come from GoTrue rather than the URL).
+    public func finishOAuth(_ callback: URL, verifier: String) async throws -> CloudSession {
+        if Demo.isOn { throw CloudError.auth(Self.demoNote) }
+        let c = URLComponents(url: callback, resolvingAgainstBaseURL: false)
+        let q = Dictionary((c?.queryItems ?? []).map { ($0.name, $0.value ?? "") }, uniquingKeysWith: { a, _ in a })
+        var h = URLComponents(); h.query = c?.fragment
+        let f = Dictionary((h.queryItems ?? []).map { ($0.name, $0.value ?? "") }, uniquingKeysWith: { a, _ in a })
+        if let e = q["error_description"] ?? f["error_description"] { throw CloudError.auth(e) }
+        let req: URLRequest
+        if let code = q["code"], !code.isEmpty {
+            req = try tokenRequest(grantType: "pkce", body: ["auth_code": code, "code_verifier": verifier])
+        } else if let r = f["refresh_token"], !r.isEmpty {
+            req = try tokenRequest(grantType: "refresh_token", body: ["refresh_token": r])
+        } else { throw CloudError.auth("Sign-in returned no session.") }
+        let (data, http) = try await send(req)
+        let s = try decodeSession(data: data, http: http)
+        cachedSession = s
+        loadedFromStore = true
+        try store.save(s)
+        return s
+    }
+
     /// Clears the session everywhere first — a failed logout call must never
     /// leave the app looking signed in. Best-effort: the token is one-time use
     /// on the wire either way once the store is cleared.
@@ -333,4 +374,17 @@ public enum PasswordRules {
         ("One number", { $0.range(of: "[0-9]", options: .regularExpression) != nil }),
     ]
     public static func ok(_ p: String) -> Bool { all.allSatisfy { $0.test(p) } }
+}
+
+/// RFC 7636 with S256, as supabase-js does it: 32 random bytes as base64url, hashed for the challenge.
+public enum PKCE {
+    public static func verifier() -> String {
+        var b = [UInt8](repeating: 0, count: 32)
+        for i in b.indices { b[i] = UInt8.random(in: 0...255) }
+        return base64url(Data(b))
+    }
+    public static func challenge(_ verifier: String) -> String { base64url(Data(SHA256.hash(data: Data(verifier.utf8)))) }
+    static func base64url(_ d: Data) -> String {
+        d.base64EncodedString().replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
+    }
 }

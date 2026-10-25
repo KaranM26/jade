@@ -83,6 +83,22 @@ public final class BankModel {
         } catch { return BankRail.message(for: error) }
     }
 
+    /// A6: Continue with Google / Apple — the provider's page in a web-auth sheet, back on
+    /// `login-callback`, exchanged with this phone's PKCE verifier. Nil on success or when the
+    /// person backs out; otherwise what to say.
+    func signIn(with provider: CloudClient.OAuthProvider, auth: WebAuthenticationSession) async -> String? {
+        let verifier = PKCE.verifier()
+        do {
+            let back = try await auth.authenticate(using: client.oauthURL(provider, challenge: PKCE.challenge(verifier)),
+                                                   callback: .customScheme(DeepLink.scheme),
+                                                   preferredBrowserSession: .shared, additionalHeaderFields: [:])
+            session = try await client.finishOAuth(back, verifier: verifier)
+            return nil
+        } catch let e as ASWebAuthenticationSessionError where e.code == .canceledLogin {
+            return nil
+        } catch { return BankRail.message(for: error) }
+    }
+
     func signOut() async {
         await client.signOut()
         session = nil

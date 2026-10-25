@@ -316,6 +316,58 @@ extension CloudClientTests {
         #expect(h.count == 7)
         #expect(h.allSatisfy { $0.text.count <= 1500 })
     }
+
+    // MARK: A6 — OAuth
+
+    @Test("PKCE: S256 challenge matches openssl (printf v | openssl dgst -sha256 -binary | base64url)")
+    func pkceVector() {
+        #expect(PKCE.challenge("dBjftJeZ4CVP-mTNHrOcS1bFzxpJtzwJ0rLyWZ7I7Mk") == "5S4QIycLG1Zy--NHvwnvuqf-9DhJz9JLLkEEvpm1bHU")
+        let v = PKCE.verifier()
+        #expect(v.count == 43 && !v.contains("=") && !v.contains("+") && !v.contains("/"))
+        #expect(PKCE.verifier() != v)
+    }
+
+    @Test("the authorize URL names the provider, the app's login-callback and the S256 challenge")
+    func oauthURL() {
+        let u = Self.makeClient().oauthURL(.apple, challenge: "CH")
+        let q = Dictionary(uniqueKeysWithValues: URLComponents(url: u, resolvingAgainstBaseURL: false)!.queryItems!.map { ($0.name, $0.value!) })
+        #expect(u.path == "/auth/v1/authorize")
+        #expect(q == ["provider": "apple", "redirect_to": "com.karan.finly://login-callback", "code_challenge": "CH", "code_challenge_method": "s256"])
+    }
+
+    @Test("a ?code= return is exchanged with the verifier (grant_type=pkce) and stored")
+    func oauthCode() async throws {
+        StubURLProtocol.reset()
+        StubURLProtocol.handler = { _ in Self.jsonResponse(200, ["access_token": "AT", "expires_in": 3600, "refresh_token": "RT", "user": ["id": "u-g", "email": "g@x.com"]]) }
+        let store = InMemorySessionStore()
+        let s = try await Self.makeClient(store: store).finishOAuth(URL(string: "com.karan.finly://login-callback?code=C0DE")!, verifier: "VER")
+        #expect(s.userID == "u-g")
+        let r = StubURLProtocol.recorded
+        #expect(r.count == 1 && r[0].url.query == "grant_type=pkce")
+        #expect((try JSONSerialization.jsonObject(with: r[0].body!) as! [String: String]) == ["auth_code": "C0DE", "code_verifier": "VER"])
+        #expect(try store.load()?.userID == "u-g")
+    }
+
+    @Test("an implicit #access_token return trades its refresh token for a full session")
+    func oauthImplicit() async throws {
+        StubURLProtocol.reset()
+        StubURLProtocol.handler = { _ in Self.jsonResponse(200, ["access_token": "AT2", "expires_in": 3600, "refresh_token": "RT2", "user": ["id": "u-a"]]) }
+        _ = try await Self.makeClient().finishOAuth(URL(string: "com.karan.finly://login-callback#access_token=X&refresh_token=R1&expires_in=3600")!, verifier: "V")
+        let r = StubURLProtocol.recorded
+        #expect(r[0].url.query == "grant_type=refresh_token")
+        #expect((try JSONSerialization.jsonObject(with: r[0].body!) as! [String: String]) == ["refresh_token": "R1"])
+    }
+
+    @Test("an error return or an empty one sends nothing and stores nothing")
+    func oauthErrors() async throws {
+        StubURLProtocol.reset()
+        let store = InMemorySessionStore()
+        let c = Self.makeClient(store: store)
+        await #expect(throws: CloudError.self) { try await c.finishOAuth(URL(string: "com.karan.finly://login-callback?error=access_denied&error_description=User%20cancelled")!, verifier: "V") }
+        await #expect(throws: CloudError.self) { try await c.finishOAuth(URL(string: "com.karan.finly://login-callback")!, verifier: "V") }
+        #expect(StubURLProtocol.recorded.isEmpty)
+        #expect(try store.load() == nil)
+    }
 }
 
 final class StubURLProtocol: URLProtocol {
