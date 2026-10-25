@@ -60,12 +60,7 @@ public enum Voice {
     static func money(_ v: Double, _ m: OverviewModel) -> String { Money.text(v, m.currency) }
     static func days(_ n: Int) -> String { n == 1 ? "1 day" : "\(n) days" }
 
-    /// "31 October" — a date read out, not an ISO string. Fixed English, like every native string today (A8).
-    static func spoken(_ d: CalendarDay) -> String {
-        let months = ["January", "February", "March", "April", "May", "June", "July", "August",
-                      "September", "October", "November", "December"]
-        return "\(d.day) \(months[d.month - 1])"
-    }
+    static func spoken(_ d: CalendarDay) -> String { DayText.long(d) }
 }
 
 private extension String {

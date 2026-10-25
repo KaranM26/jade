@@ -48,7 +48,7 @@ public struct OverviewModel: Sendable {
     public var mood: HeroMood { HeroMood.of(days: days, remaining: remaining) }
     /// Only a stale number gets dated. A fresh one saying "as of today" is noise.
     public var heroAsOf: String? { freshness.state == .stale ? freshness.since : nil }
-    public var cycleLabel: String { "\(days.start.iso) – \(days.end.iso)" }
+    public var cycleLabel: String { DayText.range(days.start, days.end) }
 
     /// `JadeCore.Transaction` is spelled out because SwiftUI ships its own
     /// `Transaction` (the animation one) and an unqualified name here is

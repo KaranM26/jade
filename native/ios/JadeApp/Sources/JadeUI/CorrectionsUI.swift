@@ -217,7 +217,7 @@ struct FindEditScreen: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(it.name).font(.jade(size: 15)).foregroundStyle(Jade.ink).lineLimit(1)
-                                Text("\(it.date) · \(detail(it))\(it.excluded ? " · not counted" : "")")
+                                Text("\(DayText.short(it.date)) · \(detail(it))\(it.excluded ? " · not counted" : "")")
                                     .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
                             }
                             Spacer()
