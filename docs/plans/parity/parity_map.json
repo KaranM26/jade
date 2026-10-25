@@ -186,7 +186,7 @@
         "ios": "done", "note": "Native 2026-10-22: 'Clear my data, keep my setup' (the web's doReset(false): its eight tables emptied, plus chats and the cached cycle read, which live in the store natively) and 'Remove data from this device' (the full reset: store, key and every local flag). Unit-tested; not run on the simulator (it would empty the demo store)." },
       { "id": "H6", "feature": "Widgets and Siri (App Intents)", "wave": "W4",
         "fns": ["nativeWidget", "pushSummary"],
-        "ios": "blocked", "note": "Built for the Capacitor app; App Groups and the Siri entitlement need paid enrolment." }
+        "ios": "partial", "note": "Native 2026-10-25: three App Intents (Shortcuts today); voice and widgets need paid enrolment." }
     ]},
     { "id": "I", "title": "Look and feel", "rows": [
       { "id": "I1", "feature": "Icon set, category icons, illustrations, empty states", "wave": "W0",
