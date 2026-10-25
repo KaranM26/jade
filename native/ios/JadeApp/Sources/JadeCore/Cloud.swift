@@ -141,6 +141,7 @@ public actor CloudClient {
     /// cache — the store is the source of truth, not something re-read on
     /// every call.
     public func currentSession() -> CloudSession? {
+        if Demo.isOn { return Demo.session }   // A4: never cached, never saved
         if !loadedFromStore {
             cachedSession = try? store.load()
             loadedFromStore = true
@@ -149,6 +150,7 @@ public actor CloudClient {
     }
 
     public func signIn(email: String, password: String) async throws -> CloudSession {
+        if Demo.isOn { throw CloudError.auth(Self.demoNote) }
         let req = try tokenRequest(grantType: "password", body: ["email": email, "password": password])
         let (data, http) = try await send(req)
         let s = try decodeSession(data: data, http: http)
@@ -162,6 +164,7 @@ public actor CloudClient {
     /// nil when the project wants the address confirmed first: there is no session yet, and the
     /// caller says "check your email" (the web's `auth.confirmEmail`).
     public func signUp(email: String, password: String, name: String) async throws -> CloudSession? {
+        if Demo.isOn { throw CloudError.auth(Self.demoNote) }
         var req = URLRequest(url: config.url.appendingPathComponent("auth/v1/signup"))
         req.httpMethod = "POST"
         req.setValue(config.anonKey, forHTTPHeaderField: "apikey")
@@ -181,6 +184,7 @@ public actor CloudClient {
     /// leave the app looking signed in. Best-effort: the token is one-time use
     /// on the wire either way once the store is cleared.
     public func signOut() async {
+        if Demo.isOn { return }   // the real session (if any) is not the demo's to remove
         let token = currentSession()?.accessToken
         cachedSession = nil
         loadedFromStore = true
@@ -205,6 +209,7 @@ public actor CloudClient {
     /// refresh on 401 — never more than one, so a function that is simply
     /// broken cannot spin the client in a refresh loop.
     public func invoke(_ function: String, body: [String: Any]) async throws -> Data {
+        if Demo.isOn { return Demo.respond(function, body: body) }   // A4: canned, never sent
         let token = try await validAccessToken()
         let (data, http) = try await send(try functionRequest(function: function, body: body, token: token))
         if http.statusCode == 401 {
@@ -221,6 +226,8 @@ public actor CloudClient {
         }
         return data
     }
+
+    static let demoNote = "Signing in is off in the demo. Leave the demo first."
 
     // MARK: - GoTrue plumbing
 
