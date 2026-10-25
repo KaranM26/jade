@@ -12,7 +12,7 @@ public enum BankSync {
     public static let overlapDays = 7
     /// `web/app.html:4104`.
     public static let historyOptions: [(days: Int, label: String)] = [
-        (90, "3 months"), (365, "1 year"), (730, "2 years"), (1825, "Max available"),
+        (90, "3 months"), (365, "1 year"), (730, "2 years"), (1825, String(localized: "Max available")),
     ]
     public static let defaultHistoryDays = 365
 
@@ -183,7 +183,7 @@ public enum BankSync {
 
         for connection in targets {
             guard let id = connection.id, let accountUID = connection.accountUID else {
-                outcome.failures.append("\(connection.bankName ?? "bank"): missing id or account_uid")
+                outcome.failures.append(String(localized: "\(connection.bankName ?? "bank"): missing id or account_uid"))
                 continue
             }
             do {
@@ -219,7 +219,7 @@ public enum BankSync {
     private static func describe(_ error: Error) -> String {
         guard let cloudError = error as? CloudError else { return error.localizedDescription }
         switch cloudError {
-        case .notSignedIn: return "not signed in"
+        case .notSignedIn: return String(localized: "not signed in")
         case .http(let code, let body): return "http \(code): \(body)"
         case .auth(let message): return message
         case .gate(let denial): return "gate: \(denial.reason)"

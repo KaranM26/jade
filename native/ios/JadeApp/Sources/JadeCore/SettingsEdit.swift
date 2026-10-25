@@ -8,8 +8,8 @@ public enum SettingsEdit {
     public static let ageBands = ["18-24", "25-34", "35-44", "45-54", "55+"]
     /// `GOALS`, the same keys onboarding writes.
     public static let goals: [(key: String, label: String)] = [
-        ("budgeting", "Get spending under control"), ("saving", "Build savings"),
-        ("debt", "Pay off debt"), ("investing", "Start investing"),
+        ("budgeting", String(localized: "Get spending under control")), ("saving", String(localized: "Build savings")),
+        ("debt", String(localized: "Pay off debt")), ("investing", String(localized: "Start investing")),
     ]
 
     /// `saveProfileFields`: an empty name keeps the old one; the locale follows the country.

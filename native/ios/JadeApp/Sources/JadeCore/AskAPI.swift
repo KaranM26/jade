@@ -22,7 +22,7 @@ public struct AskAPI: Sendable {
     /// `kind` picks the gate on the server: nil is a chat, "cycle_check" the summary card (D7).
     public static func body(question: String, history: [Turn], context: String, kind: String? = nil) -> [String: Any] {
         var b: [String: Any] = ["question": question, "history": history.map { ["role": $0.role, "text": $0.text] },
-                                "context": context, "lang": "en"]
+                                "context": context, "lang": L10n.language]
         if let kind { b["kind"] = kind }
         return b
     }
@@ -38,7 +38,7 @@ public struct AskAPI: Sendable {
         if let g = try? JSONDecoder().decode(Gate.self, from: data), g.error == "gate" { throw CloudError.gate(g.gate) }
         if let e = try? JSONDecoder().decode(Err.self, from: data), let m = e.error { throw CloudError.server(m) }
         guard let text = try? JSONDecoder().decode(Resp.self, from: data).text?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !text.isEmpty else { throw CloudError.decoding("\(Brand.name) returned an empty response") }
+              !text.isEmpty else { throw CloudError.decoding(String(localized: "\(Brand.name) returned an empty response")) }
         return text
     }
 }

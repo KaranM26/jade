@@ -101,13 +101,13 @@ struct OnboardingFlow: View {
 
     private var nextTitle: String {
         switch step {
-        case .welcome: return "Get started"
-        case .connect: return "I’ll add data later"
-        case .building: return "See it"
+        case .welcome: return String(localized: "Get started")
+        case .connect: return String(localized: "I’ll add data later")
+        case .building: return String(localized: "See it")
         // The web's last step reads "Finish" (its last-step label wins over nextKey), which hides
         // that the tap turns nudges on. The step's own label says what it does.
-        case .nudges: return "Enable nudges"
-        default: return "Continue"
+        case .nudges: return String(localized: "Enable nudges")
+        default: return String(localized: "Continue")
         }
     }
 
@@ -153,7 +153,7 @@ struct OnboardingFlow: View {
             return true
         } catch {
             // Flow 01 §7: a failed write blocks the advance and keeps the draft.
-            self.error = "Could not save your budget: \(error.localizedDescription)"
+            self.error = String(localized: "Could not save your budget: \(error.localizedDescription)")
             return false
         }
     }
@@ -206,14 +206,14 @@ struct OnboardingFlow: View {
         case .welcome:
             Image(systemName: "leaf.fill").font(.jade(size: 34)).foregroundStyle(Jade.accent)
                 .frame(width: 72, height: 72).background(Jade.surface, in: Circle())
-            title("Let’s set up \(Brand.name)")
-            lede("A few quick questions so \(Brand.name) fits your money — about two minutes.")
+            title(String(localized: "Let’s set up \(Brand.name)"))
+            lede(String(localized: "A few quick questions so \(Brand.name) fits your money — about two minutes."))
 
         case .namePlace:
-            title("First, the basics")
-            lede("Your name and country — \(Brand.name) sets your currency from this.")
-            field("Your name", focus: .name) { TextField("First name", text: $d.name).textContentType(.givenName).focused($focus, equals: .name) }
-            field("Country") {
+            title(String(localized: "First, the basics"))
+            lede(String(localized: "Your name and country — \(Brand.name) sets your currency from this."))
+            field(String(localized: "Your name"), focus: .name) { TextField("First name", text: $d.name).textContentType(.givenName).focused($focus, equals: .name) }
+            field(String(localized: "Country")) {
                 Picker("Country", selection: $d.country) {
                     ForEach(Onboarding.countries, id: \.code) { Text($0.name).tag($0.code) }
                 }
@@ -221,8 +221,8 @@ struct OnboardingFlow: View {
             }
 
         case .goal:
-            title("What should \(Brand.name) help with most?")
-            lede("Pick the one that matters right now. You can change it any time.")
+            title(String(localized: "What should \(Brand.name) help with most?"))
+            lede(String(localized: "Pick the one that matters right now. You can change it any time."))
             ForEach(Self.goals, id: \.key) { g in
                 choice(selected: d.goal == g.key, action: { d.goal = g.key }) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -233,9 +233,9 @@ struct OnboardingFlow: View {
             }
 
         case .income:
-            title("Your income")
-            lede("What lands in your account, and the day your cycle starts — usually payday. This is what makes \(Brand.name) follow your real month, not the calendar.")
-            field("Monthly income (\(cur.trimmingCharacters(in: .whitespaces)))", focus: .income) {
+            title(String(localized: "Your income"))
+            lede(String(localized: "What lands in your account, and the day your cycle starts — usually payday. This is what makes \(Brand.name) follow your real month, not the calendar."))
+            field(String(localized: "Monthly income (\(cur.trimmingCharacters(in: .whitespaces)))"), focus: .income) {
                 TextField("e.g. 1200", text: $incomeText)
                     .focused($focus, equals: .income)
                     #if os(iOS)
@@ -249,25 +249,25 @@ struct OnboardingFlow: View {
                     .font(.jade(size: 14, weight: .medium)).foregroundStyle(Jade.accent)
                     .transition(.opacity)
             }
-            field("Cycle starts on") {
+            field(String(localized: "Cycle starts on")) {
                 Picker("Cycle starts on", selection: $d.cycleDay) {
-                    ForEach(1...28, id: \.self) { Text("\($0)\(Self.suffix($0)) of the month").tag($0) }
+                    ForEach(1...28, id: \.self) { Text(Self.dayOfMonth($0)).tag($0) }
                 }
                 .pickerStyle(.menu).tint(Jade.ink)
             }
 
         case .stability:
-            title("How steady is your income?")
-            lede("This shapes how cautious \(Brand.name)’s numbers are.")
-            ForEach([("steady", "Steady, about the same each month"), ("varies", "Varies a bit"), ("irregular", "Very irregular")], id: \.0) { k, label in
+            title(String(localized: "How steady is your income?"))
+            lede(String(localized: "This shapes how cautious \(Brand.name)’s numbers are."))
+            ForEach([("steady", String(localized: "Steady, about the same each month")), ("varies", String(localized: "Varies a bit")), ("irregular", String(localized: "Very irregular"))], id: \.0) { k, label in
                 choice(selected: d.stability == k, action: { d.stability = k }) {
                     Text(label).font(.jade(size: 15, weight: .medium)).foregroundStyle(Jade.ink)
                 }
             }
 
         case .fixed:
-            title("What’s committed each month?")
-            lede("Rent, phone, gym — the costs that leave before you spend a cent.")
+            title(String(localized: "What’s committed each month?"))
+            lede(String(localized: "Rent, phone, gym — the costs that leave before you spend a cent."))
             if d.fixed.isEmpty {
                 Text("No fixed costs yet. Add rent, a gym, your phone bill, anything that repeats monthly.")
                     .font(.jade(size: 13)).foregroundStyle(Jade.ink3)
@@ -296,21 +296,21 @@ struct OnboardingFlow: View {
             preview
 
         case .gap:
-            title("One last thing")
-            lede("Are you covering a monthly gap with borrowed money?")
-            ForEach([("no", "No"), ("family", "Yes, from family or a friend"), ("savings", "Yes, from my savings")], id: \.0) { k, label in
+            title(String(localized: "One last thing"))
+            lede(String(localized: "Are you covering a monthly gap with borrowed money?"))
+            ForEach([("no", "No"), ("family", String(localized: "Yes, from family or a friend")), ("savings", String(localized: "Yes, from my savings"))], id: \.0) { k, label in
                 choice(selected: d.gap == k, action: { d.gap = k }) {
                     Text(label).font(.jade(size: 15, weight: .medium)).foregroundStyle(Jade.ink)
                 }
             }
 
         case .connect:
-            title("Bring in your spending")
-            lede("Pick how \(Brand.name) gets your transactions — you can always add more later.")
-            door(icon: "building.columns", name: "Connect a bank", tag: "Autopilot",
-                 desc: "Read-only and secure. Balances and up to a year of history fill in automatically. Part of Autopilot, the paid plan.") { pick(.bank) }
-            door(icon: "square.and.pencil", name: "Add spending by hand", tag: "Free",
-                 desc: "About thirty seconds an entry. Good for cash, and for trying \(Brand.name) out.") { pick(.manual) }
+            title(String(localized: "Bring in your spending"))
+            lede(String(localized: "Pick how \(Brand.name) gets your transactions — you can always add more later."))
+            door(icon: "building.columns", name: String(localized: "Connect a bank"), tag: String(localized: "Autopilot"),
+                 desc: String(localized: "Read-only and secure. Balances and up to a year of history fill in automatically. Part of Autopilot, the paid plan.")) { pick(.bank) }
+            door(icon: "square.and.pencil", name: String(localized: "Add spending by hand"), tag: String(localized: "Free"),
+                 desc: String(localized: "About thirty seconds an entry. Good for cash, and for trying \(Brand.name) out.")) { pick(.manual) }
 
         case .concierge:
             HStack(spacing: 12) {
@@ -321,8 +321,8 @@ struct OnboardingFlow: View {
                     Text("Your money concierge").font(.jade(size: 13)).foregroundStyle(Jade.ink3)
                 }
             }
-            title("Let’s make it yours")
-            lede("Tell \(Brand.name) what’s on your mind — it tailors your setup around it.")
+            title(String(localized: "Let’s make it yours"))
+            lede(String(localized: "Tell \(Brand.name) what’s on your mind — it tailors your setup around it."))
             ForEach(Concierge.situations, id: \.key) { s in
                 choice(selected: d.situation == s.key, action: { d.situation = s.key }) {
                     Text(s.label).font(.jade(size: 15, weight: .medium)).foregroundStyle(Jade.ink)
@@ -333,8 +333,8 @@ struct OnboardingFlow: View {
                 .background(Jade.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             HStack(alignment: .top, spacing: 8) {
                 if thinking { ProgressView().controlSize(.small) }
-                Text(thinking ? "\(Brand.name)’s thinking…"
-                     : aiNote ?? "Whatever you pick, \(Brand.name) keeps it private on your device and adjusts as it learns your habits.")
+                Text(thinking ? String(localized: "\(Brand.name)’s thinking…")
+                     : aiNote ?? String(localized: "Whatever you pick, \(Brand.name) keeps it private on your device and adjusts as it learns your habits."))
                     .font(.jade(size: 14)).foregroundStyle(aiNote == nil || thinking ? Jade.ink3 : Jade.ink2)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -346,8 +346,8 @@ struct OnboardingFlow: View {
             .foregroundStyle(Jade.accent).disabled(thinking)
 
         case .modules:
-            title("Here’s what I’d switch on")
-            lede("Based on your answers. Tap any to turn it on or off — it’s your app.")
+            title(String(localized: "Here’s what I’d switch on"))
+            lede(String(localized: "Based on your answers. Tap any to turn it on or off — it’s your app."))
             ForEach(Modules.all) { m in
                 let on = (d.modules ?? d.preset.mods).contains(m.id)
                 choice(selected: on, action: { d.modules = Onboarding.toggling(m.id, in: d) }) {
@@ -374,7 +374,7 @@ struct OnboardingFlow: View {
                         .frame(width: 72, height: 72).background(Jade.surface, in: Circle())
                 }
                 .frame(height: 180)
-                Text(["Building your cycle…", "Reading your pay date…", "Setting your daily figure…"][beat])
+                Text([String(localized: "Building your cycle…"), String(localized: "Reading your pay date…"), String(localized: "Setting your daily figure…")][beat])
                     .font(.jade(size: 20, weight: .semibold)).foregroundStyle(Jade.ink)
                     .id(beat).transition(.opacity)
                 Text("All of this happens on your device. Nothing is being sent anywhere.")
@@ -387,8 +387,8 @@ struct OnboardingFlow: View {
             Image(systemName: "checkmark").font(.jade(size: 30, weight: .bold)).foregroundStyle(Jade.positive)
                 .frame(width: 72, height: 72).background(Jade.surface, in: Circle())
             let first = d.name.split(separator: " ").first.map { ", \($0)" } ?? ""
-            title("You’re all set\(first)")
-            lede("Here’s your cycle — this is what you have to work with. \(Brand.name) keeps it honest as you spend.")
+            title(String(localized: "You’re all set\(first)"))
+            lede(String(localized: "Here’s your cycle — this is what you have to work with. \(Brand.name) keeps it honest as you spend."))
             if let b = budget {
                 VStack(alignment: .leading, spacing: 6) {
                     if d.income > 0 {
@@ -415,10 +415,10 @@ struct OnboardingFlow: View {
         case .nudges:
             Image(systemName: "sparkles").font(.jade(size: 30, weight: .semibold)).foregroundStyle(Jade.accent)
                 .frame(width: 72, height: 72).background(Jade.surface, in: Circle())
-            title("Want me to keep watch?")
-            lede("\(Brand.name) can nudge you at the moments that matter — nothing spammy.")
-            ForEach(["When payday lands and a fresh cycle starts", "If you’re getting close to the edge",
-                     "When a cycle closes and your tree banks what you saved"], id: \.self) { line in
+            title(String(localized: "Want me to keep watch?"))
+            lede(String(localized: "\(Brand.name) can nudge you at the moments that matter — nothing spammy."))
+            ForEach([String(localized: "When payday lands and a fresh cycle starts"), String(localized: "If you’re getting close to the edge"),
+                     String(localized: "When a cycle closes and your tree banks what you saved")], id: \.self) { line in
                 HStack(alignment: .top, spacing: 10) {
                     Image(systemName: "checkmark").font(.jade(size: 13, weight: .bold)).foregroundStyle(Jade.positive).padding(.top, 3)
                     Text(line).font(.jade(size: 15)).foregroundStyle(Jade.ink2)
@@ -431,7 +431,7 @@ struct OnboardingFlow: View {
     @ViewBuilder private var preview: some View {
         if d.income > 0 {
             let cc = Onboarding.cycleBudget(d)
-            let save = d.preset.invest > 0 ? " and a \(cur)\(Int(d.preset.invest)) save target" : ""
+            let save = d.preset.invest > 0 ? String(localized: " and a \(cur)\(Int(d.preset.invest)) save target") : ""
             Text("Your cycle budget will be **\(cur)\(Int(cc.rounded()))** after fixed costs\(save).")
                 .font(.jade(size: 14)).foregroundStyle(cc > 0 ? Jade.ink2 : Jade.negative)
                 .padding(14).frame(maxWidth: .infinity, alignment: .leading)
@@ -497,13 +497,15 @@ struct OnboardingFlow: View {
 
     /// `onb.goal.sit.*` / `onb.goal.con.*`: a situation, then what Jade does differently.
     static let goals: [(key: String, situation: String, consequence: String)] = [
-        ("budgeting", "“Money keeps disappearing and I don’t know where.”", "\(Brand.name) leads with what’s left, not what you spent."),
-        ("saving", "“I mean to put something aside, and never do.”", "\(Brand.name) sets the target aside first, then shows what’s really spendable."),
-        ("debt", "“Something is owed and it never seems to shrink.”", "\(Brand.name) keeps the balance in view and counts every repayment against it."),
-        ("investing", "“There’s usually money left over, and it just sits there.”", "\(Brand.name) shows what is genuinely spare before you decide to invest it."),
+        ("budgeting", String(localized: "“Money keeps disappearing and I don’t know where.”"), String(localized: "\(Brand.name) leads with what’s left, not what you spent.")),
+        ("saving", String(localized: "“I mean to put something aside, and never do.”"), String(localized: "\(Brand.name) sets the target aside first, then shows what’s really spendable.")),
+        ("debt", String(localized: "“Something is owed and it never seems to shrink.”"), String(localized: "\(Brand.name) keeps the balance in view and counts every repayment against it.")),
+        ("investing", String(localized: "“There’s usually money left over, and it just sits there.”"), String(localized: "\(Brand.name) shows what is genuinely spare before you decide to invest it.")),
     ]
 
     static func suffix(_ d: Int) -> String { d == 1 || d == 21 ? "st" : d == 2 || d == 22 ? "nd" : d == 3 || d == 23 ? "rd" : "th" }
+    /// "1st of the month" / "1. des Monats" — German writes the ordinal with a dot, not a suffix.
+    static func dayOfMonth(_ d: Int) -> String { L10n.isGerman ? "\(d). des Monats" : "\(d)\(suffix(d)) of the month" }
 
     /// Accepts "2600", "2600.50" and the German "2600,50".
     static func number(_ s: String) -> Double {

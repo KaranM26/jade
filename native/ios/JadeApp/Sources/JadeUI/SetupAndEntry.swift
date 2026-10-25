@@ -72,13 +72,13 @@ struct SetupChecklist: View {
         List {
             Group {
                 Section {
-                    row("building.columns", "Connect a bank", "Automatic, keeps itself up to date", bankState, onBank)
-                    row("doc.text", "Import a statement", "CSV free, always; PDF or photo read for you",
-                        importedCount > 0 ? "\(importedCount) imported" : "not started", onStatement)
-                    row("doc.viewfinder", "Snap a receipt", "Read on this phone, never sent",
-                        scannedCount > 0 ? "\(scannedCount) scanned" : "not started", onReceipt)
-                    row("square.and.pencil", "Add one by hand", "About thirty seconds",
-                        manualCount > 0 ? "\(manualCount) added" : "not started", onManual)
+                    row("building.columns", String(localized: "Connect a bank"), String(localized: "Automatic, keeps itself up to date"), bankState, onBank)
+                    row("doc.text", String(localized: "Import a statement"), String(localized: "CSV free, always; PDF or photo read for you"),
+                        importedCount > 0 ? String(localized: "\(importedCount) imported") : String(localized: "not started"), onStatement)
+                    row("doc.viewfinder", String(localized: "Snap a receipt"), String(localized: "Read on this phone, never sent"),
+                        scannedCount > 0 ? String(localized: "\(scannedCount) scanned") : String(localized: "not started"), onReceipt)
+                    row("square.and.pencil", String(localized: "Add one by hand"), String(localized: "About thirty seconds"),
+                        manualCount > 0 ? String(localized: "\(manualCount) added") : String(localized: "not started"), onManual)
                 } footer: {
                     Text("Any one of them is enough to make the number real.")
                 }
@@ -149,7 +149,7 @@ struct AddEntrySheet: View {
                 }
                 .pickerStyle(.segmented)
                 DatePicker("Date", selection: $date, in: ...Date(), displayedComponents: .date)
-                LabeledContent(income ? "Description" : "Merchant") {
+                LabeledContent(income ? String(localized: "Description") : String(localized: "Merchant")) {
                     TextField(income ? "e.g. Salary" : "e.g. BILLA", text: $what).multilineTextAlignment(.trailing)
                 }
                 .onChange(of: what) {
@@ -181,7 +181,7 @@ struct AddEntrySheet: View {
             .listRowBackground(Jade.surface)
         }
         .jadeList()
-        .navigationTitle(income ? "Add income" : "Add expense")
+        .navigationTitle(income ? String(localized: "Add income") : String(localized: "Add expense"))
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
@@ -204,7 +204,7 @@ struct AddEntrySheet: View {
     }
 
     private func save(force: Bool) {
-        guard let fresh = try? DeviceStore.load() else { error = "There is no budget on this phone yet."; return }
+        guard let fresh = try? DeviceStore.load() else { error = String(localized: "There is no budget on this phone yet."); return }
         let name = what.trimmingCharacters(in: .whitespaces)
         let currency = fresh.profile?.currency
         do {
@@ -222,7 +222,7 @@ struct AddEntrySheet: View {
             try DeviceStore.save(next.afterInsert())
             onSaved()
         } catch {
-            self.error = "Not saved: \(error.localizedDescription)"
+            self.error = String(localized: "Not saved: \(error.localizedDescription)")
         }
     }
 }

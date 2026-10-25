@@ -128,43 +128,44 @@ public enum PulseCopy {
     static func p(_ v: Double) -> String { JSNumber.toFixed(v, 0) + "%" }
 
     public static func concentrationHeadline(_ c: Pulse.Concentration) -> String {
-        c.band == .one ? "All of it is in \(c.top.symbol)." : "\(c.top.symbol) is \(p(c.top.pct)) of your portfolio."
+        c.band == .one ? String(localized: "All of it is in \(c.top.symbol).") : String(localized: "\(c.top.symbol) is \(p(c.top.pct)) of your portfolio.")
     }
     public static func concentrationBody(_ c: Pulse.Concentration) -> String {
         var s: [String] = []
-        if let t = c.top3 { s.append("Your top three are \(p(t)).") }
+        if let t = c.top3 { s.append(String(localized: "Your top three are \(p(t)).")) }
         switch (c.band, c.top.fund) {
         case (.one, true), (.high, true):
-            s.append("\(c.top.symbol) is a fund, so that share is itself spread across many companies.")
+            s.append(String(localized: "\(c.top.symbol) is a fund, so that share is itself spread across many companies."))
         case (.one, false):
-            s.append("It is one company, so its own news moves the whole number.")
+            s.append(String(localized: "It is one company, so its own news moves the whole number."))
         case (.high, _):
-            s.append("When one holding is half or more, how it does is most of how your portfolio does.")
+            s.append(String(localized: "When one holding is half or more, how it does is most of how your portfolio does."))
         case (.moderate, _):
-            s.append("No single holding is more than half, but the largest still moves the total noticeably.")
+            s.append(String(localized: "No single holding is more than half, but the largest still moves the total noticeably."))
         case (.spread, _):
-            s.append("No single holding is more than a quarter, so no one of them decides the total.")
+            s.append(String(localized: "No single holding is more than a quarter, so no one of them decides the total."))
         case (.one, nil):
-            s.append("However that one does is how your portfolio does.")
+            s.append(String(localized: "However that one does is how your portfolio does."))
         }
         if let sp = c.singlePct, c.shares.count > 1, sp > 0, sp < 100 {
-            s.append("Single companies are \(p(sp)), funds the other \(p(100 - sp)).")
+            s.append(String(localized: "Single companies are \(p(sp)), funds the other \(p(100 - sp))."))
         }
         return s.joined(separator: " ")
     }
 
     public static func currencyHeadline(_ c: Pulse.Currencies) -> String {
-        if c.foreignPct < 0.5 { return "All of it is listed in \(c.base), the currency you spend in." }
-        if c.slices.count == 1 { return "All of it is listed in \(c.slices[0].code); you spend in \(c.base)." }
-        return "\(p(c.foreignPct)) is listed in currencies other than \(c.base), the one you spend in."
+        if c.foreignPct < 0.5 { return String(localized: "All of it is listed in \(c.base), the currency you spend in.") }
+        if c.slices.count == 1 { return String(localized: "All of it is listed in \(c.slices[0].code); you spend in \(c.base).") }
+        return String(localized: "\(p(c.foreignPct)) is listed in currencies other than \(c.base), the one you spend in.")
     }
     public static func currencyBody(_ c: Pulse.Currencies) -> String? {
         c.foreignPct < 0.5 ? nil
-            : "When those currencies move against \(c.base), what it is worth to you moves too, even on a day the prices stand still."
+            : String(localized: "When those currencies move against \(c.base), what it is worth to you moves too, even on a day the prices stand still.")
     }
     public static func currencyFootnote(_ c: Pulse.Currencies) -> String? {
         c.guessed == 0 ? nil
-            : "Read from the ticker’s exchange for \(c.guessed) holding\(c.guessed == 1 ? "" : "s"); a ticker with no exchange counts as US-listed."
+            : c.guessed == 1 ? String(localized: "Read from the ticker’s exchange for 1 holding; a ticker with no exchange counts as US-listed.")
+                              : String(localized: "Read from the ticker’s exchange for \(c.guessed) holdings; a ticker with no exchange counts as US-listed.")
     }
-    public static let footnote = "Worked out on your phone from your holdings. Educational, not investment advice."
+    public static let footnote = String(localized: "Worked out on your phone from your holdings. Educational, not investment advice.")
 }

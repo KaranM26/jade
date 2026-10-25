@@ -109,7 +109,7 @@ public struct MarketAPI: Sendable {
     public func discover(_ watch: [WatchItem]) async throws -> [DiscoverItem] {
         let wl: [[String: String]] = watch.map { ["symbol": $0.symbol.uppercased(), "name": $0.name] }
         guard !wl.isEmpty else { return [] }
-        let items = (try await call("discover", ["watchlist": wl, "lang": "en"])["discover"] as? [Any] ?? []).compactMap(DiscoverItem.init(json:))
+        let items = (try await call("discover", ["watchlist": wl, "lang": L10n.language])["discover"] as? [Any] ?? []).compactMap(DiscoverItem.init(json:))
         guard !items.isEmpty else { throw CloudError.decoding("discover") }
         return items
     }

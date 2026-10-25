@@ -64,8 +64,9 @@ struct DebtsScreen: View {
                         let r = try db.linkingSenders([key], to: d.id); consumed = r.consumed; return r.db
                     }) {
                         linked = preview.count > 0
-                            ? "Linked. \(consumed) past transfer\(consumed == 1 ? "" : "s") totalling \(currency)\(JSNumber.toFixed(preview.total, 2)) added to the debt."
-                            : "Linked. New transfers from this sender will feed the debt automatically."
+                            ? (consumed == 1 ? String(localized: "Linked. 1 past transfer totalling \(currency)\(JSNumber.toFixed(preview.total, 2)) added to the debt.")
+                               : String(localized: "Linked. \(consumed) past transfers totalling \(currency)\(JSNumber.toFixed(preview.total, 2)) added to the debt."))
+                            : String(localized: "Linked. New transfers from this sender will feed the debt automatically.")
                     }
                     load()
                 } onCancel: { linkingTo = nil }
@@ -73,7 +74,7 @@ struct DebtsScreen: View {
             .presentationDetents([.medium, .large])
         }
         .alert(linked ?? "", isPresented: Binding(get: { linked != nil }, set: { if !$0 { linked = nil } })) { Button("OK") { linked = nil } }
-        .alert(adjusting?.repay == true ? "Record a repayment" : (adjusting?.debt.isOwed == true ? "Lent more" : "Borrowed more"),
+        .alert(adjusting?.repay == true ? String(localized: "Record a repayment") : (adjusting?.debt.isOwed == true ? String(localized: "Lent more") : String(localized: "Borrowed more")),
                isPresented: Binding(get: { adjusting != nil }, set: { if !$0 { adjusting = nil } })) {
             // the text lives HERE: @State inside an alert's own subview never reaches Save
             TextField("0.00", text: $amountText)
@@ -106,18 +107,18 @@ struct DebtsScreen: View {
             HStack {
                 Text("TOTAL YOU OWE").font(.jade(size: 12, weight: .semibold)).kerning(0.8).foregroundStyle(Jade.ink3)
                 Spacer()
-                Text(s.count > 0 ? "\(s.count) \(s.count == 1 ? "debt" : "debts")" : "all clear")
+                Text(s.count > 0 ? "\(s.count) \(s.count == 1 ? "debt" : "debts")" : String(localized: "all clear"))
                     .font(.jade(size: 12, weight: .semibold)).foregroundStyle(Jade.onAccent)
                     .padding(.horizontal, 8).padding(.vertical, 3)
                     .background(s.total > 0 ? Jade.negative : Jade.positive, in: Capsule())
             }
             Text(m(s.total)).font(.jade(size: 44, weight: .bold)).monospacedDigit().foregroundStyle(Jade.ink)
-            Text(s.count > 0 ? "pay it down on purpose - send windfalls here first" : "nothing owed right now")
+            Text(s.count > 0 ? String(localized: "pay it down on purpose - send windfalls here first") : String(localized: "nothing owed right now"))
                 .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
-            StatStrip(cells: [StatCell(label: "Owed", value: m(s.total)),
-                              StatCell(label: "Paid down", value: m(s.paidDown), tint: Jade.positive),
-                              StatCell(label: "Debts", value: String(s.count))]
-                      + (o.count > 0 ? [StatCell(label: "Owed to you", value: m(o.total), tint: Jade.positive)] : []))
+            StatStrip(cells: [StatCell(label: String(localized: "Owed"), value: m(s.total)),
+                              StatCell(label: String(localized: "Paid down"), value: m(s.paidDown), tint: Jade.positive),
+                              StatCell(label: String(localized: "Debts"), value: String(s.count))]
+                      + (o.count > 0 ? [StatCell(label: String(localized: "Owed to you"), value: m(o.total), tint: Jade.positive)] : []))
                 .padding(.top, 8)
         }
         .padding(.vertical, 6)
@@ -130,10 +131,10 @@ struct DebtsScreen: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(d.label).font(.jade(size: 16, weight: .semibold)).foregroundStyle(Jade.ink)
-                    Text(d.isOwed ? "Owes you" : "You owe").font(.jade(size: 12)).foregroundStyle(d.isOwed ? Jade.positive : Jade.negative)
+                    Text(d.isOwed ? String(localized: "Owes you") : String(localized: "You owe")).font(.jade(size: 12)).foregroundStyle(d.isOwed ? Jade.positive : Jade.negative)
                 }
                 Spacer()
-                Text(bal <= 0 ? "Cleared" : "\(currency)\(JSNumber.toFixed(bal, 2)) of \(currency)\(JSNumber.toFixed(prin, 2))")
+                Text(bal <= 0 ? String(localized: "Cleared") : String(localized: "\(currency)\(JSNumber.toFixed(bal, 2)) of \(currency)\(JSNumber.toFixed(prin, 2))"))
                     .font(.jade(size: 14).monospacedDigit()).foregroundStyle(Jade.ink2)
             }
             if let note = d.note, !note.isEmpty {
@@ -158,7 +159,7 @@ struct DebtsScreen: View {
             HStack {
                 Button("Repayment") { amountText = ""; adjusting = (d, true) }
                 Spacer()
-                Button(d.isOwed ? "Lent more" : "Borrowed more") { amountText = ""; adjusting = (d, false) }
+                Button(d.isOwed ? String(localized: "Lent more") : String(localized: "Borrowed more")) { amountText = ""; adjusting = (d, false) }
                 Spacer()
                 Button("Remove", role: .destructive) { removing = d }
             }
@@ -249,8 +250,8 @@ struct NewDebtForm: View {
                 }
                 // when linking, the transfers move the balance from HERE: without a starting
                 // figure, a repayment on a debt Jade never saw would clamp at 0 and vanish
-                LabeledContent(linking == nil ? "Owed now (\(currency.trimmingCharacters(in: .whitespaces)))"
-                                              : "Owed before these (\(currency.trimmingCharacters(in: .whitespaces)))") {
+                LabeledContent(linking == nil ? String(localized: "Owed now (\(currency.trimmingCharacters(in: .whitespaces)))")
+                                              : String(localized: "Owed before these (\(currency.trimmingCharacters(in: .whitespaces)))")) {
                     TextField("0.00", text: $amount).multilineTextAlignment(.trailing)
                         #if os(iOS)
                         .keyboardType(.decimalPad)

@@ -16,18 +16,18 @@ public struct ConsentBanner: View {
     public init(consent: Consent) { self.consent = consent }
 
     var title: String {
-        let bank = consent.bank ?? "Your bank"
+        let bank = consent.bank ?? String(localized: "Your bank")
         return consent.state == .expired
-            ? "\(bank) access has run out"
-            : "\(bank) access runs out on \(consent.date)"
+            ? String(localized: "\(bank) access has run out")
+            : String(localized: "\(bank) access runs out on \(consent.date)")
     }
 
     var detail: String {
         consent.state == .expired
-            ? "\(Brand.name) stopped receiving transactions on \(consent.date), so anything since then is missing from the numbers below."
+            ? String(localized: "\(Brand.name) stopped receiving transactions on \(consent.date), so anything since then is missing from the numbers below.")
             // The days are said out loud as well as the date: "the 1st" is a
             // date, "13 days" is how urgent it is.
-            : "\(consent.days) \(consent.days == 1 ? "day" : "days") left. Renewing takes about a minute."
+            : consent.days == 1 ? String(localized: "1 day left. Renewing takes about a minute.") : String(localized: "\(consent.days) days left. Renewing takes about a minute.")
     }
 
     var tint: Color { consent.state == .expired ? Jade.negative : Jade.warn }

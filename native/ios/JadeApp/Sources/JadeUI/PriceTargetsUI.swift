@@ -180,7 +180,7 @@ struct PriceTargetMarker: View {
                 .padding(.horizontal, 7).padding(.vertical, 2)
                 .background(m.kind == .hit ? Jade.positive.opacity(0.14) : Jade.hairline, in: Capsule())
                 .opacity(m.kind == .paused ? 0.7 : 1)
-                .accessibilityLabel(m.kind == .hit ? "Price alert hit" : "Price alert at \(m.text)\(m.kind == .muted ? ", not checked yet" : "")")
+                .accessibilityLabel(m.kind == .hit ? String(localized: "Price alert hit") : (m.kind == .muted ? String(localized: "Price alert at \(m.text), not checked yet") : String(localized: "Price alert at \(m.text)")))
                 .symbolEffect(.pulse, options: .nonRepeating, value: alerts.targets.count)
         }
     }
@@ -242,7 +242,7 @@ struct PriceTargetCards: View {
             Text(c.body).font(.jade(size: 13)).foregroundStyle(Jade.ink2).fixedSize(horizontal: false, vertical: true)
             if !c.note.isEmpty { Text(c.note).font(.jade(size: 12)).foregroundStyle(Jade.ink3) }
             HStack(spacing: 8) {
-                Button { _ = write { try $0.removingTarget(c.id) }; alerts.reload(); note = "Alert removed." } label: { Text("Let it go").frame(maxWidth: .infinity) }
+                Button { _ = write { try $0.removingTarget(c.id) }; alerts.reload(); note = String(localized: "Alert removed.") } label: { Text("Let it go").frame(maxWidth: .infinity) }
                     .buttonStyle(.bordered)
                 Button {
                     var days = c.days
@@ -389,7 +389,7 @@ struct TargetEditorSheet: View {
         #endif
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("Cancel") { onDone(false) } }
-            ToolbarItem(placement: .confirmationAction) { Button(dist.far ? "Save it anyway" : "Save target", action: save).fontWeight(.semibold) }
+            ToolbarItem(placement: .confirmationAction) { Button(dist.far ? String(localized: "Save it anyway") : String(localized: "Save target"), action: save).fontWeight(.semibold) }
         }
         .task { await market.ensure([draft.symbol], api: MarketAPI(client: bank.client)) }   // the cadence line needs the listing's currency
     }
@@ -403,7 +403,7 @@ struct TargetEditorSheet: View {
         case .ok(let price, let days):
             let d = draft
             if write({ try $0.savingTarget(d, price: price, days: days).db }) { alerts.reload(); onDone(true) }
-            else { err = "Could not save the alert." }
+            else { err = String(localized: "Could not save the alert.") }
         }
     }
 }
@@ -412,33 +412,33 @@ struct TargetEditorSheet: View {
 
 /// The ladder's copy: each rung says what it costs in privacy before it can be chosen.
 enum PriceAlertCopy {
-    static var howA: String { "\(Brand.name) checks your targets when you open the app, so an alert arrives then — not the second the price moves." }
-    static var howB: String { "\(Brand.name) checks your targets when you open the app and a few times a day in the background, so an alert can arrive while the app is closed." }
-    static var paused: String { "Watching is paused. Price alerts need live prices, which are part of Max — your targets are kept exactly as you left them and start being checked again the moment it is back." }
+    static var howA: String { String(localized: "\(Brand.name) checks your targets when you open the app, so an alert arrives then — not the second the price moves.") }
+    static var howB: String { String(localized: "\(Brand.name) checks your targets when you open the app and a few times a day in the background, so an alert can arrive while the app is closed.") }
+    static var paused: String { String(localized: "Watching is paused. Price alerts need live prices, which are part of Max — your targets are kept exactly as you left them and start being checked again the moment it is back.") }
     static func name(_ r: PriceTargets.Rung) -> String {
-        switch r { case .a: "When you open \(Brand.name)"; case .b: "While \(Brand.name) is closed"; case .c: "\(Brand.name) pings your device"; case .d: "\(Brand.name) watches on the server" }
+        switch r { case .a: String(localized: "When you open \(Brand.name)"); case .b: String(localized: "While \(Brand.name) is closed"); case .c: String(localized: "\(Brand.name) pings your device"); case .d: String(localized: "\(Brand.name) watches on the server") }
     }
     static func body(_ r: PriceTargets.Rung) -> String {
         switch r {
-        case .a: "Your targets are checked each time you open the app. Slowest, and the only one that needs nothing from anyone."
-        case .b: "Your phone checks in the background a few times a day, so a crossing can reach you without opening the app."
-        case .c: "The server sends a silent ping when the market moves; your device does the checking and decides."
-        case .d: "The server holds your targets and watches them for you. The fastest, and the only one that leaves your device."
+        case .a: String(localized: "Your targets are checked each time you open the app. Slowest, and the only one that needs nothing from anyone.")
+        case .b: String(localized: "Your phone checks in the background a few times a day, so a crossing can reach you without opening the app.")
+        case .c: String(localized: "The server sends a silent ping when the market moves; your device does the checking and decides.")
+        case .d: String(localized: "The server holds your targets and watches them for you. The fastest, and the only one that leaves your device.")
         }
     }
     static func learns(_ r: PriceTargets.Rung) -> String {
         switch r {
-        case .a: "nothing new. A list of public ticker symbols, with no target price and nothing tying it to you."
-        case .b: "nothing new — exactly the same request as above. The checking still happens on your phone."
-        case .c: "that this device wants market wake-ups. Not which symbols, and never a target price."
-        case .d: "the symbols you are watching AND the prices you are waiting for — what you intend to do with your money."
+        case .a: String(localized: "nothing new. A list of public ticker symbols, with no target price and nothing tying it to you.")
+        case .b: String(localized: "nothing new — exactly the same request as above. The checking still happens on your phone.")
+        case .c: String(localized: "that this device wants market wake-ups. Not which symbols, and never a target price.")
+        case .d: String(localized: "the symbols you are watching AND the prices you are waiting for — what you intend to do with your money.")
         }
     }
     static func why(_ b: PriceTargets.RungBlock) -> String {
         switch b {
-        case .noBackground: "Background App Refresh is off for \(Brand.name). Turn it on in iOS Settings → General → Background App Refresh to use this."
-        case .needsEnrollment: "Not available yet. Silent pushes need an Apple developer account \(Brand.name) does not have."
-        case .notBuilt: "Not built, and never switched on for you. If it ever ships it will be its own separate question."
+        case .noBackground: String(localized: "Background App Refresh is off for \(Brand.name). Turn it on in iOS Settings → General → Background App Refresh to use this.")
+        case .needsEnrollment: String(localized: "Not available yet. Silent pushes need an Apple developer account \(Brand.name) does not have.")
+        case .notBuilt: String(localized: "Not built, and never switched on for you. If it ever ships it will be its own separate question.")
         }
     }
 }
@@ -466,15 +466,15 @@ struct LadderSheet: View {
                         Text("Whichever you pick, a crossing is also waiting for you as a card the next time you open \(Brand.name). You can change this any time in Settings.")
                         if let note { Text(note).foregroundStyle(Jade.warn) }
                         else if let perm, perm != .granted, !asking {
-                            Text(perm == .denied ? "Notifications are blocked for \(Brand.name) in your device settings. Alerts still work — a crossing waits as a card the next time you open the app."
-                                 : "Notifications are off, so a crossing will wait as a card until you next open \(Brand.name). Turning them on lets it reach you sooner.")
+                            Text(perm == .denied ? String(localized: "Notifications are blocked for \(Brand.name) in your device settings. Alerts still work — a crossing waits as a card the next time you open the app.")
+                                 : String(localized: "Notifications are off, so a crossing will wait as a card until you next open \(Brand.name). Turning them on lets it reach you sooner."))
                                 .foregroundStyle(Jade.ink2)
                         }
                     }
                 }
                 Section {
                     if let perm, perm == .prompt {
-                        Button { Task { await enable() } } label: { Text(asking ? "Asking…" : "Turn on alerts").frame(maxWidth: .infinity) }
+                        Button { Task { await enable() } } label: { Text(asking ? String(localized: "Asking…") : String(localized: "Turn on alerts")).frame(maxWidth: .infinity) }
                             .buttonStyle(.borderedProminent).disabled(asking)
                         Button("Not now", action: onClose).frame(maxWidth: .infinity)
                     } else {
@@ -523,7 +523,7 @@ struct LadderSheet: View {
         perm = await PriceNotifier.permission()
         asking = false
         if ok { NudgePrefs().master = true; alerts.alertsOn = true; note = nil }   // the web turns the master on here too
-        else { alerts.setRung(.a); note = "No problem. You are on “when you open \(Brand.name)”, which needs no permission at all, and a crossing will be waiting as a card." }
+        else { alerts.setRung(.a); note = String(localized: "No problem. You are on “when you open \(Brand.name)”, which needs no permission at all, and a crossing will be waiting as a card.") }
     }
 }
 

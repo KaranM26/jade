@@ -51,7 +51,7 @@ public enum Plan {
     }
 
     /// The `Ask Jade to plan my month` question, word for word.
-    public static let askQuestion = "Plan my month: using my income, what I have already spent this cycle, my upcoming income and planned expenses, and my debts, how much can I safely spend per week for the rest of the cycle, and what should I do with any income that is landing and with my debt? Show the short maths."
+    public static let askQuestion = String(localized: "Plan my month: using my income, what I have already spent this cycle, my upcoming income and planned expenses, and my debts, how much can I safely spend per week for the rest of the cycle, and what should I do with any income that is landing and with my debt? Show the short maths.")
 
     // MARK: D9 — the pause moment
 

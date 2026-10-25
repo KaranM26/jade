@@ -59,7 +59,7 @@ public enum Savings {
             let all = (r["balance_all"] as? [[String: Any]] ?? []).map { a in
                 (type: a["type"] as? String ?? "?", amount: num(a["amount"]), creditLimit: a["cl"] as? Bool ?? false)
             }
-            return Account(id: id, accountUID: r["account_uid"] as? String, bankName: r["bank_name"] as? String ?? "Bank",
+            return Account(id: id, accountUID: r["account_uid"] as? String, bankName: r["bank_name"] as? String ?? String(localized: "Bank"),
                            accountName: r["account_name"] as? String, ibanMasked: r["iban_masked"] as? String ?? "",
                            isCard: r["account_type"] as? String == "CARD",
                            balance: r["balance"].flatMap { $0 is NSNull ? nil : num($0) },
@@ -89,11 +89,11 @@ public enum Savings {
     /// `treeTier(h)`.
     public struct Tier: Sendable, Equatable { public let key, emoji, title, line: String }
     public static func tier(_ h: Double) -> Tier {
-        if h < 0.10 { return Tier(key: "tree.t1", emoji: "🌱", title: "Just planted", line: "Every euro you keep helps it take root.") }
-        if h < 0.30 { return Tier(key: "tree.t2", emoji: "🌿", title: "Sprouting", line: "It’s finding its footing - keep going.") }
-        if h < 0.55 { return Tier(key: "tree.t3", emoji: "🌳", title: "Growing", line: "Nice roots. Your safety net is taking shape.") }
-        if h < 0.85 { return Tier(key: "tree.t4", emoji: "🌳", title: "Leafing out", line: "Looking healthy - most of your net is here.") }
-        return Tier(key: "tree.t5", emoji: "🌳✨", title: "Thriving", line: "Full canopy - a solid safety net banked.")
+        if h < 0.10 { return Tier(key: "tree.t1", emoji: "🌱", title: String(localized: "Just planted"), line: String(localized: "Every euro you keep helps it take root.")) }
+        if h < 0.30 { return Tier(key: "tree.t2", emoji: "🌿", title: String(localized: "Sprouting"), line: String(localized: "It’s finding its footing - keep going.")) }
+        if h < 0.55 { return Tier(key: "tree.t3", emoji: "🌳", title: String(localized: "Growing"), line: String(localized: "Nice roots. Your safety net is taking shape.")) }
+        if h < 0.85 { return Tier(key: "tree.t4", emoji: "🌳", title: String(localized: "Leafing out"), line: String(localized: "Looking healthy - most of your net is here.")) }
+        return Tier(key: "tree.t5", emoji: "🌳✨", title: String(localized: "Thriving"), line: String(localized: "Full canopy - a solid safety net banked."))
     }
 
     public struct Leaf: Sendable, Equatable { public let dx, dy, rot: Double; public let shade: Int; public let sc: Double }

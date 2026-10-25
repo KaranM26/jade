@@ -157,17 +157,17 @@ struct SavingsScreen: View {
                     ForEach(accounts) { a in
                         Button { showingAccounts = true } label: {
                             row(icon: "building.columns", label: a.bankName,
-                                sub: [a.ibanMasked, a.balanceAt.map { "as of \(day($0))" }, a.adjustment != 0 ? "adjusted" : nil].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "),
+                                sub: [a.ibanMasked, a.balanceAt.map { String(localized: "as of \(day($0))") }, a.adjustment != 0 ? "adjusted" : nil].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "),
                                 amount: a.balance == nil ? "–" : currency + JSNumber.toFixed(a.effective, 2))
                         }
                         .buttonStyle(.plain)
                     }
                     if holdings > 0 {
-                        row(icon: "chart.line.uptrend.xyaxis", label: "Portfolio", sub: "\(holdings) \(holdings == 1 ? "holding" : "holdings")",
+                        row(icon: "chart.line.uptrend.xyaxis", label: String(localized: "Portfolio"), sub: "\(holdings) \(holdings == 1 ? "holding" : "holdings")",
                             amount: currency + JSNumber.toFixed(totals.portfolio, 2))
                     }
                     Button { extraText = totals.extra == 0 ? "" : JSNumber.string(totals.extra); editingExtra = true } label: {
-                        row(icon: "dollarsign.circle", label: "Other savings", sub: "tap to edit · cash, other accounts", amount: currency + JSNumber.toFixed(totals.extra, 2))
+                        row(icon: "dollarsign.circle", label: String(localized: "Other savings"), sub: String(localized: "tap to edit · cash, other accounts"), amount: currency + JSNumber.toFixed(totals.extra, 2))
                     }
                     .buttonStyle(.plain)
                 }
@@ -205,7 +205,7 @@ struct SavingsScreen: View {
                 Text("NET POSITION").font(.jade(size: 12, weight: .semibold)).kerning(0.8).foregroundStyle(Jade.ink3)
                 Spacer()
                 if !accounts.isEmpty, bank.session != nil {
-                    Button(bank.refreshingBalances ? "Updating…" : "Refresh") { Task { await bank.refreshBalances() } }
+                    Button(bank.refreshingBalances ? String(localized: "Updating…") : String(localized: "Refresh")) { Task { await bank.refreshBalances() } }
                         .font(.jade(size: 12, weight: .semibold)).buttonStyle(.borderless)
                         .disabled(bank.refreshingBalances)
                 }
@@ -213,10 +213,10 @@ struct SavingsScreen: View {
             Text(m(totals.total)).font(.jade(size: 44, weight: .bold)).monospacedDigit().foregroundStyle(Jade.ink)
                 .contentTransition(.numericText())
             Text("bank accounts + portfolio + other savings").font(.jade(size: 13)).foregroundStyle(Jade.ink2)
-            StatStrip(cells: [StatCell(label: "Bank", value: m(totals.bank))]
-                      + (holdings > 0 ? [StatCell(label: "Portfolio", value: m(totals.portfolio))] : [])
-                      + (totals.extra != 0 ? [StatCell(label: "Other", value: m(totals.extra))] : [])
-                      + [StatCell(label: "Total", value: m(totals.total))]).padding(.top, 8)
+            StatStrip(cells: [StatCell(label: String(localized: "Bank"), value: m(totals.bank))]
+                      + (holdings > 0 ? [StatCell(label: String(localized: "Portfolio"), value: m(totals.portfolio))] : [])
+                      + (totals.extra != 0 ? [StatCell(label: String(localized: "Other"), value: m(totals.extra))] : [])
+                      + [StatCell(label: String(localized: "Total"), value: m(totals.total))]).padding(.top, 8)
             MoneyTree(h: health.h, grew: grew).frame(maxWidth: .infinity).padding(.top, 10)
             (Text(tier.title).bold() + Text(" - " + tier.line)).font(.jade(size: 13)).foregroundStyle(Jade.ink2)
                 .frame(maxWidth: .infinity).multilineTextAlignment(.center)
@@ -239,12 +239,12 @@ struct SavingsScreen: View {
                 .pickerStyle(.segmented)
             Chart {
                 ForEach(Array(p.grow.enumerated()), id: \.offset) { y, v in
-                    AreaMark(x: .value("Year", y), y: .value("Projected", v)).foregroundStyle(Jade.accent.opacity(0.12))
-                    LineMark(x: .value("Year", y), y: .value("Projected", v), series: .value("Line", "Projected"))
+                    AreaMark(x: .value(String(localized: "Year"), y), y: .value(String(localized: "Projected"), v)).foregroundStyle(Jade.accent.opacity(0.12))
+                    LineMark(x: .value(String(localized: "Year"), y), y: .value(String(localized: "Projected"), v), series: .value(String(localized: "Line"), String(localized: "Projected")))
                         .foregroundStyle(Jade.accent).interpolationMethod(.catmullRom)
                 }
                 ForEach(Array(p.flat.enumerated()), id: \.offset) { y, v in
-                    LineMark(x: .value("Year", y), y: .value("Contributions only", v), series: .value("Line", "Contributions only"))
+                    LineMark(x: .value(String(localized: "Year"), y), y: .value(String(localized: "Contributions only"), v), series: .value(String(localized: "Line"), String(localized: "Contributions only")))
                         .foregroundStyle(Jade.ink3).lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
                 }
             }
@@ -265,9 +265,9 @@ struct SavingsScreen: View {
     }
 
     func summary(_ p: Savings.Projection) -> AttributedString {
-        let tail = p.growth >= 0 ? "\(grouped(p.growth)) of that is growth, not contributions."
-                                 : "That is \(grouped(-p.growth)) less than you put in."
-        let md = "Saving **\(currency)\(JSNumber.toFixed(p.monthly, 0))/month** at \(JSNumber.string(p.rate))% from today's **\(m(totals.total))** grows to **\(grouped(p.end))** in \(p.years) years. \(tail)"
+        let tail = p.growth >= 0 ? String(localized: "\(grouped(p.growth)) of that is growth, not contributions.")
+                                 : String(localized: "That is \(grouped(-p.growth)) less than you put in.")
+        let md = String(localized: "Saving **\(currency)\(JSNumber.toFixed(p.monthly, 0))/month** at \(JSNumber.string(p.rate))% from today's **\(m(totals.total))** grows to **\(grouped(p.end))** in \(p.years) years. \(tail)")
         return (try? AttributedString(markdown: md)) ?? AttributedString(md)
     }
 
@@ -341,7 +341,7 @@ struct AccountsSheet: View {
                                 .font(.jade(size: 15, weight: .semibold)).monospacedDigit()
                                 .foregroundStyle(a.effective < 0 ? Jade.negative : Jade.ink)
                         }
-                        Text((a.balanceAt.map { "as of \(String($0.prefix(10)))" } ?? "never refreshed") + (a.balanceType.map { " · using \($0)" } ?? ""))
+                        Text((a.balanceAt.map { String(localized: "as of \(String($0.prefix(10)))") } ?? String(localized: "never refreshed")) + (a.balanceType.map { " · using \($0)" } ?? ""))
                             .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
                         if !a.reported.isEmpty {
                             a.reported.reduce(Text("bank reports: ")) { acc, r in
@@ -354,7 +354,7 @@ struct AccountsSheet: View {
                         if a.adjustment != 0 {
                             Text("−\(currency)\(JSNumber.toFixed(a.adjustment, 2)) your adjustment (drawing frame)").font(.jade(size: 11.5)).foregroundStyle(Jade.warn)
                         }
-                        Button(a.adjustment != 0 ? "Edit adjustment" : "Add adjustment") {
+                        Button(a.adjustment != 0 ? String(localized: "Edit adjustment") : String(localized: "Add adjustment")) {
                             adjText = a.adjustment == 0 ? "" : JSNumber.string(a.adjustment); adjusting = a
                         }
                         .font(.jade(size: 13, weight: .semibold)).buttonStyle(.borderless)
@@ -381,7 +381,7 @@ struct AccountsSheet: View {
             ToolbarItem(placement: .cancellationAction) { Button("Close", action: onClose) }
             if bank.session != nil {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(bank.refreshingBalances ? "Updating…" : "Refresh now") { Task { await bank.refreshBalances(); load() } }
+                    Button(bank.refreshingBalances ? String(localized: "Updating…") : String(localized: "Refresh now")) { Task { await bank.refreshBalances(); load() } }
                         .disabled(bank.refreshingBalances)
                 }
             }

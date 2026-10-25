@@ -75,10 +75,10 @@ public final class KeychainSessionStore: SessionStore, @unchecked Sendable {
         let status = SecItemCopyMatching(query as CFDictionary, &out)
         if status == errSecItemNotFound { return nil }
         guard status == errSecSuccess, let data = out as? Data else {
-            throw CloudError.network("keychain load failed (\(status))")
+            throw CloudError.network(String(localized: "keychain load failed (\(status))"))
         }
         do { return try JSONDecoder().decode(CloudSession.self, from: data) }
-        catch { throw CloudError.decoding("stored session: \(error)") }
+        catch { throw CloudError.decoding(String(localized: "stored session: \(error)")) }
     }
 
     public func save(_ s: CloudSession) throws {
@@ -93,7 +93,7 @@ public final class KeychainSessionStore: SessionStore, @unchecked Sendable {
         add[kSecValueData as String] = data
         add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
         let status = SecItemAdd(add as CFDictionary, nil)
-        guard status == errSecSuccess else { throw CloudError.network("keychain save failed (\(status))") }
+        guard status == errSecSuccess else { throw CloudError.network(String(localized: "keychain save failed (\(status))")) }
     }
 
     public func clear() throws {
@@ -212,7 +212,7 @@ public actor CloudClient {
             req = try tokenRequest(grantType: "pkce", body: ["auth_code": code, "code_verifier": verifier])
         } else if let r = f["refresh_token"], !r.isEmpty {
             req = try tokenRequest(grantType: "refresh_token", body: ["refresh_token": r])
-        } else { throw CloudError.auth("Sign-in returned no session.") }
+        } else { throw CloudError.auth(String(localized: "Sign-in returned no session.")) }
         let (data, http) = try await send(req)
         let s = try decodeSession(data: data, http: http)
         cachedSession = s
@@ -268,7 +268,7 @@ public actor CloudClient {
         return data
     }
 
-    static let demoNote = "Signing in is off in the demo. Leave the demo first."
+    static let demoNote = String(localized: "Signing in is off in the demo. Leave the demo first.")
 
     // MARK: - GoTrue plumbing
 
@@ -316,7 +316,7 @@ public actor CloudClient {
     private func send(_ req: URLRequest) async throws -> (Data, HTTPURLResponse) {
         do {
             let (data, resp) = try await session.data(for: req)
-            guard let http = resp as? HTTPURLResponse else { throw CloudError.network("no HTTP response") }
+            guard let http = resp as? HTTPURLResponse else { throw CloudError.network(String(localized: "no HTTP response")) }
             return (data, http)
         } catch let e as CloudError { throw e }
         catch { throw CloudError.network(error.localizedDescription) }
@@ -339,8 +339,8 @@ public actor CloudClient {
     }
 
     private func authErrorMessage(_ data: Data) -> String {
-        guard let e = try? JSONDecoder().decode(GoTrueAuthError.self, from: data) else { return "Sign-in failed" }
-        return e.error_description ?? e.msg ?? e.error ?? "Sign-in failed"
+        guard let e = try? JSONDecoder().decode(GoTrueAuthError.self, from: data) else { return String(localized: "Sign-in failed") }
+        return e.error_description ?? e.msg ?? e.error ?? String(localized: "Sign-in failed")
     }
 
     /// Decodes a GoTrue token response, or throws `.auth` for the two 400/401
@@ -354,8 +354,8 @@ public actor CloudClient {
         }
         let body: GoTrueTokenResponse
         do { body = try JSONDecoder().decode(GoTrueTokenResponse.self, from: data) }
-        catch { throw CloudError.decoding("token response: \(error)") }
-        guard let user = body.user else { throw CloudError.decoding("token response missing user") }
+        catch { throw CloudError.decoding(String(localized: "token response: \(error)")) }
+        guard let user = body.user else { throw CloudError.decoding(String(localized: "token response missing user")) }
         let expiresAt: Date
         if let at = body.expires_at { expiresAt = Date(timeIntervalSince1970: at) }
         else if let inSec = body.expires_in { expiresAt = now().addingTimeInterval(inSec) }
@@ -368,10 +368,10 @@ public actor CloudClient {
 /// index.html's `PW_RULES`: the four ticks under the password field on sign-up.
 public enum PasswordRules {
     public static let all: [(label: String, test: @Sendable (String) -> Bool)] = [
-        ("At least 8 characters", { $0.utf16.count >= 8 }),   // JS length counts UTF-16 units
-        ("One capital letter", { $0.range(of: "[A-Z]", options: .regularExpression) != nil }),
-        ("One lowercase letter", { $0.range(of: "[a-z]", options: .regularExpression) != nil }),
-        ("One number", { $0.range(of: "[0-9]", options: .regularExpression) != nil }),
+        (String(localized: "At least 8 characters"), { $0.utf16.count >= 8 }),   // JS length counts UTF-16 units
+        (String(localized: "One capital letter"), { $0.range(of: "[A-Z]", options: .regularExpression) != nil }),
+        (String(localized: "One lowercase letter"), { $0.range(of: "[a-z]", options: .regularExpression) != nil }),
+        (String(localized: "One number"), { $0.range(of: "[0-9]", options: .regularExpression) != nil }),
     ]
     public static func ok(_ p: String) -> Bool { all.allSatisfy { $0.test(p) } }
 }

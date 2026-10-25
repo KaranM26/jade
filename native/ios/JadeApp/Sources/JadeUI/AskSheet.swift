@@ -33,7 +33,7 @@ struct AskSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             if model.needsSignIn {
-                SignInForm(footer: "\(Brand.name) answers through your \(Brand.name) account. It receives a summary of your numbers with each question, never your transactions, and nothing is stored.") { e, p in
+                SignInForm(footer: String(localized: "\(Brand.name) answers through your \(Brand.name) account. It receives a summary of your numbers with each question, never your transactions, and nothing is stored.")) { e, p in
                     await model.signIn(email: e, password: p)
                 }
             } else {
@@ -54,7 +54,7 @@ struct AskSheet: View {
         #endif
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button(model.needsSignIn ? "Cancel" : "Close") { model.needsSignIn ? model.cancelSignIn() : onClose() }
+                Button(model.needsSignIn ? String(localized: "Cancel") : String(localized: "Close")) { model.needsSignIn ? model.cancelSignIn() : onClose() }
             }
             if !model.needsSignIn && !model.messages.isEmpty {
                 ToolbarItem(placement: .primaryAction) {
@@ -106,7 +106,7 @@ struct AskSheet: View {
                     .padding(.horizontal, 12).padding(.vertical, 9)
                     .background(Jade.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 // The button names the route BEFORE anything is spent (§3).
-                Button(model.route == .ask ? "Ask \(Brand.name)" : "Search", action: model.submit)
+                Button(model.route == .ask ? String(localized: "Ask \(Brand.name)") : String(localized: "Search"), action: model.submit)
                     .font(.jade(size: 14, weight: .semibold))
                     .foregroundStyle(model.route == .empty ? Jade.ink3 : Jade.accent)
                     .disabled(model.route == .empty || model.inflight)
@@ -127,7 +127,7 @@ private struct EmptyStateView: View {
         VStack(alignment: .leading, spacing: 18) {
             Text(state.opener).font(.jade(size: 17, weight: .semibold)).foregroundStyle(Jade.ink)
             if !state.questions.isEmpty {
-                Group_(title: "Ask", items: state.questions, icon: "questionmark.bubble", onPick: onPick)
+                Group_(title: String(localized: "Ask"), items: state.questions, icon: "questionmark.bubble", onPick: onPick)
             }
             if !state.tasks.isEmpty {
                 Group_(title: "Do", items: state.tasks, icon: "wand.and.stars", onPick: onPick)
@@ -170,7 +170,7 @@ private struct SearchResults: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text(rows.isEmpty ? "Nothing matches “\(query)”." : "\(rows.count) for “\(query)”")
+                Text(rows.isEmpty ? String(localized: "Nothing matches “\(query)”.") : String(localized: "\(rows.count) for “\(query)”"))
                     .font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
                 Spacer()
                 Button("Clear", action: onBack).font(.jade(size: 13))
@@ -227,7 +227,7 @@ private struct Bubble: View {
                     if canUndo && diff.status == "applied" {
                         Button("Undo", action: onUndo).font(.jade(size: 13, weight: .semibold)).foregroundStyle(Jade.accent)
                     } else {
-                        Text(diff.status == "reverted" ? "Reverted" : "Undo no longer available")
+                        Text(diff.status == "reverted" ? String(localized: "Reverted") : String(localized: "Undo no longer available"))
                             .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
                     }
                 }
@@ -264,7 +264,7 @@ struct ChatsScreen: View {
                     }
                 }
                 Section {
-                    NavigationLink("Changes by \(Brand.name)") { ChangesScreen(revision: revision) }
+                    NavigationLink(String(localized: "Changes by \(Brand.name)")) { ChangesScreen(revision: revision) }
                 }
             }
             .listRowBackground(Jade.surface)

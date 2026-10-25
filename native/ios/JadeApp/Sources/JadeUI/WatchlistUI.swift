@@ -37,7 +37,7 @@ struct WatchlistScreen: View {
                         // live prices are Max; with no paywall on the phone yet, other tiers don't see the button
                         if MarketCache.enabled, !items.isEmpty {
                             Button { Task { await refresh() } } label: {
-                                Label(refreshing ? "Updating…" : "Refresh prices", systemImage: "arrow.clockwise").frame(maxWidth: .infinity)
+                                Label(refreshing ? String(localized: "Updating…") : String(localized: "Refresh prices"), systemImage: "arrow.clockwise").frame(maxWidth: .infinity)
                             }
                             .buttonStyle(.bordered).disabled(refreshing)
                         }
@@ -121,7 +121,7 @@ struct WatchlistScreen: View {
                 }
             }
             Text(items.isEmpty ? "–" : "\(items.count)").font(.jade(size: 44, weight: .bold)).monospacedDigit().foregroundStyle(Jade.ink)
-            Text(items.isEmpty ? "your research radar - add something to follow" : "instruments on your research radar")
+            Text(items.isEmpty ? String(localized: "your research radar - add something to follow") : String(localized: "instruments on your research radar"))
                 .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
         }
         .padding(.vertical, 6)
@@ -182,13 +182,13 @@ struct WatchlistScreen: View {
         do {
             let q = try await api.quotes(items.map(\.symbol))
             market.quotes.merge(q) { _, new in new }
-            if q.isEmpty { note = "Could not fetch live prices right now. These symbols may not be covered." }
+            if q.isEmpty { note = String(localized: "Could not fetch live prices right now. These symbols may not be covered.") }
         } catch CloudError.gate {
-            note = "Live prices are part of Max."
+            note = String(localized: "Live prices are part of Max.")
         } catch CloudError.notSignedIn {
-            note = "Sign in (Settings → Banks) to fetch live prices."
+            note = String(localized: "Sign in (Settings → Banks) to fetch live prices.")
         } catch {
-            note = "Could not fetch live prices right now."
+            note = String(localized: "Could not fetch live prices right now.")
         }
     }
 }
@@ -248,15 +248,15 @@ struct WatchForm: View {
             .listRowBackground(Jade.surface)
         }
         .jadeList()
-        .navigationTitle(item == nil ? "Add to watchlist" : item!.symbol)
+        .navigationTitle(item == nil ? String(localized: "Add to watchlist") : item!.symbol)
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onCancel) }
             ToolbarItem(placement: .confirmationAction) {
-                Button(item == nil ? "Add" : "Save") {
-                    guard !symbol.trimmingCharacters(in: .whitespaces).isEmpty else { error = "Symbol is required"; return }
+                Button(item == nil ? String(localized: "Add") : String(localized: "Save")) {
+                    guard !symbol.trimmingCharacters(in: .whitespaces).isEmpty else { error = String(localized: "Symbol is required"); return }
                     onSave(symbol, name, note)
                 }
             }
@@ -270,6 +270,6 @@ struct StockSearchable: ViewModifier {
     let enabled: Bool
     @Binding var query: String
     func body(content: Content) -> some View {
-        if enabled { content.searchable(text: $query, prompt: "Search stocks and ETFs") } else { content }
+        if enabled { content.searchable(text: $query, prompt: String(localized: "Search stocks and ETFs")) } else { content }
     }
 }

@@ -71,9 +71,9 @@ struct SubscriptionsScreen: View {
                 Text("/mo").font(.jade(size: 16, weight: .semibold)).foregroundStyle(Jade.ink2)
             }
             Text("\(whole(total * 12)) a year across your recurring payments").font(.jade(size: 13)).foregroundStyle(Jade.ink2)
-            StatStrip(cells: [StatCell(label: "Per month", value: whole(total)),
-                              StatCell(label: "Per year", value: whole(total * 12)),
-                              StatCell(label: "Active", value: String(subs.count))]).padding(.top, 8)
+            StatStrip(cells: [StatCell(label: String(localized: "Per month"), value: whole(total)),
+                              StatCell(label: String(localized: "Per year"), value: whole(total * 12)),
+                              StatCell(label: String(localized: "Active"), value: String(subs.count))]).padding(.top, 8)
         }
         .padding(.vertical, 6)
         .accessibilityElement(children: .combine)
@@ -91,7 +91,7 @@ struct SubscriptionsScreen: View {
                             .padding(.horizontal, 6).padding(.vertical, 2).background(Jade.warn.opacity(0.14), in: Capsule())
                     }
                 }
-                Text("\(s.count) \(s.count == 1 ? "charge" : "charges") across \(s.months) \(s.months == 1 ? "month" : "months") · last \(last)")
+                Text("\(s.count == 1 ? String(localized: "1 charge") : String(localized: "\(s.count) charges")) across \(s.months == 1 ? String(localized: "1 month") : String(localized: "\(s.months) months")) · last \(last)")
                     .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
             }
             Spacer()

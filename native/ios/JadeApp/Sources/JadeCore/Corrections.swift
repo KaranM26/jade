@@ -61,7 +61,7 @@ public enum Corrections {
         var g: [String: (label: String, count: Int, total: Double, cats: [String], tally: [String: Int], allExcluded: Bool)] = [:]
         for t in transactions {
             let k = key(t.merchant)
-            if g[k] == nil { order.append(k); g[k] = (t.merchant.isEmpty ? "Unknown" : t.merchant, 0, 0, [], [:], true) }
+            if g[k] == nil { order.append(k); g[k] = (t.merchant.isEmpty ? String(localized: "Unknown") : t.merchant, 0, 0, [], [:], true) }
             let c = t.category
             g[k]!.count += 1; g[k]!.total += abs(t.amount)
             if g[k]!.tally[c] == nil { g[k]!.cats.append(c) }
@@ -93,7 +93,7 @@ public enum Corrections {
         var order: [String] = [], groups: [String: (label: String, count: Int, total: Double)] = [:]
         for t in rows {
             let k = key(t.merchant)
-            if groups[k] == nil { order.append(k); groups[k] = (t.merchant.isEmpty ? "Unknown" : t.merchant, 0, 0) }
+            if groups[k] == nil { order.append(k); groups[k] = (t.merchant.isEmpty ? String(localized: "Unknown") : t.merchant, 0, 0) }
             groups[k]!.count += 1; groups[k]!.total += abs(t.amount)
         }
         let by = order.map { Group(key: $0, label: groups[$0]!.label, count: groups[$0]!.count, total: groups[$0]!.total) }

@@ -70,7 +70,7 @@ struct CategoryPicker: View {
                     Text("Applies to every transaction from this merchant, now and in future imports.")
                 }
                 Section {
-                    Button(excluded ? "Count these again" : "Don’t count these", action: onToggleExcluded)
+                    Button(excluded ? String(localized: "Count these again") : String(localized: "Don’t count these"), action: onToggleExcluded)
                         .font(.jade(size: 16, weight: .medium)).foregroundStyle(excluded ? Jade.accent : Jade.warn)
                 }
             }
@@ -113,7 +113,7 @@ struct ReviewSheet: View {
                             HStack {
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(g.label).font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink).lineLimit(1)
-                                    Text("\(g.count) transaction\(g.count == 1 ? "" : "s") · \(cur)\(JSNumber.toFixed(g.total, 2))")
+                                    Text(g.count == 1 ? String(localized: "1 transaction · \(cur)\(JSNumber.toFixed(g.total, 2))") : String(localized: "\(g.count) transactions · \(cur)\(JSNumber.toFixed(g.total, 2))"))
                                         .font(.jade(size: 12.5).monospacedDigit()).foregroundStyle(Jade.ink3)
                                 }
                                 Spacer()
@@ -145,7 +145,7 @@ struct ReviewSheet: View {
                             converting = true
                             Task { await onFixCurrencies(); converting = false }
                         } label: {
-                            Label(converting ? "Converting…" : "Fix foreign-currency amounts", systemImage: "arrow.triangle.2.circlepath")
+                            Label(converting ? String(localized: "Converting…") : String(localized: "Fix foreign-currency amounts"), systemImage: "arrow.triangle.2.circlepath")
                                 .font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.accent)
                         }
                         .disabled(converting)
@@ -228,11 +228,11 @@ struct FindEditScreen: View {
                     }
                 } header: {
                     HStack {
-                        Text(selection.isEmpty ? "\(shown.count) shown · select rows to edit" : "\(selection.count) of \(shown.count) selected")
+                        Text(selection.isEmpty ? String(localized: "\(shown.count) shown · select rows to edit") : String(localized: "\(selection.count) of \(shown.count) selected"))
                         Spacer()
                         // `manageSelectAll`: every row the search is showing, or none
                         let all = !shown.isEmpty && shown.allSatisfy { selection.contains($0.id) }
-                        Button(all ? "Deselect all" : "Select all shown") { selection = all ? [] : Set(shown.map(\.id)) }
+                        Button(all ? String(localized: "Deselect all") : String(localized: "Select all shown")) { selection = all ? [] : Set(shown.map(\.id)) }
                             .font(.jade(size: 13, weight: .semibold)).textCase(nil)
                             .disabled(shown.isEmpty)
                     }
@@ -244,7 +244,7 @@ struct FindEditScreen: View {
         #if os(iOS)
         .environment(\.editMode, .constant(.active))
         #endif
-        .searchable(text: $query, prompt: "Search merchant or category")
+        .searchable(text: $query, prompt: String(localized: "Search merchant or category"))
         .navigationTitle("Find & edit")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
@@ -252,7 +252,7 @@ struct FindEditScreen: View {
         .toolbar {
             ToolbarItem(placement: .confirmationAction) { Button("Done", action: onClose) }
             ToolbarItem(placement: .cancellationAction) {
-                NavigationLink("By merchant") { MerchantsReview(revision: revision, onPick: onPickMerchant, onToggle: onToggleMerchant) }
+                NavigationLink(String(localized: "By merchant")) { MerchantsReview(revision: revision, onPick: onPickMerchant, onToggle: onToggleMerchant) }
             }
             #if os(iOS)
             ToolbarItemGroup(placement: .bottomBar) {
@@ -285,7 +285,7 @@ struct FindEditScreen: View {
                              credit: t.amount < 0 ? (t.kind.flatMap(CreditKind.init(rawValue:)) ?? .refund) : nil)
                      }
                    + db.incomes.map { e in
-                        Item(id: e.id, name: e.label ?? "Income", date: e.date, amount: abs(e.amount), category: nil, excluded: e.excluded == true,
+                        Item(id: e.id, name: e.label ?? String(localized: "Income"), date: e.date, amount: abs(e.amount), category: nil, excluded: e.excluded == true,
                              credit: e.kind.flatMap(CreditKind.init(rawValue:)) ?? .income)
                      })
                 .sorted { $0.date > $1.date }
@@ -345,7 +345,7 @@ struct MerchantsReview: View {
             .listRowBackground(Jade.surface)
         }
         .jadeList()
-        .searchable(text: $query, prompt: "Search merchant or category")
+        .searchable(text: $query, prompt: String(localized: "Search merchant or category"))
         .navigationTitle("By merchant")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)

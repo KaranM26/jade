@@ -222,7 +222,7 @@ public enum PriceTargets {
         "cleanedOther": "{n} price alerts were removed along with the symbols they were watching.",
     ]
     static func t(_ key: String, _ vars: [String: String] = [:]) -> String {
-        vars.reduce(templates[key]!) { $0.replacingOccurrences(of: "{\($1.key)}", with: $1.value) }
+        vars.reduce(L10n.web(["cleanedOne": "pt.cleaned.one", "cleanedOther": "pt.cleaned.other"][key] ?? "pt." + key, english: templates[key]!)) { $0.replacingOccurrences(of: "{\($1.key)}", with: $1.value) }
     }
     static func money(_ v: Double) -> String { "$" + JSNumber.toFixed(v, 2) }   // the web's INVCUR + toFixed(2)
 
@@ -243,6 +243,12 @@ public enum PriceTargets {
         let d = jsRound((ms - now) / 60000)
         func rel(_ v: Double, _ unit: String) -> String {
             let n = Int(v)
+            if L10n.isGerman {   // the web's Intl.RelativeTimeFormat in German: "vor 5 Minuten", "gestern"
+                let f = RelativeDateTimeFormatter(); f.locale = Locale(identifier: "de-AT"); f.dateTimeStyle = .named
+                // the unit is decided above, as on the web; the formatter must not pick its own
+                let c = unit == "minute" ? DateComponents(minute: n) : unit == "hour" ? DateComponents(hour: n) : DateComponents(day: n)
+                return f.localizedString(from: c)
+            }
             if unit == "day" { if n == -1 { return "yesterday" }; if n == 1 { return "tomorrow" }; if n == 0 { return "today" } }
             if n == 0 { return "this \(unit)" }
             let u = abs(n) == 1 ? unit : unit + "s"

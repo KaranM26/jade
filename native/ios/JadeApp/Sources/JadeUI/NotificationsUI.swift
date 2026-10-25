@@ -45,7 +45,7 @@ enum NudgeScheduler {
         if !ok { ok = await PriceNotifier.request() }
         guard ok else { return false }
         let content = UNMutableNotificationContent()
-        content.title = Brand.name; content.body = "Nudges are on — you’ll hear from \(Brand.name) at the right moments."
+        content.title = Brand.name; content.body = String(localized: "Nudges are on — you’ll hear from \(Brand.name) at the right moments.")
         content.sound = .default
         return (try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "jade-test",
             content: content, trigger: UNTimeIntervalNotificationTrigger(timeInterval: 1.2, repeats: false)))) != nil
@@ -99,7 +99,7 @@ struct NotificationsSettingsScreen: View {
                 }
                 .disabled(!master)
                 Section {
-                    NavigationLink("Price alerts") { PriceAlertsSettingsScreen(bank: bank, write: write) }
+                    NavigationLink(String(localized: "Price alerts")) { PriceAlertsSettingsScreen(bank: bank, write: write) }
                 } footer: {
                     Text("When a stock or ETF you follow hits a price you set. Their own switch: turning them off leaves the nudges above on.")
                 }
@@ -121,7 +121,7 @@ struct NotificationsSettingsScreen: View {
                     Button("Send a test notification") { Task { test = await NudgeScheduler.sendTest() } }
                 } footer: {
                     if let test {
-                        Text(test ? "Sent — check your notifications." : "Couldn’t send. Check notification permissions in your device settings.")
+                        Text(test ? String(localized: "Sent — check your notifications.") : String(localized: "Couldn’t send. Check notification permissions in your device settings."))
                             .foregroundStyle(test ? Jade.positive : Jade.negative)
                     }
                 }

@@ -20,7 +20,7 @@ const corsHeaders = {
 
 const CATS = ["eating_out", "groceries", "shopping", "travel", "fitness", "gaming", "gifting"];
 // hard server-side blocklist: never a gamble, never alcohol framed as a reward
-const BLOCKED = /casino|lotto|lottery|\bbet\b|betting|gambl|poker|slot machine|wine|beer|prosecco|spritz|cocktail|vodka|whisk|schnaps|aperol|drinks?\b/i;
+const BLOCKED = /casino|lotto|lottery|\bbet\b|betting|gambl|poker|slot machine|wine|beer|prosecco|spritz|cocktail|vodka|whisk|schnaps|aperol|drinks?\b|wein|bier|sekt|likör|glücksspiel|wetten?\b|spielautomat|getränk/i;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {

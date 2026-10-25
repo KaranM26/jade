@@ -184,9 +184,9 @@ public enum Portfolio {
         var arr = secs.enumerated().sorted { $0.element.1 != $1.element.1 ? $0.element.1 > $1.element.1 : $0.offset < $1.offset }.map(\.element)
         if arr.count > 7 { other = arr[7...].reduce(0) { $0 + $1.1 }; arr = Array(arr.prefix(7)) }
         var out = arr.enumerated().map { (label: $0.element.0, value: $0.element.1, slot: Bucket.Slot.sector($0.offset + 1)) }
-        if other > 0 { out.append(("Other", other, .sector(8))) }
+        if other > 0 { out.append((String(localized: "Other"), other, .sector(8))) }
         if etf > 0 { out.append(("ETFs", etf, .etf)) }
-        if nc > 0 { out.append(("Unclassified", nc, .unclassified)) }
+        if nc > 0 { out.append((String(localized: "Unclassified"), nc, .unclassified)) }
         return Split(buckets: out.map { Bucket(label: $0.label, value: $0.value, pct: total > 0 ? $0.value / total * 100 : 0, slot: $0.slot) },
                      total: total, n: n, classified: classified)
     }
@@ -269,8 +269,8 @@ public enum Portfolio {
         case fill, futureDate
         public var message: String {
             switch self {
-            case .fill: "Please fill symbol, quantity and buy price"
-            case .futureDate: "A purchase date in the future is not a holding. Pick today or earlier."
+            case .fill: String(localized: "Please fill symbol, quantity and buy price")
+            case .futureDate: String(localized: "A purchase date in the future is not a holding. Pick today or earlier.")
             }
         }
     }
@@ -283,12 +283,12 @@ public enum PortfolioCopy {
     /// "+3.0%" / "−3.0%" (a real minus sign), as the return bars print a return.
     public static func pct(_ v: Double) -> String { (v >= 0 ? "+" : "−") + JSNumber.toFixed(abs(v), 1) + "%" }
     /// `pf.returns.ref`.
-    public static func barsRef(_ total: Double) -> String { "Whole portfolio: \(pct(total))" }
+    public static func barsRef(_ total: Double) -> String { String(localized: "Whole portfolio: \(pct(total))") }
     /// `pf.returns.verdict` when the best holding is up. When every holding is down the web
     /// still says the least-bad one "is doing the most work"; here it has held up best.
     public static func barsVerdict(_ b: Portfolio.Bars) -> String {
-        b.best.plp >= 0 ? "\(b.best.symbol) is doing the most work at \(pct(b.best.plp))."
-                        : "\(b.best.symbol) has held up best at \(pct(b.best.plp))."
+        b.best.plp >= 0 ? String(localized: "\(b.best.symbol) is doing the most work at \(pct(b.best.plp)).")
+                        : String(localized: "\(b.best.symbol) has held up best at \(pct(b.best.plp)).")
     }
 }
 

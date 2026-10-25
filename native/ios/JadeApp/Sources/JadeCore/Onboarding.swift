@@ -122,14 +122,14 @@ public enum Onboarding {
 
     /// `COUNTRIES`, in the web's order.
     public static let countries: [(code: String, name: String)] = [
-        ("AT", "Austria"), ("BE", "Belgium"), ("BG", "Bulgaria"), ("HR", "Croatia"), ("CY", "Cyprus"),
-        ("CZ", "Czechia"), ("DK", "Denmark"), ("EE", "Estonia"), ("FI", "Finland"), ("FR", "France"),
-        ("DE", "Germany"), ("GR", "Greece"), ("HU", "Hungary"), ("IS", "Iceland"), ("IE", "Ireland"),
-        ("IT", "Italy"), ("LV", "Latvia"), ("LI", "Liechtenstein"), ("LT", "Lithuania"), ("LU", "Luxembourg"),
-        ("MT", "Malta"), ("NL", "Netherlands"), ("NO", "Norway"), ("PL", "Poland"), ("PT", "Portugal"),
-        ("RO", "Romania"), ("SK", "Slovakia"), ("SI", "Slovenia"), ("ES", "Spain"), ("SE", "Sweden"),
-        ("GB", "United Kingdom"), ("CH", "Switzerland"), ("US", "United States"), ("CA", "Canada"),
-        ("AU", "Australia"), ("IN", "India"), ("OTHER", "Other"),
+        ("AT", String(localized: "Austria")), ("BE", String(localized: "Belgium")), ("BG", String(localized: "Bulgaria")), ("HR", String(localized: "Croatia")), ("CY", String(localized: "Cyprus")),
+        ("CZ", String(localized: "Czechia")), ("DK", String(localized: "Denmark")), ("EE", String(localized: "Estonia")), ("FI", String(localized: "Finland")), ("FR", String(localized: "France")),
+        ("DE", String(localized: "Germany")), ("GR", String(localized: "Greece")), ("HU", String(localized: "Hungary")), ("IS", String(localized: "Iceland")), ("IE", String(localized: "Ireland")),
+        ("IT", String(localized: "Italy")), ("LV", String(localized: "Latvia")), ("LI", String(localized: "Liechtenstein")), ("LT", String(localized: "Lithuania")), ("LU", String(localized: "Luxembourg")),
+        ("MT", String(localized: "Malta")), ("NL", String(localized: "Netherlands")), ("NO", String(localized: "Norway")), ("PL", String(localized: "Poland")), ("PT", String(localized: "Portugal")),
+        ("RO", String(localized: "Romania")), ("SK", String(localized: "Slovakia")), ("SI", String(localized: "Slovenia")), ("ES", String(localized: "Spain")), ("SE", String(localized: "Sweden")),
+        ("GB", String(localized: "United Kingdom")), ("CH", String(localized: "Switzerland")), ("US", String(localized: "United States")), ("CA", String(localized: "Canada")),
+        ("AU", String(localized: "Australia")), ("IN", String(localized: "India")), ("OTHER", String(localized: "Other")),
     ]
 
     /// JavaScript's `Math.round`: halves go up, toward +∞ (Swift's `.rounded()` goes away from zero).
@@ -142,10 +142,10 @@ public enum Onboarding {
 public enum Concierge {
     /// `ONB_SITUATIONS` with `onb.sit.*`.
     public static let situations: [(key: String, label: String)] = [
-        ("control", "Just want to stop leaking money"), ("save", "Saving for something specific"),
-        ("debt", "Getting out from under debt"), ("invest", "Ready to start investing"),
+        ("control", String(localized: "Just want to stop leaking money")), ("save", String(localized: "Saving for something specific")),
+        ("debt", String(localized: "Getting out from under debt")), ("invest", String(localized: "Ready to start investing")),
     ]
-    public static let question = "In two warm, encouraging sentences, reflect on my situation and reassure me about getting started. Plain text only, no lists, no advice, and no numbers I did not give you."
+    public static let question = String(localized: "In two warm, encouraging sentences, reflect on my situation and reassure me about getting started. Plain text only, no lists, no advice, and no numbers I did not give you.")
     /// The web waits nine seconds, then falls back.
     public static let timeout: TimeInterval = 9
 
@@ -170,10 +170,10 @@ public enum Concierge {
         return messages[k]!
     }
     static let messages = [
-        "tight": "Stability-first: budget to your income, watch subscriptions and groceries for leaks, and track what you owe. Investing stays off until you are steady.",
-        "saving": "Saving mode: your balances and a steady-saving projection are on, with a small monthly save target set.",
-        "investing": "Growth mode: savings plus a manual investment tracker and watchlist are on. Tracking only, never advice.",
-        "simple": "A simple start: your plan and a subscriptions audit are on. Add more from Settings any time.",
+        "tight": String(localized: "Stability-first: budget to your income, watch subscriptions and groceries for leaks, and track what you owe. Investing stays off until you are steady."),
+        "saving": String(localized: "Saving mode: your balances and a steady-saving projection are on, with a small monthly save target set."),
+        "investing": String(localized: "Growth mode: savings plus a manual investment tracker and watchlist are on. Tracking only, never advice."),
+        "simple": String(localized: "A simple start: your plan and a subscriptions audit are on. Add more from Settings any time."),
     ]
 
     /// JavaScript's `x.toFixed(0)` for the amounts a person types (halves up).

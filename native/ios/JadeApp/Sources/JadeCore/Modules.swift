@@ -21,32 +21,32 @@ public enum Modules {
 
     /// `MODULES`, in the web's order (Settings → Modules lists them in this order).
     public static let all: [Info] = [
-        Info(id: "plan", label: "Plan", icon: "target",
-             description: "A forward look at the rest of your cycle: safe-to-spend per week, plus upcoming income and planned expenses. Ask \(Brand.name) to plan your month.", built: true),
-        Info(id: "shop", label: "Smart Shop", icon: "cart",
-             description: "Pantry tracker that learns what you buy regularly and auto-builds your shopping list before you run out.", built: true),
-        Info(id: "portfolio", label: "Portfolio", icon: "chart.line.uptrend.xyaxis",
-             description: "Track investments you own: value and profit/loss. Tracking only, never advice.", built: true),
-        Info(id: "subscriptions", label: "Subscriptions", icon: "repeat",
-             description: "Finds recurring payments in your transactions and shows what they really cost per month and year.", built: true),
-        Info(id: "savings", label: "Savings", icon: "dollarsign.circle",
-             description: "All your balances in one place, plus a projection of where steady saving takes you.", built: true),
-        Info(id: "debt", label: "Debt", icon: "creditcard",
-             description: "Track money you owe - to family, friends, or anyone - as a real balance you pay down over time.", built: true),
-        Info(id: "watchlist", label: "Watchlist", icon: "sparkles",
-             description: "Stocks and ETFs you are keeping an eye on, with notes from your own research chats.", built: true),
+        Info(id: "plan", label: String(localized: "Plan"), icon: "target",
+             description: String(localized: "A forward look at the rest of your cycle: safe-to-spend per week, plus upcoming income and planned expenses. Ask \(Brand.name) to plan your month."), built: true),
+        Info(id: "shop", label: String(localized: "Smart Shop"), icon: "cart",
+             description: String(localized: "Pantry tracker that learns what you buy regularly and auto-builds your shopping list before you run out."), built: true),
+        Info(id: "portfolio", label: String(localized: "Portfolio"), icon: "chart.line.uptrend.xyaxis",
+             description: String(localized: "Track investments you own: value and profit/loss. Tracking only, never advice."), built: true),
+        Info(id: "subscriptions", label: String(localized: "Subscriptions"), icon: "repeat",
+             description: String(localized: "Finds recurring payments in your transactions and shows what they really cost per month and year."), built: true),
+        Info(id: "savings", label: String(localized: "Savings"), icon: "dollarsign.circle",
+             description: String(localized: "All your balances in one place, plus a projection of where steady saving takes you."), built: true),
+        Info(id: "debt", label: String(localized: "Debt"), icon: "creditcard",
+             description: String(localized: "Track money you owe - to family, friends, or anyone - as a real balance you pay down over time."), built: true),
+        Info(id: "watchlist", label: String(localized: "Watchlist"), icon: "sparkles",
+             description: String(localized: "Stocks and ETFs you are keeping an eye on, with notes from your own research chats."), built: true),
     ]
     public static func info(_ id: String) -> Info? { all.first { $0.id == id } }
-    public static let footnote = "Modules add tabs to your app. Turn on only what you use, keep it lean."
+    public static let footnote = String(localized: "Modules add tabs to your app. Turn on only what you use, keep it lean.")
 
     /// `TAB_GROUPS`: a group forms only when 2+ of its members are present.
     public struct Group: Sendable, Equatable {
         public let id: String, label: String, icon: String, members: [String]
     }
     public static let groups: [Group] = [
-        Group(id: "money", label: "Money", icon: "wallet.bifold",
+        Group(id: "money", label: String(localized: "Money"), icon: "wallet.bifold",
               members: ["history", "mod_plan", "mod_shop", "mod_subscriptions", "mod_savings", "mod_debt"]),
-        Group(id: "invest", label: "Invest", icon: "chart.line.uptrend.xyaxis",
+        Group(id: "invest", label: String(localized: "Invest"), icon: "chart.line.uptrend.xyaxis",
               members: ["mod_portfolio", "mod_watchlist"]),
     ]
 

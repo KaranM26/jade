@@ -29,12 +29,12 @@ public struct ImportScreen: View {
 
     @State private var picking = false
 
-    var heading: String { origin == .firstRun ? "Bring your data over" : "Import a newer backup" }
+    var heading: String { origin == .firstRun ? String(localized: "Bring your data over") : String(localized: "Import a newer backup") }
 
     var blurb: String {
         origin == .firstRun
-        ? "\(Brand.name) keeps everything on the device that holds it, so nothing syncs across on its own. Export a portable backup from the app you use now, then open it here."
-        : "Nothing syncs on its own, so a fresher number has to be carried over. Export a portable backup from the app you use now, then open it here."
+        ? String(localized: "\(Brand.name) keeps everything on the device that holds it, so nothing syncs across on its own. Export a portable backup from the app you use now, then open it here.")
+        : String(localized: "Nothing syncs on its own, so a fresher number has to be carried over. Export a portable backup from the app you use now, then open it here.")
     }
 
     public var body: some View {
@@ -90,7 +90,7 @@ public struct ImportScreen: View {
         // On a first run the screen's own headline is the title; a navigation
         // bar saying "Import" above it is the same word twice and a bar with
         // nothing in it. When this is a sheet the bar carries Cancel, so it stays.
-        .navigationTitle(origin == .replacing ? "Import" : "")
+        .navigationTitle(origin == .replacing ? String(localized: "Import") : "")
         .inlineTitle()
         .hideNavigationBar(origin == .firstRun)
         .fileImporter(isPresented: $picking,
@@ -103,9 +103,9 @@ public struct ImportScreen: View {
 
 private struct Steps: View {
     let steps = [
-        "Open \(Brand.name) in your browser, and go to Settings → Backup.",
-        "Choose Portable backup → Export, and pick a passphrase.",
-        "Save the file somewhere this phone can reach it — Files, iCloud Drive, AirDrop.",
+        String(localized: "Open \(Brand.name) in your browser, and go to Settings → Backup."),
+        String(localized: "Choose Portable backup → Export, and pick a passphrase."),
+        String(localized: "Save the file somewhere this phone can reach it — Files, iCloud Drive, AirDrop."),
     ]
 
     var body: some View {
@@ -218,7 +218,7 @@ public struct ImportFlow: View {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         guard let data = try? Data(contentsOf: url) else {
-            phase = .failed("That file could not be read."); return
+            phase = .failed(String(localized: "That file could not be read.")); return
         }
         pendingFile = data
         passphrase = ""; passError = nil
@@ -235,7 +235,7 @@ public struct ImportFlow: View {
             do {
                 let db = try DeviceStore.adopt(portableFile: data, passphrase: pass)
                 guard let model = OverviewModel(db: db) else {
-                    await finish(.failure("That backup has no profile in it."))
+                    await finish(.failure(String(localized: "That backup has no profile in it.")))
                     return
                 }
                 await finish(.success(model))
@@ -281,18 +281,18 @@ public struct ImportFlow: View {
             // AES-GCM fails closed, so a wrong passphrase and a damaged file are
             // indistinguishable from here. Say that, rather than picking one and
             // sending someone to look for a problem they do not have.
-            return "That did not open the file. Either the passphrase is wrong, or the file is damaged — they look the same from here."
+            return String(localized: "That did not open the file. Either the passphrase is wrong, or the file is damaged — they look the same from here.")
         case .malformedEnvelope:
-            return "That is not a \(Brand.name) backup file. The one you want is Settings → Backup → Portable backup."
+            return String(localized: "That is not a \(Brand.name) backup file. The one you want is Settings → Backup → Portable backup.")
         case .unsupportedVersion(let v):
-            return "That backup is version \(v), which this app does not understand yet."
+            return String(localized: "That backup is version \(v), which this app does not understand yet.")
         case .keyDerivationFailed:
-            return "The key could not be derived on this device."
+            return String(localized: "The key could not be derived on this device.")
         case .none:
             if error is DecodingError {
-                return "The file opened, but the data inside it is not a \(Brand.name) store."
+                return String(localized: "The file opened, but the data inside it is not a \(Brand.name) store.")
             }
-            return "The file could not be opened."
+            return String(localized: "The file could not be opened.")
         }
     }
 }

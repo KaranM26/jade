@@ -97,11 +97,11 @@ public struct JadeRootView: View {
             do {
                 guard let db = try DeviceStore.load() else { return .needsImport }
                 guard let model = OverviewModel(db: db) else {
-                    return .broken("That store has no profile in it, so there is no budget to show.")
+                    return .broken(String(localized: "That store has no profile in it, so there is no budget to show."))
                 }
                 return .ready(model)
             } catch {
-                return .broken("The data on this device could not be opened. Import a portable backup to replace it.")
+                return .broken(String(localized: "The data on this device could not be opened. Import a portable backup to replace it."))
             }
         }
     }
@@ -132,10 +132,10 @@ public struct JadeRootView: View {
         }
         var title: String {
             switch self {
-            case .overview: return "Overview"
-            case .history: return "History"
-            case .chats: return "Chats"
-            case .settings: return "Settings"
+            case .overview: return String(localized: "Overview")
+            case .history: return String(localized: "History")
+            case .chats: return String(localized: "Chats")
+            case .settings: return String(localized: "Settings")
             case .module(let m): return Modules.info(m)?.label ?? m
             case .group(let g): return Modules.groups.first { $0.id == g }?.label ?? g
             }
@@ -263,7 +263,8 @@ public struct JadeRootView: View {
                                onSendToDebt: { keys in debtKeys = DebtKeys(keys: keys) },
                                onSetKind: { ids, k in
                                    if write({ try $0.settingCreditKind(ids: ids, k, remember: true) }) {
-                                       show("Filed \(ids.count) as \(k.label.lowercased())\(k.isExcluded ? ", not counted" : ""). \(Brand.name) will do the same for these senders from now on.")
+                                       show(k.isExcluded ? String(localized: "Filed \(ids.count) as \(k.label.lowercased()), not counted. \(Brand.name) will do the same for these senders from now on.")
+                                                          : String(localized: "Filed \(ids.count) as \(k.label.lowercased()). \(Brand.name) will do the same for these senders from now on."))
                                    }
                                },
                                onPickMerchant: { t, k in pick(t, k) },
@@ -284,7 +285,8 @@ public struct JadeRootView: View {
                             name = next.debts.first { $0.id == t }?.label ?? name
                             let r = try next.linkingSenders(dk.keys, to: t); consumed = r.consumed; return r.db
                         }) {
-                            show("Linked to \(name): \(consumed) transfer\(consumed == 1 ? "" : "s") moved the debt, and future ones will too.")
+                            show(consumed == 1 ? String(localized: "Linked to \(name): 1 transfer moved the debt, and future ones will too.")
+                                              : String(localized: "Linked to \(name): \(consumed) transfers moved the debt, and future ones will too."))
                         }
                     }, onCancel: { debtKeys = nil })
                 }
@@ -308,7 +310,7 @@ public struct JadeRootView: View {
 
     /// The checklist's bank row: not started · connected · expired.
     var bankState: String {
-        if bank.connections.isEmpty { return "not started" }
+        if bank.connections.isEmpty { return String(localized: "not started") }
         return model?.consent?.state == .expired ? "expired" : "connected"
     }
 
@@ -340,7 +342,7 @@ public struct JadeRootView: View {
             reloadFromStore()
             return true
         } catch {
-            show("Nothing was changed: \(error.localizedDescription)")
+            show(String(localized: "Nothing was changed: \(error.localizedDescription)"))
             return false
         }
     }
@@ -361,7 +363,7 @@ public struct JadeRootView: View {
 
     func show(_ message: String, undo action: (() -> Void)? = nil) {
         undo = action
-        banner = Banner(message: message, undoLabel: action == nil ? nil : "Undo")
+        banner = Banner(message: message, undoLabel: action == nil ? nil : String(localized: "Undo"))
     }
 
     /// `pickMerchantCategory`: snapshot, write, then ONE banner saying both things —
@@ -371,7 +373,7 @@ public struct JadeRootView: View {
         let snap = fresh.merchantSnapshot(key: t.key, label: t.label)
         if write({ try $0.settingMerchantCategory(key: t.key, to: category) }) {
             contribute([(t.key, category)])
-            show("Saved. \(Brand.name) will put \(t.label) in \(Categories.label(category)) from now on.") {
+            show(String(localized: "Saved. \(Brand.name) will put \(t.label) in \(Categories.label(category)) from now on.")) {
                 if write({ try $0.restoring(snap) }) { show("Put \(t.label) back.") }
             }
         }
@@ -381,7 +383,7 @@ public struct JadeRootView: View {
         guard let fresh = try? DeviceStore.load() else { return }
         let was = fresh.isMerchantExcluded(t.key)
         if write({ try $0.togglingMerchantExcluded(t.key) }) {
-            show(was ? "Counting \(t.label) again." : "Not counting \(t.label), now or in future imports.") {
+            show(was ? String(localized: "Counting \(t.label) again.") : String(localized: "Not counting \(t.label), now or in future imports.")) {
                 write { try $0.togglingMerchantExcluded(t.key) }
             }
         }
@@ -508,7 +510,7 @@ public struct JadeRootView: View {
         else { return }
         do { try DeviceStore.save(out.db) } catch { return }
         reloadFromStore()
-        show(out.summary.sentence() + " Change anything in Find & edit.")
+        show(String(localized: "\(out.summary.sentence()) Change anything in Find & edit."))
     }
 
     /// D6, on every reload: first the guilt-free tag (one row, once per treat), then — once a
@@ -532,7 +534,7 @@ public struct JadeRootView: View {
         #if DEBUG
         // the simulator's model service fails: a canned answer, through the same gate and sanitiser
         if ProcessInfo.processInfo.arguments.contains("-JadeDemoTreat") {
-            found = Treat.clean(.init(treat: "A slice at Pizza Mari", emoji: "🍕", estPrice: 4.5, reason: "you keep going back to Pizza Mari", category: "eating_out"), ask: ask)
+            found = Treat.clean(.init(treat: String(localized: "A slice at Pizza Mari"), emoji: "🍕", estPrice: 4.5, reason: String(localized: "you keep going back to Pizza Mari"), category: "eating_out"), ask: ask)
         }
         #endif
         if found == nil, bank.session != nil, let data = try? await bank.client.invoke("suggest-treat", body: ask.body) {
@@ -562,7 +564,7 @@ public struct JadeRootView: View {
         do {
             let raw = try await AskAPI(client: bank.client).ask(question: CycleSummary.question, history: [], context: context, kind: "cycle_check")
             let text = CycleSummary.clean(raw)
-            guard !text.isEmpty else { summary = .error("No answer came back."); return }
+            guard !text.isEmpty else { summary = .error(String(localized: "No answer came back.")); return }
             let c = CycleSummary.Cached(date: today.iso, cycleStart: bounds.start.iso, spent: (spent * 100).rounded() / 100, text: text)
             if let fresh = (try? DeviceStore.load()) ?? nil, let next = try? fresh.settingCycleSummary(c) { try? DeviceStore.save(next) }
             summary = .done(text)
@@ -571,7 +573,7 @@ public struct JadeRootView: View {
         } catch CloudError.notSignedIn {
             summary = .idle; ask.needsSignIn = true; asking = true
         } catch {
-            summary = .error("Could not reach \(Brand.name): \(BankRail.message(for: error))")
+            summary = .error(String(localized: "Could not reach \(Brand.name): \(BankRail.message(for: error))"))
         }
     }
 
@@ -628,7 +630,7 @@ public struct JadeRootView: View {
         #if DEBUG
         // the simulator is signed out: a canned answer, through the same cleaner and cache
         if ProcessInfo.processInfo.arguments.contains("-JadeDemoCheckin") {
-            text = "A calm cycle. Groceries were your biggest movable cost, so a set list before the weekly shop is the easiest place to find room. Try one no-spend weekend this cycle."
+            text = String(localized: "A calm cycle. Groceries were your biggest movable cost, so a set list before the weekly shop is the easiest place to find room. Try one no-spend weekend this cycle.")
         }
         #endif
         if text == nil, bank.session != nil, let context = AskContext.build(db: db, today: .today()),
@@ -712,7 +714,7 @@ public struct JadeRootView: View {
                                    }
                                },
                                onCorrect: { tx in
-                                   picking = PickTarget(key: Corrections.key(tx.merchant), label: tx.merchant.isEmpty ? "Unknown" : tx.merchant, current: tx.category)
+                                   picking = PickTarget(key: Corrections.key(tx.merchant), label: tx.merchant.isEmpty ? String(localized: "Unknown") : tx.merchant, current: tx.category)
                                },
                                onSeeAll: { go("history") },
                                treat: treat, onDismissTreat: { treat = nil },
@@ -745,7 +747,7 @@ public struct JadeRootView: View {
                     asking = true
                     Task { await ask.ask(q) }
                 }, onCorrect: { tx in
-                    picking = PickTarget(key: Corrections.key(tx.merchant), label: tx.merchant.isEmpty ? "Unknown" : tx.merchant, current: tx.category)
+                    picking = PickTarget(key: Corrections.key(tx.merchant), label: tx.merchant.isEmpty ? String(localized: "Unknown") : tx.merchant, current: tx.category)
                 }, onFindEdit: { findEditing = true })
             default:
                 NotBuiltYet(tab: t)
@@ -824,14 +826,14 @@ struct SettingsScreen: View {
                 if hasStore {
                     // H1: the budget the hero is built on, and who it is for
                     Section {
-                        NavigationLink("Budget") { BudgetSettingsScreen(write: write) }
-                        NavigationLink("Profile") { ProfileSettingsScreen(write: write) }
+                        NavigationLink(String(localized: "Budget")) { BudgetSettingsScreen(write: write) }
+                        NavigationLink(String(localized: "Profile")) { ProfileSettingsScreen(write: write) }
                     }
                     Section {
-                        NavigationLink("Modules") { ModulesSettingsScreen(revision: revision, write: write) }
-                        NavigationLink("Debts") { DebtsScreen(revision: revision, write: write) }
-                        NavigationLink("Categories") { CategoriesScreen(revision: revision, write: write) }
-                        NavigationLink("Notifications") { NotificationsSettingsScreen(bank: bank, write: write) }
+                        NavigationLink(String(localized: "Modules")) { ModulesSettingsScreen(revision: revision, write: write) }
+                        NavigationLink(String(localized: "Debts")) { DebtsScreen(revision: revision, write: write) }
+                        NavigationLink(String(localized: "Categories")) { CategoriesScreen(revision: revision, write: write) }
+                        NavigationLink(String(localized: "Notifications")) { NotificationsSettingsScreen(bank: bank, write: write) }
                     }
                     AccountSection(bank: bank)
                     LockSection()
@@ -844,6 +846,7 @@ struct SettingsScreen: View {
                     }
                 }
                 AppearanceSection()
+                LanguageSection()
                 AppIconSection()
                 Section {
                     if hasStore {
@@ -864,15 +867,15 @@ struct SettingsScreen: View {
                     }
                 }
                 Section("About") {
-                    LabeledContent("Store", value: hasStore ? "On this device, encrypted" : "Empty")
-                    LabeledContent("Key", value: "Keychain, this device only")
+                    LabeledContent("Store", value: hasStore ? String(localized: "On this device, encrypted") : String(localized: "Empty"))
+                    LabeledContent("Key", value: String(localized: "Keychain, this device only"))
                     Text("Nothing here is uploaded or backed up to iCloud. A connected bank sends transactions to this phone; they go nowhere else. Removing the data removes the key with it.")
                         .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
                 }
                 // H1 `pageAbout`: the name, the line, and the two legal texts
                 Section {
-                    NavigationLink("Privacy policy") { LegalScreen(kind: .privacy) }
-                    NavigationLink("Terms of use") { LegalScreen(kind: .terms) }
+                    NavigationLink(String(localized: "Privacy policy")) { LegalScreen(kind: .privacy) }
+                    NavigationLink(String(localized: "Terms of use")) { LegalScreen(kind: .terms) }
                 } footer: {
                     Text("\(Brand.name) \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") · Private, local-first budgeting.")
                 }
@@ -936,8 +939,8 @@ struct NotBuiltYet: View {
 #Preview("Overview · mid-cycle") {
     JadeRootView(sample: OverviewModel(
         profile: Profile(income: 2600, investGoal: 300, cycleDay: 1,
-                         fixedExpenses: [FixedExpense(label: "Rent", amount: 780),
-                                         FixedExpense(label: "Gym", amount: 35)]),
+                         fixedExpenses: [FixedExpense(label: String(localized: "Rent"), amount: 780),
+                                         FixedExpense(label: String(localized: "Gym"), amount: 35)]),
         transactions: [
             JadeCore.Transaction(id: "1", date: "2026-09-03", amount: 220, category: "groceries", merchant: "Billa"),
             JadeCore.Transaction(id: "2", date: "2026-09-10", amount: 180, category: "eating_out", merchant: "Cafe Central"),

@@ -41,7 +41,7 @@ struct HistoryScreen: View {
         .jadeList()
         .navigationTitle("History")
         .toolbar { Button("Find & edit", action: onFindEdit).font(.jade(size: 15)) }
-        .searchable(text: $query, prompt: "Search or ask \(Brand.name)")
+        .searchable(text: $query, prompt: String(localized: "Search or ask \(Brand.name)"))
         .onSubmit(of: .search) { if route == .ask { ask(query) } }
         .task(id: revision) { db = try? DeviceStore.load() }
         .sheet(item: $periodBucket) { b in
@@ -54,7 +54,7 @@ struct HistoryScreen: View {
         .sheet(item: $drillSlice) { s in
             NavigationStack {
                 DrillSheet(slice: s, rows: db.map { HistoryCharts.drill(s, db: $0, offset: offset, today: today) } ?? [],
-                           period: offset == 0 ? "Current cycle" : History.summary(db: db!, offset: offset, today: today)?.period ?? "",
+                           period: offset == 0 ? String(localized: "Current cycle") : History.summary(db: db!, offset: offset, today: today)?.period ?? "",
                            currency: currency) { drillSlice = nil }
             }
             .presentationDetents([.medium, .large])
@@ -113,17 +113,17 @@ struct HistoryScreen: View {
             Section {
                 Picker("Cycle", selection: $offset) {
                     ForEach(0..<History.cyclesShown, id: \.self) { o in
-                        Text(o == 0 ? "Current" : AskContext.period(CycleBounds.offset(o, cycleDay: db.profile!.cycleDay, today: today))).tag(o)
+                        Text(o == 0 ? String(localized: "Current") : AskContext.periodLabel(CycleBounds.offset(o, cycleDay: db.profile!.cycleDay, today: today))).tag(o)
                     }
                 }
                 LabeledContent("Spent", value: "\(currency)\(JSNumber.toFixed(s.spent, 0)) of \(currency)\(JSNumber.toFixed(s.budget, 0))")
                 LabeledContent("Income", value: "\(currency)\(JSNumber.toFixed(s.income, 0))")
-                LabeledContent(s.days.isCurrent ? "Day" : "Cycle", value: s.days.isCurrent ? "\(s.days.passed) of \(s.days.total)" : "\(s.period), closed")
+                LabeledContent(s.days.isCurrent ? String(localized: "Day") : String(localized: "Cycle"), value: s.days.isCurrent ? "\(s.days.passed) of \(s.days.total)" : "\(s.period), closed")
             }
             if let w = History.whereItGoes(db: db, offset: offset, today: today) {
                 Section {
                     if w.slices.isEmpty {
-                        Text(offset == 0 ? "Nothing spent yet this cycle." : "No spending in this cycle.").foregroundStyle(Jade.ink3)
+                        Text(offset == 0 ? String(localized: "Nothing spent yet this cycle.") : String(localized: "No spending in this cycle.")).foregroundStyle(Jade.ink3)
                     }
                     if !w.slices.isEmpty {
                         WhereItGoesDonut(slices: w.slices, total: w.shareBase, currency: currency) { drillSlice = $0 }

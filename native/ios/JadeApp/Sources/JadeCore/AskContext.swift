@@ -78,7 +78,7 @@ public enum AskContext {
     static func chartCategories(db: JadeDB, budget: Budget) -> [(key: String, label: String)] {
         var out = Categories.builtIn.map { (key: $0, label: Categories.label($0)) }
         out += db.customCategories.map { (key: $0.key, label: $0.label) }
-        if budget.chartsIncludeFixed { out.append((key: Categories.fixedCostsKey, label: "Fixed costs")) }
+        if budget.chartsIncludeFixed { out.append((key: Categories.fixedCostsKey, label: Categories.label(Categories.fixedCostsKey))) }
         return out
     }
 
@@ -105,6 +105,10 @@ public enum AskContext {
     /// `en-AT` (the vectors' source) — Apple's formatter says "Sep", so the list
     /// is written out rather than formatted.
     public static let shortMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"]
+    /// The same span for a person to read: the web's "Oct 1 – Oct 31" in English, "1. Okt. – 31. Okt." in German.
+    public static func periodLabel(_ b: CycleBounds) -> String {
+        L10n.isGerman ? "\(DayText.dm(b.start)) – \(DayText.dm(b.end))" : period(b)
+    }
     public static func period(_ b: CycleBounds) -> String {
         "\(shortMonths[b.start.month - 1]) \(b.start.day) – \(shortMonths[b.end.month - 1]) \(b.end.day)"
     }
@@ -134,11 +138,15 @@ public enum AskContext {
 }
 
 extension Categories {
-    /// `CATS[].label` — the English names the context and the chips use.
+    /// `catLabel`: a built-in's name in the app's language (the web's cat.* strings), a custom
+    /// category's own name, else the key.
     public static func label(_ key: String) -> String {
-        ["eating_out": "Eating out", "groceries": "Groceries", "subscriptions": "Subscriptions",
-         "shopping": "Shopping", "travel": "Travel", "fitness": "Fitness", "gambling": "Gambling",
-         "gaming": "Gaming", "gifting": "Gifting", "other": "Other"][key] ?? CategoryRegistry.custom(key)?.label ?? key
+        if let en = ["eating_out": "Eating out", "groceries": "Groceries", "subscriptions": "Subscriptions",
+                     "shopping": "Shopping", "travel": "Travel", "fitness": "Fitness", "gambling": "Gambling",
+                     "gaming": "Gaming", "gifting": "Gifting", "other": "Other", "fixed_costs": "Fixed costs"][key] {
+            return L10n.web("cat." + key, english: en)
+        }
+        return CategoryRegistry.custom(key)?.label ?? key
     }
 }
 

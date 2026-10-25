@@ -99,7 +99,7 @@ struct StockDetailSheet: View {
                     .font(.jade(size: 36, weight: .bold)).monospacedDigit().foregroundStyle(h.up ? Jade.positive : Jade.negative)
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
-                    if let d = h.dayPct { change("Day", d) }
+                    if let d = h.dayPct { change(String(localized: "Day"), d) }
                     if let m = h.moPct { change("3-mo", m) }
                 }
             }
@@ -120,10 +120,10 @@ struct StockDetailSheet: View {
         let lo = lo0 - pad, hi = hi0 + pad
         return Chart {
             ForEach(pts, id: \.date) { p in
-                AreaMark(x: .value("Day", p.date), yStart: .value("Floor", lo), yEnd: .value("Close", p.c))
+                AreaMark(x: .value(String(localized: "Day"), p.date), yStart: .value(String(localized: "Floor"), lo), yEnd: .value(String(localized: "Close"), p.c))
                     .foregroundStyle(LinearGradient(colors: [col.opacity(0.22), col.opacity(0)], startPoint: .top, endPoint: .bottom))
                     .interpolationMethod(.catmullRom)
-                LineMark(x: .value("Day", p.date), y: .value("Close", p.c)).foregroundStyle(col)
+                LineMark(x: .value(String(localized: "Day"), p.date), y: .value(String(localized: "Close"), p.c)).foregroundStyle(col)
                     .lineStyle(StrokeStyle(lineWidth: 1.8)).interpolationMethod(.catmullRom)
             }
         }
@@ -151,7 +151,7 @@ struct StockDetailSheet: View {
                 Button { Task { await getRead() } } label: {
                     HStack(spacing: 8) {
                         if reading { ProgressView() } else { Image(systemName: "sparkles") }
-                        Text(reading ? "Reading the numbers…" : "Get \(Brand.name)’s read")
+                        Text(reading ? String(localized: "Reading the numbers…") : String(localized: "Get \(Brand.name)’s read"))
                     }
                     .frame(maxWidth: .infinity)
                 }
@@ -160,7 +160,7 @@ struct StockDetailSheet: View {
                 VStack(spacing: 6) {
                     // a read on a stock you hold sends your return and the month; the button that does it says so
                     if let p = Portfolio.since(sym, in: holdings, today: today) {
-                        Text("Because you hold this, the read also sends your return so far and the month you \(p.basis == "bought" ? "bought in" : "added it") — never how much you hold or what it is worth.")
+                        Text(p.basis == "bought" ? String(localized: "Because you hold this, the read also sends your return so far and the month you bought in — never how much you hold or what it is worth.") : String(localized: "Because you hold this, the read also sends your return so far and the month you added it — never how much you hold or what it is worth."))
                     }
                     if let readNote { Text(readNote).foregroundStyle(Jade.warn) }
                 }
@@ -186,12 +186,12 @@ struct StockDetailSheet: View {
         do {
             market.reads[sym] = try await api.stockRead(body)
         } catch CloudError.gate(let g) {
-            readNote = g.reason == "upgrade" ? "\(Brand.name)’s read is part of Max."
-                : "That’s all your stock reads for now. Resets \(g.resets.flatMap(CalendarDay.init(iso:)).map(shortDay) ?? "—")."
+            readNote = g.reason == "upgrade" ? String(localized: "\(Brand.name)’s read is part of Max.")
+                : String(localized: "That’s all your stock reads for now. Resets \(g.resets.flatMap(CalendarDay.init(iso:)).map(shortDay) ?? "—").")
         } catch CloudError.notSignedIn {
-            readNote = "Sign in (Settings → Banks) to get a read."
+            readNote = String(localized: "Sign in (Settings → Banks) to get a read.")
         } catch {
-            readNote = "Could not load a read right now. Tap to try again."
+            readNote = String(localized: "Could not load a read right now. Tap to try again.")
         }
     }
 
@@ -221,8 +221,8 @@ struct StockDetailSheet: View {
         } else {
             Section {
                 Text(f?.isFundLike == true
-                     ? "Fundamentals aren’t published for funds and ETFs, but the price chart above is live."
-                     : "Our data provider doesn’t publish per-share fundamentals for this listing, which is common outside US exchanges. The price chart above is live.")
+                     ? String(localized: "Fundamentals aren’t published for funds and ETFs, but the price chart above is live.")
+                     : String(localized: "Our data provider doesn’t publish per-share fundamentals for this listing, which is common outside US exchanges. The price chart above is live."))
                     .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
             }
         }
@@ -232,8 +232,8 @@ struct StockDetailSheet: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(c.label).font(.jade(size: 11)).foregroundStyle(Jade.ink3)
             // the provider's sector is SHOUTED ("TECHNOLOGY"); the chip's label form reads better
-            Text(c.label == "Sector" ? Portfolio.secLabel(c.value) : c.value).font(.jade(size: 15, weight: .semibold)).monospacedDigit().foregroundStyle(Jade.ink)
-            if !c.sub.isEmpty { Text(c.label == "Sector" ? Portfolio.secLabel(c.sub) : c.sub).font(.jade(size: 11)).foregroundStyle(Jade.ink2) }
+            Text(c.label == StockDetail.sectorLabel ? Portfolio.secLabel(c.value) : c.value).font(.jade(size: 15, weight: .semibold)).monospacedDigit().foregroundStyle(Jade.ink)
+            if !c.sub.isEmpty { Text(c.label == StockDetail.sectorLabel ? Portfolio.secLabel(c.sub) : c.sub).font(.jade(size: 11)).foregroundStyle(Jade.ink2) }
         }
         .accessibilityElement(children: .combine)
     }
@@ -284,7 +284,7 @@ final class SymbolSearchModel {
         let q = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         note = nil
         guard !q.isEmpty else { hits = []; return }
-        if let c = market.searches[q.lowercased()] { hits = c; if c.isEmpty { note = "No matches for “\(q)”." }; return }
+        if let c = market.searches[q.lowercased()] { hits = c; if c.isEmpty { note = String(localized: "No matches for “\(q)”.") }; return }
         try? await Task.sleep(for: .milliseconds(350))   // let the typing settle
         guard !Task.isCancelled else { return }
         searching = true
@@ -298,15 +298,15 @@ final class SymbolSearchModel {
             guard !Task.isCancelled else { return }
             market.searches[q.lowercased()] = r
             hits = r
-            if r.isEmpty { note = "No matches for “\(q)”. Try the company name or the ticker." }
+            if r.isEmpty { note = String(localized: "No matches for “\(q)”. Try the company name or the ticker.") }
         } catch is CancellationError {
         } catch CloudError.gate {
-            hits = []; note = "Search is part of Max. You can still type the symbol."
+            hits = []; note = String(localized: "Search is part of Max. You can still type the symbol.")
         } catch CloudError.notSignedIn {
-            hits = []; note = "Sign in (Settings → Banks) to search."
+            hits = []; note = String(localized: "Sign in (Settings → Banks) to search.")
         } catch {
             guard !Task.isCancelled else { return }
-            hits = []; note = "Search isn’t available right now. You can still type the symbol."
+            hits = []; note = String(localized: "Search isn’t available right now. You can still type the symbol.")
         }
     }
 }
@@ -331,7 +331,7 @@ struct SearchHitRow: View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(hit.name).font(.jade(size: 14)).foregroundStyle(Jade.ink).lineLimit(1)
-                Text([hit.type == "Common Stock" ? "Stock" : hit.type == "American Depositary Receipt" ? "ADR" : hit.type, hit.exchange, hit.currency]
+                Text([hit.type == "Common Stock" ? String(localized: "Stock") : hit.type == "American Depositary Receipt" ? "ADR" : hit.type, hit.exchange, hit.currency]
                     .filter { !$0.isEmpty }.joined(separator: " · "))
                     .font(.jade(size: 11.5)).foregroundStyle(Jade.ink3)
             }
@@ -373,8 +373,8 @@ struct DiscoverSection: View {
             VStack(spacing: 6) {
                 if let note { Text(note).foregroundStyle(Jade.warn) }
                 Text(market.discover?.isEmpty == false
-                     ? "Discovery is information, not a recommendation. These relate to what you already track; any decision is your own, at your own risk. Tap one to chart it and read the numbers, or add it to your watchlist to keep an eye on it."
-                     : "\(Brand.name) suggests instruments related to your watchlist, with pros and cons, for your own research.")
+                     ? String(localized: "Discovery is information, not a recommendation. These relate to what you already track; any decision is your own, at your own risk. Tap one to chart it and read the numbers, or add it to your watchlist to keep an eye on it.")
+                     : String(localized: "\(Brand.name) suggests instruments related to your watchlist, with pros and cons, for your own research."))
             }
             .multilineTextAlignment(.center).frame(maxWidth: .infinity)
         }
@@ -426,12 +426,12 @@ struct DiscoverSection: View {
             #endif
             market.discover = try await MarketAPI(client: bank.client).discover(items)
         } catch CloudError.gate(let g) {
-            note = g.reason == "upgrade" ? "Discover is part of Max."
-                : "You have used this month's discovery. It resets on \(g.resets.flatMap(CalendarDay.init(iso:)).map(shortDay) ?? "—")."
+            note = g.reason == "upgrade" ? String(localized: "Discover is part of Max.")
+                : String(localized: "You have used this month's discovery. It resets on \(g.resets.flatMap(CalendarDay.init(iso:)).map(shortDay) ?? "—").")
         } catch CloudError.notSignedIn {
-            note = "Sign in (Settings → Banks) to use Discover."
+            note = String(localized: "Sign in (Settings → Banks) to use Discover.")
         } catch {
-            note = "Could not load discovery right now. Try again in a moment."
+            note = String(localized: "Could not load discovery right now. Try again in a moment.")
         }
     }
 }
@@ -506,16 +506,16 @@ enum MarketDemo {
         return book.filter { $0.name.lowercased().contains(l) || $0.symbol.lowercased().hasPrefix(l) }
     }
     static func read(_ sym: String) -> StockDetail.Read {
-        .init(moved: "\(sym) is up about 4% over the past month, most of it in two sessions. No headlines were supplied, so there is no cause to point to.",
-              read: "Demo text: a P/E around 31 means the price is about 31 years of current earnings, above the high-teens typical for its sector.")
+        .init(moved: String(localized: "\(sym) is up about 4% over the past month, most of it in two sessions. No headlines were supplied, so there is no cause to point to."),
+              read: String(localized: "Demo text: a P/E around 31 means the price is about 31 years of current earnings, above the high-teens typical for its sector."))
     }
     static func discover(_ w: [WatchItem]) -> [DiscoverItem] {
         [.init(symbol: "VUAA", name: "Vanguard S&P 500 UCITS ETF", category: "Broad US ETF",
-               why: "Holds most of the large US companies already on your list in one fund.",
-               pros: ["Very low yearly fee", "Hundreds of companies at once"], cons: ["Only US companies", "Heavy in a few tech names"]),
+               why: String(localized: "Holds most of the large US companies already on your list in one fund."),
+               pros: [String(localized: "Very low yearly fee"), String(localized: "Hundreds of companies at once")], cons: [String(localized: "Only US companies"), String(localized: "Heavy in a few tech names")]),
          .init(symbol: "SAP.DE", name: "SAP SE", category: "European software",
-               why: "A large European software company, a counterpart to the US names you watch.",
-               pros: ["Steady business software sales", "Listed in euros"], cons: ["Priced well above its history", "One company, one risk"])]
+               why: String(localized: "A large European software company, a counterpart to the US names you watch."),
+               pros: [String(localized: "Steady business software sales"), String(localized: "Listed in euros")], cons: [String(localized: "Priced well above its history"), String(localized: "One company, one risk")])]
             .filter { d in !w.contains { $0.key == d.symbol } }
     }
 }

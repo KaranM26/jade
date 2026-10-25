@@ -33,7 +33,7 @@ struct StatementImportSheet: View {
             case .pick: pick
             case .reading(let msg): status(msg, spinner: true)
             case .signIn:
-                SignInForm(footer: "Reading a PDF or photo uses \(Brand.name)’s statement reader. Names, IBANs, card and account numbers are removed on this phone first; only dates, amounts and shop names are sent, and nothing is kept.") { e, p in
+                SignInForm(footer: String(localized: "Reading a PDF or photo uses \(Brand.name)’s statement reader. Names, IBANs, card and account numbers are removed on this phone first; only dates, amounts and shop names are sent, and nothing is kept.")) { e, p in
                     do { bank.session = try await bank.client.signIn(email: e.trimmingCharacters(in: .whitespaces), password: p); await read(pending) }
                     catch { phase = .failed(BankRail.message(for: error)) }
                 }
@@ -93,9 +93,9 @@ struct StatementImportSheet: View {
         List {
             Group {
                 Section("Columns") {
-                    columnPicker("Date", \.date)
-                    columnPicker("Merchant", \.merchant)
-                    columnPicker("Amount", \.amount)
+                    columnPicker(String(localized: "Date"), \.date)
+                    columnPicker(String(localized: "Merchant"), \.merchant)
+                    columnPicker(String(localized: "Amount"), \.amount)
                 }
                 if let p = preview {
                     Section {
@@ -112,7 +112,7 @@ struct StatementImportSheet: View {
 
     private func columnPicker(_ label: String, _ key: WritableKeyPath<StatementImport.Columns, Int>) -> some View {
         Picker(label, selection: Binding(get: { columns[keyPath: key] }, set: { columns[keyPath: key] = $0; refresh() })) {
-            ForEach(Array((rows.first ?? []).enumerated()), id: \.offset) { i, h in Text(h.isEmpty ? "Column \(i + 1)" : h).tag(i) }
+            ForEach(Array((rows.first ?? []).enumerated()), id: \.offset) { i, h in Text(h.isEmpty ? String(localized: "Column \(i + 1)") : h).tag(i) }
         }
     }
 
@@ -122,7 +122,7 @@ struct StatementImportSheet: View {
                 Image(systemName: r.included ? "checkmark.circle.fill" : "circle").foregroundStyle(r.included ? Jade.accent : Jade.ink3)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(r.included ? "Included" : "Not included")
+            .accessibilityLabel(r.included ? String(localized: "Included") : String(localized: "Not included"))
             VStack(alignment: .leading, spacing: 3) {
                 Text(r.merchant).font(.jade(size: 15, weight: .medium)).foregroundStyle(Jade.ink).lineLimit(1)
                 HStack(spacing: 6) {
@@ -178,9 +178,9 @@ struct StatementImportSheet: View {
 
     private func summary(_ p: StatementImport.Preview) -> String {
         var s = "\(p.newCount) new"
-        if p.creditCount > 0 { s += " (\(p.creditCount) money in)" }
-        if p.duplicateCount > 0 { s += " · \(p.duplicateCount) already in \(Brand.name)" }
-        if p.unreadable > 0 { s += " · \(p.unreadable) unreadable skipped" }
+        if p.creditCount > 0 { s += String(localized: " (\(p.creditCount) money in)") }
+        if p.duplicateCount > 0 { s += String(localized: " · \(p.duplicateCount) already in \(Brand.name)") }
+        if p.unreadable > 0 { s += String(localized: " · \(p.unreadable) unreadable skipped") }
         return s
     }
 
@@ -201,10 +201,10 @@ struct StatementImportSheet: View {
                 if sheet.pathExtension.lowercased() == "xlsx" {
                     parsed = (try? XLSX.rows(data)) ?? []
                 } else {
-                    guard let text = StatementImport.decode(data) else { throw CloudError.server("That file is not text this phone can read.") }
+                    guard let text = StatementImport.decode(data) else { throw CloudError.server(String(localized: "That file is not text this phone can read.")) }
                     parsed = StatementImport.csv(text)
                 }
-                guard parsed.count >= 2 else { throw CloudError.server("That file has no rows to import.") }
+                guard parsed.count >= 2 else { throw CloudError.server(String(localized: "That file has no rows to import.")) }
                 show(parsed, columns: StatementImport.guessColumns(parsed))
                 return
             }
@@ -212,26 +212,27 @@ struct StatementImportSheet: View {
             var texts: [String] = [], removed = 0
             let holder = db?.profileValues(["display_name"])["display_name"].flatMap { if case .string(let s) = $0 { s } else { nil } } ?? ""
             for (i, url) in docs.enumerated() {
-                phase = .reading(docs.count > 1 ? "Reading file \(i + 1) of \(docs.count)…" : "Reading your statement…")
+                phase = .reading(docs.count > 1 ? String(localized: "Reading file \(i + 1) of \(docs.count)…") : String(localized: "Reading your statement…"))
                 let raw = try await withAccess(url) { try await OnDeviceText.text(from: $0) }
                 guard raw.trimmingCharacters(in: .whitespacesAndNewlines).count >= 20 else { continue }
                 // identifiers stripped HERE, one file at a time, before anything is packed or sent
                 let r = StatementImport.redact(raw, holder: holder)
                 removed += r.total; texts.append(r.text)
             }
-            guard !texts.isEmpty else { throw CloudError.server("No readable text found in the selected files.") }
-            phase = .reading("\(removed) identifier\(removed == 1 ? "" : "s") removed on this phone. Reading the transactions…")
+            guard !texts.isEmpty else { throw CloudError.server(String(localized: "No readable text found in the selected files.")) }
+            phase = .reading(removed == 1 ? String(localized: "1 identifier removed on this phone. Reading the transactions…")
+                                          : String(localized: "\(removed) identifiers removed on this phone. Reading the transactions…"))
             let parsed = try await StatementImport.parse(texts: texts, country: db?.profile?.country, client: bank.client)
             signsKnown = true
             show(parsed, columns: .init(date: 0, merchant: 1, amount: 2))
         } catch CloudError.gate(let g) {
             phase = .failed(g.reason == "upgrade"
-                ? "This month’s free AI statement import is used. A CSV from your bank stays free, always."
-                : "The statement reader’s limit for this month is reached. A CSV from your bank stays free, always.")
+                ? String(localized: "This month’s free AI statement import is used. A CSV from your bank stays free, always.")
+                : String(localized: "The statement reader’s limit for this month is reached. A CSV from your bank stays free, always."))
         } catch CloudError.notSignedIn {
             phase = .signIn
         } catch {
-            phase = .failed("Could not read that: \(BankRail.message(for: error))")
+            phase = .failed(String(localized: "Could not read that: \(BankRail.message(for: error))"))
         }
     }
 
@@ -246,7 +247,7 @@ struct StatementImportSheet: View {
             try DeviceStore.save(next)
             onDone(n)
         } catch {
-            phase = .failed("Nothing was imported: \(error.localizedDescription)")
+            phase = .failed(String(localized: "Nothing was imported: \(error.localizedDescription)"))
         }
     }
 

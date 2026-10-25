@@ -109,7 +109,7 @@ public enum Categorize {
         struct Gate: Decodable { let error: String; let gate: GateDenial }
         struct Resp: Decodable { let results: [Result]?; let error: String? }
         if let g = try? JSONDecoder().decode(Gate.self, from: data), g.error == "gate" { throw CloudError.gate(g.gate) }
-        guard let r = try? JSONDecoder().decode(Resp.self, from: data) else { throw CloudError.decoding("The categoriser sent back something unreadable") }
+        guard let r = try? JSONDecoder().decode(Resp.self, from: data) else { throw CloudError.decoding(String(localized: "The categoriser sent back something unreadable")) }
         if let e = r.error { throw CloudError.server(e) }
         return r.results ?? []
     }
@@ -194,10 +194,10 @@ extension Categorize.Summary {
         var parts: [String] = []
         if categorised > 0 { parts.append("\(categorised) categorised") }
         for k in CreditKind.allCases { if let n = credits[k], n > 0 { parts.append("\(n) \(k.label.lowercased())") } }
-        if excluded > 0 { parts.append("\(excluded) not counted (transfers, card bills, fixed costs)") }
-        if fromCrowd > 0 { parts.append("\(fromCrowd) from other \(Brand.name) users' shop names") }
+        if excluded > 0 { parts.append(String(localized: "\(excluded) not counted (transfers, card bills, fixed costs)")) }
+        if fromCrowd > 0 { parts.append(String(localized: "\(fromCrowd) from other \(Brand.name) users' shop names")) }
         var out = "\(Brand.name) sorted \(parts.joined(separator: ", "))."
-        if onDevice > 0 { out += " \(onDevice) worked out on this phone; nothing sent." }
+        if onDevice > 0 { out += String(localized: " \(onDevice) worked out on this phone; nothing sent.") }
         return out
     }
 }

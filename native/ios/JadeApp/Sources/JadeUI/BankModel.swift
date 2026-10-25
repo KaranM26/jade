@@ -60,7 +60,7 @@ public final class BankModel {
     func afterTrust() { step = session == nil ? .signIn : .pick }
 
     func signIn(email: String, password: String) async {
-        step = .working("Signing in…")
+        step = .working(String(localized: "Signing in…"))
         do {
             session = try await client.signIn(email: email.trimmingCharacters(in: .whitespaces), password: password)
             step = .pick
@@ -71,12 +71,13 @@ public final class BankModel {
 
     /// A6: an account from the phone. Returns what to say when the address must be confirmed
     /// first, or an error; nil once signed in.
+    static let confirmEmail = String(localized: "Check your email to confirm your account, then sign in.")
     func signUp(email: String, password: String, name: String) async -> String? {
         let e = email.trimmingCharacters(in: .whitespaces)
         do {
             let n = name.trimmingCharacters(in: .whitespaces)
             guard let s = try await client.signUp(email: e, password: password, name: n.isEmpty ? String(e.split(separator: "@").first ?? "") : n) else {
-                return "Check your email to confirm your account, then sign in."
+                return Self.confirmEmail
             }
             session = s
             return nil
@@ -169,7 +170,7 @@ public final class BankModel {
             return
         }
         // A cold return: the app was relaunched while the bank's app was in front.
-        step = .working("Getting your accounts from \(pending.bankName)…")
+        step = .working(String(localized: "Getting your accounts from \(pending.bankName)…"))
         if session == nil { await refresh() }
         await finish(url, bankName: pending.bankName)
     }
@@ -178,8 +179,8 @@ public final class BankModel {
         Self.savePending(nil)
         switch BankRail.parse(callback: callback) {
         case .code(let code): await finalize(code: code, bankName: bankName)
-        case .denied(let why): step = .failed("\(bankName) did not grant access\(why.map { " (\($0))" } ?? ""). Nothing was connected.")
-        case .invalid: step = .failed("The bank sent back something \(Brand.name) can't read. Nothing was connected.")
+        case .denied(let why): step = .failed(String(localized: "\(bankName) did not grant access\(why.map { " (\($0))" } ?? ""). Nothing was connected."))
+        case .invalid: step = .failed(String(localized: "The bank sent back something \(Brand.name) can't read. Nothing was connected."))
         }
     }
 
@@ -193,11 +194,11 @@ public final class BankModel {
     }
 
     private func finalize(code: String, bankName: String) async {
-        step = .working("Getting your accounts from \(bankName)…")
+        step = .working(String(localized: "Getting your accounts from \(bankName)…"))
         do {
             let accounts = try await api.finalize(code: code)
             guard !accounts.isEmpty else {
-                step = .failed("Your bank didn't return any accounts. Nothing was connected — try again.")
+                step = .failed(String(localized: "Your bank didn't return any accounts. Nothing was connected — try again."))
                 return
             }
             let db = try (DeviceStore.load() ?? DeviceStore.createEmpty())
@@ -206,11 +207,11 @@ public final class BankModel {
             let newIDs = db.bankConnections.filter { c in accounts.contains { $0.accountUID == c.accountUID } }.compactMap(\.id)
             connections = db.bankConnections
             onStoreChanged()
-            step = .working("Connected. Importing from \(bankName)…")
+            step = .working(String(localized: "Connected. Importing from \(bankName)…"))
             let outcome = await runSync(only: newIDs)
             step = outcome.failures.isEmpty
-                ? .done("\(bankName) is connected. \(Self.added(outcome))")
-                : .failed("\(bankName) is connected, but the first import stopped: \(outcome.failures.joined(separator: "; "))")
+                ? .done(String(localized: "\(bankName) is connected. \(Self.added(outcome))"))
+                : .failed(String(localized: "\(bankName) is connected, but the first import stopped: \(outcome.failures.joined(separator: "; "))"))
         } catch {
             step = .failed(BankRail.message(for: error))
         }
@@ -229,7 +230,7 @@ public final class BankModel {
         syncing = true
         defer { syncing = false }
         guard let db = try? DeviceStore.load() else {
-            return BankSync.Outcome(failures: ["The store on this device could not be opened."])
+            return BankSync.Outcome(failures: [String(localized: "The store on this device could not be opened.")])
         }
         let (after, outcome) = await BankSync.run(db: db, source: api, userID: session?.userID,
                                                    historyDays: historyDays, connectionIDs: ids,
@@ -280,6 +281,6 @@ public final class BankModel {
 
     static func added(_ o: BankSync.Outcome) -> String {
         let n = o.addedTransactions + o.addedIncomes
-        return n == 0 ? "Already up to date." : "\(n) new transaction\(n == 1 ? "" : "s") imported."
+        return n == 0 ? String(localized: "Already up to date.") : n == 1 ? String(localized: "1 new transaction imported.") : String(localized: "\(n) new transactions imported.")
     }
 }

@@ -135,7 +135,7 @@ struct PortfolioScreen: View {
                         Spacer()
                         // live prices are Max; with no paywall on the phone yet, Free and Plus don't see the button
                         if MarketCache.enabled, !holdings.isEmpty {
-                            Button(refreshing ? "Updating…" : "Refresh prices") { Task { await refresh() } }
+                            Button(refreshing ? String(localized: "Updating…") : String(localized: "Refresh prices")) { Task { await refresh() } }
                                 .font(.jade(size: 12, weight: .semibold)).disabled(refreshing).textCase(nil)
                         }
                     }
@@ -186,13 +186,13 @@ struct PortfolioScreen: View {
                 }
             }
             Text(invCur + JSNumber.toFixed(t.val, 0)).font(.jade(size: 44, weight: .bold)).monospacedDigit().foregroundStyle(Jade.ink)
-            Text(holdings.isEmpty ? "add your first holding below" : "tracking \(holdings.count) holding\(holdings.count == 1 ? "" : "s")")
+            Text(holdings.isEmpty ? String(localized: "add your first holding below") : "tracking \(holdings.count) holding\(holdings.count == 1 ? "" : "s")")
                 .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
             if !holdings.isEmpty {
-                StatStrip(cells: [StatCell(label: "Invested", value: invCur + JSNumber.toFixed(t.cost, 0)),
-                                  StatCell(label: "Value", value: invCur + JSNumber.toFixed(t.val, 0)),
+                StatStrip(cells: [StatCell(label: String(localized: "Invested"), value: invCur + JSNumber.toFixed(t.cost, 0)),
+                                  StatCell(label: String(localized: "Value"), value: invCur + JSNumber.toFixed(t.val, 0)),
                                   StatCell(label: "P / L", value: signedMoney(t.pl, 0), tint: up ? Jade.positive : Jade.negative),
-                                  StatCell(label: "Holdings", value: "\(holdings.count)")]).padding(.top, 8)
+                                  StatCell(label: String(localized: "Holdings"), value: "\(holdings.count)")]).padding(.top, 8)
             }
         }
         .padding(.vertical, 6)
@@ -214,10 +214,10 @@ struct PortfolioScreen: View {
                 .font(.jade(size: 13, weight: .semibold)).foregroundStyle(col)
             Chart {
                 ForEach(pts, id: \.date) { p in
-                    AreaMark(x: .value("Day", p.date), yStart: .value("Floor", lo), yEnd: .value("Value", p.v)).foregroundStyle(col.opacity(0.13)).interpolationMethod(.catmullRom)
-                    LineMark(x: .value("Day", p.date), y: .value("Value", p.v)).foregroundStyle(col).interpolationMethod(.catmullRom)
+                    AreaMark(x: .value(String(localized: "Day"), p.date), yStart: .value(String(localized: "Floor"), lo), yEnd: .value(String(localized: "Value"), p.v)).foregroundStyle(col.opacity(0.13)).interpolationMethod(.catmullRom)
+                    LineMark(x: .value(String(localized: "Day"), p.date), y: .value(String(localized: "Value"), p.v)).foregroundStyle(col).interpolationMethod(.catmullRom)
                 }
-                RuleMark(y: .value("What you paid", cost)).foregroundStyle(Jade.ink3).lineStyle(StrokeStyle(lineWidth: 1.4, dash: [4, 4]))
+                RuleMark(y: .value(String(localized: "What you paid"), cost)).foregroundStyle(Jade.ink3).lineStyle(StrokeStyle(lineWidth: 1.4, dash: [4, 4]))
             }
             .chartYScale(domain: lo...hi)
             .chartXAxis { AxisMarks(values: .automatic(desiredCount: 4)) { _ in AxisValueLabel(format: .dateTime.day().month(.abbreviated)) } }
@@ -353,7 +353,7 @@ struct PortfolioScreen: View {
             if divOpen {
                 HStack(alignment: .center, spacing: 14) {
                     Chart(Array(sp.buckets.enumerated()), id: \.offset) { _, b in
-                        SectorMark(angle: .value("Value", b.value), innerRadius: .ratio(0.62), angularInset: 1)
+                        SectorMark(angle: .value(String(localized: "Value"), b.value), innerRadius: .ratio(0.62), angularInset: 1)
                             .cornerRadius(4).foregroundStyle(Self.color(b.slot))
                     }
                     .frame(width: 110, height: 110)
@@ -433,13 +433,13 @@ struct PortfolioScreen: View {
             var n = 0
             _ = write { db in let r = try db.settingHoldingPrices(q.mapValues(\.price)); n = r.updated; return r.db }
             load()
-            if n == 0 { note = "Could not fetch live prices right now. These symbols may not be covered. Your own prices are unchanged." }
+            if n == 0 { note = String(localized: "Could not fetch live prices right now. These symbols may not be covered. Your own prices are unchanged.") }
         } catch CloudError.gate {
-            note = "Live prices are part of Max. Your own prices are unchanged."
+            note = String(localized: "Live prices are part of Max. Your own prices are unchanged.")
         } catch CloudError.notSignedIn {
-            note = "Sign in (Settings → Banks) to fetch live prices. Your own prices are unchanged."
+            note = String(localized: "Sign in (Settings → Banks) to fetch live prices. Your own prices are unchanged.")
         } catch {
-            note = "Could not fetch live prices right now. Your own prices are unchanged."
+            note = String(localized: "Could not fetch live prices right now. Your own prices are unchanged.")
         }
     }
 
@@ -521,8 +521,8 @@ struct HoldingForm: View {
                             #endif
                     }
                 } footer: {
-                    Text(MarketCache.enabled ? "Leave blank and \(Brand.name) fills in the latest price for you."
-                                             : "Leave blank and it starts at your buy price.")
+                    Text(MarketCache.enabled ? String(localized: "Leave blank and \(Brand.name) fills in the latest price for you.")
+                                             : String(localized: "Leave blank and it starts at your buy price."))
                 }
                 if let error { Section { Text(error).foregroundStyle(Jade.negative) } }
                 if let h = holding {
@@ -535,14 +535,14 @@ struct HoldingForm: View {
             .listRowBackground(Jade.surface)
         }
         .jadeList()
-        .navigationTitle(holding == nil ? "Add holding" : "Edit holding")
+        .navigationTitle(holding == nil ? String(localized: "Add holding") : String(localized: "Edit holding"))
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onCancel) }
             ToolbarItem(placement: .confirmationAction) {
-                Button(saving ? "Updating…" : (holding == nil ? "Add" : "Save")) {
+                Button(saving ? String(localized: "Updating…") : (holding == nil ? String(localized: "Add") : String(localized: "Save"))) {
                     let c = Calendar.current.dateComponents([.year, .month, .day], from: date)
                     let iso = CalendarDay(year: c.year!, month: c.month!, day: c.day!).iso
                     switch Portfolio.draft(symbol: symbol, name: name, qty: qty, buyPrice: buy, currentPrice: cur, buyDate: iso, today: today) {
@@ -575,7 +575,7 @@ struct HoldSinceSection: View {
         let meta = [days.map { "held \(Portfolio.heldLabel($0))" },
                     Portfolio.buyDate(h).flatMap(CalendarDay.init(iso:)).map { (conf ? "bought " : "added ") + label($0) }]
             .compactMap { $0 }.joined(separator: " · ")
-        return Section(conf ? "Since you bought" : "Since you added it") {
+        return Section(conf ? String(localized: "Since you bought") : String(localized: "Since you added it")) {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("\(signedMoney(c.pl, 2)) (\(signedPct(c.plp)))")

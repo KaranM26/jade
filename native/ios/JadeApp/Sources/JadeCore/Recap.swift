@@ -81,16 +81,16 @@ public enum Recap {
                              currency: String, label: (String) -> String = Categories.label) -> [RecapCard] {
         var cards: [RecapCard] = []
         let amt = currency + JSNumber.toFixed(abs(row.actual - row.budget), 0)
-        cards.append(RecapCard(kind: .verdict, label: "The verdict", big: amt, tone: row.isUnder ? .pop : .bad,
-                               line: "You closed \(amt) \(row.isUnder ? "under" : "over").", sub: ""))
+        cards.append(RecapCard(kind: .verdict, label: String(localized: "The verdict"), big: amt, tone: row.isUnder ? .pop : .bad,
+                               line: row.isUnder ? String(localized: "You closed \(amt) under.") : String(localized: "You closed \(amt) over."), sub: ""))
 
         if let first = row.top.first {
             let names = row.top.map { label($0.category) }
             let line: String
             switch names.count {
-            case 1: line = "Your biggest was \(names[0])."
-            case 2: line = "Your two biggest were \(names[0]) and \(names[1])."
-            default: line = "Your three biggest were \(names[0]), \(names[1]) and \(names[2])."
+            case 1: line = String(localized: "Your biggest was \(names[0]).")
+            case 2: line = String(localized: "Your two biggest were \(names[0]) and \(names[1]).")
+            default: line = String(localized: "Your three biggest were \(names[0]), \(names[1]) and \(names[2]).")
             }
             var moved = ""
             let sorted = history.sorted { $0.start < $1.start }
@@ -102,10 +102,10 @@ public enum Recap {
                     if abs(d) > abs(bestD) { bestD = d; bestK = e.category }
                 }
                 if let k = bestK {
-                    moved = "\(label(k)) moved most — \(currency)\(JSNumber.toFixed(abs(bestD), 0)) \(bestD > 0 ? "up" : "down") on last cycle."
+                    moved = bestD > 0 ? String(localized: "\(label(k)) moved most — \(currency)\(JSNumber.toFixed(abs(bestD), 0)) up on last cycle.") : String(localized: "\(label(k)) moved most — \(currency)\(JSNumber.toFixed(abs(bestD), 0)) down on last cycle.")
                 }
             }
-            cards.append(RecapCard(kind: .shape, label: "Where it went", big: label(first.category), tone: .neutral, line: line, sub: moved))
+            cards.append(RecapCard(kind: .shape, label: String(localized: "Where it went"), big: label(first.category), tone: .neutral, line: line, sub: moved))
         }
 
         // three honest cards beat four padded ones: no repeat merchant, no card
@@ -120,19 +120,19 @@ public enum Recap {
         if let k = order.filter({ groups[$0]!.n >= 6 }).enumerated()
             .sorted(by: { groups[$0.1]!.total != groups[$1.1]!.total ? groups[$0.1]!.total > groups[$1.1]!.total : $0.0 < $1.0 }).first?.1,
            let g = groups[k] {
-            cards.append(RecapCard(kind: .surprise, label: "You may have missed", big: "\(g.n)×", tone: .info,
-                                   line: "\(g.label) appeared \(g.n) times — \(currency)\(JSNumber.toFixed(g.total, 0)) in total.", sub: ""))
+            cards.append(RecapCard(kind: .surprise, label: String(localized: "You may have missed"), big: "\(g.n)×", tone: .info,
+                                   line: String(localized: "\(g.label) appeared \(g.n) times — \(currency)\(JSNumber.toFixed(g.total, 0)) in total."), sub: ""))
         }
 
         let st = streak(history)
-        let line = st.total <= 1 ? "Cycle one. \(Brand.name) will keep count from here."
-            : !row.isUnder ? "Streak reset. Best so far: \(st.best)."
-            : st.current == 1 ? "One cycle at or under." : "\(st.current) cycles in a row at or under."
-        cards.append(RecapCard(kind: .streak, label: "The series", big: String(st.current),
+        let line = st.total <= 1 ? String(localized: "Cycle one. \(Brand.name) will keep count from here.")
+            : !row.isUnder ? String(localized: "Streak reset. Best so far: \(st.best).")
+            : st.current == 1 ? String(localized: "One cycle at or under.") : String(localized: "\(st.current) cycles in a row at or under.")
+        cards.append(RecapCard(kind: .streak, label: String(localized: "The series"), big: String(st.current),
                                tone: row.isUnder && st.current > 1 ? .pop : .neutral,
-                               line: line, sub: st.best > 1 ? "Best run: \(st.best)." : ""))
-        cards.append(RecapCard(kind: .mood, label: "And you?", big: "", tone: .info,
-                               line: "How do you feel about how this cycle went?", sub: ""))
+                               line: line, sub: st.best > 1 ? String(localized: "Best run: \(st.best).") : ""))
+        cards.append(RecapCard(kind: .mood, label: String(localized: "And you?"), big: "", tone: .info,
+                               line: String(localized: "How do you feel about how this cycle went?"), sub: ""))
         return cards
     }
 
@@ -147,19 +147,19 @@ public enum Recap {
         let diff = row.budget - row.actual
         guard row.isUnder, diff >= 1 else { return nil }
         return Harvest(coins: min(5, max(1, Int((diff / 50).rounded(.up)))),
-                       line: "\(currency)\(JSNumber.toFixed(diff, 0)) under budget. Your tree banked it.")
+                       line: String(localized: "\(currency)\(JSNumber.toFixed(diff, 0)) under budget. Your tree banked it."))
     }
 
     /// D8 — `monthlyReviewWithAI`'s question, now card 1's optional prose for the cycle that
     /// closed. Same `ask-finly` call and gate as D7 (`kind: "cycle_check"`); the recap never
     /// waits for it and shows nothing when it is gated, offline or signed out.
     public static func checkinQuestion(for row: CycleRecord) -> String {
-        "My cycle from \(row.start) to \(row.end) just closed. Give me a short, encouraging check-in on it in at most 70 words: how it went versus my budget, my biggest movable cost, how I am doing on debt if I have any, and one concrete thing to try this cycle. Plain text only."
+        String(localized: "My cycle from \(row.start) to \(row.end) just closed. Give me a short, encouraging check-in on it in at most 70 words: how it went versus my budget, my biggest movable cost, how I am doing on debt if I have any, and one concrete thing to try this cycle. Plain text only.")
     }
 
     /// The five faces of the reflection, with their spoken names.
     public static let moods: [(value: Int, face: String, name: String)] =
-        [(1, "😖", "Rough"), (2, "😕", "Not great"), (3, "😐", "Okay"), (4, "🙂", "Good"), (5, "😄", "Really good")]
+        [(1, "😖", String(localized: "Rough")), (2, "😕", String(localized: "Not great")), (3, "😐", String(localized: "Okay")), (4, "🙂", String(localized: "Good")), (5, "😄", String(localized: "Really good"))]
 }
 
 public struct MoodEntry: Codable, Equatable, Sendable { public let cycle: String; public let mood: Int; public let at: String }

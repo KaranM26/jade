@@ -19,11 +19,11 @@ public enum CreditKind: String, CaseIterable, Sendable, Codable {
 
     public var label: String {
         switch self {
-        case .income: return "Income"
-        case .refund: return "Refund"
-        case .repaid: return "Paid back"
-        case .transfer: return "Own transfer"
-        case .debt: return "Loan or debt"
+        case .income: return String(localized: "Income")
+        case .refund: return String(localized: "Refund")
+        case .repaid: return String(localized: "Paid back")
+        case .transfer: return String(localized: "Own transfer")
+        case .debt: return String(localized: "Loan or debt")
         }
     }
     /// Money back: lives in `transactions`, negative, against a category.

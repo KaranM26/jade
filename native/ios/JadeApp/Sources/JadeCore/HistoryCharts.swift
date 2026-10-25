@@ -20,8 +20,8 @@ public enum HistoryCharts {
     public enum Range: String, CaseIterable, Sendable, Identifiable {
         case week, month, sixMonths = "6m", year
         public var id: String { rawValue }
-        public var pill: String { ["week": "Week", "month": "Month", "6m": "6M", "year": "Year"][rawValue]! }
-        public var span: String { ["week": "last 7 days", "month": "last 30 days", "6m": "last 6 months", "year": "last 12 months"][rawValue]! }
+        public var pill: String { ["week": String(localized: "Week"), "month": String(localized: "Month"), "6m": "6M", "year": String(localized: "Year")][rawValue]! }
+        public var span: String { ["week": String(localized: "last 7 days"), "month": String(localized: "last 30 days"), "6m": String(localized: "last 6 months"), "year": String(localized: "last 12 months")][rawValue]! }
         public var byMonth: Bool { self == .sixMonths || self == .year }
     }
 
@@ -40,12 +40,12 @@ public enum HistoryCharts {
         /// The burn rate the bars can't state on their own.
         public func verdict(currency: String) -> String {
             let avg = buckets.isEmpty ? 0 : Double(total) / Double(buckets.count)
-            return "Averaging \(currency)\(JSNumber.toFixed(avg, 0)) a \(range.byMonth ? "month" : "day")."
+            return range.byMonth ? String(localized: "Averaging \(currency)\(JSNumber.toFixed(avg, 0)) a month.") : String(localized: "Averaging \(currency)\(JSNumber.toFixed(avg, 0)) a day.")
         }
     }
 
-    static let weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
-    static let months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+    static let weekdays = [String(localized: "Sunday"), String(localized: "Monday"), String(localized: "Tuesday"), String(localized: "Wednesday"), String(localized: "Thursday"), String(localized: "Friday"), String(localized: "Saturday")]
+    static let months = [String(localized: "January"), String(localized: "February"), String(localized: "March"), String(localized: "April"), String(localized: "May"), String(localized: "June"), String(localized: "July"), String(localized: "August"), String(localized: "September"), String(localized: "October"), String(localized: "November"), String(localized: "December")]
     static func weekday(_ d: CalendarDay) -> Int { ((d.serial - CalendarDay(year: 1970, month: 1, day: 1).serial) % 7 + 7 + 4) % 7 }
     /// `Math.round` for the positive sums here (a half rounds up).
     static func jsRound(_ x: Double) -> Int { Int((x + 0.5).rounded(.down)) }
@@ -62,7 +62,7 @@ public enum HistoryCharts {
                 let last = CalendarDay.rolled(year: first.year, month: first.month + 1, day: 0)
                 let ym = String(first.iso.prefix(7))
                 let sum = counted.filter { $0.date.prefix(7) == ym }.reduce(0.0) { (s: Double, t: Transaction) in s + t.amount }
-                buckets.append(Bucket(short: AskContext.shortMonths[first.month - 1], label: "\(months[first.month - 1]) \(first.year)",
+                buckets.append(Bucket(short: DayText.short[first.month - 1], label: "\(months[first.month - 1]) \(first.year)",
                                       start: first.iso, end: last.iso, total: jsRound(sum)))
             }
         } else {
@@ -71,8 +71,8 @@ public enum HistoryCharts {
                 let d = CalendarDay(serial: today.serial - i)
                 let sum = counted.filter { $0.date == d.iso }.reduce(0.0) { (s: Double, t: Transaction) in s + t.amount }
                 let wd = weekdays[weekday(d)]
-                buckets.append(Bucket(short: range == .week ? String(wd.prefix(3)) : String(d.day),
-                                      label: "\(wd), \(d.day) \(months[d.month - 1])", start: d.iso, end: d.iso, total: jsRound(sum)))
+                buckets.append(Bucket(short: range == .week ? String(wd.prefix(L10n.isGerman ? 2 : 3)) : String(d.day),   // "Mo", "Mon"
+                                      label: L10n.isGerman ? "\(wd), \(d.day). \(months[d.month - 1])" : "\(wd), \(d.day) \(months[d.month - 1])", start: d.iso, end: d.iso, total: jsRound(sum)))
             }
         }
         return Spending(range: range, buckets: buckets)
@@ -126,14 +126,16 @@ public enum HistoryCharts {
         /// Oldest first, the current cycle last.
         public let columns: [CycleColumn]
         public let comparison: Comparison
+        /// Whether the complete cycles kept money overall (the verdict's colour).
+        public var kept: Bool { columns.dropLast().filter(\.hasData).reduce(0) { $0 + $1.saved } >= 0 }
         /// "You kept €X across your last N complete cycles." — nil when no complete cycle has data.
         public func verdict(currency: String) -> String? {
             let done = columns.dropLast().filter(\.hasData)
             guard !done.isEmpty else { return nil }
             let total = done.reduce(0) { $0 + $1.saved }
             let amt = currency + JSNumber.toFixed(abs(total), 0)
-            return total >= 0 ? "You kept \(amt) across your last \(done.count) complete cycles."
-                              : "You were \(amt) short across your last \(done.count) complete cycles."
+            return total >= 0 ? String(localized: "You kept \(amt) across your last \(done.count) complete cycles.")
+                              : String(localized: "You were \(amt) short across your last \(done.count) complete cycles.")
         }
     }
 
@@ -148,7 +150,7 @@ public enum HistoryCharts {
             let t = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds, budget: b, categoryKeys: db.categoryKeys)
             let fixedOut = b.chartsIncludeFixed ? 0 : b.fixed
             let saved = ((t.income - fixedOut - t.spent - b.investGoal) * 100 + 0.5).rounded(.down) / 100
-            let label = offset == 0 ? "Current" : AskContext.period(bounds).components(separatedBy: "–")[0].trimmingCharacters(in: .whitespaces)
+            let label = offset == 0 ? String(localized: "Current") : AskContext.periodLabel(bounds).components(separatedBy: "–")[0].trimmingCharacters(in: .whitespaces)
             columns.append(CycleColumn(offset: offset, label: label, spent: t.spent, income: jsRound(t.income),
                                        outflow: jsRound(t.spent + fixedOut), saved: saved,
                                        hasData: db.incomes.contains { $0.excluded != true && bounds.contains(iso: $0.date) }
@@ -184,9 +186,9 @@ public enum HistoryCharts {
 extension HistoryCharts.Comparison.Verdict {
     public func sentence(currency: String) -> String {
         switch self {
-        case .steady(let c): return "\(c) is holding steady."
-        case .rose(let c, let a): return "\(c) rose \(currency)\(JSNumber.toFixed(a, 0)) last cycle."
-        case .fell(let c, let a): return "\(c) fell \(currency)\(JSNumber.toFixed(a, 0)) last cycle."
+        case .steady(let c): return String(localized: "\(c) is holding steady.")
+        case .rose(let c, let a): return String(localized: "\(c) rose \(currency)\(JSNumber.toFixed(a, 0)) last cycle.")
+        case .fell(let c, let a): return String(localized: "\(c) fell \(currency)\(JSNumber.toFixed(a, 0)) last cycle.")
         }
     }
 }

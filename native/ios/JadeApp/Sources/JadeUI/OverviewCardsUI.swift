@@ -11,7 +11,7 @@ enum OverviewCardsStore {
 }
 
 /// "Oct 18" — the web's fmtDate for a day in this cycle.
-func shortDay(_ d: CalendarDay) -> String { "\(AskContext.shortMonths[d.month - 1]) \(d.day)" }
+func shortDay(_ d: CalendarDay) -> String { L10n.isGerman ? DayText.dm(d) : "\(AskContext.shortMonths[d.month - 1]) \(d.day)" }
 
 /// D5: one bar per day of the cycle. Answers "which days were heavy"; the pace card
 /// answers "is this cycle unusual". Different questions, kept apart.
@@ -82,8 +82,8 @@ struct PaceCard: View {
                 Text(copy.sub).font(.jade(size: 12)).foregroundStyle(Jade.ink3)
             }
             HStack(spacing: 24) {
-                figure("THIS CYCLE", card.now, tint)
-                figure("USUAL BY NOW", card.usual, Jade.ink2)
+                figure(String(localized: "THIS CYCLE"), card.now, tint)
+                figure(String(localized: "USUAL BY NOW"), card.usual, Jade.ink2)
             }
             chart.frame(height: 84).drawOn()
             HStack {
@@ -190,19 +190,19 @@ struct LedgerCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            fold("Income this cycle", "+\(currency)\(JSNumber.toFixed(incomeTotal, 2))", Jade.positive, $incomeOpen) {
-                if income.isEmpty { item("Nothing received yet", "") }
+            fold(String(localized: "Income this cycle"), "+\(currency)\(JSNumber.toFixed(incomeTotal, 2))", Jade.positive, $incomeOpen) {
+                if income.isEmpty { item(String(localized: "Nothing received yet"), "") }
                 ForEach(income, id: \.id) { e in
                     item("\(e.date)\(e.label.map { " · " + $0 } ?? "")", "+\(currency)\(JSNumber.toFixed(e.amount, 2))")
                 }
             }
             Divider().overlay(Jade.hairline)
-            fold("Fixed costs", "\(currency)\(JSNumber.toFixed(budget.fixed, 2))/mo", Jade.ink, $fixedOpen) {
-                if budget.fixedExpenses.isEmpty { item("No fixed costs set", "") }
+            fold(String(localized: "Fixed costs"), "\(currency)\(JSNumber.toFixed(budget.fixed, 2))/mo", Jade.ink, $fixedOpen) {
+                if budget.fixedExpenses.isEmpty { item(String(localized: "No fixed costs set"), "") }
                 ForEach(Array(budget.fixedExpenses.enumerated()), id: \.offset) { _, f in
                     item(f.label, "\(currency)\(JSNumber.toFixed(f.amount, 2))")
                 }
-                item("Invest goal", "\(currency)\(JSNumber.toFixed(budget.investGoal, 2))")
+                item(String(localized: "Invest goal"), "\(currency)\(JSNumber.toFixed(budget.investGoal, 2))")
             }
         }
         .overviewCard()
@@ -250,7 +250,7 @@ struct CardsEditor: View {
                             Image(systemName: cards.isOn(k) ? "eye" : "eye.slash")
                                 .foregroundStyle(cards.isOn(k) ? Jade.accent : Jade.ink3)
                         }
-                        .accessibilityLabel(cards.isOn(k) ? "Hide \(k.label)" : "Show \(k.label)")
+                        .accessibilityLabel(cards.isOn(k) ? String(localized: "Hide \(k.label)") : String(localized: "Show \(k.label)"))
                         Text(k.label).foregroundStyle(cards.isOn(k) ? Jade.ink : Jade.ink3)
                         Spacer()
                         Button { cards.move(i, by: -1) } label: { Image(systemName: "chevron.up") }
@@ -357,18 +357,18 @@ struct SummaryCard: View {
                 .frame(maxWidth: .infinity).padding(.vertical, 13)
                 .background(Jade.surface, in: Capsule())
         case .done(let text):
-            card(title: "\(Brand.name)’s read · today", text: text, color: Jade.ink) {
+            card(title: String(localized: "\(Brand.name)’s read · today"), text: text, color: Jade.ink) {
                 Button("Continue in chat") { onChat(text) }.font(.jade(size: 13, weight: .semibold))
                 Spacer()
                 Button("Refresh") { onRun(true) }.font(.jade(size: 13)).foregroundStyle(Jade.ink3)
             }
         case .error(let m):
-            card(title: "\(Brand.name)’s read", text: m, color: Jade.ink2) {
+            card(title: String(localized: "\(Brand.name)’s read"), text: m, color: Jade.ink2) {
                 Button("Try again") { onRun(true) }.font(.jade(size: 13, weight: .semibold))
                 Spacer()
             }
         case .gate(let g):
-            card(title: "\(Brand.name)’s read", text: Self.gateText(g), color: Jade.ink2) { EmptyView() }
+            card(title: String(localized: "\(Brand.name)’s read"), text: Self.gateText(g), color: Jade.ink2) { EmptyView() }
         }
     }
 
@@ -376,8 +376,8 @@ struct SummaryCard: View {
     static func gateText(_ g: GateDenial) -> String {
         let when = g.resets.flatMap { CalendarDay(iso: String($0.prefix(10))) }.map { Insights.fmtDate($0.iso) }
         return (g.tier == "free" || g.reason == "upgrade")
-            ? "This week's check is used - the next one unlocks \(when ?? "Monday"). Autopilot checks in daily."
-            : "Today's check is done - a fresh one arrives tomorrow."
+            ? String(localized: "This week's check is used - the next one unlocks \(when ?? String(localized: "Monday")). Autopilot checks in daily.")
+            : String(localized: "Today's check is done - a fresh one arrives tomorrow.")
     }
 
     func card<A: View>(title: String, text: String, color: Color, @ViewBuilder actions: () -> A) -> some View {

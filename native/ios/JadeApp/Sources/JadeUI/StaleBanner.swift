@@ -19,21 +19,21 @@ public struct StaleBanner: View {
     public init(freshness: Freshness, actionTitle: String? = nil, onRefresh: @escaping () -> Void) {
         self.freshness = freshness
         self.actionTitle = actionTitle
-            ?? (freshness.source == .bank ? "Reconnect" : "Import again")
+            ?? (freshness.source == .bank ? String(localized: "Reconnect") : String(localized: "Import again"))
         self.onRefresh = onRefresh
     }
 
     var title: String {
         switch freshness.source {
-        case .bank: return freshness.bank.map { "\($0) hasn't synced" } ?? "Your bank hasn't synced"
-        case .file, .none: return "This is from your last import"
+        case .bank: return freshness.bank.map { String(localized: "\($0) hasn't synced") } ?? String(localized: "Your bank hasn't synced")
+        case .file, .none: return String(localized: "This is from your last import")
         }
     }
 
     var detail: String {
         let since = freshness.since.flatMap { CalendarDay(iso: $0) }
-        let dated = since.map { "since \($0.iso)" } ?? "recently"
-        return "The number below has not changed \(dated), so it may not be about today."
+        return since.map { String(localized: "The number below has not changed since \(DayText.short($0.iso)), so it may not be about today.") }
+            ?? String(localized: "The number below has not changed recently, so it may not be about today.")
     }
 
     public var body: some View {

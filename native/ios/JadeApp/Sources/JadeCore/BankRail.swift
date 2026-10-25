@@ -72,14 +72,14 @@ public enum BankRail {
 
     /// `COUNTRIES` in web/app.html minus `OTHER` — the list `list_banks` takes.
     public static let countries: [(code: String, name: String)] = [
-        ("AT", "Austria"), ("BE", "Belgium"), ("BG", "Bulgaria"), ("HR", "Croatia"), ("CY", "Cyprus"),
-        ("CZ", "Czechia"), ("DK", "Denmark"), ("EE", "Estonia"), ("FI", "Finland"), ("FR", "France"),
-        ("DE", "Germany"), ("GR", "Greece"), ("HU", "Hungary"), ("IS", "Iceland"), ("IE", "Ireland"),
-        ("IT", "Italy"), ("LV", "Latvia"), ("LI", "Liechtenstein"), ("LT", "Lithuania"), ("LU", "Luxembourg"),
-        ("MT", "Malta"), ("NL", "Netherlands"), ("NO", "Norway"), ("PL", "Poland"), ("PT", "Portugal"),
-        ("RO", "Romania"), ("SK", "Slovakia"), ("SI", "Slovenia"), ("ES", "Spain"), ("SE", "Sweden"),
-        ("GB", "United Kingdom"), ("CH", "Switzerland"), ("US", "United States"), ("CA", "Canada"),
-        ("AU", "Australia"), ("IN", "India"),
+        ("AT", String(localized: "Austria")), ("BE", String(localized: "Belgium")), ("BG", String(localized: "Bulgaria")), ("HR", String(localized: "Croatia")), ("CY", String(localized: "Cyprus")),
+        ("CZ", String(localized: "Czechia")), ("DK", String(localized: "Denmark")), ("EE", String(localized: "Estonia")), ("FI", String(localized: "Finland")), ("FR", String(localized: "France")),
+        ("DE", String(localized: "Germany")), ("GR", String(localized: "Greece")), ("HU", String(localized: "Hungary")), ("IS", String(localized: "Iceland")), ("IE", String(localized: "Ireland")),
+        ("IT", String(localized: "Italy")), ("LV", String(localized: "Latvia")), ("LI", String(localized: "Liechtenstein")), ("LT", String(localized: "Lithuania")), ("LU", String(localized: "Luxembourg")),
+        ("MT", String(localized: "Malta")), ("NL", String(localized: "Netherlands")), ("NO", String(localized: "Norway")), ("PL", String(localized: "Poland")), ("PT", String(localized: "Portugal")),
+        ("RO", String(localized: "Romania")), ("SK", String(localized: "Slovakia")), ("SI", String(localized: "Slovenia")), ("ES", String(localized: "Spain")), ("SE", String(localized: "Sweden")),
+        ("GB", String(localized: "United Kingdom")), ("CH", String(localized: "Switzerland")), ("US", String(localized: "United States")), ("CA", String(localized: "Canada")),
+        ("AU", String(localized: "Australia")), ("IN", String(localized: "India")),
     ]
 
     /// Flow 02: the trust screen gates the FIRST connect only. Someone adding a
@@ -118,15 +118,15 @@ public enum BankRail {
         switch cloud {
         case .gate(let denial):
             if denial.reason == "limit" || denial.feature == "bank_cap" {
-                return "You're at your plan's bank limit. Disconnect one to make room for another."
+                return String(localized: "You're at your plan's bank limit. Disconnect one to make room for another.")
             }
-            return "Bank auto-sync is part of a paid plan. Statement import stays free, and nothing you have is touched."
-        case .notSignedIn: return "Sign in first — the bank connection runs through your \(Brand.name) account."
+            return String(localized: "Bank auto-sync is part of a paid plan. Statement import stays free, and nothing you have is touched.")
+        case .notSignedIn: return String(localized: "Sign in first — the bank connection runs through your \(Brand.name) account.")
         case .auth(let message): return message
-        case .network: return "No connection. Nothing was changed — try again when you're online."
+        case .network: return String(localized: "No connection. Nothing was changed — try again when you're online.")
         case .server(let message): return message
-        case .http(let code, _): return "The bank service answered with an error (\(code)). Nothing was changed."
-        case .decoding: return "The bank service sent something unexpected. Nothing was changed."
+        case .http(let code, _): return String(localized: "The bank service answered with an error (\(code)). Nothing was changed.")
+        case .decoding: return String(localized: "The bank service sent something unexpected. Nothing was changed.")
         }
     }
 }
