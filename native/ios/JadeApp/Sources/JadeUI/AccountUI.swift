@@ -1,4 +1,5 @@
 import SwiftUI
+import AuthenticationServices
 import JadeCore
 
 /// A6 — Settings → Account (`pageAccount`, plus index.html's sign-up). An account is only the
@@ -37,6 +38,7 @@ struct AccountAuthSheet: View {
     @State private var password = ""
     @State private var busy = false
     @State private var note: String?
+    @Environment(\.webAuthenticationSession) private var auth
 
     init(bank: BankModel, mode: Mode, onDone: @escaping () -> Void) {
         self.bank = bank; self._mode = State(initialValue: mode); self.onDone = onDone
@@ -46,6 +48,14 @@ struct AccountAuthSheet: View {
         NavigationStack {
             Form {
                 Group {
+                    // index.html's Google button; one tap signs in or creates the account, either way.
+                    // Its Apple button is NOT offered: the Apple provider is off in Supabase Auth
+                    // ("provider is not enabled", checked 2026-10-25) and needs an Apple Services ID,
+                    // i.e. paid enrolment. `.apple` is wired; add the button when the provider is on.
+                    Section {
+                        Button { Task { await oauth(.google) } } label: { Label("Continue with Google", systemImage: "globe") }
+                    } footer: { Text("Or use your email:") }
+                    .disabled(busy)
                     Section {
                         if mode == .signUp { TextField("Display name", text: $name).textContentType(.name) }
                         TextField("Email", text: $email)
@@ -88,6 +98,12 @@ struct AccountAuthSheet: View {
             #endif
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onDone) } }
         }
+    }
+
+    private func oauth(_ p: CloudClient.OAuthProvider) async {
+        busy = true; defer { busy = false }
+        note = await bank.signIn(with: p, auth: auth)
+        if bank.session != nil { onDone() }
     }
 
     private func submit() async {
