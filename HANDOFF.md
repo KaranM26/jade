@@ -2,6 +2,14 @@
 
 _Last updated: 2026-10-26._
 
+> **▶ 2026-10-26: SIGN-IN FRONT DOOR merged (`9310cbf`, A6) + email-only.** Decided (Karan): every user signs in —
+> tree splash → Get started / Sign in → onboarding; "Try it with sample data" stays under the buttons (the demo needs no
+> account, and it answers App Review 5.1.1 on forced logins). **Google is hidden until launch:** App Review 4.8 requires Sign
+> in with Apple next to it, and the Apple provider needs paid enrolment — both sit behind `CloudClient.appleEnabled`; flip it
+> (and enable Apple in Supabase Auth) at launch. Seen: the splash on the simulator. Not seen: the email-only sheet (the new
+> simulator was not granted to the tool). **Next (agreed):** update Flow 01 for the new order, spec first-visit tips from
+> Jade (one per screen, once, dismissible, chart "?" explainers), then build them.
+
 > **▶ 2026-10-26: SIMULATORS RESET (machine hygiene, no code change).** The Mac lagged: 8 GB RAM, 8.3 GB swap, 5.8 GB
 > free disk, three simulators booted at once. All 13 simulators deleted (so "Jade B1"/"Jade A4" are gone, with any test
 > data in them); one fresh **iPhone 17 Pro (iOS 26.5)** created, the name the device tests and `run-on-simulator.sh` use.
