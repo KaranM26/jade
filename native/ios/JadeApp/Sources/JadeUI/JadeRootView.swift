@@ -186,7 +186,12 @@ public struct JadeRootView: View {
 
     public var body: some View {
         Group {
-            if case .needsImport = state {
+            if !bank.sessionKnown && !LoginScreen.bypassed {
+                Jade.bg.ignoresSafeArea()
+            } else if bank.session == nil && !Demo.isOn && !LoginScreen.bypassed {
+                // The hard gate (Karan, 2026-10-25): no account, no app — the demo excepted.
+                LoginScreen(bank: bank).environment(\.startDemo, enterDemo)
+            } else if case .needsImport = state {
                 // Flow 01: a fresh install onboards, full screen, no tabs behind it.
                 OnboardingFlow(cloud: bank.session == nil ? nil : bank.client, onImport: { replacing = true }) { rail in
                     if (try? DeviceStore.load())??.transactions.isEmpty ?? true { SetupStore.deferIfFirst() }
@@ -203,6 +208,7 @@ public struct JadeRootView: View {
                 tabs
             }
         }
+        .task { await bank.refresh() }   // the gate's own read, ahead of the launch work below
         .sheet(isPresented: $adding) {
             NavigationStack {
                 AddEntrySheet(prefill: prefill, onSaved: { adding = false; prefill = nil; reloadFromStore() }, onCancel: { adding = false; prefill = nil })

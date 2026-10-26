@@ -2200,6 +2200,16 @@
         }
       }
     },
+    "Already have an account? **Sign in**": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hast du schon ein Konto? **Anmelden**"
+          }
+        }
+      }
+    },
     "Already have an account? Sign in": {
       "localizations": {
         "de": {
@@ -3377,6 +3387,16 @@
         }
       }
     },
+    "Continue with Apple": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Apple fortfahren"
+          }
+        }
+      }
+    },
     "Continue with Google": {
       "localizations": {
         "de": {
@@ -4351,6 +4371,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Anstupser aktivieren"
+          }
+        }
+      }
+    },
+    "Encrypted on your device. Only you hold the key.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verschlüsselt auf deinem Gerät. Nur du hast den Schlüssel."
           }
         }
       }
@@ -5761,6 +5791,16 @@
         }
       }
     },
+    "Know exactly where your money goes.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wisse genau, wohin dein Geld geht."
+          }
+        }
+      }
+    },
     "Language": {
       "localizations": {
         "de": {
@@ -6190,6 +6230,9 @@
           }
         }
       }
+    },
+    "Log ${amount} for ${note}": {
+      "localizations": {}
     },
     "Log an expense": {
       "localizations": {
@@ -9381,6 +9424,16 @@
         }
       }
     },
+    "Sign out of %@?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von %@ abmelden?"
+          }
+        }
+      }
+    },
     "Sign-in failed": {
       "localizations": {
         "de": {
@@ -9431,7 +9484,18 @@
         }
       }
     },
+    "Signing out keeps everything on this phone, and takes you to the sign-in screen.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim Abmelden bleibt alles auf diesem Handy, und du landest auf dem Anmeldebildschirm."
+          }
+        }
+      }
+    },
     "Signing out keeps everything on this phone. Bank sync and Ask wait until you sign in again.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -12105,6 +12169,16 @@
           "stringUnit": {
             "state": "new",
             "value": "Your numbers haven’t been updated since %1$@. Open %2$@ to bring them up to date."
+          }
+        }
+      }
+    },
+    "Your numbers stay on this phone. You’ll need to sign in again to open %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Zahlen bleiben auf diesem Handy. Um %@ zu öffnen, musst du dich wieder anmelden."
           }
         }
       }

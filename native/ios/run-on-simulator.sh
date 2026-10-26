@@ -38,5 +38,5 @@ if [[ "${1:-}" == "--fresh" ]]; then
 fi
 xcrun simctl terminate "$UDID" "$BUNDLE" 2>/dev/null || true
 xcrun simctl install "$UDID" "$DD/Build/Products/Debug-iphonesimulator/Jade.app"
-xcrun simctl launch "$UDID" "$BUNDLE" -JadeSeedDemo >/dev/null
+xcrun simctl launch "$UDID" "$BUNDLE" -JadeSeedDemo -JadeNoLogin YES >/dev/null   # DEBUG: past the login gate
 echo "✓ Running on $SIM_NAME."
