@@ -1,6 +1,13 @@
 # Jade — project handoff / current state
 
-_Last updated: 2026-10-25._
+_Last updated: 2026-10-26._
+
+> **▶ 2026-10-26: SIMULATORS RESET (machine hygiene, no code change).** The Mac lagged: 8 GB RAM, 8.3 GB swap, 5.8 GB
+> free disk, three simulators booted at once. All 13 simulators deleted (so "Jade B1"/"Jade A4" are gone, with any test
+> data in them); one fresh **iPhone 17 Pro (iOS 26.5)** created, the name the device tests and `run-on-simulator.sh` use.
+> Swap fell to 3.9 GB; free disk only rose to ~9.8 GB (simulator data was mostly APFS clones of the runtime). **Rule:** one
+> booted simulator at a time on this Mac. Then deleted the unused Cowork VM
+> (`~/Library/Application Support/Claude/vm_bundles`, 12 GB): free disk now **37 GB**; then old `$TMPDIR/jade-*` build dirs + caches cleared → **46 GB** (first Jade build after is cold). If it re-downloads, find the setting. **Next:** unchanged — Android.
 
 > **▶ 2026-10-25 (later): A8 GERMAN — native.** **⚠ Deploy:** `supabase functions deploy suggest-treat` — its alcohol /
 > gambling blocklist was English-only while German users already get German treats ("Bier", "Wein", "Sportwetten" got
