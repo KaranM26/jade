@@ -69,12 +69,13 @@ the matching flow doc.** Pages are generated: edit `.src/<name>-body.html` and r
 
 ## Orchestration mode (optional)
 
-For a session where Fable 5.1 makes the calls and Sonnet 5 does the work: put the
-main session on Fable (`/model fable`) and run `/orchestrate <task>`. The
+For a session where Opus 5.5 makes the calls and Sonnet 5.5 / Haiku 5.5 do the work: put the
+main session on Opus (`/model opus`) and run `/orchestrate <task>`. The
 orchestrator frames the task, delegates recon to the `explorer` agent, writes a
 tight spec, hands it to the `implementer` agent, then has the `verifier` agent
 build the checklist/repro-script FIRST and run it before anything is called done.
-All three workers are pinned to Sonnet 5 in `.claude/agents/`. Skip this for
+Workers are pinned in `.claude/agents/`: `explorer` on Haiku 5.5 (read-only recon),
+`implementer` and `verifier` on Sonnet 5.5. Skip this for
 small changes — it is overhead you only want on multi-step work.
 
 ## Session end
