@@ -9,7 +9,7 @@ _Last updated: 2026-10-26._
 > booted simulator at a time on this Mac. Then deleted the unused Cowork VM
 > (`~/Library/Application Support/Claude/vm_bundles`, 12 GB): free disk now **37 GB**; then old `$TMPDIR/jade-*` build dirs + caches cleared → **46 GB** (first Jade build after is cold). If it re-downloads, find the setting. **Next:** unchanged — Android.
 
-> **▶ 2026-10-25 (later): A8 GERMAN — native.** **⚠ Deploy:** `supabase functions deploy suggest-treat` — its alcohol /
+> **▶ 2026-10-25 (later): A8 GERMAN — native.** **Deployed 2026-10-26:** `suggest-treat` — its alcohol /
 > gambling blocklist was English-only while German users already get German treats ("Bier", "Wein", "Sportwetten" got
 > through, on the web too); German terms added there and on-device. The app now speaks the phone's language (EN/DE):
 > `JadeDevice/Jade/Localizable.xcstrings` (1260 strings, 565 from the web's German, 695 written natively), `JadeCore/L10n.swift`,
