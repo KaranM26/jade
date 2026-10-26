@@ -314,6 +314,7 @@
  "Lock %@ with %@": "%1$@ mit %2$@ sperren",
  "Lock this with %@?": "Mit %@ sperren?",
  "Lock with %@": "Mit %@ sperren",
+ "Log ${amount} for ${note}": "${amount} für ${note} erfassen",
  "Log an expense": "Ausgabe erfassen",
  "Log expense": "Ausgabe erfassen",
  "Luxembourg": "Luxemburg",

@@ -55,15 +55,16 @@ struct AccountAuthSheet: View {
             Form {
                 Group {
                     // index.html's Apple and Google buttons; one tap signs in or creates the account.
-                    // Apple shows only once `CloudClient.appleEnabled` is on: the provider is off in
-                    // Supabase Auth ("provider is not enabled", checked 2026-10-25).
-                    Section {
-                        if CloudClient.appleEnabled {
+                    // Both wait on `CloudClient.appleEnabled` (Karan, 2026-10-26: email only until launch):
+                    // App Review 4.8 requires Sign in with Apple wherever Google is offered, and the Apple
+                    // provider is off in Supabase until paid enrolment. Google itself is wired and works.
+                    if CloudClient.appleEnabled {
+                        Section {
                             Button { Task { await oauth(.apple) } } label: { Label("Continue with Apple", systemImage: "apple.logo") }
-                        }
-                        Button { Task { await oauth(.google) } } label: { Label("Continue with Google", systemImage: "globe") }
-                    } footer: { Text("Or use your email:") }
-                    .disabled(busy)
+                            Button { Task { await oauth(.google) } } label: { Label("Continue with Google", systemImage: "globe") }
+                        } footer: { Text("Or use your email:") }
+                        .disabled(busy)
+                    }
                     Section {
                         if mode == .signUp { TextField("Display name", text: $name).textContentType(.name) }
                         TextField("Email", text: $email)
