@@ -7,8 +7,11 @@ _Last updated: 2026-10-26._
 > account, and it answers App Review 5.1.1 on forced logins). **Google is hidden until launch:** App Review 4.8 requires Sign
 > in with Apple next to it, and the Apple provider needs paid enrolment — both sit behind `CloudClient.appleEnabled`; flip it
 > (and enable Apple in Supabase Auth) at launch. Seen: the splash on the simulator. Not seen: the email-only sheet (the new
-> simulator was not granted to the tool). **Next (agreed):** update Flow 01 for the new order, spec first-visit tips from
-> Jade (one per screen, once, dismissible, chart "?" explainers), then build them.
+> simulator was not granted to the tool). **Flow 01 updated (pass 3):** `flows/01-onboarding.html` — front door + email
+> sign-up as steps 0/0b, the native step order, and §9 "notes from Jade": one note per screen visit, once ever (UserDefaults
+> `jade_notes_seen_v1`), 16 notes with EN copy, a "?" explainer on every chart, Settings switch, done-when lists.
+> **Next:** Karan reviews §9, then build it (JadeCore/Notes.swift + JadeUI/NoteBubble.swift), plus the small step fixes
+> (welcome by name, step 2 pre-filled, a description line per module).
 
 > **▶ 2026-10-26: SIMULATORS RESET (machine hygiene, no code change).** The Mac lagged: 8 GB RAM, 8.3 GB swap, 5.8 GB
 > free disk, three simulators booted at once. All 13 simulators deleted (so "Jade B1"/"Jade A4" are gone, with any test
