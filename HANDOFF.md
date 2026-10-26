@@ -10,6 +10,25 @@ _Last updated: 2026-10-26._
 > (`~/Library/Application Support/Claude/vm_bundles`, 12 GB): free disk now **37 GB**; then old `$TMPDIR/jade-*` build dirs + caches cleared → **46 GB** (first Jade build after is cold). If it re-downloads, find the setting. **Next:** unchanged — Android.
 
 > **▶ 2026-10-25 (later): A8 GERMAN — native.** **Deployed 2026-10-26:** `suggest-treat` — its alcohol /
+> **▶ 2026-10-25 (evening): LOGIN SCREEN + HARD GATE — native.** No edge-function change, nothing to deploy.
+> **Decided (Karan):** signed out = the login screen and nothing else (a hard gate; reverses "no account needed"), and
+> signing out KEEPS the phone's data. `JadeUI/LoginUI.swift` is index.html's splash — **the tree is back**: its generator
+> ported to `JadeCore/LoginTree.swift` (same limbs, seeds, RNG incl. JS double rounding, `toFixed` ties) and painted/animated
+> in `JadeUI/TreeArt.swift` (trunk push, limb wipe, leaf fade + sway; tap skips; still under Reduce Motion; light in both
+> appearances like the web). Checked against the REAL page: `node scratchpad/gen_login_tree_vectors.mjs` paints index.html in
+> headless Chrome and reads all 16 limbs + 73 leaves from the DOM (`LoginTreeTests`). Gate in `JadeRootView` (waits for the
+> Keychain read, so no flash); demo still reachable signed out; Settings → Sign out now confirms. A fresh install signs in
+> before onboarding, so B1's concierge now always shows. DEBUG `-JadeNoLogin YES` passes the gate (`run-on-simulator.sh`
+> sets it — other sessions' simulator checks need it). 298 tests. **Seen on the simulator** ("Jade B1"): the login screen
+> mid-growth and settled, and the sign-in sheet. **Not seen:** Sign out → login (needs a real sign-in).
+> **Open for Karan:** (1) wordmark/tagline are Hanken Grotesk, not the web's Instrument Serif (one-font decision) — say if
+> you want the serif here; (2) no paper grain texture; (3) Apple button is one switch (`CloudClient.appleEnabled`), off until
+> the Supabase Apple provider is enabled (needs paid enrolment); (4) the sign-in sheet's links are system blue;
+> (5) a different person signing in on the same phone sees the previous person's numbers (data is kept by design);
+> (6) `Log ${amount} for ${note}` (H6 Siri phrase) has no German — the l10n check fails on it; pre-existing from main.
+> **Gotcha:** iCloud evicts `.git` objects and git's mmap fails mid-checkout — see memory `icloud-evicts-git-objects`.
+
+> **▶ 2026-10-25 (later): A8 GERMAN — native.** **⚠ Deploy:** `supabase functions deploy suggest-treat` — its alcohol /
 > gambling blocklist was English-only while German users already get German treats ("Bier", "Wein", "Sportwetten" got
 > through, on the web too); German terms added there and on-device. The app now speaks the phone's language (EN/DE):
 > `JadeDevice/Jade/Localizable.xcstrings` (1260 strings, 565 from the web's German, 695 written natively), `JadeCore/L10n.swift`,
