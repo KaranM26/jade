@@ -1,33 +1,48 @@
 <h1>Flow 01 · Onboarding</h1>
-<p class="lede">Eleven steps that already exist and mostly work. This flow does not rebuild them — it fixes the one place the funnel leaks (the deferral at the data step), tightens three steps against patterns the category has already settled, and makes the assistant’s first appearance carry the wedge it is supposed to carry.</p>
-<p class="meta">Stage 2 · gap G5, G13 · Pass 2 · code: <code>ONB_STEPS</code>, <code>onbRender()</code>, <code>onbFinalizeWrite()</code>, <code>NOTIF_RULES</code></p>
+<p class="lede">From the first launch to the first real week: a front door that asks for an account, a short setup that makes the numbers fit this person’s money, and then the app explaining itself <em>where</em> it is being looked at — one note from {app} per screen, once — instead of in a tour nobody finishes.</p>
+<p class="meta">Stage 2 · gap G5, G13 · Pass 3 (2026-10-26, native) · code: <code>LoginScreen</code>, <code>OnboardingFlow.Step</code>, <code>Onboarding.swift</code>, <code>Nudges.swift</code> · web reference: <code>ONB_STEPS</code>, <code>onbRender()</code></p>
+
+<div class="callout c-note">
+  <span class="ct">What changed in pass 3 (Karan, 2026-10-26)</span>
+  <p><strong>Everyone signs in.</strong> The old flow let the account wait until a feature needed it. Now the order is: tree front door → <em>Get started</em> (sign up) or <em>Sign in</em> → onboarding → first look → the app, which then teaches itself screen by screen (§9). The account is the key to bank sync, Ask, receipts and backup; the money data still never leaves the phone, and the front door says so in one line.</p>
+  <p>Two App Store rules shape it. <strong>5.1.1</strong> (no forced login for features that don’t need one): the front door keeps <em>Try it with sample data</em>, which needs no account. <strong>4.8</strong> (Sign in with Apple wherever Google is offered): sign-up is <strong>email only</strong> until launch; Apple and Google come back together behind <code>CloudClient.appleEnabled</code> once paid enrolment allows the Apple provider.</p>
+</div>
 
 <h2>1 · The job</h2>
 <div class="grid">
   <div class="card"><h3>Who</h3><p>Salaried, AT/DE, just installed. Not in crisis, not a spreadsheet person. Has about two minutes of patience and one open question: <em>is this going to fit my money, or is it another calendar-month tracker?</em></p></div>
-  <div class="card"><h3>Trigger</h3><p>First launch after sign-up. Almost never at payday — which matters, because the first number they see will be a projection, not a result.</p></div>
-  <div class="card"><h3>Done</h3><p>They land on Overview with a cycle budget that looks like their real money, and at least one data rail either connected or knowingly deferred <em>with a way back</em>.</p></div>
+  <div class="card"><h3>Trigger</h3><p>First launch: the front door, then sign-up, then this flow. Almost never at payday — which matters, because the first number they see will be a projection, not a result.</p></div>
+  <div class="card"><h3>Done</h3><p>They land on Overview with a cycle budget that looks like their real money, at least one data rail connected or knowingly deferred <em>with a way back</em> — and over their first week each screen has told them, once, what it is for.</p></div>
   <div class="card"><h3>What it must not do</h3><p>Ask for a number cold. Ask why before it has earned the question. Or let someone reach the end with no data and no route to any.</p></div>
 </div>
 
-<h2>2 · The eleven steps as they stand</h2>
-<p>Steps are data — <code>ONB_STEPS</code> — and the engine never hard-codes one. Anything below that changes a step is an edit to that array, never to <code>onbRender()</code>.</p>
+<h2>2 · The steps, front door first</h2>
+<p>Native order (<code>OnboardingFlow.Step</code>). Steps are data; the flow view never special-cases one. Status is the native app’s as of 2026-10-26.</p>
 
 <div class="tw"><table>
-<thead><tr><th class="num">#</th><th>Step id</th><th>Asks</th><th>Anchored?</th><th>Change</th></tr></thead>
+<thead><tr><th class="num">#</th><th>Step</th><th>Asks / shows</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td class="num">1</td><td><code>welcome</code></td><td>Nothing — sets expectations, “about two minutes”</td><td>—</td><td><span class="b b-built">keep</span></td></tr>
-<tr><td class="num">2</td><td><code>name_place</code></td><td>Name, country → sets currency and locale</td><td>—</td><td><span class="b b-built">keep</span></td></tr>
-<tr><td class="num">3</td><td><code>goal</code></td><td>What should Jade help with most</td><td>Labels, not situations</td><td><span class="b b-drift">rewrite as situations</span> — Cleo’s pattern</td></tr>
-<tr><td class="num">4</td><td><code>income</code></td><td>Net income + cycle start day</td><td>No live feedback under the field</td><td><span class="b b-partial">add live preview</span> — Tomorrow’s pattern</td></tr>
-<tr><td class="num">5</td><td><code>stability</code></td><td>Steady / varies / irregular</td><td>—</td><td><span class="b b-built">keep</span> · but see D-irregular below</td></tr>
-<tr><td class="num">6</td><td><code>fixed_costs</code></td><td>Rent, phone, gym</td><td><strong>Yes</strong> — <code>onbFixedPreview()</code> computes live</td><td><span class="b b-built">keep</span> — this is the step the others should copy</td></tr>
-<tr><td class="num">7</td><td><code>gap</code></td><td>Anything owed — family, savings</td><td>—</td><td><span class="b b-built">keep</span></td></tr>
-<tr><td class="num">8</td><td><code>connect_data</code></td><td>Bank or file — Next means “later”</td><td>—</td><td><span class="b b-missing">the leak</span> — see §3</td></tr>
-<tr><td class="num">9</td><td><code>ai_intro</code></td><td>Situation + free text, optional live AI reflection</td><td>—</td><td><span class="b b-partial">make it act, not answer</span></td></tr>
-<tr><td class="num">10</td><td><code>modules</code></td><td>Confirms the module set from <code>journeyPreset()</code></td><td>—</td><td><span class="b b-built">keep</span> — writes the profile on leave</td></tr>
-<tr><td class="num">11</td><td><code>first_look</code> + <code>nudges</code></td><td>Shows the real cycle budget, then asks for notifications</td><td><strong>Yes</strong> — real computed budget and per-day figure</td><td><span class="b b-partial">add re-request path</span> (G13)</td></tr>
+<tr><td class="num">0</td><td><strong>Front door</strong> · <code>LoginScreen</code></td><td>The web’s growing tree, “Know exactly where your money goes.”, <em>Get started</em> · <em>Already have an account? Sign in</em> · <em>Try it with sample data</em> · “Encrypted on your device. Only you hold the key.”</td><td><span class="b b-built">built</span> — merged 2026-10-26</td></tr>
+<tr><td class="num">0b</td><td><strong>Sign up</strong> · <code>AccountAuthSheet</code></td><td>Display name, email, password with four live rule ticks. Confirm-email projects say so and flip to Sign in.</td><td><span class="b b-built">built</span> · <span class="b b-drift">email only</span> until launch (4.8)</td></tr>
+<tr><td class="num">1</td><td><code>welcome</code></td><td>Nothing — sets expectations, “about two minutes”. Now greets by the sign-up name.</td><td><span class="b b-partial">use the name</span></td></tr>
+<tr><td class="num">2</td><td><code>namePlace</code></td><td>Name, country → currency and locale. Name is pre-filled from sign-up.</td><td><span class="b b-partial">pre-fill</span></td></tr>
+<tr><td class="num">3</td><td><code>goal</code></td><td>Four situations, each with what {app} does differently</td><td><span class="b b-built">built</span></td></tr>
+<tr><td class="num">4</td><td><code>income</code></td><td>Income + cycle day, with the live “≈ €X/day” line</td><td><span class="b b-built">built</span></td></tr>
+<tr><td class="num">5</td><td><code>stability</code></td><td>Steady / varies / irregular</td><td><span class="b b-built">built</span></td></tr>
+<tr><td class="num">6</td><td><code>fixed</code></td><td>Fixed costs with the live cycle-budget preview</td><td><span class="b b-built">built</span></td></tr>
+<tr><td class="num">7</td><td><code>gap</code></td><td>Is a monthly gap covered with borrowed money</td><td><span class="b b-built">built</span></td></tr>
+<tr><td class="num">8</td><td><code>connect</code></td><td>Bank (Autopilot) · statement · by hand · later — later leaves the setup card (§4)</td><td><span class="b b-built">built</span></td></tr>
+<tr><td class="num">9</td><td><code>concierge</code></td><td>“Let’s make it yours” — free text, a two-sentence reflection from {app}</td><td><span class="b b-built">built</span> · now <strong>always shown</strong>: everyone has an account</td></tr>
+<tr><td class="num">10</td><td><code>modules</code></td><td>The tabs {app} suggests from the answers, each with one line on what it does — <strong>the moment the app is introduced</strong></td><td><span class="b b-partial">add one line each</span> (§9.4)</td></tr>
+<tr><td class="num">11</td><td><code>building</code></td><td>Three lines while the cycle is built</td><td><span class="b b-built">built</span></td></tr>
+<tr><td class="num">12</td><td><code>firstLook</code></td><td>The real cycle budget and per-day figure</td><td><span class="b b-built">built</span></td></tr>
+<tr><td class="num">13</td><td><code>nudges</code></td><td>Ask for notifications, from the tap</td><td><span class="b b-built">built</span></td></tr>
 </tbody></table></div>
+
+<div class="callout c-warn">
+  <span class="ct">Not a tour</span>
+  <p>The onboarding introduces the app <em>once</em>, at the modules step, in one line per tab. Everything else is taught on the screen it belongs to (§9). Every app studied that front-loads a feature tour (4–6 swipe cards before the first number) loses people at card two, and nobody remembers card four when they finally reach that screen.</p>
+</div>
 
 <h2>3 · Patterns borrowed</h2>
 <div class="tw"><table>
@@ -46,7 +61,7 @@
   <p>Every app studied lets you skip the data step. <strong>Not one leaves a trace that brings you back.</strong> That makes the resumable deferral not a repair of Jade’s funnel but a category-level differentiator — and it costs one local key, one card, one screen and one notification rule.</p>
 </div>
 
-<h2>4 · The leak, and the fix</h2>
+<h2>4 · The leak, and the fix <span class="b b-built">built natively — B2</span></h2>
 
 <div class="flow"><svg viewBox="0 0 1170 296" role="img" aria-label="Flow: at the connect-data step the user either connects a bank, imports a file, or defers. Connecting or importing leads to a populated app. Deferring today leads to an empty app and silence, a dead end. The fix routes deferral into a setup checklist that leads back to the rails.">
   <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" class="ar"/></marker></defs>
@@ -158,7 +173,96 @@
 <tr><td><em>Profile write fails</em></td><td>Already handled at <code>onbFinalizeWrite()</code> — blocks the advance and surfaces the error rather than losing the draft.</td></tr>
 </tbody></table></div>
 
-<h2>8 · Done when</h2>
+<h2>8 · Done when (onboarding)</h2>
+<ul class="chk">
+  <li>A fresh install shows only the front door; nothing behind it is reachable without an account or the demo.</li>
+  <li>Sign-up offers email only; no Google or Apple button appears while <code>CloudClient.appleEnabled</code> is off.</li>
+  <li><em>Try it with sample data</em> opens the demo with no account, and leaving it returns to the front door.</li>
+  <li>The welcome uses the sign-up name, and step 2 arrives with it already filled.</li>
+  <li>The concierge step appears for every new user.</li>
+  <li>Deferring at step 8 lands on Overview with the setup card above the hero; completing any rail removes it.</li>
+  <li>Exactly one setup nudge arrives, 48 hours after deferral.</li>
+  <li>Signing out returns to the front door and keeps every number on the phone.</li>
+  <li>All of the above in German, without truncation.</li>
+</ul>
+
+<h2>9 · Getting to know the app: notes from {app}</h2>
+<p>After the first look, the app teaches itself where it is being looked at. The first time someone opens a screen, {app} leaves <strong>one short note</strong> on the thing that needs explaining — usually a chart — in its own voice. Each note shows once. A small <strong>“?”</strong> on every chart keeps the longer explanation for later.</p>
+
+<h3>9.1 · Rules</h3>
+<div class="tw"><table>
+<thead><tr><th>Rule</th><th>Spec</th></tr></thead>
+<tbody>
+<tr><td>One per visit</td><td>At most <strong>one</strong> note per screen visit. A screen with two notes shows the second on a later visit. Never two in a row.</td></tr>
+<tr><td>Once, ever</td><td>A note that was seen — closed, or tapped through — never returns. Seen ids live in UserDefaults (<code>jade_notes_seen_v1</code>, a set of ids): per device, like the appearance choice, never in the encrypted store and never sent anywhere.</td></tr>
+<tr><td>Not on top of anything</td><td>Never over a sheet, the recap, the lock screen, the setup card’s first appearance, or while the keyboard is up. If something else is showing, the note waits for the next visit.</td></tr>
+<tr><td>Only with something to explain</td><td>A chart note waits until the chart has data. A pace note on a first cycle with no history would explain an empty line.</td></tr>
+<tr><td>Not on arrival</td><td>Shows ~0.6 s after the screen settles (after the I2 stagger), so it is read as a note, not as part of the screen.</td></tr>
+<tr><td>Off switch</td><td>Settings → <em>Tips from {app}</em>: a switch, plus <em>Show tips again</em> (clears the seen set). Defaults on.</td></tr>
+<tr><td>Demo</td><td>On in the demo too — the demo is for exploring — with its own seen set, cleared when the demo ends.</td></tr>
+<tr><td>Accessibility</td><td>VoiceOver reads the note when it appears, and its anchor’s label. Reduce Motion: it fades instead of rising. Dynamic Type: the bubble grows; it never truncates.</td></tr>
+</tbody></table></div>
+
+<h3>9.2 · The note itself</h3>
+<p>A small bubble pointing at its anchor: {app}’s leaf mark, at most <strong>two sentences</strong> (≈ 25 words; German ≈ 30), and two actions — <em>Got it</em> and, from the second note on, <em>No more tips</em>. Tapping the anchor itself also counts as seen. No arrows, no spotlight dimming the rest of the screen: the screen stays usable underneath. Voice: second person, plain, what the thing <em>shows</em> and how to <em>read</em> it — never advice, never a number the screen doesn’t already show.</p>
+
+<h3>9.3 · The notes</h3>
+<p>Ordered by how soon a new user meets them. EN shown; DE ships in the same commit.</p>
+<div class="tw"><table>
+<thead><tr><th>id</th><th>Screen · anchor</th><th>Note (EN)</th><th>Shows when</th></tr></thead>
+<tbody>
+<tr><td><code>ov.hero</code></td><td>Overview · the big number</td><td>“This is what you can spend each day and still end the cycle on budget. It moves as you spend — that’s the point.”</td><td>First Overview visit after onboarding</td></tr>
+<tr><td><code>ov.rail</code></td><td>Overview · the day-by-day bars</td><td>“One bar for each day of your cycle. Red is a heavy day; the dark one is today.”</td><td>3+ days of spending this cycle</td></tr>
+<tr><td><code>ov.ask</code></td><td>Overview · Ask bar</td><td>“Ask me anything about your money, or tell me to change something. I always show what I changed.”</td><td>Second Overview visit</td></tr>
+<tr><td><code>ov.pace</code></td><td>Overview · pace card</td><td>“The grey line is what you usually spend by this day. Above it, you’re spending faster than normal.”</td><td>The card exists (two past cycles)</td></tr>
+<tr><td><code>ov.review</code></td><td>Overview · review card</td><td>“Sort these once and every future import from the same shops lands in the right place.”</td><td>The card first appears</td></tr>
+<tr><td><code>hi.chart</code></td><td>History · spending over time</td><td>“Tap any bar to see what went out and came in on that day or month.”</td><td>First History visit with data</td></tr>
+<tr><td><code>hi.ring</code></td><td>History · where it goes</td><td>“Your spending by category. Tap a slice to see every transaction in it.”</td><td>Later History visit</td></tr>
+<tr><td><code>hi.income</code></td><td>History · income vs spending</td><td>“Each pair is one cycle. When the green is taller, you kept money that cycle.”</td><td>One complete cycle</td></tr>
+<tr><td><code>fe.rules</code></td><td>Find &amp; edit</td><td>“A category you set here sticks: future imports from that shop land the same way.”</td><td>First visit</td></tr>
+<tr><td><code>pl.safe</code></td><td>Plan · safe to spend per week</td><td>“Planned expenses are already taken out, so this weekly number allows for them.”</td><td>First visit</td></tr>
+<tr><td><code>sh.list</code></td><td>Smart Shop · shopping list</td><td>“I learn how often you rebuy things and put them here before you run out.”</td><td>First visit</td></tr>
+<tr><td><code>su.list</code></td><td>Subscriptions</td><td>“Found from charges that repeat. Swipe left on anything that isn’t really a subscription.”</td><td>First visit with any found</td></tr>
+<tr><td><code>sa.tree</code></td><td>Savings · the tree</td><td>“Your tree grows with your safety net. Three months of spending is a full canopy.”</td><td>First visit</td></tr>
+<tr><td><code>de.link</code></td><td>Debt</td><td>“Link a person’s transfers and repayments move the balance on their own.”</td><td>First visit</td></tr>
+<tr><td><code>pf.value</code></td><td>Portfolio · value</td><td>“Value is each price times what you own, added up. {app} tracks and explains — it never advises.”</td><td>First visit</td></tr>
+<tr><td><code>wl.list</code></td><td>Watchlist</td><td>“A reading list, not a recommendation. Tap one for its chart and {app}’s read.”</td><td>First visit</td></tr>
+</tbody></table></div>
+
+<h3>9.4 · The modules step introduces the tabs</h3>
+<p>Step 10 already lists the tabs {app} suggests. Each row gains its one-line description from the module registry (<code>Modules.Info.description</code>, already written and translated), so by the first look the person has seen every tab named once. This is the only place the app is introduced as a whole.</p>
+
+<h3>9.5 · “?” on charts</h3>
+<p>A small “?” in each chart’s header opens a short sheet: what the chart shows, how to read it (3–4 sentences), and <em>Ask {app} about this</em>, which opens Ask with “Explain my &lt;chart name&gt;” ready to send. Charts: the rail, pace, spending over time, where it goes, income vs spending, Portfolio value, the stock chart. The stock screens’ <em>Learn</em> topics already use this pattern and copy style — reuse the sheet.</p>
+
+<h3>9.6 · Code</h3>
+<div class="tw"><table>
+<thead><tr><th>Where</th><th>Change</th><th>Kind</th></tr></thead>
+<tbody>
+<tr><td><code>JadeCore/Notes.swift</code></td><td>The note table (id, screen, condition, copy) and <code>Notes.next(screen:, seen:, facts:)</code> → the one note to show, or nil. Pure, so <code>swift test</code> pins the rules: one per visit, order, conditions, the off switch.</td><td>new</td></tr>
+<tr><td><code>JadeUI/NoteBubble.swift</code></td><td>The bubble, an <code>.jadeNote(id)</code> anchor modifier, and the per-screen host that asks <code>Notes.next</code> once per visit</td><td>new</td></tr>
+<tr><td>Each screen in §9.3</td><td>Tag the anchor with <code>.jadeNote("…")</code>; pass the screen’s facts (has data, card shown)</td><td>edit</td></tr>
+<tr><td><code>OnboardingFlow</code> modules step</td><td>One description line per row (§9.4)</td><td>edit</td></tr>
+<tr><td>Chart headers</td><td>“?” → explainer sheet (§9.5)</td><td>edit</td></tr>
+<tr><td>Settings</td><td><em>Tips from {app}</em> switch + <em>Show tips again</em></td><td>edit</td></tr>
+<tr><td><code>Localizable.xcstrings</code></td><td>Every note and explainer in DE</td><td>edit</td></tr>
+</tbody></table></div>
+
+<h3>9.7 · Done when (notes)</h3>
+<ul class="chk">
+  <li>A new user’s first Overview after onboarding shows <code>ov.hero</code>, and nothing else.</li>
+  <li>Closing a note and reopening the screen never shows it again — also after a force-quit.</li>
+  <li>No screen visit ever shows two notes.</li>
+  <li>A note never appears over a sheet, the recap or the keyboard; it waits for the next visit.</li>
+  <li><code>ov.rail</code> does not appear until three days have spending.</li>
+  <li><em>No more tips</em> stops every note; <em>Show tips again</em> brings them back from the start.</li>
+  <li>Every chart in §9.5 has a “?” that opens its explainer, and <em>Ask {app} about this</em> opens Ask with the question ready.</li>
+  <li>VoiceOver announces each note; Reduce Motion fades it; the largest Dynamic Type never truncates it.</li>
+  <li>All notes and explainers read naturally in German.</li>
+</ul>
+
+<h2>10 · Done when (original, web pass 2)</h2>
+
 <ul class="chk">
   <li>Typing an income shows a live per-day line under the field, and it disappears again if the field is cleared.</li>
   <li>Each goal option states what {app} will do differently — in German too, without truncation.</li>
