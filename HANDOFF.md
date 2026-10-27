@@ -2,6 +2,12 @@
 
 _Last updated: 2026-10-27._
 
+> **▶ 2026-10-27 (deploy): `parse-statement` + `ask-finly` DEPLOYED by Karan** (scenario D live: free chat never
+> web-searches; free statement parsing on Haiku 4.5; a multi-batch import is one request / one gate hit). The parse
+> harness was NOT run first, so Haiku's accuracy on the real fixture is still unmeasured — run
+> `scratchpad/parse_harness/run.mjs` (needs ANTHROPIC_API_KEY) to get the number. All edge functions now match the repo
+> except `revenuecat-webhook` (never deployed; waits on paid enrolment).
+>
 > **▶ 2026-10-27 (latest): merged to main (ff to 08a2657); Flow 08 doc brought up to native** — Pulse is local
 > (no `analyze-portfolio`), `stock-read` sends only the 4 `position` fields on a held stock, new §4b on listing/base
 > currency, I1 partial (the read's card has no disclaimer of its own yet), I4 built, `phoneTier` listed as a release
