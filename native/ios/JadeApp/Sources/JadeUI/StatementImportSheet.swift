@@ -18,11 +18,14 @@ struct StatementImportSheet: View {
     @State private var phase = Phase.pick
     @State private var picking = false
     @State private var pending: [URL] = []
-    @State private var rows: [[String]] = []
-    @State private var columns = StatementImport.Columns(date: 0, merchant: 1, amount: 2)
+    /// One per CSV/XLSX read, each with its own mapping; the preview is all of them together.
+    /// The statement reader's rows come as one source whose signs are known; a CSV's are inferred.
+    struct Src { var name: String; var s: StatementImport.Source }
+    @State private var sources: [Src] = []
+    @State private var sel = 0
+    /// CSV/XLSX files chosen together with a PDF or photo: not read in the same go, and said so.
+    @State private var leftOut = 0
     @State private var preview: StatementImport.Preview?
-    /// The statement reader's amounts carry their direction; a CSV's signs are inferred.
-    @State private var signsKnown = false
     @State private var db: JadeDB?
 
     private var cur: String { AskContext.currencySymbol(db?.profile?.currency) }
@@ -92,10 +95,24 @@ struct StatementImportSheet: View {
     private var mapper: some View {
         List {
             Group {
-                Section("Columns") {
+                Section {
+                    if sources.count > 1 {
+                        Picker("File", selection: $sel) { ForEach(sources.indices, id: \.self) { Text(sources[$0].name).tag($0) } }
+                    }
                     columnPicker(String(localized: "Date"), \.date)
                     columnPicker(String(localized: "Merchant"), \.merchant)
-                    columnPicker(String(localized: "Amount"), \.amount)
+                    optionalPicker(String(localized: "Amount"), \.amount)
+                    optionalPicker(String(localized: "Money out"), \.moneyOut)
+                    optionalPicker(String(localized: "Money in"), \.moneyIn)
+                    optionalPicker(String(localized: "Category"), \.category)
+                } header: { Text("Columns") } footer: {
+                    let c = cols
+                    if c.amount == nil && c.moneyOut == nil && c.moneyIn == nil { Text("Set Amount, or Money out and Money in.") }
+                    else if c.detected { Text("Matched from the file’s column names.") }
+                }
+                if leftOut > 0 {
+                    Section { Text(leftOut == 1 ? String(localized: "Spreadsheets are read separately. Add the spreadsheet file on its own.")
+                                                 : String(localized: "Spreadsheets are read separately. Add \(leftOut) spreadsheet files on their own.")).font(.jade(size: 13)).foregroundStyle(Jade.warn) }
                 }
                 if let p = preview {
                     Section {
@@ -110,9 +127,27 @@ struct StatementImportSheet: View {
         .jadeList()
     }
 
+    private var cols: StatementImport.Columns { sources.indices.contains(sel) ? sources[sel].s.columns : .init(date: 0, merchant: 1, amount: 2) }
+    private var names: [String] { sources.indices.contains(sel) ? sources[sel].s.rows[min(max(cols.header, 0), sources[sel].s.rows.count - 1)] : [] }
+
     private func columnPicker(_ label: String, _ key: WritableKeyPath<StatementImport.Columns, Int>) -> some View {
-        Picker(label, selection: Binding(get: { columns[keyPath: key] }, set: { columns[keyPath: key] = $0; refresh() })) {
-            ForEach(Array((rows.first ?? []).enumerated()), id: \.offset) { i, h in Text(h.isEmpty ? String(localized: "Column \(i + 1)") : h).tag(i) }
+        Picker(label, selection: Binding(get: { cols[keyPath: key] }, set: { sources[sel].s.columns[keyPath: key] = $0; refresh() })) {
+            ForEach(Array(names.enumerated()), id: \.offset) { i, h in Text(h.isEmpty ? String(localized: "Column \(i + 1)") : h).tag(i) }
+        }
+    }
+
+    /// The same with a "None" choice, for a column the file may not have.
+    private func optionalPicker(_ label: String, _ key: WritableKeyPath<StatementImport.Columns, Int?>) -> some View {
+        Picker(label, selection: Binding(get: { cols[keyPath: key] ?? -1 }, set: { v in
+            sources[sel].s.columns[keyPath: key] = v < 0 ? nil : v
+            // one way to read the sign: Amount, or Money out / Money in
+            if v >= 0 {
+                if key == \.amount { sources[sel].s.columns.moneyOut = nil; sources[sel].s.columns.moneyIn = nil }
+                else if key == \.moneyOut || key == \.moneyIn { sources[sel].s.columns.amount = nil; sources[sel].s.columns.sign = nil }
+            }
+            refresh() })) {
+            Text("None").tag(-1)
+            ForEach(Array(names.enumerated()), id: \.offset) { i, h in Text(h.isEmpty ? String(localized: "Column \(i + 1)") : h).tag(i) }
         }
     }
 
@@ -127,7 +162,7 @@ struct StatementImportSheet: View {
                 Text(r.merchant).font(.jade(size: 15, weight: .medium)).foregroundStyle(Jade.ink).lineLimit(1)
                 HStack(spacing: 6) {
                     Text(DayText.short(r.date)).font(.jade(size: 12).monospacedDigit()).foregroundStyle(Jade.ink3)
-                    if r.duplicate { Text("already in \(Brand.name)").font(.jade(size: 12)).foregroundStyle(Jade.warn) }
+                    if r.duplicate { Text(r.repeatInFile ? String(localized: "Already in this import") : String(localized: "already in \(Brand.name)")).font(.jade(size: 12)).foregroundStyle(Jade.warn) }
                 }
                 if let k = r.credit {
                     HStack(spacing: 10) {
@@ -179,33 +214,42 @@ struct StatementImportSheet: View {
     private func summary(_ p: StatementImport.Preview) -> String {
         var s = "\(p.newCount) new"
         if p.creditCount > 0 { s += String(localized: " (\(p.creditCount) money in)") }
-        if p.duplicateCount > 0 { s += String(localized: " · \(p.duplicateCount) already in \(Brand.name)") }
+        if p.duplicateCount > p.repeatCount { s += String(localized: " · \(p.duplicateCount - p.repeatCount) already in \(Brand.name)") }
+        if p.repeatCount > 0 { s += String(localized: " · \(p.repeatCount) repeated") }
+        if p.skipped > 0 { s += String(localized: " · \(p.skipped) reverted or declined skipped") }
         if p.unreadable > 0 { s += String(localized: " · \(p.unreadable) unreadable skipped") }
         return s
     }
 
     // MARK: work
 
-    private func refresh() { if let db { preview = StatementImport.preview(rows, columns: columns, signsKnown: signsKnown, existing: db) } }
+    private func refresh() { if let db { preview = StatementImport.preview(sources.map(\.s), existing: db) } }
 
     /// The web's `routeImportFiles`: any PDFs/images go together to the reader; otherwise
-    /// the first CSV goes to the mapper.
+    /// every CSV/XLSX is read, each with its own mapping, into one preview. A PDF or photo in the
+    /// selection keeps today's rule: the documents alone go to the reader and any sheets chosen
+    /// with them are left out.
     private func read(_ urls: [URL]) async {
-        pending = urls
+        pending = urls; sources = []; sel = 0; leftOut = 0   // a new selection: nothing carried over, signs included
         let isSheet = { (u: URL) in ["csv", "xlsx"].contains(u.pathExtension.lowercased()) }
         let docs = urls.filter { !isSheet($0) }
+        leftOut = docs.isEmpty ? 0 : urls.count - docs.count
         do {
-            if docs.isEmpty, let sheet = urls.first {
-                let data = try withAccess(sheet) { try Data(contentsOf: $0) }
-                let parsed: [[String]]
-                if sheet.pathExtension.lowercased() == "xlsx" {
-                    parsed = (try? XLSX.rows(data)) ?? []
-                } else {
-                    guard let text = StatementImport.decode(data) else { throw CloudError.server(String(localized: "That file is not text this phone can read.")) }
-                    parsed = StatementImport.csv(text)
+            if docs.isEmpty, !urls.isEmpty {
+                var srcs: [Src] = []
+                for sheet in urls {
+                    let data = try withAccess(sheet) { try Data(contentsOf: $0) }
+                    let parsed: [[String]]
+                    if sheet.pathExtension.lowercased() == "xlsx" {
+                        parsed = (try? XLSX.rows(data)) ?? []
+                    } else {
+                        guard let text = StatementImport.decode(data) else { throw CloudError.server(String(localized: "That file is not text this phone can read.")) }
+                        parsed = StatementImport.csv(text)
+                    }
+                    guard parsed.count >= 2 else { throw CloudError.server(String(localized: "That file has no rows to import.")) }
+                    srcs.append(Src(name: sheet.lastPathComponent, s: .init(rows: parsed, columns: StatementImport.detect(parsed))))
                 }
-                guard parsed.count >= 2 else { throw CloudError.server(String(localized: "That file has no rows to import.")) }
-                show(parsed, columns: StatementImport.guessColumns(parsed))
+                show(srcs)
                 return
             }
             guard bank.session != nil else { phase = .signIn; return }
@@ -223,8 +267,7 @@ struct StatementImportSheet: View {
             phase = .reading(removed == 1 ? String(localized: "1 identifier removed on this phone. Reading the transactions…")
                                           : String(localized: "\(removed) identifiers removed on this phone. Reading the transactions…"))
             let parsed = try await StatementImport.parse(texts: texts, country: db?.profile?.country, client: bank.client)
-            signsKnown = true
-            show(parsed, columns: .init(date: 0, merchant: 1, amount: 2))
+            show([Src(name: "", s: .init(rows: parsed, columns: .init(date: 0, merchant: 1, amount: 2), signsKnown: true))])
         } catch CloudError.gate(let g) {
             phase = .failed(g.reason == "upgrade"
                 ? String(localized: "This month’s free AI statement import is used. A CSV from your bank stays free, always.")
@@ -236,8 +279,8 @@ struct StatementImportSheet: View {
         }
     }
 
-    private func show(_ parsed: [[String]], columns c: StatementImport.Columns) {
-        rows = parsed; columns = c; refresh(); phase = .map
+    private func show(_ srcs: [Src]) {
+        sources = srcs; sel = 0; refresh(); phase = .map
     }
 
     private func commit() {

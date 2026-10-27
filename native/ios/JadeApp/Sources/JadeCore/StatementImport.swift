@@ -112,8 +112,10 @@ public enum StatementImport {
             return (1..<m.numberOfRanges).map { String(s[Range(m.range(at: $0), in: s)!]) }
         }
         if let g = groups(#"^(\d{4})-(\d{1,2})-(\d{1,2})"#) { return ok(g[0], g[1], g[2]) }
-        if let g = groups(#"^(\d{1,2})[./](\d{1,2})[./](\d{2,4})$"#) { return ok(g[2], g[1], g[0]) }
-        if let g = groups(#"^(\d{1,2})-(\d{1,2})-(\d{4})$"#) { return ok(g[2], g[1], g[0]) }
+        // a time of day after the date ("05.01.2026 14:22") is ignored
+        let time = #"(?:[ T,]+\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:\s?[AaPp][Mm])?)?$"#
+        if let g = groups(#"^(\d{1,2})[./](\d{1,2})[./](\d{2,4})"# + time) { return ok(g[2], g[1], g[0]) }
+        if let g = groups(#"^(\d{1,2})-(\d{1,2})-(\d{4})"# + time) { return ok(g[2], g[1], g[0]) }
         // the web's `new Date(s)` fallback, for the English forms banks actually print
         let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX")
         for fmt in ["MMM d, yyyy", "MMMM d, yyyy", "d MMM yyyy", "d MMMM yyyy", "yyyy/MM/dd"] {
@@ -127,8 +129,14 @@ public enum StatementImport {
     }
 
     /// 1.234,56 (EU) or 1,234.56 (US); nil when there is no number.
+    /// Also negative: "(12,40)", "12,40-" and "−12,40" (U+2212). Currency text and symbols,
+    /// spaces of any width and apostrophes ("1'234.50") fall away as they always did.
     public static func amount(_ raw: String) -> Double? {
-        var x = raw.filter { $0.isASCII && ($0.isNumber || $0 == "." || $0 == "," || $0 == "-") }
+        let t = raw.replacingOccurrences(of: "\u{2212}", with: "-")
+        let core = t.filter { $0.isASCII && ($0.isNumber || ".,-()".contains($0)) }
+        let neg = (core.count > 2 && core.hasPrefix("(") && core.hasSuffix(")")) || (core.hasSuffix("-") && !core.hasPrefix("-"))
+        var x = t.filter { $0.isASCII && ($0.isNumber || $0 == "." || $0 == "," || $0 == "-") }
+        if neg { x = "-" + x.replacingOccurrences(of: "-", with: "") }
         guard !x.isEmpty else { return nil }
         let lc = x.lastIndex(of: ","), ld = x.lastIndex(of: ".")
         if let lc, let ld {
@@ -155,19 +163,17 @@ public enum StatementImport {
     /// RFC 4180-ish: the delimiter (`;`, tab or `,`) is whichever the first line uses
     /// most outside quotes; quoted cells may hold delimiters, newlines and "" escapes.
     public static func csv(_ text: String) -> [[String]] {
-        let firstLine = text.split(whereSeparator: \.isNewline).first.map(String.init) ?? ""
-        func count(_ d: Character) -> Int { var q = false, n = 0; for ch in firstLine { if ch == "\"" { q.toggle() } else if ch == d && !q { n += 1 } }; return n }
-        let delim: Character = [";", "\t", ","].max { count($0) < count($1) } ?? ","
-        var rows: [[String]] = [], row: [String] = [], cell = "", quoted = false
+        let delim = delimiter(text)
+        var rows: [[String]] = [], row: [String] = [], cell = "", quoted = false, formula = false   // formula: Excel's ="05.10.2026"
         var it = Array(text).makeIterator(), pending: Character? = nil
-        func endCell() { row.append(cell.trimmingCharacters(in: .whitespaces)); cell = "" }
+        func endCell() { if formula { cell.removeFirst(); formula = false }; row.append(cell.trimmingCharacters(in: .whitespaces)); cell = "" }
         while let ch = pending ?? it.next() {
             pending = nil
             if quoted {
                 if ch == "\"" {
                     if let nx = it.next() { if nx == "\"" { cell.append("\"") } else { quoted = false; pending = nx } } else { quoted = false }
                 } else { cell.append(ch) }
-            } else if ch == "\"" && cell.isEmpty { quoted = true }   // a quote mid-cell is just a character
+            } else if ch == "\"" && (cell.isEmpty || cell == "=") { formula = cell == "="; quoted = true }   // a quote mid-cell is just a character
             else if ch == delim { endCell() }
             else if ch.isNewline { endCell(); rows.append(row); row = [] }
             else { cell.append(ch) }
@@ -176,34 +182,161 @@ public enum StatementImport {
         return rows.filter { $0.contains { !$0.isEmpty } }
     }
 
-    /// Bank CSVs are often Windows-1252 (Austrian exports especially); UTF-8 first.
+    /// The delimiter: the one that splits a line among the first 30 into a header row (so a
+    /// bank's preamble cannot throw it), else whichever the first line uses most outside quotes.
+    static func delimiter(_ text: String) -> Character {
+        let lines = text.split(whereSeparator: \.isNewline).prefix(30).map(String.init)
+        func split(_ line: String, _ d: Character) -> [String] {
+            var q = false, cells = [""]
+            for ch in line { if ch == "\"" { q.toggle() } else if ch == d && !q { cells.append("") } else { cells[cells.count - 1].append(ch) } }
+            return cells
+        }
+        var best: (hits: Int, d: Character)? = nil
+        for line in lines { for d in [";", "\t", ","] as [Character] { let h = headerHits(split(line, d)); if h > (best?.hits ?? 1) { best = (h, d) } } }
+        if let best { return best.d }
+        let first = lines.first ?? ""
+        func count(_ d: Character) -> Int { var q = false, n = 0; for ch in first { if ch == "\"" { q.toggle() } else if ch == d && !q { n += 1 } }; return n }
+        return [";", "\t", ","].max { count($0) < count($1) } ?? ","
+    }
+
+    /// Bank CSVs are often Windows-1252 (Austrian exports especially); UTF-8 first. A UTF-8
+    /// byte-order mark is dropped (it would glue itself to the first header).
     public static func decode(_ data: Data) -> String? {
-        String(data: data, encoding: .utf8) ?? String(data: data, encoding: .windowsCP1252)
+        guard let s = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .windowsCP1252) else { return nil }
+        return s.hasPrefix("\u{FEFF}") ? String(s.dropFirst()) : s
     }
 
     // MARK: - Columns
 
     public struct Columns: Equatable, Sendable {
-        public var date: Int, merchant: Int, amount: Int
-        public init(date: Int, merchant: Int, amount: Int) { self.date = date; self.merchant = merchant; self.amount = amount }
+        public var date: Int, merchant: Int
+        /// The signed amount; nil when the file has Money out / Money in instead.
+        public var amount: Int?
+        public var moneyOut: Int?, moneyIn: Int?
+        /// A column of S/H, Soll/Haben, DR/CR… that says which way an unsigned amount goes.
+        public var sign: Int?
+        public var category: Int?, currency: Int?, state: Int?
+        /// The row holding the column names; the rows above it are a bank's preamble.
+        public var header = 0
+        /// True when the names in the header row, not the values, picked these columns.
+        public var detected = false
+        /// The amount column's header names its currency ("Betrag (USD)"): every row's, and a currency column is then ignored.
+        public var amountCurrency: String? = nil
+        public init(date: Int, merchant: Int, amount: Int?, moneyOut: Int? = nil, moneyIn: Int? = nil, sign: Int? = nil,
+                    category: Int? = nil, currency: Int? = nil, state: Int? = nil, header: Int = 0, detected: Bool = false, amountCurrency: String? = nil) {
+            self.date = date; self.merchant = merchant; self.amount = amount; self.moneyOut = moneyOut; self.moneyIn = moneyIn
+            self.sign = sign; self.category = category; self.currency = currency; self.state = state
+            self.header = header; self.detected = detected; self.amountCurrency = amountCurrency
+        }
     }
 
     /// A first guess at which column is which, from the rows below the header: the column
     /// that most often reads as a date, then as an amount, then the wordiest of the rest.
     /// The user can change all three before importing.
-    public static func guessColumns(_ rows: [[String]]) -> Columns {
-        let body = Array(rows.dropFirst().prefix(50))
-        let width = rows.map(\.count).max() ?? 0
+    public static func guessColumns(_ rows: [[String]]) -> Columns { guess(Array(rows.dropFirst().prefix(50)), width: rows.map(\.count).max() ?? 0) }
+
+    /// `taken`: columns the header already gave a role; `never`: never an amount (balance, fee…).
+    /// `need`: the roles still to guess.
+    static func guess(_ body: [[String]], width: Int, taken: Set<Int> = [], never: Set<Int> = [],
+                      need: Set<String> = ["date", "amount", "merchant"]) -> Columns {
         func cell(_ r: [String], _ i: Int) -> String { i < r.count ? r[i] : "" }
         func score(_ i: Int, _ f: (String) -> Bool) -> Int { body.filter { f(cell($0, i)) }.count }
         let cols = Array(0..<width)
+        var used = taken
         let isDate: (String) -> Bool = { date($0) != nil }
-        let d = cols.max { a, b in score(a, isDate) < score(b, isDate) } ?? 0
+        var d: Int? = nil, a: Int? = nil, m = 0
+        if need.contains("date") { let x = cols.filter { !used.contains($0) }.max { a, b in score(a, isDate) < score(b, isDate) } ?? 0; d = x; used.insert(x) }
         let isAmount: (String) -> Bool = { date($0) == nil && amount($0) != nil && $0.range(of: #"[A-Za-z]{3,}"#, options: .regularExpression) == nil }
-        let a = cols.filter { $0 != d }.max { x, y in score(x, isAmount) < score(y, isAmount) } ?? 0
+        if need.contains("amount") { let x = cols.filter { $0 != d && !used.contains($0) && !never.contains($0) }.max { x, y in score(x, isAmount) < score(y, isAmount) } ?? 0; a = x; used.insert(x) }
         let letters: (Int) -> Int = { i in body.reduce(0) { $0 + cell($1, i).filter(\.isLetter).count } }
-        let m = cols.filter { $0 != d && $0 != a }.max { x, y in letters(x) < letters(y) } ?? 0
-        return Columns(date: d, merchant: m, amount: a)
+        if need.contains("merchant") { m = cols.filter { $0 != d && $0 != a && !used.contains($0) }.max { x, y in letters(x) < letters(y) } ?? 0 }
+        return Columns(date: d ?? 0, merchant: m, amount: a)
+    }
+
+    // MARK: header detection
+
+    /// lowercase, quotes and BOM off, ä→ae ö→oe ü→ue ß→ss, spaces collapsed, a trailing
+    /// "(eur)" / "in eur" / "eur" dropped.
+    static func headerName(_ raw: String) -> String {
+        var s = raw.replacingOccurrences(of: "\u{FEFF}", with: "").lowercased()
+            .replacingOccurrences(of: "ä", with: "ae").replacingOccurrences(of: "ö", with: "oe")
+            .replacingOccurrences(of: "ü", with: "ue").replacingOccurrences(of: "ß", with: "ss")
+        s = s.split(whereSeparator: \.isWhitespace).joined(separator: " ").trimmingCharacters(in: CharacterSet(charactersIn: "\"'` "))
+        let t = s.replacingOccurrences(of: #"\s*(\(\s*eur\s*\)|\bin eur|\beur)$"#, with: "", options: .regularExpression)
+        return t.isEmpty ? s : t
+    }
+
+    static let dateNames = ["buchungsdatum", "buchungstag", "buchung", "datum", "date", "transaction date", "started date", "completed date", "booking date"]
+    static let dateLast = ["valutadatum", "valuta", "wertstellung", "value date"]
+    static let amountNames = ["betrag", "amount", "umsatz", "amount (eur)", "betrag (eur)"]
+    static let outNames = ["soll", "ausgang", "belastung", "abbuchung", "outflow", "debit", "withdrawal", "money out", "ausgaben"]
+    static let inNames = ["haben", "eingang", "gutschrift", "inflow", "credit", "deposit", "money in", "einnahmen"]
+    static let signNames = ["soll/haben", "s/h", "sh", "debit/credit", "dr/cr", "cr/dr", "cdtdbtind", "credit/debit indicator", "soll/haben-kennzeichen", "kennzeichen"]
+    static let merchantNames = ["auftraggeber/empfaenger", "empfaenger/auftraggeber", "beguenstigter/zahlungspflichtiger", "zahlungsempfaenger", "empfaenger",
+                                "auftraggeber", "partnername", "partner name", "name", "payee", "merchant", "counterparty", "gegenkonto name",
+                                "buchungstext", "beschreibung", "description", "text", "verwendungszweck", "memo", "reference", "payment reference"]
+    static let categoryNames = ["kategorie", "category", "category group/category", "category group"]
+    static let currencyNames = ["waehrung", "currency"]
+    static let stateNames = ["state", "status"]
+    static let neverAmount: Set<String> = ["saldo", "kontostand", "balance", "fee", "gebuehr", "exchange rate", "kurs", "amount (foreign currency)", "betrag fremdwaehrung"]
+    static let vocabulary = Set(dateNames + dateLast + amountNames + outNames + inNames + signNames + merchantNames + categoryNames + currencyNames + stateNames)
+    static let skippedStates: Set<String> = ["reverted", "declined", "failed", "cancelled", "canceled", "rejected", "reversed", "refused", "storniert", "abgelehnt"]
+
+    /// How many cells are header words; 0 for a row with a cell that is a date or a bare non-zero
+    /// amount, which is data (or a preamble line like "Datum;01.10.2026"), never a header. A cell
+    /// with a word in it ("Verwendungszweck 1", "Saldo 2026") is still a header cell.
+    static func headerHits(_ cells: [String]) -> Int {
+        let data: (String) -> Bool = { c in
+            date(c) != nil || ((amount(c).map { $0 != 0 } ?? false) && c.range(of: #"\p{L}{3,}"#, options: .regularExpression) == nil)
+        }
+        if cells.contains(where: data) { return 0 }
+        return cells.filter { vocabulary.contains(headerName($0)) }.count
+    }
+
+    /// Of the first 30 rows, the one with the most header words (at least two); a tie goes to the first.
+    public static func headerRow(_ rows: [[String]]) -> Int? {
+        var best: (hits: Int, i: Int)? = nil
+        for (i, r) in rows.prefix(30).enumerated() { let h = headerHits(r); if h > (best?.hits ?? 1) { best = (h, i) } }
+        return best?.i
+    }
+
+    /// The mapping for a file: from its header row when it has one (rows above it are
+    /// skipped), value guessing only for what the header did not settle; with no header
+    /// row, row 0 is the header and the values decide, as ever.
+    public static func detect(_ rows: [[String]]) -> Columns {
+        guard let h = headerRow(rows) else { return guessColumns(rows) }
+        let names = rows[h].map(headerName)
+        var taken = Set<Int>()
+        func find(_ list: [String]) -> Int? {
+            for n in list { if let i = names.indices.first(where: { names[$0] == n && !taken.contains($0) }) { taken.insert(i); return i } }
+            return nil
+        }
+        let date = find(dateNames) ?? find(dateLast)
+        let amount = find(amountNames); var out = find(outNames), inn = find(inNames)
+        let sign = find(signNames)
+        if amount != nil { out = nil; inn = nil }   // a signed amount wins over a Soll/Haben pair
+        let merchant = find(merchantNames), category = find(categoryNames), currency = find(currencyNames), state = find(stateNames)
+        let body = Array(rows.dropFirst(h + 1).prefix(50))
+        let width = max(rows[h].count, body.map(\.count).max() ?? 0)
+        let never = Set(names.indices.filter { neverAmount.contains(names[$0]) })
+        var need = Set<String>()
+        if date == nil { need.insert("date") }
+        if amount == nil && out == nil && inn == nil { need.insert("amount") }
+        if merchant == nil { need.insert("merchant") }
+        var c = Columns(date: date ?? 0, merchant: merchant ?? 0, amount: amount, moneyOut: out, moneyIn: inn, sign: nil,
+                        category: category, currency: currency, state: state, header: h, detected: true)
+        if !need.isEmpty {
+            let g = guess(body, width: width, taken: taken, never: never, need: need)
+            if date == nil { c.date = g.date }
+            if need.contains("amount") { c.amount = g.amount }
+            if merchant == nil { c.merchant = g.merchant }
+        }
+        if let a = c.amount, a < rows[h].count, let m = firstGroups(#"(?:[(\[]\s*([A-Za-z]{3})\s*[)\]]|\bin\s+([A-Za-z]{3}))\s*$"#, in: rows[h][a]) {
+            let code = (m[0].isEmpty ? m[1] : m[0]).uppercased()
+            if code != "FOR" { c.amountCurrency = code; c.currency = nil }
+        }
+        if c.amount != nil { c.sign = sign }   // a sign column only means something next to an amount
+        return c
     }
 
     // MARK: - Preview and commit (`refreshImportPreview`, `confirmImport`)
@@ -226,50 +359,135 @@ public enum StatementImport {
         public var creditByUser = false
         public var isCredit: Bool { credit != nil }
         public var included: Bool
+        /// A 3-letter code from the file's currency column, when it is not the profile's.
+        public var currency: String? = nil
+        /// `duplicate` because an earlier row of this import (this file or another) is the same, not because the store has it.
+        public var repeatInFile = false
     }
 
     public struct Preview: Equatable, Sendable {
         public var rows: [Row]
         public let unreadable: Int
+        /// Rows the file marks reverted / declined / failed / cancelled: left out on purpose.
+        public var skipped = 0
         public var newCount: Int { rows.filter { !$0.duplicate }.count }
         public var duplicateCount: Int { rows.filter(\.duplicate).count }
+        public var repeatCount: Int { rows.filter(\.repeatInFile).count }
         public var creditCount: Int { rows.filter { $0.isCredit && !$0.duplicate }.count }
+    }
+
+    /// One file's rows, how they map, and whether their signs are known.
+    public struct Source: Sendable {
+        public var rows: [[String]]
+        public var columns: Columns
+        public var signsKnown: Bool
+        public init(rows: [[String]], columns: Columns, signsKnown: Bool = false) { self.rows = rows; self.columns = columns; self.signsKnown = signsKnown }
     }
 
     /// `signsKnown`: the amounts carry their direction (minus out, plus in), as the
     /// statement reader's do. A CSV's signs are only trusted when the file has both — an
     /// all-positive export is a card statement listing purchases, not a list of income.
+    /// Money out / Money in columns and an amount with a sign column always carry theirs.
     public static func preview(_ rows: [[String]], columns c: Columns, hasHeader: Bool = true,
                                signsKnown: Bool = false, existing db: JadeDB) -> Preview {
-        let body = hasHeader ? Array(rows.dropFirst()) : rows
-        func cell(_ r: [String], _ i: Int) -> String { i < r.count ? r[i] : "" }
-        let signed = body.compactMap { amount(cell($0, c.amount)) }
-        let mixedSigns = signsKnown || (signed.contains { $0 < 0 } && signed.contains { $0 > 0 })
+        var c = c; if !hasHeader { c.header = -1 }
+        return preview([Source(rows: rows, columns: c, signsKnown: signsKnown)], existing: db)
+    }
+
+    /// Several files, one preview: each file read with its own mapping, repeats caught across them and against the store.
+    public static func preview(_ sources: [Source], existing db: JadeDB) -> Preview {
         let known = Set(db.transactions.filter { $0.amount > 0 }.map { Classifier.dupKey(date: $0.date, amount: $0.amount, merchant: $0.merchant) })
         // a credit already in: an income row, or money back filed as a negative transaction
         let knownCredit = Set(db.incomes.map { Classifier.dupKey(date: $0.date, amount: $0.amount, merchant: $0.label ?? "") }
                               + db.transactions.filter { $0.amount < 0 }.map { Classifier.dupKey(date: $0.date, amount: $0.amount, merchant: $0.merchant) })
         let holder = db.holderName
         let classifier = BankSync.classifier(for: db)
-        var seen = Set<String>(), out: [Row] = [], bad = 0
-        for r in body {
-            let merchant = cell(r, c.merchant).trimmingCharacters(in: .whitespaces)
-            guard !merchant.isEmpty, let d = date(cell(r, c.date)), let v = amount(cell(r, c.amount)), v != 0 else { bad += 1; continue }
-            let income = mixedSigns && v > 0
-            let plain = Classifier.dupKey(date: d, amount: abs(v), merchant: merchant)
-            let key = (income ? "in|" : "") + plain
-            let dup = (income ? knownCredit.contains(plain) : known.contains(key)) || seen.contains(key)
-            seen.insert(key)
-            if income {
-                let g = Credits.guess(name: merchant, amount: abs(v), date: d, db: db, holder: holder)
-                out.append(Row(id: out.count, date: d, merchant: merchant, amount: abs(v), category: g.category ?? "",
-                               duplicate: dup, credit: g.kind, creditSure: g.sure, included: !dup))
-            } else {
-                out.append(Row(id: out.count, date: d, merchant: merchant, amount: abs(v), category: classifier.classify(merchant),
-                               duplicate: dup, included: !dup))
+        let base = FX.base(db.profile?.currency)
+        let cats = categoryLookup(db)
+        // rows already converted from a foreign currency: the name carries "(12.40 GBP)"; incomes carry nothing
+        let marker = try! NSRegularExpression(pattern: #"\s*\((-?[0-9.,]+)\s([A-Z]{3})\)\s*$"#)
+        func unmarked(_ m: String) -> (name: String, orig: String?) {
+            guard let g = marker.firstMatch(in: m, range: NSRange(m.startIndex..., in: m)), let all = Range(g.range, in: m),
+                  let a = Range(g.range(at: 1), in: m), let c = Range(g.range(at: 2), in: m), let v = amount(String(m[a])) else { return (m, nil) }
+            return (String(m[..<all.lowerBound]), JSNumber.toFixed(abs(v), 2) + " " + m[c])
+        }
+        var convertedTx = Set<String>(), convertedInc: [String: [Double]] = [:]
+        for t in db.transactions {
+            let u = unmarked(t.merchant)
+            if let o = u.orig { convertedTx.insert((t.amount < 0 ? "in|" : "") + Classifier.dupKey(date: t.date, amount: 0, merchant: u.name) + "|" + o) }
+        }
+        for i in db.incomes { convertedInc[Classifier.dupKey(date: i.date, amount: 0, merchant: i.label ?? ""), default: []].append(abs(i.amount)) }
+        var seen = Set<String>(), out: [Row] = [], bad = 0, skipped = 0
+        func cell(_ r: [String], _ i: Int?) -> String { i.map { $0 < r.count ? r[$0] : "" } ?? "" }
+        for src in sources {
+            let c = src.columns
+            let body = Array(src.rows.dropFirst(c.header + 1))
+            let hasIO = c.moneyOut != nil || c.moneyIn != nil
+            /// the row's signed value: minus out, plus in
+            func value(_ r: [String]) -> Double? {
+                if hasIO {
+                    let o = c.moneyOut.flatMap { amount(cell(r, $0)) }, i = c.moneyIn.flatMap { amount(cell(r, $0)) }
+                    return o == nil && i == nil ? nil : abs(i ?? 0) - abs(o ?? 0)
+                }
+                guard let a = c.amount, let v = amount(cell(r, a)) else { return nil }
+                guard let sc = c.sign else { return v }
+                switch headerName(cell(r, sc)) {
+                case "s", "soll", "d", "dr", "debit", "dbit": return -abs(v)
+                case "h", "haben", "c", "cr", "credit", "crdt": return abs(v)
+                default: return v < 0 ? v : nil   // a sign we do not know: only a signed amount can still be read
+                }
+            }
+            let signed = body.compactMap(value)
+            let mixedSigns = src.signsKnown || hasIO || c.sign != nil || (signed.contains { $0 < 0 } && signed.contains { $0 > 0 })
+            for r in body {
+                if let st = c.state, skippedStates.contains(headerName(cell(r, st))) { skipped += 1; continue }
+                let merchant = cell(r, c.merchant).trimmingCharacters(in: .whitespaces)
+                guard !merchant.isEmpty, let d = date(cell(r, c.date)), let v = value(r), v != 0 else { bad += 1; continue }
+                let income = mixedSigns && v > 0
+                let plain = Classifier.dupKey(date: d, amount: abs(v), merchant: merchant)
+                let key = (income ? "in|" : "") + plain
+                var inStore = income ? knownCredit.contains(plain) : known.contains(key)
+                let rep = seen.contains(key)
+                seen.insert(key)
+                let cc = c.amountCurrency ?? cell(r, c.currency).trimmingCharacters(in: .whitespaces).uppercased()
+                let cur = cc.range(of: "^[A-Z]{3}$", options: .regularExpression) != nil && cc != base ? cc : nil
+                if let cur, !inStore {
+                    // a foreign row imported before is stored converted: match it by its original amount (expenses, money back)
+                    // or, for income, by the converted amount within 3%
+                    let nk = Classifier.dupKey(date: d, amount: 0, merchant: merchant)
+                    inStore = convertedTx.contains((income ? "in|" : "") + nk + "|" + JSNumber.toFixed(abs(v), 2) + " " + cur)
+                    if !inStore, income {
+                        let want = FX.toBase(abs(v), cur, base: db.profile?.currency, live: nil)
+                        inStore = (convertedInc[nk] ?? []).contains { abs($0 - want) <= want * 0.03 }
+                    }
+                }
+                let own = c.category == nil ? nil : cats[headerName(cell(r, c.category!))]
+                if income {
+                    let g = Credits.guess(name: merchant, amount: abs(v), date: d, db: db, holder: holder)
+                    out.append(Row(id: out.count, date: d, merchant: merchant, amount: abs(v), category: own ?? g.category ?? "",
+                                   duplicate: inStore || rep, credit: g.kind, creditSure: g.sure, included: !(inStore || rep), currency: cur, repeatInFile: rep && !inStore))
+                } else {
+                    out.append(Row(id: out.count, date: d, merchant: merchant, amount: abs(v), category: own ?? classifier.classify(merchant),
+                                   duplicate: inStore || rep, included: !(inStore || rep), currency: cur, repeatInFile: rep && !inStore))
+                }
             }
         }
-        return Preview(rows: out, unreadable: bad)
+        return Preview(rows: out, unreadable: bad, skipped: skipped)
+    }
+
+    /// A category column's cell → one of the user's categories, by key or by name in English
+    /// or German (folded like a header). Nothing is ever created from a file.
+    static func categoryLookup(_ db: JadeDB) -> [String: String] {
+        var m: [String: String] = [:]
+        func add(_ name: String, _ key: String) { let n = headerName(name); if !n.isEmpty, m[n] == nil { m[n] = key } }
+        for k in db.categoryKeys { add(k, k); add(k.replacingOccurrences(of: "_", with: " "), k) }
+        for k in Categories.builtIn {
+            if let en = Categories.english[k] { add(en, k) }
+            if let de = WebDE.strings["cat." + k] { add(de, k) }
+        }
+        add("Bargeld", "cash")
+        for c in db.customCategories { add(c.label, c.key) }
+        return m
     }
 
     /// The ticked rows, written as `confirmImport` writes them: `source: "import"`, the
@@ -284,12 +502,12 @@ public enum StatementImport {
             let name = String(r.merchant.prefix(80))
             switch r.credit {
             case nil:
-                tx.append(NewTransaction(date: r.date, merchant: name, amount: r.amount, category: r.category, source: "import", currency: cur))
+                tx.append(NewTransaction(date: r.date, merchant: name, amount: r.amount, category: r.category, source: "import", currency: r.currency ?? cur))
             case let k? where k.isMoneyBack:
                 tx.append(NewTransaction(date: r.date, merchant: name, amount: -r.amount, category: r.category.isEmpty ? "other" : r.category,
-                                         source: "import", currency: cur, kind: k.rawValue))
+                                         source: "import", currency: r.currency ?? cur, kind: k.rawValue))
             case let k?:
-                inc.append(NewIncome(date: r.date, label: name, amount: r.amount, currency: cur,
+                inc.append(NewIncome(date: r.date, label: name, amount: r.amount, currency: r.currency ?? cur,
                                      excluded: k.isExcluded ? true : nil, kind: r.creditSure ? k.rawValue : nil))
             }
         }

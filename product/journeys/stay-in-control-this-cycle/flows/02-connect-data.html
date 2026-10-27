@@ -205,6 +205,11 @@ footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
 <p class="lede">Four rails — bank, statement, receipt, manual — all built and working. What is missing is the screen every competitor has and Jade doesn’t: the one that decides whether someone hands over their bank. It is also the one screen where Jade can say something none of them can.</p>
 <p class="meta">Stage 2 · gap G4 · Pass 2 · code: <code>renderBankPane()</code>, <code>connectBank()</code>, <code>finalizeBankConnect()</code>, <code>bank</code> + <code>bank-callback</code> fns</p>
 
+<div class="callout c-note">
+  <span class="ct">Native, 2026-10-27 · statement import reads its own columns <span class="b b-built">built</span></span>
+  <p>Bank sync stays paid (Enable Banking’s minimum fee), so for a free user the statement is the way in. CSV/XLSX import now finds the header row under a bank’s preamble and names columns from German and English headers (<em>Buchungsdatum, Betrag, Soll/Haben, Auftraggeber/Empfänger, Payee, Outflow/Inflow, Kategorie, Währung</em>…). It also handles separate money-out/money-in columns, an S/H or DBIT/CRDT sign, negatives written as <code>(12,40)</code> and <code>12,40-</code>, Excel <code>="…"</code> cells, and reverted or declined rows (skipped). A category column is used when it matches one of the user’s own categories. Several files share one preview with shared de-dup, and a foreign-currency re-import is still caught. Files with no recognisable header import exactly as before. The CSV/XLSX path never calls a server. Formats checked against synthetic files shaped after YNAB, MoneyMoney, Sparkasse, N26, Revolut and an AT export — <strong>not yet against real files from each</strong>.</p>
+</div>
+
 <h2>1 · The job</h2>
 <div class="grid">
   <div class="card"><h3>Who</h3><p>Someone who has just been asked to log into their bank inside an app they installed eleven minutes ago. Wary. Reasonably so.</p></div>

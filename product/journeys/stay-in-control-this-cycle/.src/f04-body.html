@@ -2,6 +2,11 @@
 <p class="lede">The moment of truth. The correction loop is built and it is good — a fixed merchant stays fixed, and the next import applies it unprompted. The failure is that nothing brings the actor to it. Trust erodes quietly while the fix sits one tap away.</p>
 <p class="meta">Stage 4 · gap G6 · Pass 2 · code: <code>classify()</code>, <code>setMerchantCategory()</code>, <code>MDICT</code>, <code>merchant-dict</code> fn</p>
 
+<div class="callout c-note">
+  <span class="ct">Native, 2026-10-27 · cash is a category <span class="b b-built">built</span></span>
+  <p>ATM withdrawals (<em>Bargeldbehebung, Geldautomat, Bankomat, ATM, Bancomat</em>, MCC 6010/6011) file as <strong>Cash</strong> instead of sitting unplaced in Other. They still count as spending. They are matched as whole words, after every other keyword, with a veto for fees, deposits and Austrian card-at-till payments (“Bezahlung Bankomat”). Cash is never detected as a subscription and never contributed to the crowd dictionary. No palette colour yet: it draws the fallback until the palette review.</p>
+</div>
+
 <h2>1 · The job</h2>
 <div class="grid">
   <div class="card"><h3>Who</h3><p>Someone who has just read a number and is deciding whether to believe it. <strong>Suspicion is the deciding emotion of the whole product</strong> — the frame says so, and everything here follows from it.</p></div>
