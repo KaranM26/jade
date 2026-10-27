@@ -28,8 +28,8 @@ public enum History {
 
     public static func summary(db: JadeDB, offset: Int, today: CalendarDay) -> Summary? {
         guard let p = db.profile else { return nil }
-        let b = Budget(profile: p)
         let bounds = CycleBounds.offset(offset, rule: db.cycleRule, today: today)
+        let b = Budget(profile: p).with(extra: db.extraBudget(for: bounds))
         let t = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds, budget: b, categoryKeys: db.categoryKeys)
         return Summary(offset: offset, bounds: bounds, days: CycleDays.of(bounds, isCurrent: offset == 0, today: today),
                        spent: t.spent, budget: b.viewBudget, income: t.income)

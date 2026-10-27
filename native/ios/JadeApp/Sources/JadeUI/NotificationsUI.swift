@@ -15,8 +15,9 @@ enum NudgeScheduler {
         guard !Demo.isOn, let db, let profile = db.profile, prefs.master, await PriceNotifier.permission() == .granted else { return }
         let c = UNUserNotificationCenter.current()
         await removePending()
-        let now = Date(), today = CalendarDay.today(now), b = Budget(profile: profile)
+        let now = Date(), today = CalendarDay.today(now)
         let rule = db.cycleRule, bounds = CycleBounds.offset(0, rule: rule, today: today)
+        let b = Budget(profile: profile).with(extra: db.extraBudget(for: bounds))
         let t = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds, budget: b, categoryKeys: db.categoryKeys)
         let input = Nudges.Input(now: now, calendar: .current, rule: rule, viewBudget: b.viewBudget,
                                  perWeek: Plan.calc(db: db, today: today)?.perWeek,

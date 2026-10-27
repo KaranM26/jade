@@ -15,15 +15,18 @@ public enum CycleSummary {
         public let cycleStart: String
         public let spent: Double
         public let text: String
-        enum CodingKeys: String, CodingKey { case date, cycleStart = "cycle_start", spent, text }
-        public init(date: String, cycleStart: String, spent: Double, text: String) {
-            self.date = date; self.cycleStart = cycleStart; self.spent = spent; self.text = text
+        /// The extra income counted in the cycle when the read was made; absent in older rows (0).
+        public let extra: Double?
+        enum CodingKeys: String, CodingKey { case date, cycleStart = "cycle_start", spent, text, extra }
+        public init(date: String, cycleStart: String, spent: Double, text: String, extra: Double = 0) {
+            self.date = date; self.cycleStart = cycleStart; self.spent = spent; self.text = text; self.extra = extra
         }
     }
 
-    /// A cached read stands for the same day, the same cycle, and spend within €1 of it.
-    public static func valid(_ c: Cached?, today: CalendarDay, cycleStart: String, spent: Double) -> Cached? {
-        guard let c, !c.text.isEmpty, c.date == today.iso, c.cycleStart == cycleStart, abs(c.spent - spent) <= 1 else { return nil }
+    /// A cached read stands for the same day, the same cycle, spend within €1 of it, and the same counted extra income.
+    public static func valid(_ c: Cached?, today: CalendarDay, cycleStart: String, spent: Double, extra: Double = 0) -> Cached? {
+        guard let c, !c.text.isEmpty, c.date == today.iso, c.cycleStart == cycleStart, abs(c.spent - spent) <= 1,
+              abs((c.extra ?? 0) - extra) < 0.005 else { return nil }
         return c
     }
 

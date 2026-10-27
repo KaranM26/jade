@@ -889,6 +889,16 @@
         }
       }
     },
+    "%@ of the extra counts this cycle.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ vom Extra zählen in diesem Zyklus."
+          }
+        }
+      }
+    },
     "%@ pings your device": {
       "localizations": {
         "de": {
@@ -2082,6 +2092,16 @@
         }
       }
     },
+    "Add some to this cycle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einen Teil diesem Zyklus hinzufügen"
+          }
+        }
+      }
+    },
     "Add spending": {
       "localizations": {
         "de": {
@@ -2384,6 +2404,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ein Konto brauchst du nur, um eine Bank zu verbinden und %@ zu fragen. Deine Finanzdaten bleiben so oder so auf diesem Handy."
+          }
+        }
+      }
+    },
+    "An extra %@ came in this cycle. It isn’t in your daily number.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In diesem Zyklus sind zusätzlich %@ eingegangen. Sie sind nicht in deiner Tageszahl."
           }
         }
       }
@@ -3115,6 +3145,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kategorie für %@"
+          }
+        }
+      }
+    },
+    "Change": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändern"
           }
         }
       }
@@ -4615,6 +4655,16 @@
         }
       }
     },
+    "Extra money came in": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zusätzliches Geld ist eingegangen"
+          }
+        }
+      }
+    },
     "Face ID": {
       "localizations": {
         "de": {
@@ -5243,6 +5293,16 @@
         }
       }
     },
+    "How much of %@ should count this cycle?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie viel von %@ soll in diesem Zyklus zählen?"
+          }
+        }
+      }
+    },
     "How much was it?": {
       "localizations": {
         "de": {
@@ -5845,6 +5905,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Will einfach kein Geld mehr verlieren"
+          }
+        }
+      }
+    },
+    "Keep it out": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht mitzählen"
           }
         }
       }
@@ -10372,6 +10442,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Das ist für die meisten der Reiz: Es braucht eine Entscheidung statt tausend, und was mit einem einzelnen Unternehmen passiert, verteilt sich sehr dünn."
+          }
+        }
+      }
+    },
+    "That makes %@ a day.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ergibt %@ pro Tag."
           }
         }
       }

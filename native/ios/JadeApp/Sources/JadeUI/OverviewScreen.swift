@@ -20,6 +20,9 @@ public struct OverviewScreen: View {
     let setup: (open: () -> Void, dismiss: () -> Void)?
     /// Flow 04's review card, when the root decides it is due.
     var review: (open: () -> Void, dismiss: () -> Void)? = nil
+    /// Extra income card's three writes (the root owns the store): count `amount` (whole units) in this cycle, keep it out, undo.
+    var extra: (add: (Double) -> Void, keep: () -> Void, undo: () -> Void)? = nil
+    @State private var sizingExtra = false
     /// The "+" menu: by hand (B6), a receipt (B5), a statement (B4). Nil on sample data.
     let onAdd: ((AddKind) -> Void)?
     enum AddKind { case manual, receipt, statement }
@@ -48,13 +51,14 @@ public struct OverviewScreen: View {
 
     init(model: OverviewModel, onImportAgain: @escaping () -> Void,
          setup: (open: () -> Void, dismiss: () -> Void)?,
-         review: (open: () -> Void, dismiss: () -> Void)? = nil, onAdd: ((AddKind) -> Void)?,
+         review: (open: () -> Void, dismiss: () -> Void)? = nil,
+         extra: (add: (Double) -> Void, keep: () -> Void, undo: () -> Void)? = nil, onAdd: ((AddKind) -> Void)?,
          onCorrect: ((JadeCore.Transaction) -> Void)? = nil, onSeeAll: (() -> Void)? = nil,
          treat: Treat.Suggestion? = nil, onDismissTreat: (() -> Void)? = nil,
          onWelcomeBack: (update: () -> Void, fresh: () -> Void)? = nil,
          onBankTotal: (() -> Void)? = nil,
          summary: SummaryState = .idle, onSummary: (run: (Bool) -> Void, toChat: (String) -> Void)? = nil) {
-        self.model = model; self.onImportAgain = onImportAgain; self.setup = setup; self.onAdd = onAdd; self.review = review
+        self.model = model; self.onImportAgain = onImportAgain; self.setup = setup; self.onAdd = onAdd; self.review = review; self.extra = extra
         self.onCorrect = onCorrect; self.onSeeAll = onSeeAll; self.treat = treat; self.onDismissTreat = onDismissTreat
         self.onWelcomeBack = onWelcomeBack; self.onBankTotal = onBankTotal
         self.summary = summary; self.onSummary = onSummary
@@ -105,6 +109,10 @@ public struct OverviewScreen: View {
                         ReviewCard(unplaced: model.unplaced, currency: model.currency, onOpen: review.open, onDismiss: review.dismiss)
                     }
 
+                    if let extra, let c = model.extraCard {
+                        ExtraPayCard(card: c, currency: model.currency, onSize: { sizingExtra = true }, onKeep: extra.keep, onUndo: extra.undo)
+                    }
+
                     hero.riseIn(0)
 
                     SpentRow(spent: model.totals.spent, budget: model.budget.viewBudget,
@@ -130,6 +138,9 @@ public struct OverviewScreen: View {
                 .padding(.top, 4)
             }
             .padding(16)
+        }
+        .sheet(isPresented: $sizingExtra) {
+            if let extra, let c = model.extraCard { ExtraPaySheet(model: model, card: c, onSave: { if $0 > 0 { extra.add($0) } else { extra.undo() }; sizingExtra = false }, onCancel: { sizingExtra = false }) }
         }
         .sheet(isPresented: $editingCards) {
             NavigationStack {
@@ -381,5 +392,98 @@ struct ReviewCard: View {
         .padding(16)
         .background(Jade.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Jade.hairline))
+    }
+}
+
+/// An extra salary or other large income landed: offer to count a share of it. Contextual like the review card, never in the band.
+struct ExtraPayCard: View {
+    let card: ExtraPay.Card
+    let currency: String
+    let onSize: () -> Void
+    let onKeep: () -> Void
+    let onUndo: () -> Void
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            switch card {
+            case .offer(let x):
+                HStack(alignment: .top, spacing: 10) {
+                    Image(systemName: "gift").foregroundStyle(Jade.accent)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Extra money came in").font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
+                        Text("An extra \(Money.text(Double(x), currency)) came in this cycle. It isn’t in your daily number.")
+                            .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+                    }
+                }
+                HStack {
+                    Button(action: onSize) {
+                        Text("Add some to this cycle").font(.jade(size: 14, weight: .semibold))
+                            .padding(.horizontal, 14).padding(.vertical, 9)
+                            .background(Jade.accent, in: Capsule()).foregroundStyle(Jade.onAccent)
+                    }
+                    Button("Keep it out", action: onKeep).font(.jade(size: 14)).foregroundStyle(Jade.ink3)
+                }
+            case .added(let a, _):
+                HStack(spacing: 10) {
+                    Image(systemName: "gift").foregroundStyle(Jade.accent)
+                    Text("\(Money.text(a, currency)) of the extra counts this cycle.").font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+                    Spacer(minLength: 4)
+                    Button("Change", action: onSize).font(.jade(size: 13, weight: .semibold)).foregroundStyle(Jade.accent)
+                    Button("Undo", action: onUndo).font(.jade(size: 13)).foregroundStyle(Jade.ink3)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding({ if case .offer = card { return 16 } else { return 12 } }() as CGFloat)
+        .background(Jade.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Jade.hairline))
+    }
+}
+
+/// How much of the extra counts: whole units, 0…extra, with the new daily figure under the field.
+struct ExtraPaySheet: View {
+    let model: OverviewModel
+    let card: ExtraPay.Card
+    let onSave: (Double) -> Void
+    let onCancel: () -> Void
+    @State private var text = ""
+    @FocusState private var focused: Bool
+
+    var extra: Int { switch card { case .offer(let x): return x; case .added(_, let x): return x } }
+    /// Whole units, clamped to 0…extra; empty or junk reads as 0.
+    var amount: Double { Double(min(max(Int(text.filter(\.isNumber)) ?? 0, 0), extra)) }
+    var perDay: Double {
+        (model.budget.viewBudget - model.budget.extra + amount - model.totals.spent) / Double(max(model.days.left, 1))
+    }
+    init(model: OverviewModel, card: ExtraPay.Card, onSave: @escaping (Double) -> Void, onCancel: @escaping () -> Void) {
+        self.model = model; self.card = card; self.onSave = onSave; self.onCancel = onCancel
+        if case .added(let a, _) = card { _text = State(initialValue: String(Int(a.rounded(.down)))) }
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: 14) {
+                Text("How much of \(Money.text(Double(extra), model.currency)) should count this cycle?")
+                    .font(.jade(size: 16, weight: .semibold)).foregroundStyle(Jade.ink)
+                HStack {
+                    Text(model.currency).font(.jade(size: 22, weight: .semibold)).foregroundStyle(Jade.ink3)
+                    TextField(text: $text, prompt: Text(verbatim: "0")) { EmptyView() }.focused($focused)
+                        #if os(iOS)
+                        .keyboardType(.numberPad)
+                        #endif
+                        .font(.jade(size: 22, weight: .semibold))
+                }
+                .padding(12).background(Jade.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                Text("That makes \(Money.text(max(0, perDay), model.currency)) a day.").font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+                Spacer()
+            }
+            .padding(16)
+            .background(Jade.bg)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onCancel) }
+                ToolbarItem(placement: .confirmationAction) { Button("Save") { onSave(amount) } }
+            }
+            .onAppear { focused = true }
+        }
+        .presentationDetents([.medium])
     }
 }

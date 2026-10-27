@@ -20,6 +20,8 @@ public struct OverviewModel: Sendable {
     public let cyclesMissed: Int
     /// Flow 07: the number is no longer about now. Takes the slot and replaces the hero.
     public let lapse: Lapse.State?
+    /// Extra income this cycle: the offer, or the "counts" line once some is added. Nil otherwise.
+    public let extraCard: ExtraPay.Card?
     public let currency: String
     /// The profile's currency code, for scaling euro thresholds.
     public let currencyCode: String?
@@ -63,10 +65,11 @@ public struct OverviewModel: Sendable {
     /// machine it runs on.
     public init(profile: Profile, transactions: [Transaction], income: [IncomeEntry],
                 banks: [BankConnection], today: CalendarDay, now: Date, currency: String = "€",
-                categoryKeys: [String] = Categories.builtIn, calendar: Calendar = .current) {
-        let budget = Budget(profile: profile)
+                categoryKeys: [String] = Categories.builtIn, extras: [CycleExtra] = [], calendar: Calendar = .current) {
         let rule = Payday.rule(profile: profile, incomes: income)
         let bounds = CycleBounds.offset(0, rule: rule, today: today)
+        let budget = Budget(profile: profile).with(extra: ExtraPay.budget(rows: extras, income: income, bounds: bounds, profile: profile))
+        self.extraCard = ExtraPay.card(rows: extras, income: income, bounds: bounds, profile: profile)
         self.budget = budget
         self.days = CycleDays.of(bounds, isCurrent: true, today: today)
         self.totals = Cycle.totals(transactions: transactions, income: income,
@@ -98,10 +101,10 @@ public struct OverviewModel: Sendable {
         self.init(profile: profile, transactions: db.transactions, income: db.incomes,
                   banks: db.bankConnections, today: today, now: now,
                   currency: AskContext.currencySymbol(profile.currency ?? "EUR"),
-                  categoryKeys: db.categoryKeys, calendar: calendar)
+                  categoryKeys: db.categoryKeys, extras: db.cycleExtras, calendar: calendar)
         self.whereItGoes = History.whereItGoes(db: db, offset: 0, today: today)
         self.insights = Insights.generate(db: db, today: today, currency: AskContext.currencySymbol(profile.currency))
-        self.cachedSummary = CycleSummary.valid(db.cycleSummary, today: today, cycleStart: days.start.iso, spent: totals.spent)
+        self.cachedSummary = CycleSummary.valid(db.cycleSummary, today: today, cycleStart: days.start.iso, spent: totals.spent, extra: budget.extra)
         self.bankSummary = Savings.bankSummary(Savings.accounts(db))
     }
 }

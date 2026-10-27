@@ -5,7 +5,8 @@ import Foundation
 // Native deliberately diverges from the web since 2026-10-27 (Karan approved): category averages
 // over cycles with data, euro thresholds scaled to the currency, and a posted bill not counted
 // twice in the Plan, and cash withdrawals as their own category. The pay cycle starts on the day the salary lands, up to 5 days
-// early (Payday.swift, 2026-10-27). The web vectors for the unchanged paths stay green in their own suites.
+// early (Payday.swift, 2026-10-27). An extra salary or other large income can be counted in a cycle on request
+// (ExtraPay.swift, table cycle_extras; web has none, so no web vector carries a row). The web vectors for the unchanged paths stay green in their own suites.
 
 struct NativeDivergenceTests {
     static func db(_ tx: [[String: Any]], upcoming: [[String: Any]] = [], currency: String = "EUR") throws -> JadeDB {
@@ -943,5 +944,127 @@ struct CashTests {
         let p = Profile(income: 2600, investGoal: 0, cycleDay: 1)
         let m = OverviewModel(profile: p, transactions: [], income: [Self.inc("2026-01-30")], banks: [], today: Self.day("2026-01-30"), now: Date())
         #expect(m.days.start == Self.day("2026-01-30") && m.days.end == Self.day("2026-02-28"))
+    }
+}
+
+@Suite struct ExtraPayTests {
+    static let today = CalendarDay(iso: "2026-10-15")!
+    static let bounds = CycleBounds.offset(0, cycleDay: 1, today: today)
+    static func inc(_ id: String, _ date: String, _ amount: Double, kind: String? = nil, excluded: Bool? = nil) -> [String: Any] {
+        var r: [String: Any] = ["id": id, "date": date, "amount": amount]
+        if let kind { r["kind"] = kind }
+        if let excluded { r["excluded"] = excluded }
+        return r
+    }
+    static func db(_ incomes: [[String: Any]], extras: [[String: Any]] = [], income: Double = 2600, currency: String = "EUR") throws -> JadeDB {
+        let tx = (1...6).map { ["id": "t\($0)", "date": "2026-10-0\($0)", "amount": 50.0, "merchant": "Billa", "category": "groceries"] as [String: Any] }
+        return try JadeDB(plaintext: JSONSerialization.data(withJSONObject: [
+            "profiles": [["id": "p", "income": income, "invest_goal": 300, "cycle_day": 1, "currency": currency,
+                          "fixed_expenses": [["label": "Rent", "amount": 780]]]],
+            "transactions": tx, "incomes": incomes, "cycle_extras": extras]))
+    }
+    static func row(_ start: String, _ amount: Double, _ status: String) -> [String: Any] { ["id": "x", "start": start, "amount": amount, "status": status] }
+    static var two: [[String: Any]] { [inc("a", "2026-10-01", 2600), inc("b", "2026-10-05", 2600)] }
+    static func card(_ db: JadeDB) -> ExtraPay.Card? { ExtraPay.card(rows: db.cycleExtras, income: db.incomes, bounds: bounds, profile: db.profile!) }
+
+    @Test("a second salary is offered, floored to whole units")
+    func offer() throws {
+        #expect(Self.card(try Self.db(Self.two)) == .offer(extra: 2600))
+        #expect(Self.card(try Self.db([Self.inc("a", "2026-10-01", 2600), Self.inc("b", "2026-10-05", 2600.9)])) == .offer(extra: 2600))
+    }
+
+    @Test("under a quarter of income: no offer")
+    func small() throws { #expect(Self.card(try Self.db([Self.inc("a", "2026-10-01", 2600), Self.inc("b", "2026-10-05", 400)])) == nil) }
+
+    @Test("a transfer, a debt or an excluded row is not extra income")
+    func notIncome() throws {
+        #expect(Self.card(try Self.db([Self.inc("a", "2026-10-01", 2600), Self.inc("b", "2026-10-05", 2600, kind: "transfer")])) == nil)
+        #expect(Self.card(try Self.db([Self.inc("a", "2026-10-01", 2600), Self.inc("b", "2026-10-05", 2600, excluded: true)])) == nil)
+        #expect(Self.card(try Self.db([Self.inc("a", "2026-10-01", 2600), Self.inc("b", "2026-10-05", 2600, kind: "income")])) == .offer(extra: 2600))
+    }
+
+    @Test("added: hero, per day, Plan, Recap and the AI context move; other cycles do not")
+    func added() throws {
+        let base = try Self.db(Self.two), with = try Self.db(Self.two, extras: [Self.row("2026-10-01", 1000, "added")])
+        let m0 = try #require(OverviewModel(db: base, today: Self.today)), m1 = try #require(OverviewModel(db: with, today: Self.today))
+        #expect(abs(m1.remaining - m0.remaining - 1000) < 0.005)
+        #expect(abs(m1.perDay - m0.perDay - 1000 / Double(m0.days.left)) < 0.005)
+        #expect(m1.extraCard == .added(amount: 1000, extra: 2600))
+        let p0 = try #require(Plan.calc(db: base, today: Self.today)), p1 = try #require(Plan.calc(db: with, today: Self.today))
+        #expect(abs(p1.safe - p0.safe - 1000) < 0.005)
+        let h0 = try #require(History.summary(db: base, offset: 0, today: Self.today)), h1 = try #require(History.summary(db: with, offset: 0, today: Self.today))
+        #expect(h1.budget - h0.budget == 1000)
+        let prev0 = try #require(History.summary(db: base, offset: 1, today: Self.today)), prev1 = try #require(History.summary(db: with, offset: 1, today: Self.today))
+        #expect(prev1.budget == prev0.budget)
+        // Recap close for THAT cycle: the budget it is judged against grows by the extra
+        let b = Budget(profile: base.profile!)
+        let r0 = try #require(Recap.close(Self.bounds, transactions: base.transactions, income: base.incomes, budget: b, categoryKeys: base.categoryKeys, now: Date()))
+        let r1 = try #require(Recap.close(Self.bounds, transactions: with.transactions, income: with.incomes, budget: b.with(extra: with.extraBudget(for: Self.bounds)), categoryKeys: with.categoryKeys, now: Date()))
+        #expect(r1.budget == r0.budget + 1000)
+        #expect(with.extraBudget(for: CycleBounds.offset(1, cycleDay: 1, today: Self.today)) == 0)
+        #expect(AskContext.build(db: with, today: Self.today) != AskContext.build(db: base, today: Self.today))
+    }
+
+    @Test("kept changes nothing")
+    func kept() throws {
+        let base = try Self.db(Self.two), kept = try Self.db(Self.two, extras: [Self.row("2026-10-01", 0, "kept")])
+        #expect(Self.card(kept) == nil && kept.extraBudget(for: Self.bounds) == 0)
+        #expect(OverviewModel(db: kept, today: Self.today)?.remaining == OverviewModel(db: base, today: Self.today)?.remaining)
+        #expect(Plan.calc(db: kept, today: Self.today)?.safe == Plan.calc(db: base, today: Self.today)?.safe)
+    }
+
+    @Test("a row whose start moved two days still matches; seven does not")
+    func startMoved() throws {
+        #expect(try Self.db(Self.two, extras: [Self.row("2026-09-29", 1000, "added")]).extraBudget(for: Self.bounds) == 1000)
+        #expect(try Self.db(Self.two, extras: [Self.row("2026-09-24", 1000, "added")]).extraBudget(for: Self.bounds) == 0)
+    }
+
+    @Test("an added amount is clamped to the extra there is now")
+    func clamped() throws {
+        #expect(try Self.db(Self.two, extras: [Self.row("2026-10-01", 3000, "added")]).extraBudget(for: Self.bounds) == 2600)
+        let gone = try Self.db([Self.inc("a", "2026-10-01", 2600), Self.inc("b", "2026-10-05", 2600, excluded: true)], extras: [Self.row("2026-10-01", 1000, "added")])
+        #expect(gone.extraBudget(for: Self.bounds) == 0 && Self.card(gone) == nil)
+    }
+
+    @Test("the floor is the euro threshold scaled to the currency")
+    func huf() throws {
+        let floor = FX.threshold(100, currency: "HUF"), income = 40_000.0
+        #expect(floor > 0.25 * income)
+        func offered(_ extra: Double) throws -> Bool {
+            let d = try Self.db([Self.inc("a", "2026-10-01", income), Self.inc("b", "2026-10-05", extra)], income: income, currency: "HUF")
+            if case .offer = Self.card(d) { return true } else { return false }
+        }
+        #expect(try offered(floor - 1000) == false)
+        #expect(try offered(floor + 1000) == true)
+    }
+
+    @Test("saving 0 (or an empty field) removes the row: back to the offer, never added/0")
+    func zeroRemoves() throws {
+        let d = try Self.db(Self.two, extras: [Self.row("2026-10-01", 500, "added")])
+        #expect(Self.card(d) == .added(amount: 500, extra: 2600))
+        let back = try d.removingCycleExtra(bounds: Self.bounds)   // what the sheet's Save does for amount <= 0
+        #expect(back.cycleExtras.isEmpty && Self.card(back) == .offer(extra: 2600))
+    }
+
+    @Test("the cached cycle read is invalidated by a changed extra")
+    func summaryKey() {
+        let c = CycleSummary.Cached(date: "2026-10-15", cycleStart: "2026-10-01", spent: 100, text: "ok", extra: 0)
+        let t = Self.today
+        #expect(CycleSummary.valid(c, today: t, cycleStart: "2026-10-01", spent: 100) == c)
+        #expect(CycleSummary.valid(c, today: t, cycleStart: "2026-10-01", spent: 100, extra: 1000) == nil)
+        let c2 = CycleSummary.Cached(date: "2026-10-15", cycleStart: "2026-10-01", spent: 100, text: "ok", extra: 1000)
+        #expect(CycleSummary.valid(c2, today: t, cycleStart: "2026-10-01", spent: 100, extra: 1000) == c2)
+        #expect(CycleSummary.valid(c2, today: t, cycleStart: "2026-10-01", spent: 100, extra: 800) == nil)
+    }
+
+    @Test("writes: one row per cycle, replaced on change, removed by undo")
+    func writes() throws {
+        var d = try Self.db(Self.two)
+        d = try d.settingCycleExtra(bounds: Self.bounds, amount: 500, status: "added")
+        d = try d.settingCycleExtra(bounds: Self.bounds, amount: 800, status: "added")
+        #expect(d.cycleExtras.count == 1 && d.extraBudget(for: Self.bounds) == 800)
+        d = try d.settingCycleExtra(bounds: Self.bounds, amount: 900, status: "kept")
+        #expect(d.cycleExtras.first?.amount == 0 && d.extraBudget(for: Self.bounds) == 0)
+        #expect(try d.removingCycleExtra(bounds: Self.bounds).cycleExtras.isEmpty)
     }
 }

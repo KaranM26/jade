@@ -9,13 +9,18 @@ public struct Budget: Sendable, Equatable {
     public let cycleDay: Int
     public let chartsIncludeFixed: Bool
 
-    /// Income minus fixed costs minus the investing goal: the discretionary pot.
-    public var ccBudget: Double { income - fixed - investGoal }
+    /// Extra income the user chose to count in THIS cycle (`ExtraPay`). `Budget(profile:)` leaves it 0
+    /// (web-pinned); a cycle's consumer adds it with `with(extra:)`.
+    public private(set) var extra: Double = 0
+    public func with(extra e: Double) -> Budget { var b = self; b.extra = max(0, e); return b }
+
+    /// Income minus fixed costs minus the investing goal: the discretionary pot (plus the cycle's counted extra).
+    public var ccBudget: Double { income - fixed - investGoal + extra }
 
     /// The figure the UI compares against. When fixed costs are blended INTO the
     /// cycle totals they must not also be subtracted from the budget, or they are
     /// counted twice and the hero reads low by exactly the rent.
-    public var viewBudget: Double { chartsIncludeFixed ? income - investGoal : ccBudget }
+    public var viewBudget: Double { chartsIncludeFixed ? income - investGoal + extra : ccBudget }
 
     public init(profile: Profile) {
         self.income = profile.income
