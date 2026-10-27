@@ -2,6 +2,11 @@
 
 _Last updated: 2026-10-27._
 
+> **▶ 2026-10-27 (latest): merged to main (ff to 08a2657); Flow 08 doc brought up to native** — Pulse is local
+> (no `analyze-portfolio`), `stock-read` sends only the 4 `position` fields on a held stock, new §4b on listing/base
+> currency, I1 partial (the read's card has no disclaimer of its own yet), I4 built, `phoneTier` listed as a release
+> blocker. **Next:** put the disclaimer on the read card (I1), or the `.L` pence fix in `quotes`.
+>
 > **▶ 2026-10-27 (later): INVEST + WATCHLIST AUDIT (3 passes) — native.** No edge-function/SQL change; nothing to deploy.
 > 364 tests, iOS build green, l10n missing 0. **Currency (Karan): each holding and target in its LISTING currency, totals
 > in BASE.** `JadeCore/Invest.swift` is the one resolver (quote → market record → row marked `currency_src: "listing"` →
@@ -14,8 +19,7 @@ _Last updated: 2026-10-27._
 > its date to "typed" (CAGR on a guessed date); expired targets blocked "Add target" while the button showed; chart "now"
 > ≠ hero (today's point replaces/appends at current prices); a partial refresh was silent ("Updated N of M prices",
 > "Prices as of …"); the sweep kept a stale changePct. **Open:** `Modules.phoneTier` still returns "max" in release
-> (put back to "free" before shipping); Flow 08 has drifted from the code (Pulse is local, stock-read carries position,
-> no cached-figure-with-date, no paywall on the phone) — doc update pending; Alpha Vantage `.L` quotes with no currency
+> (put back to "free" before shipping); Alpha Vantage `.L` quotes with no currency
 > may still be pence (server-side fix would need a redeploy).
 
 > **▶ 2026-10-27: ONBOARDING REASONS + MODULE LOGIC AUDIT (6 passes) — native, committed.** No edge-function or SQL

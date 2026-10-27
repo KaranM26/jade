@@ -203,7 +203,12 @@ footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
 <div class="wrap">
 <h1>Flow 08 · Invest</h1>
 <p class="lede">Built, gated, and off the spine. Portfolio, Watchlist, Discover, Portfolio Pulse and the per-stock read all work. The risk here is not that it is unfinished — it is that it is the most enjoyable part of the codebase to work on and the least connected to the job the product is for. This flow specifies the changes worth making, and marks the boundary that keeps it from eating Passes 1–4.</p>
-<p class="meta">Journey J5 · Pass 5 · code: <code>renderPortfolio()</code>, <code>renderWatchlist()</code>, <code>renderStockDetail()</code> · fns: <code>quotes</code>, <code>market</code>, <code>stock-read</code>, <code>discover</code>, <code>analyze-portfolio</code></p>
+<p class="meta">Journey J5 · Pass 5 · native audit 2026-10-27 · code: <code>PortfolioUI</code>, <code>WatchlistUI</code>, <code>StockDetailUI</code>, <code>PriceTargetsUI</code>, <code>Invest.swift</code>, <code>Portfolio.swift</code>, <code>Pulse.swift</code> · fns: <code>quotes</code>, <code>market</code>, <code>stock-read</code>, <code>discover</code> · web reference: <code>renderPortfolio()</code>, <code>renderWatchlist()</code>, <code>renderStockDetail()</code></p>
+
+<div class="callout c-note">
+  <span class="ct">Native leads (2026-10-27)</span>
+  <p>The web is frozen; this doc now describes the native app. Two things changed since the first draft: <strong>Portfolio Pulse is no longer an AI call</strong> — it was retired on 2026-09-06 and its two locally-computable sections became cards — and <strong>the per-stock read now sends one personal fact</strong> when you hold the stock. Section 5 is rewritten for both. Section 4b is new: listing currencies.</p>
+</div>
 
 <div class="callout c-warn">
   <span class="ct">Scope boundary</span>
@@ -222,13 +227,14 @@ footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
 <div class="tw"><table>
 <thead><tr><th>Surface</th><th>What it does</th><th>Tier</th><th>Function</th></tr></thead>
 <tbody>
-<tr><td>Portfolio</td><td>Holdings, invested, P/L, row sparklines</td><td>Plus / Max — hidden on Free via <code>tierModules()</code>, not teased</td><td>—</td></tr>
-<tr><td>Live prices</td><td>Refresh quotes</td><td><strong>Max only</strong></td><td><code>quotes</code> (Alpha Vantage proxy)</td></tr>
-<tr><td>Jade Finance data</td><td>3-month charts, fundamentals, cached server-side</td><td><strong>Max only</strong>, tier check with no metering</td><td><code>market</code></td></tr>
-<tr><td>Portfolio Pulse</td><td>AI review of the whole portfolio</td><td>Max, 4/month</td><td><code>analyze-portfolio</code></td></tr>
+<tr><td>Portfolio</td><td>Holdings, what you paid, P/L, annualised return (only with a typed buy date and a year held), return-by-holding bars</td><td>Plus / Max — hidden on Free via <code>Modules.visible</code>, not teased</td><td>—</td></tr>
+<tr><td>Live prices</td><td>Refresh quotes; a partial refresh says “Updated N of M prices.”; the hero says “Prices as of …” from the oldest quote shown</td><td><strong>Max only</strong> (<code>MarketCache.enabled</code>)</td><td><code>quotes</code> (Alpha Vantage proxy)</td></tr>
+<tr><td>Market data</td><td>90-day value line (ends on the headline figure), sector split, stock-sheet stats, news</td><td><strong>Max only</strong>, tier check with no metering</td><td><code>market</code></td></tr>
+<tr><td>Pulse cards</td><td>“How concentrated” and “Which currencies” — worked out on the phone. Replaced the AI Portfolio Pulse (2026-09-06)</td><td>Plus / Max; fund-vs-company detail needs Max market data</td><td>— (nothing leaves the phone)</td></tr>
 <tr><td>Jade’s read</td><td>On-demand per-stock AI reading of that instrument’s numbers</td><td>Max, 60/month</td><td><code>stock-read</code></td></tr>
 <tr><td>Discover</td><td>Watchlist-driven educational discovery</td><td>Max, 20/month</td><td><code>discover</code></td></tr>
 <tr><td>Watchlist</td><td>Tracked instruments, quotes on refresh</td><td>Free to keep; live prices Max</td><td><code>quotes</code></td></tr>
+<tr><td>Price targets</td><td>Up to 2 live targets; expired ones don’t count against the cap; checked in the background (BGAppRefreshTask)</td><td>Max</td><td><code>quotes</code></td></tr>
 </tbody></table></div>
 
 <h2>3 · Patterns borrowed</h2>
@@ -246,18 +252,33 @@ footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
 <div class="tw"><table>
 <thead><tr><th>#</th><th>Change</th><th>Why</th><th>Size</th></tr></thead>
 <tbody>
-<tr><td>I1</td><td><strong>Persistent disclaimer</strong> on every AI-generated investing surface</td><td>Public’s pattern; the highest-liability text in the product and currently the least visible</td><td>S</td></tr>
+<tr><td>I1 <span class="b b-partial">partial</span></td><td><strong>Persistent disclaimer</strong> on every AI-generated investing surface. Native: Discover and the stock sheet carry one; the read’s own card does not yet</td><td>Public’s pattern; the highest-liability text in the product and currently the least visible</td><td>S</td></tr>
 <tr><td>I2</td><td><strong>Rename in the prompts is live</strong> — the three investing functions all say “Jade’s …” and none are deployed</td><td>The read is titled “Jade’s read” in the UI while the model says Finly. <a href="../04-build-plan.html#deploys">Pass 0.</a></td><td>XS</td></tr>
 <tr><td>I3</td><td><strong>Gate copy separation</strong>: <code>'upgrade'</code> opens the paywall, <code>'limit'</code> shows a reset date with no price</td><td>Already correct server-side; the client calls <code>openPaywall()</code> on upgrade and should never do so on limit</td><td>S</td></tr>
-<tr><td>I4</td><td><strong>Empty Portfolio state</strong> that explains what it becomes</td><td>Today an empty holdings list is just empty</td><td>S</td></tr>
+<tr><td>I4 <span class="b b-built">built</span></td><td><strong>Empty Portfolio state</strong> that explains what it becomes</td><td>Native: “No holdings yet. Add what you own, or ask {app} to add them for you.”</td><td>S</td></tr>
 <tr><td>I5</td><td><strong>Blank-price auto-fill must never pop the paywall</strong></td><td>Already guarded by <code>FETCHQ_GATE=null</code>. <strong>Keep the guard</strong> — it is easy to lose in a refactor and produces a paywall nobody asked for.</td><td>none</td></tr>
+<tr><td>I7 <span class="b b-built">built</span></td><td><strong>Listing currencies</strong> — see 4b</td><td>Mixed-currency books summed raw; London pence read 100× too high</td><td>M</td></tr>
 <tr><td>I6</td><td><strong>Connect Invest to the spine at one point only</strong>: the cycle recap’s harvest offer may mention that money moved to savings can be invested. One sentence, one place.</td><td>Ties J5 to the journey without pulling it onto the spine</td><td>S</td></tr>
 </tbody></table></div>
 
+<h3>4b · Currency: own + base <span class="b b-built">built natively</span></h3>
+<p>Decided 2026-10-27. Each holding, row and price target shows in its <strong>listing currency</strong>; totals, P/L, the value line, the Pulse cards, the sector split and Savings convert to the <strong>base currency</strong>.</p>
+<div class="tw"><table>
+<thead><tr><th>Rule</th><th>Behaviour</th></tr></thead>
+<tbody>
+<tr><td>Which currency a holding is in</td><td><code>Invest.currency</code>, first that answers: live quote → <code>market</code> record → stored value marked as a listing → exchange suffix (<em>guess</em>) → a legacy unmarked stored value (<em>guess</em>) → USD (<em>guess</em>). A guess shows as “USD?”.</td></tr>
+<tr><td>No exchange rate</td><td>The holding is left out of every total and named under them (“2 holdings not included: no rate for ARS.”). Never summed at 1:1.</td></tr>
+<tr><td>Mixed book</td><td>Footnote: “In {base} at today’s rate; currency moves since you bought are not included.”</td></tr>
+<tr><td>London pence</td><td>GBp quotes and series become GBP (÷100) once, in <code>MarketAPI</code> / <code>MarketCache</code>.</td></tr>
+<tr><td>Same symbol, two currencies</td><td>Shows the code (“1,200 USD”), not an ambiguous “$”.</td></tr>
+</tbody></table></div>
+<p>Open: Alpha Vantage returns <code>.L</code> quotes with no currency, so they may still be pence. Fixing it properly is a change to the <code>quotes</code> function and a redeploy.</p>
+
 <h2>5 · What leaves the device</h2>
 <div class="callout c-note">
-  <span class="ct">Tickers, not holdings — with one exception</span>
-  <p><code>quotes</code> and <code>market</code> send <strong>instrument symbols only</strong> and verify the caller is a signed-in user; no user data is read or stored. <code>stock-read</code> sends one instrument’s <em>public</em> market data. <code>analyze-portfolio</code> is the exception: Portfolio Pulse necessarily sends the holdings summary, which is personal. That is disclosed in the privacy policy under AI features, and it is the reason Pulse is an explicit action the user takes rather than something that runs on open. <strong>Keep it that way.</strong></p>
+  <span class="ct">Tickers, not holdings — with one narrow exception</span>
+  <p><code>quotes</code> and <code>market</code> send <strong>instrument symbols only</strong> (search sends the typed query, forwarded and never stored) and verify the caller is a signed-in user. <code>discover</code> sends the watchlist’s symbols and names — never a note. <strong>Nothing sends the holdings</strong>: Pulse is computed on the phone, and <code>analyze-portfolio</code> is no longer called by native.</p>
+  <p>The exception is <code>stock-read</code> on a stock you hold. Besides the public market data it sends <code>position</code> (<code>Portfolio.since</code>): your return so far as a percentage, the month you bought or added it, a rounded number of months, and whether the date was typed. <strong>Never quantity, value or price paid.</strong> The read button’s footer says so every time. Keep that field that narrow; widening it needs explicit sign-off.</p>
 </div>
 
 <h2>6 · Copy</h2>
@@ -274,24 +295,26 @@ footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
 <div class="tw"><table>
 <thead><tr><th>State</th><th>What shows</th></tr></thead>
 <tbody>
-<tr><td><em>Free tier</em></td><td>Portfolio is hidden, not teased — <code>tierModules()</code> filters it out. Correct: a locked module in the nav is an advert in a product whose tone is calm.</td></tr>
-<tr><td><em>Plus tier</em></td><td>Portfolio visible, live prices and reads are not. The refresh button opens the paywall, which is the right place for it.</td></tr>
-<tr><td><em>Market data unavailable</em></td><td>Alpha Vantage rate limits. Show the last cached figure with its date rather than a blank — same principle as <a href="03-verdict.html">Flow 03</a>: date it, don’t hide it.</td></tr>
+<tr><td><em>Free tier</em></td><td>Portfolio is hidden, not teased — <code>Modules.visible</code> filters it out, and onboarding shows it locked. <strong>Release blocker:</strong> <code>Modules.phoneTier</code> still returns <code>"max"</code> for hand-testing; it must return <code>"free"</code> until Flow 09 reads the real entitlement. Correct: a locked module in the nav is an advert in a product whose tone is calm.</td></tr>
+<tr><td><em>Plus tier</em></td><td>Portfolio and the Pulse cards visible; live prices, the value line and reads are not. With no paywall on the phone yet, the refresh button is hidden rather than opening one.</td></tr>
+<tr><td><em>Market data unavailable</em></td><td>Alpha Vantage rate limits. Show the last figure with its date (“Prices as of …”) and how many updated, rather than a blank — same principle as <a href="03-verdict.html">Flow 03</a>: date it, don’t hide it. A history symbol the server omitted is retried, not cached as missing.</td></tr>
 <tr><td><em>Offline</em></td><td>Holdings and cost basis are local and show. Prices don’t. Say which.</td></tr>
 <tr><td><em>Symbol not found</em></td><td>Say so on the row; never silently store a holding that can never be priced.</td></tr>
-<tr><td><em>Demo</em></td><td><code>entTier()</code> returns <code>max</code>, canned AI responses. Keep the canned invest responses in sync when prompts change.</td></tr>
+<tr><td><em>Demo</em></td><td>Reads as Max, with canned responses in <code>Demo.swift</code>. Keep the canned invest responses in sync when prompts change.</td></tr>
 </tbody></table></div>
 
 <h2>8 · Done when</h2>
 <ul class="chk">
   <li>Every AI-generated investing output carries a visible, persistent disclaimer in both languages.</li>
-  <li>After the Pass 0 deploys, Pulse, the per-stock read and Discover all refer to the assistant as Jade.</li>
+  <li>After the Pass 0 deploys, the per-stock read and Discover refer to the assistant as Jade.</li>
   <li>A <code>'limit'</code> denial on any invest feature shows a reset date and no price; an <code>'upgrade'</code> denial opens the paywall.</li>
   <li>An empty Portfolio explains what it becomes and offers one way to start.</li>
   <li>Auto-filling a blank price never opens the paywall.</li>
   <li>A rate-limited market call shows the cached figure with its date, not a blank.</li>
   <li>Free tier sees no Portfolio tab at all.</li>
-  <li>With the inspector open, a portfolio refresh sends symbols only; Pulse is the sole call carrying holdings, and only when explicitly requested.</li>
+  <li>With the inspector open, a portfolio refresh sends symbols only; no call carries holdings; <code>stock-read</code> on a held stock carries only the four <code>position</code> fields.</li>
+  <li>A mixed-currency book shows each row in its listing currency and the totals in base; a holding with no rate is named, not summed.</li>
+  <li><code>Modules.phoneTier</code> returns <code>"free"</code> in a release build.</li>
 </ul>
 </div>
 <footer>product/journeys/stay-in-control-this-cycle/flows/08-invest.html &middot; /journey skill</footer>
