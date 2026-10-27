@@ -140,17 +140,18 @@ extension JadeDB {
 
     /// `merchantExcluded`: every row from this merchant is currently not counted.
     public func isMerchantExcluded(_ key: String) -> Bool {
-        let rel = transactions.filter { Corrections.key($0.merchant) == key }
+        let rel = transactions.filter { Corrections.key($0.merchant) == key && ($0.debtLinked == nil || $0.amount > 0) }   // linked money IN is its debt's; linked money OUT is a counted row the user may un-count
         return !rel.isEmpty && rel.allSatisfy { $0.excluded == true }
     }
 
-    /// `toggleMerchantExcluded`: flip every row (debt-linked rows are their link's), and
+    /// `toggleMerchantExcluded`: flip every row (debt-linked money IN is its link's; linked money OUT
+    /// is flippable, and `debt_linked` and the balance are untouched), and
     /// remember it so re-imports from this merchant stay as chosen.
     public func togglingMerchantExcluded(_ key: String) throws -> JadeDB {
         let on = !isMerchantExcluded(key)
         return try edit { o in
             var tx = Self.table(o, "transactions")
-            for i in tx.indices where Corrections.key(tx[i]["merchant"] as? String) == key && tx[i]["debt_linked"] == nil { tx[i]["excluded"] = on }
+            for i in tx.indices where Corrections.key(tx[i]["merchant"] as? String) == key && (tx[i]["debt_linked"] == nil || (tx[i]["amount"] as? Double ?? 0) > 0) { tx[i]["excluded"] = on }
             o["transactions"] = tx
             Self.setExcludedRule(&o, key, on)
         }
@@ -171,7 +172,7 @@ extension JadeDB {
 
     /// `manageBulkExclude`: the picked rows (expenses and income). A merchant-wide rule is
     /// learned ONLY when every row of that merchant was picked — excluding one refund must
-    /// not exclude a whole shop forever. Returns how many debt-linked rows were left alone.
+    /// not exclude a whole shop forever. Returns how many debt-linked money-in rows were left alone.
     public func settingExcluded(rows ids: Set<String>, _ on: Bool) throws -> (db: JadeDB, skipped: Int) {
         var skipped = 0
         let db = try edit { o in
@@ -179,7 +180,8 @@ extension JadeDB {
             for (table, name) in [("transactions", "merchant"), ("incomes", "label")] {
                 var rows = Self.table(o, table)
                 for i in rows.indices where ids.contains(rows[i]["id"] as? String ?? "") {
-                    if rows[i]["debt_linked"] != nil { skipped += 1; continue }
+                    // linked money OUT may be un-counted (debt_linked and balance untouched); linked money IN stays locked
+                    if rows[i]["debt_linked"] != nil && !(table == "transactions" && (rows[i]["amount"] as? Double ?? 0) > 0) { skipped += 1; continue }
                     rows[i]["excluded"] = on
                     picked[Corrections.key(rows[i][name] as? String), default: 0] += 1
                 }

@@ -1,6 +1,38 @@
 # Jade — project handoff / current state
 
-_Last updated: 2026-10-26._
+_Last updated: 2026-10-27._
+
+> **▶ 2026-10-27: ONBOARDING REASONS + MODULE LOGIC AUDIT (6 passes) — native, committed.** No edge-function or SQL
+> change; nothing to deploy. 331 tests, iOS build green, l10n missing 0. Native now deliberately diverges from the frozen web
+> (Karan: "native leads"); every re-pinned test says why. **Onboarding (Flow 01 doc updated):** the reason step is
+> multi-select over five situations (budgeting, **bills** new, saving, debt, investing; new EN+DE copy). Modules = union:
+> plan always; budgeting/bills → Subscriptions; saving → Savings; debt → **Debt (it was missing!)**; investing → Savings,
+> Portfolio, Watchlist; gap family → Debt, gap savings → Savings; **Smart Shop never auto-picked**; tier-locked dropped.
+> Set-aside 10%/5%, 0 with a gap, halved if irregular. Modules follow the answers until a toggle (fixes the stale preset
+> after Back). Concierge chips removed (they repeated the goal step). Profile writes `goals` + `goal` = first; Settings →
+> Profile is now a multi-select. **Module logic:** Subscriptions monthly by cadence band (annual €120 read as €120/mo before),
+> inactive subs out of the total, coffee/bakery-frequency merchants never auto-detected; category averages ÷ cycles with
+> data (not ÷3); every € threshold/guardrail scaled by `FX.threshold` (HUF/CZK users; EUR byte-identical to HEAD over 5,245
+> probe lines, except the weekly allowance); Plan marks a bill "Paid" once it posted; weekly allowance uses the user's own
+> food share (was a flat 78%); **debt repayments/lending now count against the cycle unless a fixed cost names the debt or
+> payee** (Karan), and linked outflows can be "don't count"-ed; **money tree = cash safety net** (bank + extra, target
+> 3×(income − set-aside); Karan). **Open for Karan:** (1) the concierge's `ask-finly` context now says `goals a, b` instead
+> of `goal x` + chip — same data class, flag if not OK; Ask's context still sends only the primary goal (more needs privacy
+> sign-off); (2) no "linked to debt" label in History; (3) the Savings big NET POSITION still includes Portfolio (the tree
+> doesn't); (4) DONE (Karan): a sub's figure is what it costs NOW — the latest charge at its cadence (×2 for a
+> 1st+15th pattern); a price rise of ≤60% keeps an uncategorised sub on the list; a real double charge reads as the single
+> price. Fuzz-checked against an independent oracle (7,500 cases, 0 disagreements). **Next:** invest + watchlist loop
+> (currency decided: each holding in its listing currency, totals in base); see onboarding on the simulator. Session evidence (checklists,
+> probes, FX table) in the session scratchpad `verify_*.md`.
+
+> **▶ 2026-10-26: BUSINESS CASE (founder pack) — no code change.** Installed the `founder-skill` plugin (reviewed,
+> commit `fd9385b`) and ran board → consumer (20 buyers, Sonnet, seed 108977) → CFO → plan into `founder/` (git-ignored, local only).
+> **Verdict: Not yet.** Board 2 fund-if / 1 pass (4.0/10): no distribution, the free tier breaks the "no manual work"
+> promise, price unsettled. Panel: 1 of 20 would use it; 8 of 12 who named a fix asked for bank sync free or free to try.
+> CFO at €3.99: €0.64 per payer, **break-even 1,114 payers**, year 1 ≈ −€7,000. **€3 goes negative at 5% conversion — the
+> "235 payers" line below covered only the bank-sync minimum.** Free-user AI (€1.44 per payer at a guessed 5%) is the
+> biggest cost. **Next:** send Enable Banking the six questions plus "can the included 1,000 accounts carry one-pay-cycle
+> free trials?"; roadmap in `founder/summary.md`.
 
 > **▶ 2026-10-26: SIGN-IN FRONT DOOR merged (`9310cbf`, A6) + email-only.** Decided (Karan): every user signs in —
 > tree splash → Get started / Sign in → onboarding; "Try it with sample data" stays under the buttons (the demo needs no

@@ -73,16 +73,20 @@ public enum Savings {
 
     // MARK: The money tree
 
-    /// `treeHealth()`: net position against a 3-month-income safety net (€6000 with no income).
+    /// `treeHealth()`: the CASH safety net. Native diverges since 2026-10-27: `net` is bank (effective)
+    /// + other savings only; the portfolio is invested, not a safety net, and is shown beside the tree
+    /// but not in its number. Target = 3 × (income − invest goal), floored at 0; when that is 0, a
+    /// scaled €6000 default.
     public struct Health: Sendable, Equatable {
         public let net, target, h: Double
         public init(net: Double, target: Double, h: Double) { self.net = net; self.target = target; self.h = h }
         public var percent: Int { Int((h * 100 + 0.5).rounded(.down)) }
     }
     public static func health(_ db: JadeDB) -> Health {
-        let net = totals(db).total
-        let income = db.profile.map { Budget(profile: $0).income } ?? 0
-        let target = income > 0 ? income * 3 : 6000
+        let t = totals(db), net = t.bank + t.extra
+        let b = db.profile.map { Budget(profile: $0) }
+        let spare = max(0, (b?.income ?? 0) - (b?.investGoal ?? 0))
+        let target = spare > 0 ? spare * 3 : FX.threshold(6000, currency: db.profile?.currency)
         return Health(net: net, target: target, h: max(0, min(1, target > 0 ? net / target : 0)))
     }
 
@@ -92,7 +96,7 @@ public enum Savings {
         if h < 0.10 { return Tier(key: "tree.t1", emoji: "🌱", title: String(localized: "Just planted"), line: String(localized: "Every euro you keep helps it take root.")) }
         if h < 0.30 { return Tier(key: "tree.t2", emoji: "🌿", title: String(localized: "Sprouting"), line: String(localized: "It’s finding its footing - keep going.")) }
         if h < 0.55 { return Tier(key: "tree.t3", emoji: "🌳", title: String(localized: "Growing"), line: String(localized: "Nice roots. Your safety net is taking shape.")) }
-        if h < 0.85 { return Tier(key: "tree.t4", emoji: "🌳", title: String(localized: "Leafing out"), line: String(localized: "Looking healthy - most of your net is here.")) }
+        if h < 0.85 { return Tier(key: "tree.t4", emoji: "🌳", title: String(localized: "Leafing out"), line: String(localized: "Looking healthy - most of your safety net is here.")) }
         return Tier(key: "tree.t5", emoji: "🌳✨", title: String(localized: "Thriving"), line: String(localized: "Full canopy - a solid safety net banked."))
     }
 

@@ -1,8 +1,8 @@
 import Foundation
 
-/// Flow 01 — onboarding, ported from `ONB_STEPS` / `journeyPreset()` / `onbFinalizeWrite()`
-/// in web/app.html and checked against `onboarding_vectors.json`
-/// (scratchpad/gen_onboarding_vectors.mjs, which runs the real JS).
+/// Flow 01 — onboarding, ported from `ONB_STEPS` / `onbFinalizeWrite()` in web/app.html and
+/// checked against `onboarding_vectors.json` (scratchpad/gen_onboarding_vectors.mjs, which runs the
+/// real JS). The reason step and module preset have diverged from the web since 2026-10-27.
 ///
 /// Every web step is here (B1 finished 2026-10-24): the AI concierge shows only when the phone
 /// is already signed in — native is local-first, so a fresh install skips it rather than asking
@@ -12,21 +12,25 @@ public enum Onboarding {
     public struct Draft: Equatable, Sendable {
         public var name = ""
         public var country = "AT"
-        public var goal: String?                 // GOALS: budgeting | saving | debt | investing
+        /// The reasons picked (`Onboarding.reasons`), always in that canonical order, not tap order.
+        public var goals: [String] = [] { didSet { goals = Onboarding.reasons.filter(goals.contains) } }
+        /// The primary reason: the first in canonical order. What the profile's `goal` holds.
+        public var goal: String? { goals.first }
         public var income: Double = 0
         public var cycleDay = 1
         public var stability: String?            // steady | varies | irregular
         public var fixed: [FixedExpense] = []
         public var gap = "no"                    // no | family | savings
-        /// The modules step's switches. Nil until that step first shows (it starts from the preset).
+        /// The modules step's switches. Nil until the user toggles one: until then the step follows the preset live.
         public var modules: [String]?
-        /// The concierge step: a situation (`situations`) and free text. Never written to the store.
-        public var situation: String?
+        /// The phone's tier; the preset drops modules it locks.
+        public var tier = Modules.phoneTier
+        /// The concierge step's free text. Never written to the store.
         public var situationText = ""
         public init() {}
 
         public var fixedTotal: Double { fixed.reduce(0) { $0 + $1.amount } }
-        public var preset: Preset { Onboarding.preset(income: income, stability: stability ?? "steady", goal: goal, gap: gap) }
+        public var preset: Preset { Onboarding.preset(income: income, stability: stability ?? "steady", goals: goals, gap: gap, tier: tier) }
     }
 
     public struct Preset: Equatable, Sendable {
@@ -34,25 +38,30 @@ public enum Onboarding {
         public let invest: Double
     }
 
-    /// `journeyPreset(a)`. The message it also returns names web modules, so it is not ported.
-    public static func preset(income: Double, stability: String, goal: String?, gap: String) -> Preset {
-        var mods = ["plan"]
-        var invest = 0.0
-        let tight = gap != "no" || stability == "irregular" || goal == "budgeting" || goal == "debt"
-        if tight {
-            mods += ["subscriptions", "shop"]
-            if gap == "family" { mods.append("debt") }
-        } else if goal == "saving" {
-            mods += ["savings", "subscriptions"]
-            invest = jsRound(income * 0.05 / 10) * 10
-        } else if goal == "investing" {
-            mods += ["savings", "subscriptions", "portfolio", "watchlist"]
-            invest = jsRound(income * 0.10 / 10) * 10
-        } else {
-            mods.append("subscriptions")
+    /// The goal step's reasons, in canonical order.
+    public static let reasons = ["budgeting", "bills", "saving", "debt", "investing"]
+
+    /// Reasons to modules. Native-owned since 2026-10-27; no longer the web's `journeyPreset`.
+    /// The web picked one goal and a "tight" shortfall swapped the whole set (and switched on Smart
+    /// Shop). Here the modules are the union of every reason picked, so a second reason never loses
+    /// the first one's tabs; a shortfall (gap, irregular income) only zeroes or halves the set-aside
+    /// and never removes tabs. Smart Shop is never picked for the user. Modules the tier locks drop out.
+    public static func preset(income: Double, stability: String, goals: [String], gap: String, tier: String) -> Preset {
+        var ids: Set<String> = ["plan"]
+        for g in goals {
+            switch g {
+            case "budgeting", "bills": ids.insert("subscriptions")
+            case "saving": ids.insert("savings")
+            case "debt": ids.insert("debt")
+            case "investing": ids.formUnion(["savings", "portfolio", "watchlist"])
+            default: break
+            }
         }
-        var seen = Set<String>()
-        return Preset(mods: mods.filter { seen.insert($0).inserted }, invest: invest)
+        if gap == "family" { ids.insert("debt") } else if gap == "savings" { ids.insert("savings") }
+        let mods = Modules.all.map(\.id).filter { ids.contains($0) && $0 != "shop" && !Modules.locked($0, tier: tier) }
+        var rate = goals.contains("investing") ? 0.10 : goals.contains("saving") ? 0.05 : 0
+        if gap != "no" { rate = 0 } else if stability == "irregular" { rate /= 2 }
+        return Preset(mods: mods, invest: jsRound(income * rate / 10) * 10)
     }
 
     /// The income step's live line (`onbIncomePreview`): nil until income > 0, because
@@ -81,12 +90,13 @@ public enum Onboarding {
         profile.fixedExpenses = fixed
         profile.country = d.country
         profile.currency = def.currency
-        profile.goal = d.goal
+        profile.goal = d.goal   // the primary reason; every reason is in `goals` below
         let name = d.name.trimmingCharacters(in: .whitespaces)
         var raw: [String: JSONValue] = [
             "locale": .string(def.locale),
             "enabled_modules": .array(writtenModules(d).map(JSONValue.string)),
             "onboarded": .bool(true),
+            "goals": .array(d.goals.map(JSONValue.string)),
         ]
         if !name.isEmpty { raw["display_name"] = .string(name) }
         return try db.settingProfile(profile).settingProfileFields(raw)
@@ -102,6 +112,7 @@ public enum Onboarding {
     /// `onbToggleModule`: on goes to the end, off is removed.
     public static func toggling(_ id: String, in d: Draft) -> [String] {
         var on = d.modules ?? d.preset.mods
+        if Modules.locked(id, tier: d.tier) { return on }   // a locked module cannot be switched on
         if let i = on.firstIndex(of: id) { on.remove(at: i) } else { on.append(id) }
         return on
     }
@@ -136,41 +147,33 @@ public enum Onboarding {
     static func jsRound(_ x: Double) -> Double { (x + 0.5).rounded(.down) }
 }
 
-/// The concierge step (`ai_intro` / `onbAskJade`): a situation, optional free text, and an
+/// The concierge step (`ai_intro` / `onbAskJade`): optional free text and an
 /// optional two-sentence reflection from `ask-finly`. Checked against onboarding_vectors.json.
 /// What the call sends is exactly the web's: the question, this context line, no history.
 public enum Concierge {
-    /// `ONB_SITUATIONS` with `onb.sit.*`.
-    public static let situations: [(key: String, label: String)] = [
-        ("control", String(localized: "Just want to stop leaking money")), ("save", String(localized: "Saving for something specific")),
-        ("debt", String(localized: "Getting out from under debt")), ("invest", String(localized: "Ready to start investing")),
-    ]
     public static let question = String(localized: "In two warm, encouraging sentences, reflect on my situation and reassure me about getting started. Plain text only, no lists, no advice, and no numbers I did not give you.")
     /// The web waits nine seconds, then falls back.
     public static let timeout: TimeInterval = 9
 
-    /// `sit`: the picked situation and the free text, joined by " — ".
-    public static func said(_ d: Onboarding.Draft) -> String {
-        [d.situation.flatMap { k in situations.first { $0.key == k }?.label } ?? "",
-         d.situationText.trimmingCharacters(in: .whitespacesAndNewlines)].filter { !$0.isEmpty }.joined(separator: " — ")
-    }
+    /// What they typed, trimmed.
+    public static func said(_ d: Onboarding.Draft) -> String { d.situationText.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     /// `ctx`. `cur` is the currency symbol. Natively it is the drafted country's — the web
     /// still had the pre-onboarding currency at this step, because its profile is written later.
     public static func context(_ d: Onboarding.Draft, cur: String) -> String {
         let s = said(d)
-        return "New user onboarding. Cycle income \(cur)\(fixed0(d.income)), cycle starts day \(d.cycleDay), income \(d.stability ?? "steady"), fixed costs \(cur)\(fixed0(d.fixedTotal)), goal \(d.goal ?? "unset"). They said: \(s.isEmpty ? "nothing specific" : s)."
+        return "New user onboarding. Cycle income \(cur)\(fixed0(d.income)), cycle starts day \(d.cycleDay), income \(d.stability ?? "steady"), fixed costs \(cur)\(fixed0(d.fixedTotal)), goals \(d.goals.isEmpty ? "unset" : d.goals.joined(separator: ", ")). They said: \(s.isEmpty ? "nothing specific" : s)."
     }
 
-    /// What shows when the call fails, times out, or hits a gate: `jn.msg.*` by goal.
-    /// Not journeyPreset's choice — irregular income alone does not make it "tight" here.
+    /// What shows when the call fails, times out, or hits a gate. Native's own choice: investing
+    /// outranks saving, then a debt or a shortfall reads as "tight".
     public static func fallback(_ d: Onboarding.Draft) -> String {
-        let k = d.goal == "saving" ? "saving" : d.goal == "investing" ? "investing"
-            : (d.goal == "debt" || d.goal == "budgeting" || d.gap != "no") ? "tight" : "simple"
+        let k = d.goals.contains("investing") ? "investing" : d.goals.contains("saving") ? "saving"
+            : (d.goals.contains("debt") || d.gap != "no") ? "tight" : "simple"
         return messages[k]!
     }
     static let messages = [
-        "tight": String(localized: "Stability-first: budget to your income, watch subscriptions and groceries for leaks, and track what you owe. Investing stays off until you are steady."),
+        "tight": String(localized: "Steady first: \(Brand.name) budgets to what comes in, keeps what you owe in view, and flags what repeats."),
         "saving": String(localized: "Saving mode: your balances and a steady-saving projection are on, with a small monthly save target set."),
         "investing": String(localized: "Growth mode: savings plus a manual investment tracker and watchlist are on. Tracking only, never advice."),
         "simple": String(localized: "A simple start: your plan and a subscriptions audit are on. Add more from Settings any time."),

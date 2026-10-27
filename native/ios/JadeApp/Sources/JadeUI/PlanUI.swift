@@ -104,9 +104,13 @@ struct PlanScreen: View {
                     .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
             }
             Spacer()
-            Text((u.isIn ? "+" : "−") + currency + JSNumber.toFixed(u.amount, 2))
-                .font(.jade(size: 15, weight: .semibold)).monospacedDigit()
-                .foregroundStyle(u.isIn ? Jade.positive : Jade.negative)
+            let paid = plan?.settled.contains(u.id) == true
+            VStack(alignment: .trailing, spacing: 2) {
+                Text((u.isIn ? "+" : "−") + currency + JSNumber.toFixed(u.amount, 2))
+                    .font(.jade(size: 15, weight: .semibold)).monospacedDigit()
+                    .foregroundStyle(paid ? Jade.ink3 : u.isIn ? Jade.positive : Jade.negative)
+                if paid { Text("Paid").font(.jade(size: 11)).foregroundStyle(Jade.ink3) }
+            }
         }
     }
 

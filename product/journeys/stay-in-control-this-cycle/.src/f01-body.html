@@ -26,13 +26,13 @@
 <tr><td class="num">0b</td><td><strong>Sign up</strong> · <code>AccountAuthSheet</code></td><td>Display name, email, password with four live rule ticks. Confirm-email projects say so and flip to Sign in.</td><td><span class="b b-built">built</span> · <span class="b b-drift">email only</span> until launch (4.8)</td></tr>
 <tr><td class="num">1</td><td><code>welcome</code></td><td>Nothing — sets expectations, “about two minutes”. Now greets by the sign-up name.</td><td><span class="b b-partial">use the name</span></td></tr>
 <tr><td class="num">2</td><td><code>namePlace</code></td><td>Name, country → currency and locale. Name is pre-filled from sign-up.</td><td><span class="b b-partial">pre-fill</span></td></tr>
-<tr><td class="num">3</td><td><code>goal</code></td><td>Four situations, each with what {app} does differently</td><td><span class="b b-built">built</span></td></tr>
+<tr><td class="num">3</td><td><code>goal</code></td><td>Five situations, pick all that fit; each says what {app} does differently</td><td><span class="b b-built">built</span></td></tr>
 <tr><td class="num">4</td><td><code>income</code></td><td>Income + cycle day, with the live “≈ €X/day” line</td><td><span class="b b-built">built</span></td></tr>
 <tr><td class="num">5</td><td><code>stability</code></td><td>Steady / varies / irregular</td><td><span class="b b-built">built</span></td></tr>
 <tr><td class="num">6</td><td><code>fixed</code></td><td>Fixed costs with the live cycle-budget preview</td><td><span class="b b-built">built</span></td></tr>
 <tr><td class="num">7</td><td><code>gap</code></td><td>Is a monthly gap covered with borrowed money</td><td><span class="b b-built">built</span></td></tr>
 <tr><td class="num">8</td><td><code>connect</code></td><td>Bank (Autopilot) · statement · by hand · later — later leaves the setup card (§4)</td><td><span class="b b-built">built</span></td></tr>
-<tr><td class="num">9</td><td><code>concierge</code></td><td>“Let’s make it yours” — free text, a two-sentence reflection from {app}</td><td><span class="b b-built">built</span> · now <strong>always shown</strong>: everyone has an account</td></tr>
+<tr><td class="num">9</td><td><code>concierge</code></td><td>“Let’s make it yours” — free text only (the situation chips went: step 3 already asked), a two-sentence reflection from {app}</td><td><span class="b b-built">built</span> · now <strong>always shown</strong>: everyone has an account</td></tr>
 <tr><td class="num">10</td><td><code>modules</code></td><td>The tabs {app} suggests from the answers, each with one line on what it does — <strong>the moment the app is introduced</strong></td><td><span class="b b-partial">add one line each</span> (§9.4)</td></tr>
 <tr><td class="num">11</td><td><code>building</code></td><td>Three lines while the cycle is built</td><td><span class="b b-built">built</span></td></tr>
 <tr><td class="num">12</td><td><code>firstLook</code></td><td>The real cycle budget and per-day figure</td><td><span class="b b-built">built</span></td></tr>
@@ -43,6 +43,26 @@
   <span class="ct">Not a tour</span>
   <p>The onboarding introduces the app <em>once</em>, at the modules step, in one line per tab. Everything else is taught on the screen it belongs to (§9). Every app studied that front-loads a feature tour (4–6 swipe cards before the first number) loses people at card two, and nobody remembers card four when they finally reach that screen.</p>
 </div>
+
+<h3>Reasons → modules (native, 2026-10-27)</h3>
+<p>Native diverges from the web here on purpose: the web’s <code>journeyPreset</code> picked one goal and let a shortfall swap the whole set, and its vectors no longer apply. The reasons are now <em>budgeting · bills · saving · debt · investing</em>, multi-select, and the modules are the <strong>union</strong> of what was picked.</p>
+<div class="tw"><table>
+<thead><tr><th>Reason</th><th>Switches on</th></tr></thead>
+<tbody>
+<tr><td>always</td><td>plan</td></tr>
+<tr><td>budgeting · bills</td><td>subscriptions</td></tr>
+<tr><td>saving</td><td>savings</td></tr>
+<tr><td>debt</td><td>debt</td></tr>
+<tr><td>investing</td><td>savings, portfolio, watchlist</td></tr>
+<tr><td>gap: family · savings</td><td>debt · savings</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Smart Shop is never picked for the user</strong>; it is one tap away on the modules step.</li>
+<li>Locked modules drop out (Portfolio on Free), and cannot be toggled on.</li>
+<li><strong>Set-aside:</strong> 10% of income if investing, else 5% if saving, else 0, rounded to €10. Any gap zeroes it; irregular income halves it. A shortfall only changes the set-aside and never removes tabs.</li>
+<li>Modules follow the answers (back-navigation re-flows them) <strong>until the user toggles one</strong>; after that their picks are frozen.</li>
+</ul>
 
 <h2>3 · Patterns borrowed</h2>
 <div class="tw"><table>
@@ -139,7 +159,7 @@
 <thead><tr><th>Key</th><th>English</th><th>Note</th></tr></thead>
 <tbody>
 <tr><td><code>onb.income.live</code></td><td>“≈ {amt}/day to spend, once your fixed costs come out.”</td><td>Updates on input. Suppressed until income &gt; 0 — a flickering €0 anchors nothing.</td></tr>
-<tr><td><code>onb.goal.control</code></td><td>“Money keeps disappearing and I don’t know where.” → <em>{app} leads with what’s left, not what you spent.</em></td><td>Situation, then the consequence. DE is ~20% longer — the option button must wrap to two lines by design, not by accident.</td></tr>
+<tr><td><code>onb.goal.budgeting</code></td><td>“I’m not sure where my money goes.” → <em>{app} leads with what’s left this cycle, not what you spent.</em></td><td>Situation, then the consequence. DE is ~20% longer — the option button must wrap to two lines by design, not by accident.</td></tr>
 <tr><td><code>setup.card.title</code></td><td>“{app} has nothing to work with yet”</td><td>States the fact. Does not scold.</td></tr>
 <tr><td><code>setup.card.body</code></td><td>“Your cycle budget is a plan until some real spending lands. Two minutes closes it.”</td><td>Names why the number can’t be trusted yet — which is honest and also the argument.</td></tr>
 <tr><td><code>setup.nudge.title</code></td><td>“Still want to finish setting up?”</td><td><strong>Fires once</strong>, 48h after deferral, then never again.</td></tr>

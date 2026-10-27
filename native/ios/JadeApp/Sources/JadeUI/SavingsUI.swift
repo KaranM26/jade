@@ -222,7 +222,7 @@ struct SavingsScreen: View {
                 .frame(maxWidth: .infinity).multilineTextAlignment(.center)
             ProgressView(value: health.h).tint(Jade.positive)
                 .accessibilityLabel("\(health.percent)% of a 3-month safety net")
-            Text("\(grouped(health.net)) of \(grouped(health.target)) · 3-month safety net")
+            Text("\(grouped(health.net)) of \(grouped(health.target)) · 3-month safety net, cash only")
                 .font(.jade(size: 12)).foregroundStyle(Jade.ink3).frame(maxWidth: .infinity)
         }
         .padding(.vertical, 6)

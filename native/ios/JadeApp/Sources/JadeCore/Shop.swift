@@ -96,7 +96,7 @@ public enum Shop {
     /// `logPantryBought`'s changes for one purchase: the log (distinct days, last ten), the
     /// last-bought day if later, a new cadence once three purchases disagree by over 20%,
     /// and the price as a 60/40 moving average (a price of 0 leaves it alone).
-    static func bought(_ i: PantryItem, on date: String, price: Double) -> [String: Any] {
+    static func bought(_ i: PantryItem, on date: String, price: Double, currency: String? = nil) -> [String: Any] {
         let log = Array(Set(i.log + [date])).sorted().suffix(10)
         var upd: [String: Any] = ["bought_log": Array(log)]
         if i.lastBought.isEmpty || date > i.lastBought { upd["last_bought"] = date }
@@ -104,7 +104,7 @@ public enum Shop {
             let cur = Double(i.freqDays > 0 ? i.freqDays : 14)
             if abs(Double(med) - cur) / cur > 0.2 { upd["freq_days"] = max(1, min(120, med)) }
         }
-        if price > 0 && price < 500 {
+        if price > 0 && price < FX.threshold(500, currency: currency) {
             upd["price"] = i.price > 0 ? ((0.6 * i.price + 0.4 * price) * 100).rounded() / 100 : (price * 100).rounded() / 100
         }
         return upd
@@ -154,7 +154,7 @@ extension JadeDB {
     /// "Just bought", or a receipt line: one purchase logged on `date`.
     public func loggingPantryBought(id: String, on date: String, price: Double = 0) throws -> JadeDB {
         guard let item = pantry.first(where: { $0.id == id }) else { throw StoreWriteError.rowNotFound(id) }
-        let upd = Shop.bought(item, on: date, price: price)
+        let upd = Shop.bought(item, on: date, price: price, currency: profile?.currency)
         return try editingPantry(id) { row in for (k, v) in upd { row[k] = v } }
     }
 

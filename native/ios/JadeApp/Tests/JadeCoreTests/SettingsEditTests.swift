@@ -29,11 +29,27 @@ struct SettingsEditTests {
 
     @Test("profile: an empty name keeps the old one, the locale follows the country, 'prefer not to say' clears")
     func profile() throws {
-        let f = SettingsEdit.profileFields(name: "  ", currentName: "Karan", country: "DE", currency: "EUR", ageBand: nil, goal: "saving")
+        let f = SettingsEdit.profileFields(name: "  ", currentName: "Karan", country: "DE", currency: "EUR", ageBand: nil, goals: ["saving"])
         #expect(f["display_name"] == .string("Karan") && f["locale"] == .string("de-DE") && f["age_band"] == .null)
         let out = try Self.db().settingProfileFields(f)
         #expect(out.profile?.country == "DE" && out.profile?.goal == "saving" && out.profile?.ageBand == nil)
-        #expect(SettingsEdit.profileFields(name: "K", currentName: nil, country: "XX", currency: "USD", ageBand: "25-34", goal: nil)["locale"] == .string("en-GB"))
+        #expect(f["goals"] == .array([.string("saving")]) && out.profile?.goals == ["saving"])
+        #expect(SettingsEdit.profileFields(name: "K", currentName: nil, country: "XX", currency: "USD", ageBand: "25-34", goals: [])["locale"] == .string("en-GB"))
+    }
+
+    @Test("reasons: several are saved in canonical order, goal is the first; none leaves both alone; old stores read goal")
+    func reasons() throws {
+        let f = SettingsEdit.profileFields(name: "K", currentName: nil, country: "AT", currency: "EUR", ageBand: nil, goals: ["investing", "bills", "bogus"])
+        #expect(f["goals"] == .array([.string("bills"), .string("investing")]) && f["goal"] == .string("bills"))
+        let out = try Self.db().settingProfileFields(f)
+        #expect(out.profile?.goals == ["bills", "investing"] && out.profile?.goal == "bills")
+        #expect(SettingsEdit.reasons(of: out.profile!) == ["bills", "investing"])
+        let none = SettingsEdit.profileFields(name: "K", currentName: nil, country: "AT", currency: "EUR", ageBand: nil, goals: [])
+        #expect(none["goals"] == nil && none["goal"] == nil)   // a save cannot clobber the reasons
+        let old = Profile(income: 1, investGoal: 0, cycleDay: 1, goal: "debt")
+        #expect(SettingsEdit.reasons(of: old) == ["debt"])
+        #expect(SettingsEdit.reasons(of: Profile(income: 1, investGoal: 0, cycleDay: 1)) == [])
+        #expect(AskContext.goals["bills"] == "Bills & subscriptions")
     }
 }
 

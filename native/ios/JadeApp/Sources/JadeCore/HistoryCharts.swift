@@ -171,7 +171,7 @@ public enum HistoryCharts {
             let at = { (i: Int) in perCycle[i][k] ?? 0 }
             let ci = perCycle.count - 2, pi = perCycle.count - 3
             let d = at(ci) - at(pi), name = names[k] ?? k
-            verdict = abs(d) < max(10, at(pi) * 0.08) ? .steady(name) : d > 0 ? .rose(name, abs(d)) : .fell(name, abs(d))
+            verdict = abs(d) < max(FX.threshold(10, currency: p.currency), at(pi) * 0.08) ? .steady(name) : d > 0 ? .rose(name, abs(d)) : .fell(name, abs(d))
         }
         return Cycles(columns: columns, comparison: Comparison(keys: keys, labels: names.filter { keys.contains($0.key) }, series: series, verdict: verdict))
     }

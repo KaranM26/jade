@@ -23,6 +23,10 @@ public struct VerdictHero: View {
     public let asOf: String?
     /// The stat strip under the sentence (D4): label, value, and a colour only when the value needs one.
     var strip: [StatCell] = []
+    /// `heroPerDayFloor` in the profile's currency (the model's `perDayFloor`).
+    var perDayFloor: Double = heroPerDayFloor
+    /// the shape tint's "comfortable" line (€60), scaled to the currency like `perDayFloor`
+    var shapeFloor: Double = 60
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(mood: HeroMood, remaining: Double, perDay: Double, budget: Double,
@@ -78,8 +82,8 @@ public struct VerdictHero: View {
         let pos = d ? Jade.heroPos : Jade.positive, warn = d ? Jade.heroWarn : Jade.warn, neg = d ? Jade.heroNeg : Jade.negative
         switch mood {
         case .over: return neg
-        case .verdict: return perDay < heroPerDayFloor * 3 ? warn : pos
-        case .shape: return remaining > 60 ? pos : remaining > 0 ? warn : neg
+        case .verdict: return perDay < perDayFloor * 3 ? warn : pos
+        case .shape: return remaining > shapeFloor ? pos : remaining > 0 ? warn : neg
         }
     }
     private var ink2: Color { Jade.darkHero ? Jade.heroInk2 : Jade.ink2 }

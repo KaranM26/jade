@@ -132,7 +132,7 @@ public enum AskContext {
     static let currencySymbols = ["EUR": "€", "USD": "$", "GBP": "£", "CHF": "CHF ", "SEK": "kr ", "DKK": "kr ",
                                   "NOK": "kr ", "PLN": "zł ", "CZK": "Kč ", "HUF": "Ft ", "RON": "lei ",
                                   "ISK": "kr ", "CAD": "$", "AUD": "$", "INR": "₹"]
-    static let goals = ["budgeting": "Get spending under control", "saving": "Build savings",
+    static let goals = ["budgeting": "Get spending under control", "bills": "Bills & subscriptions", "saving": "Build savings",
                         "debt": "Pay off debt", "investing": "Start investing"]
     static let countries: [String: String] = Dictionary(uniqueKeysWithValues: BankRail.countries.map { ($0.code, $0.name) } + [("OTHER", "Other")])
 }

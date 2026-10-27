@@ -25,10 +25,14 @@ public enum Plan {
         public let end: String
         /// Items between today and the cycle's last day, inclusive — the ones counted.
         public let inWindow: [String]
+        /// "out" items in the window that already posted as a transaction (ids). Not in `upOut`.
+        public let settled: [String]
+        /// The profile's currency code, for scaling the euro thresholds below.
+        public let currency: String?
 
-        /// The hero's badge: `perWeek>0 ? (safe>60 ? good : warn) : bad`.
+        /// The hero's badge: `perWeek>0 ? (safe>60 ? good : warn) : bad` (the 60 scaled to the currency).
         public enum Tone: Sendable { case good, warn, bad }
-        public var tone: Tone { perWeek > 0 ? (safe > 60 ? .good : .warn) : .bad }
+        public var tone: Tone { perWeek > 0 ? (safe > FX.threshold(60, currency: currency) ? .good : .warn) : .bad }
     }
 
     /// `planCalc()`. Upcoming INCOME is left out of `safe` on purpose: a lump that has not
@@ -43,11 +47,39 @@ public enum Plan {
         let base = b.viewBudget - t.spent
         let window = db.upcoming.filter { $0.date >= today.iso && $0.date <= bounds.end.iso }
         let upIn = window.filter(\.isIn).reduce(0) { $0 + $1.amount }
-        let upOut = window.filter { $0.kind == "out" }.reduce(0) { $0 + $1.amount }
+        // Native-owned since 2026-10-27: a planned bill that already posted this cycle is not
+        // counted twice (once as spent, once as upcoming). One transaction settles one item.
+        var used = Set<Int>(), settled: [String] = []
+        let cycleTx = db.transactions.enumerated().filter { $0.element.excluded != true && $0.element.amount > 0 && bounds.contains(iso: $0.element.date) }
+        for item in window where item.kind == "out" {
+            let k = Subscriptions.key(item.label)
+            guard !k.isEmpty, let day = CalendarDay(iso: item.date) else { continue }
+            let from = CalendarDay(serial: day.serial - 10).iso
+            if let m = cycleTx.first(where: { !used.contains($0.offset) && Plan.keyMatch(k, Subscriptions.key($0.element.merchant))
+                && abs($0.element.amount - item.amount) <= 0.1 * item.amount && $0.element.date >= from && $0.element.date <= today.iso }) {
+                used.insert(m.offset); settled.append(item.id)
+            }
+        }
+        let upOut = window.filter { $0.kind == "out" && !settled.contains($0.id) }.reduce(0) { $0 + $1.amount }
         let weeks = max(1, Double(d.left) / 7)
         let safe = base - upOut
         return Result(budget: b.viewBudget, spent: t.spent, baseRemaining: base, upIn: upIn, upOut: upOut, safe: safe,
-                      daysLeft: d.left, weeksLeft: weeks, perWeek: safe / weeks, end: bounds.end.iso, inWindow: window.map(\.id))
+                      daysLeft: d.left, weeksLeft: weeks, perWeek: safe / weeks, end: bounds.end.iso, inWindow: window.map(\.id),
+                      settled: settled, currency: p.currency)
+    }
+
+    /// Native-owned since 2026-10-27: a label settles against a merchant when the keys are equal,
+    /// one is a prefix of the other at a word edge (the shorter ≥ 4 characters, the next character not a letter or digit), or the label is a whole word of
+    /// the merchant (≥ 4 characters): "Netflix" ↔ "NETFLIX.COM 4412". The amount and date guards stay.
+    static func keyMatch(_ lk: String, _ mk: String) -> Bool {
+        guard !lk.isEmpty, !mk.isEmpty else { return false }
+        if lk == mk { return true }
+        if min(lk.count, mk.count) >= 4 {
+            // a prefix counts only when the longer key's next character is not a letter or digit: rent ↔ "rent 2026", not "rentokil"
+            let (s, l) = lk.count <= mk.count ? (lk, mk) : (mk, lk)
+            if l.hasPrefix(s), let n = l.dropFirst(s.count).first, !(n.isLetter || n.isNumber) { return true }
+        }
+        return lk.count >= 4 && mk.split(whereSeparator: { $0 == " " || $0 == "." || $0.isWhitespace }).contains { String($0) == lk }
     }
 
     /// The `Ask Jade to plan my month` question, word for word.
@@ -55,8 +87,8 @@ public enum Plan {
 
     // MARK: D9 — the pause moment
 
-    /// `pauseThreshold()`: a quarter of the cycle budget, never under €50.
-    public static func pauseThreshold(_ plan: Result) -> Double { max(50, plan.budget * 0.25) }
+    /// `pauseThreshold()`: a quarter of the cycle budget, never under €50 (scaled to the currency).
+    public static func pauseThreshold(_ plan: Result) -> Double { max(FX.threshold(50, currency: plan.currency), plan.budget * 0.25) }
     /// `needsPause(kind, amount)`: only planned OUTFLOWS that large.
     public static func needsPause(kind: String, amount: Double, plan: Result) -> Bool {
         kind == "out" && amount >= pauseThreshold(plan)
@@ -77,9 +109,10 @@ public enum Plan {
     public static func pause(amount: Double, plan: Result) -> Pause {
         let left = plan.baseRemaining
         let raw = left / Double(max(plan.daysLeft, 1))
-        let perDay = max(1, raw)
+        let floor = FX.threshold(1, currency: plan.currency)
+        let perDay = max(floor, raw)
         let days = max(1, Int((amount / perDay + 0.5).rounded(.down)))   // Math.round
-        return Pause(days: raw >= 1 ? days : nil, after: left - amount)
+        return Pause(days: raw >= floor ? days : nil, after: left - amount)
     }
 }
 

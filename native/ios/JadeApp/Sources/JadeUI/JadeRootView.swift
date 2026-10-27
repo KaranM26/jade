@@ -478,8 +478,10 @@ public struct JadeRootView: View {
             // Flow 02: the bank's return, when it came back outside the web-auth sheet.
             guard sampleModel == nil, let url = IncomingURL.shared.take() else { return }
             // A5: an expense link opens the add sheet pre-filled; it never writes by itself
-            if case .addExpense(let amount, let note)? = DeepLink.parse(url) {
-                guard hasRealData || ((try? DeviceStore.load()) ?? nil)?.profile != nil else { return }
+            // the loaded model already holds the currency; only read the store when there is none
+            let stored = model == nil ? ((try? DeviceStore.load()) ?? nil)?.profile : nil
+            if case .addExpense(let amount, let note)? = DeepLink.parse(url, currency: model?.currencyCode ?? stored?.currency) {
+                guard hasRealData || stored != nil else { return }
                 prefill = (amount, note); adding = true
                 return
             }
@@ -624,7 +626,7 @@ public struct JadeRootView: View {
                                                 currency: AskContext.currencySymbol(now.profile?.currency)),
                              mood: now.moodLog.first { $0.cycle == r.start }?.mood,
                              prose: now.recapCheckin(cycle: r.start),
-                             harvest: Recap.harvest(for: r, currency: AskContext.currencySymbol(now.profile?.currency)))
+                             harvest: Recap.harvest(for: r, currency: AskContext.currencySymbol(now.profile?.currency), code: now.profile?.currency))
     }
 
     /// D8: card 1's prose, fetched while the recap already plays. Signed in only (no sign-in
@@ -681,7 +683,7 @@ public struct JadeRootView: View {
         let cur = AskContext.currencySymbol(db.profile?.currency)
         recap = PendingRecap(id: r.start, cards: Recap.cards(for: r, history: db.cycleHistory, transactions: db.transactions, currency: cur),
                              mood: db.moodLog.first { $0.cycle == r.start }?.mood, prose: db.recapCheckin(cycle: r.start),
-                             harvest: Recap.harvest(for: r, currency: cur))
+                             harvest: Recap.harvest(for: r, currency: cur, code: db.profile?.currency))
     }
 
     /// Rebuilds the Overview from disk after the bank rail wrote to the store.

@@ -159,6 +159,8 @@ extension OverviewScreen {
                             budget: model.budget.viewBudget, days: model.days,
                             emphasis: model.emphasis,
                             currency: model.currency, asOf: model.heroAsOf)
+        h.perDayFloor = model.perDayFloor
+        h.shapeFloor = FX.threshold(60, currency: model.currencyCode)
         let m = { (v: Double) in Money.text(v, model.currency) }
         h.strip = [StatCell(label: String(localized: "Earned"), value: m(model.totals.income)),
                    StatCell(label: String(localized: "Spent"), value: m(model.totals.spent)),

@@ -423,6 +423,16 @@
         }
       }
     },
+    "%@ finds what repeats and flags it when a price goes up.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ findet, was sich wiederholt, und meldet sich, wenn ein Preis steigt."
+          }
+        }
+      }
+    },
     "%@ has held up best at %@.": {
       "localizations": {
         "de": {
@@ -698,7 +708,17 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ behält den Saldo im Blick und rechnet jede Rückzahlung dagegen."
+            "value": "%@ behält den Restbetrag im Blick und rechnet jede Rückzahlung dagegen."
+          }
+        }
+      }
+    },
+    "%@ leads with what’s left this cycle, not what you spent.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ zeigt zuerst, was in diesem Zyklus übrig ist, nicht, was du ausgegeben hast."
           }
         }
       }
@@ -845,6 +865,16 @@
         }
       }
     },
+    "%@ of %@ · 3-month safety net, cash only": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ von %2$@ · 3-Monats-Polster, nur Bargeld"
+          }
+        }
+      }
+    },
     "%@ of income is due to land this cycle. It is deliberately left out of your weekly number - earmark it for your debt or a buffer rather than spending it.": {
       "localizations": {
         "de": {
@@ -931,12 +961,32 @@
         }
       }
     },
+    "%@ sets your savings aside first, then shows what’s really spendable.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ legt dein Sparziel zuerst beiseite und zeigt dann, was du wirklich ausgeben kannst."
+          }
+        }
+      }
+    },
     "%@ shows what is genuinely spare before you decide to invest it.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ zeigt, was wirklich frei ist, bevor du es anlegst."
+          }
+        }
+      }
+    },
+    "%@ shows what’s genuinely spare and tracks what you invest. Never advice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ zeigt, was wirklich übrig ist, und verfolgt, was du anlegst. Keine Anlageberatung."
           }
         }
       }
@@ -2380,6 +2430,16 @@
         }
       }
     },
+    "Anything else about where you are? %@ will reflect it back in a sentence or two.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gibt es sonst noch etwas zu deiner Lage? %@ fasst es in ein, zwei Sätzen zusammen."
+          }
+        }
+      }
+    },
     "Anything else on your mind? (optional)": {
       "localizations": {
         "de": {
@@ -2847,6 +2907,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Beta"
+          }
+        }
+      }
+    },
+    "Bills & subscriptions": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abos & Rechnungen"
           }
         }
       }
@@ -6271,6 +6341,16 @@
         }
       }
     },
+    "Looking healthy - most of your safety net is here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sieht gesund aus – der Großteil deines Polsters ist da."
+          }
+        }
+      }
+    },
     "Luxembourg": {
       "localizations": {
         "de": {
@@ -6699,6 +6779,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Noch kein Budget auf diesem Gerät."
+          }
+        }
+      }
+    },
+    "No charge since %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Abbuchung seit %@"
           }
         }
       }
@@ -7703,6 +7793,16 @@
         }
       }
     },
+    "Paid": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bezahlt"
+          }
+        }
+      }
+    },
     "Paid back": {
       "localizations": {
         "de": {
@@ -7829,6 +7929,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Handy"
+          }
+        }
+      }
+    },
+    "Pick all that fit.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle alles, was passt."
+          }
+        }
+      }
+    },
+    "Pick at least one.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle mindestens einen."
           }
         }
       }
@@ -9794,6 +9914,16 @@
         }
       }
     },
+    "Steady first: %@ budgets to what comes in, keeps what you owe in view, and flags what repeats.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erst Stabilität: %@ plant mit dem, was reinkommt, behält im Blick, was du schuldest, und markiert, was sich wiederholt."
+          }
+        }
+      }
+    },
     "Steady, about the same each month": {
       "localizations": {
         "de": {
@@ -11550,6 +11680,16 @@
         }
       }
     },
+    "Whatever you share, %@ keeps it private on your device and adjusts as it learns your habits.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was du auch teilst, %@ hält es privat auf deinem Gerät und passt sich an, während es deine Gewohnheiten lernt."
+          }
+        }
+      }
+    },
     "What’s committed each month?": {
       "localizations": {
         "de": {
@@ -12216,6 +12356,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dein Portfolio ist einfach alles, was du als Geldanlage gekauft hast, zusammengezählt. Drei ETFs und eine Aktie sind ein Portfolio. Ein einziger ETF auch."
+          }
+        }
+      }
+    },
+    "Your reasons": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Gründe"
           }
         }
       }
@@ -13165,6 +13315,36 @@
         }
       }
     },
+    "“I want to save, but nothing’s left at the end.”": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Ich will sparen, aber am Ende bleibt nichts übrig.“"
+          }
+        }
+      }
+    },
+    "“I’m not sure where my money goes.”": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Ich weiß nicht genau, wohin mein Geld geht.“"
+          }
+        }
+      }
+    },
+    "“I’m paying something off: a card, a loan, or a person.”": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Ich zahle etwas ab: eine Karte, einen Kredit oder einer Person.“"
+          }
+        }
+      }
+    },
     "“Money keeps disappearing and I don’t know where.”": {
       "localizations": {
         "de": {
@@ -13181,6 +13361,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "„Da sind Schulden, und sie werden einfach nicht weniger.“"
+          }
+        }
+      }
+    },
+    "“Subscriptions and bills keep creeping up.”": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Abos und Rechnungen werden immer mehr.“"
+          }
+        }
+      }
+    },
+    "“There’s money left over and I want it working.”": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Es bleibt Geld übrig, und ich will, dass es arbeitet.“"
           }
         }
       }
