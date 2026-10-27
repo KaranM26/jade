@@ -79,8 +79,9 @@ public enum Insights {
     /// No such cycle: all zeros, so the callers' "no history" fallbacks apply.
     static func catAverages(_ db: JadeDB, budget: Budget, today: CalendarDay) -> [String: Double] {
         var sums: [String: Double] = [:], n = 0
+        let rule = db.cycleRule
         for offset in [3, 2, 1] {
-            let b = CycleBounds.offset(offset, cycleDay: budget.cycleDay, today: today)
+            let b = CycleBounds.offset(offset, rule: rule, today: today)
             if db.transactions.contains(where: { $0.excluded != true && b.contains(iso: $0.date) }) { n += 1 }
             for k in db.categoryKeys {
                 sums[k, default: 0] += db.transactions.filter { $0.excluded != true && $0.category == k && b.contains(iso: $0.date) }
@@ -94,7 +95,7 @@ public enum Insights {
     public static func generate(db: JadeDB, today: CalendarDay, treat: Treat.Suggestion? = nil, currency c: String = "€") -> [Insight] {
         guard let p = db.profile else { return [] }
         let budget = Budget(profile: p)
-        let bounds = CycleBounds.offset(0, cycleDay: budget.cycleDay, today: today)
+        let bounds = CycleBounds.offset(0, rule: db.cycleRule, today: today)
         let d = CycleDays.of(bounds, isCurrent: true, today: today)
         let totals = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds, budget: budget, categoryKeys: db.categoryKeys)
         let cc = totals.spent, vb = budget.viewBudget, remaining = vb - cc
@@ -234,7 +235,7 @@ public enum Treat {
     public static func ask(db: JadeDB, record: Record?, today: CalendarDay, now: Date) -> Ask? {
         guard let p = db.profile else { return nil }
         let budget = Budget(profile: p)
-        let bounds = CycleBounds.offset(0, cycleDay: budget.cycleDay, today: today)
+        let bounds = CycleBounds.offset(0, rule: db.cycleRule, today: today)
         let d = CycleDays.of(bounds, isCurrent: true, today: today)
         guard d.passed >= 8 else { return nil }   // a week in, or it is noise
         let spent = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds, budget: budget, categoryKeys: db.categoryKeys).spent

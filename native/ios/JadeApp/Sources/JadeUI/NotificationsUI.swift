@@ -16,9 +16,9 @@ enum NudgeScheduler {
         let c = UNUserNotificationCenter.current()
         await removePending()
         let now = Date(), today = CalendarDay.today(now), b = Budget(profile: profile)
-        let bounds = CycleBounds.offset(0, cycleDay: b.cycleDay, today: today)
+        let rule = db.cycleRule, bounds = CycleBounds.offset(0, rule: rule, today: today)
         let t = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds, budget: b, categoryKeys: db.categoryKeys)
-        let input = Nudges.Input(now: now, calendar: .current, cycleDay: b.cycleDay, viewBudget: b.viewBudget,
+        let input = Nudges.Input(now: now, calendar: .current, rule: rule, viewBudget: b.viewBudget,
                                  perWeek: Plan.calc(db: db, today: today)?.perWeek,
                                  days: CycleDays.of(bounds, isCurrent: true, today: today), spent: t.spent,
                                  transactionCount: db.transactions.count, setupDeferred: SetupStore.load().deferred,

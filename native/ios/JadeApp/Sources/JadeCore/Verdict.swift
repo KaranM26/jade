@@ -102,11 +102,11 @@ public struct Freshness: Sendable, Equatable {
 public enum Lapse {
     /// The gap measured the way the user experiences it: whole cycles, not days.
     /// The current, unclosed cycle is not "missed", which is why one is taken off.
-    public static func cyclesMissed(since iso: String?, cycleDay: Int, today: CalendarDay) -> Int {
+    public static func cyclesMissed(since iso: String?, rule: CycleRule, today: CalendarDay) -> Int {
         guard let since = iso, !since.isEmpty else { return 0 }
         var n = 0
         for offset in 0..<24 {
-            let b = CycleBounds.offset(offset, cycleDay: cycleDay, today: today)
+            let b = CycleBounds.offset(offset, rule: rule, today: today)
             if b.start.iso <= since { break }
             n += 1
         }
@@ -127,10 +127,10 @@ public enum Lapse {
         public let source: Freshness.Source?
         public let bank: String?
     }
-    public static func state(_ f: Freshness, cycleDay: Int, today: CalendarDay) -> State? {
+    public static func state(_ f: Freshness, rule: CycleRule, today: CalendarDay) -> State? {
         guard f.state == .stale, let since = f.since, let s = CalendarDay(iso: String(since.prefix(10))) else { return nil }
         let days = today.serial - s.serial
-        let missed = cyclesMissed(since: since, cycleDay: cycleDay, today: today)
+        let missed = cyclesMissed(since: since, rule: rule, today: today)
         if days <= lapseDays && missed < 1 { return nil }
         return State(since: s.iso, days: days, missed: missed, veryOld: days > veryOldDays, source: f.source, bank: f.bank)
     }

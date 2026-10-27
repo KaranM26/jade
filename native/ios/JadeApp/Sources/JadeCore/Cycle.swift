@@ -3,24 +3,48 @@ import Foundation
 /// The spending cycle: not a calendar month, but the window between two of the
 /// user's own cycle days. Ported from `cycleBoundsOffset()` / `cycleDaysInfo()`
 /// in `web/app.html` and checked against vectors generated from it.
+/// Where each cycle starts: the nominal `day` of the month, or the earlier day a salary
+/// actually landed (`Payday.rule`). `arrivals` is keyed "YYYY-MM" of the NOMINAL start's month.
+public struct CycleRule: Sendable, Equatable {
+    public var day: Int
+    public var arrivals: [String: CalendarDay]
+    public init(day: Int, arrivals: [String: CalendarDay] = [:]) { self.day = day; self.arrivals = arrivals }
+
+    public static func key(year: Int, month: Int) -> String {
+        var y = year, m = month
+        while m > 12 { m -= 12; y += 1 }
+        while m < 1 { m += 12; y -= 1 }
+        return String(format: "%04d-%02d", y, m)
+    }
+    public func nominal(year: Int, month: Int) -> CalendarDay { CalendarDay.rolled(year: year, month: month, day: day) }
+    public func start(year: Int, month: Int) -> CalendarDay {
+        arrivals.isEmpty ? nominal(year: year, month: month) : (arrivals[Self.key(year: year, month: month)] ?? nominal(year: year, month: month))
+    }
+}
+
 public struct CycleBounds: Sendable, Equatable {
     public let start: CalendarDay
     public let end: CalendarDay
 
+    public static func offset(_ offset: Int, cycleDay: Int, today: CalendarDay) -> CycleBounds {
+        CycleBounds.offset(offset, rule: CycleRule(day: cycleDay), today: today)
+    }
+
     /// `offset` 0 is the current cycle, 1 the previous, and so on.
     ///
-    /// The `today.day < cycleDay` step is the one that matters: on the 3rd with a
+    /// The `today.day < day` step is the one that matters: on the 3rd with a
     /// cycle day of 15, you are still inside the cycle that began LAST month, and
-    /// forgetting it dates every number in the app to the wrong window.
-    public static func offset(_ offset: Int, cycleDay: Int, today: CalendarDay) -> CycleBounds {
+    /// forgetting it dates every number in the app to the wrong window. A learned
+    /// early arrival can only pull the NEXT cycle's start forward into today, never
+    /// push one back — so a cycle that is already closed never reopens.
+    public static func offset(_ offset: Int, rule: CycleRule, today: CalendarDay) -> CycleBounds {
         var y = today.year, m = today.month
-        if today.day < cycleDay { m -= 1; if m < 1 { m = 12; y -= 1 } }
+        if today.day < rule.day { m -= 1; if m < 1 { m = 12; y -= 1 } }
+        if rule.start(year: y, month: m + 1).serial <= today.serial { m += 1 }
         m -= offset
         while m < 1 { m += 12; y -= 1 }
         // Both ends go through the same JS-style rollover; see CalendarDay.rolled.
-        let start = CalendarDay.rolled(year: y, month: m, day: cycleDay)
-        let end = CalendarDay.rolled(year: y, month: m + 1, day: cycleDay - 1)
-        return CycleBounds(start: start, end: end)
+        return CycleBounds(start: rule.start(year: y, month: m), end: CalendarDay(serial: rule.start(year: y, month: m + 1).serial - 1))
     }
 
     public func contains(iso: String) -> Bool {

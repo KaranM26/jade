@@ -64,7 +64,7 @@ public enum Shop {
     public static func page(db: JadeDB, today: CalendarDay) -> Page? {
         guard let p = db.profile else { return nil }
         let b = Budget(profile: p)
-        let bounds = CycleBounds.offset(0, cycleDay: b.cycleDay, today: today)
+        let bounds = CycleBounds.offset(0, rule: db.cycleRule, today: today)
         let d = CycleDays.of(bounds, isCurrent: true, today: today)
         let avg = Insights.catAverages(db, budget: b, today: today)
         let gAvg = avg["groceries"] ?? 0, total = avg.values.reduce(0, +)

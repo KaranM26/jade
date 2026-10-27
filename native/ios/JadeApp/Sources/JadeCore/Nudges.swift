@@ -58,7 +58,7 @@ public enum Nudges {
         public var now: Date
         public var calendar: Calendar
         public var demo = false
-        public var cycleDay: Int
+        public var rule: CycleRule
         public var viewBudget: Double
         /// `planCalc().perWeek`; nil when there is no plan, which the web treats as 0.
         public var perWeek: Double?
@@ -71,10 +71,10 @@ public enum Nudges {
         public var banks: [BankConnection]
         public var upcoming: [Upcoming]
         public var currency: String
-        public init(now: Date, calendar: Calendar, demo: Bool = false, cycleDay: Int, viewBudget: Double, perWeek: Double?,
+        public init(now: Date, calendar: Calendar, demo: Bool = false, rule: CycleRule, viewBudget: Double, perWeek: Double?,
                     days: CycleDays?, spent: Double, transactionCount: Int, setupDeferred: String?,
                     banks: [BankConnection], upcoming: [Upcoming], currency: String) {
-            self.now = now; self.calendar = calendar; self.demo = demo; self.cycleDay = cycleDay; self.viewBudget = viewBudget
+            self.now = now; self.calendar = calendar; self.demo = demo; self.rule = rule; self.viewBudget = viewBudget
             self.perWeek = perWeek; self.days = days; self.spent = spent; self.transactionCount = transactionCount
             self.setupDeferred = setupDeferred; self.banks = banks; self.upcoming = upcoming; self.currency = currency
         }
@@ -101,7 +101,7 @@ public enum Nudges {
         func at(_ d: CalendarDay, _ h: Int) -> Double {
             ms(cal.date(from: DateComponents(year: d.year, month: d.month, day: d.day, hour: h))!)
         }
-        func future(_ n: Int) -> CycleBounds { CycleBounds.offset(-n, cycleDay: i.cycleDay, today: today) }
+        func future(_ n: Int) -> CycleBounds { CycleBounds.offset(-n, rule: i.rule, today: today) }
         let amt = { (x: Double) in cur + JSNumber.toFixed(x, 0) }
         switch id {
         case "setup_nudge":

@@ -65,7 +65,8 @@ public struct OverviewModel: Sendable {
                 banks: [BankConnection], today: CalendarDay, now: Date, currency: String = "€",
                 categoryKeys: [String] = Categories.builtIn, calendar: Calendar = .current) {
         let budget = Budget(profile: profile)
-        let bounds = CycleBounds.offset(0, cycleDay: budget.cycleDay, today: today)
+        let rule = Payday.rule(profile: profile, incomes: income)
+        let bounds = CycleBounds.offset(0, rule: rule, today: today)
         self.budget = budget
         self.days = CycleDays.of(bounds, isCurrent: true, today: today)
         self.totals = Cycle.totals(transactions: transactions, income: income,
@@ -74,13 +75,13 @@ public struct OverviewModel: Sendable {
         self.consent = Consent.evaluate(banks: banks, now: now)
         self.emphasis = HeroEmphasis.of(days: self.days, hour: calendar.component(.hour, from: now))
         self.cyclesMissed = Lapse.cyclesMissed(since: self.freshness.since,
-                                               cycleDay: budget.cycleDay, today: today)
-        self.lapse = Lapse.state(self.freshness, cycleDay: budget.cycleDay, today: today)
+                                               rule: rule, today: today)
+        self.lapse = Lapse.state(self.freshness, rule: rule, today: today)
         self.currency = currency
         self.currencyCode = profile.currency
         self.transactionCount = transactions.count
         self.unplaced = Corrections.unplaced(transactions, bounds: bounds, cycleSpend: totals.spent)
-        let curve = Pace.typicalCurve(transactions, cycleDay: budget.cycleDay, today: today)
+        let curve = Pace.typicalCurve(transactions, rule: rule, today: today)
         self.usualByNow = Pace.usualByNow(curve, days: days)
         self.rail = Pace.rail(transactions, days: days, today: today)
         self.pace = Pace.card(transactions, days: days, curve: curve, currency: profile.currency)

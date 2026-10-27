@@ -4,7 +4,8 @@ import Foundation
 
 // Native deliberately diverges from the web since 2026-10-27 (Karan approved): category averages
 // over cycles with data, euro thresholds scaled to the currency, and a posted bill not counted
-// twice in the Plan, and cash withdrawals as their own category. The web vectors for the unchanged paths stay green in their own suites.
+// twice in the Plan, and cash withdrawals as their own category. The pay cycle starts on the day the salary lands, up to 5 days
+// early (Payday.swift, 2026-10-27). The web vectors for the unchanged paths stay green in their own suites.
 
 struct NativeDivergenceTests {
     static func db(_ tx: [[String: Any]], upcoming: [[String: Any]] = [], currency: String = "EUR") throws -> JadeDB {
@@ -832,5 +833,115 @@ struct CashTests {
     func notASubscription() throws {
         let db = try NativeDivergenceTests.db(["2026-08-05", "2026-09-05", "2026-10-05"].enumerated().map { NativeDivergenceTests.tx("\($0.offset)", $0.element, 200, "Bankomat", "cash") })
         #expect(Subscriptions.detect(db, today: CalendarDay(iso: "2026-10-15")!).isEmpty)
+    }
+}
+
+/// The cycle learns its start from the day the salary lands (early only), 2026-10-27.
+@Suite struct PaydayTests {
+    static func day(_ s: String) -> CalendarDay { CalendarDay(iso: s)! }
+    static func inc(_ date: String, _ amount: Double = 2600, id: String? = nil, kind: String? = nil, excluded: Bool? = nil) -> IncomeEntry {
+        IncomeEntry(id: id ?? "i" + date, date: date, amount: amount, excluded: excluded, kind: kind)
+    }
+    static func rule(_ rows: [IncomeEntry], day: Int = 1, learn: Bool? = nil, income: Double = 2600) -> CycleRule {
+        Payday.rule(profile: Profile(income: income, investGoal: 0, cycleDay: day, paydayLearn: learn), incomes: rows)
+    }
+    static func span(_ o: Int, _ r: CycleRule, _ today: String) -> [String] {
+        let b = CycleBounds.offset(o, rule: r, today: day(today)); return [b.start.iso, b.end.iso]
+    }
+
+    @Test("(a) the salary lands Fri 30 Jan for a 1 Feb payday: the new cycle starts that day, January ends the day before")
+    func early() {
+        let r = Self.rule([Self.inc("2026-01-30")])
+        #expect(Self.span(0, r, "2026-01-30") == ["2026-01-30", "2026-02-28"])
+        #expect(Self.span(1, r, "2026-01-30") == ["2026-01-01", "2026-01-29"])
+        #expect(Self.span(0, r, "2026-02-15") == ["2026-01-30", "2026-02-28"])
+        #expect(Payday.learnedStart(r, today: Self.day("2026-02-15")) == Self.day("2026-01-30"))
+    }
+
+    @Test("(b) a salary ON the cycle day changes nothing")
+    func onTheDay() {
+        let r = Self.rule([Self.inc("2026-02-01")])
+        #expect(r.arrivals.isEmpty)
+        for t in ["2026-01-31", "2026-02-01", "2026-02-20"] { #expect(Self.span(0, r, t) == Self.span(0, CycleRule(day: 1), t)) }
+        #expect(Payday.learnedStart(r, today: Self.day("2026-02-20")) == nil)
+    }
+
+    @Test("(c) 6 days early, (d) 2 days late and (f) under half the income are all ignored")
+    func ignored() {
+        #expect(Self.rule([Self.inc("2026-01-26")]).arrivals.isEmpty)
+        #expect(Self.rule([Self.inc("2026-02-03")]).arrivals.isEmpty)
+        #expect(Self.rule([Self.inc("2026-01-30", 300)]).arrivals.isEmpty)
+        #expect(Self.rule([Self.inc("2026-01-27")]).arrivals.count == 1)   // 5 days early is the edge, and counts
+        #expect(Self.rule([Self.inc("2026-01-30", kind: "transfer"), Self.inc("2026-01-29", excluded: true)]).arrivals.isEmpty)
+        #expect(Self.rule([Self.inc("2026-01-30")], income: 0).arrivals.isEmpty)
+        let late = Self.rule([Self.inc("2026-02-03")])
+        #expect(Self.span(0, late, "2026-02-04") == ["2026-02-01", "2026-02-28"])
+    }
+
+    @Test("(e) payday_learn false is the nominal cycle; absent is on")
+    func off() {
+        let rows = [Self.inc("2026-01-30")]
+        #expect(Self.rule(rows, learn: false).arrivals.isEmpty)
+        #expect(Self.span(0, Self.rule(rows, learn: false), "2026-01-30") == ["2026-01-01", "2026-01-31"])
+        #expect(Self.rule(rows, learn: true).arrivals.count == 1 && Self.rule(rows).arrivals.count == 1)
+        let p = try? JSONDecoder().decode(Profile.self, from: Data(#"{"income":1,"invest_goal":0,"cycle_day":1,"payday_learn":false}"#.utf8))
+        #expect(p?.paydayLearn == false)
+    }
+
+    @Test("(g) two qualifying rows in one window: the larger wins, a tie goes to the earlier date")
+    func larger() {
+        #expect(Self.rule([Self.inc("2026-01-30", 2600), Self.inc("2026-01-28", 2700)]).arrivals["2026-02"] == Self.day("2026-01-28"))
+        #expect(Self.rule([Self.inc("2026-01-28", 2600), Self.inc("2026-01-30", 3000)]).arrivals["2026-02"] == Self.day("2026-01-30"))
+        #expect(Self.rule([Self.inc("2026-01-30"), Self.inc("2026-01-29")]).arrivals["2026-02"] == Self.day("2026-01-29"))
+        #expect(Self.rule([Self.inc("2026-01-29"), Self.inc("2026-01-30")]).arrivals["2026-02"] == Self.day("2026-01-29"))
+    }
+
+    @Test("(h) a record at the nominal start plus a learned start 2 days earlier writes no second record")
+    func noOverlap() throws {
+        func db(_ extra: String) throws -> JadeDB {
+            var rows: [String] = []
+            for d in 10...14 { rows.append(#"{"id":"j\#(d)","date":"2026-01-\#(d)","merchant":"BILLA","amount":20,"category":"groceries"}"#) }
+            for d in 10...14 { rows.append(#"{"id":"f\#(d)","date":"2026-02-\#(d)","merchant":"BILLA","amount":20,"category":"groceries"}"#) }
+            return try JadeDB(plaintext: Data(#"{"profiles":[{"id":"p","income":2600,"invest_goal":0,"cycle_day":1,"currency":"EUR"}],"transactions":[\#(rows.joined(separator: ","))],"incomes":[\#(extra)],"cycle_history":[{"start":"2026-02-01","end":"2026-02-28","budget":2600,"actual":100,"verdict":"under","top":[]}]}"#.utf8))
+        }
+        let today = Self.day("2026-03-10")
+        let learned = try db(#"{"id":"s","date":"2026-01-30","amount":2600}"#).closingPastCycles(today: today)
+        #expect(learned.cycleHistory.map(\.start) == ["2026-01-01", "2026-02-01"])   // January closes; no 2026-01-30 twin of February
+        let plain = try db("").closingPastCycles(today: today)
+        #expect(plain.cycleHistory.map(\.start) == ["2026-01-01", "2026-02-01"])
+    }
+
+    @Test("(i) with no arrivals the new offset is the old one for 3,000 random inputs")
+    func equivalence() {
+        func old(_ offset: Int, _ cd: Int, _ today: CalendarDay) -> CycleBounds {
+            var y = today.year, m = today.month
+            if today.day < cd { m -= 1; if m < 1 { m = 12; y -= 1 } }
+            m -= offset
+            while m < 1 { m += 12; y -= 1 }
+            return CycleBounds(start: CalendarDay.rolled(year: y, month: m, day: cd), end: CalendarDay.rolled(year: y, month: m + 1, day: cd - 1))
+        }
+        var g = SystemRandomNumberGenerator()
+        let lo = CalendarDay(year: 2020, month: 1, day: 1).serial, hi = CalendarDay(year: 2030, month: 12, day: 31).serial
+        for _ in 0..<3000 {
+            let cd = Int.random(in: 1...31, using: &g), t = CalendarDay(serial: Int.random(in: lo...hi, using: &g)), k = Int.random(in: 0...5, using: &g)
+            #expect(CycleBounds.offset(k, rule: CycleRule(day: cd), today: t) == old(k, cd, t), "cd \(cd) \(t.iso) k \(k)")
+            #expect(CycleBounds.offset(k, cycleDay: cd, today: t) == old(k, cd, t))
+        }
+    }
+
+    @Test("(j) the day before the salary lands the January cycle is still current, and per-day follows from it")
+    func notYet() throws {
+        // the row cannot exist yet on the 29th, so the store holds no January arrival
+        let before = Self.rule([])
+        #expect(Self.span(0, before, "2026-01-29") == ["2026-01-01", "2026-01-31"])
+        let d = CycleDays.of(CycleBounds.offset(0, rule: before, today: Self.day("2026-01-29")), isCurrent: true, today: Self.day("2026-01-29"))
+        #expect(d.total == 31 && d.passed == 29 && d.left == 3)
+        let r = Self.rule([Self.inc("2026-01-30")])
+        let landed = CycleDays.of(CycleBounds.offset(0, rule: r, today: Self.day("2026-01-30")), isCurrent: true, today: Self.day("2026-01-30"))
+        #expect(landed.total == 30 && landed.passed == 1 && landed.left == 30)
+        // every screen reads the same bounds: the hero model on the landing day
+        let p = Profile(income: 2600, investGoal: 0, cycleDay: 1)
+        let m = OverviewModel(profile: p, transactions: [], income: [Self.inc("2026-01-30")], banks: [], today: Self.day("2026-01-30"), now: Date())
+        #expect(m.days.start == Self.day("2026-01-30") && m.days.end == Self.day("2026-02-28"))
     }
 }

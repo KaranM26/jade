@@ -133,12 +133,12 @@ struct LapseStateTests {
 
     @Test("stale for under a month with nothing missed is the banner's job, not a welcome-back")
     func thresholds() {
-        #expect(Lapse.state(f("2026-10-02"), cycleDay: 1, today: today) == nil)                  // 20 days, same cycle
-        let l = Lapse.state(f("2026-09-21"), cycleDay: 1, today: today)                          // 31 days
+        #expect(Lapse.state(f("2026-10-02"), rule: CycleRule(day: 1), today: today) == nil)                  // 20 days, same cycle
+        let l = Lapse.state(f("2026-09-21"), rule: CycleRule(day: 1), today: today)                          // 31 days
         #expect(l?.days == 31 && l?.missed == 0 && l?.veryOld == false)
-        #expect(Lapse.state(f("2026-09-28"), cycleDay: 25, today: today) == nil)                 // still inside the current cycle
-        #expect(Lapse.state(f("2026-08-31"), cycleDay: 1, today: today)?.missed == 1)           // all of September closed since
-        #expect(Lapse.state(f("2026-04-01", .bank), cycleDay: 1, today: today)?.veryOld == true) // 204 days
-        #expect(Lapse.state(Freshness(state: .fresh, since: "2026-01-01", source: .file, bank: nil), cycleDay: 1, today: today) == nil)
+        #expect(Lapse.state(f("2026-09-28"), rule: CycleRule(day: 25), today: today) == nil)                 // still inside the current cycle
+        #expect(Lapse.state(f("2026-08-31"), rule: CycleRule(day: 1), today: today)?.missed == 1)           // all of September closed since
+        #expect(Lapse.state(f("2026-04-01", .bank), rule: CycleRule(day: 1), today: today)?.veryOld == true) // 204 days
+        #expect(Lapse.state(Freshness(state: .fresh, since: "2026-01-01", source: .file, bank: nil), rule: CycleRule(day: 1), today: today) == nil)
     }
 }
