@@ -4,7 +4,7 @@ import Foundation
 
 // Native deliberately diverges from the web since 2026-10-27 (Karan approved): category averages
 // over cycles with data, euro thresholds scaled to the currency, and a posted bill not counted
-// twice in the Plan. The web vectors for the unchanged paths stay green in their own suites.
+// twice in the Plan, and cash withdrawals as their own category. The web vectors for the unchanged paths stay green in their own suites.
 
 struct NativeDivergenceTests {
     static func db(_ tx: [[String: Any]], upcoming: [[String: Any]] = [], currency: String = "EUR") throws -> JadeDB {
@@ -795,3 +795,42 @@ extension CloudClientTests {
     }
 }
 
+
+// MARK: - cash is its own category (2026-10-27)
+
+struct CashTests {
+    @Test("withdrawals classify as cash, by name and by MCC; look-alikes, fees and deposits do not")
+    func classifies() {
+        let c = Classifier()
+        for m in ["Bargeldbehebung Wien 12", "GEldautomat", "ATM WITHDRAWAL", "Bargeldbehebung Bankomat 12345 Wien", "BEHEBUNG BANKOMAT 1234",
+                  "Geldautomat Sparkasse", "ATM WITHDRAWAL REVOLUT", "Bancomat Zadar", "Cash Point Schwechat",
+                  "Bankomat Kassel", "Geldautomat Feestraße", "Bankomat Behebung Karte 1234"] { #expect(c.classify(m) == "cash", "\(m)") }
+        #expect(Classifier.mccCategory("6011") == "cash" && Classifier.mccCategory("6010") == "cash")
+        for m in ["Atmosphere Bar", "Batman Store", "Fehlerbehebung IT GmbH", "Schadensbehebung Versicherung", "Störungsbehebung A1 Telekom",
+                  "Bargeldlos zahlen Shop", "Bargeldloses Bezahlen Gebühr", "Bankomatkarte Jahresentgelt", "Kontoführung Bankomat Gebühr",
+                  "Einzahlung Bankomat", "Atm Fee Foreign",
+                  "Kartenzahlung Bankomat", "Kassa Bankomat", "Zahlung mit Karte atm", "Bezahlung Bankomat Shell"] { #expect(c.classify(m) != "cash", "\(m)") }
+    }
+    @Test("a legacy custom category keyed cash is not summed twice")
+    func duplicateKey() throws {
+        var raw = try JSONSerialization.jsonObject(with: NativeDivergenceTests.db([NativeDivergenceTests.tx("1", "2026-10-05", 100, "Bankomat", "cash")]).plaintext) as! [String: Any]
+        raw["custom_categories"] = [["id": "c", "key": "cash", "label": "Cash", "emoji": "x", "color": "#01785B", "keywords": ""]]
+        let db = try JadeDB(plaintext: JSONSerialization.data(withJSONObject: raw))
+        #expect(db.categoryKeys.filter { $0 == "cash" }.count == 1)
+        let b = CycleBounds.offset(0, cycleDay: 1, today: CalendarDay(iso: "2026-10-15")!)
+        #expect(Cycle.totals(transactions: db.transactions, income: [], bounds: b, budget: Budget(profile: db.profile!), categoryKeys: db.categoryKeys).spent == 100)
+    }
+    @Test("a cash row is spent and is not unplaced")
+    func spentNotUnplaced() throws {
+        let db = try NativeDivergenceTests.db([NativeDivergenceTests.tx("1", "2026-10-05", 100, "Bankomat", "cash")])
+        let b = CycleBounds.offset(0, cycleDay: 1, today: CalendarDay(iso: "2026-10-15")!)
+        #expect(Cycle.totals(transactions: db.transactions, income: [], bounds: b, budget: Budget(profile: db.profile!), categoryKeys: db.categoryKeys).spent == 100)
+        #expect(!Corrections.isUnplaced("cash"))
+        #expect(Corrections.unplaced(db, bounds: b, cycleSpend: 100).count == 0)
+    }
+    @Test("three monthly 200 Bankomat rows are not a subscription")
+    func notASubscription() throws {
+        let db = try NativeDivergenceTests.db(["2026-08-05", "2026-09-05", "2026-10-05"].enumerated().map { NativeDivergenceTests.tx("\($0.offset)", $0.element, 200, "Bankomat", "cash") })
+        #expect(Subscriptions.detect(db, today: CalendarDay(iso: "2026-10-15")!).isEmpty)
+    }
+}

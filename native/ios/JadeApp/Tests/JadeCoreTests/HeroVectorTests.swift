@@ -56,7 +56,8 @@ func categoryKeysMatch() throws {
     let v = try loadVectors()
     // A quiet divergence here changes every cycle total without failing any one
     // scenario, because a key missing from both sides is simply never summed.
-    #expect(Categories.builtIn == v.catKeys)
+    // native diverges since 2026-10-27: cash withdrawals are their own category (the web files them under other)
+    #expect(Categories.builtIn.filter { $0 != "cash" } == v.catKeys)
 }
 
 @Test("every scenario matches the shipping JS")

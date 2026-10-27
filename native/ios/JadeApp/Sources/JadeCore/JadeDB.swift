@@ -34,7 +34,8 @@ public struct JadeDB: Sendable {
     /// spend quietly vanishes from the budget — `getAllCats()` in the JS is the
     /// same concatenation.
     public var categoryKeys: [String] {
-        Categories.builtIn + customCategories.map(\.key)
+        var seen = Set<String>()   // a legacy custom "cash" must not be summed twice
+        return (Categories.builtIn + customCategories.map(\.key)).filter { seen.insert($0).inserted }
     }
 }
 

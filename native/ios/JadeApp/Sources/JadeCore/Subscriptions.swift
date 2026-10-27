@@ -67,6 +67,7 @@ public enum Subscriptions {
         for k in order {
             let txns = groups[k]!
             if ovr[k] == "excluded" { continue }
+            if txns.allSatisfy({ $0.category == "cash" }) && ovr[k] != "included" { continue }   // an ATM habit is not a subscription
             let isSubCat = txns.contains { $0.category == "subscriptions" } || ovr[k] == "included"
             let raw = txns.sorted { $0.date < $1.date }   // stable: same-day ties keep their order
             // events: <= 5 days after the event's FIRST charge, no chaining
