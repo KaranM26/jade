@@ -2,6 +2,22 @@
 
 _Last updated: 2026-10-27._
 
+> **▶ 2026-10-27 (later): INVEST + WATCHLIST AUDIT (3 passes) — native.** No edge-function/SQL change; nothing to deploy.
+> 364 tests, iOS build green, l10n missing 0. **Currency (Karan): each holding and target in its LISTING currency, totals
+> in BASE.** `JadeCore/Invest.swift` is the one resolver (quote → market record → row marked `currency_src: "listing"` →
+> exchange suffix → an unmarked row's stored currency → USD; the last three are guesses, shown "USD?"); totals, chart,
+> Pulse, sectors and Savings convert via `FX.convert` (nil = no rate → "1 holding not included: no rate for ARS.");
+> live ECB rates fetched when Portfolio/Savings open (sends only `?from=EUR`); 8 venue currencies added to the static
+> table; a footnote says base P/L excludes FX moves since purchase; London pence (GBp/GBX) → GBP on quotes, market
+> records and history. Property-checked on 3,000 random mixed books (0 failures); EUR books identical to b2e9534.
+> **Bugs fixed:** an omitted history symbol was cached empty for the session (now retried); editing a holding flipped
+> its date to "typed" (CAGR on a guessed date); expired targets blocked "Add target" while the button showed; chart "now"
+> ≠ hero (today's point replaces/appends at current prices); a partial refresh was silent ("Updated N of M prices",
+> "Prices as of …"); the sweep kept a stale changePct. **Open:** `Modules.phoneTier` still returns "max" in release
+> (put back to "free" before shipping); Flow 08 has drifted from the code (Pulse is local, stock-read carries position,
+> no cached-figure-with-date, no paywall on the phone) — doc update pending; Alpha Vantage `.L` quotes with no currency
+> may still be pence (server-side fix would need a redeploy).
+
 > **▶ 2026-10-27: ONBOARDING REASONS + MODULE LOGIC AUDIT (6 passes) — native, committed.** No edge-function or SQL
 > change; nothing to deploy. 331 tests, iOS build green, l10n missing 0. Native now deliberately diverges from the frozen web
 > (Karan: "native leads"); every re-pinned test says why. **Onboarding (Flow 01 doc updated):** the reason step is

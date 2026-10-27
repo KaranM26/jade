@@ -7,9 +7,10 @@ import Foundation
 // ledger. Checked line for line against context_vectors.json, generated from
 // the real JS by scratchpad/gen_context_vectors.mjs.
 //
-// The native store does not decode every table the web reads yet (pantry,
-// holdings, debts, upcoming, watchlist, modules, moods), so those lines are
-// left OUT, which narrows what leaves the device and never widens it. Every
+// The native store does decode holdings and the watchlist, but they are
+// deliberately left OUT of the model context, as are the tables it does not
+// decode (pantry, debts, upcoming, modules, moods). Leaving lines out narrows
+// what leaves the device and never widens it. Every
 // line that IS sent is byte-identical to the web's. Any widening of this
 // context is a privacy-policy change, not a refactor: it is Karan's call.
 // ══════════════════════════════════════════════════════════════════════

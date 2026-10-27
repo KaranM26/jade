@@ -17,7 +17,9 @@ public enum FX {
     public static let staticToEUR: [String: Double] = [
         "EUR": 1, "USD": 0.92, "GBP": 1.17, "CHF": 1.06, "SEK": 0.088, "DKK": 0.134, "NOK": 0.086, "PLN": 0.23,
         "CZK": 0.040, "HUF": 0.0025, "RON": 0.20, "ISK": 0.0068, "CAD": 0.68, "AUD": 0.61, "INR": 0.011,
-        "BGN": 0.51, "HRK": 0.133, "TRY": 0.028, "JPY": 0.0060]
+        "BGN": 0.51, "HRK": 0.133, "TRY": 0.028, "JPY": 0.0060,
+        // native since 2026-10-27: the venue currencies holdings are listed in (ARS is left out on purpose: too volatile to guess)
+        "HKD": 0.118, "CNY": 0.127, "NZD": 0.55, "SGD": 0.68, "KRW": 0.00067, "TWD": 0.028, "BRL": 0.165, "MXN": 0.05]
 
     /// The web's URL, as written. It 301s to api.frankfurter.dev/v1, which URLSession follows.
     public static let ratesURL = URL(string: "https://api.frankfurter.app/latest?from=EUR")!
@@ -44,6 +46,17 @@ public enum FX {
         let fx = live ?? staticToEUR
         guard let re = fx[cur], let rb = fx[base], re != 0, rb != 0 else { return amt }
         return amt * re / rb
+    }
+
+    /// `amt` in `from` → `to`; nil when either rate is missing (unlike `toBase`, which then returns it
+    /// unchanged and so silently mixes currencies). The live map is tried first, the static table for a code it lacks.
+    /// native since 2026-10-27: used by the invest totals, which leave an unconvertible holding out.
+    public static func convert(_ amt: Double, from: String, to: String, live: [String: Double]?) -> Double? {
+        guard let f = code(from), let t = code(to) else { return nil }
+        if f == t { return amt }
+        func rate(_ c: String) -> Double? { [live?[c], staticToEUR[c]].lazy.compactMap { $0 }.first { $0 > 0 } }
+        guard let rf = rate(f), let rt = rate(t) else { return nil }
+        return amt * rf / rt
     }
 
     /// A euro-denominated threshold in `currency`, from the static table, to two significant figures.

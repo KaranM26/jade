@@ -93,8 +93,8 @@ struct PortfolioTests {
     @Test("the form: saveHolding's checks and a typed date confirmed")
     func form() throws {
         let today = CalendarDay(iso: "2026-10-23")!
-        func d(_ sym: String = "vwce ", qty: String = "10", buy: String = "98,5", cur: String = "", date: String = "2025-01-02") -> Result<Portfolio.Draft, Portfolio.DraftError> {
-            Portfolio.draft(symbol: sym, name: " All-World ", qty: qty, buyPrice: buy, currentPrice: cur, buyDate: date, today: today)
+        func d(_ sym: String = "vwce ", qty: String = "10", buy: String = "98,5", cur: String = "", date: String = "2025-01-02", touched: Bool = true) -> Result<Portfolio.Draft, Portfolio.DraftError> {
+            Portfolio.draft(symbol: sym, name: " All-World ", qty: qty, buyPrice: buy, currentPrice: cur, buyDate: date, dateTouched: touched, today: today)
         }
         #expect(d("") == .failure(.fill) && d(qty: "0") == .failure(.fill) && d(qty: "x") == .failure(.fill) && d(buy: "") == .failure(.fill))
         #expect(d(date: "2026-10-24") == .failure(.futureDate))

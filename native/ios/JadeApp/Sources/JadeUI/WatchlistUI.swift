@@ -48,6 +48,7 @@ struct WatchlistScreen: View {
                     }
                     .font(.jade(size: 14, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
                     if let note { Text(note).font(.jade(size: 12)).foregroundStyle(Jade.warn) }
+                    if let a = pricesAsOf(items.compactMap { market.quotes[$0.key] }) { Text(a).font(.jade(size: 12)).foregroundStyle(Jade.ink3) }
                 }
                 let strip = MarketCache.enabled ? Watchlist.strip(items, fund: market.fund) : []
                 if !strip.isEmpty {
@@ -158,7 +159,7 @@ struct WatchlistScreen: View {
             }
             if let q {
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text("$" + JSNumber.toFixed(q.price, 2)).font(.jade(size: 15, weight: .semibold)).monospacedDigit().foregroundStyle(Jade.ink)
+                    Text(market.money(q.price, market.cur(w.symbol))).font(.jade(size: 15, weight: .semibold)).monospacedDigit().foregroundStyle(Jade.ink)
                     if let p = q.changePct {
                         Text((p >= 0 ? "+" : "−") + JSNumber.toFixed(abs(p), 2) + "%").font(.jade(size: 11, weight: .semibold)).monospacedDigit()
                             .foregroundStyle(p >= 0 ? Jade.positive : Jade.negative)
@@ -182,7 +183,9 @@ struct WatchlistScreen: View {
         do {
             let q = try await api.quotes(items.map(\.symbol))
             market.quotes.merge(q) { _, new in new }
+            let got = items.filter { q[$0.key] != nil }.count
             if q.isEmpty { note = String(localized: "Could not fetch live prices right now. These symbols may not be covered.") }
+            else if got < items.count { note = String(localized: "Updated \(got) of \(items.count) prices.") }
         } catch CloudError.gate {
             note = String(localized: "Live prices are part of Max.")
         } catch CloudError.notSignedIn {

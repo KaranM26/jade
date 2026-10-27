@@ -46,9 +46,11 @@ public enum Savings {
     }
 
     /// `savingsTotals()`.
-    public static func totals(_ db: JadeDB) -> Totals {
+    /// native since 2026-10-27: the portfolio is the holdings' value in the BASE currency (each in its
+    /// listing's, converted with `live` or else the static table); one with no rate is left out.
+    public static func totals(_ db: JadeDB, fund: [String: Portfolio.Fundamentals] = [:], quotes: [String: Quote] = [:], live: [String: Double]? = nil) -> Totals {
         let o = db.rawObject
-        let pf = JadeDB.table(o, "holdings").reduce(0.0) { $0 + num($1["qty"]) * num($1["current_price"]) }
+        let pf = Invest.totals(db.holdings, Invest.Ctx(base: db.profile?.currency, live: live, fund: fund, quotes: quotes)).val
         let extra = JadeDB.table(o, "profiles").first.map { num($0["savings_extra"]) } ?? 0
         return Totals(bank: accounts(db).reduce(0) { $0 + $1.effective }, portfolio: pf, extra: extra)
     }

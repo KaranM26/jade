@@ -224,11 +224,15 @@ public enum PriceTargets {
     static func t(_ key: String, _ vars: [String: String] = [:]) -> String {
         vars.reduce(L10n.web(["cleanedOne": "pt.cleaned.one", "cleanedOther": "pt.cleaned.other"][key] ?? "pt." + key, english: templates[key]!)) { $0.replacingOccurrences(of: "{\($1.key)}", with: $1.value) }
     }
-    static func money(_ v: Double) -> String { "$" + JSNumber.toFixed(v, 2) }   // the web's INVCUR + toFixed(2)
+    /// native diverges since 2026-10-27: the web prints every target in "$"; here a price is in its
+    /// symbol's LISTING currency (`cur`, default USD, "$"), so a target and a quote are always the same unit.
+    /// Target text has no base to hand, so a shared symbol other than "$"-for-USD shows its code ("95.00 CAD"):
+    /// never ambiguous, at worst less pretty for a CAD user's own CAD target.
+    public static func money(_ v: Double, _ c: Invest.Cur = Invest.usd) -> String { Invest.money(v, c, base: "USD") }
 
     /// `ptClause`: the whole clause is one string, price inside — "fall to $95.00".
-    public static func clause(_ direction: String, _ price: Double) -> String {
-        t(direction == "below" ? "clauseBelow" : "clauseAbove", ["target": money(price)])
+    public static func clause(_ direction: String, _ price: Double, cur: Invest.Cur = Invest.usd) -> String {
+        t(direction == "below" ? "clauseBelow" : "clauseAbove", ["target": money(price, cur)])
     }
     /// "falls to" / "rises to", for a row title.
     public static func dirLabel(_ direction: String) -> String { t(direction == "below" ? "dirBelow" : "dirAbove") }
@@ -289,18 +293,18 @@ public enum PriceTargets {
         public let far: Bool
     }
     /// `ptDistanceHtml`: "$12.00 to go (-11.2%)", plus a warning past 50%.
-    public static func distance(symbol: String, price p: Double?, now: Double?) -> Distance {
+    public static func distance(symbol: String, price p: Double?, now: Double?, cur: Invest.Cur = Invest.usd) -> Distance {
         guard let now else { return Distance(kind: .noPrice, lines: [t("noPrice", ["sym": symbol])], far: false) }
         guard let p, p.isFinite, p > 0 else { return Distance(kind: .none, lines: [], far: false) }
         let pct = (p / now - 1) * 100, far = abs(pct) > farPct
-        var l = [t("toGo", ["amt": money(abs(p - now)), "pct": StockDetail.sPct(pct, 1)])]
-        if far { l.append(t("far", ["price": money(now)])) }
+        var l = [t("toGo", ["amt": money(abs(p - now), cur), "pct": StockDetail.sPct(pct, 1)])]
+        if far { l.append(t("far", ["price": money(now, cur)])) }
         return Distance(kind: .toGo, lines: l, far: far)
     }
-    public static func wrongSide(symbol: String, direction: String, price: Double, now: Double?) -> (warning: String, flip: String) {
+    public static func wrongSide(symbol: String, direction: String, price: Double, now: Double?, cur: Invest.Cur = Invest.usd) -> (warning: String, flip: String) {
         let other = direction == "above" ? "below" : "above"
-        return (t("wrongSide", ["sym": symbol, "clause": clause(direction, price), "price": now.map(money) ?? "$—"]),
-                t("flip", ["clause": clause(other, price)]))
+        return (t("wrongSide", ["sym": symbol, "clause": clause(direction, price, cur: cur), "price": now.map { money($0, cur) } ?? Invest.blank(cur)]),
+                t("flip", ["clause": clause(other, price, cur: cur)]))
     }
 
     /// `openTargetEditor`'s starting state: an existing target as stored; a new one 10% under the
@@ -334,15 +338,17 @@ public enum PriceTargets {
     }
     /// `ptSave`'s refusals, in its order: a price above zero (rounded to cents), two live targets
     /// per symbol at most, not already past, and the horizon clamped to the offered list.
-    public static func check(_ e: Draft, all: [PriceTarget], now: Double?) -> SaveCheck {
+    /// native diverges since 2026-10-27: only LIVE targets count toward the cap (an expired one watches
+    /// nothing); `at` is the clock in ms, `now` the symbol's price.
+    public static func check(_ e: Draft, all: [PriceTarget], now: Double?, at: Double = Date().timeIntervalSince1970 * 1000) -> SaveCheck {
         let price = jsRound(max(0, parsePrice(e.price) ?? 0) * 100) / 100
         guard price > 0 else { return .error(t("errPrice")) }
-        let others = forSymbol(all, e.symbol).filter { $0.firedAt == nil && $0.id != e.id }
+        let others = live(all, symbol: e.symbol, now: at).filter { $0.id != e.id }
         if others.count >= maxPerSymbol { return .error(t("cap", ["n": "\(maxPerSymbol)"])) }
         if let now, (e.direction == "above" && price <= now) || (e.direction == "below" && price >= now) { return .flip }
         return .ok(price: price, days: horizons.contains(e.days) ? e.days : defaultHorizon)
     }
-    public static func savedText(_ sym: String, _ price: Double) -> String { t("saved", ["sym": sym, "price": money(price)]) }
+    public static func savedText(_ sym: String, _ price: Double, cur: Invest.Cur = Invest.usd) -> String { t("saved", ["sym": sym, "price": money(price, cur)]) }
     public static func renewedText(_ sym: String, days: Int) -> String { t("renewed", ["sym": sym.uppercased(), "when": horizonLabel(days)]) }
     /// `ptCleanupOrphans`' toast.
     public static func cleanedText(_ n: Int, symbol: String) -> String {
@@ -357,17 +363,17 @@ public enum PriceTargets {
         public let kind: Kind
         public let text: String
     }
-    public static func marker(_ symbol: String, all: [PriceTarget], market: Bool, priceNow: Double?, checkedAt: Double?, now: Double) -> Marker? {
+    public static func marker(_ symbol: String, all: [PriceTarget], market: Bool, priceNow: Double?, checkedAt: Double?, now: Double, cur: Invest.Cur = Invest.usd) -> Marker? {
         let k = symbol.uppercased()
         if !market {
             // paused, not gone: the number stays, greyed
             guard let x = forSymbol(all, k).first(where: { $0.firedAt == nil }) else { return nil }
-            return Marker(kind: .paused, text: money(x.targetPrice ?? .nan))
+            return Marker(kind: .paused, text: money(x.targetPrice ?? .nan, cur))
         }
         if unacked(all).contains(where: { $0.key == k }) { return Marker(kind: .hit, text: "hit") }
         guard let x = live(all, symbol: k, now: now).first, let tp = x.targetPrice else { return nil }
         let gap = priceNow.map { " " + StockDetail.sPct((tp / $0 - 1) * 100, 0) } ?? ""
-        return Marker(kind: checkedAt == nil ? .muted : .live, text: money(tp) + gap)
+        return Marker(kind: checkedAt == nil ? .muted : .live, text: money(tp, cur) + gap)
     }
 
     /// Whether a card belongs on a module: its symbol is in scope, or it is in neither list (an
@@ -384,11 +390,12 @@ public enum PriceTargets {
         public let parts: [String]
         public let note: String
     }
-    public static func crossingCards(_ all: [PriceTarget], scope: [String]?, owned: Set<String>, priceNow: (String) -> Double?, now: Double) -> [CrossingCard] {
+    public static func crossingCards(_ all: [PriceTarget], scope: [String]?, owned: Set<String>, priceNow: (String) -> Double?, now: Double,
+                                     cur: (String) -> Invest.Cur = { _ in Invest.usd }) -> [CrossingCard] {
         unacked(all).filter { inScope($0.key, scope: scope, owned: owned) }.map { x in
-            let fp = x.firedPrice.flatMap { $0.isFinite ? $0 : nil }, cur = priceNow(x.key)
-            var parts = [t("crossedCard", ["clause": clause(x.direction, x.targetPrice ?? .nan), "price": fp.map(money) ?? "—"])]
-            if let cur, fp == nil || abs(cur - fp!) >= 0.005 { parts.append(t("nowAt", ["price": money(cur)])) }
+            let fp = x.firedPrice.flatMap { $0.isFinite ? $0 : nil }, now_ = priceNow(x.key), c = cur(x.key)
+            var parts = [t("crossedCard", ["clause": clause(x.direction, x.targetPrice ?? .nan, cur: c), "price": fp.map { money($0, c) } ?? "—"])]
+            if let now_, fp == nil || abs(now_ - fp!) >= 0.005 { parts.append(t("nowAt", ["price": money(now_, c)])) }
             if let f = x.firedAt { parts.append(when(ms(f) ?? 0, now: now)) }
             return CrossingCard(id: x.id, symbol: x.key, title: t("crossed", ["sym": x.key]), parts: parts, note: x.note)
         }
@@ -400,13 +407,14 @@ public enum PriceTargets {
         public let days: Int
     }
     public static func staleCards(_ all: [PriceTarget], seen: [String], scope: [String]?, owned: Set<String>, market: Bool,
-                                  priceNow: (String) -> Double?, now: Double) -> [StaleCard] {
+                                  priceNow: (String) -> Double?, now: Double, cur: (String) -> Invest.Cur = { _ in Invest.usd }) -> [StaleCard] {
         guard market else { return [] }
         return stale(all, seen: seen, now: now).filter { inScope($0.key, scope: scope, owned: owned) }.map { x in
             let days = horizonOf(x)
-            var body = t("staleBody", ["clause": clause(x.direction, x.targetPrice ?? .nan),
+            let c = cur(x.key)
+            var body = t("staleBody", ["clause": clause(x.direction, x.targetPrice ?? .nan, cur: c),
                                        "date": x.expiresAt.map { Insights.fmtDate(String($0.prefix(10))) } ?? "—"])
-            if let cur = priceNow(x.key) { body += " " + t("staleNow", ["price": money(cur)]) }
+            if let p = priceNow(x.key) { body += " " + t("staleNow", ["price": money(p, c)]) }
             return StaleCard(id: x.id, symbol: x.key, title: t("staleTitle", ["sym": x.key]), body: body, note: x.note,
                              keepLabel: t("staleKeep", ["when": horizonLabel(days)]), days: days)
         }
@@ -424,9 +432,9 @@ public enum PriceTargets {
         case live([DetailRow], canAdd: Bool)
         case none
     }
-    public static func detail(_ symbol: String, all: [PriceTarget], market: Bool, priceNow: Double?, checkedAt: Double?, now: Double) -> Detail {
+    public static func detail(_ symbol: String, all: [PriceTarget], market: Bool, priceNow: Double?, checkedAt: Double?, now: Double, cur: Invest.Cur = Invest.usd) -> Detail {
         let k = symbol.uppercased()
-        func title(_ x: PriceTarget) -> String { dirLabel(x.direction) + " " + money(x.targetPrice ?? .nan) }
+        func title(_ x: PriceTarget) -> String { dirLabel(x.direction) + " " + money(x.targetPrice ?? .nan, cur) }
         if !market {
             let mine = forSymbol(all, k).filter { $0.firedAt == nil }
             return mine.isEmpty ? .none : .paused(mine.map { DetailRow(id: $0.id, title: title($0), sub: "") })
@@ -435,7 +443,7 @@ public enum PriceTargets {
         if lv.isEmpty { return .empty(hint: all.isEmpty) }
         return .live(lv.map { x in
             let tp = x.targetPrice ?? .nan
-            let gap = priceNow.map { t("toGo", ["amt": money(abs(tp - $0)), "pct": StockDetail.sPct((tp / $0 - 1) * 100, 1)]) } ?? ""
+            let gap = priceNow.map { t("toGo", ["amt": money(abs(tp - $0), cur), "pct": StockDetail.sPct((tp / $0 - 1) * 100, 1)]) } ?? ""
             let chk = checkedAt.map { when($0, now: now) } ?? ""
             return DetailRow(id: x.id, title: title(x), sub: [gap, chk].filter { !$0.isEmpty }.joined(separator: " · "))
         }, canAdd: lv.count < maxPerSymbol)
@@ -450,10 +458,10 @@ public enum PriceTargets {
 
     /// `notifyCrossings`: several crossings in one sweep become ONE notification. `heldAt` is the
     /// clock time when quiet hours held the banner back (none natively until H4).
-    public static func notification(_ hits: [Hit], heldAt: String? = nil) -> (title: String, body: String)? {
+    public static func notification(_ hits: [Hit], heldAt: String? = nil, cur: (String) -> Invest.Cur = { _ in Invest.usd }) -> (title: String, body: String)? {
         guard let h = hits.first else { return nil }
-        let n = hits.count - 1
-        let v = ["sym": h.symbol, "price": money(h.price), "clause": clause(h.direction, h.target), "n": "\(n)", "time": heldAt ?? ""]
+        let n = hits.count - 1, c = cur(h.symbol)
+        let v = ["sym": h.symbol, "price": money(h.price, c), "clause": clause(h.direction, h.target, cur: c), "n": "\(n)", "time": heldAt ?? ""]
         let title = n > 0 ? t("crossedMore", v) : t("crossed", v)
         let body = t(heldAt != nil ? (n > 0 ? "crossedBodyHeldMore" : "crossedBodyHeld") : (n > 0 ? "crossedBodyMore" : "crossedBody"), v)
         return (title, body)
@@ -579,11 +587,17 @@ extension JadeDB {
         try patchingTargets([id: ["ack_at": JadeDB.isoNow(now)]]).db
     }
     /// `ptRenew`: another run of the target's OWN horizon, `created_at` moved with it.
-    public func renewingTarget(_ id: String, now: Date = Date()) throws -> (db: JadeDB, days: Int)? {
+    /// native diverges since 2026-10-27: with two OTHER live targets on the symbol a renewal would make
+    /// a third, so the db comes back unchanged with `refused` set to the cap sentence.
+    public func renewingTarget(_ id: String, now: Date = Date()) throws -> (db: JadeDB, days: Int, refused: String?)? {
         guard let x = priceTargets.first(where: { $0.id == id }) else { return nil }
+        let nowMs0 = (now.timeIntervalSince1970 * 1000).rounded()
+        if PriceTargets.live(priceTargets, symbol: x.key, now: nowMs0).filter({ $0.id != id }).count >= PriceTargets.maxPerSymbol {
+            return (self, PriceTargets.horizonOf(x), PriceTargets.t("cap", ["n": "\(PriceTargets.maxPerSymbol)"]))
+        }
         let days = PriceTargets.horizonOf(x), nowMs = (now.timeIntervalSince1970 * 1000).rounded()
         let r = try patchingTargets([id: ["expires_at": PriceTargets.iso(nowMs + Double(days) * PriceTargets.dayMs), "created_at": PriceTargets.iso(nowMs)]])
-        return (r.db, days)
+        return (r.db, days, nil)
     }
     /// `ptRemove`.
     public func removingTarget(_ id: String) throws -> JadeDB {

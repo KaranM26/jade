@@ -85,10 +85,12 @@ struct PulseTests {
         var usd = Portfolio.Fundamentals(type: "etf"); usd.listedCurrency = "USD"
         let hs = [Self.h("AAPL", 1, 300), Self.h("VWCE.DE", 1, 500), Self.h("CSPX.L", 1, 200), Self.h("MSFT", 1, 0)]
         let c = try #require(Pulse.currencies(hs, base: "EUR", fund: ["CSPX.L": usd]))
-        #expect(c.slices.map(\.code) == ["USD", "EUR"])
-        #expect(c.slices[0].symbols == ["AAPL", "CSPX.L"] && c.slices[0].pct == 50)
-        #expect(c.foreignPct == 50 && c.guessed == 2)
-        #expect(PulseCopy.currencyHeadline(c) == "50% is listed in currencies other than EUR, the one you spend in.")
+        // native diverges since 2026-10-27: the weights are in the BASE currency (static table: USD 0.92 EUR), so
+        // AAPL 300 USD = 276 and CSPX.L 200 USD = 184 against VWCE.DE 500 EUR: USD is 460 of 960, no longer half
+        #expect(c.slices.map(\.code) == ["EUR", "USD"])
+        #expect(c.slices[1].symbols == ["AAPL", "CSPX.L"] && abs(c.slices[1].pct - 460.0 / 960 * 100) < 1e-9)
+        #expect(abs(c.foreignPct - 460.0 / 960 * 100) < 1e-9 && c.guessed == 2)
+        #expect(PulseCopy.currencyHeadline(c) == "48% is listed in currencies other than EUR, the one you spend in.")
         #expect(PulseCopy.currencyBody(c) != nil)
         #expect(PulseCopy.currencyFootnote(c) == "Read from the ticker’s exchange for 2 holdings; a ticker with no exchange counts as US-listed.")
         #expect(Pulse.currencies([Self.h("X", 1, 0)], base: "EUR") == nil)
