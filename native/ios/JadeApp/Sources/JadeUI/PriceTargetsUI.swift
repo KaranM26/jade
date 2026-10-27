@@ -44,6 +44,7 @@ final class PriceAlerts {
     func reload() {
         guard let db = (try? DeviceStore.load()) ?? nil else { return }
         targets = db.priceTargets
+        MarketCache.shared.base = db.profile?.currency
         holdings = db.holdings
         owned = Set((db.holdings.map(\.key) + db.watchlist.map(\.key)))
         checked = Dictionary(uniqueKeysWithValues: Set(targets.map(\.key)).compactMap { s in prefs.checkedAt(s).map { (s, $0) } })
@@ -54,6 +55,12 @@ final class PriceAlerts {
     func checkedAt(_ s: String) -> Double? { checked[s.uppercased()] }
     func priceNow(_ s: String) -> Double? {
         PriceTargets.priceNow(s, quotes: market.quotes, series: market.series, holdings: holdings)
+    }
+    /// The currency a symbol's target and price are in: the listing's. A held symbol also has its stored marker.
+    func cur(_ s: String, quote: Quote? = nil) -> Invest.Cur {
+        let k = s.uppercased()
+        return Invest.currency(symbol: k, fund: enabled ? market.fund[k] : nil, quote: quote ?? market.quotes[k],
+                               stored: holdings.first { $0.key == k }?.listingCurrency)
     }
     func setRung(_ r: PriceTargets.Rung) { prefs.storedRung = r.rawValue; storedRung = r.rawValue }
     func dismissStale(_ id: String) { prefs.dismissStale(id); staleSeen = prefs.staleSeen }
@@ -67,25 +74,31 @@ final class PriceAlerts {
         reload()
         let live = targets, api = MarketAPI(client: bank.client)
         let quotes: @Sendable ([String]) async -> [String: Double]
+        let fresh = FreshQuotes()   // the whole Quote of each fetch, so a stale changePct never outlives its price
         #if DEBUG
         if MarketDemo.on {
             await market.ensure(live.map(\.key), api: api)
             // `-JadeDemoQuotePct 85`: quotes at 85% of the demo close, to make a target cross on the simulator
             let closes = market.series.compactMapValues { $0.last?.c }, pct = UserDefaults.standard.double(forKey: "JadeDemoQuotePct")
             let bump = pct > 0 ? pct / 100 : 1
-            quotes = { syms in Dictionary(uniqueKeysWithValues: syms.compactMap { s in closes[s].map { (s, $0 * bump) } }) }
-        } else { quotes = { (try? await api.quotes($0))?.mapValues(\.price) ?? [:] } }
+            quotes = { syms in let m = Dictionary(uniqueKeysWithValues: syms.compactMap { s in closes[s].map { (s, $0 * bump) } }); fresh.set(m.mapValues { Quote(price: $0) }); return m }
+        } else { quotes = { let q = (try? await api.quotes($0)) ?? [:]; fresh.set(q); return q.mapValues(\.price) } }
         #else
-        quotes = { (try? await api.quotes($0))?.mapValues(\.price) ?? [:] }
+        quotes = { let q = (try? await api.quotes($0)) ?? [:]; fresh.set(q); return q.mapValues(\.price) }
         #endif
         nonisolated(unsafe) let w = write   // only ever called back on the main actor
         let r = await PriceTargets.sweep(.init(now: now, targets: { live }, quotes: quotes,
             markFired: { h in await MainActor.run { w { try $0.markingFired([h]).db } } },
-            notify: { hits in await PriceNotifier.post(hits) }))
+            notify: { hits in
+                let got = fresh.get()
+                let c = await MainActor.run { Dictionary(hits.map { ($0.symbol, PriceAlerts.shared.cur($0.symbol, quote: got[$0.symbol])) }, uniquingKeysWith: { a, _ in a }) }
+                await PriceNotifier.post(hits, cur: c)
+            }))
         guard !r.checked.isEmpty else { return }
         prefs.setChecked(r.checked, at: now)
-        for (k, p) in r.quotes ?? [:] where market.quotes[k] == nil || market.quotes[k]!.price != p {
-            market.quotes[k] = Quote(price: p, change: nil, changePct: market.quotes[k]?.changePct, currency: nil, asOf: nil)
+        let got = fresh.get()
+        for (k, p) in r.quotes ?? [:] where market.quotes[k] == nil || market.quotes[k]! != got[k] {
+            market.quotes[k] = got[k] ?? Quote(price: p)   // the whole fresh Quote, never a new price on an old entry
         }
     }
 
@@ -95,6 +108,13 @@ final class PriceAlerts {
         guard enabled, !Demo.isOn, effectiveRung == .b, !PriceTargets.live(targets, now: now).isEmpty else { return }
         PriceAlertsBackground.schedule()
     }
+}
+
+/// The sweep's quotes, kept whole while its closure runs off the main actor.
+private final class FreshQuotes: @unchecked Sendable {
+    private let lock = NSLock(); private var q: [String: Quote] = [:]
+    func set(_ m: [String: Quote]) { lock.lock(); q.merge(m) { _, b in b }; lock.unlock() }
+    func get() -> [String: Quote] { lock.lock(); defer { lock.unlock() }; return q }
 }
 
 /// Rung B — `backgroundWake`: the same sweep with no UI, run by a Background App Refresh task.
@@ -147,14 +167,18 @@ enum PriceNotifier {
     }
     /// `notifyCrossings`: several crossings, one notification. With the app open iOS shows none
     /// (no foreground presentation), so the card is the whole of it — as the build plan wants.
-    static func post(_ hits: [PriceTargets.Hit]) async {
+    /// `cur`: each symbol's listing currency; the background wake has no market data, so it reads the
+    /// stored listing marker and the ticker's exchange.
+    static func post(_ hits: [PriceTargets.Hit], cur: [String: Invest.Cur]? = nil) async {
         guard !Demo.isOn, NudgePrefs().master, PriceTargetPrefs().alertsOn, await permission() == .granted, let h = hits.first else { return }
         // Quiet hours defer the BANNER, not the crossing: a held alert names the clock time it
         // happened, because "AAPL reached 214.30" at 08:00 reads as "just now".
         let soon = (Date().timeIntervalSince1970 * 1000).rounded() + 1200
         let at = NudgePrefs().quiet.apply(soon, calendar: .current), held = at > soon + 60_000
         let time = Date(timeIntervalSince1970: (h.at > 0 ? h.at : soon) / 1000).formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
-        guard let m = PriceTargets.notification(hits, heldAt: held ? time : nil) else { return }
+        let stored = Dictionary(((try? DeviceStore.load()) ?? nil)?.holdings.compactMap { h in h.listingCurrency.map { (h.key, $0) } } ?? [], uniquingKeysWith: { a, _ in a })
+        let of: (String) -> Invest.Cur = { s in cur?[s] ?? Invest.currency(symbol: s, fund: nil, quote: nil, stored: stored[s.uppercased()]) }
+        guard let m = PriceTargets.notification(hits, heldAt: held ? time : nil, cur: of) else { return }
         let c = UNMutableNotificationContent()
         c.title = m.title; c.body = m.body; c.sound = .default; c.threadIdentifier = "jade-price-alerts"
         let id = "jade-pt-" + hits.map(\.id).joined(separator: "-")
@@ -172,7 +196,7 @@ struct PriceTargetMarker: View {
     private var alerts: PriceAlerts { .shared }
     var body: some View {
         if let m = PriceTargets.marker(symbol, all: alerts.targets, market: alerts.enabled, priceNow: alerts.priceNow(symbol),
-                                       checkedAt: alerts.checkedAt(symbol), now: alerts.now) {
+                                       checkedAt: alerts.checkedAt(symbol), now: alerts.now, cur: alerts.cur(symbol)) {
             Label(m.text, systemImage: m.kind == .hit ? "checkmark.circle.fill" : "scope")
                 .labelStyle(.titleAndIcon)
                 .font(.jade(size: 11, weight: .semibold)).monospacedDigit()
@@ -198,9 +222,9 @@ struct PriceTargetCards: View {
     private var alerts: PriceAlerts { .shared }
 
     var body: some View {
-        let cross = PriceTargets.crossingCards(alerts.targets, scope: scope, owned: alerts.owned, priceNow: alerts.priceNow, now: alerts.now)
+        let cross = PriceTargets.crossingCards(alerts.targets, scope: scope, owned: alerts.owned, priceNow: alerts.priceNow, now: alerts.now, cur: { alerts.cur($0) })
         let stale = PriceTargets.staleCards(alerts.targets, seen: alerts.staleSeen, scope: scope, owned: alerts.owned,
-                                            market: alerts.enabled, priceNow: alerts.priceNow, now: alerts.now)
+                                            market: alerts.enabled, priceNow: alerts.priceNow, now: alerts.now, cur: { alerts.cur($0) })
         if !cross.isEmpty || !stale.isEmpty || note != nil {
             Section {
                 ForEach(cross) { c in crossing(c) }
@@ -245,8 +269,9 @@ struct PriceTargetCards: View {
                 Button { _ = write { try $0.removingTarget(c.id) }; alerts.reload(); note = String(localized: "Alert removed.") } label: { Text("Let it go").frame(maxWidth: .infinity) }
                     .buttonStyle(.bordered)
                 Button {
-                    var days = c.days
-                    _ = write { db in guard let r = try db.renewingTarget(c.id) else { return db }; days = r.days; return r.db }
+                    var days = c.days, refused: String?
+                    _ = write { db in guard let r = try db.renewingTarget(c.id) else { return db }; days = r.days; refused = r.refused; return r.db }
+                    if let refused { note = refused; return }   // a third live alert is not allowed; the card stays
                     alerts.dismissStale(c.id); alerts.reload()
                     note = PriceTargets.renewedText(c.symbol, days: days)
                 } label: { Text(c.keepLabel).frame(maxWidth: .infinity) }
@@ -270,7 +295,7 @@ struct PriceTargetSection: View {
 
     var body: some View {
         switch PriceTargets.detail(symbol, all: alerts.targets, market: alerts.enabled, priceNow: alerts.priceNow(symbol),
-                                   checkedAt: alerts.checkedAt(symbol), now: alerts.now) {
+                                   checkedAt: alerts.checkedAt(symbol), now: alerts.now, cur: alerts.cur(symbol)) {
         case .none: EmptyView()
         case .paused(let rows):
             Section {
@@ -324,8 +349,8 @@ struct TargetEditorSheet: View {
     private var market: MarketCache { MarketCache.shared }
 
     var body: some View {
-        let now = alerts.priceNow(draft.symbol)
-        let dist = PriceTargets.distance(symbol: draft.symbol, price: PriceTargets.parsePrice(draft.price), now: now)
+        let now = alerts.priceNow(draft.symbol), cur = alerts.cur(draft.symbol)
+        let dist = PriceTargets.distance(symbol: draft.symbol, price: PriceTargets.parsePrice(draft.price), now: now, cur: cur)
         Form {
             Group {
                 Section {
@@ -334,7 +359,7 @@ struct TargetEditorSheet: View {
                     }
                     .pickerStyle(.segmented)
                     if flip, let p = PriceTargets.parsePrice(draft.price) {
-                        let w = PriceTargets.wrongSide(symbol: draft.symbol, direction: draft.direction, price: p, now: now)
+                        let w = PriceTargets.wrongSide(symbol: draft.symbol, direction: draft.direction, price: p, now: now, cur: cur)
                         VStack(alignment: .leading, spacing: 8) {
                             Text(w.warning).font(.jade(size: 12.5)).foregroundStyle(Jade.warn)
                             Button(w.flip) { draft.direction = draft.direction == "above" ? "below" : "above"; flip = false; err = nil }
@@ -356,7 +381,7 @@ struct TargetEditorSheet: View {
                         }
                         .font(.jade(size: 12.5))
                     }
-                } header: { Text("Target price (\(invCur))") }
+                } header: { Text("Target price (\(Invest.label(cur)))") }
                 Section("Note") {
                     TextField("Why this number? (optional)", text: Binding(get: { draft.note }, set: { draft.note = String($0.prefix(200)) }))
                 }
@@ -564,7 +589,7 @@ struct PriceAlertsSettingsScreen: View {
                     ForEach(alerts.targets.enumerated().sorted { ($0.element.createdAt ?? "") != ($1.element.createdAt ?? "") ? ($0.element.createdAt ?? "") > ($1.element.createdAt ?? "") : $0.offset < $1.offset }.map(\.element)) { x in
                         Button { detail = StockSymbol(symbol: x.key) } label: {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("\(x.key) · \(PriceTargets.dirLabel(x.direction)) \(invCur)\(JSNumber.toFixed(x.targetPrice ?? .nan, 2))").font(.jade(size: 15)).foregroundStyle(Jade.ink)
+                                Text("\(x.key) · \(PriceTargets.dirLabel(x.direction)) \(PriceTargets.money(x.targetPrice ?? .nan, alerts.cur(x.key)))").font(.jade(size: 15)).foregroundStyle(Jade.ink)
                                 Text(PriceTargets.stateLine(x, now: alerts.now)).font(.jade(size: 12)).foregroundStyle(Jade.ink3)
                             }
                         }

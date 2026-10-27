@@ -115,6 +115,16 @@
     "%@ %@": {
       "shouldTranslate": false
     },
+    "%@ %@ on what you paid.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ gegenüber deinem Kaufpreis."
+          }
+        }
+      }
+    },
     "%@ %@ percent": {
       "localizations": {
         "de": {
@@ -143,22 +153,6 @@
           "stringUnit": {
             "state": "new",
             "value": "%1$@ %2$@ · Private, local-first budgeting."
-          }
-        }
-      }
-    },
-    "%@ %@%@ on what you paid.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ %2$@%3$@ gegenüber deinem Kaufpreis."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@ %2$@%3$@ on what you paid."
           }
         }
       }
@@ -1104,18 +1098,12 @@
     "%@ · %@%lld": {
       "shouldTranslate": false
     },
-    "%@ × %@%@ · paid %@%@%@": {
+    "%@ × %@ · paid %@%@": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ × %2$@%3$@ · bezahlt %4$@%5$@%6$@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@ × %2$@%3$@ · paid %4$@%5$@%6$@"
+            "value": "%@ × %@ · bezahlt %@%@"
           }
         }
       }
@@ -1350,6 +1338,16 @@
           "stringUnit": {
             "state": "new",
             "value": "%1$lld from other %2$@ users' shop names"
+          }
+        }
+      }
+    },
+    "%lld holdings not included: no rate for %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Positionen nicht enthalten: kein Kurs für %@."
           }
         }
       }
@@ -1609,6 +1607,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Noch 1 Tag. Erneuern dauert etwa eine Minute."
+          }
+        }
+      }
+    },
+    "1 holding not included: no rate for %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Position nicht enthalten: kein Kurs für %@."
           }
         }
       }
@@ -5455,6 +5463,16 @@
         }
       }
     },
+    "In %@ at today’s rate; currency moves since you bought are not included.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In %@ zum heutigen Kurs; Währungsschwankungen seit dem Kauf sind nicht enthalten."
+          }
+        }
+      }
+    },
     "In %@, the portfolio value is just the price of each holding multiplied by how many units you own, added up. Nothing is predicted and nothing is recommended — it is arithmetic on numbers you entered and prices we look up.": {
       "localizations": {
         "de": {
@@ -8093,18 +8111,12 @@
         }
       }
     },
-    "Portfolio value over the last 90 days, now %@%@ against %@%@ paid": {
+    "Portfolio value over the last 90 days, now %@ against %@ paid": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Portfoliowert der letzten 90 Tage, jetzt %1$@%2$@ bei %3$@%4$@ bezahlt"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Portfolio value over the last 90 days, now %1$@%2$@ against %3$@%4$@ paid"
+            "value": "Portfoliowert der letzten 90 Tage, jetzt %@ bei %@ bezahlt"
           }
         }
       }
@@ -8189,18 +8201,12 @@
         }
       }
     },
-    "Price over the last 3 months, from %@%@ to %@%@": {
+    "Price over the last 3 months, from %@ to %@": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kurs der letzten 3 Monate, von %1$@%2$@ auf %3$@%4$@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Price over the last 3 months, from %1$@%2$@ to %3$@%4$@"
+            "value": "Kurs der letzten 3 Monate, von %@ auf %@"
           }
         }
       }
@@ -8221,6 +8227,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kurse und Fundamentaldaten können verzögert sein und dienen nur zur Information, keine Anlageberatung."
+          }
+        }
+      }
+    },
+    "Prices as of %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurse von %@"
           }
         }
       }
@@ -11288,6 +11304,16 @@
         }
       }
     },
+    "Updated %lld of %lld prices.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld von %lld Kursen aktualisiert."
+          }
+        }
+      }
+    },
     "Updating…": {
       "localizations": {
         "de": {
@@ -11654,18 +11680,12 @@
         }
       }
     },
-    "What you paid: %@%@": {
+    "What you paid: %@": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Was du bezahlt hast: %1$@%2$@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "What you paid: %1$@%2$@"
+            "value": "Was du bezahlt hast: %@"
           }
         }
       }

@@ -177,9 +177,9 @@ public enum Demo {
         // VWCE carries a confirmed buy date over a year back (the annualised line); AAPL is unconfirmed
         let holdings: [[String: Any]] = [
             ["id": uid(), "user_id": u, "symbol": "VWCE", "name": "Vanguard FTSE All-World", "qty": 12, "buy_price": 105.2,
-             "current_price": 118.4, "currency": "EUR", "buy_date": plusDays(-575), "buy_date_confirmed": true, "created_at": iso(plusDays(-190))],
+             "current_price": 118.4, "currency": "EUR", "currency_src": "listing", "buy_date": plusDays(-575), "buy_date_confirmed": true, "created_at": iso(plusDays(-190))],
             ["id": uid(), "user_id": u, "symbol": "AAPL", "name": "Apple Inc.", "qty": 5, "buy_price": 180, "current_price": 212.5,
-             "currency": "EUR", "buy_date": NSNull(), "buy_date_confirmed": false, "created_at": iso(plusDays(-160))],
+             "currency": "USD", "currency_src": "listing", "buy_date": NSNull(), "buy_date_confirmed": false, "created_at": iso(plusDays(-160))],
         ]
         let banks: [[String: Any]] = [
             ["id": uid(), "user_id": u, "session_id": "demo", "account_uid": "demo-acc-1", "bank_name": "Erste Bank", "bank_country": "AT",
@@ -260,7 +260,9 @@ public enum Demo {
         case "quotes":
             let mp: [String: (Double, Double)] = ["VWCE": (119.40, 0.72), "AAPL": (214.30, 0.66), "VUSA": (98.55, 0.41), "NVDA": (131.20, -1.10)]
             var q: [String: Any] = [:]
-            for k in syms { if let p = mp[k] { q[k] = ["price": p.0, "changePct": p.1, "currency": "EUR"] } }
+            // each in its own listing's currency (as the fundamentals below say): the two ETFs in euros, the two stocks in dollars
+            let cc = ["VWCE": "EUR", "VUSA": "EUR", "AAPL": "USD", "NVDA": "USD"]
+            for k in syms { if let p = mp[k] { q[k] = ["price": p.0, "changePct": p.1, "currency": cc[k] ?? "EUR"] } }
             return ["quotes": q]
         case "market":
             let op = body["op"] as? String ?? "history"

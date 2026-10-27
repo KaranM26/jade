@@ -11,11 +11,13 @@ struct SavingsTests {
         return try! JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! [String: Any]
     }
     static var names: [String] { (raw["scenarios"] as! [[String: Any]]).map { $0["name"] as! String } }
+    /// native diverges since 2026-10-27: the portfolio is in the base currency, and a row with no symbol and no
+    /// currency would be read as a USD guess. The fixture is an all-EUR book, so its rows say so (and carry the id every stored row has); the numbers stay the web's.
     static func db(_ s: [String: Any]) throws -> JadeDB {
         var p = s["profile"] as! [String: Any]
         p["invest_goal"] = 0; p["cycle_day"] = 1
         return try JadeDB(plaintext: JSONSerialization.data(withJSONObject: [
-            "profiles": [p], "transactions": [], "bank_connections": s["banks"] ?? [], "holdings": s["holdings"] ?? []]))
+            "profiles": [p], "transactions": [], "bank_connections": s["banks"] ?? [], "holdings": ((s["holdings"] as? [[String: Any]]) ?? []).enumerated().map { $1.merging(["id": "h\($0)", "currency": "EUR", "currency_src": "listing"]) { a, _ in a } }]))
     }
     /// "€46,585" / "€-7,755" → the number
     static func euros(_ s: Any?) -> Double { Double((s as! String).filter { $0.isNumber || $0 == "-" || $0 == "." })! }

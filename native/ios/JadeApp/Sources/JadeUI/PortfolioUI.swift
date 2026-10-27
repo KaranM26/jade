@@ -11,11 +11,18 @@ extension CalendarDay {
     var localDate: Date { Calendar.current.date(from: DateComponents(year: year, month: month, day: day)) ?? Date() }
 }
 
-/// The web's `INVCUR`: the investment module prices in dollars, whatever the app's currency.
-let invCur = "$"
-/// "+$121.50" / "−$393.00": the web prints "$-393.00"; the sign goes before the currency here.
-func signedMoney(_ v: Double, _ digits: Int) -> String { (v >= 0 ? "+" : "−") + invCur + JSNumber.toFixed(abs(v), digits) }
+// The web's `INVCUR` ("$" for every holding) is gone: figures per holding are in the listing's currency,
+// totals in the base currency (`Invest`, in JadeCore).
 func signedPct(_ v: Double) -> String { (v >= 0 ? "+" : "−") + JSNumber.toFixed(abs(v), 1) + "%" }
+
+/// "Prices as of 16:40" today, "Prices as of Oct 21" before: the OLDEST stamp among the quotes shown.
+/// nil when none carries one (a stored `current_price` has no time, and none is invented).
+func pricesAsOf(_ qs: [Quote]) -> String? {
+    guard let o = Quote.oldestAsOf(qs) else { return nil }
+    let when = o.hasTime && Calendar.current.isDateInToday(o.date) ? o.date.formatted(date: .omitted, time: .shortened)
+                                                                 : shortDay(CalendarDay.today(o.date))
+    return String(localized: "Prices as of \(when)")
+}
 
 /// `MARKET_SERIES` / `MARKET_FUND`: market data cached for the session, in memory only, as on
 /// the web. Live data is Max (`marketEnabled()`); a gate from the server stops asking until relaunch.
@@ -38,8 +45,25 @@ final class MarketCache {
 
     static var enabled: Bool { Modules.phoneTier == "max" }
 
+    /// A symbol's currency from what this session knows (quote, market record), else `stored` (a trusted listing marker), else the ticker.
+    func cur(_ symbol: String, stored: String? = nil) -> Invest.Cur {
+        let k = symbol.uppercased()
+        return Invest.currency(symbol: k, fund: Self.enabled ? fund[k] : nil, quote: quotes[k], stored: stored)
+    }
+    func cur(_ h: Holding) -> Invest.Cur { cur(h.symbol, stored: h.listingCurrency) }
+    /// The user's profile currency, kept fresh by `PriceAlerts.reload()`: a shared symbol ("$", "kr") away from it is shown as the code.
+    var base: String?
+    func money(_ v: Double, _ c: Invest.Cur, digits: Int = 2) -> String { Invest.money(v, c, digits: digits, base: base) }
+    func signed(_ v: Double, _ c: Invest.Cur, digits: Int = 2) -> String { Invest.signed(v, c, digits: digits, base: base) }
+    func axis(_ v: Double, _ c: Invest.Cur) -> String { Invest.axis(v, c, base: base) }
+    /// The context every base-currency total reads.
+    func ctx(base: String?, live: [String: Double]?) -> Invest.Ctx {
+        Invest.Ctx(base: base, live: live, fund: Self.enabled ? fund : [:], quotes: quotes)
+    }
+
     /// `ensureMarketHistory` + `ensureMarketFundamentals`: only symbols not yet settled. A failed
-    /// call leaves them unmarked so a later visit retries; a symbol with no data is cached empty.
+    /// call leaves them unmarked so a later visit retries; a symbol the server omitted stays unmarked too (retried).
+    private var inPounds = Set<String>()
     func ensure(_ symbols: [String], api: MarketAPI, prices: [String: Double] = [:]) async {
         guard Self.enabled, !gated else { return }
         #if DEBUG
@@ -53,6 +77,10 @@ final class MarketCache {
             if !wantS.isEmpty { for (k, v) in try await api.history(wantS) { series[k] = v } }
             if !wantF.isEmpty { for (k, v) in try await api.fundamentals(wantF) { fund[k] = v } }
         } catch CloudError.gate { gated = true } catch {}
+        // a pence listing's closes are pence: put them in pounds once, whichever of the two arrived first
+        for k in MarketAPI.symbols(symbols) where fund[k]?.pence == true && !inPounds.contains(k) {
+            if let s = series[k] { series[k] = Invest.pounds(s); inPounds.insert(k) }
+        }
     }
 
     #if DEBUG
@@ -83,6 +111,8 @@ struct PortfolioScreen: View {
     let write: ((JadeDB) throws -> JadeDB) -> Bool
     @State private var holdings: [Holding] = []
     @State private var baseCurrency: String?
+    /// The ECB map if this run already holds it (it is fetched only when a foreign transaction needs it), else nil: the static table.
+    @State private var live: [String: Double]?
     @State private var editing: HoldingTarget?
     @State private var divOpen = true
     @State private var refreshing = false
@@ -101,24 +131,24 @@ struct PortfolioScreen: View {
     }
 
     var body: some View {
-        let tot = Portfolio.totals(holdings)
+        let x = market.ctx(base: baseCurrency, live: live), tot = Invest.totals(holdings, x)
         List {
             GroupHeaderRow()
             Group {
-                Section { hero(tot) }
+                Section { hero(tot, x) }
                 PriceTargetCards(scope: holdings.map(\.key), write: write) { sym in
                     editing = HoldingTarget(holding: holdings.first { $0.key == sym }, detail: sym, read: true)
                 }
-                if MarketCache.enabled, let ser = Portfolio.series(holdings, history: market.series) {
-                    Section { valueLine(ser, cost: tot.cost) }
+                if MarketCache.enabled, let ser = Portfolio.series(holdings, history: market.series, today: today, ctx: x) {
+                    Section { valueLine(ser, cost: tot.cost, x) }
                 }
-                if let bars = Portfolio.returnBars(holdings) { Section { returnBars(bars) } }
+                if let bars = Portfolio.returnBars(holdings, ctx: x) { Section { returnBars(bars) } }
                 // G5: the local cards that replaced Portfolio Pulse — Plus, nothing leaves the phone
-                if let c = Pulse.concentration(holdings, fund: MarketCache.enabled ? market.fund : [:]) { Section { concentration(c) } }
-                if let c = Pulse.currencies(holdings, base: baseCurrency, fund: MarketCache.enabled ? market.fund : [:]) { Section { currencies(c) } }
+                if let c = Pulse.concentration(holdings, fund: MarketCache.enabled ? market.fund : [:], ctx: x) { Section { concentration(c, x.baseCur) } }
+                if let c = Pulse.currencies(holdings, base: baseCurrency, fund: MarketCache.enabled ? market.fund : [:], quotes: market.quotes, live: live) { Section { currencies(c, x.baseCur) } }
                 if MarketCache.enabled, holdings.count >= 2 {
-                    let sp = Portfolio.sectorSplit(holdings, fund: market.fund)
-                    if !sp.buckets.isEmpty { Section { diversification(sp) } }
+                    let sp = Portfolio.sectorSplit(holdings, fund: market.fund, ctx: x)
+                    if !sp.buckets.isEmpty { Section { diversification(sp, x) } }
                 }
                 Section {
                     if holdings.isEmpty {
@@ -152,7 +182,7 @@ struct PortfolioScreen: View {
         .jadeList()
         .tint(Jade.accent)
         .navigationTitle("Portfolio")
-        .task(id: revision) { load(); await market.ensure(holdings.map(\.symbol), api: api, prices: prices) }
+        .task(id: revision) { load(); live = await FXRates.shared.current(); await market.ensure(holdings.map(\.symbol), api: api, prices: prices); backfillListing() }
         .sheet(item: $editing) { t in
             NavigationStack {
                 if let sym = t.detail {
@@ -174,8 +204,8 @@ struct PortfolioScreen: View {
 
     // MARK: Hero
 
-    func hero(_ t: Portfolio.Totals) -> some View {
-        let up = t.pl >= 0
+    func hero(_ t: Invest.BaseTotals, _ x: Invest.Ctx) -> some View {
+        let up = t.pl >= 0, b = x.baseCur
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text("PORTFOLIO VALUE").font(.jade(size: 12, weight: .semibold)).kerning(0.8).foregroundStyle(Jade.ink3)
@@ -185,14 +215,16 @@ struct PortfolioScreen: View {
                         .padding(.horizontal, 8).padding(.vertical, 3).background(up ? Jade.positive : Jade.negative, in: Capsule())
                 }
             }
-            Text(invCur + JSNumber.toFixed(t.val, 0)).font(.jade(size: 44, weight: .bold)).monospacedDigit().foregroundStyle(Jade.ink)
+            Text(Invest.money(t.val, b, digits: 0)).font(.jade(size: 44, weight: .bold)).monospacedDigit().foregroundStyle(Jade.ink)
             Text(holdings.isEmpty ? String(localized: "add your first holding below") : "tracking \(holdings.count) holding\(holdings.count == 1 ? "" : "s")")
                 .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
             if !holdings.isEmpty {
-                StatStrip(cells: [StatCell(label: String(localized: "Invested"), value: invCur + JSNumber.toFixed(t.cost, 0)),
-                                  StatCell(label: String(localized: "Value"), value: invCur + JSNumber.toFixed(t.val, 0)),
-                                  StatCell(label: "P / L", value: signedMoney(t.pl, 0), tint: up ? Jade.positive : Jade.negative),
+                StatStrip(cells: [StatCell(label: String(localized: "Invested"), value: Invest.money(t.cost, b, digits: 0)),
+                                  StatCell(label: String(localized: "Value"), value: Invest.money(t.val, b, digits: 0)),
+                                  StatCell(label: "P / L", value: Invest.signed(t.pl, b, digits: 0), tint: up ? Jade.positive : Jade.negative),
                                   StatCell(label: String(localized: "Holdings"), value: "\(holdings.count)")]).padding(.top, 8)
+                if let n = Invest.mixedFootnote(t, base: x.base) { Text(n).font(.jade(size: 11)).foregroundStyle(Jade.ink3).fixedSize(horizontal: false, vertical: true) }
+                if let n = Invest.excludedLine(t) { Text(n).font(.jade(size: 11)).foregroundStyle(Jade.warn).fixedSize(horizontal: false, vertical: true) }
             }
         }
         .padding(.vertical, 6)
@@ -201,8 +233,8 @@ struct PortfolioScreen: View {
 
     // MARK: Value over time
 
-    func valueLine(_ s: (dates: [String], vals: [Double]), cost: Double) -> some View {
-        let now = s.vals.last!, pl = now - cost, up = now >= cost
+    func valueLine(_ s: (dates: [String], vals: [Double]), cost: Double, _ x: Invest.Ctx) -> some View {
+        let now = s.vals.last!, pl = now - cost, up = now >= cost, b = x.baseCur
         let col = up ? Jade.positive : Jade.negative
         let pts = zip(s.dates, s.vals).compactMap { d, v in CalendarDay(iso: d).map { (date: $0.localDate, v: v) } }
         // Chart.js scales to the data and the cost line; an AreaMark alone would pull the axis to zero
@@ -210,8 +242,12 @@ struct PortfolioScreen: View {
         let lo = lo0 - pad, hi = hi0 + pad
         return VStack(alignment: .leading, spacing: 8) {
             Text("Value over time").font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
-            Text("\(pl >= 0 ? "Up" : "Down") \(invCur)\(JSNumber.toFixed(abs(pl), 0)) on what you paid.")
+            Text("\(pl >= 0 ? "Up" : "Down") \(Invest.money(abs(pl), b, digits: 0)) on what you paid.")
                 .font(.jade(size: 13, weight: .semibold)).foregroundStyle(col)
+            // only quotes whose price IS the holding's shown price; a stored price has no time to show
+            if let a = pricesAsOf(holdings.compactMap { h in market.quotes[h.key].flatMap { $0.price == h.currentPrice ? $0 : nil } }) {
+                Text(a).font(.jade(size: 11)).foregroundStyle(Jade.ink3)
+            }
             Chart {
                 ForEach(pts, id: \.date) { p in
                     AreaMark(x: .value(String(localized: "Day"), p.date), yStart: .value(String(localized: "Floor"), lo), yEnd: .value(String(localized: "Value"), p.v)).foregroundStyle(col.opacity(0.13)).interpolationMethod(.catmullRom)
@@ -222,12 +258,12 @@ struct PortfolioScreen: View {
             .chartYScale(domain: lo...hi)
             .chartXAxis { AxisMarks(values: .automatic(desiredCount: 4)) { _ in AxisValueLabel(format: .dateTime.day().month(.abbreviated)) } }
             .chartYAxis { AxisMarks(values: .automatic(desiredCount: 5)) { v in
-                AxisGridLine(); AxisValueLabel { if let d = v.as(Double.self) { Text(invCur + JSNumber.string(d)) } }
+                AxisGridLine(); AxisValueLabel { if let d = v.as(Double.self) { Text(Invest.axis(d, b)) } }
             } }
             .frame(height: 150)
             .drawOn()
-            .accessibilityLabel("Portfolio value over the last 90 days, now \(invCur)\(JSNumber.toFixed(now, 0)) against \(invCur)\(JSNumber.toFixed(cost, 0)) paid")
-            Label { Text("What you paid: \(invCur)\(JSNumber.toFixed(cost, 0))") } icon: {
+            .accessibilityLabel("Portfolio value over the last 90 days, now \(Invest.money(now, b, digits: 0)) against \(Invest.money(cost, b, digits: 0)) paid")
+            Label { Text("What you paid: \(Invest.money(cost, b, digits: 0))") } icon: {
                 Rectangle().fill(Jade.ink3).frame(width: 12, height: 1.5)
             }.font(.jade(size: 11)).foregroundStyle(Jade.ink2)
             Text("Last 90 days, valuing the holdings you have today. Not a record of past trades.")
@@ -273,7 +309,7 @@ struct PortfolioScreen: View {
 
     // MARK: Concentration and currency (G5)
 
-    func shareBar(_ label: String, _ pct: Double, _ value: Double, _ col: Color) -> some View {
+    func shareBar(_ label: String, _ pct: Double, _ value: Double, _ col: Color, _ b: Invest.Cur) -> some View {
         HStack(spacing: 8) {
             Text(label).font(.jade(size: 12, weight: .semibold)).foregroundStyle(Jade.ink).frame(width: 58, alignment: .leading).lineLimit(1)
             GeometryReader { g in
@@ -285,21 +321,21 @@ struct PortfolioScreen: View {
             }
             .frame(height: 16)
             Text("\(JSNumber.toFixed(pct, 0))%").font(.jade(size: 12, weight: .semibold)).monospacedDigit().foregroundStyle(Jade.ink).frame(width: 40, alignment: .trailing)
-            Text("\(invCur)\(JSNumber.toFixed(value, 0))").font(.jade(size: 11)).monospacedDigit().foregroundStyle(Jade.ink3).frame(width: 62, alignment: .trailing)
+            Text(Invest.money(value, b, digits: 0)).font(.jade(size: 11)).monospacedDigit().foregroundStyle(Jade.ink3).frame(width: 62, alignment: .trailing)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(label) \(JSNumber.toFixed(pct, 0)) percent")
     }
 
-    func concentration(_ c: Pulse.Concentration) -> some View {
+    func concentration(_ c: Pulse.Concentration, _ b: Invest.Cur) -> some View {
         let shown = Array(c.shares.prefix(5)), rest = c.shares.dropFirst(5)
         return VStack(alignment: .leading, spacing: 8) {
             Text("How concentrated").font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
             Text(PulseCopy.concentrationHeadline(c)).font(.jade(size: 13, weight: .semibold)).foregroundStyle(Jade.ink)
             VStack(spacing: 7) {
-                ForEach(shown) { s in shareBar(s.symbol, s.pct, s.value, s.fund == true ? Jade.categoryColors["other"]! : Jade.accent) }
+                ForEach(shown) { s in shareBar(s.symbol, s.pct, s.value, s.fund == true ? Jade.categoryColors["other"]! : Jade.accent, b) }
                 if !rest.isEmpty {
-                    shareBar("\(rest.count) more", rest.reduce(0) { $0 + $1.pct }, rest.reduce(0) { $0 + $1.value }, Jade.ink3)
+                    shareBar("\(rest.count) more", rest.reduce(0) { $0 + $1.pct }, rest.reduce(0) { $0 + $1.value }, Jade.ink3, b)
                 }
             }
             Text(PulseCopy.concentrationBody(c)).font(.jade(size: 12)).foregroundStyle(Jade.ink2).fixedSize(horizontal: false, vertical: true)
@@ -308,13 +344,13 @@ struct PortfolioScreen: View {
         .padding(.vertical, 6)
     }
 
-    func currencies(_ c: Pulse.Currencies) -> some View {
+    func currencies(_ c: Pulse.Currencies, _ b: Invest.Cur) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Which currencies").font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
             Text(PulseCopy.currencyHeadline(c)).font(.jade(size: 13, weight: .semibold)).foregroundStyle(Jade.ink)
                 .fixedSize(horizontal: false, vertical: true)
             VStack(spacing: 7) {
-                ForEach(c.slices) { s in shareBar(s.code, s.pct, s.value, s.code == c.base ? Jade.accent : Jade.categoryColors["travel"]!) }
+                ForEach(c.slices) { s in shareBar(s.code, s.pct, s.value, s.code == c.base ? Jade.accent : Jade.categoryColors["travel"]!, b) }
             }
             if let b = PulseCopy.currencyBody(c) {
                 Text(b).font(.jade(size: 12)).foregroundStyle(Jade.ink2).fixedSize(horizontal: false, vertical: true)
@@ -338,8 +374,8 @@ struct PortfolioScreen: View {
         }
     }
 
-    func diversification(_ sp: Portfolio.Split) -> some View {
-        let top = sp.buckets[0]
+    func diversification(_ sp: Portfolio.Split, _ x: Invest.Ctx) -> some View {
+        let top = sp.buckets[0], bc = x.baseCur
         return VStack(alignment: .leading, spacing: 10) {
             Button { withAnimation(.snappy) { divOpen.toggle() } } label: {
                 HStack {
@@ -365,7 +401,7 @@ struct PortfolioScreen: View {
                                 Text(b.label).font(.jade(size: 12)).foregroundStyle(Jade.ink).lineLimit(1)
                                 Spacer(minLength: 4)
                                 Text("\(JSNumber.toFixed(b.pct, 0))%").font(.jade(size: 12, weight: .semibold)).monospacedDigit().foregroundStyle(Jade.ink)
-                                Text("· \(invCur)\(JSNumber.toFixed(b.value, 0))").font(.jade(size: 11)).monospacedDigit().foregroundStyle(Jade.ink3)
+                                Text("· \(Invest.money(b.value, bc, digits: 0))").font(.jade(size: 11)).monospacedDigit().foregroundStyle(Jade.ink3)
                             }
                             .accessibilityElement(children: .combine)
                         }
@@ -383,7 +419,7 @@ struct PortfolioScreen: View {
     // MARK: Rows
 
     func row(_ h: Holding) -> some View {
-        let c = Portfolio.calc(h), up = c.pl >= 0
+        let c = Portfolio.calc(h), up = c.pl >= 0, cu = market.cur(h)
         let held = Portfolio.daysHeld(h, today: today).map { " · held \(Portfolio.heldLabel($0))" } ?? ""
         let spark = MarketCache.enabled ? market.series[h.key] : nil
         return HStack(spacing: 10) {
@@ -392,7 +428,7 @@ struct PortfolioScreen: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(h.name.isEmpty ? h.symbol : h.name).font(.jade(size: 15)).foregroundStyle(Jade.ink).lineLimit(1)
                 PriceTargetMarker(symbol: h.key)
-                Text("\(JSNumber.string(h.qty)) × \(invCur)\(JSNumber.toFixed(h.currentPrice, 2)) · paid \(invCur)\(JSNumber.toFixed(h.buyPrice, 2))\(held)")
+                Text("\(JSNumber.string(h.qty)) × \(market.money(h.currentPrice, cu)) · paid \(market.money(h.buyPrice, cu))\(held)")
                     .font(.jade(size: 12)).foregroundStyle(Jade.ink3).lineLimit(3).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 4)
@@ -405,8 +441,8 @@ struct PortfolioScreen: View {
                 .frame(width: 54, height: 26).accessibilityHidden(true)
             }
             VStack(alignment: .trailing, spacing: 2) {
-                Text(invCur + JSNumber.toFixed(c.val, 2)).font(.jade(size: 15, weight: .semibold)).monospacedDigit().foregroundStyle(Jade.ink)
-                Text("\(signedMoney(c.pl, 2)) (\(signedPct(c.plp)))")
+                Text(market.money(c.val, cu)).font(.jade(size: 15, weight: .semibold)).monospacedDigit().foregroundStyle(Jade.ink)
+                Text("\(market.signed(c.pl, cu)) (\(signedPct(c.plp)))")
                     .font(.jade(size: 11, weight: .semibold)).monospacedDigit().foregroundStyle(up ? Jade.positive : Jade.negative)
             }
         }
@@ -424,6 +460,14 @@ struct PortfolioScreen: View {
         PriceAlerts.shared.reload()
     }
 
+    /// A holding whose listing currency the market record has now told us gets it written once (`currency_src: "listing"`); no write when nothing is new.
+    func backfillListing() {
+        let b = Invest.backfill(holdings: holdings, fund: MarketCache.enabled ? market.fund : [:])
+        guard !b.isEmpty else { return }
+        _ = write { try $0.settingHoldingCurrencies(b) }
+        load()
+    }
+
     /// `refreshPrices`: every holding with a quote takes it; none → say so, prices unchanged.
     func refresh() async {
         refreshing = true; note = nil
@@ -431,9 +475,13 @@ struct PortfolioScreen: View {
         do {
             let q = try await api.quotes(holdings.map(\.symbol))
             var n = 0
-            _ = write { db in let r = try db.settingHoldingPrices(q.mapValues(\.price)); n = r.updated; return r.db }
+            // a currency learned from a quote or the market record is kept on the row (a guess never is)
+            let learned = Dictionary(uniqueKeysWithValues: q.keys.compactMap { k in Invest.learned(symbol: k, fund: MarketCache.enabled ? market.fund[k] : nil, quote: q[k]).map { (k, $0) } })
+            _ = write { db in let r = try db.settingHoldingPrices(q.mapValues(\.price), currencies: learned); n = r.updated; return r.db }
             load()
+            market.quotes.merge(q) { _, new in new }   // the session keeps the whole quote, so "Prices as of" has a source
             if n == 0 { note = String(localized: "Could not fetch live prices right now. These symbols may not be covered. Your own prices are unchanged.") }
+            else if n < holdings.count { note = String(localized: "Updated \(n) of \(holdings.count) prices.") }
         } catch CloudError.gate {
             note = String(localized: "Live prices are part of Max. Your own prices are unchanged.")
         } catch CloudError.notSignedIn {
@@ -446,9 +494,10 @@ struct PortfolioScreen: View {
     /// `saveHolding`: a blank current price takes the latest quote on Max, else the buy price
     /// (0% until a refresh). The quote is a public ticker only; a failure never blocks the save.
     func save(id: String?, _ d: Portfolio.Draft) async {
-        var cur = d.currentPrice
-        if cur == nil, MarketCache.enabled, let q = try? await api.quotes([d.symbol])[d.symbol], q.price > 0 { cur = q.price }
-        _ = write { try $0.savingHolding(id: id, d, currentPrice: cur ?? d.buyPrice).db }
+        var cur = d.currentPrice, quote = market.quotes[d.symbol]
+        if cur == nil, MarketCache.enabled, let q = try? await api.quotes([d.symbol])[d.symbol], q.price > 0 { cur = q.price; quote = q }
+        let code = Invest.learned(symbol: d.symbol, fund: MarketCache.enabled ? market.fund[d.symbol] : nil, quote: quote)
+        _ = write { try $0.savingHolding(id: id, d, currentPrice: cur ?? d.buyPrice, currency: code).db }
         editing = nil
         load()
         await market.ensure([d.symbol], api: api, prices: prices)
@@ -471,16 +520,23 @@ struct HoldingForm: View {
     @State private var buy = ""
     @State private var cur = ""
     @State private var date = Date()
+    @State private var dateTouched = false
     @State private var error: String?
     @State private var saving = false
     @State private var confirmingDelete = false
     @State private var query = ""
     @State private var search = SymbolSearchModel()
 
+    /// The typed symbol's currency, as far as this session knows it (a held symbol also has its stored listing marker).
+    private var typedCur: Invest.Cur {
+        let k = symbol.trimmingCharacters(in: .whitespaces).uppercased()
+        return MarketCache.shared.cur(k, stored: holding.flatMap { $0.key == k ? $0.listingCurrency : nil })
+    }
+
     var body: some View {
         Form {
             Group {
-                if let h = holding { HoldSinceSection(holding: h, today: today) }
+                if let h = holding { HoldSinceSection(holding: h, today: today, cur: MarketCache.shared.cur(h)) }
                 if holding == nil, let bank, MarketCache.enabled {
                     Section {
                         TextField("Search by name, e.g. Apple or All-World", text: $query).autocorrectionDisabled()
@@ -502,19 +558,19 @@ struct HoldingForm: View {
                         .keyboardType(.decimalPad)
                         #endif
                     }
-                    DatePicker("Purchase date", selection: $date, in: ...Date(), displayedComponents: .date)
+                    DatePicker("Purchase date", selection: Binding(get: { date }, set: { date = $0; dateTouched = true }), in: ...Date(), displayedComponents: .date)
                 } footer: {
                     if let h = holding, !Portfolio.confirmed(h) {
                         Text("This holding has no purchase date yet, so the date shown is when it was added. Set the real one and the return figure gains a period.")
                     }
                 }
                 Section {
-                    LabeledContent("Avg buy price (\(invCur))") { TextField("98.50", text: $buy).multilineTextAlignment(.trailing)
+                    LabeledContent("Avg buy price (\(Invest.label(typedCur)))") { TextField("98.50", text: $buy).multilineTextAlignment(.trailing)
                         #if os(iOS)
                         .keyboardType(.decimalPad)
                         #endif
                     }
-                    LabeledContent("Current price (\(invCur))") {
+                    LabeledContent("Current price (\(Invest.label(typedCur)))") {
                         TextField(MarketCache.enabled ? "auto" : "112.30", text: $cur).multilineTextAlignment(.trailing)
                             #if os(iOS)
                             .keyboardType(.decimalPad)
@@ -545,7 +601,7 @@ struct HoldingForm: View {
                 Button(saving ? String(localized: "Updating…") : (holding == nil ? String(localized: "Add") : String(localized: "Save"))) {
                     let c = Calendar.current.dateComponents([.year, .month, .day], from: date)
                     let iso = CalendarDay(year: c.year!, month: c.month!, day: c.day!).iso
-                    switch Portfolio.draft(symbol: symbol, name: name, qty: qty, buyPrice: buy, currentPrice: cur, buyDate: iso, today: today) {
+                    switch Portfolio.draft(symbol: symbol, name: name, qty: qty, buyPrice: buy, currentPrice: cur, buyDate: iso, dateTouched: dateTouched, today: today) {
                     case .failure(let e): error = e.message
                     case .success(let d): error = nil; saving = true; Task { await onSave(d); saving = false }
                     }
@@ -567,6 +623,7 @@ struct HoldingForm: View {
 struct HoldSinceSection: View {
     let holding: Holding
     let today: CalendarDay
+    let cur: Invest.Cur
 
     /// `holdSinceHtml`: the heading agrees with the date under it — "added" is never "bought".
     var body: some View {
@@ -578,7 +635,7 @@ struct HoldSinceSection: View {
         return Section(conf ? String(localized: "Since you bought") : String(localized: "Since you added it")) {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("\(signedMoney(c.pl, 2)) (\(signedPct(c.plp)))")
+                    Text("\(MarketCache.shared.signed(c.pl, cur)) (\(signedPct(c.plp)))")
                         .font(.jade(size: 17, weight: .bold)).monospacedDigit().foregroundStyle(up ? Jade.positive : Jade.negative)
                     Spacer()
                     if !meta.isEmpty { Text(meta).font(.jade(size: 11.5)).foregroundStyle(Jade.ink3) }

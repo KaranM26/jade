@@ -38,11 +38,12 @@ struct StockDetailSheet: View {
     var body: some View {
         let s = market.series[sym], f = market.fund[sym]
         let hold = holdings.first { $0.key == sym }
+        let rc = market.cur(sym, stored: hold?.listingCurrency)   // the price's currency: this listing's, never "$" by default
         let hero = StockDetail.hero(series: s, quote: market.quotes[sym], holding: hold)
         List {
             Group {
-                Section { header(hero, f) }
-                if let h = hold { HoldSinceSection(holding: h, today: today) }
+                Section { header(hero, f, rc) }
+                if let h = hold { HoldSinceSection(holding: h, today: today, cur: rc) }
                 PriceTargetSection(symbol: sym) { id in
                     let now = PriceAlerts.shared.priceNow(sym)
                     targetEdit = TargetEdit(draft: PriceTargets.draft(symbol: sym, existing: PriceAlerts.shared.targets.first { $0.id == id }, now: now))
@@ -52,7 +53,7 @@ struct StockDetailSheet: View {
                 } else if loading && s == nil {
                     Section { Text("Loading market data…").font(.jade(size: 12.5)).foregroundStyle(Jade.ink3).frame(maxWidth: .infinity) }
                 } else if let s, !s.isEmpty {
-                    Section { chart(s, up: hero.up) }
+                    Section { chart(s, up: hero.up, rc) }
                     readSection(s)
                     statsSections(f)
                 } else {
@@ -88,14 +89,14 @@ struct StockDetailSheet: View {
         .sheet(isPresented: $ladder) { NavigationStack { LadderSheet { ladder = false } }.presentationDetents([.large]) }
     }
 
-    func header(_ h: StockDetail.Hero, _ f: Portfolio.Fundamentals?) -> some View {
+    func header(_ h: StockDetail.Hero, _ f: Portfolio.Fundamentals?, _ rc: Invest.Cur) -> some View {
         // the price's currency is this listing's, not that of figures borrowed from another listing
         let cur = f?.listedCurrency ?? f?.currency ?? ""
         let name = StockDetail.displayName(sym, fund: f, holdings: holdings, watch: watch)
         return VStack(alignment: .leading, spacing: 6) {
             Text(name + (cur.isEmpty ? "" : " · \(cur)")).font(.jade(size: 13)).foregroundStyle(Jade.ink3).lineLimit(1)
             HStack(alignment: .firstTextBaseline) {
-                Text(h.price.map { invCur + JSNumber.toFixed($0, 2) } ?? "—")
+                Text(h.price.map { market.money($0, rc) } ?? "—")
                     .font(.jade(size: 36, weight: .bold)).monospacedDigit().foregroundStyle(h.up ? Jade.positive : Jade.negative)
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
@@ -113,7 +114,7 @@ struct StockDetailSheet: View {
             .foregroundStyle(p >= 0 ? Jade.positive : Jade.negative)
     }
 
-    func chart(_ s: [Portfolio.Close], up: Bool) -> some View {
+    func chart(_ s: [Portfolio.Close], up: Bool, _ rc: Invest.Cur) -> some View {
         let col = up ? Jade.positive : Jade.negative
         let pts = s.compactMap { p in CalendarDay(iso: p.d).map { (date: $0.localDate, c: p.c) } }
         let lo0 = s.map(\.c).min()!, hi0 = s.map(\.c).max()!, pad = max(0.01, (hi0 - lo0) * 0.08)
@@ -130,10 +131,10 @@ struct StockDetailSheet: View {
         .chartYScale(domain: lo...hi)
         .chartXAxis(.hidden)
         .chartYAxis { AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { v in
-            AxisGridLine(); AxisValueLabel { if let d = v.as(Double.self) { Text(invCur + JSNumber.string(d)) } }
+            AxisGridLine(); AxisValueLabel { if let d = v.as(Double.self) { Text(market.axis(d, rc)) } }
         } }
         .frame(height: 172)
-        .accessibilityLabel("Price over the last 3 months, from \(invCur)\(JSNumber.toFixed(s[0].c, 2)) to \(invCur)\(JSNumber.toFixed(s.last!.c, 2))")
+        .accessibilityLabel("Price over the last 3 months, from \(market.money(s[0].c, rc)) to \(market.money(s.last!.c, rc))")
     }
 
     // MARK: Jade's read
@@ -182,7 +183,8 @@ struct StockDetailSheet: View {
         let f = market.fund[sym]
         let body = StockDetail.readPayload(symbol: sym, name: StockDetail.displayName(sym, fund: f, holdings: holdings, watch: watch),
                                            fund: f, series: market.series[sym], news: market.news[sym],
-                                           position: Portfolio.since(sym, in: holdings, today: today), fallbackCurrency: currency)
+                                           position: Portfolio.since(sym, in: holdings, today: today), fallbackCurrency: currency,
+                                           listing: market.cur(sym, stored: holdings.first { $0.key == sym }?.listingCurrency).code)
         do {
             market.reads[sym] = try await api.stockRead(body)
         } catch CloudError.gate(let g) {

@@ -68,7 +68,8 @@ struct FXTests {
 
     @Test("the static table is the web's, and a short answer is not trusted")
     func table() {
-        #expect(FX.staticToEUR.count == 19 && FX.staticToEUR["INR"] == 0.011 && FX.staticToEUR["JPY"] == 0.0060)
+        // native diverges since 2026-10-27: eight venue currencies (HKD CNY NZD SGD KRW TWD BRL MXN) join the web's 19, so holdings listed there convert
+        #expect(FX.staticToEUR.count == 27 && FX.staticToEUR["INR"] == 0.011 && FX.staticToEUR["JPY"] == 0.0060)
         #expect(FX.liveMap(Self.json(Self.v["short"]!)) == nil)
         #expect(FX.liveMap(Data("nope".utf8)) == nil)
         #expect(FX.liveMap(Self.json(Self.v["live"]!))?.count == 30)

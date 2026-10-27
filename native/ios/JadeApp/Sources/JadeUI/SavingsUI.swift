@@ -126,6 +126,8 @@ struct SavingsScreen: View {
     let bank: BankModel
     let write: ((JadeDB) throws -> JadeDB) -> Bool
     @State private var totals = Savings.Totals(bank: 0, portfolio: 0, extra: 0)
+    /// The ECB map if this run already holds it, else nil (the static table): the portfolio is in the base currency.
+    @State private var live: [String: Double]?
     @State private var health = Savings.Health(net: 0, target: 6000, h: 0)
     @State private var accounts: [Savings.Account] = []
     @State private var holdings = 0
@@ -178,7 +180,7 @@ struct SavingsScreen: View {
         .jadeList()
         .tint(Jade.accent)
         .navigationTitle("Savings")
-        .task(id: revision) { load() }
+        .task(id: revision) { live = await FXRates.shared.current(); load() }
         .task {
             // balances older than six hours (or never fetched) refresh quietly, as on the web
             if bank.session != nil, Savings.balancesStale(accounts, now: Date()) { await bank.refreshBalances() }
@@ -301,7 +303,7 @@ struct SavingsScreen: View {
     func load() {
         guard let db = (try? DeviceStore.load()) ?? nil else { return }
         currency = AskContext.currencySymbol(db.profile?.currency)
-        totals = Savings.totals(db)
+        totals = Savings.totals(db, fund: MarketCache.enabled ? MarketCache.shared.fund : [:], quotes: MarketCache.shared.quotes, live: live)
         health = Savings.health(db)
         accounts = Savings.accounts(db)
         holdings = ((try? JSONSerialization.jsonObject(with: db.plaintext) as? [String: Any])?["holdings"] as? [Any])?.count ?? 0

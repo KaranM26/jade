@@ -33,10 +33,13 @@ public enum Pulse {
     }
 
     /// Nil with no holding worth anything. A zero or negative value drops the row, as the sector split does.
-    public static func concentration(_ hs: [Holding], fund: [String: Portfolio.Fundamentals] = [:]) -> Concentration? {
+    /// native since 2026-10-27: with `ctx` each value is converted into the base first, and a holding
+    /// with no rate is left out.
+    public static func concentration(_ hs: [Holding], fund: [String: Portfolio.Fundamentals] = [:], ctx: Invest.Ctx? = nil) -> Concentration? {
         var vals: [(String, Double)] = []
         for h in hs {
-            let v = h.qty * h.currentPrice
+            var v = h.qty * h.currentPrice
+            if let ctx { guard let b = ctx.convert(v, h) else { continue }; v = b }
             guard v > 0, v.isFinite else { continue }
             if let i = vals.firstIndex(where: { $0.0 == h.key }) { vals[i].1 += v } else { vals.append((h.key, v)) }
         }
@@ -68,11 +71,10 @@ public enum Pulse {
     public enum Source: Sendable, Equatable { case market, ticker }
     /// What a symbol is listed in: the market record's listing currency (as `ptIsUS` reads it),
     /// else the ticker's exchange suffix.
+    /// Delegates to `Invest.currency`, so what a holding is listed in is decided in one place.
     public static func listing(_ symbol: String, fund: Portfolio.Fundamentals?) -> (code: String, source: Source) {
-        if let f = fund, let c = (f.listedCurrency ?? f.currency)?.uppercased(), c.count == 3 { return (c, .market) }
-        let s = symbol.uppercased()
-        guard let dot = s.lastIndex(of: "."), let c = venueCurrency[String(s[s.index(after: dot)...])] else { return ("USD", .ticker) }
-        return (c, .ticker)
+        let c = Invest.currency(symbol: symbol, fund: fund, quote: nil, stored: nil)
+        return (c.code, c.guessed ? .ticker : .market)
     }
 
     /// The profile's currency as a code; a stored symbol is read back, and nothing means EUR (the app's default).
@@ -101,14 +103,18 @@ public enum Pulse {
         /// How many holdings were read from the ticker rather than market data.
         public let guessed: Int
     }
-    public static func currencies(_ hs: [Holding], base raw: String?, fund: [String: Portfolio.Fundamentals] = [:]) -> Currencies? {
-        let base = baseCode(raw)
+    /// native since 2026-10-27: a holding's own listing marker and its quote count, and every value is
+    /// converted into the base first (`live`, else the static table); a holding with no rate is left out.
+    public static func currencies(_ hs: [Holding], base raw: String?, fund: [String: Portfolio.Fundamentals] = [:],
+                                  quotes: [String: Quote] = [:], live: [String: Double]? = nil) -> Currencies? {
+        let base = baseCode(raw), ctx = Invest.Ctx(base: raw, live: live, fund: fund, quotes: quotes)
         var sl: [(code: String, value: Double, syms: [String])] = [], guessed = Set<String>(), total = 0.0
         for h in hs {
-            let v = h.qty * h.currentPrice
+            var v = h.qty * h.currentPrice
             guard v > 0, v.isFinite else { continue }
-            let l = listing(h.key, fund: fund[h.key])
-            if l.source == .ticker { guessed.insert(h.key) }
+            let l = ctx.cur(h)
+            guard let b = ctx.convert(v, h) else { continue }; v = b
+            if l.guessed { guessed.insert(h.key) }
             total += v
             if let i = sl.firstIndex(where: { $0.code == l.code }) {
                 sl[i].value += v

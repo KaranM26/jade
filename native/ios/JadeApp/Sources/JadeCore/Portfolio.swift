@@ -12,12 +12,18 @@ public struct Holding: Sendable, Equatable, Identifiable {
     public let buyDate: String?
     public let buyDateConfirmed: Bool
     public let createdAt: String?
+    /// native since 2026-10-27: `currency` as stored and `currency_src`. Old rows stored the PROFILE
+    /// currency at creation, so the code is trusted only when the row says it was learned from the listing.
+    public let currency, currencySrc: String?
     public var key: String { symbol.uppercased() }
+    public var listingCurrency: String? { currencySrc == "listing" ? currency : nil }
 
     public init(id: String, symbol: String, name: String = "", qty: Double, buyPrice: Double, currentPrice: Double,
-                buyDate: String? = nil, buyDateConfirmed: Bool = false, createdAt: String? = nil) {
+                buyDate: String? = nil, buyDateConfirmed: Bool = false, createdAt: String? = nil,
+                currency: String? = nil, currencySrc: String? = nil) {
         self.id = id; self.symbol = symbol; self.name = name; self.qty = qty; self.buyPrice = buyPrice
         self.currentPrice = currentPrice; self.buyDate = buyDate; self.buyDateConfirmed = buyDateConfirmed; self.createdAt = createdAt
+        self.currency = currency; self.currencySrc = currencySrc
     }
 }
 
@@ -117,6 +123,8 @@ public enum Portfolio {
         /// `currency` is what the company figures are reported in; `listedCurrency` the price's, when
         /// the figures were borrowed from another listing (`viaSymbol`).
         public var currency, listedCurrency, viaSymbol: String?
+        /// The price's currency was pence (GBp/GBX), so its history is in pence too.
+        public var pence = false
         public init(type: String, sector: String? = nil, name: String? = nil) { self.type = type; self.sector = sector; self.name = name }
         public init(json: Any?) {
             guard let o = json as? [String: Any] else { self.init(type: "unknown"); return }
@@ -127,7 +135,8 @@ public enum Portfolio {
             eps = n("eps"); pe = n("pe"); peg = n("peg"); pb = n("pb"); marketCap = n("marketCap"); divYield = n("divYield")
             profitMargin = n("profitMargin"); beta = n("beta"); wk52hi = n("wk52hi"); wk52lo = n("wk52lo")
             industry = s("industry"); description = s("description")
-            currency = s("currency"); listedCurrency = s("listedCurrency"); viaSymbol = s("viaSymbol")
+            pence = Invest.isPence(s("listedCurrency") ?? s("currency"))
+            currency = Invest.pounds(s("currency")); listedCurrency = Invest.pounds(s("listedCurrency")); viaSymbol = s("viaSymbol")
         }
         public var isFundLike: Bool { type == "etf" || type == "fund" }
         public var hasStats: Bool { type == "equity" }
@@ -190,8 +199,9 @@ public enum Portfolio {
         return Split(buckets: out.map { Bucket(label: $0.label, value: $0.value, pct: total > 0 ? $0.value / total * 100 : 0, slot: $0.slot) },
                      total: total, n: n, classified: classified)
     }
-    public static func sectorSplit(_ hs: [Holding], fund: [String: Fundamentals]) -> Split {
-        sectorSplit(hs.map(\.symbol), weights: hs.map { $0.qty * $0.currentPrice }, fund: fund)
+    /// native since 2026-10-27: with `ctx` the weights are in the base currency; one with no rate weighs nothing and drops out.
+    public static func sectorSplit(_ hs: [Holding], fund: [String: Fundamentals], ctx: Invest.Ctx? = nil) -> Split {
+        sectorSplit(hs.map(\.symbol), weights: hs.map { h in let v = h.qty * h.currentPrice; return ctx.map { $0.convert(v, h) ?? 0 } ?? v }, fund: fund)
     }
 
     /// `sparkColor(s)`: nil (neutral) under two points, else whether it ended at or above its start.
@@ -202,19 +212,31 @@ public enum Portfolio {
 
     /// `portfolioSeries()`: today's holdings valued over the dates every charted symbol shares;
     /// a symbol without a series is held flat at its current price. Under five dates, nothing.
-    public static func series(_ hs: [Holding], history: [String: [Close]]) -> (dates: [String], vals: [Double])? {
+    /// native diverges since 2026-10-27: when `today` is past the last close and every holding has a
+    /// current price, a final point (Σ qty × currentPrice) is appended so "now" equals the hero; when
+    /// `today` IS the last close's date that point is replaced instead. With `ctx`, every holding's
+    /// contribution is converted into the base at each point, and a holding with no rate is left out.
+    public static func series(_ hs: [Holding], history: [String: [Close]], today: CalendarDay? = nil, ctx: Invest.Ctx? = nil) -> (dates: [String], vals: [Double])? {
         guard !hs.isEmpty else { return nil }
-        let parts = hs.map { h -> (qty: Double, cur: Double, map: [String: Double], has: Bool) in
+        let parts = hs.compactMap { h -> (qty: Double, cur: Double, map: [String: Double], has: Bool)? in
+            var k = 1.0
+            if let ctx { guard let f = ctx.convert(1, h) else { return nil }; k = f }
             let s = history[h.key]
             var m: [String: Double] = [:]
             for p in s ?? [] { m[p.d] = p.c }
-            return (h.qty, h.currentPrice, m, (s?.count ?? 0) > 1)
+            return (h.qty * k, h.currentPrice, m, (s?.count ?? 0) > 1)
         }
         let withS = parts.filter(\.has)
         guard let first = withS.first else { return nil }
         let dates = first.map.keys.sorted().filter { d in withS.dropFirst().allSatisfy { $0.map[d] != nil } }
         guard dates.count >= 5 else { return nil }
-        return (dates, dates.map { d in parts.reduce(0) { $0 + $1.qty * ($1.has ? $1.map[d]! : $1.cur) } })
+        var vals = dates.map { d in parts.reduce(0) { $0 + $1.qty * ($1.has ? $1.map[d]! : $1.cur) } }
+        var ds = dates
+        if let t = today?.iso, t >= dates.last!, parts.allSatisfy({ $0.cur > 0 }) {
+            let now = parts.reduce(0) { $0 + $1.qty * $1.cur }
+            if t == dates.last! { vals[vals.count - 1] = now } else { ds.append(t); vals.append(now) }
+        }
+        return (ds, vals)
     }
 
     /// `returnBarsHtml()`'s geometry: every holding's return on one scale, in percent of the
@@ -229,13 +251,15 @@ public enum Portfolio {
         public let zero, ref, total: Double
         public var best: Row { rows[0] }
     }
-    public static func returnBars(_ hs: [Holding]) -> Bars? {
+    /// native since 2026-10-27: with `ctx` the whole-portfolio return (the ref line) is the base-currency one;
+    /// each holding's own return is a ratio and needs no currency.
+    public static func returnBars(_ hs: [Holding], ctx: Invest.Ctx? = nil) -> Bars? {
         guard hs.count >= 2 else { return nil }
         let rows = hs.enumerated().map { (i: $0.offset, sym: $0.element.key, plp: calc($0.element).plp) }
             .filter { $0.plp.isFinite }
             .sorted { $0.plp != $1.plp ? $0.plp > $1.plp : $0.i < $1.i }
         guard rows.count >= 2 else { return nil }
-        let tot = totals(hs).plp
+        let tot = ctx.map { Invest.totals(hs, $0).plp } ?? totals(hs).plp
         let mx = max(5, rows.map { abs($0.plp) }.max()!, abs(tot))
         let neg = rows.contains { $0.plp < 0 }, pos = rows.contains { $0.plp >= 0 }
         let zero: Double = neg && pos ? 50 : (neg ? 100 : 0), span: Double = neg && pos ? 49 : 98
@@ -253,17 +277,19 @@ public enum Portfolio {
         /// nil: left blank — a quote fills it, else the buy price.
         public let currentPrice: Double?
         public let buyDate: String
+        /// True only when the user changed the date field: `buy_date_confirmed` means "typed".
+        public let dateTouched: Bool
     }
     public static func draft(symbol: String, name: String, qty: String, buyPrice: String, currentPrice: String,
-                             buyDate: String, today: CalendarDay) -> Result<Draft, DraftError> {
+                             buyDate: String, dateTouched: Bool = false, today: CalendarDay) -> Result<Draft, DraftError> {
         let sym = String(symbol.trimmingCharacters(in: .whitespacesAndNewlines).uppercased().prefix(8))
         let q = parse(qty), b = parse(buyPrice)
-        guard !sym.isEmpty, let q, q > 0, let b else { return .failure(.fill) }
+        guard !sym.isEmpty, let q, q > 0, let b, b >= 0 else { return .failure(.fill) }
         let date = buyDate.isEmpty ? today.iso : String(buyDate.prefix(10))
         if date > today.iso { return .failure(.futureDate) }
         let cur = currentPrice.trimmingCharacters(in: .whitespaces).isEmpty ? nil : parse(currentPrice)
         return .success(Draft(symbol: sym, name: name.trimmingCharacters(in: .whitespacesAndNewlines), qty: q, buyPrice: b,
-                              currentPrice: cur, buyDate: date))
+                              currentPrice: cur, buyDate: date, dateTouched: dateTouched))
     }
     public enum DraftError: Error, Sendable, Equatable {
         case fill, futureDate
@@ -300,7 +326,8 @@ extension JadeDB {
             func s(_ k: String) -> String? { (r[k] as? String).flatMap { $0.isEmpty ? nil : $0 } }
             return Holding(id: id, symbol: r["symbol"] as? String ?? "", name: r["name"] as? String ?? "",
                            qty: Savings.num(r["qty"]), buyPrice: Savings.num(r["buy_price"]), currentPrice: Savings.num(r["current_price"]),
-                           buyDate: s("buy_date"), buyDateConfirmed: Self.truthy(r["buy_date_confirmed"]), createdAt: s("created_at"))
+                           buyDate: s("buy_date"), buyDateConfirmed: Self.truthy(r["buy_date_confirmed"]), createdAt: s("created_at"),
+                           currency: s("currency"), currencySrc: s("currency_src"))
         }
     }
 
@@ -315,10 +342,17 @@ extension JadeDB {
         }
     }
 
-    /// `saveHolding`, new or edited. A typed date is a real purchase date, so it is confirmed.
-    public func savingHolding(id: String?, _ d: Portfolio.Draft, currentPrice: Double) throws -> (db: JadeDB, id: String) {
-        let fields: [String: Any] = ["symbol": d.symbol, "name": d.name, "qty": d.qty, "buy_price": d.buyPrice,
-                                     "current_price": currentPrice, "buy_date": d.buyDate, "buy_date_confirmed": true]
+    /// `saveHolding`, new or edited. Only a date the user changed is a real purchase date (confirmed);
+    /// an untouched date on a new row writes none (`created_at` is the basis), on an edit keeps the stored one.
+    /// native diverges since 2026-10-27: the web confirmed whatever the field held.
+    /// native since 2026-10-27: `currency` is the listing's code when a quote or the market record gave
+    /// one (stored with `currency_src: "listing"`); nil leaves the row's currency as it was.
+    public func savingHolding(id: String?, _ d: Portfolio.Draft, currentPrice: Double, currency: String? = nil) throws -> (db: JadeDB, id: String) {
+        var fields: [String: Any] = ["symbol": d.symbol, "name": d.name, "qty": d.qty, "buy_price": d.buyPrice,
+                                     "current_price": currentPrice]
+        if let currency { fields["currency"] = currency; fields["currency_src"] = "listing" }
+        if d.dateTouched { fields["buy_date"] = d.buyDate; fields["buy_date_confirmed"] = true }
+        else if id == nil { fields["buy_date_confirmed"] = false }
         if let id {
             return (try JadeDB(plaintext: StoreWrite.apply(to: plaintext) { o in
                 var t = Self.table(o, "holdings")
@@ -329,7 +363,7 @@ extension JadeDB {
         }
         let id = UUID().uuidString.lowercased()
         var row = fields
-        row["id"] = id; row["currency"] = profile?.currency ?? "EUR"; row["created_at"] = Self.isoNow(Date())
+        row["id"] = id; if row["currency"] == nil { row["currency"] = profile?.currency ?? "EUR" }; row["created_at"] = Self.isoNow(Date())
         return (try JadeDB(plaintext: StoreWrite.apply(to: plaintext) { o in o["holdings"] = Self.table(o, "holdings") + [row] }), id)
     }
 
@@ -344,13 +378,27 @@ extension JadeDB {
                 rows.map { $0["id"] as! String })
     }
 
+    /// Marks holdings by id with their learned listing currency (`currency` + `currency_src: "listing"`).
+    public func settingHoldingCurrencies(_ byId: [String: String]) throws -> JadeDB {
+        guard !byId.isEmpty else { return self }
+        return try JadeDB(plaintext: StoreWrite.apply(to: plaintext) { o in
+            var t = Self.table(o, "holdings")
+            for i in t.indices { if let c = byId[t[i]["id"] as? String ?? ""] { t[i]["currency"] = c; t[i]["currency_src"] = "listing" } }
+            o["holdings"] = t
+        })
+    }
+
     /// Refresh prices: each symbol with a quote above zero takes it. Returns how many moved.
-    public func settingHoldingPrices(_ prices: [String: Double]) throws -> (db: JadeDB, updated: Int) {
+    /// native since 2026-10-27: `currencies` (symbol → code a quote or the market record gave) is
+    /// written as `currency` + `currency_src: "listing"`, whether or not the price moved.
+    public func settingHoldingPrices(_ prices: [String: Double], currencies: [String: String] = [:]) throws -> (db: JadeDB, updated: Int) {
         var n = 0
         let next = try JadeDB(plaintext: StoreWrite.apply(to: plaintext) { o in
             var t = Self.table(o, "holdings")
             for i in t.indices {
-                if let p = prices[String(describing: t[i]["symbol"] ?? "").uppercased()], p > 0 { t[i]["current_price"] = p; n += 1 }
+                let k = String(describing: t[i]["symbol"] ?? "").uppercased()
+                if let p = prices[k], p > 0 { t[i]["current_price"] = p; n += 1 }
+                if let c = currencies[k] { t[i]["currency"] = c; t[i]["currency_src"] = "listing" }
             }
             o["holdings"] = t
         })

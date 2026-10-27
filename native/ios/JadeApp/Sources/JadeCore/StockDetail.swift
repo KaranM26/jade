@@ -166,7 +166,7 @@ public enum StockDetail {
     /// `getStockRead`'s request body. Public data about the instrument, plus — only when the user
     /// holds it — `Portfolio.since`: a percentage and a month, never an amount.
     public static func readPayload(symbol sym: String, name: String, fund f: Portfolio.Fundamentals?, series s: [Portfolio.Close]?,
-                                   news: [Headline]?, position: Portfolio.Since?, fallbackCurrency: String) -> [String: Any] {
+                                   news: [Headline]?, position: Portfolio.Since?, fallbackCurrency: String, listing: String? = nil) -> [String: Any] {
         var price: Any = NSNull(), chg3: Any = NSNull()
         if let s, let last = s.last?.c {
             price = last
@@ -176,7 +176,7 @@ public enum StockDetail {
         var tr: Any = NSNull()
         if let t = Self.trend(s), let d = try? JSONEncoder().encode(t), let o = try? JSONSerialization.jsonObject(with: d) { tr = o }
         var o: [String: Any] = ["symbol": sym.uppercased(), "name": name, "lang": L10n.language, "price": price, "change_3mo_pct": chg3, "trend": tr]
-        o["currency"] = f?.currency ?? fallbackCurrency
+        o["currency"] = listing ?? f?.currency ?? fallbackCurrency   // native since 2026-10-27: the resolved listing code wins
         o["fundamentals"] = f.map(fundJSON) ?? NSNull()
         let heads: [[String: String]]? = news.map { $0.prefix(8).map { ["title": $0.title, "date": $0.date, "source": $0.source] } }
         o["news"] = heads ?? NSNull()

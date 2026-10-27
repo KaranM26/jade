@@ -379,3 +379,419 @@ private extension JadeDB {
         #expect(Subscriptions.detect(Self.db([9.99, 9.99, 9.99, 19.99]), today: Self.today).isEmpty)  // +100%: not a price rise
     }
 }
+
+// MARK: - Invest side (native diverges since 2026-10-27)
+
+struct InvestDivergenceTests {
+    static let today = CalendarDay(iso: "2026-10-27")!
+    static func db(_ o: [String: Any]) throws -> JadeDB {
+        var o = o; o["profiles"] = [["income": 2600, "invest_goal": 0, "cycle_day": 1, "currency": "EUR"]]; o["transactions"] = []
+        return try JadeDB(plaintext: JSONSerialization.data(withJSONObject: o))
+    }
+    static func draft(touched: Bool, buy: String = "98", date: String = "2026-10-27") -> Result<Portfolio.Draft, Portfolio.DraftError> {
+        Portfolio.draft(symbol: "VWCE", name: "", qty: "10", buyPrice: buy, currentPrice: "", buyDate: date, dateTouched: touched, today: today)
+    }
+
+    // 2. the date is "typed" only when the user touched it
+    @Test("new holding, date untouched: no buy_date, not confirmed; touched: the date, confirmed")
+    func newHolding() throws {
+        let u = try Self.db([:]).savingHolding(id: nil, try Self.draft(touched: false).get(), currentPrice: 100)
+        let row = JadeDB.table(u.db.rawObject, "holdings")[0]
+        #expect(row["buy_date"] == nil && row["buy_date_confirmed"] as? Bool == false)
+        #expect(u.db.holdings[0].buyDate == nil && !Portfolio.confirmed(u.db.holdings[0]) && Portfolio.buyDate(u.db.holdings[0]) != nil)   // created_at is the basis
+        let t = try Self.db([:]).savingHolding(id: nil, try Self.draft(touched: true, date: "2025-03-04").get(), currentPrice: 100)
+        #expect(t.db.holdings[0].buyDate == "2025-03-04" && Portfolio.confirmed(t.db.holdings[0]))
+    }
+
+    @Test("edit, date untouched: stored buy_date and flag exactly as they were; CAGR stays nil on an old 'added' row")
+    func editUntouched() throws {
+        let old: [String: Any] = ["id": "h", "symbol": "VWCE", "qty": 1, "buy_price": 50, "current_price": 100, "created_at": "2024-01-01T10:00:00.000Z", "buy_date_confirmed": false]
+        let db = try Self.db(["holdings": [old]])
+        let e = try db.savingHolding(id: "h", try Self.draft(touched: false, date: "2024-01-01").get(), currentPrice: 120).db
+        let h = e.holdings[0]
+        #expect(h.buyDate == nil && !Portfolio.confirmed(h) && h.currentPrice == 120)
+        #expect(Portfolio.cagr(h, today: Self.today) == nil)   // older than 365 days, but the date was never typed
+        // a confirmed row keeps its date too, even if the form shows another day
+        let conf = try Self.db(["holdings": [["id": "h", "symbol": "X", "qty": 1, "buy_price": 50, "current_price": 100, "buy_date": "2023-05-05", "buy_date_confirmed": true]]])
+        let k = try conf.savingHolding(id: "h", try Self.draft(touched: false, date: "2026-10-27").get(), currentPrice: 100).db.holdings[0]
+        #expect(k.buyDate == "2023-05-05" && Portfolio.confirmed(k))
+    }
+
+    @Test("edit, date touched: the date is written and confirmed; a negative buy price is refused, 0 allowed")
+    func editTouched() throws {
+        let old: [String: Any] = ["id": "h", "symbol": "VWCE", "qty": 1, "buy_price": 50, "current_price": 100, "created_at": "2024-01-01T10:00:00.000Z", "buy_date_confirmed": false]
+        let h = try Self.db(["holdings": [old]]).savingHolding(id: "h", try Self.draft(touched: true, date: "2024-06-01").get(), currentPrice: 100).db.holdings[0]
+        #expect(h.buyDate == "2024-06-01" && Portfolio.confirmed(h) && Portfolio.cagr(h, today: Self.today) != nil)
+        #expect(Self.draft(touched: true, buy: "-1") == .failure(.fill))
+        #expect(try Self.draft(touched: true, buy: "0").get().buyPrice == 0)
+    }
+
+    // 3. only live targets count toward the cap
+    static let at = ISO8601DateFormatter().date(from: "2026-10-27T12:00:00Z")!.timeIntervalSince1970 * 1000
+    static func tg(_ id: String, expires: String) -> [String: Any] {
+        ["id": id, "symbol": "AAPL", "target_price": 150, "direction": "below", "created_at": "2026-01-01T00:00:00.000Z", "expires_at": expires]
+    }
+    @Test("2 expired + 1 live: can add, and check accepts")
+    func expiredDontCount() throws {
+        let db = try Self.db(["price_targets": [Self.tg("a", expires: "2026-03-01T00:00:00.000Z"), Self.tg("b", expires: "2026-04-01T00:00:00.000Z"), Self.tg("c", expires: "2027-03-01T00:00:00.000Z")]])
+        let d = PriceTargets.Draft(symbol: "AAPL", price: "140", direction: "below", days: 90, note: "")
+        #expect(PriceTargets.check(d, all: db.priceTargets, now: 200, at: Self.at) == .ok(price: 140, days: 90))
+        guard case .live(_, let canAdd) = PriceTargets.detail("AAPL", all: db.priceTargets, market: true, priceNow: 200, checkedAt: nil, now: Self.at) else { Issue.record("not live"); return }
+        #expect(canAdd)
+        let two = try Self.db(["price_targets": [Self.tg("a", expires: "2027-03-01T00:00:00.000Z"), Self.tg("c", expires: "2027-03-01T00:00:00.000Z")]])
+        #expect(PriceTargets.check(d, all: two.priceTargets, now: 200, at: Self.at) == .error(PriceTargets.t("cap", ["n": "2"])))
+    }
+
+    @Test("renewing an expired target while two others are live is refused, db unchanged")
+    func renewRefused() throws {
+        let now = Date(timeIntervalSince1970: Self.at / 1000)
+        let rows = [Self.tg("old", expires: "2026-03-01T00:00:00.000Z"), Self.tg("b", expires: "2027-03-01T00:00:00.000Z"), Self.tg("c", expires: "2027-03-01T00:00:00.000Z")]
+        let db = try Self.db(["price_targets": rows])
+        let r = try #require(try db.renewingTarget("old", now: now))
+        #expect(r.refused == PriceTargets.t("cap", ["n": "2"]) && r.db.plaintext == db.plaintext)
+        let ok = try #require(try Self.db(["price_targets": Array(rows.prefix(2))]).renewingTarget("old", now: now))
+        #expect(ok.refused == nil && ok.db.priceTargets.first { $0.id == "old" }!.expiresAt != "2026-03-01T00:00:00.000Z")
+    }
+
+    // 4. chart "now" equals the hero
+    @Test("series appends today at current prices: the last point equals the hero's value")
+    func seriesNow() throws {
+        func h(_ s: String, _ q: Double, _ cur: Double) -> Holding { Holding(id: s, symbol: s, name: "", qty: q, buyPrice: 1, currentPrice: cur, buyDate: nil, buyDateConfirmed: false, createdAt: nil) }
+        let hs = [h("A", 2, 11), h("B", 3, 7)]
+        let ds = (20...24).map { "2026-10-\($0)" }
+        let hist = ["A": ds.map { Portfolio.Close(d: $0, c: 10) }, "B": ds.map { Portfolio.Close(d: $0, c: 6) }]
+        let s = try #require(Portfolio.series(hs, history: hist, today: Self.today))
+        #expect(s.dates.last == "2026-10-27" && s.vals.count == 6 && s.vals.last == Portfolio.totals(hs).val)
+        #expect(Portfolio.series(hs, history: hist, today: CalendarDay(iso: "2026-10-24")!)?.dates.count == 5)   // not after the last close
+        #expect(Portfolio.series([h("A", 2, 11), h("B", 3, 0)], history: hist, today: Self.today)?.dates.count == 5)   // a missing price: nothing appended
+    }
+
+    @Test("demo: Value over time against the hero, in the base currency, before and after Refresh")
+    func demoChart() throws {
+        let now = ISO8601DateFormatter().date(from: "2026-10-27T10:00:00Z")!
+        let hs = try Demo.database(now: now).holdings
+        let day = CalendarDay.today(now)
+        let x = Invest.Ctx(base: "EUR")
+        func chart(_ hs: [Holding]) -> (Double, Double) {
+            var hist: [String: [Portfolio.Close]] = [:]
+            let o = try! JSONSerialization.jsonObject(with: Demo.respond("market", body: ["op": "history", "symbols": hs.map(\.symbol)], now: now)) as! [String: Any]
+            for (k, v) in o["series"] as! [String: [[String: Any]]] { hist[k] = v.map { .init(d: $0["d"] as! String, c: $0["c"] as! Double) } }
+            return (Portfolio.series(hs, history: hist, today: day, ctx: x)!.vals.last!, Invest.totals(hs, x).val)
+        }
+        let t = Invest.totals(hs, x)
+        print("DEMO rows: \(hs.map { "\($0.symbol) \(x.cur($0).code) guessed=\(x.cur($0).guessed)" })")
+        print("DEMO hero: value \(t.val) cost \(t.cost) P/L \(t.pl) (\(t.plp)%) mixed \(t.mixed) excluded \(t.excluded)")
+        let fresh = chart(hs)
+        #expect(abs(fresh.0 - fresh.1) < 1e-9)
+        let q = [("VWCE", 119.40), ("AAPL", 214.30)]   // after "Refresh prices" the demo's quotes
+        let refreshed = hs.map { h in Holding(id: h.id, symbol: h.symbol, name: h.name, qty: h.qty, buyPrice: h.buyPrice, currentPrice: q.first { $0.0 == h.symbol }!.1, buyDate: h.buyDate, buyDateConfirmed: h.buyDateConfirmed, createdAt: h.createdAt, currency: h.currency, currencySrc: h.currencySrc) }
+        let r = chart(refreshed), rt = Invest.totals(refreshed, x)
+        print("DEMO refreshed: chart now \(r.0) hero value \(r.1) P/L \(rt.pl)")
+        #expect(abs(r.0 - r.1) < 1e-9 && r.1 != fresh.1)
+    }
+}
+
+// MARK: - Listing currency, base-currency totals (native diverges since 2026-10-27)
+
+struct InvestCurrencyTests {
+    static func h(_ sym: String, _ q: Double, _ p: Double, cur: String? = nil, src: String? = nil, buy: Double? = nil) -> Holding {
+        Holding(id: sym + "\(q)", symbol: sym, qty: q, buyPrice: buy ?? p, currentPrice: p, currency: cur, currencySrc: src)
+    }
+    static func db(_ holdings: [[String: Any]], currency: String = "EUR") throws -> JadeDB {
+        try JadeDB(plaintext: JSONSerialization.data(withJSONObject: [
+            "profiles": [["income": 2600, "invest_goal": 0, "cycle_day": 1, "currency": currency]], "transactions": [], "holdings": holdings]))
+    }
+    static func same(_ a: Invest.Cur, _ b: Invest.Cur) -> Bool { a.code == b.code && a.guessed == b.guessed }
+
+    // 1. one source of truth, in order
+    @Test("currency precedence: quote, market record, stored listing marker, exchange suffix, USD")
+    func precedence() {
+        var f = Portfolio.Fundamentals(type: "equity"); f.currency = "EUR"; f.listedCurrency = "GBP"
+        let q = Quote(price: 1, currency: "chf")
+        #expect(Self.same(Invest.currency(symbol: "SAP.DE", fund: f, quote: q, stored: "JPY"), ("CHF", false)))   // 1 the quote
+        #expect(Self.same(Invest.currency(symbol: "SAP.DE", fund: f, quote: Quote(price: 1), stored: "JPY"), ("GBP", false)))   // 2 the market record's listing
+        f.listedCurrency = nil
+        #expect(Self.same(Invest.currency(symbol: "SAP.DE", fund: f, quote: nil, stored: "JPY"), ("EUR", false)))
+        #expect(Self.same(Invest.currency(symbol: "AAPL", fund: Portfolio.Fundamentals(type: "etf"), quote: Quote(price: 1, currency: "EURO"), stored: "jpy"), ("JPY", false)))   // 3 stored; a record or quote with no 3-letter code says nothing
+        #expect(Self.same(Invest.currency(symbol: "NESN.SW", fund: nil, quote: nil, stored: nil), ("CHF", true)))   // 4 the suffix, a guess
+        #expect(Self.same(Invest.currency(symbol: "AAPL", fund: nil, quote: nil, stored: nil), ("USD", true)))   // 5 USD, a guess
+        #expect(Self.same(Invest.currency(symbol: "BRK.B", fund: nil, quote: nil, stored: nil), ("USD", true)))
+    }
+
+    // re-pinned 2026-10-27: an unmarked row's stored (profile) currency is a guess below the suffix, so an old
+    // EUR book on bare tickers keeps its b2e9534 numbers until the market record names the listing
+    @Test("an old row stored the profile currency: EUR with no currency_src and a bare ticker stays EUR, guessed")
+    func oldRow() throws {
+        let d = try Self.db([["id": "a", "symbol": "AAPL", "qty": 1, "buy_price": 1, "current_price": 1, "currency": "EUR"]])
+        let h = d.holdings[0]
+        #expect(h.currency == "EUR" && h.currencySrc == nil && h.listingCurrency == nil)
+        #expect(Self.same(Invest.currency(for: h, fund: nil, quote: nil), ("EUR", true)))
+        #expect(Self.same(Invest.currency(for: h, fund: Portfolio.Fundamentals(json: ["type": "equity", "currency": "USD"]), quote: nil), ("USD", false)))
+        let marked = try Self.db([["id": "a", "symbol": "AAPL", "qty": 1, "buy_price": 1, "current_price": 1, "currency": "EUR", "currency_src": "listing"]]).holdings[0]
+        #expect(Self.same(Invest.currency(for: marked, fund: nil, quote: nil), ("EUR", false)))
+        #expect(Pulse.listing("SAP.DE", fund: nil) == ("EUR", .ticker))   // Pulse.listing delegates
+        #expect(Pulse.listing("x", fund: Portfolio.Fundamentals(type: "etf")) == ("USD", .ticker))
+    }
+
+    @Test("refresh and save write the learned currency with its marker; a guess is never written; Ask's rows carry none")
+    func writes() throws {
+        let rows: [[String: Any]] = [["id": "a", "symbol": "VWCE.DE", "qty": 1, "buy_price": 1, "current_price": 1, "currency": "EUR"],
+                                     ["id": "b", "symbol": "AAPL", "qty": 1, "buy_price": 1, "current_price": 1, "currency": "EUR"]]
+        let r = try Self.db(rows).settingHoldingPrices(["VWCE.DE": 99, "AAPL": 0], currencies: ["AAPL": "USD"])
+        #expect(r.updated == 1 && r.db.holdings.map(\.currentPrice) == [99, 1])
+        #expect(r.db.holdings[0].listingCurrency == nil)                       // no currency learned for it
+        #expect(r.db.holdings[1].listingCurrency == "USD")                     // learned, though its price did not move
+        #expect(Invest.learned(symbol: "AAPL", fund: nil, quote: nil) == nil && Invest.learned(symbol: "AAPL", fund: nil, quote: Quote(price: 1, currency: "USD")) == "USD")
+        let d = try Portfolio.draft(symbol: "SAP.DE", name: "", qty: "1", buyPrice: "1", currentPrice: "", buyDate: "", today: InvestDivergenceTests.today).get()
+        let withCur = try Self.db([]).savingHolding(id: nil, d, currentPrice: 1, currency: "EUR").db.holdings[0]
+        #expect(withCur.currency == "EUR" && withCur.listingCurrency == "EUR")
+        let without = try Self.db([], currency: "GBP").savingHolding(id: nil, d, currentPrice: 1).db.holdings[0]
+        #expect(without.currency == "GBP" && without.listingCurrency == nil)   // the old profile fallback, untrusted
+        let ask = try Self.db([]).addingHoldings([HoldingDraft(symbol: "AAPL", name: "Apple", qty: 1, buyPrice: 1, currentPrice: 1)], now: Date()).db
+        #expect(JadeDB.table(ask.rawObject, "holdings")[0]["currency_src"] == nil && ask.holdings[0].listingCurrency == nil)
+    }
+
+    // 2. formatting
+    @Test("money by code in the app's own symbols; a guess shows its code")
+    func formatting() {
+        #expect(Invest.money(95, ("EUR", false)) == "€95.00")
+        #expect(Invest.money(95, ("USD", false)) == "$95.00")
+        #expect(Invest.money(95, ("CHF", false)) == "CHF 95.00")
+        #expect(Invest.money(95, ("HKD", false)) == "HKD 95.00")
+        #expect(Invest.money(120, ("USD", true)) == "120.00 USD?")
+        #expect(Invest.money(-3, ("USD", true), digits: 0) == "−3 USD?")
+        #expect(Invest.signed(121.5, ("EUR", false)) == "+€121.50")
+        #expect(Invest.signed(-393, ("USD", false), digits: 0) == "−$393")
+        #expect(Invest.signed(-1.5, ("USD", true)) == "−1.50 USD?")
+        #expect(Invest.label(("EUR", false)) == "EUR")
+        #expect(Invest.label(("USD", true)) == "USD?")
+        #expect(Invest.axis(120, ("USD", true)) == "120")
+        #expect(Invest.axis(120, ("GBP", false)) == "£120")
+    }
+
+    @Test("a shared symbol away from the base shows its code; the base and unique symbols keep theirs")
+    func ambiguousSymbols() {
+        #expect(Invest.money(120, ("CAD", false), base: "USD") == "120.00 CAD")
+        #expect(Invest.money(120, ("USD", false), base: "EUR") == "120.00 USD")
+        #expect(Invest.money(120, ("SEK", false), base: "EUR") == "120.00 SEK")
+        #expect(Invest.money(120, ("EUR", false), base: "EUR") == "€120.00")
+        #expect(Invest.money(120, ("USD", false), base: "usd") == "$120.00")
+        #expect(Invest.money(120, ("GBP", false), base: "EUR") == "£120.00")
+        #expect(Invest.money(120, ("USD", false)) == "$120.00")   // base unknown: unchanged
+        #expect(Invest.money(120, ("USD", true), base: "EUR") == "120.00 USD?")
+        #expect(Invest.signed(-5, ("AUD", false), base: "USD") == "−5.00 AUD" && Invest.signed(5, ("GBP", false), base: "EUR") == "+£5.00")
+        #expect(Invest.axis(120, ("CAD", false), base: "USD") == "120" && Invest.axis(120, ("GBP", false), base: "EUR") == "£120")
+        #expect(Invest.blank(("CAD", false), base: "USD") == "— CAD" && Invest.label(("CAD", false)) == "CAD")
+        #expect(Invest.sharedSymbols == ["$", "kr "])
+    }
+
+    @Test("London pence: GBp / GBX / GBx become pounds on a quote and on a market record; GBP is untouched")
+    func pence() {
+        for c in ["GBp", "GBX", "GBx"] {
+            let q = Quote.decodeQuote(["price": 1234.5, "change": -50, "changePct": -3.9, "currency": c, "asOf": "2026-10-27"] as [String: Any])!
+            #expect(q.price == 12.345 && q.change == -0.5 && q.changePct == -3.9 && q.currency == "GBP" && q.asOf == "2026-10-27")
+            let f = Portfolio.Fundamentals(json: ["type": "equity", "currency": c, "listedCurrency": c] as [String: Any])
+            #expect(f.currency == "GBP" && f.listedCurrency == "GBP")
+        }
+        let p = Quote.decodeQuote(["price": 12.3, "currency": "GBP"] as [String: Any])!
+        #expect(p == Quote(price: 12.3, currency: "GBP"))
+        #expect(Quote.decodeQuote(["price": 1234.5] as [String: Any])?.price == 1234.5)   // null currency on a .L symbol: a known risk, left alone
+    }
+
+    @Test("backfill: only unmarked rows whose listing currency the market record names; never a guess")
+    func backfill() {
+        var f = Portfolio.Fundamentals(type: "equity"); f.listedCurrency = "GBP"
+        var g = Portfolio.Fundamentals(type: "equity"); g.currency = "USD"
+        let hs = [Self.h("AZN.L", 1, 10), Self.h("MARKED", 1, 10, cur: "EUR", src: "listing"), Self.h("GUESS.DE", 1, 10), Self.h("AAPL", 1, 10), Self.h("NOREC", 1, 10)]
+        let b = Invest.backfill(holdings: hs, fund: ["AZN.L": f, "MARKED": f, "AAPL": g])
+        #expect(b == [hs[0].id: "GBP", hs[3].id: "USD"])
+        #expect(Invest.backfill(holdings: hs, fund: [:]).isEmpty)
+        let db = try! Self.db([["id": "a", "symbol": "AZN.L", "qty": 1, "buy_price": 10, "current_price": 10, "currency": "EUR"]])
+        let w = try! db.settingHoldingCurrencies(["a": "GBP"]).holdings[0]
+        #expect(w.currency == "GBP" && w.listingCurrency == "GBP" && (try! db.settingHoldingCurrencies([:])).plaintext == db.plaintext)
+    }
+
+    // 3/4. figures per holding in the listing currency, totals in the base
+    static let mixed = [h("AAPL", 10, 200), h("VWCE.DE", 5, 100)]   // 2000 USD (a guess) + 500 EUR
+    @Test("10 AAPL at 200 USD + 5 VWCE.DE at 100 EUR, base EUR: 10·200·0.92 + 500 = 2340")
+    func totalsEUR() {
+        let t = Invest.totals(Self.mixed, Invest.Ctx(base: "EUR"))
+        #expect(abs(t.val - 2340) < 1e-9 && abs(t.cost - 2340) < 1e-9 && t.excluded == 0 && t.mixed)
+        #expect(Portfolio.totals(Self.mixed).val == 2500)   // the raw sum, for the record
+    }
+    @Test("a HUF base: USD and EUR both convert (2000·0.92/0.0025 + 500/0.0025)")
+    func totalsHUF() {
+        let t = Invest.totals(Self.mixed, Invest.Ctx(base: "HUF"))
+        let want: Double = 2000 * 0.92 / 0.0025 + 500 / 0.0025
+        #expect(abs(t.val - want) < 1e-6)
+        #expect(t.mixed)
+        #expect(Invest.money(t.val, Invest.Ctx(base: "HUF").baseCur, digits: 0) == "Ft 936000")
+    }
+    @Test("live rates win over the static table, which fills a code the live map lacks")
+    func liveRates() {
+        let live = ["EUR": 1.0, "USD": 0.5]
+        #expect(abs(Invest.totals(Self.mixed, Invest.Ctx(base: "EUR", live: live)).val - (1000 + 500)) < 1e-9)
+        #expect(FX.convert(100, from: "USD", to: "EUR", live: live) == 50 && FX.convert(1, from: "HKD", to: "EUR", live: live) == 0.118)
+        #expect(FX.convert(1, from: "ARS", to: "EUR", live: nil) == nil && FX.convert(1, from: "EUR", to: "ARS", live: nil) == nil && FX.convert(7, from: "ARS", to: "ARS", live: nil) == 7)
+    }
+    @Test("a holding with no rate is left out of every total, and counted")
+    func unconvertible() {
+        let hs = [Self.h("AAPL", 10, 200), Self.h("YPFD.BA", 4, 1000), Self.h("GGAL.BA", 1, 50)]
+        let t = Invest.totals(hs, Invest.Ctx(base: "EUR"))
+        #expect(abs(t.val - 1840) < 1e-9 && t.excluded == 2 && t.excludedCodes == ["ARS"] && t.mixed)
+        #expect(Invest.excludedLine(t) == "2 holdings not included: no rate for ARS.")
+        #expect(Invest.excludedLine(Invest.totals([Self.h("YPFD.BA", 4, 1000)], Invest.Ctx(base: "EUR"))) == "1 holding not included: no rate for ARS.")
+        #expect(Invest.excludedLine(Invest.totals(Self.mixed, Invest.Ctx(base: "EUR"))) == nil)
+        #expect(Pulse.concentration(hs, ctx: Invest.Ctx(base: "EUR"))?.shares.map(\.symbol) == ["AAPL"])
+        #expect(Pulse.currencies(hs, base: "EUR")?.slices.map(\.code) == ["USD"])
+    }
+    @Test("the P/L footnote appears iff a holding is listed in another currency than the base")
+    func footnote() {
+        let eur = [Self.h("VWCE.DE", 5, 100, buy: 90), Self.h("SAP.DE", 1, 100)]
+        let t = Invest.totals(eur, Invest.Ctx(base: "EUR"))
+        #expect(!t.mixed && Invest.mixedFootnote(t, base: "EUR") == nil)
+        let m = Invest.totals(Self.mixed, Invest.Ctx(base: "EUR"))
+        #expect(Invest.mixedFootnote(m, base: "EUR") == "In EUR at today’s rate; currency moves since you bought are not included.")
+        #expect(Invest.mixedFootnote(Invest.totals(Self.mixed, Invest.Ctx(base: "USD")), base: "USD") != nil)   // the EUR listing is foreign to a USD base
+        #expect(Invest.mixedFootnote(Invest.totals([Self.h("AAPL", 1, 1, cur: "USD", src: "listing")], Invest.Ctx(base: "USD")), base: "USD") == nil)
+    }
+    @Test("EUR-only books: every number is the old one")
+    func eurOnly() {
+        let hs = [Self.h("VWCE.DE", 12, 118.4, buy: 105.2), Self.h("SAP.DE", 3, 140.5, buy: 120), Self.h("X", 2, 10, cur: "EUR", src: "listing")]
+        let x = Invest.Ctx(base: "EUR"), t = Invest.totals(hs, x), old = Portfolio.totals(hs)
+        #expect(t.val == old.val && t.cost == old.cost)
+        #expect(t.pl == old.pl && t.plp == old.plp)
+        #expect(!t.mixed && t.excluded == 0)
+        #expect(Portfolio.returnBars(hs, ctx: x) == Portfolio.returnBars(hs))
+        #expect(Pulse.concentration(hs, ctx: x) == Pulse.concentration(hs))
+        #expect(Portfolio.sectorSplit(hs, fund: [:], ctx: x) == Portfolio.sectorSplit(hs, fund: [:]))
+        let a = Portfolio.series(hs, history: Self.history(hs), today: InvestDivergenceTests.today), b = Portfolio.series(hs, history: Self.history(hs), today: InvestDivergenceTests.today, ctx: x)
+        #expect(a?.dates == b?.dates)
+        #expect(a?.vals == b?.vals)
+    }
+    static func history(_ hs: [Holding], last: String = "2026-10-24") -> [String: [Portfolio.Close]] {
+        let ds = (20...24).map { "2026-10-\($0)" }
+        return Dictionary(uniqueKeysWithValues: hs.enumerated().map { i, h in (h.key, ds.map { Portfolio.Close(d: $0, c: 10 + Double(i)) }) })
+    }
+
+    @Test("the return bars' whole-portfolio line is the base-currency return; each holding's own return is unchanged")
+    func bars() throws {
+        let hs = [Self.h("AAPL", 10, 220, buy: 200), Self.h("VWCE.DE", 5, 100, buy: 100)]
+        let b = try #require(Portfolio.returnBars(hs, ctx: Invest.Ctx(base: "EUR")))
+        #expect(abs(b.total - (2000 * 0.1 * 0.92) / (2000 * 0.92 + 500) * 100) < 1e-9)   // gain 200 USD = 184 EUR over a cost of 2340 EUR
+        #expect(abs(b.rows[0].plp - 10) < 1e-9)
+    }
+
+    @Test("series: each holding's contribution is converted at every point; one with no rate is left out")
+    func seriesConverted() throws {
+        let hs = [Self.h("AAPL", 2, 11), Self.h("B.DE", 3, 7)]
+        let hist = ["AAPL": (20...24).map { Portfolio.Close(d: "2026-10-\($0)", c: 10) }, "B.DE": (20...24).map { Portfolio.Close(d: "2026-10-\($0)", c: 6) }]
+        let s = try #require(Portfolio.series(hs, history: hist, today: InvestDivergenceTests.today, ctx: Invest.Ctx(base: "EUR")))
+        #expect(abs(s.vals[0] - (2 * 10 * 0.92 + 18)) < 1e-9 && s.vals.count == 6)
+        #expect(abs(s.vals.last! - Invest.totals(hs, Invest.Ctx(base: "EUR")).val) < 1e-9)   // "now" is the hero
+        let ars = try #require(Portfolio.series([hs[0], Self.h("Z.BA", 1, 5)], history: hist.merging(["Z.BA": hist["B.DE"]!]) { a, _ in a }, today: nil, ctx: Invest.Ctx(base: "EUR")))
+        #expect(abs(ars.vals[0] - 2 * 10 * 0.92) < 1e-9)
+    }
+    @Test("series: when today IS the last close's date, the last point is replaced, not appended")
+    func seriesReplace() throws {
+        let hs = [Self.h("A", 2, 11), Self.h("B", 3, 7)]
+        let ds = (23...27).map { "2026-10-\($0)" }
+        let hist = ["A": ds.map { Portfolio.Close(d: $0, c: 10) }, "B": ds.map { Portfolio.Close(d: $0, c: 6) }]
+        let s = try #require(Portfolio.series(hs, history: hist, today: InvestDivergenceTests.today))
+        let nowV: Double = 2 * 11 + 3 * 7, closeV: Double = 2 * 10 + 3 * 6
+        #expect(s.dates.count == 5)
+        #expect(s.dates.last == "2026-10-27")
+        #expect(s.vals.last == nowV)
+        #expect(s.vals[3] == closeV)
+        let missing = Portfolio.series([hs[0], Self.h("B", 3, 0)], history: hist, today: InvestDivergenceTests.today)
+        #expect(missing?.vals.last == closeV)   // a missing price: the close stays
+    }
+
+    @Test("Savings: the portfolio is in the base currency")
+    func savings() throws {
+        let d = try Self.db([["id": "a", "symbol": "AAPL", "qty": 10, "buy_price": 1, "current_price": 200],
+                             ["id": "b", "symbol": "VWCE.DE", "qty": 5, "buy_price": 1, "current_price": 100],
+                             ["id": "c", "symbol": "YPFD.BA", "qty": 5, "buy_price": 1, "current_price": 100]])
+        #expect(abs(Savings.totals(d).portfolio - 2340) < 1e-9)                            // the ARS holding is left out
+        #expect(abs(Savings.totals(d, live: ["EUR": 1, "USD": 0.5]).portfolio - 1500) < 1e-9)
+        let usd = try Self.db([["id": "a", "symbol": "AAPL", "qty": 10, "buy_price": 1, "current_price": 200]], currency: "USD")
+        #expect(abs(Savings.totals(usd).portfolio - 2000) < 1e-9)
+    }
+
+    // 3. targets are in the listing currency, and so are the quotes they are compared with
+    @Test("a target on VWCE.DE at 95 EUR fires on a 94 EUR quote, and every sentence names the euro")
+    func targets() {
+        let tg = PriceTarget(id: "t", symbol: "VWCE.DE", targetPrice: 95, direction: "below", createdAt: "2026-10-01T00:00:00.000Z", expiresAt: "2027-01-01T00:00:00.000Z")
+        let at = ISO8601DateFormatter().date(from: "2026-10-27T12:00:00Z")!.timeIntervalSince1970 * 1000
+        let hits = PriceTargets.evaluate([tg], quotes: ["VWCE.DE": 94], now: at)
+        #expect(hits.count == 1 && hits[0].price == 94 && hits[0].target == 95)
+        #expect(PriceTargets.evaluate([tg], quotes: ["VWCE.DE": 96], now: at).isEmpty)
+        let eur = Invest.currency(symbol: "VWCE.DE", fund: nil, quote: Quote(price: 94, currency: "EUR"), stored: nil)
+        #expect(!eur.guessed)
+        #expect(PriceTargets.clause("below", 95, cur: eur) == "fall to €95.00")
+        #expect(PriceTargets.distance(symbol: "VWCE.DE", price: 95, now: 94, cur: eur).lines == ["€1.00 to go (+1.1%)"])
+        #expect(PriceTargets.wrongSide(symbol: "VWCE.DE", direction: "below", price: 95, now: nil, cur: eur).warning.contains("€—"))
+        let n = PriceTargets.notification(hits, cur: { _ in eur })
+        #expect(n?.body == "VWCE.DE reached €94.00. You were watching for it to fall to €95.00.")
+        #expect(PriceTargets.marker("VWCE.DE", all: [tg], market: true, priceNow: 94, checkedAt: at, now: at, cur: eur)?.text == "€95.00 +1%")
+        // no quote yet: the suffix says EUR, but it is a guess, so it shows its code
+        let guess = Invest.currency(symbol: "VWCE.DE", fund: nil, quote: nil, stored: nil)
+        #expect(PriceTargets.clause("below", 95, cur: guess) == "fall to 95.00 EUR?")
+        #expect(PriceTargets.clause("below", 95) == "fall to $95.00")   // the default is unchanged
+    }
+
+    @Test("the Ask read names the listing's currency, not the profile's")
+    func readPayload() {
+        let p = StockDetail.readPayload(symbol: "VWCE.DE", name: "x", fund: nil, series: nil, news: nil, position: nil, fallbackCurrency: "HUF", listing: "EUR")
+        #expect(p["currency"] as? String == "EUR")
+        #expect(StockDetail.readPayload(symbol: "X", name: "x", fund: nil, series: nil, news: nil, position: nil, fallbackCurrency: "HUF")["currency"] as? String == "HUF")
+    }
+}
+
+extension CloudClientTests {
+    @Test("history: a symbol the server omitted gets no series (so it is retried); present-but-empty stays empty")
+    func historyOmission() async throws {
+        StubURLProtocol.reset()
+        StubURLProtocol.handler = { _ in Self.jsonResponse(200, ["series": ["AAPL": [["d": "2026-10-26", "c": 1.5]], "EMPTY": [Any]()]]) }
+        let h = try await MarketAPI(client: Self.signedInClient()).history(["AAPL", "EMPTY", "GONE"])
+        #expect(h["AAPL"]?.count == 1 && h["EMPTY"] == [] && h["GONE"] == nil)
+    }
+}
+
+@Suite struct TargetMoneyAmbiguity {
+    @Test("target text: USD keeps $, other shared symbols show their code, unique symbols stay")
+    func codes() {
+        #expect(PriceTargets.money(95, ("USD", false)).contains("$"))
+        #expect(PriceTargets.money(95, ("CAD", false)).contains("CAD"))
+        #expect(PriceTargets.money(95, ("SEK", false)).contains("SEK"))
+        #expect(PriceTargets.money(95, ("EUR", false)).contains("€"))
+    }
+}
+
+@Suite struct InvestLegacyAndPence {
+    static func holding(_ sym: String, currency: String?, src: String?) throws -> Holding {
+        var row: [String: Any] = ["id": "h", "symbol": sym, "qty": 10, "buy_price": 100, "current_price": 110]
+        if let currency { row["currency"] = currency }
+        if let src { row["currency_src"] = src }
+        let db = try JadeDB(plaintext: JSONSerialization.data(withJSONObject: ["holdings": [row]]))
+        return try #require(db.holdings.first)
+    }
+    @Test("an old unmarked row on a bare ticker keeps its stored currency (as a guess), so EUR books keep their numbers")
+    func legacy() throws {
+        let h = try Self.holding("VWCE", currency: "EUR", src: nil)
+        #expect(Invest.currency(for: h, fund: nil, quote: nil) == ("EUR", true))
+        // the suffix still beats it, and a market record beats both
+        let de = try Self.holding("VWCE.DE", currency: "USD", src: nil)
+        #expect(Invest.currency(for: de, fund: nil, quote: nil) == ("EUR", true))
+        let none = try Self.holding("AAPL", currency: nil, src: nil)
+        #expect(Invest.currency(for: none, fund: nil, quote: nil) == ("USD", true))
+    }
+    @Test("a pence market record marks its history as pence; pounds() divides every close by 100")
+    func pence() {
+        let f = Portfolio.Fundamentals(json: ["type": "equity", "currency": "GBp"])
+        #expect(f.pence && f.currency == "GBP")
+        #expect(!Portfolio.Fundamentals(json: ["type": "equity", "currency": "GBP"]).pence)
+        #expect(Invest.pounds([Portfolio.Close(d: "2026-10-01", c: 1190)]).first?.c == 11.9)
+    }
+}
+
