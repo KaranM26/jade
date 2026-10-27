@@ -74,7 +74,7 @@ private func loadVectors() throws -> ClassifyVectors {
 @Test("KEYWORD_MAP has not drifted from web/app.html, in the exact order it iterates in")
 func keywordMapMatches() throws {
     let v = try loadVectors()
-    #expect(v.keywordMap.count == Classifier.keywordMap.count)
+    #expect(v.keywordMap.count == Classifier.keywordMap.count)   // native's cash rule is separate: Classifier.isCashWithdrawal
     for (i, pair) in v.keywordMap.enumerated() {
         guard i < Classifier.keywordMap.count else { break }
         let want = Classifier.keywordMap[i]
@@ -86,9 +86,9 @@ func keywordMapMatches() throws {
 @Test("MCC_MAP has not drifted from web/app.html")
 func mccMapMatches() throws {
     let v = try loadVectors()
-    #expect(v.mccMap.count == Classifier.mccMap.count)
+    // native diverges since 2026-10-27: cash withdrawals are their own category (the web files them under other)
+    #expect(Classifier.mccMap.filter { $0.key != "cash" }.count == v.mccMap.count)
     for (i, pair) in v.mccMap.enumerated() {
-        guard i < Classifier.mccMap.count else { break }
         let want = Classifier.mccMap[i]
         #expect(pair[0].asString == want.key, "mccMap[\(i)] key")
         #expect(pair[1].asStringArray == want.codes, "mccMap[\(i)] (\(want.key)) codes")

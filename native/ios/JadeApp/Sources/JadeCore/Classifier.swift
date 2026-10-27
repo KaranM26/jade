@@ -67,7 +67,26 @@ public struct Classifier: Sendable {
         for entry in Classifier.keywordMap where entry.keywords.contains(where: { Classifier.keywordMatch(l, $0) }) {
             return entry.key
         }
+        if Classifier.isCashWithdrawal(l) { return "cash" }
         return "other"
+    }
+
+    // native diverges since 2026-10-27: cash withdrawals are their own category (the web files them under other).
+    // Not in keywordMap: whole WORDS only (kwMatch substring-matches 6+ characters, so "Fehlerbehebung" would
+    // hit "behebung"), checked after every keyword category, and vetoed by fee / deposit / card words.
+    static let cashWords: [[String]] = ["bargeldbehebung", "bargeldauszahlung", "bargeldbezug", "barabhebung", "geldautomat", "bankomat",
+                                        "bankomatbehebung", "behebung", "bancomat", "atm", "cash withdrawal", "atm withdrawal", "cash point",
+                                        "cashpoint"].map { $0.split(separator: " ").map(String.init) }
+    // Veto: a compound head vetoes as a word START ("Jahresentgelt", "Bankomatkarte…"); a short word only as a WHOLE word,
+    // or "kasse" would veto "Kassel" and "fee" "Feestraße". "Karte" alone is no veto: "Behebung Karte 1" is a withdrawal.
+    static let cashVetoPrefix = ["gebühr", "gebuehr", "entgelt", "jahresentgelt", "einzahlung", "bareinzahlung", "bankomatkarte",
+                                 "kartenzahlung", "versicherung", "bezahlung"]
+    // "Bezahlung Bankomat BILLA" / "Bankomat Kasse" is a card payment at a till in AT, not cash
+    static let cashVetoWord: Set<String> = ["fee", "fees", "zahlung", "kasse", "kassa"]
+    static func isCashWithdrawal(_ lowercased: String) -> Bool {
+        let w = lowercased.split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
+        guard !w.contains(where: { t in cashVetoWord.contains(t) || cashVetoPrefix.contains { t.hasPrefix($0) } }) else { return false }
+        return cashWords.contains { p in w.count >= p.count && (0...(w.count - p.count)).contains { Array(w[$0..<($0 + p.count)]) == p } }
     }
 
     /// Port of `cleanMerchant(s)`. Strip card-reference noise (digits,
@@ -144,6 +163,7 @@ public struct Classifier: Sendable {
         ("subscriptions", ["4814", "4816", "4899", "5815", "7311", "7372"]),
         ("gaming", ["5816"]),
         ("gambling", ["7995", "7800", "7801", "7802"]),
+        ("cash", ["6010", "6011"]),   // native diverges since 2026-10-27: cash withdrawals are their own category
     ]
 
     /// Port of `mccToCat(mcc)` for a string MCC (as stored/imported).

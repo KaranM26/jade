@@ -215,7 +215,10 @@ public enum Demo {
             ["id": uid(), "user_id": u, "kind": "in", "label": "13th salary", "amount": 1200, "date": plusDays(9), "note": "", "created_at": iso(plusDays(-25))],
             ["id": uid(), "user_id": u, "kind": "out", "label": "Zadar weekend trip", "amount": 250, "date": plusDays(5), "note": "", "created_at": iso(plusDays(-22))],
         ]
-        return ["profiles": [profile], "transactions": tx, "incomes": incomes, "pantry_items": pantryItems, "custom_categories": [],
+        // native diverges since 2026-10-27: one ATM withdrawal, last so no other id shifts (the web has none)
+        let atm: [String: Any] = ["id": uid(), "user_id": u, "date": dayIn(0, 0), "merchant": "Bankomat Behebung", "amount": 100, "category": "cash",
+                                  "oneoff": false, "source": "manual", "currency": "EUR", "external_id": NSNull(), "created_at": iso(dayIn(0, 0))]
+        return ["profiles": [profile], "transactions": tx + [atm], "incomes": incomes, "pantry_items": pantryItems, "custom_categories": [],
                 "holdings": holdings, "bank_connections": banks, "subscription_overrides": [], "watchlist": watchlist,
                 "price_targets": targets, "debts": debts, "upcoming": upcoming, "pf_reviews": []]
     }

@@ -109,7 +109,7 @@ extension JadeDB {
     /// The contribution filter. Everything here is checked again on the server.
     public func contributable(_ items: [(key: String, category: String)]) -> [(key: String, category: String)] {
         guard sharesMerchants else { return [] }
-        let base = Set(Categories.builtIn).subtracting(["other"])
+        let base = Set(Categories.builtIn).subtracting(["other", "cash"])   // ATM names can carry a location
         let nameTokens = (holderName ?? "").lowercased().split(whereSeparator: { !$0.isLetter }).map(String.init).filter { $0.count >= 3 }
         // every sender of money IN is a person or an employer, never a shop to share
         var people = Set(debtLinks.keys).union(creditRules.keys)

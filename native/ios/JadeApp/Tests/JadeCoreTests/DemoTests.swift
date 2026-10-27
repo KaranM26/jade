@@ -49,6 +49,10 @@ struct DemoTests {
     }
     static func json(_ o: Any) -> Any { try! JSONSerialization.jsonObject(with: JSONSerialization.data(withJSONObject: o)) }
 
+    /// native diverges since 2026-10-27: the demo has one ATM withdrawal the web's demo lacks
+    static func webLike(_ t: [String: Any]) -> [String: Any] {
+        var t = t; t["transactions"] = (t["transactions"] as! [[String: Any]]).filter { $0["merchant"] as? String != "Bankomat Behebung" }; return t
+    }
     /// native diverges since 2026-10-27: the demo's holdings carry the listing currency the web never stored
     /// (VWCE in EUR, AAPL in USD, each with `currency_src: "listing"`; the web wrote the profile's EUR on both),
     /// and its canned quotes name each listing's own currency (the web said EUR for every one).
@@ -63,7 +67,7 @@ struct DemoTests {
 
     @Test("the demo store is the web's, table for table, on every date", arguments: dates)
     func tablesMatch(_ at: String) {
-        let d = Self.diff(Self.json(Self.tables(at)), Self.webDB(at))
+        let d = Self.diff(Self.json(Self.webLike(Self.tables(at))), Self.webDB(at))
         #expect(d == nil, "\(at): \(d ?? "")")
     }
 
@@ -93,7 +97,7 @@ struct DemoTests {
         let webTx = ((web["db"] as! [String: Any])["transactions"] as! [[String: Any]]).map { $0["date"] as! String }
         #expect(webTx.filter { $0 > "2026-10-24" }.count == 1, "the web bug this guards against")
         let native = Self.tables("2026-10-24T15:00:00")
-        #expect(Self.diff(Self.json(native), Self.webDB("2026-10-24T09:00:00")) == nil)
+        #expect(Self.diff(Self.json(Self.webLike(native)), Self.webDB("2026-10-24T09:00:00")) == nil)
         for at in Self.dates {
             let day = String(at.prefix(10))
             let dates = (Self.tables(at)["transactions"] as! [[String: Any]]).map { $0["date"] as! String }

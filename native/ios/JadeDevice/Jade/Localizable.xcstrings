@@ -3079,6 +3079,16 @@
         }
       }
     },
+    "Cash": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bargeld"
+          }
+        }
+      }
+    },
     "Categories": {
       "localizations": {
         "de": {
