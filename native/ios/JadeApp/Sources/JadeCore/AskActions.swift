@@ -656,9 +656,9 @@ public struct AskEmptyState: Sendable, Equatable {
             return AskEmptyState(opener: String(localized: "Nothing has landed yet this cycle, so there’s nothing to read into."),
                                  questions: [], tasks: [], hasData: false)
         }
-        let b = Budget(profile: p)
         let cur = AskContext.currencySymbol(p.currency)
         let bounds = CycleBounds.offset(0, rule: db.cycleRule, today: today)
+        let b = Budget(profile: p).with(extra: db.extraBudget(for: bounds))
         let t = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds,
                              budget: b, categoryKeys: db.categoryKeys)
         let hasData = !db.transactions.isEmpty

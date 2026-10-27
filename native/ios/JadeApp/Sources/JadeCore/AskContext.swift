@@ -59,7 +59,7 @@ public enum AskContext {
             let t = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds,
                                  budget: b, categoryKeys: db.categoryKeys)
             let top = breakdown(cats: cats, totals: t.byCategory, cur: cur)
-            lines.append("\(offset == 0 ? "CURRENT cycle" : "Cycle") (\(period(bounds))): spent \(cur)\(JSNumber.toFixed(t.spent, 0)) of \(cur)\(JSNumber.toFixed(b.viewBudget, 0)) budget, income \(cur)\(JSNumber.toFixed(t.income, 0)). Breakdown: \(top.isEmpty ? "none" : top).")
+            lines.append("\(offset == 0 ? "CURRENT cycle" : "Cycle") (\(period(bounds))): spent \(cur)\(JSNumber.toFixed(t.spent, 0)) of \(cur)\(JSNumber.toFixed(b.with(extra: db.extraBudget(for: bounds)).viewBudget, 0)) budget, income \(cur)\(JSNumber.toFixed(t.income, 0)). Breakdown: \(top.isEmpty ? "none" : top).")
         }
         let d = CycleDays.of(CycleBounds.offset(0, rule: rule, today: today), isCurrent: true, today: today)
         lines.append("Today is day \(d.passed) of \(d.total) in the current cycle (\(d.left) days left).")

@@ -563,7 +563,7 @@ public struct JadeRootView: View {
         let today = CalendarDay.today()
         let bounds = CycleBounds.offset(0, rule: db.cycleRule, today: today)
         let spent = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds, budget: Budget(profile: p), categoryKeys: db.categoryKeys).spent
-        if !force, let c = CycleSummary.valid(db.cycleSummary, today: today, cycleStart: bounds.start.iso, spent: spent) {
+        if !force, let c = CycleSummary.valid(db.cycleSummary, today: today, cycleStart: bounds.start.iso, spent: spent, extra: db.extraBudget(for: bounds)) {
             summary = .done(c.text); return
         }
         guard bank.session != nil else { ask.needsSignIn = true; asking = true; return }
@@ -573,7 +573,7 @@ public struct JadeRootView: View {
             let raw = try await AskAPI(client: bank.client).ask(question: CycleSummary.question, history: [], context: context, kind: "cycle_check")
             let text = CycleSummary.clean(raw)
             guard !text.isEmpty else { summary = .error(String(localized: "No answer came back.")); return }
-            let c = CycleSummary.Cached(date: today.iso, cycleStart: bounds.start.iso, spent: (spent * 100).rounded() / 100, text: text)
+            let c = CycleSummary.Cached(date: today.iso, cycleStart: bounds.start.iso, spent: (spent * 100).rounded() / 100, text: text, extra: db.extraBudget(for: bounds))
             if let fresh = (try? DeviceStore.load()) ?? nil, let next = try? fresh.settingCycleSummary(c) { try? DeviceStore.save(next) }
             summary = .done(text)
         } catch CloudError.gate(let g) {
@@ -714,6 +714,9 @@ public struct JadeRootView: View {
                                review: (m.unplaced.reviewDue && (reviewDismissedAt.map { m.transactionCount > $0 } ?? true))
                                    ? (open: { reviewing = true }, dismiss: { reviewDismissedAt = m.transactionCount })
                                    : nil,
+                               extra: (add: { a in write { try $0.settingCycleExtra(bounds: CycleBounds.offset(0, rule: $0.cycleRule, today: .today()), amount: a, status: "added") } },
+                                       keep: { write { try $0.settingCycleExtra(bounds: CycleBounds.offset(0, rule: $0.cycleRule, today: .today()), amount: 0, status: "kept") } },
+                                       undo: { write { try $0.removingCycleExtra(bounds: CycleBounds.offset(0, rule: $0.cycleRule, today: .today())) } }),
                                onAdd: { kind in
                                    switch kind {
                                    case .manual: adding = true

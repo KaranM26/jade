@@ -183,7 +183,7 @@ extension JadeDB {
         let rule = cycleRule
         let rows = [3, 2, 1].map { CycleBounds.offset($0, rule: rule, today: today) }
             .filter { c in !have.contains { abs($0 - c.start.serial) <= 6 } }
-            .compactMap { Recap.close($0, transactions: transactions, income: incomes, budget: budget, categoryKeys: categoryKeys, now: now) }
+            .compactMap { Recap.close($0, transactions: transactions, income: incomes, budget: budget.with(extra: extraBudget(for: $0)), categoryKeys: categoryKeys, now: now) }
         guard !rows.isEmpty else { return self }
         let dicts = try rows.map { try Self.asDict($0) }
         return try JadeDB(plaintext: StoreWrite.apply(to: plaintext) { o in
