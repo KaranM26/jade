@@ -6,23 +6,34 @@ import Foundation
 /// "salary arrives any time" impossible to choose once month-end had been.
 public enum SettingsEdit {
     public static let ageBands = ["18-24", "25-34", "35-44", "45-54", "55+"]
-    /// `GOALS`, the same keys onboarding writes.
+    /// The reasons onboarding writes (`Onboarding.reasons`, in that order), with Settings' labels.
+    /// Native since 2026-10-27: several can be on at once; the web had one `GOALS` picker.
     public static let goals: [(key: String, label: String)] = [
-        ("budgeting", String(localized: "Get spending under control")), ("saving", String(localized: "Build savings")),
-        ("debt", String(localized: "Pay off debt")), ("investing", String(localized: "Start investing")),
+        ("budgeting", String(localized: "Get spending under control")), ("bills", String(localized: "Bills & subscriptions")),
+        ("saving", String(localized: "Build savings")), ("debt", String(localized: "Pay off debt")),
+        ("investing", String(localized: "Start investing")),
     ]
+
+    /// `goals` if the profile has it, else the old single `goal`, else none; canonical order, no unknowns.
+    public static func reasons(of p: Profile) -> [String] {
+        let raw = p.goals ?? p.goal.map { [$0] } ?? []
+        return Onboarding.reasons.filter(raw.contains)
+    }
 
     /// `saveProfileFields`: an empty name keeps the old one; the locale follows the country.
     public static func profileFields(name: String, currentName: String?, country: String, currency: String,
-                                     ageBand: String?, goal: String?) -> [String: JSONValue] {
+                                     ageBand: String?, goals: [String]) -> [String: JSONValue] {
         let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        return [
+        let picked = Onboarding.reasons.filter(goals.contains)
+        var out: [String: JSONValue] = [
             "display_name": n.isEmpty ? (currentName.map(JSONValue.string) ?? .null) : .string(n),
             "country": .string(country), "currency": .string(currency),
             "locale": .string((Onboarding.countryDefaults[country] ?? (currency: "EUR", locale: "en-GB")).locale),
             "age_band": ageBand.map(JSONValue.string) ?? .null,
-            "goal": goal.map(JSONValue.string) ?? .null,
         ]
+        // both keys, together: `goals` (all) and `goal` (the first). Nothing picked leaves both as they were.
+        if let first = picked.first { out["goals"] = .array(picked.map(JSONValue.string)); out["goal"] = .string(first) }
+        return out
     }
 
     public struct BudgetDraft: Equatable, Sendable {

@@ -26,6 +26,8 @@ public struct Profile: Codable, Sendable, Equatable {
     public var currency: String?
     public var ageBand: String?
     public var goal: String?
+    /// Every reason onboarding or Settings picked (canonical order); `goal` is the first. Older stores have only `goal`.
+    public var goals: [String]?
     /// `"month_end"` or nil — the `set_salary_timing` action writes it.
     public var salaryTiming: String?
 
@@ -37,7 +39,7 @@ public struct Profile: Codable, Sendable, Equatable {
         case chartsIncludeFixed = "charts_include_fixed"
         case rent, gym, phone, country
         case merchantRules = "merchant_rules"
-        case currency, goal
+        case currency, goal, goals
         case ageBand = "age_band"
         case salaryTiming = "salary_timing"
     }
@@ -47,13 +49,13 @@ public struct Profile: Codable, Sendable, Equatable {
                 rent: Double? = nil, gym: Double? = nil, phone: Double? = nil,
                 country: String? = nil, merchantRules: [String: String]? = nil,
                 currency: String? = nil, ageBand: String? = nil, goal: String? = nil,
-                salaryTiming: String? = nil) {
+                salaryTiming: String? = nil, goals: [String]? = nil) {
         self.income = income; self.investGoal = investGoal; self.cycleDay = cycleDay
         self.fixedExpenses = fixedExpenses; self.chartsIncludeFixed = chartsIncludeFixed
         self.rent = rent; self.gym = gym; self.phone = phone
         self.country = country; self.merchantRules = merchantRules
         self.currency = currency; self.ageBand = ageBand; self.goal = goal
-        self.salaryTiming = salaryTiming
+        self.salaryTiming = salaryTiming; self.goals = goals
     }
 }
 

@@ -90,7 +90,7 @@ public enum Pace {
 
     /// "Is this cycle unusual for me." Nil before day 3, without two past cycles, or
     /// when a normal cycle had spent nothing by today.
-    public static func card(_ txs: [Transaction], days: CycleDays, curve: [Double]?) -> Card? {
+    public static func card(_ txs: [Transaction], days: CycleDays, curve: [Double]?, currency: String? = nil) -> Card? {
         guard days.isCurrent, days.passed >= 3, let cv = curve, !cv.isEmpty else { return nil }
         var run = 0.0
         let act = daily(txs, bounds: CycleBounds(start: days.start, end: days.end))
@@ -100,7 +100,7 @@ public enum Pace {
         guard usual > 0 else { return nil }
         let diff = now - usual
         // a band, not a threshold: "the same" has to have width or the copy flips on a single coffee
-        let band = max(15, usual * 0.06)
+        let band = max(FX.threshold(15, currency: currency), usual * 0.06)
         let mood: Card.Mood = abs(diff) < band ? .same : diff > 0 ? .fast : .slow
         let proj = now / Double(days.passed) * Double(days.total)
         let curve = (0..<days.total).map { cv[min($0, cv.count - 1)] }

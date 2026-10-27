@@ -2,28 +2,15 @@ import Testing
 import Foundation
 @testable import JadeCore
 
-// Flow 01. Under test: journeyPreset, the income step's per-day line, the country table
-// and its order, all against onboarding_vectors.json (the real JS); the profile write
-// in the web's field names; the concierge's call and fallback; the modules step's write;
-// and when the setup card shows.
+// Flow 01. Under test: the reasons-to-modules preset and the per-day line (a native table: the
+// web's journeyPreset vectors no longer apply, onboarding_vectors.json keeps them on disk), the
+// country table against the vectors, the profile write in the web's field names, the concierge's
+// context and fallback, the modules step's write, and when the setup card shows.
 
 struct OnboardingTests {
     struct Vectors: Decodable {
-        struct Case: Decodable {
-            let goal: String?; let stability: String; let gap: String
-            let income: Double; let fixed: Double
-            let mods: [String]; let invest: Double; let perDay: Double?
-        }
-        let presets: [Case]
         let countryDefaults: [String: [String]]
         let countries: [[String]]
-        struct Fixed: Decodable { let label: String; let amount: Double }
-        struct CDraft: Decodable {
-            let income: Double?; let cycle_day: Int?; let stability: String?; let goal: String?; let gap: String?
-            let fixed: [Fixed]?; let situation: String?; let situationText: String?
-        }
-        struct CCase: Decodable { let cur: String; let draft: CDraft; let sit: String; let fallback: String; let ctx: String; let q: String }
-        let concierge: [CCase]
         struct MCase: Decodable { let picked: [String]?; let preset: [String]; let written: [String] }
         let modules: [MCase]
     }
@@ -32,16 +19,81 @@ struct OnboardingTests {
         return try! JSONDecoder().decode(Vectors.self, from: Data(contentsOf: url))
     }()
 
-    @Test("journeyPreset and the per-day line match the web on all 450 cases")
-    func presets() {
-        #expect(Self.v.presets.count == 450)
-        for c in Self.v.presets {
-            var d = Onboarding.Draft()
-            d.goal = c.goal; d.stability = c.stability; d.gap = c.gap; d.income = c.income
-            d.fixed = c.fixed > 0 ? [FixedExpense(label: "Rent", amount: c.fixed)] : []
-            #expect(d.preset == Onboarding.Preset(mods: c.mods, invest: c.invest), "\(c.goal ?? "nil") \(c.stability) \(c.gap) \(c.income)")
-            if let want = c.perDay { #expect(abs(Onboarding.perDay(d)! - want) < 1e-9) } else { #expect(Onboarding.perDay(d) == nil) }
+    static func preset(_ goals: [String], income: Double = 2000, stability: String = "steady", gap: String = "no", tier: String = "max") -> Onboarding.Preset {
+        Onboarding.preset(income: income, stability: stability, goals: goals, gap: gap, tier: tier)
+    }
+
+    @Test("each single reason sets its modules and set-aside")
+    func singleReasons() {
+        #expect(Self.preset(["budgeting"]) == .init(mods: ["plan", "subscriptions"], invest: 0))
+        #expect(Self.preset(["bills"]) == .init(mods: ["plan", "subscriptions"], invest: 0))
+        #expect(Self.preset(["saving"]) == .init(mods: ["plan", "savings"], invest: 100))
+        #expect(Self.preset(["debt"]) == .init(mods: ["plan", "debt"], invest: 0))
+        #expect(Self.preset(["investing"]) == .init(mods: ["plan", "portfolio", "savings", "watchlist"], invest: 200))
+        #expect(Self.preset([]) == .init(mods: ["plan"], invest: 0))
+        #expect(Self.preset(["debt"]).mods.contains("debt"))   // regression: debt alone used to lack the Debt tab
+    }
+
+    @Test("a shortfall zeroes the set-aside and adds tabs, never removes them")
+    func shortfall() {
+        #expect(Self.preset(["saving"], gap: "family") == .init(mods: ["plan", "savings", "debt"], invest: 0))
+        #expect(Self.preset(["saving"], gap: "family").mods == ["plan", "savings", "debt"])
+        #expect(Self.preset(["investing"], income: 3000, stability: "irregular") == .init(mods: ["plan", "portfolio", "savings", "watchlist"], invest: 150))
+        #expect(Self.preset(["budgeting"], gap: "savings").mods == ["plan", "subscriptions", "savings"])
+    }
+
+    @Test("Portfolio is locked on Free, so investing gets no Portfolio there")
+    func freeTier() {
+        let p = Self.preset(["investing"], tier: "free")
+        #expect(!p.mods.contains("portfolio") && p.mods.contains("watchlist") && p.mods.contains("savings"))
+    }
+
+    @Test("Smart Shop is never in any preset")
+    func neverShop() {
+        for mask in 0..<32 {
+            let goals = Onboarding.reasons.enumerated().filter { mask >> $0.offset & 1 == 1 }.map(\.element)
+            for st in ["steady", "varies", "irregular"] { for gap in ["no", "family", "savings"] { for tier in ["free", "max"] {
+                #expect(!Self.preset(goals, stability: st, gap: gap, tier: tier).mods.contains("shop"), "\(goals) \(st) \(gap)")
+            } } }
         }
+    }
+
+    @Test("goals keep canonical order; modules follow the answers until one is toggled")
+    func backNav() {
+        var d = Onboarding.Draft()
+        d.tier = "max"; d.income = 2000
+        d.goals = ["investing", "budgeting"]
+        #expect(d.goals == ["budgeting", "investing"] && d.goal == "budgeting")
+        d.goals = ["budgeting"]
+        #expect(d.modules == nil && Onboarding.writtenModules(d) == ["plan", "subscriptions"])
+        d.goals = ["investing"]   // back-navigation: the written set re-flows
+        #expect(Onboarding.writtenModules(d) == ["plan", "portfolio", "savings", "watchlist"])
+        d.modules = Onboarding.toggling("debt", in: d)   // a toggle freezes it
+        d.goals = ["budgeting"]
+        #expect(Onboarding.writtenModules(d) == ["plan", "portfolio", "savings", "watchlist", "debt"])
+    }
+
+    @Test("toggling a locked module changes nothing")
+    func lockedToggle() {
+        var d = Onboarding.Draft()
+        d.tier = "free"; d.goals = ["budgeting"]
+        #expect(Onboarding.toggling("portfolio", in: d) == ["plan", "subscriptions"])
+        d.modules = ["plan"]
+        #expect(Onboarding.toggling("portfolio", in: d) == ["plan"])
+    }
+
+    @Test("per-day and cycle budget, worked by hand")
+    func perDay() {
+        var d = Onboarding.Draft()
+        d.tier = "max"
+        #expect(Onboarding.perDay(d) == nil)
+        d.income = 3000; d.goals = ["investing"]; d.fixed = [FixedExpense(label: "Rent", amount: 900)]
+        #expect(Onboarding.cycleBudget(d) == 3000 - 900 - 300)
+        #expect(abs(Onboarding.perDay(d)! - 1800 / 30) < 1e-9)
+        d.gap = "family"   // set-aside drops to zero
+        #expect(Onboarding.cycleBudget(d) == 2100 && abs(Onboarding.perDay(d)! - 70) < 1e-9)
+        d.income = 500; d.fixed = [FixedExpense(label: "Rent", amount: 900)]
+        #expect(Onboarding.perDay(d) == 0)   // never negative
     }
 
     @Test("the country table and its order are the web's")
@@ -57,7 +109,7 @@ struct OnboardingTests {
     @Test("finish writes the profile in the web's field names; unlabelled fixed costs drop")
     func finish() throws {
         var d = Onboarding.Draft()
-        d.name = "  Karan "; d.country = "DE"; d.goal = "saving"; d.income = 2600; d.cycleDay = 25
+        d.name = "  Karan "; d.country = "DE"; d.tier = "max"; d.goals = ["debt", "saving"]; d.income = 2600; d.cycleDay = 25
         d.stability = "steady"; d.fixed = [FixedExpense(label: " Rent ", amount: 780), FixedExpense(label: "  ", amount: 9)]
         let db = try Onboarding.finish(d, into: JadeDB.empty())
         let row = try #require((try JSONSerialization.jsonObject(with: db.plaintext) as? [String: Any])?["profiles"] as? [[String: Any]]).first!
@@ -65,34 +117,44 @@ struct OnboardingTests {
         #expect(row["country"] as? String == "DE" && row["currency"] as? String == "EUR" && row["locale"] as? String == "de-DE")
         #expect(row["income"] as? Double == 2600 && row["cycle_day"] as? Int == 25)
         #expect(row["invest_goal"] as? Double == 130 && row["goal"] as? String == "saving")
+        #expect(row["goals"] as? [String] == ["saving", "debt"])
         #expect(row["onboarded"] as? Bool == true)
-        #expect(row["enabled_modules"] as? [String] == ["plan", "savings", "subscriptions"])
+        #expect(row["enabled_modules"] as? [String] == ["plan", "savings", "debt"])
         let fx = row["fixed_expenses"] as? [[String: Any]]
         #expect(fx?.count == 1 && fx?.first?["label"] as? String == "Rent")
         #expect(db.profile?.cycleDay == 25)
         #expect(Onboarding.cycleBudget(d) == 2600 - 789 - 130)   // the draft still holds the unlabelled €9
     }
 
-    @Test("the concierge's context line, question and fallback are the web's")
+    @Test("the concierge's context line, said text and fallback")
     func concierge() {
-        #expect(Self.v.concierge.count == 7)
-        for c in Self.v.concierge {
-            var d = Onboarding.Draft()
-            d.income = c.draft.income ?? 0; d.cycleDay = c.draft.cycle_day ?? 1; d.stability = c.draft.stability
-            d.goal = c.draft.goal; d.gap = c.draft.gap ?? "no"
-            d.fixed = (c.draft.fixed ?? []).map { FixedExpense(label: $0.label, amount: $0.amount) }
-            d.situation = c.draft.situation; d.situationText = c.draft.situationText ?? ""
-            #expect(Concierge.said(d) == c.sit)
-            #expect(Concierge.context(d, cur: c.cur) == c.ctx)
-            #expect(Concierge.fallback(d) == c.fallback)
-            #expect(Concierge.question == c.q)
-        }
+        var d = Onboarding.Draft()
+        d.income = 2000; d.cycleDay = 25; d.stability = "varies"; d.fixed = [FixedExpense(label: "Rent", amount: 780)]
+        #expect(Concierge.context(d, cur: "€") == "New user onboarding. Cycle income €2000, cycle starts day 25, income varies, fixed costs €780, goals unset. They said: nothing specific.")
+        d.goals = ["investing", "budgeting"]; d.situationText = "  new job  "
+        #expect(Concierge.said(d) == "new job")
+        #expect(Concierge.context(d, cur: "€").hasSuffix("goals budgeting, investing. They said: new job."))
+        func fb(_ g: [String], _ gap: String = "no") -> String { var x = Onboarding.Draft(); x.goals = g; x.gap = gap; return Concierge.fallback(x) }
+        #expect(fb(["investing", "debt"]) == Concierge.messages["investing"])
+        #expect(fb(["saving", "debt"]) == Concierge.messages["saving"])
+        #expect(fb(["debt"]) == Concierge.messages["tight"] && fb(["budgeting"], "family") == Concierge.messages["tight"])
+        #expect(fb(["budgeting", "bills"]) == Concierge.messages["simple"] && fb([]) == Concierge.messages["simple"])
+        #expect(Concierge.question.hasPrefix("In two warm"))
+    }
+
+    @Test("the extra goals field survives the store and a re-save of the profile")
+    func goalsRoundTrip() throws {
+        var d = Onboarding.Draft(); d.goals = ["saving", "bills"]; d.income = 1000
+        let db = try Onboarding.finish(d, into: JadeDB.empty())
+        #expect(db.profileValues(["goals"])["goals"] == .array([.string("bills"), .string("saving")]))
+        let again = try JadeDB(plaintext: db.plaintext).settingProfile(try #require(db.profile))
+        #expect(again.profileValues(["goals"])["goals"] == .array([.string("bills"), .string("saving")]))
     }
 
     @Test("the modules step: picks are written, none falls back to the preset; toggling")
     func modules() throws {
         for c in Self.v.modules {
-            var d = Onboarding.Draft()   // its preset is plan + subscriptions
+            var d = Onboarding.Draft(); d.tier = "max"; d.goals = ["budgeting"]   // its preset is plan + subscriptions
             d.modules = c.picked
             #expect(d.preset.mods == c.preset)
             #expect(Onboarding.writtenModules(d) == c.written)
@@ -100,7 +162,7 @@ struct OnboardingTests {
             let row = try #require((try JSONSerialization.jsonObject(with: db.plaintext) as? [String: Any])?["profiles"] as? [[String: Any]]).first!
             #expect(row["enabled_modules"] as? [String] == c.written)
         }
-        var d = Onboarding.Draft()
+        var d = Onboarding.Draft(); d.tier = "max"; d.goals = ["budgeting"]
         d.modules = Onboarding.toggling("shop", in: d)
         #expect(d.modules == ["plan", "subscriptions", "shop"])
         d.modules = Onboarding.toggling("plan", in: d)

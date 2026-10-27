@@ -143,10 +143,10 @@ public enum Recap {
     /// harvest drops the offer, so under a whole unit of currency there is none.
     public struct Harvest: Equatable, Sendable { public let coins: Int; public let line: String }
 
-    public static func harvest(for row: CycleRecord, currency: String) -> Harvest? {
+    public static func harvest(for row: CycleRecord, currency: String, code: String? = nil) -> Harvest? {
         let diff = row.budget - row.actual
         guard row.isUnder, diff >= 1 else { return nil }
-        return Harvest(coins: min(5, max(1, Int((diff / 50).rounded(.up)))),
+        return Harvest(coins: min(5, max(1, Int((diff / FX.threshold(50, currency: code)).rounded(.up)))),
                        line: String(localized: "\(currency)\(JSNumber.toFixed(diff, 0)) under budget. Your tree banked it."))
     }
 

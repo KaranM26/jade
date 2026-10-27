@@ -21,6 +21,8 @@ public struct OverviewModel: Sendable {
     /// Flow 07: the number is no longer about now. Takes the slot and replaces the hero.
     public let lapse: Lapse.State?
     public let currency: String
+    /// The profile's currency code, for scaling euro thresholds.
+    public let currencyCode: String?
     /// Every transaction ever stored, any cycle. Flow 01's setup card shows while it is 0.
     public let transactionCount: Int
     /// Flow 04's review card: this cycle's unplaced rows, grouped by merchant.
@@ -45,7 +47,9 @@ public struct OverviewModel: Sendable {
 
     public var remaining: Double { ((budget.viewBudget - totals.spent) * 100).rounded() / 100 }
     public var perDay: Double { remaining / Double(max(days.left, 1)) }
-    public var mood: HeroMood { HeroMood.of(days: days, remaining: remaining) }
+    public var mood: HeroMood { HeroMood.of(days: days, remaining: remaining, currency: currencyCode) }
+    /// The per-day floor in the profile's currency.
+    public var perDayFloor: Double { FX.threshold(heroPerDayFloor, currency: currencyCode) }
     /// Only a stale number gets dated. A fresh one saying "as of today" is noise.
     public var heroAsOf: String? { freshness.state == .stale ? freshness.since : nil }
     public var cycleLabel: String { DayText.range(days.start, days.end) }
@@ -73,12 +77,13 @@ public struct OverviewModel: Sendable {
                                                cycleDay: budget.cycleDay, today: today)
         self.lapse = Lapse.state(self.freshness, cycleDay: budget.cycleDay, today: today)
         self.currency = currency
+        self.currencyCode = profile.currency
         self.transactionCount = transactions.count
         self.unplaced = Corrections.unplaced(transactions, bounds: bounds, cycleSpend: totals.spent)
         let curve = Pace.typicalCurve(transactions, cycleDay: budget.cycleDay, today: today)
         self.usualByNow = Pace.usualByNow(curve, days: days)
         self.rail = Pace.rail(transactions, days: days, today: today)
-        self.pace = Pace.card(transactions, days: days, curve: curve)
+        self.pace = Pace.card(transactions, days: days, curve: curve, currency: profile.currency)
         self.recent = Array(AskContext.loadOrder(transactions).filter { bounds.contains(iso: $0.date) }.prefix(4))
         self.incomeRows = income.filter { $0.excluded != true && bounds.contains(iso: $0.date) }
             .sorted { $0.date > $1.date }

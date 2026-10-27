@@ -73,17 +73,21 @@ public enum Insights {
 
     // MARK: - The engine
 
-    /// Each category's average over the last three cycles — always divided by three, as the web does.
+    /// Each category's average over those of the last three cycles that have any spending at all
+    /// (a non-excluded transaction in any category). Native diverges from the web since 2026-10-27,
+    /// which always divides by three and so reads one month of history as a third of the truth.
+    /// No such cycle: all zeros, so the callers' "no history" fallbacks apply.
     static func catAverages(_ db: JadeDB, budget: Budget, today: CalendarDay) -> [String: Double] {
-        var sums: [String: Double] = [:]
+        var sums: [String: Double] = [:], n = 0
         for offset in [3, 2, 1] {
             let b = CycleBounds.offset(offset, cycleDay: budget.cycleDay, today: today)
+            if db.transactions.contains(where: { $0.excluded != true && b.contains(iso: $0.date) }) { n += 1 }
             for k in db.categoryKeys {
                 sums[k, default: 0] += db.transactions.filter { $0.excluded != true && $0.category == k && b.contains(iso: $0.date) }
                     .reduce(0) { $0 + $1.amount }
             }
         }
-        return sums.mapValues { $0 / 3 }
+        return sums.mapValues { n > 0 ? $0 / Double(n) : 0 }
     }
 
     /// Up to five, most urgent first. A treat, when there is one, leads.
@@ -103,28 +107,32 @@ public enum Insights {
             out.append(Insight(level: .bad, icon: "alert", title: t("ins.over.title"),
                                body: t("ins.over.body", ["over": money(abs(remaining), 0), "budget": money(vb, 0), "n": "\(d.left)"])))
         } else {
-            let daily = remaining / Double(max(d.left, 1)), tight = daily < 8
+            let daily = remaining / Double(max(d.left, 1)), tight = daily < FX.threshold(8, currency: p.currency)
             out.append(Insight(level: tight ? .warn : .good, icon: tight ? "alert" : "check",
                                title: t(tight ? "ins.track.titleTight" : "ins.track.titleOk"),
                                body: t("ins.track.body", ["amt": money(remaining, 0), "n": "\(d.left)", "daily": money(daily, 2),
                                                           "tail": t(tight ? "ins.track.tailTight" : "ins.track.tailOk")])))
         }
-        // `|| 60`: a category with no history (or exactly zero) counts as €60
-        let gAvg = (avg["groceries"] ?? 0) != 0 ? avg["groceries"]! : 60
-        let eAvg = (avg["eating_out"] ?? 0) != 0 ? avg["eating_out"]! : 60
+        // `|| 60`: a category with no history (or exactly zero) counts as €60 (scaled to the currency)
+        let dflt = FX.threshold(60, currency: p.currency)
+        let food = (avg["groceries"] ?? 0) + (avg["eating_out"] ?? 0), all = avg.values.reduce(0, +)
+        // the user's own food share of what they spend (raw averages, not the fallbacks), kept in 20-80%
+        let share = all > 0 && food > 0 ? min(0.8, max(0.2, food / all)) : 0.5
+        let gAvg = (avg["groceries"] ?? 0) != 0 ? avg["groceries"]! : dflt
+        let eAvg = (avg["eating_out"] ?? 0) != 0 ? avg["eating_out"]! : dflt
         let gShare = gAvg / (gAvg + eAvg)
         if remaining > 0 {
-            let weekly = remaining * 0.78 / weeksLeft
+            let weekly = remaining * share / weeksLeft
             out.append(Insight(level: .info, icon: "wallet", title: t("ins.weekly.title"),
                                body: t("ins.weekly.body", ["wG": c + "\(jsRound(weekly * gShare))", "wE": c + "\(jsRound(weekly * (1 - gShare)))"])))
         } else {
             out.append(Insight(level: .warn, icon: "cart", title: t("ins.essentials.title"),
-                               body: t("ins.essentials.body", ["amt": c + "\(max(25, jsRound(gAvg / 4.4 * 0.8)))", "date": fmtDate(d.end.iso)])))
+                               body: t("ins.essentials.body", ["amt": c + "\(max(Int(FX.threshold(25, currency: p.currency).rounded()), jsRound(gAvg / 4.4 * 0.8)))", "date": fmtDate(d.end.iso)])))
         }
         if remaining >= 0 {
             let fixAdj = budget.chartsIncludeFixed ? budget.fixed : 0
             let pace = (cc - fixAdj) - (vb - fixAdj) * Double(d.passed) / Double(d.total)
-            if abs(pace) > 15 {
+            if abs(pace) > FX.threshold(15, currency: p.currency) {
                 out.append(Insight(level: pace > 0 ? .warn : .good, icon: "trend",
                                    title: t(pace > 0 ? "ins.pace.titleAhead" : "ins.pace.titleUnder"),
                                    body: pace > 0 ? t("ins.pace.bodyAhead", ["amt": money(pace, 0), "n": "\(d.passed)"])
@@ -134,7 +142,7 @@ public enum Insights {
         let labels = Dictionary(AskContext.chartCategories(db: db, budget: budget).map { ($0.key, $0.label) }, uniquingKeysWith: { a, _ in a })
         for k in db.categoryKeys {
             let cur = totals.byCategory[k] ?? 0, a = avg[k] ?? 0
-            if a < 25 || cur < 15 { continue }
+            if a < FX.threshold(25, currency: p.currency) || cur < FX.threshold(15, currency: p.currency) { continue }
             let projected = cur / Double(d.passed) * Double(d.total)
             if projected > a * 1.35 {
                 out.append(Insight(level: .warn, icon: k, title: t("ins.catHigh.title", ["cat": labels[k] ?? k]),
@@ -232,13 +240,13 @@ public enum Treat {
         let spent = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds, budget: budget, categoryKeys: db.categoryKeys).spent
         let fixAdj = budget.chartsIncludeFixed ? budget.fixed : 0
         let surplus = Insights.jsRound((budget.viewBudget - fixAdj) * Double(d.passed) / Double(d.total) - (spent - fixAdj))
-        guard surplus >= 15 else { return nil }
+        guard Double(surplus) >= FX.threshold(15, currency: p.currency) else { return nil }
         guard (spent - fixAdj) / Double(d.passed) * Double(d.total) + fixAdj <= budget.viewBudget else { return nil }
         // debt first, always — a debt the user is OWED is not one
         guard !db.debts.contains(where: { !$0.isOwed && $0.balance > 0 && $0.balance > 3 * Double(surplus) }) else { return nil }
         if let r = record, now.timeIntervalSince1970 * 1000 - r.ts < 7 * 864e5 || r.cycleStart == bounds.start.iso { return nil }
-        let cap = min(10, (Double(surplus) * 0.10 * 100).rounded() / 100)
-        guard cap >= 1 else { return nil }
+        let cap = min(FX.threshold(10, currency: p.currency), (Double(surplus) * 0.10 * 100).rounded() / 100)
+        guard cap >= FX.threshold(1, currency: p.currency) else { return nil }
         var seen = Set<String>(), rm: [Ask.Merchant] = []
         for t in AskContext.loadOrder(db.transactions) where t.excluded != true && categories.contains(t.category) {
             let m = t.merchant.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -269,7 +277,7 @@ public enum Treat {
         let price = estPrice.flatMap { $0 > 0 ? $0 : nil } ?? ask.cap   // the web's `+x || cap`
         return Suggestion(treat: utf16Prefix(treat, 60),
                           emoji: pictographic ? utf16Prefix(e, 4) : "🎁",
-                          estPrice: min(ask.cap, max(0.5, price)),
+                          estPrice: min(ask.cap, max(FX.threshold(0.5, currency: ask.currency), price)),
                           reason: utf16Prefix(words, 90),
                           category: categories.contains(category ?? "") ? category! : "eating_out",
                           surplus: ask.surplus)

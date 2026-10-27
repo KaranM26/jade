@@ -11,7 +11,7 @@ struct ProfileSettingsScreen: View {
     @State private var country = "AT"
     @State private var currency = "EUR"
     @State private var ageBand: String?
-    @State private var goal: String?
+    @State private var goals: [String] = []
     @State private var saved = false
 
     var currencies: [String] { Array(Set(Onboarding.countryDefaults.values.map(\.currency))).sorted() }
@@ -34,11 +34,13 @@ struct ProfileSettingsScreen: View {
                         Text("Prefer not to say").tag(String?.none)
                         ForEach(SettingsEdit.ageBands, id: \.self) { Text($0).tag(String?.some($0)) }
                     }
-                    Picker("Main money goal", selection: $goal) {
-                        Text("Just exploring").tag(String?.none)
-                        ForEach(SettingsEdit.goals, id: \.key) { Text($0.label).tag(String?.some($0.key)) }
-                    }
                 }
+                Section {
+                    ForEach(SettingsEdit.goals, id: \.key) { g in
+                        Toggle(g.label, isOn: Binding(get: { goals.contains(g.key) },
+                                                      set: { on in goals = Onboarding.reasons.filter { $0 == g.key ? on : goals.contains($0) } }))
+                    }
+                } header: { Text("Your reasons") }
             }
             .listRowBackground(Jade.surface)
         }
@@ -48,18 +50,18 @@ struct ProfileSettingsScreen: View {
         .navigationTitle("Profile")
         .toolbar {
             Button(saved ? String(localized: "Saved") : String(localized: "Save")) {
-                let f = SettingsEdit.profileFields(name: name, currentName: currentName, country: country, currency: currency, ageBand: ageBand, goal: goal)
+                let f = SettingsEdit.profileFields(name: name, currentName: currentName, country: country, currency: currency, ageBand: ageBand, goals: goals)
                 saved = write { try $0.settingProfileFields(f) }
             }
             .disabled(saved)
         }
-        .onChange(of: [name, country, currency, ageBand ?? "", goal ?? ""]) { if loaded { saved = false } }
+        .onChange(of: [name, country, currency, ageBand ?? "", goals.joined(separator: ",")]) { if loaded { saved = false } }
         .task {
             guard !loaded, let db = (try? DeviceStore.load()) ?? nil, let p = db.profile else { return }
             let raw = (try? JSONSerialization.jsonObject(with: db.plaintext) as? [String: Any])?["profiles"] as? [[String: Any]]
             currentName = raw?.first?["display_name"] as? String
             name = currentName ?? ""; country = p.country ?? "AT"; currency = p.currency ?? "EUR"
-            ageBand = p.ageBand; goal = p.goal
+            ageBand = p.ageBand; goals = SettingsEdit.reasons(of: p)
             DispatchQueue.main.async { loaded = true }   // after the onChange(country) above has seen the load
         }
     }

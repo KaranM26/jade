@@ -109,7 +109,7 @@ final class AskModel {
             // the answer FIRST, so an action that throws can never lose it
             let prose = AskReply.prose(raw)
             if !prose.isEmpty { messages.append(Message(role: "ai", text: prose)) }
-            if let action = AIAction.parse(raw, currency: currency) { applyAction(action, question: q) }
+            if let action = AIAction.parse(raw, currency: currency, code: db.profile?.currency) { applyAction(action, question: q) }
             else if prose.isEmpty { messages.append(Message(role: "ai", text: String(localized: "\(Brand.name) returned an empty response. Try asking again."), isError: true)) }
         } catch CloudError.gate(let denial) {
             messages.append(Message(role: "ai", text: Self.gateNote(denial)))

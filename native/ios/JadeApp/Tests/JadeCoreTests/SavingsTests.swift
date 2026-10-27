@@ -41,9 +41,15 @@ struct SavingsTests {
         let t = Savings.totals(db), wt = e["totals"] as! [String: Double]
         #expect(abs(t.bank - wt["bank"]!) < 1e-9 && abs(t.portfolio - wt["pf"]!) < 1e-9 && t.extra == wt["extra"]! && abs(t.total - wt["total"]!) < 1e-9)
         let h = Savings.health(db), wh = e["health"] as! [String: Double]
-        #expect(h.target == wh["target"]! && abs(h.h - wh["h"]!) < 1e-12)
-        #expect(Savings.tier(h.h).key == e["tier"] as! String)
-        #expect(Savings.leavesShown(h.h) == e["leavesShown"] as! Int)
+        // native diverges since 2026-10-27: the tree is the CASH safety net (bank + other savings), not the
+        // web's total with the portfolio. The target is unchanged here (invest goal 0), so re-pin h from it.
+        let wantH = max(0, min(1, wh["target"]! > 0 ? (t.bank + t.extra) / wh["target"]! : 0))
+        #expect(h.target == wh["target"]! && abs(h.h - wantH) < 1e-12)
+        if t.portfolio == 0 {   // no portfolio: the web's own tier and leaf count still hold
+            #expect(abs(h.h - wh["h"]!) < 1e-12)
+            #expect(Savings.tier(h.h).key == e["tier"] as! String)
+            #expect(Savings.leavesShown(h.h) == e["leavesShown"] as! Int)
+        }
         let sav = e["sav"] as! [String: Double], sum = e["summary"] as! [String: Any]
         let p = Savings.project(start: t.total, monthly: s["monthly"] as! Double, rate: s["rate"] as! Double, years: s["years"] as! Int)
         #expect(p.monthly == sav["monthly"]! && p.rate == sav["rate"]! && Double(p.years) == sav["years"]!)

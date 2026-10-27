@@ -286,7 +286,7 @@ struct ReceiptScanSheet: View {
                 guard text.trimmingCharacters(in: .whitespacesAndNewlines).count >= 5 else {
                     phase = .failed(String(localized: "No text could be read. Try a clearer photo, or add the expense by hand.")); return
                 }
-                let r = Receipt.read(text)
+                let r = Receipt.read(text, currency: db?.profile?.currency)
                 raw = text
                 merchant = r.merchant == "Receipt" ? "" : r.merchant
                 amountText = r.amount.map { JSNumber.toFixed($0, 2) } ?? ""

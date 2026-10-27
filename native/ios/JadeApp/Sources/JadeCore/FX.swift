@@ -46,6 +46,14 @@ public enum FX {
         return amt * re / rb
     }
 
+    /// A euro-denominated threshold in `currency`, from the static table, to two significant figures.
+    /// EUR (or unknown) is unchanged. Native-owned since 2026-10-27: a flat €3 means nothing in HUF.
+    public static func threshold(_ eur: Double, currency: String?) -> Double {
+        guard let c = code(currency), c != "EUR", let r = staticToEUR[c], r > 0, eur > 0 else { return eur }
+        let v = eur / r, e = Int(floor(log10(v))) - 1
+        return e >= 0 ? (v / pow(10, Double(e))).rounded() * pow(10, Double(e)) : (v * pow(10, Double(-e))).rounded() / pow(10, Double(-e))
+    }
+
     /// `Math.round(x*100)/100`: a half goes toward +∞ (−0.125 → −0.12), unlike `.rounded()`.
     public static func round2(_ x: Double) -> Double {
         let v = x * 100, f = v.rounded(.down)

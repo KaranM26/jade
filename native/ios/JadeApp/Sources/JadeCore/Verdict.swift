@@ -25,11 +25,12 @@ public enum HeroMood: String, Sendable, Equatable {
     /// Past the budget. Said once, factually, with no adjective.
     case over
 
-    public static func of(days: CycleDays?, remaining: Double) -> HeroMood {
+    /// `currency` is the profile's code; the per-day floor is scaled to it (nil is euros).
+    public static func of(days: CycleDays?, remaining: Double, currency: String? = nil) -> HeroMood {
         guard let d = days, d.isCurrent else { return .shape }
         if remaining < 0 { return .over }
         if d.passed <= 3 { return .shape }              // payday wants the month's shape
-        if remaining / Double(max(d.left, 1)) < heroPerDayFloor { return .shape }
+        if remaining / Double(max(d.left, 1)) < FX.threshold(heroPerDayFloor, currency: currency) { return .shape }
         return .verdict
     }
 }

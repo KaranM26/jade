@@ -156,7 +156,7 @@ public enum AIAction: Equatable, Sendable {
     /// clamped. nil means "nothing to do" — no block, bad JSON, an unknown
     /// action, or an update with no valid field. The web ignores those
     /// silently and so does this (Flow 05 §9).
-    public static func parse(_ raw: String, currency cur: String) -> AIAction? {
+    public static func parse(_ raw: String, currency cur: String, code: String? = nil) -> AIAction? {
         guard let r = raw.range(of: #"```json\s*([\s\S]*?)```"#, options: .regularExpression) else { return nil }
         let block = String(raw[r]).replacingOccurrences(of: #"^```json\s*"#, with: "", options: .regularExpression)
             .replacingOccurrences(of: "```", with: "")
@@ -182,7 +182,7 @@ public enum AIAction: Equatable, Sendable {
                 let em = o["emoji"]?.stringValue?.trimmingCharacters(in: .whitespaces) ?? ""
                 let freqRaw = Int(o["freq_days"]?.parseFloat ?? 0)
                 return PantryDraft(emoji: em.isEmpty ? "🛒" : String(em.prefix(1)), name: name,
-                                   price: max(0, min(500, o["price"]?.parseFloat ?? 0)),
+                                   price: max(0, min(FX.threshold(500, currency: code), o["price"]?.parseFloat ?? 0)),
                                    freqDays: max(1, min(120, freqRaw == 0 ? 14 : freqRaw)))
             }
             return items.isEmpty ? nil : .addPantry(items)
@@ -226,7 +226,7 @@ public enum AIAction: Equatable, Sendable {
             var fields: [String: JSONValue] = [:]
             var noted: [String] = []
             func money(_ key: String, _ label: String) {
-                guard let v = a[key], v != .null, let n = v.jsNumber, n >= 0, n < 100000 else { return }
+                guard let v = a[key], v != .null, let n = v.jsNumber, n >= 0, n < FX.threshold(100000, currency: code) else { return }
                 let cents = (n * 100).rounded() / 100        // Math.round(+v*100)/100
                 fields[key] = .number(cents)
                 noted.append("\(label) \(cur)\(JSNumber.string(cents))")
@@ -237,7 +237,7 @@ public enum AIAction: Equatable, Sendable {
                 let fx: [(String, Double)] = list.prefix(20).compactMap { e in
                     guard case .object(let o) = e else { return nil }
                     let label = String(jsString(o["label"]).prefix(40)).trimmingCharacters(in: .whitespaces)
-                    let amount = max(0, min(50000, o["amount"]?.parseFloat ?? 0))
+                    let amount = max(0, min(FX.threshold(50000, currency: code), o["amount"]?.parseFloat ?? 0))
                     return label.isEmpty ? nil : (label, amount)
                 }
                 fields["fixed_expenses"] = .array(fx.map { .object(["label": .string($0.0), "amount": .number($0.1)]) })
@@ -296,7 +296,7 @@ public enum AskActions {
         case .recategorize(let merchant, let category):
             return try recategorize(merchant: merchant, category: category, question: question, db: db, now: now)
         case .cleanSubscriptions(let names):
-            return try cleanSubscriptions(names, question: question, db: db, now: now)
+            return try cleanSubscriptions(names, question: question, db: db, now: now, today: today)
         case .addPantry(let items):
             return try addPantry(items, question: question, db: db, now: now, today: today)
         case .addHoldings(let items):
@@ -462,8 +462,8 @@ public enum AskActions {
     /// writes keys that match nothing and names them as removed. The log row keeps each key's
     /// previous override, so Undo puts the list back exactly (the web says "undo by asking me",
     /// and there is no action that can).
-    static func cleanSubscriptions(_ names: [String], question: String, db: JadeDB, now: Date) throws -> Outcome {
-        let listed = Dictionary(Subscriptions.detect(db).map { ($0.key, $0.label) }, uniquingKeysWith: { a, _ in a })
+    static func cleanSubscriptions(_ names: [String], question: String, db: JadeDB, now: Date, today: CalendarDay) throws -> Outcome {
+        let listed = Dictionary(Subscriptions.detect(db, today: today).map { ($0.key, $0.label) }, uniquingKeysWith: { a, _ in a })
         var keys: [String] = []
         for n in names { let k = Subscriptions.key(n); if listed[k] != nil, !keys.contains(k) { keys.append(k) } }
         guard !keys.isEmpty else {

@@ -43,12 +43,13 @@ struct CorrectionsTests {
         #expect(try b2.restoring(d.merchantSnapshot(key: "billa", label: "BILLA")).merchantRulesRaw["billa"] as? String == "groceries")
     }
 
-    @Test("don't count: the whole merchant, remembered, re-applied on the next import; debt-linked rows are left alone")
+    @Test("don't count: the whole merchant, remembered, re-applied on the next import; debt-linked money out flips, its link stays")
     func exclude() throws {
         let d = try Self.db([Self.row("a", "Bruder Max", 50), Self.row("b", "Bruder Max", 40, extra: #","debt_linked":"d1""#)].joined(separator: ","))
         let k = Corrections.key("Bruder Max")
         let ex = try d.togglingMerchantExcluded(k)
-        #expect(ex.transactions.map { $0.excluded == true } == [true, false])
+        // native diverges since 2026-10-27: a linked money-OUT row is a counted row the user may un-count, so it flips too
+        #expect(ex.transactions.map { $0.excluded == true } == [true, true] && ex.transactions[1].debtLinked == "d1")
         #expect(ex.excludedMerchants == [k])
         let next = try ex.inserting(transactions: [NewTransaction(date: "2026-10-20", merchant: "Bruder Max", amount: 60, category: "other")], incomes: [], userID: nil)
             .applyingExcludeRules()

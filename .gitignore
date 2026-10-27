@@ -41,3 +41,6 @@ scratchpad/fixtures_private/
 
 # Python bytecode
 __pycache__/
+
+# founder-skill business case (local only)
+founder/

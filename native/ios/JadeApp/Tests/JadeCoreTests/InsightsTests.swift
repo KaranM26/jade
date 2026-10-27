@@ -31,6 +31,9 @@ struct InsightsTests {
         for (g, w) in zip(got, want) {
             #expect("\(g.level)" == w["level"] as! String, "\(what) \(g.title)")
             #expect(g.title == english(w["title"] as! String), "\(what)")
+            // native diverges since 2026-10-27: the weekly allowance takes the user's own food share of
+            // spending, not the web's flat 78%, so its amounts differ (pinned in NativeDivergenceTests.weeklyShare)
+            if g.title == Insights.t("ins.weekly.title") { continue }
             #expect(g.body == english(w["body"] as! String).replacingOccurrences(of: "<strong>", with: "**").replacingOccurrences(of: "</strong>", with: "**"), "\(what)")
             #expect(g.emoji == w["emoji"] as? String, "\(what)")
             #expect(g.isTreat == (w["dismiss"] as! Bool), "\(what)")

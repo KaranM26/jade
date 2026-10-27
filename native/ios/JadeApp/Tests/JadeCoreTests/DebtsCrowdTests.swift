@@ -26,7 +26,8 @@ struct DebtsCrowdTests {
         #expect(n == 2)
         let debt = try #require(out.debts.first)
         #expect(debt.principal == 500 && debt.balance == 400)                       // borrowed 500, repaid 100
-        #expect(Self.totals(out).spent == 0 && Self.totals(out).income == 0)
+        // native diverges since 2026-10-27: money out to them is cash that really left, so it counts unless budgeted; money in is never income
+        #expect(Self.totals(out).spent == 100 && Self.totals(out).income == 0)
         #expect(out.incomes.first?.kind == "debt" && out.incomes.first?.debtLinked == id)
         // idempotent: running again changes nothing
         #expect(try out.applyingDebtLinks().plaintext == out.plaintext)
@@ -44,7 +45,8 @@ struct DebtsCrowdTests {
         let out = try made.linkingSenders([Corrections.key("Anna Huber")], to: id).db
         let debt = try #require(out.debts.first)
         #expect(debt.isOwed && debt.principal == 200 && debt.balance == 0)          // lent 200; 230 back clamps at 0
-        #expect(out.transactions.first?.excluded == true && out.incomes.allSatisfy { $0.excluded == true })
+        // native diverges since 2026-10-27: the €200 lent really left, so it counts (unbudgeted); the money back stays excluded
+        #expect(out.transactions.first?.excluded != true && out.transactions.first?.debtLinked == id && out.incomes.allSatisfy { $0.excluded == true })
     }
 
     @Test("linking takes back money first filed as 'paid back'; a linked sender is a debt at the next import")

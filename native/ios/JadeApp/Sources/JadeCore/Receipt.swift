@@ -23,7 +23,7 @@ public enum Receipt {
     /// A money figure: digits with optional thousands groups, then exactly two decimals.
     static let money = try! NSRegularExpression(pattern: #"(?<![\d.,])(\d{1,3}(?:[.,]\d{3})+|\d+)[.,](\d{2})(?!\d)"#)
 
-    public static func read(_ text: String, today: CalendarDay = .today()) -> Read {
+    public static func read(_ text: String, today: CalendarDay = .today(), currency: String? = nil) -> Read {
         let lines = text.split(separator: "\n", omittingEmptySubsequences: false)
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
 
@@ -37,10 +37,10 @@ public enum Receipt {
         }
         var amount: Double?, best = 0.0
         for line in lines where totalWords.contains(where: { line.lowercased().contains($0) }) {
-            for v in figures(line) where v > best && v < 100_000 { best = v; amount = v }
+            for v in figures(line) where v > best && v < FX.threshold(100_000, currency: currency) { best = v; amount = v }
         }
         if amount == nil {
-            for line in lines { for v in figures(line) where v > best && v < 10_000 { best = v; amount = v } }
+            for line in lines { for v in figures(line) where v > best && v < FX.threshold(10_000, currency: currency) { best = v; amount = v } }
         }
 
         // the date: ISO first, then the first day-first date; today when neither reads

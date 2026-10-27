@@ -124,7 +124,7 @@ public enum History {
         var top: (Slice, Double, Double)?
         for d in devs where top == nil || abs(d.2) > abs(top!.2) { top = d }   // first of equals wins, as a stable sort does
         var note: Note?
-        if let (s, us, diff) = top, abs(diff) >= max(12, us * 0.12) {
+        if let (s, us, diff) = top, abs(diff) >= max(FX.threshold(12, currency: p.currency), us * 0.12) {
             note = diff > 0 ? .more(amount: abs(diff), category: s.label) : .less(amount: abs(diff), category: s.label)
         } else if u != nil {
             note = .steady
