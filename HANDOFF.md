@@ -2,6 +2,27 @@
 
 _Last updated: 2026-10-27._
 
+> **▶ 2026-10-27 (night): COMPETITOR RESEARCH + VERDICT/IMPORT REFINEMENT LOOP — native, branch
+> `claude/verdict-and-import-refinement` (not merged).** No edge-function/SQL change; nothing to deploy. 411 tests, iOS build
+> green, l10n missing 0. **Research:** `product/research/competitors-2026-10.md` (22 apps, sourced; "safe to spend until
+> payday" is NOT unique — Finanzguru/PocketGuard/Revolut have it; the USP is local-first + an assistant that acts + AT/DE
+> bank sync, no commissions). **Offering draft:** `product/offering-2026-10.md` (positioning EN/DE, Austria first, tiers,
+> price anchors — Karan sets prices; lifetime fork). **Decided (Karan):** bank sync stays paid; payday learned from the
+> salary; extra pay = say it + offer a share; header-aware import instead of brand presets; no module gating.
+> **Built, each independently verified (scratchpad `verify_cash.md`, `verify_payday.md`, `verify_extrapay.md`, `verify_csv.md`):**
+> (1) `cash` built-in category — whole-word rule after every keyword + fee/deposit/till-payment veto, MCC 6010/6011; never
+> unplaced/subscription/contributed; no palette colour yet. (2) `CycleRule`/`Payday.swift`: a salary-sized row 1–5 days
+> before the cycle day starts the cycle (early only; `payday_learn`, on by default); every consumer moved; oracle fuzz
+> 280k, 0 disagreements. (3) `ExtraPay.swift` + `cycle_extras`: Overview card when income beats salary by 25%; an added share
+> raises THAT cycle's budget everywhere. (4) CSV/XLSX: header row under a preamble, DE/EN column names, out/in, Soll/Haben +
+> DBIT/CRDT, (12,40)/12,40-, ="…", reverted rows skipped, file category matched to the user's, several files, foreign
+> re-import de-dup; header-less files byte-identical to before. Flow 02/03/04 docs carry native notes.
+> **Accepted, known:** a bonus 1–5 days before payday also moves the start; foreign-income de-dup is ±3% (a same-day,
+> same-label income within 3% shows as "already in", unticked); "AUTOMAT 1234 BARGELD" isn't cash; a preamble made only of
+> header words with more hits than the header wins. **Not seen on a simulator:** the Settings toggle, the extra-pay card and
+> sheet, the multi-file mapper. **Next:** a simulator pass on those three, then merge; real export files from George/Erste,
+> Bank Austria, N26, Revolut to replace the synthetic fixtures.
+>
 > **▶ 2026-10-27 (deploy): `parse-statement` + `ask-finly` DEPLOYED by Karan** (scenario D live: free chat never
 > web-searches; free statement parsing on Haiku 4.5; a multi-batch import is one request / one gate hit). The parse
 > harness was NOT run first, so Haiku's accuracy on the real fixture is still unmeasured — run

@@ -227,7 +227,7 @@ public struct JadeRootView: View {
         .sheet(isPresented: $importingStatement) {
             NavigationStack {
                 StatementImportSheet(bank: bank, preload: importFile,
-                                     onDone: { _ in importingStatement = false; importFile = nil; reloadFromStore(); Task { await autoCategorize() } },
+                                     onDone: { _ in importingStatement = false; importFile = nil; reloadFromStore(); Task { await convertForeign(); await autoCategorize() } },   // a file with a Currency column may hold foreign rows
                                      onCancel: { importingStatement = false; importFile = nil })
             }
         }

@@ -139,13 +139,14 @@ public enum AskContext {
 }
 
 extension Categories {
+    static let english = ["eating_out": "Eating out", "groceries": "Groceries", "subscriptions": "Subscriptions",
+                          "shopping": "Shopping", "travel": "Travel", "fitness": "Fitness", "gambling": "Gambling",
+                          "gaming": "Gaming", "gifting": "Gifting", "other": "Other", "fixed_costs": "Fixed costs"]
     /// `catLabel`: a built-in's name in the app's language (the web's cat.* strings), a custom
     /// category's own name, else the key.
     public static func label(_ key: String) -> String {
         if key == "cash" { return String(localized: "Cash") }   // native-only: the web has no cat.cash
-        if let en = ["eating_out": "Eating out", "groceries": "Groceries", "subscriptions": "Subscriptions",
-                     "shopping": "Shopping", "travel": "Travel", "fitness": "Fitness", "gambling": "Gambling",
-                     "gaming": "Gaming", "gifting": "Gifting", "other": "Other", "fixed_costs": "Fixed costs"][key] {
+        if let en = english[key] {
             return L10n.web("cat." + key, english: en)
         }
         return CategoryRegistry.custom(key)?.label ?? key

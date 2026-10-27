@@ -89,6 +89,26 @@
         }
       }
     },
+    " · %lld repeated": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · %lld wiederholt"
+          }
+        }
+      }
+    },
+    " · %lld reverted or declined skipped": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · %lld stornierte oder abgelehnte übersprungen"
+          }
+        }
+      }
+    },
     " · %lld unreadable skipped": {
       "localizations": {
         "de": {
@@ -2294,6 +2314,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Schon ein Konto? Anmelden"
+          }
+        }
+      }
+    },
+    "Already in this import": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schon in diesem Import"
           }
         }
       }
@@ -4705,6 +4735,16 @@
         }
       }
     },
+    "File": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datei"
+          }
+        }
+      }
+    },
     "Filed %lld as %@, not counted. %@ will do the same for these senders from now on.": {
       "localizations": {
         "de": {
@@ -6499,6 +6539,16 @@
         }
       }
     },
+    "Matched from the file’s column names.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anhand der Spaltennamen der Datei zugeordnet."
+          }
+        }
+      }
+    },
     "Max available": {
       "localizations": {
         "de": {
@@ -6579,6 +6629,16 @@
         }
       }
     },
+    "Money in": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einnahmen"
+          }
+        }
+      }
+    },
     "Money in is…": {
       "localizations": {
         "de": {
@@ -6601,6 +6661,16 @@
           "stringUnit": {
             "state": "new",
             "value": "Money in: %1$@%2$@"
+          }
+        }
+      }
+    },
+    "Money out": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgaben"
           }
         }
       }
@@ -7147,6 +7217,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Noch keine Transaktionen in diesem Zyklus."
+          }
+        }
+      }
+    },
+    "None": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine"
           }
         }
       }
@@ -9437,6 +9517,16 @@
         }
       }
     },
+    "Set Amount, or Money out and Money in.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle Betrag oder Ausgaben und Einnahmen."
+          }
+        }
+      }
+    },
     "Set category": {
       "localizations": {
         "de": {
@@ -9956,6 +10046,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ausgegeben"
+          }
+        }
+      }
+    },
+    "Spreadsheets are read separately. Add %lld spreadsheet files on their own.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tabellen werden separat gelesen. Füge die %lld Tabellendateien allein hinzu."
+          }
+        }
+      }
+    },
+    "Spreadsheets are read separately. Add the spreadsheet file on its own.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tabellen werden separat gelesen. Füge die Tabellendatei allein hinzu."
           }
         }
       }
