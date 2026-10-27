@@ -43,15 +43,17 @@ public enum SettingsEdit {
         public var cycleDay: Int
         public var salaryMonthEnd: Bool
         public var chartsIncludeFixed: Bool
-        public init(income: Double, fixed: [FixedExpense], invest: Double, cycleDay: Int, salaryMonthEnd: Bool, chartsIncludeFixed: Bool) {
+        /// `payday_learn`: nil in the store reads as on.
+        public var paydayLearn: Bool
+        public init(income: Double, fixed: [FixedExpense], invest: Double, cycleDay: Int, salaryMonthEnd: Bool, chartsIncludeFixed: Bool, paydayLearn: Bool = true) {
             self.income = income; self.fixed = fixed; self.invest = invest; self.cycleDay = cycleDay
-            self.salaryMonthEnd = salaryMonthEnd; self.chartsIncludeFixed = chartsIncludeFixed
+            self.salaryMonthEnd = salaryMonthEnd; self.chartsIncludeFixed = chartsIncludeFixed; self.paydayLearn = paydayLearn
         }
         /// From the stored profile; legacy rent/gym/phone come through `Budget` as fixed costs.
         public init(_ p: Profile) {
             let b = Budget(profile: p)
             self.init(income: p.income, fixed: b.fixedExpenses, invest: p.investGoal, cycleDay: p.cycleDay,
-                      salaryMonthEnd: p.salaryTiming == "month_end", chartsIncludeFixed: p.chartsIncludeFixed == true)
+                      salaryMonthEnd: p.salaryTiming == "month_end", chartsIncludeFixed: p.chartsIncludeFixed == true, paydayLearn: p.paydayLearn != false)
         }
         public var fixedTotal: Double { fixed.reduce(0) { $0 + $1.amount } }
         /// The preview line: what is left to spend each cycle.
@@ -68,7 +70,7 @@ public enum SettingsEdit {
             "onboarded": .bool(true), "income": .number(d.income), "fixed_expenses": .array(fixed),
             "invest_goal": .number(d.invest), "cycle_day": .number(Double(min(28, max(1, d.cycleDay)))),
             "salary_timing": d.salaryMonthEnd ? .string("month_end") : .null,
-            "charts_include_fixed": .bool(d.chartsIncludeFixed),
+            "charts_include_fixed": .bool(d.chartsIncludeFixed), "payday_learn": .bool(d.paydayLearn),
         ]
     }
 }

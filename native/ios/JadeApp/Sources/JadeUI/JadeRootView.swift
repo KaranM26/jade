@@ -550,7 +550,7 @@ public struct JadeRootView: View {
         }
         guard let found, let p = db.profile else { return }
         TreatStore.save(Treat.Record(ts: now.timeIntervalSince1970 * 1000,
-                                     cycleStart: CycleBounds.offset(0, cycleDay: p.cycleDay, today: today).start.iso,
+                                     cycleStart: CycleBounds.offset(0, rule: db.cycleRule, today: today).start.iso,
                                      category: found.category, cap: ask.cap))
         treat = found
     }
@@ -561,7 +561,7 @@ public struct JadeRootView: View {
         if case .loading = summary { return }
         guard let db = (try? DeviceStore.load()) ?? nil, let p = db.profile else { return }
         let today = CalendarDay.today()
-        let bounds = CycleBounds.offset(0, cycleDay: p.cycleDay, today: today)
+        let bounds = CycleBounds.offset(0, rule: db.cycleRule, today: today)
         let spent = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds, budget: Budget(profile: p), categoryKeys: db.categoryKeys).spent
         if !force, let c = CycleSummary.valid(db.cycleSummary, today: today, cycleStart: bounds.start.iso, spent: spent) {
             summary = .done(c.text); return

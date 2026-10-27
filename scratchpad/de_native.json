@@ -159,6 +159,7 @@
  "CSV free, always; PDF or photo read for you": "CSV immer kostenlos; PDF oder Foto wird für dich gelesen",
  "Can't open the data on this device": "Die Daten auf diesem Gerät lassen sich nicht öffnen",
  "Canada": "Kanada",
+ "Cash": "Bargeld",
  "Changes by %@": "Änderungen durch %@",
  "Changes the icon on your home screen. iOS will tell you it changed.": "Ändert das Symbol auf deinem Home-Bildschirm. iOS meldet dir die Änderung.",
  "Charts, key stats and %@’s read are part of Max.": "Charts, Kennzahlen und die Einschätzung von %@ gehören zu Max.",
@@ -525,6 +526,7 @@
  "Spain": "Spanien",
  "Spending by day, %lld heavy days so far": "Ausgaben pro Tag, bisher %lld teure Tage",
  "Spending over the %@, %@%lld in total": "Ausgaben der %1$@, insgesamt %2$@%3$lld",
+ "Start the cycle when my salary lands": "Zyklus starten, wenn mein Gehalt eingeht",
  "Steady business software sales": "Stabile Umsätze mit Unternehmenssoftware",
  "Steady first: %@ budgets to what comes in, keeps what you owe in view, and flags what repeats.": "Erst Stabilität: %@ plant mit dem, was reinkommt, behält im Blick, was du schuldest, und markiert, was sich wiederholt.",
  "Steady, about the same each month": "Stabil, jeden Monat etwa gleich",
@@ -591,6 +593,7 @@
  "There is no budget on this phone yet.": "Auf diesem Handy gibt es noch kein Budget.",
  "There’s no budget to read yet. Open %@ once to set it up, then ask me again.": "Es gibt noch kein Budget zum Vorlesen. Öffne %@ einmal, richte es ein und frag mich dann nochmal.",
  "They owe me": "Mir wird etwas geschuldet",
+ "This cycle started %@, when your salary landed.": "Dieser Zyklus begann am %@, als dein Gehalt einging.",
  "This is from your last import": "Das stammt aus deinem letzten Import",
  "This is why %@ shows you a sector breakdown rather than only a list. The point is not that concentration is wrong; plenty of people choose it deliberately. The point is that you should be able to see it, so it is a decision rather than an accident.": "Deshalb zeigt dir %@ eine Aufteilung nach Branchen statt nur einer Liste. Es geht nicht darum, dass Konzentration falsch ist; viele wählen sie bewusst. Es geht darum, dass du sie sehen kannst, damit sie eine Entscheidung ist und kein Zufall.",
  "This month’s free AI statement import is used. A CSV from your bank stays free, always.": "Der kostenlose KI-Kontoauszugsimport für diesen Monat ist aufgebraucht. Eine CSV deiner Bank bleibt immer kostenlos.",
@@ -641,6 +644,7 @@
  "When those currencies move against %@, what it is worth to you moves too, even on a day the prices stand still.": "Bewegen sich diese Währungen gegenüber %@, ändert sich auch, was es dir wert ist, selbst an Tagen, an denen die Kurse stillstehen.",
  "When you buy a share, you are almost never buying it from the company — you are buying it from someone else who wants to sell. The price is simply whatever a buyer and a seller last agreed on. That is why it moves all day: it is a running record of what people are willing to pay right now.": "Wenn du eine Aktie kaufst, kaufst du sie fast nie vom Unternehmen — sondern von jemand anderem, der verkaufen will. Der Kurs ist einfach das, worauf sich Käufer und Verkäufer zuletzt geeinigt haben. Deshalb bewegt er sich den ganzen Tag: Er hält laufend fest, was Leute gerade zu zahlen bereit sind.",
  "When you put a shop in a category yourself, its name and that category are shared, so other people's imports land right. Never amounts, dates, people, or your name; a name is only published once several devices agree.": "Wenn du ein Geschäft selbst einer Kategorie zuordnest, werden sein Name und diese Kategorie geteilt, damit die Importe anderer richtig landen. Nie Beträge, Daten, Personen oder dein Name; ein Name wird erst veröffentlicht, wenn mehrere Geräte übereinstimmen.",
+ "When your salary arrives up to 5 days early, before a weekend or a holiday, the cycle starts that day.": "Kommt dein Gehalt bis zu 5 Tage früher, etwa vor einem Wochenende oder Feiertag, beginnt der Zyklus an diesem Tag.",
  "Where it goes: %@": "Wohin es geht: %@",
  "Which currencies": "Welche Währungen",
  "Worked out on your phone from your holdings. Educational, not investment advice.": "Auf deinem Handy aus deinen Positionen berechnet. Zur Information, keine Anlageberatung.",
@@ -727,6 +731,5 @@
  "✓ Removed from subscriptions: %@. Undo puts them back.": "✓ Aus den Abos entfernt: %@. Rückgängig holt sie zurück.",
  "✓ Salary timing reset: income is expected any time in the cycle.": "✓ Gehaltszeitpunkt zurückgesetzt: Einkommen wird irgendwann im Zyklus erwartet.",
  "✓ Updated your profile: %@. New discretionary budget: %@%@/cycle.": "✓ Dein Profil wurde aktualisiert: %1$@. Neues frei verfügbares Budget: %2$@%3$@/Zyklus.",
- "＋ New category…": "＋ Neue Kategorie …",
- "Cash": "Bargeld"
+ "＋ New category…": "＋ Neue Kategorie …"
 }

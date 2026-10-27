@@ -144,9 +144,10 @@ public enum HistoryCharts {
         let b = Budget(profile: p)
         let cats = AskContext.chartCategories(db: db, budget: b)
         let order = cats.map(\.key), names = Dictionary(cats.map { ($0.key, $0.label) }, uniquingKeysWith: { a, _ in a })
+        let rule = db.cycleRule
         var columns: [CycleColumn] = [], perCycle: [[String: Double]] = []
         for offset in stride(from: History.cyclesShown - 1, through: 0, by: -1) {
-            let bounds = CycleBounds.offset(offset, cycleDay: b.cycleDay, today: today)
+            let bounds = CycleBounds.offset(offset, rule: rule, today: today)
             let t = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds, budget: b, categoryKeys: db.categoryKeys)
             let fixedOut = b.chartsIncludeFixed ? 0 : b.fixed
             let saved = ((t.income - fixedOut - t.spent - b.investGoal) * 100 + 0.5).rounded(.down) / 100

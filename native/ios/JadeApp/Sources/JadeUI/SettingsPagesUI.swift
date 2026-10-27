@@ -77,6 +77,7 @@ struct BudgetSettingsScreen: View {
     @State private var amounts: [String] = []
     @State private var currency = "€"
     @State private var saved = false
+    @State private var incomes: [IncomeEntry] = []
 
     var body: some View {
         Form {
@@ -114,8 +115,16 @@ struct BudgetSettingsScreen: View {
                             ForEach(1...28, id: \.self) { n in Text(OnboardingFlow.dayOfMonth(n)).tag(n) }
                         }
                     } footer: {
-                        Text("Current cycle: \(AskContext.periodLabel(CycleBounds.offset(0, cycleDay: draft.cycleDay, today: .today())))")
+                        let rule = Payday.rule(day: draft.cycleDay, learn: draft.paydayLearn, income: draft.income, incomes: incomes)
+                        let today = CalendarDay.today()
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Current cycle: \(AskContext.periodLabel(CycleBounds.offset(0, rule: rule, today: today)))")
+                            if let s = Payday.learnedStart(rule, today: today) { Text("This cycle started \(DayText.dm(s)), when your salary landed.") }
+                        }
                     }
+                    Section {
+                        Toggle("Start the cycle when my salary lands", isOn: Binding(get: { draft.paydayLearn }, set: { d?.paydayLearn = $0; saved = false }))
+                    } footer: { Text("When your salary arrives up to 5 days early, before a weekend or a holiday, the cycle starts that day.") }
                     Section {
                         Picker("Salary arrives", selection: Binding(get: { draft.salaryMonthEnd }, set: { d?.salaryMonthEnd = $0; saved = false })) {
                             Text("Any time / start of cycle").tag(false)
@@ -143,6 +152,7 @@ struct BudgetSettingsScreen: View {
         .task {
             guard d == nil, let db = (try? DeviceStore.load()) ?? nil, let p = db.profile else { return }
             let draft = SettingsEdit.BudgetDraft(p)
+            incomes = db.incomes
             currency = AskContext.currencySymbol(p.currency)
             incomeText = JSNumber.string(draft.income); investText = JSNumber.string(draft.invest)
             amounts = draft.fixed.map { JSNumber.string($0.amount) }

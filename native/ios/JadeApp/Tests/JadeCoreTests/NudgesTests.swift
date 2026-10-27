@@ -30,7 +30,7 @@ struct NudgesTests {
                      amount: ($0["amount"] as! NSNumber).doubleValue, date: $0["date"] as! String, note: "")
         }
         let i = Nudges.Input(now: Date(timeIntervalSince1970: (s["now"] as! Double) / 1000), calendar: vienna,
-                             demo: s["demo"] as? Bool ?? false, cycleDay: s["cycleDay"] as! Int,
+                             demo: s["demo"] as? Bool ?? false, rule: CycleRule(day: s["cycleDay"] as! Int),
                              viewBudget: (s["viewBudget"] as! NSNumber).doubleValue, perWeek: (s["perWeek"] as? NSNumber)?.doubleValue,
                              days: cd, spent: (s["spent"] as! NSNumber).doubleValue, transactionCount: s["txCount"] as! Int,
                              setupDeferred: s["deferred"] as? String, banks: banks, upcoming: up, currency: "€")

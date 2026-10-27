@@ -29,7 +29,7 @@ public enum History {
     public static func summary(db: JadeDB, offset: Int, today: CalendarDay) -> Summary? {
         guard let p = db.profile else { return nil }
         let b = Budget(profile: p)
-        let bounds = CycleBounds.offset(offset, cycleDay: b.cycleDay, today: today)
+        let bounds = CycleBounds.offset(offset, rule: db.cycleRule, today: today)
         let t = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds, budget: b, categoryKeys: db.categoryKeys)
         return Summary(offset: offset, bounds: bounds, days: CycleDays.of(bounds, isCurrent: offset == 0, today: today),
                        spent: t.spent, budget: b.viewBudget, income: t.income)
@@ -39,7 +39,7 @@ public enum History {
     /// because this is the list of what happened, not the spend total.
     public static func transactions(db: JadeDB, offset: Int, today: CalendarDay) -> [Transaction] {
         guard let p = db.profile else { return [] }
-        let bounds = CycleBounds.offset(offset, cycleDay: p.cycleDay, today: today)
+        let bounds = CycleBounds.offset(offset, rule: db.cycleRule, today: today)
         return AskContext.loadOrder(db.transactions).filter { bounds.contains(iso: $0.date) }
     }
 
@@ -83,7 +83,7 @@ public enum History {
     public static func whereItGoes(db: JadeDB, offset: Int, today: CalendarDay) -> WhereItGoes? {
         guard let p = db.profile else { return nil }
         let b = Budget(profile: p)
-        let bounds = CycleBounds.offset(offset, cycleDay: b.cycleDay, today: today)
+        let bounds = CycleBounds.offset(offset, rule: db.cycleRule, today: today)
         let t = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds, budget: b, categoryKeys: db.categoryKeys)
         let dTotal = t.spent
 
@@ -142,9 +142,10 @@ public enum History {
         // c1, c2, c3 in that order (offsets 3, 2, 1), minus the one shown.
         let ids = [3, 2, 1].filter { $0 != offset }
         guard ids.count >= 2 else { return nil }
-        let series = ids.map { catDaily(transactions: db.transactions, bounds: CycleBounds.offset($0, cycleDay: p.cycleDay, today: today)) }
+        let rule = db.cycleRule
+        let series = ids.map { catDaily(transactions: db.transactions, bounds: CycleBounds.offset($0, rule: rule, today: today)) }
         guard series.contains(where: { !$0.isEmpty }) else { return nil }
-        let shown = CycleDays.of(CycleBounds.offset(offset, cycleDay: p.cycleDay, today: today), isCurrent: offset == 0, today: today)
+        let shown = CycleDays.of(CycleBounds.offset(offset, rule: rule, today: today), isCurrent: offset == 0, today: today)
         let day = (shown.isCurrent ? shown.passed : shown.total) - 1
         var out: [String: Double] = [:]
         var order: [String] = []

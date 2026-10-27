@@ -108,7 +108,7 @@ func heroVectors() throws {
         #expect(fresh.source?.rawValue == c.expected.freshness.source, "\(label): rail")
         #expect(fresh.bank == c.expected.freshness.bank, "\(label): which bank")
 
-        let missed = Lapse.cyclesMissed(since: c.input.lapsedSince, cycleDay: budget.cycleDay, today: today)
+        let missed = Lapse.cyclesMissed(since: c.input.lapsedSince, rule: CycleRule(day: budget.cycleDay), today: today)
         #expect(missed == c.expected.cyclesMissed, "\(label): cycles missed")
 
         // Flow 03 · G3 — the evening tilt. The vectors' hour is UTC, and the

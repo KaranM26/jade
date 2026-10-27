@@ -658,7 +658,7 @@ public struct AskEmptyState: Sendable, Equatable {
         }
         let b = Budget(profile: p)
         let cur = AskContext.currencySymbol(p.currency)
-        let bounds = CycleBounds.offset(0, cycleDay: b.cycleDay, today: today)
+        let bounds = CycleBounds.offset(0, rule: db.cycleRule, today: today)
         let t = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds,
                              budget: b, categoryKeys: db.categoryKeys)
         let hasData = !db.transactions.isEmpty

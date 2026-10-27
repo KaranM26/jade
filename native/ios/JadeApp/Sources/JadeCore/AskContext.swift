@@ -53,15 +53,15 @@ public enum AskContext {
         }
 
         // computeCycles(): c1 (three back) … c4 (current), oldest first.
-        let cats = chartCategories(db: db, budget: b)
+        let cats = chartCategories(db: db, budget: b), rule = db.cycleRule
         for offset in stride(from: 3, through: 0, by: -1) {
-            let bounds = CycleBounds.offset(offset, cycleDay: b.cycleDay, today: today)
+            let bounds = CycleBounds.offset(offset, rule: rule, today: today)
             let t = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds,
                                  budget: b, categoryKeys: db.categoryKeys)
             let top = breakdown(cats: cats, totals: t.byCategory, cur: cur)
             lines.append("\(offset == 0 ? "CURRENT cycle" : "Cycle") (\(period(bounds))): spent \(cur)\(JSNumber.toFixed(t.spent, 0)) of \(cur)\(JSNumber.toFixed(b.viewBudget, 0)) budget, income \(cur)\(JSNumber.toFixed(t.income, 0)). Breakdown: \(top.isEmpty ? "none" : top).")
         }
-        let d = CycleDays.of(CycleBounds.offset(0, cycleDay: b.cycleDay, today: today), isCurrent: true, today: today)
+        let d = CycleDays.of(CycleBounds.offset(0, rule: rule, today: today), isCurrent: true, today: today)
         lines.append("Today is day \(d.passed) of \(d.total) in the current cycle (\(d.left) days left).")
 
         // TX is loaded `.order('date', desc)`. Excluded rows (transfers, card

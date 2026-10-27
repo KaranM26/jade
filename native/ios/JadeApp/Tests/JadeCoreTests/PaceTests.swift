@@ -49,7 +49,7 @@ struct PaceTests {
         let m = OverviewModel(profile: db.profile!, transactions: db.transactions, income: [], banks: [], today: today, now: Date())
         #expect(m.days.total == e.days.total); #expect(m.days.passed == e.days.passed)
         #expect(Pace.daily(db.transactions, bounds: CycleBounds(start: m.days.start, end: m.days.end)) == e.daily)
-        let cv = Pace.typicalCurve(db.transactions, cycleDay: m.budget.cycleDay, today: today)
+        let cv = Pace.typicalCurve(db.transactions, rule: CycleRule(day: m.budget.cycleDay), today: today)
         #expect(cv?.count == e.typical?.count)
         for (g, x) in zip(cv ?? [], e.typical ?? []) { #expect(abs(g - x) < 1e-9) }
         #expect(m.usualByNow.map { JSNumber.toFixed($0, 6) } == e.usual.map { JSNumber.toFixed($0, 6) })

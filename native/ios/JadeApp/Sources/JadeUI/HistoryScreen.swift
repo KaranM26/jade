@@ -113,7 +113,7 @@ struct HistoryScreen: View {
             Section {
                 Picker("Cycle", selection: $offset) {
                     ForEach(0..<History.cyclesShown, id: \.self) { o in
-                        Text(o == 0 ? String(localized: "Current") : AskContext.periodLabel(CycleBounds.offset(o, cycleDay: db.profile!.cycleDay, today: today))).tag(o)
+                        Text(o == 0 ? String(localized: "Current") : AskContext.periodLabel(CycleBounds.offset(o, rule: db.cycleRule, today: today))).tag(o)
                     }
                 }
                 LabeledContent("Spent", value: "\(currency)\(JSNumber.toFixed(s.spent, 0)) of \(currency)\(JSNumber.toFixed(s.budget, 0))")

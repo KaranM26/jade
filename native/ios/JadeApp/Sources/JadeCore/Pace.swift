@@ -22,9 +22,9 @@ public enum Pace {
     /// What a normal cycle has spent by each day: the cumulative average of the last
     /// three completed cycles that had any spending. Nil under two — one past cycle
     /// is an anecdote, not a habit. A shorter cycle holds its final total.
-    public static func typicalCurve(_ txs: [Transaction], cycleDay: Int, today: CalendarDay) -> [Double]? {
+    public static func typicalCurve(_ txs: [Transaction], rule: CycleRule, today: CalendarDay) -> [Double]? {
         // oldest first, as the web's c1, c2, c3: the order the sums are added in
-        let series = [3, 2, 1].map { daily(txs, bounds: CycleBounds.offset($0, cycleDay: cycleDay, today: today)) }
+        let series = [3, 2, 1].map { daily(txs, bounds: CycleBounds.offset($0, rule: rule, today: today)) }
             .filter { $0.contains { $0 > 0 } }
         guard series.count >= 2 else { return nil }
         let cum = series.map { a -> [Double] in var s = 0.0; return a.map { s += $0; return s } }

@@ -30,6 +30,8 @@ public struct Profile: Codable, Sendable, Equatable {
     public var goals: [String]?
     /// `"month_end"` or nil — the `set_salary_timing` action writes it.
     public var salaryTiming: String?
+    /// nil or true: the cycle starts on the day the salary lands when that is up to 5 days early (`Payday`).
+    public var paydayLearn: Bool?
 
     enum CodingKeys: String, CodingKey {
         case income
@@ -42,6 +44,7 @@ public struct Profile: Codable, Sendable, Equatable {
         case currency, goal, goals
         case ageBand = "age_band"
         case salaryTiming = "salary_timing"
+        case paydayLearn = "payday_learn"
     }
 
     public init(income: Double, investGoal: Double, cycleDay: Int,
@@ -49,13 +52,13 @@ public struct Profile: Codable, Sendable, Equatable {
                 rent: Double? = nil, gym: Double? = nil, phone: Double? = nil,
                 country: String? = nil, merchantRules: [String: String]? = nil,
                 currency: String? = nil, ageBand: String? = nil, goal: String? = nil,
-                salaryTiming: String? = nil, goals: [String]? = nil) {
+                salaryTiming: String? = nil, goals: [String]? = nil, paydayLearn: Bool? = nil) {
         self.income = income; self.investGoal = investGoal; self.cycleDay = cycleDay
         self.fixedExpenses = fixedExpenses; self.chartsIncludeFixed = chartsIncludeFixed
         self.rent = rent; self.gym = gym; self.phone = phone
         self.country = country; self.merchantRules = merchantRules
         self.currency = currency; self.ageBand = ageBand; self.goal = goal
-        self.salaryTiming = salaryTiming; self.goals = goals
+        self.salaryTiming = salaryTiming; self.goals = goals; self.paydayLearn = paydayLearn
     }
 }
 

@@ -176,9 +176,13 @@ extension JadeDB {
     public func closingPastCycles(today: CalendarDay = .today(), now: Date = Date()) throws -> JadeDB {
         guard let profile else { return self }
         let budget = Budget(profile: profile)
-        let have = Set(cycleHistory.map(\.start))
-        let rows = [3, 2, 1].map { CycleBounds.offset($0, cycleDay: budget.cycleDay, today: today) }
-            .filter { !have.contains($0.start.iso) }
+        // Recorded already = a record starting within 6 days of the candidate: learning the
+        // salary day (or switching it on) moves a start by at most 5, and must never write a
+        // second, overlapping record for the same cycle.
+        let have = cycleHistory.compactMap { CalendarDay(iso: $0.start)?.serial }
+        let rule = cycleRule
+        let rows = [3, 2, 1].map { CycleBounds.offset($0, rule: rule, today: today) }
+            .filter { c in !have.contains { abs($0 - c.start.serial) <= 6 } }
             .compactMap { Recap.close($0, transactions: transactions, income: incomes, budget: budget, categoryKeys: categoryKeys, now: now) }
         guard !rows.isEmpty else { return self }
         let dicts = try rows.map { try Self.asDict($0) }

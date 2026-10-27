@@ -9920,6 +9920,16 @@
         }
       }
     },
+    "Start the cycle when my salary lands": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zyklus starten, wenn mein Gehalt eingeht"
+          }
+        }
+      }
+    },
     "Start the new cycle": {
       "localizations": {
         "de": {
@@ -10834,6 +10844,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mir wird etwas geschuldet"
+          }
+        }
+      }
+    },
+    "This cycle started %@, when your salary landed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Zyklus begann am %@, als dein Gehalt einging."
           }
         }
       }
@@ -11846,6 +11866,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wenn du ein Geschäft selbst einer Kategorie zuordnest, werden sein Name und diese Kategorie geteilt, damit die Importe anderer richtig landen. Nie Beträge, Daten, Personen oder dein Name; ein Name wird erst veröffentlicht, wenn mehrere Geräte übereinstimmen."
+          }
+        }
+      }
+    },
+    "When your salary arrives up to 5 days early, before a weekend or a holiday, the cycle starts that day.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kommt dein Gehalt bis zu 5 Tage früher, etwa vor einem Wochenende oder Feiertag, beginnt der Zyklus an diesem Tag."
           }
         }
       }

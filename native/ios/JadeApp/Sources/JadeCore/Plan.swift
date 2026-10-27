@@ -40,7 +40,7 @@ public enum Plan {
     public static func calc(db: JadeDB, today: CalendarDay) -> Result? {
         guard let p = db.profile else { return nil }
         let b = Budget(profile: p)
-        let bounds = CycleBounds.offset(0, cycleDay: b.cycleDay, today: today)
+        let bounds = CycleBounds.offset(0, rule: db.cycleRule, today: today)
         let d = CycleDays.of(bounds, isCurrent: true, today: today)
         let t = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds,
                              budget: b, categoryKeys: db.categoryKeys)
