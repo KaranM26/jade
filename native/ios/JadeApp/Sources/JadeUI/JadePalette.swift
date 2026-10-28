@@ -4,8 +4,8 @@ import CoreText
 
 /// One theme, decided 2026-10-28 (Karan): the MOSS family, from the plaster palette (Tuesday Ochre,
 /// Shopfront Red, Station Blue, Leaf in Shade, Warm Plaster, Afternoon Shadow). Light: a warm-plaster
-/// page, a deep-moss hero card and deep-moss buttons. Dark: an afternoon-shadow page, plaster text, the
-/// same deep-moss hero, and a pale moss for buttons and links (deep moss is unreadable as text on dark).
+/// page, a deep-moss hero card and deep-moss buttons. Dark: an afternoon-shadow page, plaster text, a
+/// Warm Plaster hero card, and a pale moss for buttons and links (deep moss is unreadable as text on dark).
 /// Replaced Zest / Garden Party. Type is Hanken Grotesk. No palette picker. Every text pair was checked
 /// ≥ 4.5:1; `scratchpad/verify_native_palette.mjs` reads THIS file — re-run it after editing a hex.
 /// The trials that led here: design/dark-trial-, plaster-trial-, plaster-hero-trial-, moss-plaster-trial-2026-10-28.png.
@@ -22,21 +22,22 @@ public enum Jade {
     /// Text and icons ON an accent fill: cream on deep moss, shadow on pale moss.
     public static let onAccent  = dyn(light: 0xF2ECDD, dark: 0x242321)
     public static let positive  = dyn(light: 0x4E6233, dark: 0xAFC283)
-    public static let negative  = dyn(light: 0xA8321F, dark: 0xF07F6E)
+    public static let negative  = dyn(light: 0xA8321F, dark: 0xF2804F)   // dark: red-orange, not the old salmon
     public static let warn      = dyn(light: 0x8A5A10, dark: 0xD9B98C)
     public static let hairline  = dyn(light: 0xE0D5C0, dark: 0x4C4A47)
 
-    // MARK: Hero card — the deep-moss fill in both modes, so its text is light in both.
+    // MARK: Hero card — deep moss in light; in dark a Warm Plaster card with dark text (Karan, 2026-10-28),
+    // while dark buttons stay pale moss.
     // `darkHero = false` puts the plain card back (the branches in VerdictHero and StatStrip).
     public static let darkHero = true
-    public static let hero      = dyn(light: 0x45522F, dark: 0x45522F)
-    public static let heroInk   = dyn(light: 0xF2ECDD, dark: 0xF2ECDD)
-    public static let heroInk2  = dyn(light: 0xD5D8C2, dark: 0xD5D8C2)
-    public static let heroChip  = dyn(light: 0x56653D, dark: 0x56653D)
+    public static let hero      = dyn(light: 0x45522F, dark: 0xE7DCC8)
+    public static let heroInk   = dyn(light: 0xF2ECDD, dark: 0x242321)
+    public static let heroInk2  = dyn(light: 0xD5D8C2, dark: 0x4E4B45)
+    public static let heroChip  = dyn(light: 0x56653D, dark: 0xD8CCB5)
     /// The number's status colours, lifted so they read on the moss fill.
-    public static let heroPos   = dyn(light: 0xD8EAB0, dark: 0xD8EAB0)
-    public static let heroWarn  = dyn(light: 0xFFDFA0, dark: 0xFFDFA0)
-    public static let heroNeg   = dyn(light: 0xFFC7BC, dark: 0xFFC7BC)
+    public static let heroPos   = dyn(light: 0xD8EAB0, dark: 0x3E5226)
+    public static let heroWarn  = dyn(light: 0xFFDFA0, dark: 0x7A4E0C)
+    public static let heroNeg   = dyn(light: 0xFFC7BC, dark: 0x9E2F1E)
 
     static func dyn(light: UInt32, dark: UInt32) -> Color {
         #if canImport(UIKit)
@@ -113,19 +114,21 @@ extension UIColor {
 #endif
 
 extension Jade {
-    /// Category colours for charts: the web's CATS slots (`--sec-*`), light and dark.
-    /// Ported as they are; the W0 palette review has not been over these yet.
+    /// Category colours for charts, re-tuned to the moss family (2026-10-28): earthy hues from the plaster
+    /// palette's world instead of the web's candy `--sec-*` slots. Each is ≥ 3:1 on the card in its mode and
+    /// the nearest pair is ≥ 11 ΔE apart. Custom categories still STORE the web's slot hexes
+    /// (`CustomCategories.palette`, web-pinned); `slotTwin` draws them in these colours.
     static let categoryColors: [String: Color] = [
-        "eating_out": dyn(light: 0xBB6546, dark: 0xBE5833), "groceries": dyn(light: 0x749742, dark: 0x698E2E),
-        "subscriptions": dyn(light: 0x9862A4, dark: 0xB273C0), "shopping": dyn(light: 0xC66B89, dark: 0xB25474),
-        "travel": dyn(light: 0x01785B, dark: 0x19AB83), "fitness": dyn(light: 0x3275B4, dark: 0x4F8DCC),
-        "gambling": dyn(light: 0xC5953B, dark: 0x9B6E08), "gaming": dyn(light: 0x35AFC9, dark: 0x00A4BF),
-        "gifting": dyn(light: 0x8F5F7E, dark: 0x8F5F7E), "other": dyn(light: 0x8494A8, dark: 0x848B93),
-        "fixed_costs": dyn(light: 0x536B89, dark: 0x536B89),
+        "eating_out": dyn(light: 0xB5472F, dark: 0xE07A5F), "groceries": dyn(light: 0x5F7A3A, dark: 0x9DB06E),
+        "subscriptions": dyn(light: 0x7A5A8C, dark: 0xB497C4), "shopping": dyn(light: 0xC07A3A, dark: 0xE0A060),
+        "travel": dyn(light: 0x2E6E8E, dark: 0x6FA6C4), "fitness": dyn(light: 0x2F7F70, dark: 0x6CB8A6),
+        "gambling": dyn(light: 0xA88A1E, dark: 0xD8BE4A), "gaming": dyn(light: 0x4A5A9A, dark: 0x95A3DA),
+        "gifting": dyn(light: 0x9A3F63, dark: 0xD07A9C), "other": dyn(light: 0x8F8676, dark: 0xA89C88),
+        "fixed_costs": dyn(light: 0x50606E, dark: 0x8396AE), "cash": dyn(light: 0x6E6A2C, dark: 0xB4AE5E),
     ]
     /// A custom category, or the merged "Smaller categories" slice (nil).
-    static let otherCategory = dyn(light: 0x8A917D, dark: 0x8A917D)
-    static let smallerCategories = dyn(light: 0xB7BCC4, dark: 0x6E7480)
+    static let otherCategory = dyn(light: 0x7D8A6E, dark: 0x9AA68A)
+    static let smallerCategories = dyn(light: 0xB9B1A2, dark: 0x6F6A62)
     static func category(_ key: String?) -> Color {
         guard let key else { return smallerCategories }
         if let c = categoryColors[key] { return c }

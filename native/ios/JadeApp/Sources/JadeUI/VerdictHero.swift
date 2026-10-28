@@ -79,7 +79,9 @@ public struct VerdictHero: View {
     /// in the copy does this job — the number says it.
     var tint: Color {
         let d = Jade.darkHero
-        let pos = d ? Jade.heroPos : Jade.positive, warn = d ? Jade.heroWarn : Jade.warn, neg = d ? Jade.heroNeg : Jade.negative
+        // On the moss card (2026-10-28, Karan): pale green when fine, plain cream otherwise — the pink and
+        // yellow read as noise there; the line under the number still says "over" / how thin.
+        let pos = d ? Jade.heroPos : Jade.positive, warn = d ? Jade.heroInk : Jade.warn, neg = d ? Jade.heroInk : Jade.negative
         switch mood {
         case .over: return neg
         case .verdict: return perDay < perDayFloor * 3 ? warn : pos
