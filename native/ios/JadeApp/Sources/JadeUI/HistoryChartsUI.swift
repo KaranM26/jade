@@ -64,13 +64,13 @@ struct IncomeVsSpendingSection: View {
                         .position(by: .value(String(localized: "Series"), String(localized: "Income"))).foregroundStyle(Jade.positive.opacity(0.7)).cornerRadius(4)
                     BarMark(x: .value(String(localized: "Cycle"), c.label), y: .value("€", c.outflow))
                         .position(by: .value(String(localized: "Series"), "Spending (incl. fixed)"))
-                        .foregroundStyle((c.outflow > c.income ? Jade.negative : Jade.accent).opacity(0.7)).cornerRadius(4)
+                        .foregroundStyle((c.outflow > c.income ? Jade.negative : Jade.ink3).opacity(0.7)).cornerRadius(4)   // moss accent ≈ income green; a warm neutral reads as "out"
                 }
                 .chartYAxis { AxisMarks { v in AxisGridLine(); AxisValueLabel { Text("\(currency)\(v.as(Int.self) ?? 0)") } } }
                 .frame(height: 170)
                 HStack(spacing: 14) {
                     Legend(color: Jade.positive, label: String(localized: "Income"))
-                    Legend(color: Jade.accent, label: "Spending (incl. fixed)")
+                    Legend(color: Jade.ink3, label: "Spending (incl. fixed)")
                 }
             }
             .padding(.vertical, 6)

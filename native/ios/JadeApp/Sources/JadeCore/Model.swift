@@ -232,7 +232,7 @@ public struct NewIncome: Codable, Sendable, Equatable {
 /// (`catKeys` in hero_vectors.json), because a copy that drifts produces a total
 /// that is wrong without any single scenario necessarily noticing.
 public enum Categories {
-    // cash has no palette slot yet (2026-10-27): draws the fallback colour until the palette review gives it one
+    // cash got its own chart colour in the moss re-tune (2026-10-28, JadePalette.categoryColors)
     public static let builtIn: [String] = [
         "eating_out", "groceries", "subscriptions", "shopping", "travel",
         "fitness", "gambling", "gaming", "gifting", "cash", "other",

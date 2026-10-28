@@ -55,8 +55,9 @@ public struct StaleBanner: View {
                 Spacer(minLength: 0)
             }
             .padding(14)
-            .background(Jade.warn.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Jade.warn.opacity(0.35)))
+            // a plain card (2026-10-28, Karan): the ochre wash read as yellow noise; the clock carries the warning
+            .background(Jade.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Jade.hairline))
         }
     }
 }
