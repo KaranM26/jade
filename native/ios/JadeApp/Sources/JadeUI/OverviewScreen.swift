@@ -115,9 +115,8 @@ public struct OverviewScreen: View {
 
                     hero.riseIn(0)
 
-                    SpentRow(spent: model.totals.spent, budget: model.budget.viewBudget,
-                             currency: model.currency, rail: model.rail, days: model.days)
-                        .riseIn(1)
+                    // The day-by-day SpentRow / RhythmRail left Overview (Karan, 2026-10-28): the hero's strip
+                    // already says spent and budget, and History draws the days. The pace card still speaks to pace.
 
                     // Kept OUT of the hero on purpose: a bank total still holds money already
                     // promised (rent, bills), and beside the per-day number people trust the bigger one.
