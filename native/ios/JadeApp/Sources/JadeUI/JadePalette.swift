@@ -20,7 +20,7 @@ public enum Jade {
     public static let onAccent  = dyn(light: lightTrial(0xFFFFFF, plaster: 0xFFFFFF), dark: trial(0x13110C, teal: 0x0A2328, navy: 0x0C0E29, plaster: 0x242321))
     public static let positive  = dyn(light: lightTrial(0x3F6B3A, plaster: 0x4E6233), dark: trial(0x9DC27A, teal: 0x9CCB8E, navy: 0x9FD68C, plaster: 0xAFC283))
     public static let negative  = dyn(light: lightTrial(0xB0402A, plaster: 0xA8321F), dark: trial(0xF2846B, teal: 0xF2938A, navy: 0xFF8E7E, plaster: 0xF07F6E))
-    public static let warn      = dyn(light: lightTrial(0x86611F, plaster: 0x8A5A10), dark: trial(0xE2B65A, teal: 0xE8BE6A, navy: 0xF1C45E, plaster: 0xE8A33D))
+    public static let warn      = dyn(light: lightTrial(0x86611F, plaster: 0x8A5A10), dark: trial(0xE2B65A, teal: 0xE8BE6A, navy: 0xF1C45E, plaster: 0xD9B98C))
     public static let hairline  = dyn(light: lightTrial(0xE7E1CF, plaster: 0xE0D5C0), dark: trial(0x363126, teal: 0x1D434A, navy: 0x262B57, plaster: 0x4C4A47))
 
     // MARK: Dark hero card — TRIAL (Karan, 2026-10-23). The mock-ups' filled hero: Zest moss in
@@ -28,14 +28,14 @@ public enum Jade {
     // for good, delete this block and the `Jade.darkHero` branches in VerdictHero and StatStrip.
     // Contrast: `node scratchpad/hero_contrast.mjs` (every text colour ≥ 4.5:1 on the fill).
     public static let darkHero = true
-    public static let hero      = dyn(light: lightTrial(0x424D40, plaster: 0x3B3A38), dark: trial(0xE9A5A1, teal: 0x8EA4C2, navy: 0x2C5BCF, plaster: 0x29627F))
-    public static let heroInk   = dyn(light: lightTrial(0xF3EFE2, plaster: 0xF2EBDD), dark: trial(0x13110C, teal: 0x0A2328, navy: 0xF4F7FB, plaster: 0xF6F0E4))
-    public static let heroInk2  = dyn(light: lightTrial(0xD3D8CC, plaster: 0xD6CDBC), dark: trial(0x4A3430, teal: 0x1A303A, navy: 0xE3EAF9, plaster: 0xDCE6EC))
-    public static let heroChip  = dyn(light: lightTrial(0x56614F, plaster: 0x4E4C49), dark: trial(0xD88F8A, teal: 0x7D93B2, navy: 0x4A74DA, plaster: 0x387392))
+    public static let hero      = dyn(light: lightTrial(0x424D40, plaster: 0x3B3A38), dark: heroTrial(trial(0xE9A5A1, teal: 0x8EA4C2, navy: 0x2C5BCF, plaster: 0x29627F), leaf: 0x7A8B57, moss: 0x45522F, cream: 0xE7DCC8))
+    public static let heroInk   = dyn(light: lightTrial(0xF3EFE2, plaster: 0xF2EBDD), dark: heroTrial(trial(0x13110C, teal: 0x0A2328, navy: 0xF4F7FB, plaster: 0xF6F0E4), leaf: 0x0E110A, moss: 0xF2ECDD, cream: 0x242321))
+    public static let heroInk2  = dyn(light: lightTrial(0xD3D8CC, plaster: 0xD6CDBC), dark: heroTrial(trial(0x4A3430, teal: 0x1A303A, navy: 0xE3EAF9, plaster: 0xDCE6EC), leaf: 0x161C0F, moss: 0xD5D8C2, cream: 0x4E4B45))
+    public static let heroChip  = dyn(light: lightTrial(0x56614F, plaster: 0x4E4C49), dark: heroTrial(trial(0xD88F8A, teal: 0x7D93B2, navy: 0x4A74DA, plaster: 0x387392), leaf: 0x6C7C4B, moss: 0x56653D, cream: 0xD8CCB5))
     /// The number's status colours, lifted so they read on the dark fill (the usual green is 1.4:1 there).
-    public static let heroPos   = dyn(light: lightTrial(0xBFE0A0, plaster: 0xC9DA9E), dark: trial(0x1F4A1C, teal: 0x123F22, navy: 0xE3E85C, plaster: 0xDDEBB8))
-    public static let heroWarn  = dyn(light: lightTrial(0xFADD43, plaster: 0xE8A33D), dark: trial(0x5A3D06, teal: 0x45290A, navy: 0xFFE9B8, plaster: 0xFFE0A8))
-    public static let heroNeg   = dyn(light: lightTrial(0xFFB4A2, plaster: 0xF4A193), dark: trial(0x6E1508, teal: 0x6E1508, navy: 0xFFDCD3, plaster: 0xFFD6CF))
+    public static let heroPos   = dyn(light: lightTrial(0xBFE0A0, plaster: 0xC9DA9E), dark: heroTrial(trial(0x1F4A1C, teal: 0x123F22, navy: 0xE3E85C, plaster: 0xDDEBB8), leaf: 0x0E110A, moss: 0xD8EAB0, cream: 0x3E5226))
+    public static let heroWarn  = dyn(light: lightTrial(0xFADD43, plaster: 0xE8A33D), dark: heroTrial(trial(0x5A3D06, teal: 0x45290A, navy: 0xFFE9B8, plaster: 0xFFE0A8), leaf: 0x2A1A02, moss: 0xFFDFA0, cream: 0x7A4E0C))
+    public static let heroNeg   = dyn(light: lightTrial(0xFFB4A2, plaster: 0xF4A193), dark: heroTrial(trial(0x6E1508, teal: 0x6E1508, navy: 0xFFDCD3, plaster: 0xFFD6CF), leaf: 0x380903, moss: 0xFFC7BC, cream: 0x9E2F1E))
 
     // MARK: Dark-palette TRIAL (Karan, 2026-10-28) — DEBUG only: launch with `-jadeDark teal` (deep teal,
     // slate-blue hero, burnt-orange accent, stone text) or `-jadeDark navy` (midnight navy, electric-blue hero,
@@ -48,7 +48,11 @@ public enum Jade {
         #endif
     }()
     static func trial(_ garden: UInt32, teal: UInt32, navy: UInt32, plaster: UInt32) -> UInt32 {
-        darkTrial == "teal" ? teal : darkTrial == "navy" ? navy : darkTrial == "plaster" ? plaster : garden
+        darkTrial == "teal" ? teal : darkTrial == "navy" ? navy : darkTrial?.hasPrefix("plaster") == true ? plaster : garden
+    }
+    /// Plaster's hero card alternatives (2026-10-28): `-jadeDark plaster-leaf | plaster-moss | plaster-cream`.
+    static func heroTrial(_ base: UInt32, leaf: UInt32, moss: UInt32, cream: UInt32) -> UInt32 {
+        switch darkTrial { case "plaster-leaf": leaf; case "plaster-moss": moss; case "plaster-cream": cream; default: base }
     }
     // `-jadeDark plaster` / `-jadeLight plaster` (2026-10-28): ochre, shopfront red, station blue, leaf in
     // shade, warm plaster, afternoon shadow. Dark: shadow page, plaster text, station-blue hero, ochre accent.
