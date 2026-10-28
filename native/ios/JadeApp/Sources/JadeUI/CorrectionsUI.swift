@@ -36,6 +36,8 @@ struct BannerView: View {
 /// What a correction is aimed at: a merchant, by its grouping key.
 struct PickTarget: Identifiable {
     let key: String, label: String, current: String
+    /// The tapped row, when there is one: the purchase sheet's reconciliation line reads it.
+    var txID: String? = nil
     var id: String { key }
 }
 
@@ -46,6 +48,8 @@ struct CategoryPicker: View {
     let excluded: Bool
     let onPick: (String) -> Void
     let onToggleExcluded: () -> Void
+    /// Flow 12: this row is one purchase counted once (receipt <-> bank row), with the way back.
+    var settlement: (line: String, onUnlink: () -> Void)? = nil
     @State private var creating = false
 
     var body: some View {
@@ -68,6 +72,12 @@ struct CategoryPicker: View {
                     }
                 } footer: {
                     Text("Applies to every transaction from this merchant, now and in future imports.")
+                }
+                if let settlement {
+                    Section {
+                        Text(settlement.line).font(.jade(size: 15)).foregroundStyle(Jade.ink2)
+                        Button("Unlink", action: settlement.onUnlink).font(.jade(size: 16, weight: .medium)).foregroundStyle(Jade.accent)
+                    }
                 }
                 Section {
                     Button(excluded ? String(localized: "Count these again") : String(localized: "Don’t count these"), action: onToggleExcluded)

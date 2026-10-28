@@ -20,6 +20,8 @@ public struct OverviewScreen: View {
     let setup: (open: () -> Void, dismiss: () -> Void)?
     /// Flow 04's review card, when the root decides it is due.
     var review: (open: () -> Void, dismiss: () -> Void)? = nil
+    /// Flow 12: the answer to "same purchase?" (the pair itself is `model.reconcile`).
+    var onReconcile: (yes: () -> Void, no: () -> Void)? = nil
     /// Extra income card's three writes (the root owns the store): count `amount` (whole units) in this cycle, keep it out, undo.
     var extra: (add: (Double) -> Void, keep: () -> Void, undo: () -> Void)? = nil
     @State private var sizingExtra = false
@@ -52,13 +54,14 @@ public struct OverviewScreen: View {
     init(model: OverviewModel, onImportAgain: @escaping () -> Void,
          setup: (open: () -> Void, dismiss: () -> Void)?,
          review: (open: () -> Void, dismiss: () -> Void)? = nil,
+         onReconcile: (yes: () -> Void, no: () -> Void)? = nil,
          extra: (add: (Double) -> Void, keep: () -> Void, undo: () -> Void)? = nil, onAdd: ((AddKind) -> Void)?,
          onCorrect: ((JadeCore.Transaction) -> Void)? = nil, onSeeAll: (() -> Void)? = nil,
          treat: Treat.Suggestion? = nil, onDismissTreat: (() -> Void)? = nil,
          onWelcomeBack: (update: () -> Void, fresh: () -> Void)? = nil,
          onBankTotal: (() -> Void)? = nil,
          summary: SummaryState = .idle, onSummary: (run: (Bool) -> Void, toChat: (String) -> Void)? = nil) {
-        self.model = model; self.onImportAgain = onImportAgain; self.setup = setup; self.onAdd = onAdd; self.review = review; self.extra = extra
+        self.model = model; self.onImportAgain = onImportAgain; self.setup = setup; self.onAdd = onAdd; self.review = review; self.onReconcile = onReconcile; self.extra = extra
         self.onCorrect = onCorrect; self.onSeeAll = onSeeAll; self.treat = treat; self.onDismissTreat = onDismissTreat
         self.onWelcomeBack = onWelcomeBack; self.onBankTotal = onBankTotal
         self.summary = summary; self.onSummary = onSummary
@@ -105,7 +108,9 @@ public struct OverviewScreen: View {
                                     actionTitle: String(localized: "Import again"), onRefresh: onImportAgain)
                     }
                     // Flow 04: shares the slot, below consent and staleness, which explain the number first.
-                    if let review, model.consent == nil, model.freshness.state != .stale {
+                    if let p = model.reconcile, let onReconcile, model.consent == nil, model.freshness.state != .stale {
+                        ReconcileCard(proposal: p, currency: model.currency, onYes: onReconcile.yes, onNo: onReconcile.no)
+                    } else if let review, model.consent == nil, model.freshness.state != .stale {
                         ReviewCard(unplaced: model.unplaced, currency: model.currency, onOpen: review.open, onDismiss: review.dismiss)
                     }
 
@@ -359,6 +364,39 @@ struct WelcomeBackCard: View {
         .padding(18)
         .background(Jade.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Jade.hairline))
+    }
+}
+
+/// Flow 12: a receipt and a card payment that look like one purchase. Yes counts it once; No is never asked again.
+struct ReconcileCard: View {
+    let proposal: ReconcileProposal
+    let currency: String
+    let onYes: () -> Void
+    let onNo: () -> Void
+    var body: some View {
+        let amount = "\(currency)\(JSNumber.toFixed(proposal.bank.amount, 2))"
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: "doc.on.doc").foregroundStyle(Jade.warn)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Same purchase?").font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
+                    Text("Your \(proposal.receipt.merchant) receipt from \(DayText.short(proposal.receipt.date)) and the \(amount) card payment booked \(DayText.short(proposal.bank.bookedDate ?? proposal.bank.date)) look like the same shop.")
+                        .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+                }
+            }
+            HStack {
+                Button(action: onYes) {
+                    Text("Yes, count once").font(.jade(size: 14, weight: .semibold))
+                        .padding(.horizontal, 14).padding(.vertical, 9)
+                        .background(Jade.accent, in: Capsule()).foregroundStyle(Jade.onAccent)
+                }
+                Button("No, they’re different", action: onNo).font(.jade(size: 14)).foregroundStyle(Jade.ink3)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .background(Jade.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Jade.hairline))
     }
 }
 

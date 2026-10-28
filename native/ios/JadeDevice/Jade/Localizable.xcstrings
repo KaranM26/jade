@@ -3807,6 +3807,26 @@
         }
       }
     },
+    "Counted in your %@ receipt": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zählt in deinem %@-Beleg"
+          }
+        }
+      }
+    },
+    "Counted once.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einmal gezählt."
+          }
+        }
+      }
+    },
     "Counting %@ again.": {
       "localizations": {
         "de": {
@@ -7231,6 +7251,16 @@
         }
       }
     },
+    "No, they’re different": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nein, das sind zwei verschiedene"
+          }
+        }
+      }
+    },
     "None": {
       "localizations": {
         "de": {
@@ -7997,6 +8027,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zurückgezahlt"
+          }
+        }
+      }
+    },
+    "Paid by card, booked %@ · counted once": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Karte bezahlt, gebucht am %@ · einmal gezählt"
           }
         }
       }
@@ -9125,6 +9165,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gehaltszeitpunkt"
+          }
+        }
+      }
+    },
+    "Same purchase?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Derselbe Einkauf?"
           }
         }
       }
@@ -11484,6 +11534,26 @@
         }
       }
     },
+    "Unlink": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trennen"
+          }
+        }
+      }
+    },
+    "Unlinked. Both are counted until you link them again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Getrennt. Beide zählen, bis du sie wieder verknüpfst."
+          }
+        }
+      }
+    },
     "Unlock %@": {
       "localizations": {
         "de": {
@@ -12250,6 +12320,16 @@
         }
       }
     },
+    "Yes, count once": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ja, einmal zählen"
+          }
+        }
+      }
+    },
     "Yes, from family or a friend": {
       "localizations": {
         "de": {
@@ -12394,6 +12474,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Du hast das Bank-Limit deines Plans erreicht. Trenn eine, um Platz für eine andere zu machen."
+          }
+        }
+      }
+    },
+    "Your %@ receipt from %@ and the %@ card payment booked %@ look like the same shop.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein %@-Beleg vom %@ und die Kartenzahlung über %@, gebucht am %@, sehen nach demselben Einkauf aus."
           }
         }
       }

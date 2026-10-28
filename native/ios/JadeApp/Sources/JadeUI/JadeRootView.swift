@@ -236,7 +236,8 @@ public struct JadeRootView: View {
                 CategoryPicker(target: t, categories: (try? DeviceStore.load())??.categoryKeys ?? Categories.builtIn,
                                excluded: (try? DeviceStore.load())??.isMerchantExcluded(t.key) ?? false,
                                onPick: { k in picking = nil; pick(t, k) },
-                               onToggleExcluded: { picking = nil; toggleExcluded(t) })
+                               onToggleExcluded: { picking = nil; toggleExcluded(t) },
+                               settlement: settlement(for: t))
             }
             .presentationDetents([.medium, .large])
         }
@@ -383,6 +384,17 @@ public struct JadeRootView: View {
                 if write({ try $0.restoring(snap) }) { show("Put \(t.label) back.") }
             }
         }
+    }
+
+    /// Flow 12: the purchase sheet's "counted once" line and its Unlink, for a receipt or the bank row it absorbed.
+    func settlement(for t: PickTarget) -> (line: String, onUnlink: () -> Void)? {
+        guard let id = t.txID, let db = (try? DeviceStore.load()) ?? nil, let s = db.settlement(of: id) else { return nil }
+        let line: String
+        switch s {
+        case .receipt(let booked): line = String(localized: "Paid by card, booked \(DayText.short(booked)) · counted once")
+        case .bank(let m): line = String(localized: "Counted in your \(m) receipt")
+        }
+        return (line, { picking = nil; write { try $0.unlinking(receiptID: id).unlinking(bankIDs: [id]) }; show(String(localized: "Unlinked. Both are counted until you link them again.")) })
     }
 
     func toggleExcluded(_ t: PickTarget) {
@@ -714,6 +726,10 @@ public struct JadeRootView: View {
                                review: (m.unplaced.reviewDue && (reviewDismissedAt.map { m.transactionCount > $0 } ?? true))
                                    ? (open: { reviewing = true }, dismiss: { reviewDismissedAt = m.transactionCount })
                                    : nil,
+                               onReconcile: m.reconcile.map { p in
+                                   (yes: { write { try $0.linking([(receipt: p.receipt.id, bank: p.bank.id)]) }; show(String(localized: "Counted once.")) },
+                                    no: { write { try $0.decliningLink(receipt: p.receipt.id, bank: p.bank.id) } })
+                               },
                                extra: (add: { a in write { try $0.settingCycleExtra(bounds: CycleBounds.offset(0, rule: $0.cycleRule, today: .today()), amount: a, status: "added") } },
                                        keep: { write { try $0.settingCycleExtra(bounds: CycleBounds.offset(0, rule: $0.cycleRule, today: .today()), amount: 0, status: "kept") } },
                                        undo: { write { try $0.removingCycleExtra(bounds: CycleBounds.offset(0, rule: $0.cycleRule, today: .today())) } }),
@@ -725,7 +741,7 @@ public struct JadeRootView: View {
                                    }
                                },
                                onCorrect: { tx in
-                                   picking = PickTarget(key: Corrections.key(tx.merchant), label: tx.merchant.isEmpty ? String(localized: "Unknown") : tx.merchant, current: tx.category)
+                                   picking = PickTarget(key: Corrections.key(tx.merchant), label: tx.merchant.isEmpty ? String(localized: "Unknown") : tx.merchant, current: tx.category, txID: tx.id)
                                },
                                onSeeAll: { go("history") },
                                treat: treat, onDismissTreat: { treat = nil },
@@ -758,7 +774,7 @@ public struct JadeRootView: View {
                     asking = true
                     Task { await ask.ask(q) }
                 }, onCorrect: { tx in
-                    picking = PickTarget(key: Corrections.key(tx.merchant), label: tx.merchant.isEmpty ? String(localized: "Unknown") : tx.merchant, current: tx.category)
+                    picking = PickTarget(key: Corrections.key(tx.merchant), label: tx.merchant.isEmpty ? String(localized: "Unknown") : tx.merchant, current: tx.category, txID: tx.id)
                 }, onFindEdit: { findEditing = true })
             default:
                 NotBuiltYet(tab: t)

@@ -93,10 +93,16 @@ public struct Transaction: Codable, Sendable, Equatable {
     public var debtLinked: String?
     /// D6: the one row a shown treat made guilt-free. Set once, never cleared.
     public var treatOk: Bool?
+    /// Flow 12: the bank's transaction date (when the bank gives one) and booking date, kept beside the display `date`.
+    public var txDate: String?
+    public var bookedDate: String?
+    /// Flow 12: set on a bank/import row that a scanned receipt now counts instead (`id` of the receipt row); the row is also `excluded`.
+    public var settledBy: String?
 
     enum CodingKeys: String, CodingKey {
         case id, date, amount, category, merchant, excluded, source, currency, kind
         case externalID = "external_id", debtLinked = "debt_linked", treatOk = "treat_ok"
+        case txDate = "tx_date", bookedDate = "booked_date", settledBy = "settled_by"
     }
 
     public init(id: String, date: String, amount: Double, category: String,
@@ -188,16 +194,19 @@ public struct NewTransaction: Codable, Sendable, Equatable {
     public var externalID: String?
     public var excluded: Bool?
     public var kind: String?
+    public var txDate: String?
+    public var bookedDate: String?
     enum CodingKeys: String, CodingKey {
         case date, merchant, amount, category, source, currency
-        case externalID = "external_id"
+        case externalID = "external_id", txDate = "tx_date", bookedDate = "booked_date"
         case excluded, kind
     }
     public init(date: String, merchant: String, amount: Double, category: String,
                 source: String = "bank", currency: String? = nil, externalID: String? = nil,
-                excluded: Bool? = nil, kind: String? = nil) {
+                excluded: Bool? = nil, kind: String? = nil, txDate: String? = nil, bookedDate: String? = nil) {
         self.date = date; self.merchant = merchant; self.amount = amount; self.category = category
         self.source = source; self.currency = currency; self.externalID = externalID; self.excluded = excluded; self.kind = kind
+        self.txDate = txDate; self.bookedDate = bookedDate
     }
 }
 

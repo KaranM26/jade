@@ -71,13 +71,13 @@ extension JadeDB {
         self.plaintext = plaintext
     }
 
-    /// The shape `emptyDB()` writes in `web/app.html` — all fourteen tables
+    /// The shape `emptyDB()` writes in `web/app.html` — all fifteen tables
     /// present as empty arrays, decoding to a JadeDB with no profile.
     public static func empty() -> JadeDB {
         let json = """
         {"profiles":[],"transactions":[],"incomes":[],"pantry_items":[],"custom_categories":[],\
         "holdings":[],"bank_connections":[],"subscription_overrides":[],"watchlist":[],"debts":[],\
-        "upcoming":[],"pf_reviews":[],"cycle_history":[],"price_targets":[]}
+        "upcoming":[],"pf_reviews":[],"cycle_history":[],"price_targets":[],"reconcile_declined":[]}
         """
         // A hand-written literal that must decode — a failure here is a bug in this file, not runtime input.
         return try! JadeDB(plaintext: Data(json.utf8))

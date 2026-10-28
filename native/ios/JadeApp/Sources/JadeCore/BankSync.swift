@@ -87,7 +87,8 @@ public enum BankSync {
                 dupTx.insert(dupKey)
                 let category = Classifier.mccCategory(t.mcc) ?? classifier.classify(t.merchant)
                 txRows.append(NewTransaction(date: t.date, merchant: t.merchant, amount: t.amount, category: category,
-                                              source: "bank", currency: t.currency, externalID: t.externalID))
+                                              source: "bank", currency: t.currency, externalID: t.externalID,
+                                              txDate: t.txDate, bookedDate: t.bookingDate ?? t.valueDate))
             } else if isCard {
                 // Credits on a CREDIT CARD are bill payments or refunds, never income -
                 // the bill payment already left the current account, counting it here
@@ -97,7 +98,8 @@ public enum BankSync {
                 if let ext = t.externalID { seenTx.insert(ext) }
                 dupTx.insert(dupKey)
                 txRows.append(NewTransaction(date: t.date, merchant: t.merchant, amount: t.amount, category: "other",
-                                              source: "bank", currency: t.currency, externalID: t.externalID, excluded: true))
+                                              source: "bank", currency: t.currency, externalID: t.externalID, excluded: true,
+                                              txDate: t.txDate, bookedDate: t.bookingDate ?? t.valueDate))
             } else {
                 if let ext = t.externalID { if seenInc.contains(ext) { continue } }
                 else if dupInc.contains(dupKey) { continue }

@@ -149,7 +149,7 @@ Deno.serve(async (req) => {
       const daysAgo = (n: number) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
       const requested = String(body.date_from ?? daysAgo(90));
 
-      type OutTx = { external_id: string | null; date: string; merchant: string; amount: number; currency: string; side: "DBIT" | "CRDT"; mcc: string | null };
+      type OutTx = { external_id: string | null; date: string; merchant: string; amount: number; currency: string; side: "DBIT" | "CRDT"; mcc: string | null; tx_date: string | null; booking_date: string | null; value_date: string | null };
 
       // Paginate all booked transactions from a given start date.
       // Banks expose the deepest history only for ~1h after consent; after that
@@ -170,6 +170,7 @@ Deno.serve(async (req) => {
               status: string;
               booking_date?: string;
               value_date?: string;
+              transaction_date?: string;
               remittance_information?: string[];
               merchant_category_code?: string;
               bank_transaction_code?: { description?: string };
@@ -194,6 +195,10 @@ Deno.serve(async (req) => {
               currency: t.transaction_amount?.currency ?? "EUR",
               side,
               mcc: t.merchant_category_code ?? null,
+              // Flow 12 reconciliation: when the shop happened vs when the bank booked it (null when the bank omits them)
+              tx_date: t.transaction_date ?? null,
+              booking_date: t.booking_date ?? null,
+              value_date: t.value_date ?? null,
             });
           }
           continuation = data.continuation_key ?? null;

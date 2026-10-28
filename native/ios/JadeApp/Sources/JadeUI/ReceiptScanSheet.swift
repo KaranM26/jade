@@ -304,8 +304,7 @@ struct ReceiptScanSheet: View {
         let c = Calendar.current.dateComponents([.year, .month, .day], from: date)
         let iso = CalendarDay(year: c.year!, month: c.month!, day: c.day!).iso
         let name = merchant.trimmingCharacters(in: .whitespaces)
-        let key = Classifier.dupKey(date: iso, amount: amount, merchant: name)
-        if !force, fresh.transactions.contains(where: { Classifier.dupKey(date: $0.date, amount: $0.amount, merchant: $0.merchant) == key }) {
+        if !force, Reconcile.isDuplicate(in: fresh, date: iso, amount: amount, merchant: name) {
             confirmDup = true; return
         }
         do {

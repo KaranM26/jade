@@ -150,6 +150,7 @@ extension JadeDB {
     public func togglingMerchantExcluded(_ key: String) throws -> JadeDB {
         let on = !isMerchantExcluded(key)
         return try edit { o in
+            if !on { Self.unlinkRows(&o, Set(Self.table(o, "transactions").filter { Corrections.key($0["merchant"] as? String) == key }.compactMap { $0["id"] as? String }), decline: true) }   // Flow 12: Count on a settled bank row unlinks first
             var tx = Self.table(o, "transactions")
             for i in tx.indices where Corrections.key(tx[i]["merchant"] as? String) == key && (tx[i]["debt_linked"] == nil || (tx[i]["amount"] as? Double ?? 0) > 0) { tx[i]["excluded"] = on }
             o["transactions"] = tx
@@ -176,6 +177,7 @@ extension JadeDB {
     public func settingExcluded(rows ids: Set<String>, _ on: Bool) throws -> (db: JadeDB, skipped: Int) {
         var skipped = 0
         let db = try edit { o in
+            if !on { Self.unlinkRows(&o, ids, decline: true) }   // Flow 12: Count on a settled bank row unlinks first
             var picked: [String: Int] = [:]
             for (table, name) in [("transactions", "merchant"), ("incomes", "label")] {
                 var rows = Self.table(o, table)

@@ -204,7 +204,8 @@ extension JadeDB {
     }
 
     /// Exclude rules, then debt links: what every insert path runs before saving.
-    public func afterInsert() throws -> JadeDB { try applyingExcludeRules().applyingDebtLinks() }
+    /// Then Flow 12: a scanned receipt and its bank/statement row are one purchase, counted once.
+    public func afterInsert(today: CalendarDay = .today()) throws -> JadeDB { try applyingExcludeRules().applyingDebtLinks().applyingReconciliation(today: today) }
 
     private func editDebt(_ id: String, _ f: (inout [String: Any]) -> Void) throws -> JadeDB {
         try JadeDB(plaintext: StoreWrite.apply(to: plaintext) { o in
