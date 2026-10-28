@@ -229,8 +229,9 @@ Deno.serve(async (req) => {
         "anthropic-version": "2023-06-01",
       },
       body: JSON.stringify({
-        model: "claude-haiku-4-5-20251001",
-        max_tokens: 700, // two parts now, not one
+        model: "claude-haiku-5-5",
+        max_tokens: 4000, // two parts, plus room for thinking
+        output_config: { effort: "low" },  // 2026-10-29: 5.5 models think by default; effort set explicitly, cap sized for thinking + reply
         system,
         messages: [{ role: "user", content: userMsg }],
       }),

@@ -49,7 +49,7 @@ function legacyStatementSystem(countryName) {
   );
 }
 
-const MODELS = { sonnet: 'claude-sonnet-5', haiku: 'claude-haiku-4-5' };
+const MODELS = { sonnet: 'claude-sonnet-5-5', haiku: 'claude-haiku-5-5' };
 // USD per MTok — see supabase/functions/_shared for the model choice this mirrors
 const PRICES = { sonnet: { in: 2, out: 10 }, haiku: { in: 1, out: 5 } };
 const USD_EUR = 0.92;
@@ -88,7 +88,7 @@ async function callBatch(model, system, content) {
       'x-api-key': KEY,
       'anthropic-version': '2023-06-01',
     },
-    body: JSON.stringify({ model, max_tokens: 16000, system, messages: [{ role: 'user', content }] }),
+    body: JSON.stringify({ model, max_tokens: 16000, output_config: { effort: 'medium' }, system, messages: [{ role: 'user', content }] }),
   });
   const data = await resp.json();
   return { data, latencyMs: Date.now() - t0 };

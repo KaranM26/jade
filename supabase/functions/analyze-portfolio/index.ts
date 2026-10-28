@@ -87,8 +87,9 @@ Deno.serve(async (req) => {
         ...(avKey ? { "anthropic-beta": "mcp-client-2025-11-20" } : {}),
       },
       body: JSON.stringify({
-        model: "claude-sonnet-5",
-        max_tokens: 4000,
+        model: "claude-sonnet-5-5",
+        max_tokens: 8000,
+        output_config: { effort: "low" },  // 2026-10-29: 5.5 models think by default; effort set explicitly, cap sized for thinking + reply
         system,
         // Searches bill $10 per 1,000 ON TOP of tokens, which the token-based cost model in
         // scratchpad/model_unit_economics.py does not account for at all: 4 searches is ~€0.037,

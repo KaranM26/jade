@@ -76,8 +76,9 @@ Deno.serve(async (req) => {
         "anthropic-version": "2023-06-01",
       },
       body: JSON.stringify({
-        model: "claude-haiku-4-5", // cheap + fast; this is structured extraction, not reasoning
-        max_tokens: 1500,
+        model: "claude-haiku-5-5", // cheap + fast structured extraction
+        max_tokens: 6000,
+        output_config: { effort: "low" },  // 2026-10-29: 5.5 models think by default; effort set explicitly, cap sized for thinking + reply
         system:
           "You extract the individual products a shopper bought from the OCR'd text of a store receipt " +
           "(often a European supermarket, text may be German and abbreviated/noisy). " +

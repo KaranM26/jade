@@ -71,8 +71,9 @@ Deno.serve(async (req) => {
         "anthropic-version": "2023-06-01",
       },
       body: JSON.stringify({
-        model: "claude-haiku-4-5", // one tiny structured suggestion; no reasoning needed
-        max_tokens: 300,
+        model: "claude-haiku-5-5", // one tiny structured suggestion
+        max_tokens: 2000,
+        output_config: { effort: "low" },  // 2026-10-29: 5.5 models think by default; effort set explicitly, cap sized for thinking + reply
         system:
           langLine +
           "You pick ONE small treat for a budgeting-app user who has earned it by staying under budget. " +
