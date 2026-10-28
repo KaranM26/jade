@@ -73,12 +73,53 @@
 <thead><tr><th>Consumer</th><th>Rule</th></tr></thead>
 <tbody>
 <tr><td>Lists (History, Find &amp; edit, Recent, Ask results)</td><td>Show one row per <code>receipt_id</code>: total, merchant, “3 categories”.</td></tr>
-<tr><td>Bank sync de-dup · receipt de-dup</td><td>Compare against the receipt <em>total</em> (sum of its rows), date ±2 days, merchant key. <strong>Highest risk.</strong></td></tr>
+<tr><td>Bank sync de-dup · receipt de-dup</td><td>The reconciliation rules below — receipt total, receipt date vs bank transaction/booking date, merchant. <strong>Highest risk.</strong></td></tr>
 <tr><td>Corrections: set category per merchant, merchant rules, C5 control, Ask <code>recategorize_merchant</code>, AI re-sort</td><td>Never re-tag a split row; a merchant rule is not learned from one.</td></tr>
 <tr><td>Recap repeat-merchant, Insights treat merchants, Subscriptions</td><td>Count one visit per <code>receipt_id</code>; a split receipt is never a subscription.</td></tr>
 <tr><td>Crowd contribution</td><td>Never from split rows (their category is a line's, not the shop's).</td></tr>
 <tr><td>Delete / “don't count” / undo</td><td>Act on the whole purchase.</td></tr>
 <tr><td>Budget, History charts, recap verdict, Smart Shop budget, Ask breakdown, CSV</td><td>Unchanged — they already sum by row.</td></tr>
+</tbody></table></div>
+
+<h3>Reconciliation — receipt ↔ bank row (the USP; must never double count)</h3>
+<div class="callout c-warn">
+  <span class="ct">Live bug found 2026-10-29 — fix first, split or not</span>
+  <p>Bank sync stores the bank's <strong>booking date</strong> (<code>booking_date</code>, else <code>value_date</code>) and the bank's merchant text; de-dup needs date, amount and merchant to match <em>exactly</em> (<code>Classifier.dupKey</code>). A card payment books 1–3 banking days after the shop and reads “BILLA DANKT 1234 WIEN”, not “BILLA”. So a scanned receipt and its bank row <strong>almost never match today: both are counted.</strong></p>
+</div>
+<p><strong>Dates we have.</strong> Receipt: the date (and usually time) printed on it. Bank: <code>booking_date</code>, <code>value_date</code>, and — for many card payments — a <code>transaction_date</code> the bank function does not keep yet. Step 0 of the build: the <code>bank</code> function returns all three (redeploy), the phone stores <code>tx_date</code>/<code>booked</code> alongside the row's display date.</p>
+<div class="tw"><table>
+<thead><tr><th>#</th><th>Test (all must hold for an automatic link)</th><th>Rule</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td>Direction</td><td>Bank row is money out (DBIT), not a refund or a reversal.</td></tr>
+<tr><td class="num">2</td><td>Amount</td><td>Bank amount = receipt total <strong>to the cent</strong>, same currency. Foreign currency: within 3% after conversion, and then never automatic (ask).</td></tr>
+<tr><td class="num">3</td><td>Date</td><td>If the bank gives a <code>transaction_date</code>: equal to the receipt date ±1 day (midnight, time zones). Else the <strong>booking date falls in [receipt date, receipt date + 3 banking days]</strong> — weekends and AT/DE holidays skipped (the Flow 03 holiday table), never more than 7 calendar days.</td></tr>
+<tr><td class="num">4</td><td>Merchant</td><td>Normalised names share a word of ≥ 4 letters (BILLA ↔ BILLA DANKT 1234), or both resolve to the same merchant rule / crowd entry. Payment processors (SumUp, Zettle, SQ *, PAYPAL *) never count as a match on their own.</td></tr>
+<tr><td class="num">5</td><td>Uniqueness</td><td>Exactly one bank row fits the receipt <em>and</em> exactly one receipt fits that bank row. Two €4.20 coffees on the same day → closest date wins; still a tie → ask.</td></tr>
+<tr><td class="num">6</td><td>Not already linked</td><td>Each side links at most once.</td></tr>
+</tbody></table></div>
+<div class="tw"><table>
+<thead><tr><th>Outcome</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><td><strong>Linked</strong> (all six hold)</td><td>The receipt stays the truth for categories and lines. The bank row is <em>kept</em> (its <code>external_id</code> stops the next sync re-importing it) but marked <code>settled_by: receipt_id</code> and left out of every total. Reversible: “Unlink” on the purchase sheet.</td></tr>
+<tr><td><strong>Likely</strong> (amount + date hold; merchant weak, a processor name, or currency differs)</td><td>One calm question on the purchase: “Is this the €48.10 card payment booked on 16 Oct?” Yes → linked; No → both stay, never asked again for that pair.</td></tr>
+<tr><td><strong>None</strong></td><td>Both count — correct for cash receipts, and for a card payment that hasn't booked yet; the check reruns on every sync for 10 days.</td></tr>
+</tbody></table></div>
+<p><strong>Both orders.</strong> Receipt first → the check runs on each bank sync. Bank row first → it runs when the receipt is saved: “This is the BILLA payment from 14 Oct” — the lines replace the bank row's single category. Statement imports run the same check as bank sync.</p>
+<p><strong>Never automatic:</strong> tips added at the terminal, part-card-part-cash or voucher payments, Pfand returned at the till as a separate payment, cash-back at the till (amount ≠ total). These can be linked by hand from the purchase sheet (“Link to a bank payment”), with any difference kept as cash.</p>
+<div class="tw"><table>
+<thead><tr><th>Must-pass case</th><th>Expected</th></tr></thead>
+<tbody>
+<tr><td>Receipt Sat 12 Oct €48.10 BILLA; bank books Mon 14 Oct “BILLA DANKT 1234 WIEN” €48.10</td><td>Linked</td></tr>
+<tr><td>Same, bank gives transaction_date 12 Oct, booked 16 Oct (holiday in between)</td><td>Linked</td></tr>
+<tr><td>Bank row arrives first, receipt scanned 2 days later</td><td>Linked on save</td></tr>
+<tr><td>€48.10 at BILLA and €48.10 at SPAR the same day</td><td>Each links to its own merchant</td></tr>
+<tr><td>Two €4.20 coffees at the same café, one receipt</td><td>Closest-date row linked; the other stays</td></tr>
+<tr><td>Bank row €48.10 nine days later</td><td>Not linked</td></tr>
+<tr><td>Receipt €52.10 (incl. €4 tip), bank €52.10 at “SUMUP *CAFE”</td><td>Likely → asked</td></tr>
+<tr><td>Cash receipt, no bank row ever</td><td>Counted once</td></tr>
+<tr><td>Same receipt scanned twice</td><td>Second scan caught as a duplicate (exact date + total + merchant)</td></tr>
+<tr><td>Unlink, then sync again</td><td>Bank row counts again, is not re-linked automatically, is not re-imported</td></tr>
+<tr><td>Bank refund of the shop a week later</td><td>Separate money-back row; never linked to the receipt</td></tr>
 </tbody></table></div>
 
 <h3>Pantry</h3>
@@ -103,7 +144,8 @@
 <tr><td class="num">1</td><td><strong>Household</strong> built-in (label EN/DE, colour, keywords, AI vocab, vectors re-pinned)</td><td>Model, Classifier, AskContext, JadePalette, OnDeviceCategorizer</td><td>S</td></tr>
 <tr><td class="num">2</td><td><strong>Spine:</strong> <code>ReceiptLines.read</code> on-device → split model → write rows with <code>receipt_id</code> + <code>receipt_lines</code></td><td>new JadeCore/ReceiptLines.swift, StoreWrite, Model</td><td>M</td></tr>
 <tr><td class="num">3</td><td>Review-the-split card in the receipt sheet; move a line</td><td>ReceiptScanSheet</td><td>M</td></tr>
-<tr><td class="num">4</td><td><strong>De-dup on the total</strong> (bank sync + receipt save)</td><td>BankSync, Classifier.dupKey callers</td><td>M</td></tr>
+<tr><td class="num">0</td><td><strong>Fix the live double count first:</strong> <code>bank</code> fn returns transaction/booking/value dates (redeploy); reconciliation engine + must-pass cases, for plain receipts too</td><td>supabase/functions/bank, BankAPI, BankSync, new JadeCore/Reconcile.swift</td><td>M</td></tr>
+<tr><td class="num">4</td><td>Reconciliation for split receipts (total = sum of the receipt rows), both orders, Unlink, “Link to a bank payment”</td><td>Reconcile, BankSync, purchase sheet</td><td>M</td></tr>
 <tr><td class="num">5</td><td>Corrections / rules / subs / recap / insights / crowd respect <code>receipt_id</code></td><td>Corrections, Subscriptions, Recap, Insights, Crowd, AskActions</td><td>M</td></tr>
 <tr><td class="num">6</td><td>One row per purchase in lists; purchase sheet with lines</td><td>HistoryScreen, CorrectionsUI, AskSheet, OverviewCards</td><td>M</td></tr>
 <tr><td class="num">7</td><td>Pantry from lines; server fallback on a tap</td><td>ReceiptItems, ReceiptScanSheet</td><td>S</td></tr>
@@ -120,7 +162,7 @@
 <ul class="chk">
   <li>A synthetic BILLA receipt (food + Klopapier + wine + Pfand) saves as one purchase whose category rows sum exactly to the total.</li>
   <li>The Groceries budget, History “Where it goes” and the recap count only the food lines.</li>
-  <li>A bank row for the same shop (same total, date ±2 days) is not imported again; a different total is.</li>
+  <li>Every must-pass reconciliation case above passes as an automated test, for plain and split receipts, in both orders.</li>
   <li>“File every BILLA under Shopping” leaves the split intact.</li>
   <li>Moving one line re-files only that amount; undo restores it.</li>
   <li>With no on-device model, the old single-category flow works unchanged.</li>

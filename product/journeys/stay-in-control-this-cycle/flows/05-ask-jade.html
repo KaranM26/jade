@@ -205,6 +205,14 @@ footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
 <p class="lede">The sharpest wedge in the product. Four assistants were studied; all four answer questions, none of them act. Jade already executes changes from a fenced JSON block — and now shares its name with the app, so the thing you talk to <em>is</em> the thing you use. Three things stand between that and a product claim: the chat opens on a blank box, an action that writes cannot be undone, and Jade lives behind a tab — a place you go to, rather than something that is always there.</p>
 <p class="meta">Stage 5 · gaps G7, G9 · Pass 3 · amended 2026-09-28: the Ask bar · code: <code>runAIActions()</code>, <code>buildAIContext()</code>, <code>ask-finly</code> fn, <code>gate(…,'chat')</code></p>
 
+<div class="callout c-note">
+  <span class="ct">Native, drafted 2026-10-29 · Names never reach a model <span class="b b-missing">to build</span></span>
+  <p>Every AI call (<code>ask-finly</code>, <code>categorize</code>, <code>parse-statement</code>, <code>parse-receipt</code>, <code>suggest-treat</code>) passes through one on-phone layer, <code>Pseudonymise</code>, before it leaves: each <strong>person</strong> becomes a stable placeholder — <code>[Person 1]</code>, <code>[Person 2]</code>; the user is <code>[You]</code> — and the reply is mapped back on the phone before anything is shown or any action runs. The map lives in memory for that one request; it is never stored or sent.</p>
+  <p><strong>Who counts as a person:</strong> the user's name and the account holder's; every debt counterparty; senders the phone already filed as people (money paid back, loans, transfers from a named person); and any name Apple's on-device <code>NaturalLanguage</code> tagger marks as a personal name in free text (statement and receipt text, the question, chat history, fixed-cost labels like “Rent to Hans Müller”). Merchants are not people: a word that is a known merchant (merchant rules, the crowd dictionary, the classifier's keywords — <em>Müller</em> the drugstore) is never masked.</p>
+  <p><strong>Also masked</strong>, where today's <code>redactPII</code> covers only statements and receipts: IBANs, card numbers, emails, phone numbers, street addresses — in every call. <strong>What still leaves</strong>: amounts, dates, merchant names, category keys — the model cannot do the job without them, and none identifies a person.</p>
+  <p><strong>Done when:</strong> with the network inspector open, no request body contains the user's name, any debt counterparty, or a test name planted in a fixed-cost label and a statement line; the Ask reply and any action still say the real name on screen; a merchant called Müller still reaches the categoriser as Müller.</p>
+</div>
+
 <h2>1 · The job</h2>
 <div class="grid">
   <div class="card"><h3>Who</h3><p>Someone who has believed the number and now wants a lever, not a chart. They are past diagnosis.</p></div>
