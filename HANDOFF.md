@@ -2,6 +2,14 @@
 
 _Last updated: 2026-10-27._
 
+> **▶ 2026-10-29: AI FIX + MODELS + DESIGN (branch `claude/verdict-and-import-refinement`).** **Deployed by Karan:** all 8 AI
+> functions on **Sonnet 5.5 / Haiku 5.5** with explicit effort (both think by default; Sonnet 5's hidden thinking ate the
+> 2000-token cap → empty Ask replies shown as the bank's "unexpected" error — fixed server + client). **Designed, not
+> built:** Flow 12 receipt lines (split by category as linked rows sharing `receipt_id`, Household built-in, pantry) with
+> a full receipt↔bank **reconciliation** spec; Flow 04 re-sort with AI; Flow 05 name pseudonymisation. **LIVE BUG:**
+> receipts + bank rows double count today (bank stores booking date, dup key needs exact date+merchant) — fix first
+> (needs the `bank` fn to return transaction_date). Orchestrator/sub-agent idea: advised against (more tokens, no learning).
+>
 > **▶ 2026-10-28: LOOK — app icon, palette, Overview (native, branch `claude/verdict-and-import-refinement`).**
 > App icon = **coin-forest** (a landing-tree leaf on forest green, `design/icon-concepts/gen_grove.py`), with dark + tinted
 > appearances; the four alternate icons and the Settings picker are GONE. **Theme = the MOSS family** (Karan): light =
