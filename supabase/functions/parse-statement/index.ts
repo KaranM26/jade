@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
     }
 
     // free runs on Haiku (structured extraction; ~2.5x cheaper per statement), paid keeps Sonnet
-    const model = g.tier === "free" ? "claude-haiku-4-5" : "claude-sonnet-5";
+    const model = g.tier === "free" ? "claude-haiku-5-5" : "claude-sonnet-5-5";
     // backstop only — the device is expected to have done this already
     const safeTexts = list.map((t) => redactBackstop(t).text);
 
@@ -83,6 +83,7 @@ Deno.serve(async (req) => {
           body: JSON.stringify({
             model,
             max_tokens: 16000,
+            output_config: { effort: "medium" },  // extraction accuracy matters; 5.5 models think by default
             system: parseStatementSystem(country),
             messages: [{ role: "user", content }],
           }),

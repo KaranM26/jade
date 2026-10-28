@@ -116,8 +116,9 @@ Deno.serve(async (req) => {
         "anthropic-version": "2023-06-01",
       },
       body: JSON.stringify({
-        model: g.tier === "free" ? "claude-haiku-4-5" : "claude-sonnet-5", // free: Haiku (structured extraction, ~2.5x cheaper); paid: Sonnet for accuracy
+        model: g.tier === "free" ? "claude-haiku-5-5" : "claude-sonnet-5-5", // free: Haiku (structured extraction, far cheaper per token); paid: Sonnet for accuracy
         max_tokens: 8000,
+        output_config: { effort: "low" },  // 2026-10-29: 5.5 models think by default; effort set explicitly, cap sized for thinking + reply
         system,
         messages: [{ role: "user", content: JSON.stringify({ merchants: items }) }],
       }),

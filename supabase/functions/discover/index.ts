@@ -86,7 +86,7 @@ Deno.serve(async (req) => {
         "anthropic-version": "2023-06-01",
       },
       body: JSON.stringify({
-        model: "claude-sonnet-5",
+        model: "claude-sonnet-5-5",
         max_tokens: 8000,
         output_config: { effort: "low" },   // Sonnet 5 thinks by default; keep room for the answer
         system,

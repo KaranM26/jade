@@ -149,12 +149,12 @@ Deno.serve(async (req) => {
         // environment confuses the model). Search itself still bills $10 per 1,000.
         ...(withSearch ? { tools: [{ type: "web_search_20260209", name: "web_search", max_uses: 3 }] } : {}),
         ...(useMcp ? { mcp_servers: [{ type: "url", name: "alphavantage", url: `https://mcp.alphavantage.co/mcp?apikey=${avKey}` }] } : {}),
-        model: "claude-sonnet-5", // best agentic model available: multi-constraint budgeting + tool use
+        model: "claude-sonnet-5-5", // best agentic model available: multi-constraint budgeting + tool use
         // generous cap: with server-side web search the tool loop consumes output
         // budget before the final text, and a low cap truncates answers mid-word.
         // max_tokens only bills what is actually used, so headroom is free insurance.
         max_tokens: research ? 12000 : 8000,
-        // Sonnet 5 THINKS BY DEFAULT (adaptive, hidden) and the thinking counts against max_tokens: at
+        // Sonnet 5 / 5.5 THINK BY DEFAULT (adaptive, hidden) and the thinking counts against max_tokens: at
         // 2000 a harder ask ("recategorise these") spent the whole cap thinking and returned no text
         // (2026-10-28). Low effort is the documented setting for chat; the cap above is headroom only.
         output_config: { effort: "low" },
