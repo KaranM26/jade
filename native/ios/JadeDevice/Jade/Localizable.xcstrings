@@ -1217,6 +1217,16 @@
     "%@%lld": {
       "shouldTranslate": false
     },
+    "%@'s reply came back unreadable. Nothing was changed. Try asking again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Antwort von %@ war nicht lesbar. Es wurde nichts geändert. Frag bitte noch einmal."
+          }
+        }
+      }
+    },
     "%@: missing id or account_uid": {
       "localizations": {
         "de": {
