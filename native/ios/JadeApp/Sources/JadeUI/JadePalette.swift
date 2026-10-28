@@ -10,32 +10,32 @@ import CoreText
 /// Kept as a small explicit set instead of an asset catalogue so it can live in a
 /// package with no Xcode project — the same reason JadeCore is standalone.
 public enum Jade {
-    public static let bg        = dyn(light: 0xF3EFE2, dark: trial(0x13110C, teal: 0x0A2328, navy: 0x0C0E29))
-    public static let surface   = dyn(light: 0xFFFDF7, dark: trial(0x232018, teal: 0x113238, navy: 0x161A3E))
-    public static let ink       = dyn(light: 0x1F241E, dark: trial(0xF1ECE4, teal: 0xE9E6DE, navy: 0xE6EEF2))
-    public static let ink2      = dyn(light: 0x525A50, dark: trial(0xB5AC9C, teal: 0xB3BEBF, navy: 0xAEB8CF))
-    public static let ink3      = dyn(light: 0x676E64, dark: trial(0x968E80, teal: 0x8FA0A2, navy: 0x8C95B4))
-    public static let accent    = dyn(light: 0x424D40, dark: trial(0xCDBBE0, teal: 0xE08A52, navy: 0xDCE23A))
+    public static let bg        = dyn(light: lightTrial(0xF3EFE2, plaster: 0xEFE7D7), dark: trial(0x13110C, teal: 0x0A2328, navy: 0x0C0E29, plaster: 0x242321))
+    public static let surface   = dyn(light: lightTrial(0xFFFDF7, plaster: 0xFBF7EF), dark: trial(0x232018, teal: 0x113238, navy: 0x161A3E, plaster: 0x353432))
+    public static let ink       = dyn(light: lightTrial(0x1F241E, plaster: 0x2B2A28), dark: trial(0xF1ECE4, teal: 0xE9E6DE, navy: 0xE6EEF2, plaster: 0xEDE4D2))
+    public static let ink2      = dyn(light: lightTrial(0x525A50, plaster: 0x55534E), dark: trial(0xB5AC9C, teal: 0xB3BEBF, navy: 0xAEB8CF, plaster: 0xC4BAA8))
+    public static let ink3      = dyn(light: lightTrial(0x676E64, plaster: 0x6A675F), dark: trial(0x968E80, teal: 0x8FA0A2, navy: 0x8C95B4, plaster: 0xA59D8E))
+    public static let accent    = dyn(light: lightTrial(0x424D40, plaster: 0x2E6E8E), dark: trial(0xCDBBE0, teal: 0xE08A52, navy: 0xDCE23A, plaster: 0xE8A33D))
     /// Text and icons ON an accent fill. White on lavender is unreadable, so dark flips it.
-    public static let onAccent  = dyn(light: 0xFFFFFF, dark: trial(0x13110C, teal: 0x0A2328, navy: 0x0C0E29))
-    public static let positive  = dyn(light: 0x3F6B3A, dark: trial(0x9DC27A, teal: 0x9CCB8E, navy: 0x9FD68C))
-    public static let negative  = dyn(light: 0xB0402A, dark: trial(0xF2846B, teal: 0xF2938A, navy: 0xFF8E7E))
-    public static let warn      = dyn(light: 0x86611F, dark: trial(0xE2B65A, teal: 0xE8BE6A, navy: 0xF1C45E))
-    public static let hairline  = dyn(light: 0xE7E1CF, dark: trial(0x363126, teal: 0x1D434A, navy: 0x262B57))
+    public static let onAccent  = dyn(light: lightTrial(0xFFFFFF, plaster: 0xFFFFFF), dark: trial(0x13110C, teal: 0x0A2328, navy: 0x0C0E29, plaster: 0x242321))
+    public static let positive  = dyn(light: lightTrial(0x3F6B3A, plaster: 0x4E6233), dark: trial(0x9DC27A, teal: 0x9CCB8E, navy: 0x9FD68C, plaster: 0xAFC283))
+    public static let negative  = dyn(light: lightTrial(0xB0402A, plaster: 0xA8321F), dark: trial(0xF2846B, teal: 0xF2938A, navy: 0xFF8E7E, plaster: 0xF07F6E))
+    public static let warn      = dyn(light: lightTrial(0x86611F, plaster: 0x8A5A10), dark: trial(0xE2B65A, teal: 0xE8BE6A, navy: 0xF1C45E, plaster: 0xE8A33D))
+    public static let hairline  = dyn(light: lightTrial(0xE7E1CF, plaster: 0xE0D5C0), dark: trial(0x363126, teal: 0x1D434A, navy: 0x262B57, plaster: 0x4C4A47))
 
     // MARK: Dark hero card — TRIAL (Karan, 2026-10-23). The mock-ups' filled hero: Zest moss in
     // light; in dark, Garden Party apricot (Karan, 2026-10-24 — was olive), so its text is dark. `darkHero = false` puts the plain card back; to drop it
     // for good, delete this block and the `Jade.darkHero` branches in VerdictHero and StatStrip.
     // Contrast: `node scratchpad/hero_contrast.mjs` (every text colour ≥ 4.5:1 on the fill).
     public static let darkHero = true
-    public static let hero      = dyn(light: 0x424D40, dark: trial(0xE9A5A1, teal: 0x8EA4C2, navy: 0x2C5BCF))
-    public static let heroInk   = dyn(light: 0xF3EFE2, dark: trial(0x13110C, teal: 0x0A2328, navy: 0xF4F7FB))
-    public static let heroInk2  = dyn(light: 0xD3D8CC, dark: trial(0x4A3430, teal: 0x1A303A, navy: 0xE3EAF9))
-    public static let heroChip  = dyn(light: 0x56614F, dark: trial(0xD88F8A, teal: 0x7D93B2, navy: 0x4A74DA))
+    public static let hero      = dyn(light: lightTrial(0x424D40, plaster: 0x3B3A38), dark: trial(0xE9A5A1, teal: 0x8EA4C2, navy: 0x2C5BCF, plaster: 0x29627F))
+    public static let heroInk   = dyn(light: lightTrial(0xF3EFE2, plaster: 0xF2EBDD), dark: trial(0x13110C, teal: 0x0A2328, navy: 0xF4F7FB, plaster: 0xF6F0E4))
+    public static let heroInk2  = dyn(light: lightTrial(0xD3D8CC, plaster: 0xD6CDBC), dark: trial(0x4A3430, teal: 0x1A303A, navy: 0xE3EAF9, plaster: 0xDCE6EC))
+    public static let heroChip  = dyn(light: lightTrial(0x56614F, plaster: 0x4E4C49), dark: trial(0xD88F8A, teal: 0x7D93B2, navy: 0x4A74DA, plaster: 0x387392))
     /// The number's status colours, lifted so they read on the dark fill (the usual green is 1.4:1 there).
-    public static let heroPos   = dyn(light: 0xBFE0A0, dark: trial(0x1F4A1C, teal: 0x123F22, navy: 0xE3E85C))
-    public static let heroWarn  = dyn(light: 0xFADD43, dark: trial(0x5A3D06, teal: 0x45290A, navy: 0xFFE9B8))
-    public static let heroNeg   = dyn(light: 0xFFB4A2, dark: trial(0x6E1508, teal: 0x6E1508, navy: 0xFFDCD3))
+    public static let heroPos   = dyn(light: lightTrial(0xBFE0A0, plaster: 0xC9DA9E), dark: trial(0x1F4A1C, teal: 0x123F22, navy: 0xE3E85C, plaster: 0xDDEBB8))
+    public static let heroWarn  = dyn(light: lightTrial(0xFADD43, plaster: 0xE8A33D), dark: trial(0x5A3D06, teal: 0x45290A, navy: 0xFFE9B8, plaster: 0xFFE0A8))
+    public static let heroNeg   = dyn(light: lightTrial(0xFFB4A2, plaster: 0xF4A193), dark: trial(0x6E1508, teal: 0x6E1508, navy: 0xFFDCD3, plaster: 0xFFD6CF))
 
     // MARK: Dark-palette TRIAL (Karan, 2026-10-28) — DEBUG only: launch with `-jadeDark teal` (deep teal,
     // slate-blue hero, burnt-orange accent, stone text) or `-jadeDark navy` (midnight navy, electric-blue hero,
@@ -47,9 +47,20 @@ public enum Jade {
         return nil
         #endif
     }()
-    static func trial(_ garden: UInt32, teal: UInt32, navy: UInt32) -> UInt32 {
-        darkTrial == "teal" ? teal : darkTrial == "navy" ? navy : garden
+    static func trial(_ garden: UInt32, teal: UInt32, navy: UInt32, plaster: UInt32) -> UInt32 {
+        darkTrial == "teal" ? teal : darkTrial == "navy" ? navy : darkTrial == "plaster" ? plaster : garden
     }
+    // `-jadeDark plaster` / `-jadeLight plaster` (2026-10-28): ochre, shopfront red, station blue, leaf in
+    // shade, warm plaster, afternoon shadow. Dark: shadow page, plaster text, station-blue hero, ochre accent.
+    // Light: plaster page, shadow hero card, station-blue accent.
+    static let lightTrialName: String? = {
+        #if DEBUG
+        return UserDefaults.standard.string(forKey: "jadeLight")
+        #else
+        return nil
+        #endif
+    }()
+    static func lightTrial(_ zest: UInt32, plaster: UInt32) -> UInt32 { lightTrialName == "plaster" ? plaster : zest }
 
     static func dyn(light: UInt32, dark: UInt32) -> Color {
         #if canImport(UIKit)
