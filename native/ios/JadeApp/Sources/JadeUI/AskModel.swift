@@ -115,6 +115,9 @@ final class AskModel {
             messages.append(Message(role: "ai", text: Self.gateNote(denial)))
         } catch CloudError.notSignedIn {
             pendingQuestion = q; needsSignIn = true
+        } catch CloudError.decoding {
+            // not the bank's wording (2026-10-28): this is Ask's own reply that came back unreadable
+            messages.append(Message(role: "ai", text: String(localized: "\(Brand.name)'s reply came back unreadable. Nothing was changed. Try asking again."), isError: true))
         } catch {
             messages.append(Message(role: "ai", text: String(localized: "Could not reach \(Brand.name): \(BankRail.message(for: error))"), isError: true))
         }

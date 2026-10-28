@@ -153,7 +153,11 @@ Deno.serve(async (req) => {
         // generous cap: with server-side web search the tool loop consumes output
         // budget before the final text, and a low cap truncates answers mid-word.
         // max_tokens only bills what is actually used, so headroom is free insurance.
-        max_tokens: research ? 3000 : 2000,
+        max_tokens: research ? 12000 : 8000,
+        // Sonnet 5 THINKS BY DEFAULT (adaptive, hidden) and the thinking counts against max_tokens: at
+        // 2000 a harder ask ("recategorise these") spent the whole cap thinking and returned no text
+        // (2026-10-28). Low effort is the documented setting for chat; the cap above is headroom only.
+        output_config: { effort: "low" },
         // Two blocks, in this order on purpose. The breakpoint sits on the END of the static
         // block, so tools + that block are cached together; `langLine` follows it and can
         // vary per user without costing the cache. Instructions later in `system` are still
@@ -221,6 +225,12 @@ Deno.serve(async (req) => {
           if (more) text = (text + " " + more).trim();
         }
       } catch (_e) { /* keep the partial text rather than failing the request */ }
+    }
+    if (!text) {
+      // HTTP 200 like the gates: the client reads `error` from the body (supabase-js mangles non-2xx bodies)
+      return new Response(JSON.stringify({ error: "Jade's reply came back empty. Please try again." }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
     return new Response(JSON.stringify({ text }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
