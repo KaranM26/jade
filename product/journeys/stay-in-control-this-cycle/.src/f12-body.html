@@ -1,0 +1,130 @@
+<h1>Flow 12 · Receipt lines</h1>
+<p class="lede">A supermarket receipt is rarely one thing. Today Jade reads only its total, so a €48 BILLA run that was half drugstore lands 100% in Groceries, and the grocery budget, the insights and Smart Shop all learn the wrong lesson. This flow reads every line on the phone, files each line where it belongs, keeps the shop as one purchase you can open, and drops the food into the pantry.</p>
+<p class="meta">Stages 2 + 4 (get the money in · trust and correct) · native, drafted 2026-10-29 · code today: <code>Receipt.swift</code>, <code>ReceiptScanSheet.swift</code>, <code>ReceiptItems.swift</code>, <code>OnDeviceCategorizer.swift</code> · fns: <code>parse-receipt</code> (fallback only)</p>
+
+<div class="callout c-note">
+  <span class="ct">Decided (Karan, 2026-10-28/29)</span>
+  <p><strong>Split by category</strong>, still <strong>one purchase</strong> in every list. Lines are read <strong>on the phone first</strong> (Apple's on-device model, works signed out, nothing leaves the phone); the <code>parse-receipt</code> server read is offered only on a tap when the phone can't. A new built-in category <strong>Household</strong>. Grocery and household lines go to the <strong>pantry</strong> when Smart Shop is on.</p>
+</div>
+
+<h2>0 · Frame <span class="b b-built">agreed</span></h2>
+<div class="grid">
+  <div class="card"><h3>Actor</h3><p>The salaried AT/DE person from the primary journey, after a BILLA / SPAR / dm / Hofer run where the basket mixed food, household and the odd treat.</p></div>
+  <div class="card"><h3>Job</h3><p class="quote">“I want what I actually bought to count where it belongs, without typing it in.”</p></div>
+  <div class="card"><h3>Trigger</h3><p>Just paid at the till, receipt in hand — or that evening, the receipt still in the bag.</p></div>
+  <div class="card"><h3>Done</h3><p>The shop shows as one purchase, and the Groceries budget counts only the food.</p></div>
+</div>
+<p><strong>In:</strong> scan → read lines on the phone → split → save → open the purchase → correct a line → server fallback on a tap → pantry. <strong>Out:</strong> bank-synced purchases (a bank row has no lines), PDF statements, per-item price history. <strong>Success signal:</strong> a split receipt still has its split at cycle close — no line re-filed, the purchase not merged back. Counted on the phone only, never sent.</p>
+<p class="assumption">ASSUMPTION: mixed baskets at BILLA / SPAR / dm / Hofer are common enough that whole-receipt Groceries visibly distorts the budget. Nothing in the repo proves it; Karan's own receipts are the first test.</p>
+
+<h2>1 · Journey map</h2>
+<div class="tw"><table>
+<thead><tr><th></th><th>1 · Scan</th><th>2 · Read</th><th>3 · Review the split</th><th>4 · Save</th><th>5 · Later: open it</th><th>6 · The bank row arrives</th></tr></thead>
+<tbody>
+<tr><td><strong>Doing</strong></td><td>Opens + → Scan a receipt; camera or photo</td><td>Waits a beat while lines are read</td><td>Sees “€48 at BILLA · Groceries €31 · Household €12 · Other €5”</td><td>Taps Save</td><td>Taps the purchase in History</td><td>Bank sync brings “BILLA DANKT 48,00”</td></tr>
+<tr><td><strong>Thinking</strong></td><td>“Quick, before I lose it”</td><td>“Is it actually reading this?”</td><td>“Is the toilet paper really not food?”</td><td>“Done.”</td><td>“What was that €12?”</td><td>(nothing — if it works)</td></tr>
+<tr><td><strong>Feeling</strong></td><td>neutral</td><td>impatient after ~3 s</td><td><strong>trust or doubt — moment of truth</strong></td><td>relief</td><td>curiosity</td><td>anger if counted twice</td></tr>
+<tr><td><strong>Today</strong></td><td><span class="b b-built">built</span></td><td><span class="b b-partial">total only</span></td><td><span class="b b-missing">missing</span></td><td><span class="b b-partial">one row</span></td><td><span class="b b-missing">no lines kept</span></td><td><span class="b b-drift">dup key = total; works today, breaks when split</span></td></tr>
+</tbody></table></div>
+
+<h3>Flow, with every branch</h3>
+<div class="tw"><table>
+<thead><tr><th>#</th><th>From</th><th>Branch</th><th>Goes to</th></tr></thead>
+<tbody>
+<tr><td class="num">a</td><td>Read</td><td>On-device model available, lines found, lines add up to the total (±€0.05)</td><td>Review the split</td></tr>
+<tr><td class="num">b</td><td>Read</td><td>Lines found but don't add up (missed line, deposit/Pfand, discounts)</td><td>Review, with a “€2.10 not matched” row filed to the receipt's main category</td></tr>
+<tr><td class="num">c</td><td>Read</td><td>No model (older iPhone, Apple Intelligence off) or nothing readable</td><td>Today's single-category form + “Read the lines with {app}'s server” (signed in only)</td></tr>
+<tr><td class="num">d</td><td>c</td><td>Server read taps → gate / offline / error</td><td>Single-category form, a calm note; nothing lost</td></tr>
+<tr><td class="num">e</td><td>Review</td><td>Every line in one category</td><td>Saves as a plain one-row purchase (no split)</td></tr>
+<tr><td class="num">f</td><td>Save</td><td>Same total + date + merchant already in Jade (bank row first)</td><td>Today's duplicate warning; “Replace with the split” attaches the lines to the bank row</td></tr>
+<tr><td class="num">g</td><td>Bank sync</td><td>Bank row matches a split receipt's total, date ±2 days, merchant</td><td>Not imported again (linked to the receipt)</td></tr>
+</tbody></table></div>
+
+<h3>Friction, ranked</h3>
+<ol>
+<li><strong>Double counting</strong> when the bank row arrives (stage 6) — the worst failure: the budget silently drops €48.</li>
+<li><strong>A wrong split nobody can fix</strong> (stage 3/5) — trust collapses if a line can't be moved.</li>
+<li><strong>Merchant-wide corrections undoing the split</strong> (“file every BILLA under Groceries” re-tags all parts).</li>
+<li><strong>Waiting</strong> for the read (stage 2) — on-device runs a few seconds per receipt.</li>
+<li><strong>Totals that don't add up</strong> (Pfand, discounts, multi-buy lines).</li>
+</ol>
+
+<h2>2 · Service blueprint</h2>
+<div class="tw"><table>
+<thead><tr><th>Band</th><th>Scan</th><th>Read</th><th>Review</th><th>Save</th><th>Open / correct</th><th>Bank row arrives</th></tr></thead>
+<tbody>
+<tr><td><strong>Frontstage</strong></td><td>Scanner (VisionKit)</td><td>“Reading the lines…” with a skip</td><td>Split card: total, one row per category (amount, line count), tap a category to see its lines and move one</td><td>Save; Undo banner</td><td>Purchase sheet: total + category chips + every line; long-press a line → category</td><td>— (silent)</td></tr>
+<tr><td><strong>Backstage</strong></td><td>Vision OCR (on phone)</td><td><code>ReceiptLines.read</code>: Foundation Models with a generable schema {name, amount, category∈user keys}; reconcile to the total</td><td>Group by category; unmatched remainder → main category</td><td>Write N rows sharing <code>receipt_id</code>; pantry learning</td><td>Re-file one line → that receipt's rows recomputed</td><td>Dup check matches the receipt's <em>total</em></td></tr>
+<tr><td><strong>Support</strong></td><td>—</td><td><code>OnDeviceCategorizer</code> pattern; fallback <code>parse-receipt</code> (redacted text, Haiku 5.5) on a tap</td><td>Classifier per line as a prior</td><td><code>transactions</code> + new <code>receipt_lines</code> table</td><td>Corrections / merchant rules skip split rows</td><td><code>Classifier.dupKey</code> + receipt totals</td></tr>
+</tbody></table></div>
+
+<h3>Storage — why linked rows, not one row with lines</h3>
+<p>Every consumer sums spending by <code>row.category</code> (≈20 places: budget, History, recap, insights, Smart Shop's grocery budget, Ask context, CSV). A split purchase is therefore stored as <strong>one transaction row per category</strong>, each with the same <code>receipt_id</code>, and every one of those consumers is right without a change. Lines live in their own table so the purchase can be reopened.</p>
+<div class="tw"><table>
+<thead><tr><th>Data</th><th>Shape</th></tr></thead>
+<tbody>
+<tr><td><code>transactions</code> + <code>receipt_id</code></td><td>Optional string. Rows sharing it are one purchase. Amount = that category's share; merchant/date/source "ocr" identical.</td></tr>
+<tr><td><code>receipt_lines</code> (new)</td><td>{id, receipt_id, name, amount, category, qty?} — encrypted store like every table; in backups automatically.</td></tr>
+<tr><td>Built-in <code>household</code></td><td>Label “Household” / „Haushalt“; a moss-family chart colour; classifier keywords (dm, Bipa, Müller, Rossmann stay shopping → re-examine) + on-device vocabulary.</td></tr>
+</tbody></table></div>
+
+<h3>Every consumer that must know about a split</h3>
+<div class="tw"><table>
+<thead><tr><th>Consumer</th><th>Rule</th></tr></thead>
+<tbody>
+<tr><td>Lists (History, Find &amp; edit, Recent, Ask results)</td><td>Show one row per <code>receipt_id</code>: total, merchant, “3 categories”.</td></tr>
+<tr><td>Bank sync de-dup · receipt de-dup</td><td>Compare against the receipt <em>total</em> (sum of its rows), date ±2 days, merchant key. <strong>Highest risk.</strong></td></tr>
+<tr><td>Corrections: set category per merchant, merchant rules, C5 control, Ask <code>recategorize_merchant</code>, AI re-sort</td><td>Never re-tag a split row; a merchant rule is not learned from one.</td></tr>
+<tr><td>Recap repeat-merchant, Insights treat merchants, Subscriptions</td><td>Count one visit per <code>receipt_id</code>; a split receipt is never a subscription.</td></tr>
+<tr><td>Crowd contribution</td><td>Never from split rows (their category is a line's, not the shop's).</td></tr>
+<tr><td>Delete / “don't count” / undo</td><td>Act on the whole purchase.</td></tr>
+<tr><td>Budget, History charts, recap verdict, Smart Shop budget, Ask breakdown, CSV</td><td>Unchanged — they already sum by row.</td></tr>
+</tbody></table></div>
+
+<h3>Pantry</h3>
+<p>With Smart Shop on, Groceries and Household lines go to the pantry through today's <code>addingReceiptItems</code> path (bought_log on the receipt day; known items learn, new ones are added). Off: nothing is written. This replaces the current tap-to-send <code>parse-receipt</code> offer for pantry items — the lines are already on the phone.</p>
+
+<h3>Failure and edge states</h3>
+<div class="tw"><table>
+<thead><tr><th>State</th><th>What shows</th></tr></thead>
+<tbody>
+<tr><td>No on-device model</td><td>Today's single-category form + the server read on a tap (signed in); nothing else changes.</td></tr>
+<tr><td>Lines ≠ total</td><td>A “Not matched · €2.10” row in the main category; the purchase always totals what the receipt says.</td></tr>
+<tr><td>Discounts / Pfand / returns</td><td>Negative lines net inside their category; Pfand return counts as money back in Groceries.</td></tr>
+<tr><td>A category that doesn't exist (“alcohol”)</td><td>Mapped to the nearest built-in or the user's custom; never created from a receipt.</td></tr>
+<tr><td>Foreign currency receipt</td><td>Rows carry the currency; converted like any import.</td></tr>
+<tr><td>Demo</td><td>A canned BILLA receipt split three ways.</td></tr>
+</tbody></table></div>
+
+<h2>3 · Build plan</h2>
+<div class="tw"><table>
+<thead><tr><th>#</th><th>Step</th><th>Files</th><th>Size</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td><strong>Household</strong> built-in (label EN/DE, colour, keywords, AI vocab, vectors re-pinned)</td><td>Model, Classifier, AskContext, JadePalette, OnDeviceCategorizer</td><td>S</td></tr>
+<tr><td class="num">2</td><td><strong>Spine:</strong> <code>ReceiptLines.read</code> on-device → split model → write rows with <code>receipt_id</code> + <code>receipt_lines</code></td><td>new JadeCore/ReceiptLines.swift, StoreWrite, Model</td><td>M</td></tr>
+<tr><td class="num">3</td><td>Review-the-split card in the receipt sheet; move a line</td><td>ReceiptScanSheet</td><td>M</td></tr>
+<tr><td class="num">4</td><td><strong>De-dup on the total</strong> (bank sync + receipt save)</td><td>BankSync, Classifier.dupKey callers</td><td>M</td></tr>
+<tr><td class="num">5</td><td>Corrections / rules / subs / recap / insights / crowd respect <code>receipt_id</code></td><td>Corrections, Subscriptions, Recap, Insights, Crowd, AskActions</td><td>M</td></tr>
+<tr><td class="num">6</td><td>One row per purchase in lists; purchase sheet with lines</td><td>HistoryScreen, CorrectionsUI, AskSheet, OverviewCards</td><td>M</td></tr>
+<tr><td class="num">7</td><td>Pantry from lines; server fallback on a tap</td><td>ReceiptItems, ReceiptScanSheet</td><td>S</td></tr>
+<tr><td class="num">8</td><td>Demo receipt; CSV keeps one row per category with a receipt column</td><td>Demo, Backup</td><td>S</td></tr>
+</tbody></table></div>
+
+<h3>Open decisions</h3>
+<ul>
+<li>Whether dm / Bipa / Müller / Rossmann move from Shopping to Household by default (they are drugstores: mostly household + care).</li>
+<li>Whether a receipt with every line in one category should still keep its lines (recommended: yes — the purchase sheet is useful on its own).</li>
+</ul>
+
+<h2>4 · Verification — done when</h2>
+<ul class="chk">
+  <li>A synthetic BILLA receipt (food + Klopapier + wine + Pfand) saves as one purchase whose category rows sum exactly to the total.</li>
+  <li>The Groceries budget, History “Where it goes” and the recap count only the food lines.</li>
+  <li>A bank row for the same shop (same total, date ±2 days) is not imported again; a different total is.</li>
+  <li>“File every BILLA under Shopping” leaves the split intact.</li>
+  <li>Moving one line re-files only that amount; undo restores it.</li>
+  <li>With no on-device model, the old single-category flow works unchanged.</li>
+  <li>With Smart Shop on, milk and eggs appear in the pantry after saving; off, nothing is written.</li>
+  <li>Nothing leaves the phone unless the server read is tapped (network inspector).</li>
+  <li>History lists, Find &amp; edit and Ask show the purchase once.</li>
+</ul>

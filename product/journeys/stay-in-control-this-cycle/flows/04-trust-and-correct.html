@@ -210,6 +210,13 @@ footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
   <p>ATM withdrawals (<em>Bargeldbehebung, Geldautomat, Bankomat, ATM, Bancomat</em>, MCC 6010/6011) file as <strong>Cash</strong> instead of sitting unplaced in Other. They still count as spending. They are matched as whole words, after every other keyword, with a veto for fees, deposits and Austrian card-at-till payments (“Bezahlung Bankomat”). Cash is never detected as a subscription and never contributed to the crowd dictionary. No palette colour yet: it draws the fallback until the palette review.</p>
 </div>
 
+<div class="callout c-note">
+  <span class="ct">Native, drafted 2026-10-29 · Re-sort with AI <span class="b b-missing">to build</span></span>
+  <p><strong>Job:</strong> “Most of my shops are in the wrong place and I'm not fixing 40 merchants by hand.” Today AI only files what is still unsorted, right after an import. <strong>Re-sort with AI</strong> (Find &amp; edit → ⋯, and an Ask action) looks again at the merchants of the chosen rows — this cycle by default, or a selection — and returns <em>suggestions</em>, never edits: “BILLA · Shopping → Groceries (12 rows, €214)”.</p>
+  <p><strong>Rules:</strong> on the phone first (the same <code>OnDeviceCategorizer</code>), then <code>categorize</code> for what's left, signed in; one suggestion per merchant, ticked by default only when the model is confident; merchants the user filed by hand are listed but unticked (“you chose this”); split receipt rows (Flow 12) are never touched; Apply writes merchant rules exactly like a manual correction and is one undo. Same privacy as today's categorise: merchant names and amounts, never people, never the user's name.</p>
+  <p><strong>Done when:</strong> re-sorting a cycle shows a reviewable list, Apply changes only the ticked merchants, undo puts every row and rule back, hand-filed merchants stay unless ticked, and with no model and signed out it says so instead of failing.</p>
+</div>
+
 <h2>1 · The job</h2>
 <div class="grid">
   <div class="card"><h3>Who</h3><p>Someone who has just read a number and is deciding whether to believe it. <strong>Suspicion is the deciding emotion of the whole product</strong> — the frame says so, and everything here follows from it.</p></div>
