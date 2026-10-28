@@ -2,6 +2,16 @@
 
 _Last updated: 2026-10-27._
 
+> **▶ 2026-10-28: LOOK — app icon, palette, Overview (native, branch `claude/verdict-and-import-refinement`).**
+> App icon = **coin-forest** (a landing-tree leaf on forest green, `design/icon-concepts/gen_grove.py`), with dark + tinted
+> appearances; the four alternate icons and the Settings picker are GONE. **Theme = the MOSS family** (Karan): light =
+> warm-plaster page + deep-moss hero + deep-moss buttons; dark = afternoon-shadow page, plaster text, the same moss hero,
+> pale-moss buttons/links (deep moss can't be text on dark). Replaced Zest / Garden Party; trial switch removed;
+> `verify_native_palette.mjs` 28/28, hero contrast ok. Trial sheets in `design/*-trial-2026-10-28.png`. **Overview:** the
+> day-by-day Spent row (D5 rhythm rail) is removed — the hero strip has spent/budget and History draws the days.
+> Installed on Karan's iPhone. **Open:** chart category colours still unreviewed against the new palette; the light
+> stale card is still an ochre wash (dark was softened to sand).
+>
 > **▶ 2026-10-27 (night): COMPETITOR RESEARCH + VERDICT/IMPORT REFINEMENT LOOP — native, branch
 > `claude/verdict-and-import-refinement` (not merged).** No edge-function/SQL change; nothing to deploy. 411 tests, iOS build
 > green, l10n missing 0. **Research:** `product/research/competitors-2026-10.md` (22 apps, sourced; "safe to spend until
