@@ -751,5 +751,14 @@
  "✓ Salary timing reset: income is expected any time in the cycle.": "✓ Gehaltszeitpunkt zurückgesetzt: Einkommen wird irgendwann im Zyklus erwartet.",
  "✓ Updated your profile: %@. New discretionary budget: %@%@/cycle.": "✓ Dein Profil wurde aktualisiert: %1$@. Neues frei verfügbares Budget: %2$@%3$@/Zyklus.",
  "＋ New category…": "＋ Neue Kategorie …",
- "%@'s reply came back unreadable. Nothing was changed. Try asking again.": "Die Antwort von %@ war nicht lesbar. Es wurde nichts geändert. Frag bitte noch einmal."
+ "%@'s reply came back unreadable. Nothing was changed. Try asking again.": "Die Antwort von %@ war nicht lesbar. Es wurde nichts geändert. Frag bitte noch einmal.",
+ "Same purchase?": "Derselbe Einkauf?",
+ "Your %@ receipt from %@ and the %@ card payment booked %@ look like the same shop.": "Dein %@-Beleg vom %@ und die Kartenzahlung über %@, gebucht am %@, sehen nach demselben Einkauf aus.",
+ "Yes, count once": "Ja, einmal zählen",
+ "No, they’re different": "Nein, das sind zwei verschiedene",
+ "Unlink": "Trennen",
+ "Paid by card, booked %@ · counted once": "Mit Karte bezahlt, gebucht am %@ · einmal gezählt",
+ "Counted in your %@ receipt": "Zählt in deinem %@-Beleg",
+ "Unlinked. Both are counted until you link them again.": "Getrennt. Beide zählen, bis du sie wieder verknüpfst.",
+ "Counted once.": "Einmal gezählt."
 }

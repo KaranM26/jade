@@ -40,6 +40,8 @@ public struct OverviewModel: Sendable {
     /// "Where it goes" needs the whole store (custom categories, usual per category), so
     /// only the store init fills it; a hand-built model shows no spending card.
     public internal(set) var whereItGoes: History.WhereItGoes?
+    /// Flow 12: one receipt/bank pair that looks like the same purchase, asked about on Overview.
+    public internal(set) var reconcile: ReconcileProposal?
     /// D6, most urgent first. Store init only, like whereItGoes. A treat is UI state and leads when there is one.
     public internal(set) var insights: [Insight] = []
     /// D7: today's read of this cycle, when one is cached and still stands.
@@ -102,6 +104,7 @@ public struct OverviewModel: Sendable {
                   banks: db.bankConnections, today: today, now: now,
                   currency: AskContext.currencySymbol(profile.currency ?? "EUR"),
                   categoryKeys: db.categoryKeys, extras: db.cycleExtras, calendar: calendar)
+        self.reconcile = db.reconcileProposal(today: today)
         self.whereItGoes = History.whereItGoes(db: db, offset: 0, today: today)
         self.insights = Insights.generate(db: db, today: today, currency: AskContext.currencySymbol(profile.currency))
         self.cachedSummary = CycleSummary.valid(db.cycleSummary, today: today, cycleStart: days.start.iso, spent: totals.spent, extra: budget.extra)

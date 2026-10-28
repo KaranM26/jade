@@ -19,16 +19,23 @@ public struct FetchedTransaction: Codable, Sendable, Equatable {
     public let currency: String?
     public let side: String
     public let mcc: String?
+    /// Flow 12: when the shop happened (`tx_date`, when the bank gives it) vs when it booked. Optional, lenient:
+    /// an older function build or a bank that omits them leaves nil.
+    public let txDate: String?
+    public let bookingDate: String?
+    public let valueDate: String?
 
     enum CodingKeys: String, CodingKey {
-        case externalID = "external_id"
+        case externalID = "external_id", txDate = "tx_date", bookingDate = "booking_date", valueDate = "value_date"
         case date, merchant, amount, currency, side, mcc
     }
 
     public init(externalID: String?, date: String, merchant: String, amount: Double,
-                currency: String?, side: String, mcc: String?) {
+                currency: String?, side: String, mcc: String?,
+                txDate: String? = nil, bookingDate: String? = nil, valueDate: String? = nil) {
         self.externalID = externalID; self.date = date; self.merchant = merchant
         self.amount = amount; self.currency = currency; self.side = side; self.mcc = mcc
+        self.txDate = txDate; self.bookingDate = bookingDate; self.valueDate = valueDate
     }
 
     public init(from decoder: Decoder) throws {
@@ -42,6 +49,9 @@ public struct FetchedTransaction: Codable, Sendable, Equatable {
         if let s = try? c.decode(String.self, forKey: .mcc) { mcc = s }
         else if let i = try? c.decode(Int.self, forKey: .mcc) { mcc = String(i) }
         else { mcc = nil }
+        txDate = try? c.decodeIfPresent(String.self, forKey: .txDate)
+        bookingDate = try? c.decodeIfPresent(String.self, forKey: .bookingDate)
+        valueDate = try? c.decodeIfPresent(String.self, forKey: .valueDate)
     }
 }
 
