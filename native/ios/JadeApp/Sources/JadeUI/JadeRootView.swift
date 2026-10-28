@@ -557,7 +557,7 @@ public struct JadeRootView: View {
             found = Treat.clean(.init(treat: String(localized: "A slice at Pizza Mari"), emoji: "🍕", estPrice: 4.5, reason: String(localized: "you keep going back to Pizza Mari"), category: "eating_out"), ask: ask)
         }
         #endif
-        if found == nil, bank.session != nil, let data = try? await bank.client.invoke("suggest-treat", body: ask.body) {
+        if found == nil, bank.session != nil, let data = try? await bank.client.invoke("suggest-treat", body: ask.body, masking: Mask(db: db)) {
             found = Treat.parse(data, ask: ask)
         }
         guard let found, let p = db.profile else { return }
@@ -582,7 +582,7 @@ public struct JadeRootView: View {
         guard let context = AskContext.build(db: db, today: today) else { return }
         summary = .loading
         do {
-            let raw = try await AskAPI(client: bank.client).ask(question: CycleSummary.question, history: [], context: context, kind: "cycle_check")
+            let raw = try await AskAPI(client: bank.client).ask(question: CycleSummary.question, history: [], context: context, kind: "cycle_check", db: db)
             let text = CycleSummary.clean(raw)
             guard !text.isEmpty else { summary = .error(String(localized: "No answer came back.")); return }
             let c = CycleSummary.Cached(date: today.iso, cycleStart: bounds.start.iso, spent: (spent * 100).rounded() / 100, text: text, extra: db.extraBudget(for: bounds))
@@ -654,7 +654,7 @@ public struct JadeRootView: View {
         }
         #endif
         if text == nil, bank.session != nil, let context = AskContext.build(db: db, today: .today()),
-           let raw = try? await AskAPI(client: bank.client).ask(question: Recap.checkinQuestion(for: row), history: [], context: context, kind: "cycle_check") {
+           let raw = try? await AskAPI(client: bank.client).ask(question: Recap.checkinQuestion(for: row), history: [], context: context, kind: "cycle_check", db: db) {
             text = CycleSummary.clean(raw)
         }
         guard let text, !text.isEmpty else { return }

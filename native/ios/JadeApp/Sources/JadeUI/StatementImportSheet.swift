@@ -266,7 +266,7 @@ struct StatementImportSheet: View {
             guard !texts.isEmpty else { throw CloudError.server(String(localized: "No readable text found in the selected files.")) }
             phase = .reading(removed == 1 ? String(localized: "1 identifier removed on this phone. Reading the transactions…")
                                           : String(localized: "\(removed) identifiers removed on this phone. Reading the transactions…"))
-            let parsed = try await StatementImport.parse(texts: texts, country: db?.profile?.country, client: bank.client)
+            let parsed = try await StatementImport.parse(texts: texts, country: db?.profile?.country, client: bank.client, db: db)
             show([Src(name: "", s: .init(rows: parsed, columns: .init(date: 0, merchant: 1, amount: 2), signsKnown: true))])
         } catch CloudError.gate(let g) {
             phase = .failed(g.reason == "upgrade"
