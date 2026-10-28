@@ -549,10 +549,10 @@ public enum StatementImport {
         }
     }
 
-    public static func parse(texts: [String], country: String?, client: CloudClient) async throws -> [[String]] {
+    public static func parse(texts: [String], country: String?, client: CloudClient, db: JadeDB? = nil) async throws -> [[String]] {
         guard let b = batches(texts) else { throw CloudError.server("Too many pages for one import. Try fewer files at a time.") }
         var body: [String: Any] = ["texts": b]
         body["country"] = country.map { code in Onboarding.countries.first { $0.code == code }?.name ?? code }
-        return try rows(fromParsed: try await client.invoke("parse-statement", body: body))
+        return try rows(fromParsed: try await client.invoke("parse-statement", body: body, masking: Mask(db: db, extra: b)))
     }
 }

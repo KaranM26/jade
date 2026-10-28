@@ -247,7 +247,7 @@ struct ReceiptScanSheet: View {
         let holder = fresh?.profileValues(["display_name"])["display_name"].flatMap { if case .string(let s) = $0 { s } else { nil } } ?? ""
         do {
             let found = try await ReceiptItems.fetch(raw: raw, holder: holder, currency: fresh?.profile?.currency,
-                                                     categories: fresh?.categoryKeys ?? Categories.builtIn, client: bank.client)
+                                                     categories: fresh?.categoryKeys ?? Categories.builtIn, client: bank.client, db: fresh)
             guard !found.isEmpty else { phase = .shop(.note(String(localized: "No items could be picked out of this receipt. The expense is saved."))); return }
             tracked = Set((fresh?.pantry ?? []).map { $0.name.lowercased().trimmingCharacters(in: .whitespaces) })
             items = found

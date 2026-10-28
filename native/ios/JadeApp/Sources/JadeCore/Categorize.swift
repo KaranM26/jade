@@ -12,6 +12,12 @@ import Foundation
 /// type one of the known ones; anything else leaves the row as it was. An AI answer sets
 /// categories and merchant rules as the web does, but never a credit RULE — a sender's
 /// kind only sticks when the user chooses it.
+///
+/// What leaves the phone (after `Mask`): merchant and sender names, a direction, an average
+/// amount, the category list, fixed-cost labels with amounts, example merchants. A sender the
+/// phone filed as a person, a name the on-device tagger finds in a credit sender or a fixed-cost
+/// label, and the user's own name are `[Person n]` / `[You]`; a known merchant is never masked.
+/// Answers come back keyed by index, so nothing needs mapping back.
 public enum Categorize {
     public struct Item: Equatable, Sendable {
         public let i: Int
@@ -176,7 +182,8 @@ public enum Categorize {
             do {
                 for s in stride(from: 0, to: rest.count, by: 120) {
                     let chunk = Array(rest[s..<min(s + 120, rest.count)])
-                    results += try parse(try await client.invoke("categorize", body: body(chunk, db: db)))
+                    let mask = Mask(db: db, extra: chunk.filter(\.credit).map(\.name))   // senders only: a shop is never tagged as a person
+                    results += try parse(try await client.invoke("categorize", body: body(chunk, db: db), masking: mask))
                 }
             } catch {
                 if results.isEmpty && placed.count == 0 { throw error }

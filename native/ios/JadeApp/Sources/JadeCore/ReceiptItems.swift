@@ -95,8 +95,9 @@ public enum ReceiptItems {
         return sanitize(JSONValue(any: o["items"]), allowed: allowed)
     }
 
-    public static func fetch(raw: String, holder: String, currency: String?, categories: [String], client: CloudClient) async throws -> [Item] {
-        let data = try await client.invoke("parse-receipt", body: body(raw: raw, holder: holder, currency: currency, categories: categories))
+    public static func fetch(raw: String, holder: String, currency: String?, categories: [String], client: CloudClient, db: JadeDB? = nil) async throws -> [Item] {
+        let b = body(raw: raw, holder: holder, currency: currency, categories: categories)
+        let data = try await client.invoke("parse-receipt", body: b, masking: Mask(db: db, extra: [b["text"] as? String ?? ""]))
         return try items(fromResponse: data, allowed: Set(categories))
     }
 }

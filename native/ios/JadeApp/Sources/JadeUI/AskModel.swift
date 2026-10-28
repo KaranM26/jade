@@ -105,7 +105,7 @@ final class AskModel {
         input = ""; searchQuery = nil; inflight = true
         defer { inflight = false }
         do {
-            let raw = try await AskAPI(client: bank.client).ask(question: q, history: history, context: context)
+            let raw = try await AskAPI(client: bank.client).ask(question: q, history: history, context: context, db: db)
             // the answer FIRST, so an action that throws can never lose it
             let prose = AskReply.prose(raw)
             if !prose.isEmpty { messages.append(Message(role: "ai", text: prose)) }
