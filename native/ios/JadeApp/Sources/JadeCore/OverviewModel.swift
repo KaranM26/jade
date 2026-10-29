@@ -36,6 +36,8 @@ public struct OverviewModel: Sendable {
     public let pace: Pace.Card?
     /// D4's cards: the four newest rows of this cycle, and the money in it.
     public let recent: [Transaction]
+    /// Flow 12: transaction id → categories, for a recent row that stands for a split purchase.
+    public let recentParts: [String: Int]
     public let incomeRows: [IncomeEntry]
     /// "Where it goes" needs the whole store (custom categories, usual per category), so
     /// only the store init fills it; a hand-built model shows no spending card.
@@ -90,7 +92,10 @@ public struct OverviewModel: Sendable {
         self.usualByNow = Pace.usualByNow(curve, days: days)
         self.rail = Pace.rail(transactions, days: days, today: today)
         self.pace = Pace.card(transactions, days: days, curve: curve, currency: profile.currency)
-        self.recent = Array(AskContext.loadOrder(transactions).filter { bounds.contains(iso: $0.date) }.prefix(4))
+        // Flow 12: a split receipt is one row; `recent` holds its head (total amount), `recentParts` how many categories
+        let recentRows = Array(Purchases.collapse(AskContext.loadOrder(transactions).filter { bounds.contains(iso: $0.date) }).prefix(4))
+        self.recent = recentRows.map(\.tx)
+        self.recentParts = Dictionary(recentRows.filter { $0.parts > 1 }.map { ($0.tx.id, $0.parts) }, uniquingKeysWith: { a, _ in a })
         self.incomeRows = income.filter { $0.excluded != true && bounds.contains(iso: $0.date) }
             .sorted { $0.date > $1.date }
     }

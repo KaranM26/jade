@@ -74,13 +74,18 @@ private func loadVectors() throws -> ClassifyVectors {
 @Test("KEYWORD_MAP has not drifted from web/app.html, in the exact order it iterates in")
 func keywordMapMatches() throws {
     let v = try loadVectors()
-    #expect(v.keywordMap.count == Classifier.keywordMap.count)   // native's cash rule is separate: Classifier.isCashWithdrawal
+    // native diverges since 2026-10-29: household is a built-in and the drugstore chains moved to it (Flow 12)
+    let native = Classifier.keywordMap.filter { $0.key != "household" }
+    #expect(v.keywordMap.count == native.count)   // native's cash rule is separate: Classifier.isCashWithdrawal
+    let moved: Set<String> = ["bipa", "müller", "dm"]
     for (i, pair) in v.keywordMap.enumerated() {
-        guard i < Classifier.keywordMap.count else { break }
-        let want = Classifier.keywordMap[i]
+        guard i < native.count else { break }
+        let want = native[i]
         #expect(pair[0].asString == want.key, "keywordMap[\(i)] key")
-        #expect(pair[1].asStringArray == want.keywords, "keywordMap[\(i)] (\(want.key)) keywords")
+        #expect((pair[1].asStringArray ?? []).filter { !moved.contains($0) } == want.keywords, "keywordMap[\(i)] (\(want.key)) keywords")
     }
+    #expect(Classifier.keywordMap.first { $0.key == "household" }!.keywords.contains("rossmann"))
+    #expect(moved.isSubset(of: Set(Classifier.keywordMap.first { $0.key == "household" }!.keywords)))
 }
 
 @Test("MCC_MAP has not drifted from web/app.html")
@@ -108,8 +113,10 @@ func classifyVectors() throws {
         let cleaned = Classifier.cleanMerchant(c.input.merchant)
         #expect(cleaned == c.expected.cleaned, "\(label): cleaned")
 
+        // native diverges since 2026-10-29: dm and Müller are drugstores, filed under the Household built-in (Flow 12)
+        let drugstore = ["dmDrogerie", "adamMueller", "muellerAndSohn"].contains(c.name)
         let category = classifier.classify(c.input.merchant)
-        #expect(category == c.expected.category, "\(label): category")
+        #expect(category == (drugstore ? "household" : c.expected.category), "\(label): category")
 
         let mccCategory: String?
         switch c.input.mcc {
@@ -120,7 +127,7 @@ func classifyVectors() throws {
         #expect(mccCategory == c.expected.mccCategory, "\(label): mccCategory")
 
         let combined = mccCategory ?? category
-        #expect(combined == c.expected.combined, "\(label): combined")
+        #expect(combined == (drugstore ? "household" : c.expected.combined), "\(label): combined")
 
         let dupKey = Classifier.dupKey(date: c.input.date, amount: c.input.amount, merchant: c.input.merchant)
         #expect(dupKey == c.expected.dupKey, "\(label): dupKey")

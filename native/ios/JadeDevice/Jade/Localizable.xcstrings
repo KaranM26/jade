@@ -1290,6 +1290,16 @@
         }
       }
     },
+    "%lld categories": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Kategorien"
+          }
+        }
+      }
+    },
     "%lld changes": {
       "localizations": {
         "de": {
@@ -1408,6 +1418,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld importiert"
+          }
+        }
+      }
+    },
+    "%lld lines": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Zeilen"
           }
         }
       }
@@ -1667,6 +1687,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "1 Kennung auf diesem Handy entfernt. Die Umsätze werden gelesen …"
+          }
+        }
+      }
+    },
+    "1 line": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Zeile"
           }
         }
       }
@@ -2374,6 +2404,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bereits importierte Umsätze bleiben."
+          }
+        }
+      }
+    },
+    "Also in a statement you imported · counted once": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auch in einem importierten Kontoauszug · einmal gezählt"
+          }
+        }
+      }
+    },
+    "Also in your bank sync · counted once": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auch in deiner Bankanbindung · einmal gezählt"
           }
         }
       }
@@ -4173,6 +4223,26 @@
         }
       }
     },
+    "Delete purchase": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einkauf löschen"
+          }
+        }
+      }
+    },
+    "Delete this whole purchase and its lines?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen ganzen Einkauf samt Zeilen löschen?"
+          }
+        }
+      }
+    },
     "Deletes every transaction and income, your own categories, connected banks and saved chats from this phone. Your budget, fixed costs and country stay. It cannot be undone — export a backup first if you are not sure.": {
       "localizations": {
         "de": {
@@ -4453,6 +4523,16 @@
         }
       }
     },
+    "Each category counts its share of this one purchase in your budget.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jede Kategorie zählt ihren Anteil an diesem einen Einkauf in deinem Budget."
+          }
+        }
+      }
+    },
     "Each choice applies to every transaction from that merchant, now and in future imports.": {
       "localizations": {
         "de": {
@@ -4625,6 +4705,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jeder Euro, den du behältst, hilft ihm Wurzeln zu schlagen."
+          }
+        }
+      }
+    },
+    "Every line is in one category. The lines are kept with the purchase.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Zeilen liegen in einer Kategorie. Die Zeilen bleiben beim Einkauf gespeichert."
           }
         }
       }
@@ -5313,6 +5403,16 @@
         }
       }
     },
+    "Household": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haushalt"
+          }
+        }
+      }
+    },
     "How %@ watches": {
       "localizations": {
         "de": {
@@ -5489,6 +5589,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wenn du weiter sparst"
+          }
+        }
+      }
+    },
+    "If your bank shows this purchase, link it so it counts once. If the bank took more (a tip, cash back), the difference counts as cash.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn deine Bank diesen Einkauf zeigt, verknüpfe ihn, damit er nur einmal zählt. Hat die Bank mehr abgebucht (Trinkgeld, Bargeld), zählt der Unterschied als Bargeld."
           }
         }
       }
@@ -6265,6 +6375,26 @@
         }
       }
     },
+    "Lines": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeilen"
+          }
+        }
+      }
+    },
+    "Lines the phone could not place go in the main category.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeilen, die das Handy nicht zuordnen konnte, landen in der Hauptkategorie."
+          }
+        }
+      }
+    },
     "Link": {
       "localizations": {
         "de": {
@@ -6291,6 +6421,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sender verknüpfen…"
+          }
+        }
+      }
+    },
+    "Link to a bank payment": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit einer Bankzahlung verknüpfen"
           }
         }
       }
@@ -6525,6 +6665,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Luxemburg"
+          }
+        }
+      }
+    },
+    "Main category": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hauptkategorie"
           }
         }
       }
@@ -6771,6 +6921,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ nach oben"
+          }
+        }
+      }
+    },
+    "Moved to %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verschoben nach %@."
           }
         }
       }
@@ -7111,6 +7271,26 @@
         }
       }
     },
+    "No lines could be picked out of this receipt. You can still save it as one purchase.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus diesem Beleg konnten keine Zeilen gelesen werden. Du kannst ihn trotzdem als einen Einkauf speichern."
+          }
+        }
+      }
+    },
+    "No lines were kept for this purchase.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für diesen Einkauf wurden keine Zeilen gespeichert."
+          }
+        }
+      }
+    },
     "No market data available right now.": {
       "localizations": {
         "de": {
@@ -7387,6 +7567,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nicht enthalten"
+          }
+        }
+      }
+    },
+    "Not matched": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht zugeordnet"
           }
         }
       }
@@ -8507,6 +8697,16 @@
         }
       }
     },
+    "Purchase": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einkauf"
+          }
+        }
+      }
+    },
     "Purchase date": {
       "localizations": {
         "de": {
@@ -8517,12 +8717,42 @@
         }
       }
     },
+    "Purchase deleted.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einkauf gelöscht."
+          }
+        }
+      }
+    },
+    "Purchase restored.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einkauf wiederhergestellt."
+          }
+        }
+      }
+    },
     "Put back": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Zurücklegen"
+          }
+        }
+      }
+    },
+    "Put the line back.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeile zurückgesetzt."
           }
         }
       }
@@ -8597,6 +8827,16 @@
         }
       }
     },
+    "Read the lines with %@’s server": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeilen mit dem Server von %@ lesen"
+          }
+        }
+      }
+    },
     "Read-only and secure. Balances and up to a year of history fill in automatically. Part of Autopilot, the paid plan.": {
       "localizations": {
         "de": {
@@ -8639,6 +8879,16 @@
           "stringUnit": {
             "state": "new",
             "value": "Reading file %1$lld of %2$lld…"
+          }
+        }
+      }
+    },
+    "Reading the lines…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeilen werden gelesen…"
           }
         }
       }
@@ -9069,6 +9319,16 @@
         }
       }
     },
+    "Review the split": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufteilung prüfen"
+          }
+        }
+      }
+    },
     "Rises to": {
       "localizations": {
         "de": {
@@ -9165,6 +9425,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gehaltszeitpunkt"
+          }
+        }
+      }
+    },
+    "Same payment?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieselbe Zahlung?"
           }
         }
       }
@@ -9783,6 +10053,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Melde dich an, um die Artikel zu lesen. Die Ausgabe ist gespeichert."
+          }
+        }
+      }
+    },
+    "Sign in to read the lines. You can still save it as one purchase.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melde dich an, um die Zeilen zu lesen. Du kannst ihn trotzdem als einen Einkauf speichern."
           }
         }
       }
@@ -10420,6 +10700,16 @@
         }
       }
     },
+    "Tap a category to move a line. The purchase keeps its total.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe auf eine Kategorie, um eine Zeile zu verschieben. Die Summe des Einkaufs bleibt gleich."
+          }
+        }
+      }
+    },
     "Tap a holding for its chart, key stats and %@’s read, or to edit it. %@ tracks and explains, it does not advise.": {
       "localizations": {
         "de": {
@@ -10868,6 +11158,16 @@
         }
       }
     },
+    "The lines could not be read (%@). You can still save it as one purchase.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Zeilen konnten nicht gelesen werden (%@). Du kannst ihn trotzdem als einen Einkauf speichern."
+          }
+        }
+      }
+    },
     "The money tree with %lld coins harvested": {
       "localizations": {
         "de": {
@@ -11128,6 +11428,16 @@
         }
       }
     },
+    "This is saved as one purchase. Each category counts its share in your budget; open a category to move a line.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das wird als ein Einkauf gespeichert. Jede Kategorie zählt ihren Anteil in deinem Budget; öffne eine Kategorie, um eine Zeile zu verschieben."
+          }
+        }
+      }
+    },
     "This is why %@ shows you a sector breakdown rather than only a list. The point is not that concentration is wrong; plenty of people choose it deliberately. The point is that you should be able to see it, so it is a decision rather than an accident.": {
       "localizations": {
         "de": {
@@ -11158,12 +11468,42 @@
         }
       }
     },
+    "This month’s receipt reading is used. You can still save it as one purchase.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Belegelesen dieses Monats ist aufgebraucht. Du kannst ihn trotzdem als einen Einkauf speichern."
+          }
+        }
+      }
+    },
     "This passphrase is the only thing that can open the file. It is never stored, never sent anywhere, and cannot be recovered — if you lose it the backup is gone. Use something long.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Diese Passphrase ist das Einzige, was die Datei öffnen kann. Sie wird nicht gespeichert, nirgendwohin gesendet und kann nicht wiederhergestellt werden — geht sie verloren, ist das Backup weg. Nimm etwas Langes."
+          }
+        }
+      }
+    },
+    "This phone could not pick out the lines. To split the receipt by category, the scanned text can be sent to %@’s receipt reader — after card numbers, IBANs, phone, customer and tax numbers, email addresses and your name are removed on this phone. The photo never leaves it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Handy konnte die Zeilen nicht herauslesen. Um den Beleg nach Kategorien aufzuteilen, kann der gescannte Text an den Belegleser von %@ gesendet werden – nachdem Kartennummern, IBANs, Telefon-, Kunden- und Steuernummern, E-Mail-Adressen und dein Name auf diesem Handy entfernt wurden. Das Foto verlässt das Handy nie."
+          }
+        }
+      }
+    },
+    "This purchase is no longer here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Einkauf ist nicht mehr da."
           }
         }
       }
@@ -12508,6 +12848,16 @@
         }
       }
     },
+    "Your bank and your statement both show %@ at %@ on %@. Count it once?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Bank und dein Kontoauszug zeigen beide %@ bei %@ am %@. Einmal zählen?"
+          }
+        }
+      }
+    },
     "Your bank didn't return any accounts. Nothing was connected — try again.": {
       "localizations": {
         "de": {
@@ -13651,6 +14001,9 @@
           }
         }
       }
+    },
+    "× %@": {
+      "shouldTranslate": false
     },
     "–": {
       "shouldTranslate": false

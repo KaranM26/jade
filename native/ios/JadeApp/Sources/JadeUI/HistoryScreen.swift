@@ -82,20 +82,20 @@ struct HistoryScreen: View {
                 Text("This reads as a question, so \(Brand.name) answers it. Searching your own transactions never uses a chat.")
             }
         } else if let db {
-            let rows = AskBar.results(query, in: db)
+            let rows = Purchases.collapse(AskBar.results(query, in: db))   // Flow 12: one row per purchase
             Section {
                 if rows.isEmpty {
                     Text("Nothing matches “\(query)”.").foregroundStyle(Jade.ink3)
                 }
-                ForEach(rows.prefix(300), id: \.id) { tx in
-                    Button { onCorrect(tx) } label: { TxRow(tx: tx, currency: currency) }.buttonStyle(.plain)
+                ForEach(rows.prefix(300), id: \.tx.id) { r in
+                    Button { onCorrect(r.tx) } label: { TxRow(tx: r.tx, currency: currency, parts: r.parts) }.buttonStyle(.plain)
                 }
                 Button { ask(query) } label: {
                     Label("Ask \(Brand.name) instead", systemImage: "sparkles").foregroundStyle(Jade.accent)
                 }
             } header: {
                 if !rows.isEmpty {
-                    Text("\(rows.count) · \(currency)\(JSNumber.toFixed(rows.reduce(0) { $0 + $1.amount }, 2))")
+                    Text("\(rows.count) · \(currency)\(JSNumber.toFixed(rows.reduce(0) { $0 + $1.tx.amount }, 2))")
                 }
             }
         }
@@ -143,11 +143,11 @@ struct HistoryScreen: View {
                     }
                 }
             }
-            let rows = History.transactions(db: db, offset: offset, today: today)
+            let rows = Purchases.collapse(History.transactions(db: db, offset: offset, today: today))   // Flow 12: one row per purchase
             Section("Transactions") {
                 if rows.isEmpty { Text("None in this cycle.").foregroundStyle(Jade.ink3) }
-                ForEach(rows, id: \.id) { tx in
-                    Button { onCorrect(tx) } label: { TxRow(tx: tx, currency: currency) }.buttonStyle(.plain)
+                ForEach(rows, id: \.tx.id) { r in
+                    Button { onCorrect(r.tx) } label: { TxRow(tx: r.tx, currency: currency, parts: r.parts) }.buttonStyle(.plain)
                 }
             }
         }
@@ -199,6 +199,8 @@ struct SliceRow: View {
 struct TxRow: View {
     let tx: JadeCore.Transaction
     let currency: String
+    /// Flow 12: more than 1 = this row is a whole purchase split over that many categories.
+    var parts = 1
     var back: CreditKind? { tx.kind.flatMap(CreditKind.init(rawValue:)) }
     var body: some View {
         HStack {
@@ -212,7 +214,7 @@ struct TxRow: View {
                             .background(Jade.positive.opacity(0.14), in: Capsule())
                     }
                 }
-                Text("\(DayText.short(tx.date)) · \(Categories.label(tx.category))\(back.map { " · \($0.label.lowercased())" } ?? "")\(tx.excluded == true ? " · not counted" : "")")
+                Text("\(DayText.short(tx.date)) · \(parts > 1 ? String(localized: "\(parts) categories") : Categories.label(tx.category))\(back.map { " · \($0.label.lowercased())" } ?? "")\(tx.excluded == true ? " · not counted" : "")")
                     .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
             }
             Spacer()

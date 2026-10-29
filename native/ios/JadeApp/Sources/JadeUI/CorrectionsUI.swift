@@ -197,7 +197,9 @@ struct FindEditScreen: View {
     let onClose: () -> Void
 
     /// `category` nil: an income row. `credit`: what a row of money IN is (incomes and money back).
-    struct Item: Identifiable { let id: String, name: String, date: String, amount: Double, category: String?, excluded: Bool, credit: CreditKind? }
+    struct Item: Identifiable { let id: String, name: String, date: String, amount: Double, category: String?, excluded: Bool, credit: CreditKind?
+        /// Flow 12: more than 1 = one purchase split over that many categories (shown once, at its total).
+        var parts = 1 }
     @State private var items: [Item] = []
     @State private var keys: [String] = Categories.builtIn
     @State private var currency = "€"
@@ -215,6 +217,7 @@ struct FindEditScreen: View {
     private var pickedCredits: Set<String> { selection.filter { id in items.contains { $0.id == id && $0.credit != nil } } }
 
     private func detail(_ it: Item) -> String {
+        if it.parts > 1 { return String(localized: "\(it.parts) categories") }
         guard let k = it.credit else { return Categories.label(it.category ?? "other") }
         return k.isMoneyBack ? "\(k.label) · \(Categories.label(it.category ?? "other"))" : k.label
     }
@@ -290,9 +293,10 @@ struct FindEditScreen: View {
             guard let db = try? DeviceStore.load() else { return }
             keys = db.categoryKeys
             currency = AskContext.currencySymbol(db.profile?.currency)
-            items = (db.transactions.map { t in
-                        Item(id: t.id, name: t.merchant, date: t.date, amount: abs(t.amount), category: t.category, excluded: t.excluded == true,
-                             credit: t.amount < 0 ? (t.kind.flatMap(CreditKind.init(rawValue:)) ?? .refund) : nil)
+            items = (Purchases.collapse(db.transactions).map { r in
+                        let t = r.tx
+                        return Item(id: t.id, name: t.merchant, date: t.date, amount: abs(t.amount), category: t.category, excluded: t.excluded == true,
+                             credit: t.amount < 0 ? (t.kind.flatMap(CreditKind.init(rawValue:)) ?? .refund) : nil, parts: r.parts)
                      }
                    + db.incomes.map { e in
                         Item(id: e.id, name: e.label ?? String(localized: "Income"), date: e.date, amount: abs(e.amount), category: nil, excluded: e.excluded == true,

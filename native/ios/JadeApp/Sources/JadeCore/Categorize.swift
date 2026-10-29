@@ -79,7 +79,7 @@ public enum Categorize {
             groups[g]!.n += 1; groups[g]!.total += abs(amount)
         }
         let excluded = Set(db.excludedMerchants)
-        for t in db.transactions where t.amount > 0 && t.kind == nil && t.excluded != true && Corrections.isUnplaced(t.category) {
+        for t in db.transactions where t.amount > 0 && t.kind == nil && t.excluded != true && t.receiptID == nil && Corrections.isUnplaced(t.category) {
             let k = Corrections.key(t.merchant)
             if !excluded.contains(k) { add(k, t.merchant, false, t.amount) }
         }
@@ -140,12 +140,12 @@ public enum Categorize {
                 guard expenseTypes.contains(r.type) else { continue }
                 if r.type == "expense" {
                     guard category != "other" else { continue }
-                    let before = db.transactions.filter { $0.amount > 0 && Corrections.key($0.merchant) == item.key && $0.category != category }.count
+                    let before = db.transactions.filter { $0.amount > 0 && $0.receiptID == nil && Corrections.key($0.merchant) == item.key && $0.category != category }.count
                     db = try db.settingMerchantCategory(key: item.key, to: category)
                     sum.categorised += before
                 } else {
                     // a transfer, a card bill or a budgeted fixed cost: kept, not counted as spending
-                    let ids = Set(db.transactions.filter { $0.amount > 0 && $0.excluded != true && Corrections.key($0.merchant) == item.key }.map(\.id))
+                    let ids = Set(db.transactions.filter { $0.amount > 0 && $0.excluded != true && $0.receiptID == nil && Corrections.key($0.merchant) == item.key }.map(\.id))
                     let (next, skipped) = try db.settingExcluded(rows: ids, true)
                     db = next; sum.excluded += ids.count - skipped
                 }
@@ -182,7 +182,7 @@ public enum Categorize {
             do {
                 for s in stride(from: 0, to: rest.count, by: 120) {
                     let chunk = Array(rest[s..<min(s + 120, rest.count)])
-                    let mask = Mask(db: db, extra: chunk.filter(\.credit).map(\.name))   // senders only: a shop is never tagged as a person
+                    let mask = Mask(db: db, extra: chunk.map(\.name), senders: chunk.filter(\.credit).map(\.name))   // a money-in sender is a person unless a merchant, company or brand
                     results += try parse(try await client.invoke("categorize", body: body(chunk, db: db), masking: mask))
                 }
             } catch {

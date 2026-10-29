@@ -37,7 +37,7 @@ struct BackupTests {
         #expect(Backup.passphraseProblem("long enough", confirm: "long enough") == nil)
     }
 
-    @Test("the review CSV: the web's header lines, columns and quoting, newest first")
+    @Test("the review CSV: the web's header lines, columns and quoting (+ a receipt column), newest first")
     func csv() throws {
         #expect(Backup.reviewCSV(try Self.db(), appName: "Jade") == #"""
             # Jade data export for review
@@ -45,10 +45,10 @@ struct BackupTests {
             # income/mo,2600,invest goal/mo,300,cycle budget,1484.50
             # fixed costs,Rent=780 | Gym=35.5
 
-            date,merchant,amount,category,status,source,currency
-            2026-10-09,"Pizza ""Mari""",26,eating_out,counted,bank,EUR
-            2026-10-09,To savings,500,other,not-counted,,
-            2026-10-02,"BILLA, Wien",64.2,groceries,counted,,
+            date,merchant,amount,category,status,source,currency,receipt
+            2026-10-09,"Pizza ""Mari""",26,eating_out,counted,bank,EUR,
+            2026-10-09,To savings,500,other,not-counted,,,
+            2026-10-02,"BILLA, Wien",64.2,groceries,counted,,,
 
             # income entries
             date,label,amount,status

@@ -37,11 +37,11 @@ public struct AskAPI: Sendable {
     /// The raw reply text, action block included — `AskReply.prose` and
     /// `AIAction.parse` each take their half. A gate arrives as HTTP 200 with
     /// `{error:"gate", gate}` and is thrown as `CloudError.gate`.
-    public func ask(question: String, history: [Turn], context: String, kind: String? = nil, db: JadeDB? = nil) async throws -> String {
+    public func ask(question: String, history: [Turn], context: String, kind: String? = nil, db: JadeDB? = nil, extra: [String] = []) async throws -> String {
         struct Resp: Decodable { let text: String? }
         struct Gate: Decodable { let error: String; let gate: GateDenial }
         struct Err: Decodable { let error: String? }
-        let mask = Mask(db: db, extra: [question] + history.map(\.text))
+        let mask = Mask(db: db, extra: [question] + history.map(\.text) + [context] + extra)
         let data = try await client.invoke("ask-finly", body: Self.body(question: question, history: history, context: context, kind: kind), masking: mask)
         if let g = try? JSONDecoder().decode(Gate.self, from: data), g.error == "gate" { throw CloudError.gate(g.gate) }
         if let e = try? JSONDecoder().decode(Err.self, from: data), let m = e.error { throw CloudError.server(m) }

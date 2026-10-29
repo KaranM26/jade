@@ -250,4 +250,124 @@ struct ReconcileTests {
         let full = try JSONDecoder().decode(FetchedTransaction.self, from: Data(#"{"external_id":"a","date":"2024-10-16","merchant":"x","amount":1,"side":"DBIT","tx_date":"2024-10-12","booking_date":"2024-10-16","value_date":null}"#.utf8))
         #expect(full.txDate == "2024-10-12" && full.bookingDate == "2024-10-16" && full.valueDate == nil)
     }
+
+    // MARK: verifier cases (F4, F7, F10-F13b, F17) and the second-round rules
+
+    static func counted(_ d: JadeDB) -> Int { d.transactions.filter { $0.excluded != true }.reduce(0) { $0 + Int(($1.amount * 100).rounded()) } }
+
+    @Test("F10-F13b: different shops that share only a business-type word or a town are counted twice, asked, never merged")
+    func genericWords() throws {
+        let cases: [(String, String, Double)] = [("Cafe Central", "CAFE SPERL", 4.20), ("Restaurant Mayer", "RESTAURANT GRILLHAUS", 45), ("Apotheke Zum Löwen", "APOTHEKE ZUR SONNE", 12.90),
+                                                  ("OMV Tankstelle", "SHELL TANKSTELLE 12", 65), ("Spar Wels", "BIPA WELS", 15.90), ("Spar Supermarkt", "ADEG SUPERMARKT 12", 15.90),
+                                                  ("Billa Steyr", "ROSSMANN STEYR", 9), ("Bäckerei Hofer", "BÄCKEREI MAYER", 3.40), ("Spar Dornbirn", "DM DORNBIRN", 7), ("Edeka Hamburg", "ALDI HAMBURG", 20)]
+        for (r, b, a) in cases {
+            let d = try Self.db([Self.tx("r", "2024-10-12", a, r, "ocr"), Self.tx("b", "2024-10-13", a, b, "bank")])
+            let out = try d.afterInsert(today: Self.today)
+            #expect(out.transactions.allSatisfy { $0.settledBy == nil } && Self.counted(out) == Int((a * 200).rounded()), "\(r) vs \(b)")
+            #expect(out.reconcileProposal(today: Self.today) != nil, "\(r) vs \(b) is asked")
+        }
+    }
+
+    @Test("a word shared by three distinct merchants in the store is generic: asked, not linked")
+    func commonWord() throws {
+        let two = try Self.db([Self.tx("r", "2024-10-12", 20, "Haas Optik", "ocr"), Self.tx("b", "2024-10-13", 20, "HAAS BAU 12", "bank")])
+        #expect(Self.row(try two.afterInsert(today: Self.today), "b").settledBy == "r")      // 2 merchants: still distinctive
+        let three = try Self.db([Self.tx("r", "2024-10-12", 20, "Haas Optik", "ocr"), Self.tx("b", "2024-10-13", 20, "HAAS BAU 12", "bank"), Self.tx("m", "2024-09-01", 5, "Haas Garten", "manual")])
+        let out = try three.afterInsert(today: Self.today)
+        #expect(out.transactions.allSatisfy { $0.settledBy == nil } && out.reconcileProposal(today: Self.today) != nil)
+        // Billa under many wordings stays one merchant
+        let billa = try Self.db([Self.tx("r", "2024-10-12", 20, "Billa", "ocr"), Self.tx("b", "2024-10-13", 20, "BILLA DANKT 1 WIEN", "bank"),
+                                 Self.tx("m1", "2024-09-01", 5, "BILLA DANKT 2 GRAZ", "bank"), Self.tx("m2", "2024-09-02", 5, "BILLA DANKT 3 LINZ", "bank")])
+        #expect(Self.row(try billa.afterInsert(today: Self.today), "b").settledBy == "r")
+    }
+
+    @Test("F7a: receipt + bank sync + statement import of one payment is counted once")
+    func bankAndImportAndReceipt() throws {
+        let d = try Self.db([Self.tx("r", "2024-10-12", 48.10, "Billa", "ocr"), Self.tx("bank", "2024-10-14", 48.10, Self.billa, "bank", #","external_id":"E1""#),
+                             Self.tx("imp", "2024-10-12", 48.10, "BILLA 1234 WIEN FIL", "import")])
+        #expect(Self.counted(d) == 14430)
+        let out = try d.afterInsert(today: Self.today)
+        #expect(Self.counted(out) == 4810 && Self.row(out, "imp").settledBy == "bank" && Self.row(out, "bank").settledBy == "r")
+        #expect(try out.afterInsert(today: Self.today).plaintext == out.plaintext)
+        #expect(out.settlement(of: "imp") == .copyOfBank && out.settlement(of: "r") == .receipt(bookedDate: "2024-10-14"))
+    }
+
+    @Test("F7b: bank and import booked the same day with a receipt: once, and never 3x")
+    func sameDayTwins() throws {
+        let d = try Self.db([Self.tx("r", "2024-10-12", 48.10, "Billa", "ocr"), Self.tx("bank", "2024-10-14", 48.10, Self.billa, "bank"), Self.tx("imp", "2024-10-14", 48.10, "BILLA 1234 WIEN FIL", "import")])
+        let out = try d.afterInsert(today: Self.today)
+        #expect(Self.counted(out) == 4810 && out.reconcileProposal(today: Self.today) == nil)
+        // the bank row is the survivor, even without a receipt
+        let two = try Self.db([Self.tx("bank", "2024-10-14", 48.10, Self.billa, "bank"), Self.tx("imp", "2024-10-15", 48.10, "BILLA 1234 WIEN FIL", "import")])
+        let o2 = try two.afterInsert(today: Self.today)
+        #expect(Self.counted(o2) == 4810 && Self.row(o2, "imp").settledBy == "bank" && Self.row(o2, "bank").settledBy == nil)
+        // an import 4 days away is another payment
+        let far = try Self.db([Self.tx("bank", "2024-10-14", 48.10, Self.billa, "bank"), Self.tx("imp", "2024-10-18", 48.10, "BILLA 1234 WIEN FIL", "import")])
+        #expect(Self.counted(try far.afterInsert(today: Self.today)) == 9620)
+    }
+
+    @Test("two import copies for one bank row: asked, then one answer settles it")
+    func twinTie() throws {
+        let d = try Self.db([Self.tx("bank", "2024-10-14", 4.20, "LANDTMANN 54", "bank"), Self.tx("i1", "2024-10-14", 4.20, "LANDTMANN WIEN", "import"), Self.tx("i2", "2024-10-14", 4.20, "LANDTMANN WIEN 2", "import")])
+        let out = try d.afterInsert(today: Self.today)
+        #expect(out.transactions.allSatisfy { $0.settledBy == nil })
+        let p = try #require(out.reconcileProposal(today: Self.today))
+        #expect(p.twin && p.receipt.id == "bank")
+        let yes = try out.linking([(receipt: p.receipt.id, bank: p.bank.id)])
+        #expect(Self.row(yes, p.bank.id).settledBy == "bank")
+        // no again for the same pair
+        #expect(try out.decliningLink(receipt: p.receipt.id, bank: p.bank.id).reconcileProposal(today: Self.today)?.bank.id != p.bank.id)
+    }
+
+    @Test("the statement preview calls a bank-synced payment 'already in'")
+    func previewTwin() throws {
+        let d = try Self.db([Self.tx("bank", "2024-10-14", 48.10, Self.billa, "bank")])
+        let idx = Reconcile.TwinIndex(d)
+        #expect(idx.contains(date: "2024-10-12", amount: 48.10, merchant: "BILLA 1234 WIEN FIL", currency: "EUR"))
+        #expect(!idx.contains(date: "2024-10-12", amount: 48.11, merchant: "BILLA 1234 WIEN FIL", currency: "EUR"))
+        #expect(!idx.contains(date: "2024-10-12", amount: 48.10, merchant: "SPAR", currency: "EUR"))
+        #expect(!idx.contains(date: "2024-10-20", amount: 48.10, merchant: "BILLA", currency: "EUR"))
+    }
+
+    @Test("F4a/F4b: an OCR date slip with the cent and the shop right is asked, never linked")
+    func ocrDateSlips() throws {
+        for (rd, bd) in [("2024-09-14", "2024-10-14"), ("2024-10-14", "2024-09-14"), ("2024-10-01", "2024-10-07"), ("2024-10-20", "2024-10-28"), ("2024-10-13", "2024-10-18")] {
+            let d = try Self.db([Self.tx("r", rd, 48.10, "Billa", "ocr", #","created_at":"2024-10-15T08:00:00.000Z""#), Self.tx("b", bd, 48.10, Self.billa, "bank")])
+            let out = try d.afterInsert(today: Self.day("2024-10-16"))
+            #expect(out.transactions.allSatisfy { $0.settledBy == nil } && out.reconcileProposal(today: Self.day("2024-10-16")) != nil, "\(rd) vs \(bd)")
+            let p = try #require(out.reconcileProposal(today: Self.day("2024-10-16")))
+            let yes = try out.linking([(receipt: p.receipt.id, bank: p.bank.id)])
+            #expect(Self.counted(out) == 9620 && Self.counted(yes) == 4810)
+        }
+        // the digit rule is exact: 14 vs 17 is not a listed confusion, other shop, other cent: nothing
+        let d = try Self.db([Self.tx("r", "2024-10-12", 48.10, "Billa", "ocr"), Self.tx("b", "2024-10-20", 48.10, "SPAR 1", "bank")])
+        #expect(d.reconcileProposal(today: Self.day("2024-10-16")) == nil)
+        let c = try Self.db([Self.tx("r", "2024-09-14", 48.10, "Billa", "ocr"), Self.tx("b", "2024-10-14", 48.11, Self.billa, "bank")])
+        #expect(c.reconcileProposal(today: Self.day("2024-10-16")) == nil)
+    }
+
+    @Test("F17: a receipt scanned late keeps its ten days from the scan")
+    func lateScan() throws {
+        let extra = #","created_at":"2024-10-14T09:00:00.000Z""#
+        let d = try Self.db([Self.tx("r", "2024-10-02", 48.10, "Billa", "ocr", extra), Self.tx("b", "2024-10-04", 48.10, Self.billa, "bank")])
+        #expect(Self.row(try d.afterInsert(today: Self.day("2024-10-14")), "b").settledBy == "r")
+        #expect(Self.row(try d.afterInsert(today: Self.day("2024-10-25")), "b").settledBy == nil)   // 11 days after the scan
+    }
+
+    @Test("Yes re-checks the pair: a row that was excluded, linked elsewhere or changed amount is a no-op")
+    func linkingRechecks() throws {
+        let d = try Self.db([Self.tx("r", "2024-10-12", 52.10, "Cafe Central", "ocr"), Self.tx("b", "2024-10-14", 52.10, "SUMUP *CAFE", "bank")])
+        #expect(Self.row(try d.linking([(receipt: "r", bank: "b")]), "b").settledBy == "r")
+        let ex = try Self.db([Self.tx("r", "2024-10-12", 52.10, "Cafe Central", "ocr"), Self.tx("b", "2024-10-14", 52.10, "SUMUP *CAFE", "bank", #","excluded":true"#)])
+        #expect(try ex.linking([(receipt: "r", bank: "b")]).plaintext == ex.plaintext)
+        let other = try Self.db([Self.tx("r", "2024-10-12", 52.10, "Cafe Central", "ocr"), Self.tx("b", "2024-10-14", 52.10, "SUMUP *CAFE", "bank", #","settled_by":"zzz","excluded":true"#)])
+        #expect(try other.linking([(receipt: "r", bank: "b")]).plaintext == other.plaintext)
+        let amt = try Self.db([Self.tx("r", "2024-10-12", 52.10, "Cafe Central", "ocr"), Self.tx("b", "2024-10-14", 60, "SUMUP *CAFE", "bank")])
+        #expect(try amt.linking([(receipt: "r", bank: "b")]).plaintext == amt.plaintext)
+        #expect(try d.linking([(receipt: "gone", bank: "b")]).plaintext == d.plaintext)
+        // one receipt can take only one bank row
+        let two = try Self.db([Self.tx("r", "2024-10-12", 4.20, "Cafe Central", "ocr"), Self.tx("a", "2024-10-14", 4.20, "SUMUP *A", "bank"), Self.tx("b", "2024-10-14", 4.20, "SUMUP *B", "bank")])
+        let out = try two.linking([(receipt: "r", bank: "a"), (receipt: "r", bank: "b")])
+        #expect(out.transactions.filter { $0.settledBy != nil }.count == 1)
+    }
 }

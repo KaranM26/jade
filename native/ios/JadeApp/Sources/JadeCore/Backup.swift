@@ -49,11 +49,12 @@ public enum Backup {
             l.append("# fixed costs,\(b.fixedExpenses.map { "\($0.label)=\(JSNumber.string($0.amount))" }.joined(separator: " | "))")
         }
         l.append("")
-        l.append("date,merchant,amount,category,status,source,currency")
+        // Flow 12: a split purchase stays one row per category; `receipt` ties them (the web had no such column)
+        l.append("date,merchant,amount,category,status,source,currency,receipt")
         // newest first: what the web asks its loader for (its local layer ignores the order)
         for t in AskContext.loadOrder(db.transactions) {
             l.append([t.date, q(t.merchant), JSNumber.string(t.amount), t.category, t.excluded == true ? "not-counted" : "counted",
-                      t.source ?? "", t.currency ?? ""].joined(separator: ","))
+                      t.source ?? "", t.currency ?? "", t.receiptID ?? ""].joined(separator: ","))
         }
         l.append("")
         l.append("# income entries")

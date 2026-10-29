@@ -57,7 +57,8 @@ func categoryKeysMatch() throws {
     // A quiet divergence here changes every cycle total without failing any one
     // scenario, because a key missing from both sides is simply never summed.
     // native diverges since 2026-10-27: cash withdrawals are their own category (the web files them under other)
-    #expect(Categories.builtIn.filter { $0 != "cash" } == v.catKeys)
+    // native diverges since 2026-10-29: household is a built-in too (Flow 12)
+    #expect(Categories.builtIn.filter { $0 != "cash" && $0 != "household" } == v.catKeys)
 }
 
 @Test("every scenario matches the shipping JS")

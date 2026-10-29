@@ -109,13 +109,14 @@ public enum Recap {
         }
 
         // three honest cards beat four padded ones: no repeat merchant, no card
-        var order: [String] = [], groups: [String: (label: String, n: Int, total: Double)] = [:]
+        var order: [String] = [], groups: [String: (label: String, n: Int, total: Double)] = [:], visited = Set<String>()
         for t in transactions where t.excluded != true && t.amount > 0 && t.date >= row.start && t.date <= row.end {
             let clean = Classifier.cleanMerchant(t.merchant)
             let k = clean.isEmpty ? t.merchant.trimmingCharacters(in: .whitespaces) : clean
             if k.isEmpty { continue }
             if groups[k] == nil { order.append(k); groups[k] = (t.merchant, 0, 0) }
-            groups[k]!.n += 1; groups[k]!.total += abs(t.amount)
+            if visited.insert(k + "|" + Purchases.visitKey(t)).inserted { groups[k]!.n += 1 }   // Flow 12: a split receipt is one visit
+            groups[k]!.total += abs(t.amount)
         }
         if let k = order.filter({ groups[$0]!.n >= 6 }).enumerated()
             .sorted(by: { groups[$0.1]!.total != groups[$1.1]!.total ? groups[$0.1]!.total > groups[$1.1]!.total : $0.0 < $1.0 }).first?.1,

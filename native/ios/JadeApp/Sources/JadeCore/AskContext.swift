@@ -146,6 +146,7 @@ extension Categories {
     /// category's own name, else the key.
     public static func label(_ key: String) -> String {
         if key == "cash" { return String(localized: "Cash") }   // native-only: the web has no cat.cash
+        if key == "household" { return String(localized: "Household") }   // native-only (2026-10-29): Flow 12
         if let en = english[key] {
             return L10n.web("cat." + key, english: en)
         }

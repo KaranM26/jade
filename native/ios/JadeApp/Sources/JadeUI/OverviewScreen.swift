@@ -190,7 +190,7 @@ extension OverviewScreen {
         case .pace:
             if let p = model.pace { PaceCard(card: p, days: model.days, currency: model.currency) }
         case .recent:
-            RecentCard(rows: model.recent, currency: model.currency, onCorrect: onCorrect, onSeeAll: onSeeAll)
+            RecentCard(rows: model.recent, parts: model.recentParts, currency: model.currency, onCorrect: onCorrect, onSeeAll: onSeeAll)
         case .insights:
             // the web shows the first one only: the most urgent, or the treat
             if let i = treat.map({ Insights.treatInsight($0, currency: model.currency) }) ?? model.insights.first {
@@ -373,15 +373,23 @@ struct ReconcileCard: View {
     let currency: String
     let onYes: () -> Void
     let onNo: () -> Void
+    /// each row in its own currency (a USD card payment next to a EUR receipt)
+    func money(_ t: JadeCore.Transaction) -> String { "\(t.currency.map { AskContext.currencySymbol($0) } ?? currency)\(JSNumber.toFixed(t.amount, 2))" }
     var body: some View {
-        let amount = "\(currency)\(JSNumber.toFixed(proposal.bank.amount, 2))"
+        let amount = money(proposal.bank)
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: "doc.on.doc").foregroundStyle(Jade.warn)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Same purchase?").font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
-                    Text("Your \(proposal.receipt.merchant) receipt from \(DayText.short(proposal.receipt.date)) and the \(amount) card payment booked \(DayText.short(proposal.bank.bookedDate ?? proposal.bank.date)) look like the same shop.")
-                        .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+                    if proposal.twin {
+                        Text("Same payment?").font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
+                        Text("Your bank and your statement both show \(amount) at \(proposal.bank.merchant) on \(DayText.short(proposal.bank.bookedDate ?? proposal.bank.date)). Count it once?")
+                            .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+                    } else {
+                        Text("Same purchase?").font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
+                        Text("Your \(proposal.receipt.merchant) receipt from \(DayText.short(proposal.receipt.date)) and the \(amount) card payment booked \(DayText.short(proposal.bank.bookedDate ?? proposal.bank.date)) look like the same shop.")
+                            .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+                    }
                 }
             }
             HStack {

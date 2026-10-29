@@ -133,6 +133,7 @@ struct PaceCard: View {
 /// The four newest rows of this cycle. A row opens its category, as in History.
 struct RecentCard: View {
     let rows: [JadeCore.Transaction]
+    var parts: [String: Int] = [:]
     let currency: String
     let onCorrect: ((JadeCore.Transaction) -> Void)?
     let onSeeAll: (() -> Void)?
@@ -149,7 +150,7 @@ struct RecentCard: View {
                     .frame(maxWidth: .infinity)
             }
             ForEach(rows, id: \.id) { tx in
-                Button { onCorrect?(tx) } label: { TxRow(tx: tx, currency: currency).contentShape(Rectangle()) }
+                Button { onCorrect?(tx) } label: { TxRow(tx: tx, currency: currency, parts: parts[tx.id] ?? 1).contentShape(Rectangle()) }
                     .buttonStyle(.plain).disabled(onCorrect == nil)
             }
         }
