@@ -43,7 +43,8 @@ struct WatchlistTests {
         let b = try #require(try db.savingWatch(symbol: "VWCE", name: "Vanguard", note: String(repeating: "n", count: 400)))
         #expect(b.id == a.id && b.db.watchlist.count == 1 && b.db.watchlist[0].name == "Vanguard")
         #expect(b.db.watchlist[0].note.count == 300 && b.db.watchlist[0].createdAt == w.createdAt)
-        #expect(try b.db.savingWatch(symbol: "ABCDEFGHIJ", name: "", note: "")!.db.watchlist[1].symbol == "ABCDEFGH")
+        #expect(try b.db.savingWatch(symbol: "ABCDEFGHIJKLMN", name: "", note: "")!.db.watchlist[1].symbol == "ABCDEFGHIJKL")
+        #expect(try b.db.savingWatch(symbol: "novo-b.co", name: "", note: "")!.db.watchlist[1].symbol == "NOVO-B.CO")   // 9: was cut to "NOVO-B.C"
     }
 
     @Test("remove takes unfired targets on symbols no longer held or watched")
