@@ -675,7 +675,9 @@ public struct JadeRootView: View {
     /// recomputed), then show exactly ONE recap — the most recent. Local and free, and it
     /// runs before any network call, so nothing can stop it appearing.
     func closeCycles() {
-        guard let db = (try? DeviceStore.load()) ?? nil else { return }
+        guard var db = (try? DeviceStore.load()) ?? nil else { return }
+        // card bills already in the store stop counting before a cycle closes on them
+        if let c = try? db.applyingCardBills(), c.plaintext != db.plaintext, (try? DeviceStore.save(c)) != nil { db = c; reloadFromStore() }
         var now = db
         if let c = try? db.closingPastCycles(), c.plaintext != db.plaintext, (try? DeviceStore.save(c)) != nil { now = c }
         guard let r = Recap.pending(now.cycleHistory, seen: RecapSeen.value) else { return }
