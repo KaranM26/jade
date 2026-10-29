@@ -122,7 +122,9 @@ struct ReviewSheet: View {
                             let cur = model?.currency ?? "€"
                             HStack {
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(g.label).font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink).lineLimit(1)
+                                    // the bank's own text: padded with runs of spaces, the shop often at the END ("E-COMM 15,00 IE D20 … O REVOLUT")
+                                    Text(g.label.split(whereSeparator: \.isWhitespace).joined(separator: " "))
+                                        .font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink).lineLimit(3).fixedSize(horizontal: false, vertical: true)
                                     Text(g.count == 1 ? String(localized: "1 transaction · \(cur)\(JSNumber.toFixed(g.total, 2))") : String(localized: "\(g.count) transactions · \(cur)\(JSNumber.toFixed(g.total, 2))"))
                                         .font(.jade(size: 12.5).monospacedDigit()).foregroundStyle(Jade.ink3)
                                 }

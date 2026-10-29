@@ -201,6 +201,31 @@ extension JadeDB {
         return (db, skipped)
     }
 
+    /// A credit-card bill paid from the bank account: the card's purchases are already counted one by one, so the bill is
+    /// money moving, not spending (Karan, 2026-10-29: "Kreditkartenabrechnung Bank Austria" €3480.50 was counted).
+    public static let cardBillPhrases = ["kreditkartenabrechnung", "kartenabrechnung", "kreditkartenrechnung", "kreditkarte abrechnung",
+                                         "abrechnung kreditkarte", "visa abrechnung", "mastercard abrechnung", "amex abrechnung",
+                                         "credit card payment", "credit card bill", "card bill payment"]
+    public static func isCardBill(_ merchant: String) -> Bool {
+        let l = merchant.lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        return cardBillPhrases.contains { l.contains($0) }
+    }
+
+    /// Card bills from a bank or a statement are not counted. Only rows nobody has decided on (`excluded` absent): "Count"
+    /// writes `false`, and that choice is never overridden.
+    public func applyingCardBills() throws -> JadeDB {
+        guard transactions.contains(where: { $0.excluded == nil && Self.isCardBill($0.merchant) }) else { return self }
+        return try edit { o in
+            var rows = Self.table(o, "transactions")
+            for i in rows.indices where rows[i]["excluded"] == nil && rows[i]["kind"] == nil && rows[i]["receipt_id"] == nil
+                && ["bank", "import"].contains(rows[i]["source"] as? String ?? "") && (rows[i]["amount"] as? Double ?? 0) > 0
+                && Self.isCardBill(rows[i]["merchant"] as? String ?? "") {
+                rows[i]["excluded"] = true
+            }
+            o["transactions"] = rows
+        }
+    }
+
     /// `applyExcludeRules`: run after every import so a merchant marked "don't count"
     /// stays that way. Without it a re-import quietly counts those rows again.
     public func applyingExcludeRules() throws -> JadeDB {
