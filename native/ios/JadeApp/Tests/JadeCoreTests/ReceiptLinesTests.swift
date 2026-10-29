@@ -410,3 +410,28 @@ struct ReceiptLinesTests {
         #expect(b.contains(iso: p.date) && p.date <= CalendarDay.today().iso)
     }
 }
+
+// Flow 12: "Add to pantry" by hand from the purchase sheet, any line of any category.
+struct PantryByHandTests {
+    typealias R = ReceiptLinesTests
+
+    @Test("a new line becomes a pantry item bought on the receipt day; the same name again logs a purchase; Undo restores")
+    func add() throws {
+        let d = try R.saved(R.db(modules: []))                              // Smart Shop off: still written
+        let wine = d.receiptLines.first { $0.name == "Rotwein" }!
+        let (a, new1) = try #require(try d.addingToPantry(line: wine.id))
+        #expect(new1 && a.pantry.count == 1 && a.pantry[0].name == "Rotwein" && a.pantry[0].lastBought == "2026-10-12" && a.pantry[0].price == wine.amount)
+        #expect(a.pantryHas("rotwein"))
+        let (b, new2) = try #require(try a.addingToPantry(line: wine.id))
+        #expect(!new2 && b.pantry.count == 1)
+        #expect(try b.restoring(pantry: d.pantrySnapshot).pantry.isEmpty)
+    }
+
+    @Test("money back (a discount, a Pfand return) and an unknown line add nothing")
+    func refuses() throws {
+        let d = try R.saved()
+        let neg = try #require(d.receiptLines.first { $0.amount < 0 })
+        #expect(try d.addingToPantry(line: neg.id) == nil)
+        #expect(try d.addingToPantry(line: "nope") == nil)
+    }
+}

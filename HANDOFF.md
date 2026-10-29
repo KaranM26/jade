@@ -2,6 +2,13 @@
 
 _Last updated: 2026-10-29._
 
+> **▶ 2026-10-29 (late night): CARD BILLS + PANTRY BY HAND — committed, on Karan's phone.** A bank/statement row named
+> like a card bill (Kreditkartenabrechnung, Kartenabrechnung, Visa/Mastercard Abrechnung, credit card payment…) is never
+> counted — on every insert and once at launch; a row the user set to "Count" is never touched. Karan's €3480.50 Bank
+> Austria bill was counted (closed past cycles are NOT recomputed). "Sort them out" shows the bank text in full (3 lines).
+> Purchase sheet: "Add to pantry" on any money-out line (new item on the receipt day, or a purchase logged on a known
+> name), Undo. 504 tests, l10n missing 0.
+>
 > **▶ 2026-10-29 (night): DEPLOYED + ON KARAN'S PHONE + HIS FOUR FIXES — uncommitted on top of fb0a20c.** **`bank` edge
 > function DEPLOYED** (tx/booking/value dates). App installed on Karan's iPhone (`DEVELOPMENT_TEAM=6Q27455MMV`, personal
 > team). **Fixes:** (1) launch flash — the stored light/dark is set on the window before the first frame

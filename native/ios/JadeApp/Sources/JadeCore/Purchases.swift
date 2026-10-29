@@ -53,6 +53,9 @@ public struct PurchaseSnapshot {
     let lines: [[String: Any]]
 }
 
+/// What undoes a by-hand pantry add: the pantry rows as they were.
+public struct PantrySnapshot { let rows: [[String: Any]] }
+
 public enum Purchases {
     /// One list row per purchase (`receipt_id`), in the order its first row appears; every other row as it is.
     public static func collapse(_ rows: [Transaction]) -> [PurchaseRow] {
@@ -126,6 +129,32 @@ extension JadeDB {
         guard enabledModules.contains("shop") else { return (self, []) }
         let items = ReceiptLines.pantryItems(lines)
         return items.isEmpty ? (self, []) : try addingReceiptItems(items, receiptText: receiptText, date: date)
+    }
+
+    // MARK: pantry by hand
+
+    /// Is a pantry item called this already there (any case)?
+    public func pantryHas(_ name: String) -> Bool {
+        let n = name.lowercased().trimmingCharacters(in: .whitespaces)
+        return pantry.contains { $0.name.lowercased().trimmingCharacters(in: .whitespaces) == n }
+    }
+
+    /// The purchase sheet's "Add to pantry" on one line (any category — the wine too): a new pantry item bought on the
+    /// receipt's day at the line's price, 14-day cadence until it learns; a name the pantry already has gets the purchase
+    /// logged instead, so the cadence learns. nil: no such line, or money back (a discount, a Pfand return).
+    public func addingToPantry(line lineID: String) throws -> (db: JadeDB, isNew: Bool)? {
+        guard let l = receiptLines.first(where: { $0.id == lineID }), l.amount > 0, let p = purchase(l.receiptID) else { return nil }
+        let name = String(l.name.trimmingCharacters(in: .whitespaces).prefix(40))
+        if let it = pantry.first(where: { $0.name.lowercased().trimmingCharacters(in: .whitespaces) == name.lowercased() }) {
+            return (try loggingPantryBought(id: it.id, on: p.date, price: l.amount), false)
+        }
+        return (try addingPantryItem(emoji: "", name: name, price: l.amount, freqDays: 14, lastBought: p.date).db, true)
+    }
+
+    /// The pantry exactly as it is, for Undo.
+    public var pantrySnapshot: PantrySnapshot { PantrySnapshot(rows: Self.table(rawObject, "pantry_items")) }
+    public func restoring(pantry s: PantrySnapshot) throws -> JadeDB {
+        try JadeDB(plaintext: StoreWrite.apply(to: plaintext) { o in o["pantry_items"] = s.rows })
     }
 
     // MARK: edit

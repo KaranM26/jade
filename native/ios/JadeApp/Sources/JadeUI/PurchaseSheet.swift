@@ -12,6 +12,7 @@ struct PurchaseSheet: View {
     let revision: Int
     let onMove: (_ lineID: String, _ category: String) -> Void
     let onDelete: () -> Void
+    let onPantry: (_ lineID: String) -> Void
     let onLink: (_ bankID: String) -> Void
     let onUnlink: () -> Void
     let onClose: () -> Void
@@ -84,6 +85,13 @@ struct PurchaseSheet: View {
                                             if k == l.category { Label(Categories.label(k), systemImage: "checkmark") } else { Text(Categories.label(k)) }
                                         }
                                     }
+                                    if l.amount > 0 {
+                                        Divider()
+                                        Button { onPantry(l.id) } label: {
+                                            if db?.pantryHas(l.name) == true { Label("Bought again: log it in the pantry", systemImage: "cart") }
+                                            else { Label("Add to pantry", systemImage: "cart.badge.plus") }
+                                        }
+                                    }
                                 } label: {
                                     HStack(spacing: 4) {
                                         Circle().fill(Jade.category(l.category)).frame(width: 8, height: 8)
@@ -99,7 +107,7 @@ struct PurchaseSheet: View {
                     } header: {
                         Text("Lines")
                     } footer: {
-                        Text("Tap a category to move a line. The purchase keeps its total.")
+                        Text("Tap a category to move a line or add it to your pantry. The purchase keeps its total.")
                     }
                     bankSection
                     Section {
