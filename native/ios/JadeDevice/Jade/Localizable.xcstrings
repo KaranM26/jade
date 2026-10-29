@@ -9957,6 +9957,16 @@
         }
       }
     },
+    "See where your money goes.\nKeep it on your phone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sieh, wohin dein Geld geht.\nUnd behalte es auf deinem Handy."
+          }
+        }
+      }
+    },
     "Select all shown": {
       "localizations": {
         "de": {
@@ -12010,6 +12020,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Andere versuchen"
+          }
+        }
+      }
+    },
+    "Try it first, no account": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erst ausprobieren, ohne Konto"
           }
         }
       }

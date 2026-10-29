@@ -2,6 +2,20 @@
 
 _Last updated: 2026-10-29._
 
+> **▶ 2026-10-29 (evening): LOGIN SCREEN — SEASONS, BREEZE, NEW COPY — native, COMMITTED on main (not pushed), simulator only
+> (phone was unavailable; Karan approved from the videos).** `LoginUI.swift`: the tree is fitted to its crown and ground (`TreeArt.fit`, y 166–531), not the web's viewBox, so
+> the empty top band and the gap above the wordmark are gone (ground leads into "Jade"); wordmark 38pt; copy "See where your money goes. / Keep it on your phone." with the lock line as a moss pill
+> under it; "Try it first, no account" is now an outlined second button (`DemoEntryButton(outlined:)`); Sign in below; lighter
+> button shadow. `TreeArt.swift`: the grown tree bends in a breeze (shear about the foot, gusts ~11s); each of the web's 73
+> leaves gets a darker companion behind it (`crown`, the web leaves and their vector tests untouched); scenery by
+> `JadeCore/LoginSeason.swift` (phone date + locale region; Dec 1–Jan 6 festive; IN/BD/NP/PK/LK/BT/MM monsoon Jun–Sep;
+> southern hemisphere flipped; snow only where Christmas is cold): autumn turned leaves + leaf litter + falling leaves;
+> festive lights, star, snow drift, six gifts, snowfall; spring blossom, flowers, petals; summer sun glow, grass, two
+> butterflies; monsoon cloud, slanted rain, puddles with ripples, stronger wind. Reduce Motion: static, no falling things
+> (not checked by eye). DEBUG `-JadeSeason autumn|festive|spring|summer|monsoon|winter` forces one. 508 tests, l10n missing 0
+> (2 new strings in `scratchpad/de_native.json` + catalog). Screens: `design/screenshots/login-seasons.png`.
+> **Next:** Karan looks at it on his phone (`native/ios/install-on-phone.sh`), then commit.
+>
 > **▶ 2026-10-29 (late night): CARD BILLS + PANTRY BY HAND — MERGED TO MAIN (ff to c820782, not pushed), main build on Karan's phone.** A bank/statement row named
 > like a card bill (Kreditkartenabrechnung, Kartenabrechnung, Visa/Mastercard Abrechnung, credit card payment…) is never
 > counted — on every insert and once at launch; a row the user set to "Count" is never touched. Karan's €3480.50 Bank

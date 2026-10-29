@@ -10,11 +10,22 @@ extension EnvironmentValues {
 
 /// "Try it with sample data", under the welcome's import link.
 struct DemoEntryButton: View {
+    /// The login screen's second button; elsewhere a plain link.
+    var outlined = false
     @Environment(\.startDemo) private var startDemo
     var body: some View {
         if let startDemo {
-            Button("Try it with sample data", action: startDemo)
-                .font(.jade(size: 14, weight: .medium)).foregroundStyle(Jade.ink2)
+            if outlined {
+                Button(action: startDemo) {
+                    Text("Try it first, no account").font(.jade(size: 15.5, weight: .semibold)).foregroundStyle(Jade.accent)
+                        .frame(maxWidth: .infinity).frame(height: 50)
+                        .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous).strokeBorder(Jade.accent.opacity(0.45), lineWidth: 1.2))
+                        .contentShape(Rectangle())
+                }
+            } else {
+                Button("Try it with sample data", action: startDemo)
+                    .font(.jade(size: 14, weight: .medium)).foregroundStyle(Jade.ink2)
+            }
         }
     }
 }
