@@ -492,6 +492,33 @@ struct LoginWeather: View {
     }
 }
 
+/// The app icon as a coin (coin-forest, decided 2026-10-28): the landing tree's leaf on a stem,
+/// on forest green — drawn from `LoginTree`'s own leaf so it stays sharp at any size. Geometry is
+/// design/icon-concepts/coin-forest.svg's (1024 square), clipped to a circle.
+struct JadeCoin: View {
+    var size: CGFloat = 72
+
+    var body: some View {
+        Canvas { ctx, sz in
+            ctx.clip(to: Path(ellipseIn: CGRect(origin: .zero, size: sz)))
+            ctx.fill(Path(CGRect(origin: .zero, size: sz)), with: .linearGradient(
+                Gradient(colors: [Color(hex: 0x5A7264), Color(hex: 0x3F5147)]), startPoint: .zero, endPoint: CGPoint(x: 0, y: sz.height)))
+            ctx.scaleBy(x: sz.width / 1024, y: sz.height / 1024)
+            var stem = Path()
+            stem.move(to: CGPoint(x: 512, y: 812))
+            stem.addCurve(to: CGPoint(x: 506, y: 742), control1: CGPoint(x: 512, y: 780), control2: CGPoint(x: 510, y: 760))
+            ctx.stroke(stem, with: .color(Color(hex: 0xE9E4D6)), style: StrokeStyle(lineWidth: 30, lineCap: .round))
+            var leaf = ctx
+            leaf.translateBy(x: 506, y: 742)
+            leaf.scaleBy(x: 8, y: 8)
+            TreeArt.paintLeaf(0, fill: TreeArt.leafColors[0], wash: TreeArt.leafColors[1], into: &leaf)
+        }
+        .frame(width: size, height: size)
+        .shadow(color: Color(hex: 0x1E2C22).opacity(0.18), radius: size * 0.08, y: size * 0.04)
+        .accessibilityHidden(true)
+    }
+}
+
 /// CSS `cubic-bezier()` timing functions, solved for y at a given x.
 enum Ease {
     static let trunk = curve(0.3, 0.9, 0.35, 1)
