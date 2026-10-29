@@ -2202,6 +2202,16 @@
         }
       }
     },
+    "Add to pantry": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Vorrat hinzufügen"
+          }
+        }
+      }
+    },
     "Add to watchlist": {
       "localizations": {
         "de": {
@@ -2238,6 +2248,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zu Smart Shop hinzugefügt: %@."
+          }
+        }
+      }
+    },
+    "Added to your pantry.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu deinem Vorrat hinzugefügt."
           }
         }
       }
@@ -3085,6 +3105,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mehr geliehen"
+          }
+        }
+      }
+    },
+    "Bought again: log it in the pantry": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wieder gekauft: im Vorrat eintragen"
           }
         }
       }
@@ -6735,6 +6765,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ausgabe erfassen"
+          }
+        }
+      }
+    },
+    "Logged in your pantry.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In deinem Vorrat eingetragen."
           }
         }
       }
@@ -10890,6 +10930,16 @@
         }
       }
     },
+    "Taken out of your pantry again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wieder aus deinem Vorrat genommen."
+          }
+        }
+      }
+    },
     "Tap a bar to see what you spent and received that day.": {
       "localizations": {
         "de": {
@@ -10906,6 +10956,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tipp auf einen Balken, um zu sehen, was du in diesem Monat ausgegeben und bekommen hast."
+          }
+        }
+      }
+    },
+    "Tap a category to move a line or add it to your pantry. The purchase keeps its total.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe auf eine Kategorie, um eine Zeile zu verschieben oder zu deinem Vorrat hinzuzufügen. Der Einkauf behält seine Summe."
           }
         }
       }
@@ -11980,6 +12040,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sperre ausschalten"
+          }
+        }
+      }
+    },
+    "Turn on Smart Shop in Settings → Modules to see it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schalte Smart Shop unter Einstellungen → Module ein, um ihn zu sehen."
           }
         }
       }

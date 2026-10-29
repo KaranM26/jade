@@ -238,6 +238,7 @@ public struct JadeRootView: View {
                 PurchaseSheet(receiptID: t.id, revision: revision,
                               onMove: { line, k in movePurchaseLine(t.id, line, to: k) },
                               onDelete: { deletePurchase(t.id) },
+                              onPantry: { line in addPurchaseLineToPantry(line) },
                               onLink: { bank in if write({ try $0.linkingByHand(receipt: t.id, bank: bank) }) { show(String(localized: "Counted once.")) } },
                               onUnlink: { if write({ try $0.unlinking(receiptID: t.id) }) { show(String(localized: "Unlinked. Both are counted until you link them again.")) } },
                               onClose: { purchasing = nil })
@@ -417,6 +418,19 @@ public struct JadeRootView: View {
                 if write({ try $0.restoring(purchase: snap) }) { show(String(localized: "Put the line back.")) }
             })
         }
+    }
+
+    /// Flow 12: one receipt line into the Smart Shop pantry, with Undo. Smart Shop off: still written, and the banner says where to see it.
+    func addPurchaseLineToPantry(_ line: String) {
+        guard let fresh = (try? DeviceStore.load()) ?? nil else { return }
+        let snap = fresh.pantrySnapshot
+        var isNew = true
+        guard write({ db in guard let r = try db.addingToPantry(line: line) else { return db }; isNew = r.isNew; return r.db }) else { return }
+        let shopOn = fresh.enabledModules.contains("shop")
+        let msg = isNew ? String(localized: "Added to your pantry.") : String(localized: "Logged in your pantry.")
+        show(shopOn ? msg : msg + " " + String(localized: "Turn on Smart Shop in Settings → Modules to see it."), undo: {
+            if write({ try $0.restoring(pantry: snap) }) { show(String(localized: "Taken out of your pantry again.")) }
+        })
     }
 
     func deletePurchase(_ receipt: String) {
