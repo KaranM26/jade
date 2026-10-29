@@ -71,4 +71,23 @@ struct ResetDataTests {
         let p = (o["profiles"] as! [[String: Any]])[0]
         #expect(p["savings_extra"] as? Int == 0 && (p["enabled_modules"] as? [String]) == ["debt"])
     }
+
+    @Test("start fresh, keep my banks: data, past cycles and shop rules gone; the banks stay, set to fetch their history again")
+    func resetKeepingBanks() throws {
+        let db = try JadeDB(plaintext: JSONSerialization.data(withJSONObject: [
+            "profiles": [["id": "p", "income": 2600, "invest_goal": 300, "cycle_day": 15, "merchant_rules": ["billa": "shopping"]]],
+            "transactions": [["id": "a", "date": "2026-10-02", "amount": 20, "category": "other", "merchant": "X", "receipt_id": "r"]],
+            "receipt_lines": [["id": "l", "receipt_id": "r", "name": "Milch", "amount": 1.29, "category": "groceries"]],
+            "reconcile_declined": [["id": "d", "receipt_id": "r", "bank_id": "b"]],
+            "bank_connections": [["id": "b", "session_id": "s", "account_uid": "u", "last_synced": "2026-10-28T10:00:00Z"]],
+            "cycle_history": [["start": "2026-09-01"]]]))
+        let out = try db.resettingDataKeepingBanks()
+        #expect(out.transactions.isEmpty && out.receiptLines.isEmpty)
+        #expect(out.bankConnections.count == 1 && out.bankConnections[0].accountUID == "u" && out.bankConnections[0].lastSynced == nil)
+        let o = try JSONSerialization.jsonObject(with: out.plaintext) as! [String: Any]
+        #expect((o["cycle_history"] as! [Any]).isEmpty && (o["reconcile_declined"] as! [Any]).isEmpty)
+        #expect(out.profile?.merchantRules?.isEmpty ?? true && out.profile?.income == 2600 && out.profile?.cycleDay == 15)
+        // the plain reset also drops a receipt's lines now
+        #expect(try db.resettingData().receiptLines.isEmpty)
+    }
 }

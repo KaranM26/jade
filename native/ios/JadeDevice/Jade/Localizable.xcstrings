@@ -1015,6 +1015,16 @@
         }
       }
     },
+    "%@ speaks English and German.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ spricht Englisch und Deutsch."
+          }
+        }
+      }
+    },
     "%@ speaks English and German. Change it in iOS Settings → %@ → Language.": {
       "localizations": {
         "de": {
@@ -2338,6 +2348,16 @@
         }
       }
     },
+    "All your data and its key are deleted. If this phone has your only copy, it is gone for good. Save a backup first if you are not sure.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle deine Daten und ihr Schlüssel werden gelöscht. Ist dies deine einzige Kopie, ist sie für immer weg. Speichere zuerst ein Backup, wenn du unsicher bist."
+          }
+        }
+      }
+    },
     "Already have an account? **Sign in**": {
       "localizations": {
         "de": {
@@ -3449,6 +3469,16 @@
         }
       }
     },
+    "Close %@ and open it again to see it in the new language.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schließe %@ und öffne es wieder, um es in der neuen Sprache zu sehen."
+          }
+        }
+      }
+    },
     "Colour": {
       "localizations": {
         "de": {
@@ -4223,6 +4253,36 @@
         }
       }
     },
+    "Delete everything": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles löschen"
+          }
+        }
+      }
+    },
+    "Delete everything on this phone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles auf diesem Handy löschen"
+          }
+        }
+      }
+    },
+    "Delete everything on this phone?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles auf diesem Handy löschen?"
+          }
+        }
+      }
+    },
     "Delete purchase": {
       "localizations": {
         "de": {
@@ -4243,12 +4303,32 @@
         }
       }
     },
+    "Deletes every transaction and income, past cycles, your shop rules, your own categories and saved chats. Your banks stay connected and fetch your history again, as far back as each bank allows. Your budget stays. This cannot be undone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löscht alle Umsätze und Einnahmen, vergangene Zyklen, deine Geschäftsregeln, eigenen Kategorien und gespeicherten Chats. Deine Banken bleiben verbunden und laden deinen Verlauf neu, so weit jede Bank es erlaubt. Dein Budget bleibt. Das lässt sich nicht rückgängig machen."
+          }
+        }
+      }
+    },
     "Deletes every transaction and income, your own categories, connected banks and saved chats from this phone. Your budget, fixed costs and country stay. It cannot be undone — export a backup first if you are not sure.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Löscht alle Umsätze und Einnahmen, deine eigenen Kategorien, verbundene Banken und gespeicherte Chats von diesem Handy. Dein Budget, deine Fixkosten und dein Land bleiben. Das lässt sich nicht rückgängig machen — exportiere vorher ein Backup, wenn du dir nicht sicher bist."
+          }
+        }
+      }
+    },
+    "Deletes every transaction and income, your own categories, connected banks and saved chats. Your budget, fixed costs and country stay. This cannot be undone — save a backup first if you are not sure.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löscht alle Umsätze und Einnahmen, deine eigenen Kategorien, verbundenen Banken und gespeicherten Chats. Budget, Fixkosten und Land bleiben. Das lässt sich nicht rückgängig machen – speichere zuerst ein Backup, wenn du unsicher bist."
           }
         }
       }
@@ -4731,6 +4811,16 @@
           "stringUnit": {
             "state": "new",
             "value": "Everything from %1$@ — what is here and what comes later — moves the debt instead of counting as income or spending.%2$@"
+          }
+        }
+      }
+    },
+    "Everything is kept only on this phone, locked with a key that never leaves it — not on our servers, not in iCloud. A backup is a locked copy you can open on another phone with a password you choose. The spreadsheet is not locked: anyone you send it to can read it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles bleibt nur auf diesem Handy, verschlossen mit einem Schlüssel, der es nie verlässt – nicht auf unseren Servern, nicht in iCloud. Ein Backup ist eine verschlossene Kopie, die du mit einem selbst gewählten Passwort auf einem anderen Handy öffnen kannst. Die Tabelle ist nicht verschlossen: Wer sie bekommt, kann sie lesen."
           }
         }
       }
@@ -5649,6 +5739,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Backup importieren"
+          }
+        }
+      }
+    },
+    "Import a bank statement": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontoauszug importieren"
           }
         }
       }
@@ -7201,6 +7301,16 @@
         }
       }
     },
+    "No data on this phone yet.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Daten auf diesem Handy."
+          }
+        }
+      }
+    },
     "No debts tracked yet. Add money you owe - like a loan from family - to keep it visible and pay it down on purpose.": {
       "localizations": {
         "de": {
@@ -8351,6 +8461,16 @@
         }
       }
     },
+    "Phone's language": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprache des Handys"
+          }
+        }
+      }
+    },
     "Pick all that fit.": {
       "localizations": {
         "de": {
@@ -9223,6 +9343,16 @@
         }
       }
     },
+    "Restore from a backup": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus einem Backup wiederherstellen"
+          }
+        }
+      }
+    },
     "Results": {
       "localizations": {
         "de": {
@@ -9489,12 +9619,32 @@
         }
       }
     },
+    "Save a backup…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup speichern …"
+          }
+        }
+      }
+    },
     "Save anyway": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Trotzdem speichern"
+          }
+        }
+      }
+    },
+    "Save as a spreadsheet (CSV)…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Tabelle speichern (CSV) …"
           }
         }
       }
@@ -10430,12 +10580,72 @@
         }
       }
     },
+    "Start fresh": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu anfangen"
+          }
+        }
+      }
+    },
+    "Start fresh and keep your banks?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu anfangen und Banken behalten?"
+          }
+        }
+      }
+    },
+    "Start fresh and keep your budget?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu anfangen und Budget behalten?"
+          }
+        }
+      }
+    },
+    "Start fresh, keep my banks": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu anfangen, Banken behalten"
+          }
+        }
+      }
+    },
+    "Start fresh, keep my budget": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu anfangen, Budget behalten"
+          }
+        }
+      }
+    },
     "Start investing": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Mit dem Investieren beginnen"
+          }
+        }
+      }
+    },
+    "Start over": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu anfangen"
           }
         }
       }
@@ -12940,6 +13150,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dein Zyklus ist zu Ende"
+          }
+        }
+      }
+    },
+    "Your data": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Daten"
           }
         }
       }
