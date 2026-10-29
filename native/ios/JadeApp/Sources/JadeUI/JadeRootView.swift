@@ -713,6 +713,15 @@ public struct JadeRootView: View {
     /// The sample budget in memory (never on disk), then the app opens on it as on a store.
     func enterDemo() {
         do { try Demo.start() } catch { return }
+        #if DEBUG
+        // Flow 12: the demo receipt's card payment, €2 more (a tip) two days later — never auto-linked, so the purchase
+        // sheet offers "Link to a bank payment"
+        if ProcessInfo.processInfo.arguments.contains("-JadeDemoBankTip"), let db = (try? DeviceStore.load()) ?? nil,
+           let p = Purchases.collapse(db.transactions).first(where: { $0.parts > 1 })?.tx, let d = CalendarDay(iso: p.date) {
+            _ = try? DeviceStore.save(db.inserting(transactions: [NewTransaction(date: CalendarDay(serial: d.serial + 2).iso, merchant: "BILLA DANKT 1234 WIEN",
+                                                                               amount: p.amount + 2, category: "groceries", source: "bank", currency: "EUR")], incomes: [], userID: nil))
+        }
+        #endif
         tab = .overview
         reloadFromStore()
         ask.reload()
@@ -888,6 +897,8 @@ struct SettingsScreen: View {
     @State private var exporting = false
     /// H5: the web's "data only — keep my setup" reset.
     @State private var confirmingDataReset = false
+    /// "Start fresh, keep my banks": the same, but the connections stay and fetch their history again.
+    @State private var confirmingFreshStart = false
     @State private var csvFile: ShareFile?
 
     var body: some View {
@@ -922,27 +933,28 @@ struct SettingsScreen: View {
                 LanguageSection()
                 Section {
                     if hasStore {
-                        Button("Export a backup…") { exporting = true }
-                        Button("Export a readable copy (CSV)…") { csvFile = ((try? DeviceStore.load()) ?? nil).flatMap { ShareFile.write(Data(Backup.reviewCSV($0).utf8), name: Backup.fileName(.review)) }.map(ShareFile.init) }
-                        Button("Import a statement", action: onImport)
-                        Button("Replace with another backup", action: onReplace)
-                        Button("Clear my data, keep my setup", role: .destructive) { confirmingDataReset = true }
-                        Button("Remove data from this device", role: .destructive) { confirming = true }
+                        Button("Save a backup…") { exporting = true }
+                        Button("Save as a spreadsheet (CSV)…") { csvFile = ((try? DeviceStore.load()) ?? nil).flatMap { ShareFile.write(Data(Backup.reviewCSV($0).utf8), name: Backup.fileName(.review)) }.map(ShareFile.init) }
+                        Button("Import a bank statement", action: onImport)
+                        Button("Restore from a backup", action: onReplace)
                     } else {
-                        Text("No data on this device yet.").foregroundStyle(Jade.ink3)
+                        Text("No data on this phone yet.").foregroundStyle(Jade.ink3)
                     }
                 } header: {
-                    Text("Data")
+                    Text("Your data")
                 } footer: {
-                    if hasStore {
-                        Text("Your data exists only on this phone. A backup is sealed with a passphrase you choose and opens anywhere with it. The CSV is a plain, readable copy for a person: it is not encrypted.")
-                    }
+                    Text("Everything is kept only on this phone, locked with a key that never leaves it — not on our servers, not in iCloud. A backup is a locked copy you can open on another phone with a password you choose. The spreadsheet is not locked: anyone you send it to can read it.")
                 }
-                Section("About") {
-                    LabeledContent("Store", value: hasStore ? String(localized: "On this device, encrypted") : String(localized: "Empty"))
-                    LabeledContent("Key", value: String(localized: "Keychain, this device only"))
-                    Text("Nothing here is uploaded or backed up to iCloud. A connected bank sends transactions to this phone; they go nowhere else. Removing the data removes the key with it.")
-                        .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
+                if hasStore {
+                    Section {
+                        if !(((try? DeviceStore.load()) ?? nil)?.bankConnections.isEmpty ?? true) {
+                            Button("Start fresh, keep my banks", role: .destructive) { confirmingFreshStart = true }
+                        }
+                        Button("Start fresh, keep my budget", role: .destructive) { confirmingDataReset = true }
+                        Button("Delete everything on this phone", role: .destructive) { confirming = true }
+                    } header: {
+                        Text("Start over")
+                    }
                 }
                 // H1 `pageAbout`: the name, the line, and the two legal texts
                 Section {
@@ -956,17 +968,25 @@ struct SettingsScreen: View {
         }
         .jadeList()
         .navigationTitle("Settings")
-        .confirmationDialog("Remove all data from this device?", isPresented: $confirming, titleVisibility: .visible) {
-            Button("Remove", role: .destructive, action: onClear)
+        .confirmationDialog("Delete everything on this phone?", isPresented: $confirming, titleVisibility: .visible) {
+            Button("Delete everything", role: .destructive, action: onClear)
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("The encrypted store and its key are both deleted. If your only copy is here, it is gone. Export a portable backup first if you are not sure.")
+            Text("All your data and its key are deleted. If this phone has your only copy, it is gone for good. Save a backup first if you are not sure.")
         }
-        .confirmationDialog("Clear your data and keep your setup?", isPresented: $confirmingDataReset, titleVisibility: .visible) {
-            Button("Clear data", role: .destructive) { _ = write { try $0.resettingData() } }
+        .confirmationDialog("Start fresh and keep your budget?", isPresented: $confirmingDataReset, titleVisibility: .visible) {
+            Button("Start fresh", role: .destructive) { _ = write { try $0.resettingData() } }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Deletes every transaction and income, your own categories, connected banks and saved chats from this phone. Your budget, fixed costs and country stay. It cannot be undone — export a backup first if you are not sure.")
+            Text("Deletes every transaction and income, your own categories, connected banks and saved chats. Your budget, fixed costs and country stay. This cannot be undone — save a backup first if you are not sure.")
+        }
+        .confirmationDialog("Start fresh and keep your banks?", isPresented: $confirmingFreshStart, titleVisibility: .visible) {
+            Button("Start fresh", role: .destructive) {
+                if write({ try $0.resettingDataKeepingBanks() }) { Task { await bank.sync() } }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Deletes every transaction and income, past cycles, your shop rules, your own categories and saved chats. Your banks stay connected and fetch your history again, as far back as each bank allows. Your budget stays. This cannot be undone.")
         }
         .sheet(isPresented: $exporting) { NavigationStack { BackupExportSheet { exporting = false } } }
         .sheet(item: $csvFile) { f in ShareSheet(url: f.url) }

@@ -2,6 +2,20 @@
 
 _Last updated: 2026-10-29._
 
+> **▶ 2026-10-29 (night): DEPLOYED + ON KARAN'S PHONE + HIS FOUR FIXES — uncommitted on top of fb0a20c.** **`bank` edge
+> function DEPLOYED** (tx/booking/value dates). App installed on Karan's iPhone (`DEVELOPMENT_TEAM=6Q27455MMV`, personal
+> team). **Fixes:** (1) launch flash — the stored light/dark is set on the window before the first frame
+> (`WindowAppearanceHook` in `JadeLockGate`) and the launch screen is Jade's page colour (`LaunchBackground`), not
+> black/white; iOS draws the launch screen before any code runs, so it can only follow the PHONE's mode. (2) Language —
+> in-app picker (Phone's language / English / Deutsch) writing the app's `AppleLanguages`; applies on next open. (3) Data
+> copy rewritten in plain words; the About Store/Key rows are gone; resets moved to a "Start over" section. (4) "Start
+> fresh, keep my banks" (`resettingDataKeepingBanks`): clears data, past cycles and shop rules, keeps connections with
+> `last_synced` cleared, then syncs. Plain reset now also clears `receipt_lines` + `reconcile_declined` (was a leak).
+> 500 tests, l10n missing 0. **Not verified by eye:** the flash fix (needs Karan's phone), the purchase sheet's bank
+> section (debug flag `-JadeDemoBankTip` seeds it in the demo). **Possible bug:** on the simulator "Try it with sample
+> data" sometimes takes ~1 min or several taps before the demo shows, though the demo has started (logged) — not
+> chased. Still open: Settings toggle, extra-pay card, multi-file mapper on a simulator.
+>
 > **▶ 2026-10-29 (late): FLOW 12 RECEIPT LINES BUILT (steps 1–8) — native, branch `claude/verdict-and-import-refinement`,
 > UNCOMMITTED on top of 80b5efa.** 499 tests, iOS build green, l10n missing 0. **Committed earlier today, NOT in this log
 > until now:** 2aa594d receipt↔bank reconciliation for plain receipts (**needs `supabase functions deploy bank`** — it now

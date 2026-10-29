@@ -86,9 +86,22 @@ extension JadeDB {
     public func resettingData() throws -> JadeDB {
         try JadeDB(plaintext: StoreWrite.apply(to: plaintext) { o in
             for t in Self.resetTables { o[t] = [] }
-            o["chats"] = []; o["cycle_summary"] = []
+            // Flow 12: a receipt's lines and the "not the same purchase" answers belong to rows that are gone
+            o["chats"] = []; o["cycle_summary"] = []; o["receipt_lines"] = []; o["reconcile_declined"] = []
             var p = Self.table(o, "profiles")
             if !p.isEmpty { p[0]["savings_extra"] = 0; o["profiles"] = p }
+        })
+    }
+
+    /// "Start fresh, keep my banks" (Karan, 2026-10-29): everything `resettingData` clears, plus the past cycles and the
+    /// shop rules, so the numbers and the categorising start clean — but the bank connections stay, with `last_synced`
+    /// cleared so the next sync fetches their whole history again (as far back as each bank still allows).
+    public func resettingDataKeepingBanks() throws -> JadeDB {
+        let banks = Self.table(rawObject, "bank_connections").map { c -> [String: Any] in var c = c; c["last_synced"] = nil; return c }
+        return try JadeDB(plaintext: StoreWrite.apply(to: resettingData().plaintext) { o in
+            o["bank_connections"] = banks; o["cycle_history"] = []
+            var p = Self.table(o, "profiles")
+            if !p.isEmpty { p[0]["merchant_rules"] = [String: String](); o["profiles"] = p }
         })
     }
 }

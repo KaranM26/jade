@@ -149,6 +149,9 @@ public struct JadeLockGate<Content: View>: View {
         Group {
             if lock.everUnlocked { content() } else { LockScreen(lock: lock) }
         }
+        #if canImport(UIKit)
+        .background(WindowAppearanceHook())   // H2: the app's light/dark from the first frame, not after it becomes active
+        #endif
         .onChange(of: phase) { _, p in
             lock.phase(p)
             update()
