@@ -2,7 +2,7 @@
 
 _Last updated: 2026-10-29._
 
-> **▶ 2026-10-29 (late night): CARD BILLS + PANTRY BY HAND — committed, on Karan's phone.** A bank/statement row named
+> **▶ 2026-10-29 (late night): CARD BILLS + PANTRY BY HAND — MERGED TO MAIN (ff to c820782, not pushed), main build on Karan's phone.** A bank/statement row named
 > like a card bill (Kreditkartenabrechnung, Kartenabrechnung, Visa/Mastercard Abrechnung, credit card payment…) is never
 > counted — on every insert and once at launch; a row the user set to "Count" is never touched. Karan's €3480.50 Bank
 > Austria bill was counted (closed past cycles are NOT recomputed). "Sort them out" shows the bank text in full (3 lines).
