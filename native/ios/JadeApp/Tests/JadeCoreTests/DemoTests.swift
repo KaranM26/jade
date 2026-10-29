@@ -51,7 +51,9 @@ struct DemoTests {
 
     /// native diverges since 2026-10-27: the demo has one ATM withdrawal the web's demo lacks
     static func webLike(_ t: [String: Any]) -> [String: Any] {
-        var t = t; t["transactions"] = (t["transactions"] as! [[String: Any]]).filter { $0["merchant"] as? String != "Bankomat Behebung" }; return t
+        var t = t; t["transactions"] = (t["transactions"] as! [[String: Any]]).filter { $0["merchant"] as? String != "Bankomat Behebung" && $0["receipt_id"] == nil }
+        t["receipt_lines"] = nil   // native diverges since 2026-10-29: one canned BILLA receipt, split three ways (Flow 12)
+        return t
     }
     /// native diverges since 2026-10-27: the demo's holdings carry the listing currency the web never stored
     /// (VWCE in EUR, AAPL in USD, each with `currency_src: "listing"`; the web wrote the profile's EUR on both),

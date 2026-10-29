@@ -218,7 +218,18 @@ public enum Demo {
         // native diverges since 2026-10-27: one ATM withdrawal, last so no other id shifts (the web has none)
         let atm: [String: Any] = ["id": uid(), "user_id": u, "date": dayIn(0, 0), "merchant": "Bankomat Behebung", "amount": 100, "category": "cash",
                                   "oneoff": false, "source": "manual", "currency": "EUR", "external_id": NSNull(), "created_at": iso(dayIn(0, 0))]
-        return ["profiles": [profile], "transactions": tx + [atm], "incomes": incomes, "pantry_items": pantryItems, "custom_categories": [],
+        // native diverges since 2026-10-29 (Flow 12): one BILLA receipt split three ways, after the ATM row so no id shifts
+        let rid = uid(), rday = dayIn(0, max(0, daysIn - 3))
+        let receiptLines: [(String, Double, String)] = [("Milch 3,5% 1L", 1.29, "groceries"), ("Eier 10 Stk", 3.49, "groceries"), ("Brot", 2.20, "groceries"),
+                                                         ("Klopapier", 4.99, "household"), ("Spülmittel", 1.89, "household"), ("Wein", 6.99, "other"), ("Pfand", -0.25, "groceries")]
+        let receiptTx: [[String: Any]] = [("groceries", 6.73), ("household", 6.88), ("other", 6.99)].map { c, a in
+            ["id": uid(), "user_id": u, "date": rday, "merchant": "BILLA", "amount": a, "category": c, "oneoff": false, "source": "ocr",
+             "currency": "EUR", "external_id": NSNull(), "receipt_id": rid, "created_at": iso(rday)]
+        }
+        let receiptRows: [[String: Any]] = receiptLines.map { n, a, c in
+            ["id": uid(), "user_id": u, "receipt_id": rid, "name": n, "amount": a, "category": c, "created_at": iso(rday)]
+        }
+        return ["profiles": [profile], "transactions": tx + [atm] + receiptTx, "receipt_lines": receiptRows, "incomes": incomes, "pantry_items": pantryItems, "custom_categories": [],
                 "holdings": holdings, "bank_connections": banks, "subscription_overrides": [], "watchlist": watchlist,
                 "price_targets": targets, "debts": debts, "upcoming": upcoming, "pf_reviews": []]
     }

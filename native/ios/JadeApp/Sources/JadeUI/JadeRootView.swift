@@ -35,6 +35,8 @@ public struct JadeRootView: View {
     @State private var scanningReceipt = false
     // Flow 04
     @State private var picking: PickTarget?
+    /// Flow 12: the purchase sheet (a scanned receipt as one purchase), opened where a split row would have opened C5.
+    @State private var purchasing: PurchaseTarget?
     @State private var reviewing = false
     @State private var findEditing = false
     /// The web's REVIEW_DISMISSED_AT: the card stays away until the next import adds rows.
@@ -231,6 +233,19 @@ public struct JadeRootView: View {
                                      onCancel: { importingStatement = false; importFile = nil })
             }
         }
+        .sheet(item: $purchasing) { t in
+            NavigationStack {
+                PurchaseSheet(receiptID: t.id, revision: revision,
+                              onMove: { line, k in movePurchaseLine(t.id, line, to: k) },
+                              onDelete: { deletePurchase(t.id) },
+                              onLink: { bank in if write({ try $0.linkingByHand(receipt: t.id, bank: bank) }) { show(String(localized: "Counted once.")) } },
+                              onUnlink: { if write({ try $0.unlinking(receiptID: t.id) }) { show(String(localized: "Unlinked. Both are counted until you link them again.")) } },
+                              onClose: { purchasing = nil })
+            }
+            .overlay(alignment: .bottom) { bannerLayer(bottom: 24) }
+            .animation(.snappy, value: banner)
+            .presentationDetents([.medium, .large])
+        }
         .sheet(item: $picking) { t in
             NavigationStack {
                 CategoryPicker(target: t, categories: (try? DeviceStore.load())??.categoryKeys ?? Categories.builtIn,
@@ -255,7 +270,7 @@ public struct JadeRootView: View {
             NavigationStack {
                 FindEditScreen(revision: revision,
                                onSetCategory: { ids, k in
-                                   let keys = ((try? DeviceStore.load()) ?? nil)?.transactions.filter { ids.contains($0.id) && $0.amount > 0 }.map { Corrections.key($0.merchant) } ?? []
+                                   let keys = ((try? DeviceStore.load()) ?? nil)?.transactions.filter { ids.contains($0.id) && $0.amount > 0 && $0.receiptID == nil }.map { Corrections.key($0.merchant) } ?? []
                                    if write({ try $0.settingCategory(rows: ids, to: k) }) {
                                        contribute(Set(keys).map { ($0, k) })
                                        show("Set \(ids.count) expense\(ids.count == 1 ? "" : "s") to \(Categories.label(k)) (remembered).")
@@ -386,6 +401,35 @@ public struct JadeRootView: View {
         }
     }
 
+    /// A row was tapped (Overview Recent, History, search): a split purchase opens its sheet, anything else the C5 control.
+    func correct(_ tx: JadeCore.Transaction) {
+        if let r = tx.receiptID { purchasing = PurchaseTarget(id: r); return }
+        picking = PickTarget(key: Corrections.key(tx.merchant), label: tx.merchant.isEmpty ? String(localized: "Unknown") : tx.merchant, current: tx.category, txID: tx.id)
+    }
+
+    /// Flow 12: one line to another category. The purchase's category rows are rewritten in the same write; Undo puts the
+    /// receipt's rows and lines back exactly as they were.
+    func movePurchaseLine(_ receipt: String, _ line: String, to category: String) {
+        guard let fresh = try? DeviceStore.load() else { return }
+        let snap = fresh.snapshot(ofPurchase: receipt)
+        if write({ try $0.moving(line: line, to: category) }) {
+            show(String(localized: "Moved to \(Categories.label(category))."), undo: {
+                if write({ try $0.restoring(purchase: snap) }) { show(String(localized: "Put the line back.")) }
+            })
+        }
+    }
+
+    func deletePurchase(_ receipt: String) {
+        guard let fresh = try? DeviceStore.load() else { return }
+        let snap = fresh.snapshot(ofPurchase: receipt)
+        if write({ try $0.deleting(purchase: receipt) }) {
+            purchasing = nil
+            show(String(localized: "Purchase deleted."), undo: {
+                if write({ try $0.restoring(purchase: snap).applyingReconciliation() }) { show(String(localized: "Purchase restored.")) }
+            })
+        }
+    }
+
     /// Flow 12: the purchase sheet's "counted once" line and its Unlink, for a receipt or the bank row it absorbed.
     func settlement(for t: PickTarget) -> (line: String, onUnlink: () -> Void)? {
         guard let id = t.txID, let db = (try? DeviceStore.load()) ?? nil, let s = db.settlement(of: id) else { return nil }
@@ -393,6 +437,8 @@ public struct JadeRootView: View {
         switch s {
         case .receipt(let booked): line = String(localized: "Paid by card, booked \(DayText.short(booked)) · counted once")
         case .bank(let m): line = String(localized: "Counted in your \(m) receipt")
+        case .copyOfBank: line = String(localized: "Also in your bank sync · counted once")
+        case .alsoImported: line = String(localized: "Also in a statement you imported · counted once")
         }
         return (line, { picking = nil; write { try $0.unlinking(receiptID: id).unlinking(bankIDs: [id]) }; show(String(localized: "Unlinked. Both are counted until you link them again.")) })
     }
@@ -741,7 +787,7 @@ public struct JadeRootView: View {
                                    }
                                },
                                onCorrect: { tx in
-                                   picking = PickTarget(key: Corrections.key(tx.merchant), label: tx.merchant.isEmpty ? String(localized: "Unknown") : tx.merchant, current: tx.category, txID: tx.id)
+                                   correct(tx)
                                },
                                onSeeAll: { go("history") },
                                treat: treat, onDismissTreat: { treat = nil },
@@ -774,7 +820,7 @@ public struct JadeRootView: View {
                     asking = true
                     Task { await ask.ask(q) }
                 }, onCorrect: { tx in
-                    picking = PickTarget(key: Corrections.key(tx.merchant), label: tx.merchant.isEmpty ? String(localized: "Unknown") : tx.merchant, current: tx.category, txID: tx.id)
+                    correct(tx)
                 }, onFindEdit: { findEditing = true })
             default:
                 NotBuiltYet(tab: t)

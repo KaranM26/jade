@@ -133,19 +133,22 @@ public struct Classifier: Sendable {
                         "otto", "zum wohl", "pho", "döner", "burgerista", "heuriger", "beisl",
                         "bäckerei", "leburger", "five guys", "gelateria", "imbiss", "mouse cafe",
                         "sky garden", "restaurant"]),
-        ("groceries", ["billa", "spar", "hofer", "bipa", "aldi", "lidl", "asia supermarkt", "merkur",
+        ("groceries", ["billa", "spar", "hofer", "aldi", "lidl", "asia supermarkt", "merkur",
                        "penny", "rewe", "interspar", "bio-markt", "bio markt"]),
         ("subscriptions", ["claude.ai", "proton", "linkedin", "netflix", "spotify", "apple.com",
                            "google play", "amazon prime", "adobe", "chatgpt", "openai", "dazn", "hbo",
                            "disney", "icloud", "playpadel"]),
-        ("shopping", ["amazon", "c&a", "zara", "h&m", "ikea", "manner", "müller", "douglas", "uniqlo",
-                      "primark", "cos", "arket", "mango", "& other stories", "dm", "lush"]),
+        ("shopping", ["amazon", "c&a", "zara", "h&m", "ikea", "manner", "douglas", "uniqlo",
+                      "primark", "cos", "arket", "mango", "& other stories", "lush"]),
         ("travel", ["öbb", "wiener linien", "airline", "airbnb", "booking.com", "flixbus", "westbahn",
                     "ryanair", "easyjet", "regiojet", "nextbike"]),
         ("fitness", ["yoga", "gym", "fitness", "sport", "padel", "crossfit"]),
         ("gambling", ["bet", "betting", "casino", "poker", "wett", "tipico"]),
         ("gaming", ["steam", "playstation", "xbox", "nintendo", "game purchase", "epic"]),
         ("gifting", ["gift", "geschenk", "treatwell", "flowers"]),
+        // native diverges since 2026-10-29: Household is a built-in (Flow 12). The drugstore chains (dm, Bipa, Müller, Rossmann)
+        // moved here from shopping/groceries; the web files dm and Müller under shopping and Bipa under groceries.
+        ("household", ["dm", "bipa", "müller", "rossmann", "drogerie", "haushalt", "putzmittel", "waschmittel", "reinigung"]),
     ]
 
     /// Merchant Category Codes — the standard code banks attach to every card

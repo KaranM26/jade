@@ -48,7 +48,7 @@ public enum StatementImport {
         // 2) email
         s = replace(s, #"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"#) { _ in c["email"]! += 1; return "[EMAIL]" }
         // 3) IBAN, spaced or not, with the short tail for lengths that do not divide by four
-        s = replace(s, #"\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{3,4}){2,8}(?:\s?[A-Z0-9]{1,2})?\b"#) { _ in c["iban"]! += 1; return "[IBAN]" }
+        s = replace(s, #"\b[A-Z]{2}\d{2}(?:[ \t]?[A-Z0-9]{3,4}){2,8}(?:[ \t]?[A-Z0-9]{1,2})?\b"#) { _ in c["iban"]! += 1; return "[IBAN]" }
         // 4) card numbers, plain or masked; a run with no digit at all is left alone
         s = replace(s, #"\b[\dXx*]{4}[ -]?[\dXx*]{4}[ -]?[\dXx*]{4}[ -]?[\dXx*]{4}\b"#) { m in
             guard m[0].contains(where: \.isNumber) else { return nil }
@@ -400,6 +400,7 @@ public enum StatementImport {
         // a credit already in: an income row, or money back filed as a negative transaction
         let knownCredit = Set(db.incomes.map { Classifier.dupKey(date: $0.date, amount: $0.amount, merchant: $0.label ?? "") }
                               + db.transactions.filter { $0.amount < 0 }.map { Classifier.dupKey(date: $0.date, amount: $0.amount, merchant: $0.merchant) })
+        let twins = Reconcile.TwinIndex(db)   // Flow 12: a payment bank sync already brought in under its own wording
         let holder = db.holderName
         let classifier = BankSync.classifier(for: db)
         let base = FX.base(db.profile?.currency)
@@ -451,6 +452,7 @@ public enum StatementImport {
                 seen.insert(key)
                 let cc = c.amountCurrency ?? cell(r, c.currency).trimmingCharacters(in: .whitespaces).uppercased()
                 let cur = cc.range(of: "^[A-Z]{3}$", options: .regularExpression) != nil && cc != base ? cc : nil
+                if !income, !inStore, twins.contains(date: d, amount: abs(v), merchant: merchant, currency: cur ?? base) { inStore = true }
                 if let cur, !inStore {
                     // a foreign row imported before is stored converted: match it by its original amount (expenses, money back)
                     // or, for income, by the converted amount within 3%

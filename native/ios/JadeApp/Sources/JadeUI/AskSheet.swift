@@ -163,7 +163,7 @@ private struct EmptyStateView: View {
 
 private struct SearchResults: View {
     let query: String
-    let rows: [JadeCore.Transaction]
+    let rows: [PurchaseRow]
     let currency: String
     let onAsk: () -> Void
     let onBack: () -> Void
@@ -176,14 +176,15 @@ private struct SearchResults: View {
                 Button("Clear", action: onBack).font(.jade(size: 13))
             }
             if !rows.isEmpty {
-                let total = rows.reduce(0) { $0 + $1.amount }
+                let total = rows.reduce(0) { $0 + $1.tx.amount }
                 Text("Total \(currency)\(JSNumber.toFixed(total, 2))").font(.jade(size: 13)).foregroundStyle(Jade.ink2)
             }
-            ForEach(rows.prefix(200), id: \.id) { t in
+            ForEach(rows.prefix(200), id: \.tx.id) { r in
+                let t = r.tx
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(t.merchant).font(.jade(size: 14)).foregroundStyle(Jade.ink).lineLimit(1)
-                        Text("\(DayText.short(t.date)) · \(Categories.label(t.category))").font(.jade(size: 12)).foregroundStyle(Jade.ink3)
+                        Text("\(DayText.short(t.date)) · \(r.parts > 1 ? String(localized: "\(r.parts) categories") : Categories.label(t.category))").font(.jade(size: 12)).foregroundStyle(Jade.ink3)
                     }
                     Spacer()
                     Text("\(currency)\(JSNumber.toFixed(t.amount, 2))").font(.jade(size: 14).monospacedDigit()).foregroundStyle(Jade.ink)

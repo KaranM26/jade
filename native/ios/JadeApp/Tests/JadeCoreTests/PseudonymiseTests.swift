@@ -183,4 +183,123 @@ struct PseudonymiseTests {
         #expect(!PseudoStub.bodies("suggest-treat")[0].contains("Anna Huber"))
         #expect(String(data: out, encoding: .utf8)?.contains("Coffee with Anna Huber") == true)
     }
+
+    // MARK: leak hunt (the verifier's cases, 80b5efa) — a rich store, every call, no name in any body
+
+    static func richDB() throws -> JadeDB {
+        try JadeDB(plaintext: Data(#"""
+        {"profiles":[{"id":"p","income":2600,"invest_goal":0,"cycle_day":1,"currency":"EUR","display_name":"Karan Mody",
+          "fixed_expenses":[{"label":"Miete an Hans Müller","amount":700}],"merchant_rules":{"billa":"groceries","hofer":"groceries","dm":"personal","anker":"other","spar":"groceries","thalia":"shopping","hervis":"shopping","hans im glück":"eating_out","annahof":"eating_out","pizza mari":"eating_out"}}],
+         "transactions":[{"id":"t1","date":"2026-10-03","merchant":"BILLA 1234","amount":20,"category":"groceries"},
+                         {"id":"t2","date":"2026-10-04","merchant":"Müller","amount":9,"category":"other"},
+                         {"id":"t3","date":"2026-10-05","merchant":"Annahof Café","amount":6,"category":"other"},
+                         {"id":"t4","date":"2026-10-05","merchant":"Hofer","amount":6,"category":"other"},
+                         {"id":"t5","date":"2026-10-05","merchant":"dm","amount":6,"category":"other"},
+                         {"id":"t6","date":"2026-10-05","merchant":"Anker","amount":6,"category":"other"},
+                         {"id":"t7","date":"2026-10-05","merchant":"Spar","amount":6,"category":"other"},
+                         {"id":"t8","date":"2026-10-05","merchant":"Thalia","amount":6,"category":"other"},
+                         {"id":"t9","date":"2026-10-05","merchant":"Hervis","amount":6,"category":"other"},
+                         {"id":"t10","date":"2026-10-05","merchant":"Hans im Glück","amount":6,"category":"other"},
+                         {"id":"t11","date":"2026-10-05","merchant":"Pizza Mari","amount":6,"category":"other"},
+                         {"id":"t12","date":"2026-10-06","merchant":"Überweisung an Anna Huber IBAN AT61 1904 3002 3457 3201","amount":30,"category":"other"},
+                         {"id":"t13","date":"2026-10-07","merchant":"LUKAS STEINER","amount":-25,"kind":"repaid","category":"other"},
+                         {"id":"t14","date":"2026-10-08","merchant":"Zahlung an Jürgen Weiß","amount":15,"category":"other"},
+                         {"id":"t15","date":"2026-10-09","merchant":"Eva Maria Kiosk","amount":3,"category":"other"}],
+         "incomes":[{"id":"i1","date":"2026-10-02","amount":50,"label":"Maria Gruber-Novak","kind":"transfer"},
+                    {"id":"i2","date":"2026-10-06","amount":75,"label":"Jürgen Weiß"},
+                    {"id":"i3","date":"2026-10-06","amount":900,"label":"Muster GmbH"}],
+         "debts":[{"id":"d1","label":"Anna Huber","principal":300,"balance":200},{"id":"d2","label":"Papa","principal":100,"balance":100}]}
+        """#.utf8))
+    }
+    static let needles = ["karan", "mody", "anna", "huber", "papa", "lukas", "steiner", "maria", "gruber", "novak", "jurgen", "weiss", "hans", "petra", "at61", "3457", "1904"]
+    static func leaks(_ body: String) -> [String] {
+        let f = body.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+        return needles.filter { f.range(of: "(?<![\\p{L}\\p{N}])" + NSRegularExpression.escapedPattern(for: $0) + "(?![\\p{L}\\p{N}])", options: .regularExpression) != nil }
+    }
+    static let q = "Did I pay back anna? And what about Jürgen Weiß, Karan Mody and my dad Papa; Überweisung an Anna Huber IBAN AT61 1904 3002 3457 3201 and Maria Gruber-Novak sent money, Kassier: Petra"
+    static let hist = [AskAPI.Turn(role: "user", text: "Mody here, I owe Lukas Steiner"), AskAPI.Turn(role: "ai", text: "OK Karan")]
+    func noLeak(_ fn: String) throws {
+        let b = PseudoStub.bodies(fn); #expect(!b.isEmpty)
+        for x in b { let y = x.replacingOccurrences(of: "Hans im Glück", with: "–").replacingOccurrences(of: "Eva Maria Kiosk", with: "–"); #expect(Self.leaks(y).isEmpty, "\(fn) leaks \(Self.leaks(y)): \(x)") }   // the restaurant is a merchant
+    }
+
+    @Test("leak hunt: ask with a store, ask without one (the concierge), cycle check", .enabled(if: PseudonymiseTests.taggerWorks, "no personal-name tagger on this host"))
+    func leakAsk() async throws {
+        let db = try Self.richDB()
+        let ctx = (AskContext.build(db: db, today: CalendarDay(year: 2026, month: 10, day: 20)) ?? "") + "\nDebts: Anna Huber 200, Papa 100. Rent: Miete an Hans Müller"
+        PseudoStub.reset { _ in Data(#"{"text":"ok"}"#.utf8) }; _ = try await AskAPI(client: Self.client()).ask(question: Self.q, history: Self.hist, context: ctx, db: db); try noLeak("ask-finly")
+        PseudoStub.reset { _ in Data(#"{"text":"ok"}"#.utf8) }; _ = try await AskAPI(client: Self.client()).ask(question: CycleSummary.question, history: [], context: ctx, kind: "cycle_check", db: db); try noLeak("ask-finly")
+        // F1: no db at all — the context and the typed situation are scanned
+        PseudoStub.reset { _ in Data(#"{"text":"ok"}"#.utf8) }
+        _ = try await AskAPI(client: Self.client()).ask(question: "reflect", history: [], context: "New user onboarding. They said: I owe Lukas Steiner and Petra Kowalski money and Papa helps.", extra: ["I owe Lukas Steiner and Petra Kowalski money and Papa helps."])
+        let b = try #require(PseudoStub.bodies("ask-finly").first)
+        #expect(!b.contains("Lukas") && !b.contains("Steiner") && !b.contains("Petra"), "\(b)")
+    }
+
+    @Test("leak hunt: categorize, statement (raw and pre-redacted), receipt, treat", .enabled(if: PseudonymiseTests.taggerWorks, "no personal-name tagger on this host"))
+    func leakRest() async throws {
+        let db = try Self.richDB()
+        PseudoStub.reset { _ in Data(#"{"results":[]}"#.utf8) }
+        _ = try await Categorize.run(db: db, client: Self.client()); try noLeak("categorize")
+        let cb = PseudoStub.bodies("categorize").joined()
+        #expect(cb.contains("Muster GmbH") && cb.contains("Müller"))   // a company and a drugstore stay
+        let text = "Kontoinhaber: KARAN MODY\nIBAN AT61 1904 3002 3457 3201\n03.10. Überweisung an Anna Huber -30,00\n04.10. Zahlung Jürgen Weiß -15,00\n05.10. LUKAS STEINER +25,00\n06.10. SEPA Maria Gruber-Novak +50,00\n07.10. BILLA 1234 -20,00 Papa"
+        PseudoStub.reset { _ in Data(#"{"transactions":[{"date":"2026-10-01","merchant":"[Person 1]","amount":5,"direction":"out"}]}"#.utf8) }
+        _ = try await StatementImport.parse(texts: [text], country: "AT", client: Self.client(), db: db); try noLeak("parse-statement")
+        PseudoStub.reset { _ in Data(#"{"transactions":[{"date":"2026-10-01","merchant":"x","amount":5,"direction":"out"}]}"#.utf8) }
+        _ = try await StatementImport.parse(texts: [StatementImport.redact(text, holder: "Karan Mody").text], country: "AT", client: Self.client(), db: db); try noLeak("parse-statement")
+        PseudoStub.reset { _ in Data(#"{"items":[{"name":"Milk","price":1.2}]}"#.utf8) }
+        _ = try await ReceiptItems.fetch(raw: "BILLA Filiale 12\nMilch 1,20\nKassier: Petra\nKarte ****4821 KARAN MODY\nAnna Huber Bonus", holder: "Karan Mody", currency: "EUR", categories: ["groceries"], client: Self.client(), db: db); try noLeak("parse-receipt")
+        PseudoStub.reset()
+        let ask = Treat.Ask(surplus: 100, cap: 10, merchants: [.init(merchant: "Überweisung an Anna Huber", category: "other"), .init(merchant: "Pizza Mari", category: "eating_out"), .init(merchant: "Kassier Petra", category: "other")])
+        _ = try await Self.client().invoke("suggest-treat", body: ask.body, masking: Mask(db: db, extra: ask.merchants.map(\.merchant))); try noLeak("suggest-treat")
+        #expect(PseudoStub.bodies("suggest-treat").joined().contains("Pizza Mari"))
+    }
+
+    @Test("over-masking: merchants, brands, categories and banking words survive; phrases are checked whole", .enabled(if: PseudonymiseTests.taggerWorks, "no personal-name tagger on this host"))
+    func overMask() throws {
+        let m = Mask(db: try Self.richDB(), extra: [Self.q, "Miete an Hans Müller", "Hofer BILLA dm Anker Spar Thalia Hervis Hans im Glück Annahof Café Pizza Mari Eva Maria Kiosk Müller Miete Zahlung Überweisung Gehalt Kassier Kassa Bon Summe"])
+        for s in ["Müller", "BILLA", "Hofer", "dm", "Anker", "Spar", "Thalia", "Hervis", "Hans im Glück", "Annahof Café", "Pizza Mari", "Eva Maria Kiosk", "groceries", "Eating out", "Fixed costs",
+                  "Miete", "Zahlung", "Überweisung", "Gehalt", "Rechnung", "Kassa", "Bon", "Summe", "Lastschrift", "Dauerauftrag"] { #expect(m.mask(s) == s, "\(s) -> \(m.mask(s))") }
+        let hm = m.mask("Hans Müller and Hans im Glück"); #expect(hm.hasSuffix(" and Hans im Glück") && !hm.hasPrefix("Hans"), "\(hm)")
+        #expect(m.mask("Muster GmbH") == "Muster GmbH")
+    }
+
+    @Test("one person, one placeholder; a name span never swallows its neighbours")
+    func spans() throws {
+        let m = Mask(db: try Self.richDB(), extra: ["Karan Mody Petra Kowalski", "Jürgen Weiß ist da"])
+        let s = m.mask("Karan Mody Petra Kowalski, Petra and Mody")
+        #expect(s.hasPrefix("[You] ") && s.contains(", [Person 1] and [You]") || s.contains("[Person"), "\(s)")
+        #expect(!s.contains("Petra") && !s.contains("Mody"))
+        #expect(m.mask("Jürgen Weiß ist da") == m.mask("Jürgen Weiß ist da") && !m.mask("Jürgen Weiß ist da").contains("Weiß"))
+    }
+
+    @Test("senders: money-in names are people unless a company or a brand; placeholders are not re-masked")
+    func senders() throws {
+        let m = Mask(db: nil, senders: ["Karl Mustermann", "Muster GmbH", "PayPal", "Finanzamt Wien", "Gehalt"])
+        #expect(m.mask("Karl Mustermann paid, Muster GmbH, PayPal, Finanzamt Wien, Gehalt") == "[Person 1] paid, Muster GmbH, PayPal, Finanzamt Wien, Gehalt")
+        #expect(m.mask("[Person 1] and Karl Mustermann") == "[Person 1] and [Person 1]")
+    }
+
+    @Test("IBAN pattern does not run across a line break")
+    func ibanLines() {
+        let t = "Ref AT61\n1904 3002 text\nIBAN AT61 1904 3002 3457 3201"
+        #expect(Mask(db: nil).mask(t).contains("1904 3002 text"))
+        #expect(StatementImport.redact(t, holder: "").text.contains("1904 3002 text"))
+        #expect(!Mask(db: nil).mask(t).contains("3457"))
+    }
+
+    @Test("a name with a quote or a backslash still yields a parseable action")
+    func quotedName() throws {
+        let d = try JadeDB(plaintext: Data(#"{"profiles":[{"id":"p","income":1,"invest_goal":0,"cycle_day":1}],"transactions":[],"incomes":[],"debts":[{"id":"d","label":"Anna \"Annie\" Huber","principal":1,"balance":1},{"id":"e","label":"Back\\slash Ben","principal":1,"balance":1}]}"#.utf8))
+        let m = Mask(db: d, extra: ["Anna \"Annie\" Huber", "Back\\slash Ben"])
+        #expect(m.mask("Anna \"Annie\" Huber") == "[Person 1]")
+        for (p, name) in [("[Person 1]", "Anna \"Annie\" Huber"), ("[Person 2]", "Back\\slash Ben")] {
+            let reply = "x \(p) y\n```json\n{\"action\":\"recategorize_merchant\",\"merchant\":\"\(p)\",\"category\":\"groceries\"}\n```"
+            let body = "{\"text\":" + String(data: try JSONSerialization.data(withJSONObject: reply, options: [.fragmentsAllowed]), encoding: .utf8)! + "}"
+            let t = try #require((try JSONSerialization.jsonObject(with: m.unmask(data: Data(body.utf8))) as? [String: Any])?["text"] as? String)
+            #expect(t.hasPrefix("x \(name) y"))   // prose is plain
+            if case .recategorize(let merchant, _)? = AIAction.parse(t, currency: "€") { #expect(merchant == name) } else { Issue.record("action dropped for \(name)") }
+        }
+    }
 }

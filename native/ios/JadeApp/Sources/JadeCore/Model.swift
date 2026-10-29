@@ -96,13 +96,15 @@ public struct Transaction: Codable, Sendable, Equatable {
     /// Flow 12: the bank's transaction date (when the bank gives one) and booking date, kept beside the display `date`.
     public var txDate: String?
     public var bookedDate: String?
-    /// Flow 12: set on a bank/import row that a scanned receipt now counts instead (`id` of the receipt row); the row is also `excluded`.
+    /// Flow 12: set on a bank/import row that a scanned receipt now counts instead (the purchase's `receipt_id`, or a plain receipt row's `id`); the row is also `excluded`.
     public var settledBy: String?
+    /// Flow 12: rows sharing one are ONE purchase (a scanned receipt split by category); `amount` is that category's share.
+    public var receiptID: String?
 
     enum CodingKeys: String, CodingKey {
         case id, date, amount, category, merchant, excluded, source, currency, kind
         case externalID = "external_id", debtLinked = "debt_linked", treatOk = "treat_ok"
-        case txDate = "tx_date", bookedDate = "booked_date", settledBy = "settled_by"
+        case txDate = "tx_date", bookedDate = "booked_date", settledBy = "settled_by", receiptID = "receipt_id"
     }
 
     public init(id: String, date: String, amount: Double, category: String,
@@ -196,14 +198,17 @@ public struct NewTransaction: Codable, Sendable, Equatable {
     public var kind: String?
     public var txDate: String?
     public var bookedDate: String?
+    /// Flow 12: the purchase this row is one category of (see `Transaction.receiptID`).
+    public var receiptID: String?
     enum CodingKeys: String, CodingKey {
         case date, merchant, amount, category, source, currency
-        case externalID = "external_id", txDate = "tx_date", bookedDate = "booked_date"
+        case externalID = "external_id", txDate = "tx_date", bookedDate = "booked_date", receiptID = "receipt_id"
         case excluded, kind
     }
     public init(date: String, merchant: String, amount: Double, category: String,
                 source: String = "bank", currency: String? = nil, externalID: String? = nil,
-                excluded: Bool? = nil, kind: String? = nil, txDate: String? = nil, bookedDate: String? = nil) {
+                excluded: Bool? = nil, kind: String? = nil, txDate: String? = nil, bookedDate: String? = nil, receiptID: String? = nil) {
+        self.receiptID = receiptID
         self.date = date; self.merchant = merchant; self.amount = amount; self.category = category
         self.source = source; self.currency = currency; self.externalID = externalID; self.excluded = excluded; self.kind = kind
         self.txDate = txDate; self.bookedDate = bookedDate
@@ -241,10 +246,11 @@ public struct NewIncome: Codable, Sendable, Equatable {
 /// (`catKeys` in hero_vectors.json), because a copy that drifts produces a total
 /// that is wrong without any single scenario necessarily noticing.
 public enum Categories {
-    // cash got its own chart colour in the moss re-tune (2026-10-28, JadePalette.categoryColors)
+    // cash got its own chart colour in the moss re-tune (2026-10-28, JadePalette.categoryColors);
+    // household is native-only (2026-10-29, Flow 12: a receipt's toiletries and cleaning are not food)
     public static let builtIn: [String] = [
         "eating_out", "groceries", "subscriptions", "shopping", "travel",
-        "fitness", "gambling", "gaming", "gifting", "cash", "other",
+        "fitness", "gambling", "gaming", "gifting", "household", "cash", "other",
     ]
     public static let fixedCostsKey = "fixed_costs"
 }

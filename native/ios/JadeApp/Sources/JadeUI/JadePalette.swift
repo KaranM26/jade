@@ -125,6 +125,8 @@ extension Jade {
         "gambling": dyn(light: 0xA88A1E, dark: 0xD8BE4A), "gaming": dyn(light: 0x4A5A9A, dark: 0x95A3DA),
         "gifting": dyn(light: 0x9A3F63, dark: 0xD07A9C), "other": dyn(light: 0x8F8676, dark: 0xA89C88),
         "fixed_costs": dyn(light: 0x50606E, dark: 0x8396AE), "cash": dyn(light: 0x6E6A2C, dark: 0xB4AE5E),
+        // household (2026-10-29): clover green; light 4.79:1 / dark 5.76:1 on surface, nearest category 15.9 / 18.0 ΔE76 (groceries)
+        "household": dyn(light: 0x3F7A4E, dark: 0x7FBF8A),
     ]
     /// A custom category, or the merged "Smaller categories" slice (nil).
     static let otherCategory = dyn(light: 0x7D8A6E, dark: 0x9AA68A)

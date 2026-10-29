@@ -175,9 +175,9 @@ struct OnboardingFlow: View {
         guard let cloud, !thinking else { return }
         thinking = true
         defer { thinking = false }
-        let ctx = Concierge.context(d, cur: cur), fallback = Concierge.fallback(d)
+        let ctx = Concierge.context(d, cur: cur), fallback = Concierge.fallback(d), said = Concierge.said(d)
         let reply: String? = await withTaskGroup(of: String?.self) { g in
-            g.addTask { try? await AskAPI(client: cloud).ask(question: Concierge.question, history: [], context: ctx) }
+            g.addTask { try? await AskAPI(client: cloud).ask(question: Concierge.question, history: [], context: ctx, extra: [said]) }
             g.addTask { try? await Task.sleep(for: .seconds(Concierge.timeout)); return nil }
             let first = await g.next() ?? nil
             g.cancelAll()

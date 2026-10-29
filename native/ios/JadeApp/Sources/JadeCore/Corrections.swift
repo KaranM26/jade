@@ -88,7 +88,8 @@ public enum Corrections {
     }
 
     public static func unplaced(_ transactions: [Transaction], bounds: CycleBounds, cycleSpend: Double) -> Unplaced {
-        let rows = transactions.filter { $0.excluded != true && bounds.contains(iso: $0.date) && isUnplaced($0.category) }
+        // Flow 12: a split receipt's rows are a line's category, not the shop's; they are fixed in the purchase sheet, not here
+        let rows = transactions.filter { $0.excluded != true && $0.receiptID == nil && bounds.contains(iso: $0.date) && isUnplaced($0.category) }
         let amount = rows.reduce(0) { $0 + abs($1.amount) }
         var order: [String] = [], groups: [String: (label: String, count: Int, total: Double)] = [:]
         for t in rows {
@@ -115,14 +116,15 @@ extension JadeDB {
 
     public func merchantSnapshot(key: String, label: String) -> Corrections.Snapshot {
         Corrections.Snapshot(key: key, label: label, prevRule: merchantRulesRaw[key] as? String,
-                             categories: Dictionary(uniqueKeysWithValues: transactions.filter { Corrections.key($0.merchant) == key }.map { ($0.id, $0.category) }))
+                             categories: Dictionary(uniqueKeysWithValues: transactions.filter { Corrections.key($0.merchant) == key && $0.receiptID == nil }.map { ($0.id, $0.category) }))   // Flow 12: never a split row
     }
 
     /// `setMerchantCategory`: every row from the merchant, plus the rule for future imports.
+    /// Flow 12: a row with a `receipt_id` is a line's share of a purchase, never the shop's category — left alone.
     public func settingMerchantCategory(key: String, to category: String) throws -> JadeDB {
         try edit { o in
             var tx = Self.table(o, "transactions")
-            for i in tx.indices where Corrections.key(tx[i]["merchant"] as? String) == key { tx[i]["category"] = category }
+            for i in tx.indices where Corrections.key(tx[i]["merchant"] as? String) == key && tx[i]["receipt_id"] == nil { tx[i]["category"] = category }
             o["transactions"] = tx
             Self.setRule(&o, key, category)
         }
@@ -162,7 +164,7 @@ extension JadeDB {
     public func settingCategory(rows ids: Set<String>, to category: String) throws -> JadeDB {
         try edit { o in
             var tx = Self.table(o, "transactions")
-            for i in tx.indices where ids.contains(tx[i]["id"] as? String ?? "") {
+            for i in tx.indices where ids.contains(tx[i]["id"] as? String ?? "") && tx[i]["receipt_id"] == nil {   // Flow 12: never a split row, never a rule from one
                 tx[i]["category"] = category
                 let k = Classifier.cleanMerchant(tx[i]["merchant"] as? String ?? "")
                 if !k.isEmpty { Self.setRule(&o, k, category) }
@@ -174,9 +176,10 @@ extension JadeDB {
     /// `manageBulkExclude`: the picked rows (expenses and income). A merchant-wide rule is
     /// learned ONLY when every row of that merchant was picked — excluding one refund must
     /// not exclude a whole shop forever. Returns how many debt-linked money-in rows were left alone.
-    public func settingExcluded(rows ids: Set<String>, _ on: Bool) throws -> (db: JadeDB, skipped: Int) {
+    public func settingExcluded(rows picked: Set<String>, _ on: Bool) throws -> (db: JadeDB, skipped: Int) {
         var skipped = 0
         let db = try edit { o in
+            let ids = Self.expandingReceipts(picked, in: o)   // Flow 12: "don't count" / "count" act on every row of a purchase
             if !on { Self.unlinkRows(&o, ids, decline: true) }   // Flow 12: Count on a settled bank row unlinks first
             var picked: [String: Int] = [:]
             for (table, name) in [("transactions", "merchant"), ("incomes", "label")] {
@@ -218,6 +221,12 @@ extension JadeDB {
 
     private func edit(_ f: (inout [String: Any]) throws -> Void) throws -> JadeDB {
         try JadeDB(plaintext: try StoreWrite.apply(to: plaintext, f))
+    }
+    /// Every row id of the receipts any of `ids` belongs to, plus `ids` themselves.
+    static func expandingReceipts(_ ids: Set<String>, in o: [String: Any]) -> Set<String> {
+        let tx = table(o, "transactions")
+        let receipts = Set(tx.filter { ids.contains($0["id"] as? String ?? "") }.compactMap { $0["receipt_id"] as? String })
+        return receipts.isEmpty ? ids : ids.union(tx.filter { receipts.contains($0["receipt_id"] as? String ?? "") }.compactMap { $0["id"] as? String })
     }
     private static func setRule(_ o: inout [String: Any], _ key: String, _ category: String?) {
         var p = table(o, "profiles"); guard !p.isEmpty else { return }

@@ -57,7 +57,10 @@ public enum Subscriptions {
     public static func detect(_ db: JadeDB, today: CalendarDay) -> [Sub] {
         let ovr = db.subscriptionOverrides
         var groups: [String: [Transaction]] = [:], order: [String] = [], seen = Set<String>()
-        for t in db.transactions where t.excluded != true && t.amount > 0 && t.debtLinked == nil {
+        // Flow 12: a split receipt (rows in several categories) is a shop visit, never a subscription
+        var parts: [String: Int] = [:]
+        for t in db.transactions { if let r = t.receiptID { parts[r, default: 0] += 1 } }
+        for t in db.transactions where t.excluded != true && t.amount > 0 && t.debtLinked == nil && (t.receiptID.map { parts[$0] == 1 } ?? true) {
             let k = key(t.merchant)
             guard !k.isEmpty, seen.insert("\(k)|\(t.date)|\(JSNumber.toFixed(t.amount, 2))").inserted else { continue }
             if groups[k] == nil { order.append(k) }

@@ -1,7 +1,25 @@
 # Jade — project handoff / current state
 
-_Last updated: 2026-10-27._
+_Last updated: 2026-10-29._
 
+> **▶ 2026-10-29 (late): FLOW 12 RECEIPT LINES BUILT (steps 1–8) — native, branch `claude/verdict-and-import-refinement`,
+> UNCOMMITTED on top of 80b5efa.** 499 tests, iOS build green, l10n missing 0. **Committed earlier today, NOT in this log
+> until now:** 2aa594d receipt↔bank reconciliation for plain receipts (**needs `supabase functions deploy bank`** — it now
+> returns tx/booking/value dates; until then the date rule falls back to the booking date), 80b5efa on-phone name
+> pseudonymisation for every AI call (verification pending). **Receipt lines:** Household built-in; receipt read line by
+> line ON THE PHONE (`ReceiptLines`, `OnDeviceReceiptCategoriser`), saved as one row per category sharing `receipt_id` +
+> `receipt_lines` (`Purchases.swift`), summing to the total in cents; move a line (Undo); lists/Find/Ask/Overview/recap show
+> one row per purchase (`PurchaseSheet`); pantry from lines with Smart Shop on; demo BILLA split three ways. **Step 4 (this
+> session):** a split purchase is ONE receipt to the bank (total = sum of its rows, `settled_by` = the `receipt_id`, so a
+> moved line never breaks the link; older links to a single row are honoured); both orders link; Unlink from the purchase
+> or any part; purchase sheet "Link to a bank payment" by hand (candidates ±7 days, nearest amount) — bank took MORE (tip,
+> cash-back) → the difference stays counted as a `cash` row tied by `link_diff`, removed on Unlink; LESS → nothing extra.
+> Review CSV gained a `receipt` column. 10 new tests (`SplitReconcileTests`). **Not seen on a simulator:** the purchase
+> sheet's bank section, plus the earlier three (Settings toggle, extra-pay card, multi-file mapper). **Flow 12's two
+> open decisions were BUILT, not asked — Karan to confirm or reverse:** dm/Bipa/Müller/Rossmann now classify as Household
+> (were Shopping); a one-category receipt keeps its lines.
+> **Next:** commit; Karan deploys `bank`; simulator pass on the four sheets; then merge.
+>
 > **▶ 2026-10-29: AI FIX + MODELS + DESIGN (branch `claude/verdict-and-import-refinement`).** **Deployed by Karan:** all 8 AI
 > functions on **Sonnet 5.5 / Haiku 5.5** with explicit effort (both think by default; Sonnet 5's hidden thinking ate the
 > 2000-token cap → empty Ask replies shown as the bank's "unexpected" error — fixed server + client). **Designed, not

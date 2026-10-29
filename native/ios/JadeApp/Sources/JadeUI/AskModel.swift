@@ -43,7 +43,8 @@ final class AskModel {
     var route: AskBar.Route { AskBar.route(input, index: index, inThread: !messages.isEmpty) }
     var currency: String { AskContext.currencySymbol(db?.profile?.currency) }
     var emptyState: AskEmptyState? { db.map { AskEmptyState.make(db: $0, today: .today()) } }
-    var results: [JadeCore.Transaction] { searchQuery.flatMap { q in db.map { AskBar.results(q, in: $0) } } ?? [] }
+    /// Flow 12: one row per purchase.
+    var results: [PurchaseRow] { searchQuery.flatMap { q in db.map { Purchases.collapse(AskBar.results(q, in: $0)) } } ?? [] }
 
     /// Re-read the store each time the sheet opens: a bank sync or an import
     /// may have changed it since.
