@@ -5,6 +5,12 @@ import JadeCore
 /// doors, the concierge (signed in only), the modules (the profile is written on leaving it),
 /// the building beat, the real cycle budget, then nudges. Every number comes from `Onboarding`
 /// (JadeCore), which is checked against the web's own journeyPreset.
+///
+/// Story mode (Karan, 2026-10-29), after the cycle recap (`RecapView`): segmented bars, each step
+/// a card that slides in with a small chapter label over a big question, a page tint per
+/// chapter, big numbers where the number is the point, filled choice cards, pill buttons. Jade
+/// speaks in the first person, and two beats sit between chapters — `.meet` after the name,
+/// `.mapped` after the money questions — which play like recap cards (a timed bar, tap to go on).
 struct OnboardingFlow: View {
     /// Where the user chose to bring data in. Nil = "I'll add data later".
     enum Rail { case bank, manual }
@@ -30,62 +36,139 @@ struct OnboardingFlow: View {
     /// The building beat's line, 0…2; the beat is done when `beatDone`.
     @State private var beat = 0
     @State private var beatDone = false
+    /// A story beat's bar, 0…1, filling while it plays.
+    @State private var storyFill: CGFloat = 0
+    /// Which way the cards slide: forward pushes in from the right, Back from the left.
+    @State private var forward = true
+    /// The building step's tree grows from here.
+    @State private var treeStart = Date()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The whole box focuses its field, not just the text: the box is what looks tappable.
     @FocusState private var focus: Field?
     enum Field { case name, income }
 
-    enum Step: Int, CaseIterable { case welcome, namePlace, goal, income, stability, fixed, gap, connect, concierge, modules, building, firstLook, nudges }
+    enum Step: Int, CaseIterable { case welcome, namePlace, meet, goal, income, stability, fixed, gap, mapped, connect, concierge, modules, building, firstLook, nudges }
+
+    static let beatSeconds = 3.6
 
     /// `onbVisible()`: the concierge shows only with an account.
     private var steps: [Step] { Step.allCases.filter { $0 != .concierge || cloud != nil } }
     private var index: Int { steps.firstIndex(of: step) ?? 0 }
-    /// The web's `canBack:false` steps, plus the welcome: no back, no progress bar.
-    private var bare: Bool { [.welcome, .building, .firstLook, .nudges].contains(step) }
+    /// The two story beats: no question, they play and move on.
+    private var isBeat: Bool { step == .meet || step == .mapped }
+    /// The web's `canBack:false` steps: no way back past the profile write.
+    private var canBack: Bool { ![.building, .firstLook, .nudges].contains(step) }
 
     private var cur: String { AskContext.currencySymbol(Onboarding.countryDefaults[d.country]?.currency) }
+    private var firstName: String { d.name.split(separator: " ").first.map(String.init) ?? "" }
 
     var body: some View {
         VStack(spacing: 0) {
-            if !bare { progress }
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) { content }
-                    .padding(.horizontal, 22).padding(.top, 28).padding(.bottom, 24)
+            if step != .welcome { bars }
+            ZStack {
+                page.id(step).transition(slide)
             }
-            .scrollDismissesKeyboard(.interactively)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             footer
         }
-        .background(Jade.bg)
-        .animation(.snappy, value: step)
+        .background { ZStack { Jade.bg; tint.opacity(0.13) }.ignoresSafeArea() }
+        .animation(reduceMotion ? .easeInOut(duration: 0.2) : .snappy(duration: 0.42), value: step)
+        .task(id: step) { await playBeat() }
     }
 
     // MARK: chrome
 
-    private var progress: some View {
-        HStack(spacing: 12) {
-            Button { step = steps[max(0, index - 1)] } label: {
-                Image(systemName: "chevron.left").font(.jade(size: 17, weight: .semibold))
-            }
-            .accessibilityLabel("Back")
-            ProgressView(value: Double(index), total: Double(steps.count - 1))
-                .tint(Jade.accent)
-            Text("\(index)/\(steps.count - 1)")
-                .font(.jade(size: 12).monospacedDigit()).foregroundStyle(Jade.ink3)
+    /// The chapter's colour, as the recap tints each card by its tone.
+    private var tint: Color {
+        switch step {
+        case .income, .stability, .fixed, .gap, .mapped: return Jade.warn
+        case .connect, .concierge, .modules: return Self.stationBlue
+        case .building, .firstLook, .nudges: return Jade.positive
+        default: return Jade.accent
         }
-        .foregroundStyle(Jade.accent)
-        .padding(.horizontal, 22).padding(.top, 8)
+    }
+    static let stationBlue = Color(red: 0x2E / 255, green: 0x6E / 255, blue: 0x8E / 255)
+
+    /// The small uppercase line over each card, the recap's `card.label`.
+    private var kicker: String? {
+        switch step {
+        case .namePlace, .meet, .goal: return String(localized: "About you")
+        case .income, .stability, .fixed, .gap, .mapped: return String(localized: "Your money")
+        case .connect: return String(localized: "Your spending")
+        case .concierge: return String(localized: "\(Brand.name) AI")
+        case .modules: return String(localized: "Your app")
+        case .firstLook: return String(localized: "Your cycle")
+        default: return nil
+        }
+    }
+
+    private var slide: AnyTransition {
+        if reduceMotion { return .opacity }
+        return .asymmetric(insertion: .move(edge: forward ? .trailing : .leading).combined(with: .opacity),
+                           removal: .move(edge: forward ? .leading : .trailing).combined(with: .opacity))
+    }
+
+    /// The recap's dots: one segment per step after the welcome; a beat's fills as it plays.
+    private var bars: some View {
+        HStack(spacing: 12) {
+            if canBack {
+                Button(action: back) {
+                    Image(systemName: "chevron.left").font(.jade(size: 17, weight: .semibold)).foregroundStyle(Jade.ink)
+                        .frame(width: 28, height: 28)
+                }
+                .accessibilityLabel("Back")
+            }
+            HStack(spacing: 4) {
+                ForEach(1..<steps.count, id: \.self) { k in
+                    Capsule().fill(Jade.ink.opacity(0.15)).frame(height: 3)
+                        .overlay(alignment: .leading) {
+                            GeometryReader { g in
+                                Capsule().fill(Jade.ink).frame(width: g.size.width * (k < index ? 1 : k == index ? (isBeat ? storyFill : 1) : 0))
+                            }
+                        }
+                }
+            }
+            .accessibilityElement()
+            .accessibilityLabel(String(localized: "Step \(index) of \(steps.count - 1)"))
+        }
+        .padding(.horizontal, 24).padding(.top, 10).frame(height: 40)
+    }
+
+    /// The card: centred when it is short, scrolling from the top when it is not.
+    private var page: some View {
+        GeometryReader { g in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    if let kicker {
+                        Text(kicker.uppercased()).font(.jade(size: 13, weight: .semibold)).tracking(1).foregroundStyle(tint)
+                    }
+                    content
+                }
+                .padding(.horizontal, 24).padding(.top, 20).padding(.bottom, 44)
+                .frame(maxWidth: .infinity, minHeight: g.size.height, alignment: .leading)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .mask(VStack(spacing: 0) { Color.black; LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 28) })
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { if isBeat { advance() } }
     }
 
     private var footer: some View {
         VStack(spacing: 10) {
             if let error { Text(error).font(.jade(size: 13)).foregroundStyle(Jade.negative) }
-            Button(action: next) {
-                Text(nextTitle).font(.jade(size: 16, weight: .semibold))
-                    .frame(maxWidth: .infinity).padding(.vertical, 15)
-                    .background(canContinue ? Jade.accent : Jade.hairline, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .foregroundStyle(canContinue ? Jade.onAccent : Jade.ink3)
+            if isBeat {
+                Button("Tap to continue", action: advance)
+                    .font(.jade(size: 14)).foregroundStyle(Jade.ink3).frame(maxWidth: .infinity).frame(height: 54)
+            } else {
+                Button(action: next) {
+                    Text(nextTitle).font(.jade(size: 17, weight: .semibold))
+                        .frame(maxWidth: .infinity).padding(.vertical, 16)
+                        .background(canContinue ? Jade.accent : Jade.ink.opacity(0.08), in: Capsule())
+                        .foregroundStyle(canContinue ? Jade.onAccent : Jade.ink3)
+                }
+                .disabled(!canContinue)
             }
-            .disabled(!canContinue)
             if step == .welcome {
                 Button("Already use \(Brand.name)? Import a backup", action: onImport)
                     .font(.jade(size: 14, weight: .medium)).foregroundStyle(Jade.accent)
@@ -96,12 +179,12 @@ struct OnboardingFlow: View {
                     .font(.jade(size: 14, weight: .medium)).foregroundStyle(Jade.accent)
             }
         }
-        .padding(.horizontal, 22).padding(.bottom, 12)
+        .padding(.horizontal, 24).padding(.bottom, 12)
     }
 
     private var nextTitle: String {
         switch step {
-        case .welcome: return String(localized: "Get started")
+        case .welcome: return String(localized: "Let’s go")
         case .connect: return String(localized: "I’ll add data later")
         case .building: return String(localized: "See it")
         // The web's last step reads "Finish" (its last-step label wins over nextKey), which hides
@@ -133,7 +216,29 @@ struct OnboardingFlow: View {
     private func advance() {
         let i = index + 1
         guard i < steps.count else { return }
+        forward = true
         step = steps[i]
+    }
+
+    /// Back skips the beats: landing on one would only play it forward again.
+    private func back() {
+        guard let to = steps[..<index].last(where: { $0 != .meet && $0 != .mapped }) else { return }
+        forward = false
+        step = to
+    }
+
+    /// A beat plays like a recap card: the bar fills over `beatSeconds`, then the next card.
+    /// Reduce Motion gets no timer: the bar shows full and the tap moves on.
+    private func playBeat() async {
+        var reset = Transaction(); reset.disablesAnimations = true
+        withTransaction(reset) { storyFill = 0 }
+        guard isBeat else { return }
+        guard !reduceMotion else { storyFill = 1; return }
+        let here = step
+        try? await Task.sleep(for: .milliseconds(30))
+        withAnimation(.linear(duration: Self.beatSeconds)) { storyFill = 1 }
+        try? await Task.sleep(for: .seconds(Self.beatSeconds))
+        if !Task.isCancelled, step == here { advance() }
     }
 
     /// `onbConnectPick`: a door is remembered and onboarding carries on underneath; the chosen
@@ -203,14 +308,13 @@ struct OnboardingFlow: View {
     @ViewBuilder private var content: some View {
         switch step {
         case .welcome:
-            Image(systemName: "leaf.fill").font(.jade(size: 34)).foregroundStyle(Jade.accent)
-                .frame(width: 72, height: 72).background(Jade.surface, in: Circle())
-            title(String(localized: "Let’s set up \(Brand.name)"))
-            lede(String(localized: "A few quick questions so \(Brand.name) fits your money — about two minutes."))
+            JadeCoin(size: 92).padding(.bottom, 10)
+            title(String(localized: "Hi, I’m \(Brand.name)."))
+            lede(String(localized: "A few quick questions so I fit your money — about two minutes."))
 
         case .namePlace:
-            title(String(localized: "First, the basics"))
-            lede(String(localized: "Your name and country — \(Brand.name) sets your currency from this."))
+            title(String(localized: "First, what should I call you?"))
+            lede(String(localized: "And where you live — I set your currency from it."))
             field(String(localized: "Your name"), focus: .name) { TextField("First name", text: $d.name).textContentType(.givenName).focused($focus, equals: .name) }
             field(String(localized: "Country")) {
                 Picker("Country", selection: $d.country) {
@@ -219,23 +323,30 @@ struct OnboardingFlow: View {
                 .pickerStyle(.menu).tint(Jade.ink)
             }
 
+        case .meet:
+            storyBig(firstName.isEmpty ? String(localized: "Nice to meet you.") : String(localized: "Nice to meet you, \(firstName)."))
+            storyLine(String(localized: "A few questions about you and your money, and I’ll set myself up around them."))
+            Label("Your answers are stored on this phone, encrypted.", systemImage: "lock.fill")
+                .font(.jade(size: 15)).foregroundStyle(Jade.ink2).padding(.top, 4)
+                .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+
         case .goal:
-            title(String(localized: "What should \(Brand.name) help with most?"))
+            title(String(localized: "What should I help with most?"))
             lede(String(localized: "Pick all that fit."))
             ForEach(Self.goals, id: \.key) { g in
                 choice(selected: d.goals.contains(g.key), action: {
                     if let i = d.goals.firstIndex(of: g.key) { d.goals.remove(at: i) } else { d.goals.append(g.key) }   // Draft keeps canonical order
-                }) {
+                }) { on in
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(g.situation).font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
-                        Text(g.consequence).font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+                        Text(g.situation).font(.jade(size: 16, weight: .semibold)).foregroundStyle(ink(on))
+                        Text(g.consequence).font(.jade(size: 13.5)).foregroundStyle(ink2(on))
                     }
                 }
             }
 
         case .income:
-            title(String(localized: "Your income"))
-            lede(String(localized: "What lands in your account, and the day your cycle starts — usually payday. This is what makes \(Brand.name) follow your real month, not the calendar."))
+            title(String(localized: "What comes in each month?"))
+            lede(String(localized: "What lands in your account, and the day your cycle starts — usually payday. That’s how I follow your real month, not the calendar."))
             field(String(localized: "Monthly income (\(cur.trimmingCharacters(in: .whitespaces)))"), focus: .income) {
                 TextField("e.g. 1200", text: $incomeText)
                     .focused($focus, equals: .income)
@@ -244,11 +355,14 @@ struct OnboardingFlow: View {
                     #endif
                     .onChange(of: incomeText) { d.income = Self.number(incomeText) }
             }
-            // Flow 01 §5: no number asked cold. Hidden until income > 0.
+            // Flow 01 §5: no number asked cold. Hidden until income > 0; right under the box, so
+            // the keyboard never covers it while it moves.
             if let perDay = Onboarding.perDay(d) {
-                Text("≈ \(cur)\(Int(perDay.rounded())) a day to spend, once your fixed costs come out.")
-                    .font(.jade(size: 14, weight: .medium)).foregroundStyle(Jade.accent)
-                    .transition(.opacity)
+                VStack(alignment: .leading, spacing: 0) {
+                    big("≈ \(cur)\(Int(perDay.rounded()))", size: 44)
+                    Text("a day to spend, once your fixed costs come out.").font(.jade(size: 15)).foregroundStyle(Jade.ink2)
+                }
+                .transition(.opacity)
             }
             field(String(localized: "Cycle starts on")) {
                 Picker("Cycle starts on", selection: $d.cycleDay) {
@@ -259,10 +373,10 @@ struct OnboardingFlow: View {
 
         case .stability:
             title(String(localized: "How steady is your income?"))
-            lede(String(localized: "This shapes how cautious \(Brand.name)’s numbers are."))
+            lede(String(localized: "This shapes how cautious my numbers are."))
             ForEach([("steady", String(localized: "Steady, about the same each month")), ("varies", String(localized: "Varies a bit")), ("irregular", String(localized: "Very irregular"))], id: \.0) { k, label in
-                choice(selected: d.stability == k, action: { d.stability = k }) {
-                    Text(label).font(.jade(size: 15, weight: .medium)).foregroundStyle(Jade.ink)
+                choice(selected: d.stability == k, action: { d.stability = k }) { on in
+                    Text(label).font(.jade(size: 16, weight: .medium)).foregroundStyle(ink(on))
                 }
             }
 
@@ -276,38 +390,48 @@ struct OnboardingFlow: View {
             ForEach(d.fixed.indices, id: \.self) { i in
                 HStack(spacing: 8) {
                     TextField("e.g. Rent", text: $d.fixed[i].label)
-                        .padding(12).background(Jade.surface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .padding(14).background(Jade.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     TextField("0", text: Binding(get: { fixedText[i] }, set: { fixedText[i] = $0; d.fixed[i].amount = Self.number($0) }))
                         #if os(iOS)
                         .keyboardType(.decimalPad)
                         #endif
                         .multilineTextAlignment(.trailing).frame(width: 96)
-                        .padding(12).background(Jade.surface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .padding(14).background(Jade.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     Button { d.fixed.remove(at: i); fixedText.remove(at: i) } label: { Image(systemName: "xmark").foregroundStyle(Jade.ink3) }
                         .accessibilityLabel("Remove")
                 }
-                .font(.jade(size: 15))
+                .font(.jade(size: 16))
             }
             Button { d.fixed.append(FixedExpense(label: "", amount: 0)); fixedText.append("") } label: {
-                Label("Add fixed cost", systemImage: "plus").font(.jade(size: 15, weight: .medium))
-                    .frame(maxWidth: .infinity).padding(.vertical, 12)
-                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Jade.hairline))
+                Label("Add fixed cost", systemImage: "plus").font(.jade(size: 15, weight: .semibold))
+                    .frame(maxWidth: .infinity).padding(.vertical, 14)
+                    .overlay(Capsule().strokeBorder(Jade.accent.opacity(0.45), lineWidth: 1.2))
             }
             .foregroundStyle(Jade.accent)
             preview
 
         case .gap:
-            title(String(localized: "One last thing"))
+            title(String(localized: "One last money question"))
             lede(String(localized: "Are you covering a monthly gap with borrowed money?"))
             ForEach([("no", "No"), ("family", String(localized: "Yes, from family or a friend")), ("savings", String(localized: "Yes, from my savings"))], id: \.0) { k, label in
-                choice(selected: d.gap == k, action: { d.gap = k }) {
-                    Text(label).font(.jade(size: 15, weight: .medium)).foregroundStyle(Jade.ink)
+                choice(selected: d.gap == k, action: { d.gap = k }) { on in
+                    Text(label).font(.jade(size: 16, weight: .medium)).foregroundStyle(ink(on))
                 }
             }
 
+        case .mapped:
+            if let perDay = Onboarding.perDay(d) {
+                big("≈ \(cur)\(Int(perDay.rounded()))", size: 64)
+                storyLine(String(localized: "a day is yours to spend, after fixed costs and saving."))
+            } else {
+                storyBig(String(localized: "Got it."))
+                storyLine(String(localized: "That’s the money side done."))
+            }
+            Text("Next: where your spending comes from.").font(.jade(size: 16)).foregroundStyle(Jade.ink2).padding(.top, 4)
+
         case .connect:
-            title(String(localized: "Bring in your spending"))
-            lede(String(localized: "Pick how \(Brand.name) gets your transactions — you can always add more later."))
+            title(String(localized: "Where should I find your spending?"))
+            lede(String(localized: "Pick how I get your transactions — you can always add more later."))
             door(icon: "building.columns", name: String(localized: "Connect a bank"), tag: String(localized: "Autopilot"),
                  desc: String(localized: "Read-only and secure. Balances and up to a year of history fill in automatically. Part of Autopilot, the paid plan.")) { pick(.bank) }
             door(icon: "square.and.pencil", name: String(localized: "Add spending by hand"), tag: String(localized: "Free"),
@@ -315,18 +439,17 @@ struct OnboardingFlow: View {
 
         case .concierge:
             HStack(spacing: 12) {
-                Image(systemName: "sparkles").font(.jade(size: 20, weight: .semibold)).foregroundStyle(Jade.accent)
-                    .frame(width: 48, height: 48).background(Jade.surface, in: Circle())
+                JadeCoin(size: 48)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(Brand.name) AI").font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
                     Text("Your money concierge").font(.jade(size: 13)).foregroundStyle(Jade.ink3)
                 }
             }
             title(String(localized: "Let’s make it yours"))
-            lede(String(localized: "Anything else about where you are? \(Brand.name) will reflect it back in a sentence or two."))
+            lede(String(localized: "Anything else about where you are? I’ll reflect it back in a sentence or two."))
             TextField("Anything else on your mind? (optional)", text: $d.situationText, axis: .vertical)
-                .lineLimit(2...4).font(.jade(size: 15)).padding(12)
-                .background(Jade.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .lineLimit(2...4).font(.jade(size: 16)).padding(14)
+                .background(Jade.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             HStack(alignment: .top, spacing: 8) {
                 if thinking { ProgressView().controlSize(.small) }
                 Text(thinking ? String(localized: "\(Brand.name)’s thinking…")
@@ -336,8 +459,8 @@ struct OnboardingFlow: View {
             }
             Button { Task { await askJade() } } label: {
                 Label("Get \(Brand.name)’s take", systemImage: "sparkles").font(.jade(size: 14, weight: .semibold))
-                    .padding(.horizontal, 14).padding(.vertical, 9)
-                    .overlay(Capsule().strokeBorder(Jade.hairline))
+                    .padding(.horizontal, 16).padding(.vertical, 10)
+                    .overlay(Capsule().strokeBorder(Jade.accent.opacity(0.45), lineWidth: 1.2))
             }
             .foregroundStyle(Jade.accent).disabled(thinking)
 
@@ -347,17 +470,17 @@ struct OnboardingFlow: View {
             ForEach(Modules.all) { m in
                 let locked = Modules.locked(m.id, tier: d.tier)
                 let on = !locked && (d.modules ?? d.preset.mods).contains(m.id)
-                choice(selected: on, action: { if !locked { d.modules = Onboarding.toggling(m.id, in: d) } }) {
+                choice(selected: on, action: { if !locked { d.modules = Onboarding.toggling(m.id, in: d) } }) { sel in
                     HStack(alignment: .top, spacing: 12) {
-                        Image(systemName: m.icon).font(.jade(size: 17)).foregroundStyle(Jade.accent)
-                            .frame(width: 36, height: 36).background(Jade.bg, in: Circle())
+                        Image(systemName: m.icon).font(.jade(size: 17)).foregroundStyle(sel ? Jade.onAccent : Jade.accent)
+                            .frame(width: 38, height: 38).background(sel ? Jade.onAccent.opacity(0.16) : Jade.bg, in: Circle())
                         VStack(alignment: .leading, spacing: 4) {
                             HStack {
-                                Text(m.label).font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
+                                Text(m.label).font(.jade(size: 16, weight: .semibold)).foregroundStyle(ink(sel))
                                 // Free hides Portfolio rather than teasing it (Flow 08); ModulesUI shows "Plus"
                                 if locked { Image(systemName: "lock.fill").font(.jade(size: 12)).foregroundStyle(Jade.ink3) }
                             }
-                            Text(m.description).font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+                            Text(m.description).font(.jade(size: 13.5)).foregroundStyle(ink2(sel))
                         }
                     }
                 }
@@ -365,109 +488,115 @@ struct OnboardingFlow: View {
             }
 
         case .building:
-            VStack(spacing: 22) {
-                ZStack {
-                    ForEach(0..<3, id: \.self) { i in
-                        Circle().strokeBorder(Jade.accent.opacity(0.35 - Double(i) * 0.1), lineWidth: 1.5)
-                            .frame(width: 96 + CGFloat(i) * 36, height: 96 + CGFloat(i) * 36)
-                            .scaleEffect(beatDone || reduceMotion ? 1 : 0.92 + CGFloat(beat) * 0.04)
-                    }
-                    Image(systemName: "leaf.fill").font(.jade(size: 28)).foregroundStyle(Jade.accent)
-                        .frame(width: 72, height: 72).background(Jade.surface, in: Circle())
-                }
-                .frame(height: 180)
-                Text([String(localized: "Building your cycle…"), String(localized: "Reading your pay date…"), String(localized: "Setting your daily figure…")][beat])
-                    .font(.jade(size: 20, weight: .semibold)).foregroundStyle(Jade.ink)
-                    .id(beat).transition(.opacity)
-                Text("All of this happens on your device. Nothing is being sent anywhere.")
-                    .font(.jade(size: 14)).foregroundStyle(Jade.ink3).multilineTextAlignment(.center)
+            // the login tree grows while the beat runs: the cycle is planted
+            TimelineView(.animation(paused: reduceMotion)) { tl in
+                TreeArt(t: tl.date.timeIntervalSince(treeStart), settled: false, still: reduceMotion, scene: LoginScenery.now)
             }
-            .frame(maxWidth: .infinity).padding(.top, 40)
-            .task { await runBeat() }
+            .frame(maxWidth: .infinity).frame(height: 250)
+            .onAppear { treeStart = Date() }
+            Text([String(localized: "Building your cycle…"), String(localized: "Reading your pay date…"), String(localized: "Setting your daily figure…")][beat])
+                .font(.jade(size: 24, weight: .semibold)).foregroundStyle(Jade.ink)
+                .frame(maxWidth: .infinity)
+                .id(beat).transition(.opacity)
+            Text("All of this happens on your device. Nothing is being sent anywhere.")
+                .font(.jade(size: 15)).foregroundStyle(Jade.ink3).multilineTextAlignment(.center).frame(maxWidth: .infinity)
+                .task { await runBeat() }
 
         case .firstLook:
-            Image(systemName: "checkmark").font(.jade(size: 30, weight: .bold)).foregroundStyle(Jade.positive)
-                .frame(width: 72, height: 72).background(Jade.surface, in: Circle())
-            let first = d.name.split(separator: " ").first.map { ", \($0)" } ?? ""
-            title(String(localized: "You’re all set\(first)"))
-            lede(String(localized: "Here’s your cycle — this is what you have to work with. \(Brand.name) keeps it honest as you spend."))
+            title(String(localized: "You’re all set\(firstName.isEmpty ? "" : ", \(firstName)")"))
             if let b = budget {
-                VStack(alignment: .leading, spacing: 6) {
-                    if d.income > 0 {
-                        Text("\(cur)\(Int(max(0, b.amount).rounded()))").font(.jade(size: 44, weight: .bold)).monospacedDigit()
-                            .foregroundStyle(Jade.ink)
-                        Text("Your cycle budget").font(.jade(size: 13)).foregroundStyle(Jade.ink3)
+                if d.income > 0 {
+                    VStack(alignment: .leading, spacing: 4) {
+                        big("\(cur)\(Int(max(0, b.amount).rounded()))", size: 72)
+                        Text("Your cycle budget").font(.jade(size: 22, weight: .medium)).foregroundStyle(Jade.ink)
                         Text("≈ \(cur)\(Int(max(0, b.perDay).rounded()))/day for the next \(b.daysLeft) days")
-                            .font(.jade(size: 15, weight: .medium)).foregroundStyle(Jade.ink2)
-                    } else {
-                        // Flow 01 §7: income skipped → say so, never a confident €0.
-                        Text("Add your income in Settings to see your cycle budget.").font(.jade(size: 15)).foregroundStyle(Jade.ink2)
+                            .font(.jade(size: 16)).foregroundStyle(Jade.ink2).padding(.top, 4)
                     }
-                    if d.preset.invest > 0 {
-                        Text("At \(cur)\(Int(d.preset.invest)) a cycle, that is \(cur)\(Int(d.preset.invest * 12)) set aside in a year.")
-                            .font(.jade(size: 13)).foregroundStyle(Jade.positive).padding(.top, 6)
-                    }
+                    .padding(.vertical, 8)
+                } else {
+                    // Flow 01 §7: income skipped → say so, never a confident €0.
+                    Text("Add your income in Settings to see your cycle budget.").font(.jade(size: 18)).foregroundStyle(Jade.ink2)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(18)
-                .background(Jade.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Jade.hairline))
+                if d.preset.invest > 0 {
+                    Text("At \(cur)\(Int(d.preset.invest)) a cycle, that is \(cur)\(Int(d.preset.invest * 12)) set aside in a year.")
+                        .font(.jade(size: 15, weight: .medium)).foregroundStyle(Jade.positive)
+                }
             }
+            lede(String(localized: "This is what you have to work with. I’ll keep it honest as you spend."))
 
         case .nudges:
-            Image(systemName: "sparkles").font(.jade(size: 30, weight: .semibold)).foregroundStyle(Jade.accent)
-                .frame(width: 72, height: 72).background(Jade.surface, in: Circle())
+            JadeCoin(size: 72).padding(.bottom, 6)
             title(String(localized: "Want me to keep watch?"))
-            lede(String(localized: "\(Brand.name) can nudge you at the moments that matter — nothing spammy."))
+            lede(String(localized: "I’ll nudge you at the moments that matter — nothing spammy."))
             ForEach([String(localized: "When payday lands and a fresh cycle starts"), String(localized: "If you’re getting close to the edge"),
                      String(localized: "When a cycle closes and your tree banks what you saved")], id: \.self) { line in
-                HStack(alignment: .top, spacing: 10) {
-                    Image(systemName: "checkmark").font(.jade(size: 13, weight: .bold)).foregroundStyle(Jade.positive).padding(.top, 3)
-                    Text(line).font(.jade(size: 15)).foregroundStyle(Jade.ink2)
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: "checkmark").font(.jade(size: 12, weight: .bold)).foregroundStyle(Jade.onAccent)
+                        .frame(width: 24, height: 24).background(Jade.positive, in: Circle())
+                    Text(line).font(.jade(size: 16)).foregroundStyle(Jade.ink).padding(.top, 2)
                 }
             }
         }
     }
 
-    /// The fixed-costs step's live line (`onbFixedPreview`), without the web's module list.
+    /// The fixed-costs step's live figure (`onbFixedPreview`), as a big number.
     @ViewBuilder private var preview: some View {
         if d.income > 0 {
             let cc = Onboarding.cycleBudget(d)
-            let save = d.preset.invest > 0 ? String(localized: " and a \(cur)\(Int(d.preset.invest)) save target") : ""
-            Text("Your cycle budget will be **\(cur)\(Int(cc.rounded()))** after fixed costs\(save).")
-                .font(.jade(size: 14)).foregroundStyle(cc > 0 ? Jade.ink2 : Jade.negative)
-                .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-                .background(Jade.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Your cycle budget").font(.jade(size: 13, weight: .semibold)).foregroundStyle(Jade.ink3)
+                big("\(cur)\(Int(cc.rounded()))", size: 44, color: cc > 0 ? Jade.positive : Jade.negative)
+                Text(d.preset.invest > 0 ? String(localized: "after fixed costs and a \(cur)\(Int(d.preset.invest)) save target") : String(localized: "after fixed costs"))
+                    .font(.jade(size: 14)).foregroundStyle(Jade.ink2)
+            }
+            .padding(.top, 8)
         }
     }
 
     // MARK: pieces
 
     private func title(_ s: String) -> some View {
-        Text(s).font(.jade(size: 28, weight: .bold)).foregroundStyle(Jade.ink).fixedSize(horizontal: false, vertical: true)
+        Text(s).font(.jade(size: 31, weight: .bold)).tracking(-0.4).foregroundStyle(Jade.ink).fixedSize(horizontal: false, vertical: true)
     }
     private func lede(_ s: String) -> some View {
-        Text(s).font(.jade(size: 15)).foregroundStyle(Jade.ink2).fixedSize(horizontal: false, vertical: true)
+        Text(s).font(.jade(size: 16)).foregroundStyle(Jade.ink2).fixedSize(horizontal: false, vertical: true)
     }
+    /// The recap's big figure: a number, in the step's colour.
+    private func big(_ s: String, size: CGFloat, color: Color = Jade.positive) -> some View {
+        Text(verbatim: s).font(.jade(size: size, weight: .bold).monospacedDigit()).foregroundStyle(color)
+            .minimumScaleFactor(0.4).lineLimit(1)
+    }
+    /// A beat's headline and its line under it (`card.big` and `card.line` when the big is words).
+    private func storyBig(_ s: String) -> some View {
+        Text(s).font(.jade(size: 40, weight: .bold)).tracking(-0.6).foregroundStyle(tint).fixedSize(horizontal: false, vertical: true)
+    }
+    private func storyLine(_ s: String) -> some View {
+        Text(s).font(.jade(size: 22, weight: .medium)).foregroundStyle(Jade.ink).fixedSize(horizontal: false, vertical: true)
+    }
+    private func ink(_ on: Bool) -> Color { on ? Jade.onAccent : Jade.ink }
+    private func ink2(_ on: Bool) -> Color { on ? Jade.onAccent.opacity(0.82) : Jade.ink2 }
+
     private func field<C: View>(_ label: String, focus f: Field? = nil, @ViewBuilder _ control: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(label).font(.jade(size: 12, weight: .semibold)).foregroundStyle(Jade.ink3)
-            control().font(.jade(size: 16)).padding(12).frame(maxWidth: .infinity, alignment: .leading)
-                .background(Jade.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            control().font(.jade(size: 17)).padding(14).frame(maxWidth: .infinity, alignment: .leading)
+                .background(Jade.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .contentShape(Rectangle())
                 .onTapGesture { if let f { focus = f } }
         }
     }
-    private func choice<C: View>(selected: Bool, action: @escaping () -> Void, @ViewBuilder _ label: () -> C) -> some View {
+    /// A choice card: plain until picked, then filled moss with cream type.
+    private func choice<C: View>(selected: Bool, action: @escaping () -> Void, @ViewBuilder _ label: (Bool) -> C) -> some View {
         Button(action: action) {
-            HStack(alignment: .top) {
-                label().frame(maxWidth: .infinity, alignment: .leading).multilineTextAlignment(.leading)
-                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(selected ? Jade.accent : Jade.hairline)
+            HStack(alignment: .center, spacing: 12) {
+                label(selected).frame(maxWidth: .infinity, alignment: .leading).multilineTextAlignment(.leading)
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle").font(.jade(size: 20))
+                    .foregroundStyle(selected ? Jade.onAccent : Jade.ink3.opacity(0.5))
             }
-            .padding(14)
-            .background(Jade.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(selected ? Jade.accent : Jade.hairline, lineWidth: selected ? 2 : 1))
+            .padding(16)
+            .background(selected ? Jade.accent : Jade.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(selected ? Color.clear : Jade.hairline))
+            .animation(.easeOut(duration: 0.18), value: selected)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -475,35 +604,35 @@ struct OnboardingFlow: View {
     private func door(icon: String, name: String, tag: String, desc: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: icon).font(.jade(size: 17)).foregroundStyle(Jade.accent)
-                    .frame(width: 36, height: 36).background(Jade.bg, in: Circle())
+                Image(systemName: icon).font(.jade(size: 17)).foregroundStyle(Self.stationBlue)
+                    .frame(width: 38, height: 38).background(Self.stationBlue.opacity(0.12), in: Circle())
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 6) {
-                        Text(name).font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
+                        Text(name).font(.jade(size: 16, weight: .semibold)).foregroundStyle(Jade.ink)
                         Text(tag).font(.jade(size: 11, weight: .semibold)).foregroundStyle(Jade.ink2)
                             .padding(.horizontal, 7).padding(.vertical, 2).background(Jade.hairline, in: Capsule())
                     }
-                    Text(desc).font(.jade(size: 13)).foregroundStyle(Jade.ink2).multilineTextAlignment(.leading)
+                    Text(desc).font(.jade(size: 13.5)).foregroundStyle(Jade.ink2).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").foregroundStyle(Jade.ink3)
+                Image(systemName: "chevron.right").foregroundStyle(Jade.ink3).padding(.top, 10)
             }
-            .padding(14)
-            .background(Jade.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Jade.hairline))
+            .padding(16)
+            .background(Jade.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Jade.hairline))
         }
         .buttonStyle(.plain)
     }
 
     // MARK: copy and parsing
 
-    /// A situation per reason, then what Jade does differently.
+    /// A situation per reason, then what Jade does differently — in its own voice.
     static let goals: [(key: String, situation: String, consequence: String)] = [
-        ("budgeting", String(localized: "“I’m not sure where my money goes.”"), String(localized: "\(Brand.name) leads with what’s left this cycle, not what you spent.")),
-        ("bills", String(localized: "“Subscriptions and bills keep creeping up.”"), String(localized: "\(Brand.name) finds what repeats and flags it when a price goes up.")),
-        ("saving", String(localized: "“I want to save, but nothing’s left at the end.”"), String(localized: "\(Brand.name) sets your savings aside first, then shows what’s really spendable.")),
-        ("debt", String(localized: "“I’m paying something off: a card, a loan, or a person.”"), String(localized: "\(Brand.name) keeps the balance in view and counts every repayment against it.")),
-        ("investing", String(localized: "“There’s money left over and I want it working.”"), String(localized: "\(Brand.name) shows what’s genuinely spare and tracks what you invest. Never advice.")),
+        ("budgeting", String(localized: "“I’m not sure where my money goes.”"), String(localized: "I lead with what’s left this cycle, not what you spent.")),
+        ("bills", String(localized: "“Subscriptions and bills keep creeping up.”"), String(localized: "I find what repeats and flag it when a price goes up.")),
+        ("saving", String(localized: "“I want to save, but nothing’s left at the end.”"), String(localized: "I set your savings aside first, then show what’s really spendable.")),
+        ("debt", String(localized: "“I’m paying something off: a card, a loan, or a person.”"), String(localized: "I keep the balance in view and count every repayment against it.")),
+        ("investing", String(localized: "“There’s money left over and I want it working.”"), String(localized: "I show what’s genuinely spare and track what you invest. Never advice.")),
     ]
 
     static func suffix(_ d: Int) -> String { d == 1 || d == 21 ? "st" : d == 2 || d == 22 ? "nd" : d == 3 || d == 23 ? "rd" : "th" }

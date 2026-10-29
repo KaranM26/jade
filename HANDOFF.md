@@ -2,6 +2,18 @@
 
 _Last updated: 2026-10-29._
 
+> **▶ 2026-10-29 (evening, later): ONBOARDING STORY MODE + COIN + NAME "Jade" — native, COMMITTED on main (not pushed),
+> simulator only.** `OnboardingFlow.swift` restyled after the cycle recap: segmented bars, uppercase chapter label, big
+> question, page tint per chapter (moss about-you / ochre money / Station Blue spending-AI-app / positive finale), big
+> numbers (income ≈/day under the box, fixed-costs budget, First look 72pt), filled moss choice cards, pill buttons,
+> slide-in cards (Back slides the other way and skips beats). Jade speaks as "I" (goal lines too). Two story beats:
+> `.meet` after the name, `.mapped` after the money questions (3.6s bar, tap to go on, no timer under Reduce Motion).
+> Building step grows the login tree. `JadeCoin` (TreeArt.swift) draws the coin-forest icon; replaces the leaf/sparkles.
+> Home-screen name `Jade Native` → `Jade` (pbxproj CFBundleDisplayName ×2). 40 new strings + German. 508 tests, l10n 0.
+> **Open (pre-existing, flagged to Karan):** a first cycle that starts mid-cycle gets the FULL budget over the days left —
+> on 29 Oct with a 1st-of-month cycle First look says €2600 ≈ €867/day for 3 days, two cards after "≈ €87 a day".
+> Also "€1,560" vs "€2470" grouping mismatch on First look. **Next:** Karan's call on the first cycle (prorate it, or start it today).
+>
 > **▶ 2026-10-29 (evening): LOGIN SCREEN — SEASONS, BREEZE, NEW COPY — native, COMMITTED on main (not pushed), simulator only
 > (phone was unavailable; Karan approved from the videos).** `LoginUI.swift`: the tree is fitted to its crown and ground (`TreeArt.fit`, y 166–531), not the web's viewBox, so
 > the empty top band and the gap above the wordmark are gone (ground leads into "Jade"); wordmark 38pt; copy "See where your money goes. / Keep it on your phone." with the lock line as a moss pill

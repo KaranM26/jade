@@ -1812,12 +1812,32 @@
         }
       }
     },
+    "A few questions about you and your money, and I’ll set myself up around them.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein paar Fragen zu dir und deinem Geld, dann richte ich mich danach ein."
+          }
+        }
+      }
+    },
     "A few quick questions so %@ fits your money — about two minutes.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Ein paar kurze Fragen, damit %@ zu deinem Geld passt — etwa zwei Minuten."
+          }
+        }
+      }
+    },
+    "A few quick questions so I fit your money — about two minutes.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein paar kurze Fragen, damit ich zu deinem Geld passe — etwa zwei Minuten."
           }
         }
       }
@@ -1948,6 +1968,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Etwa dreißig Sekunden pro Eintrag. Gut für Bargeld und zum Ausprobieren von %@."
+          }
+        }
+      }
+    },
+    "About you": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Über dich"
           }
         }
       }
@@ -2548,6 +2578,16 @@
         }
       }
     },
+    "And where you live — I set your currency from it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Und wo du wohnst — daraus stelle ich deine Währung ein."
+          }
+        }
+      }
+    },
     "And you?": {
       "localizations": {
         "de": {
@@ -2604,6 +2644,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gibt es sonst noch etwas zu deiner Lage? %@ fasst es in ein, zwei Sätzen zusammen."
+          }
+        }
+      }
+    },
+    "Anything else about where you are? I’ll reflect it back in a sentence or two.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gibt es sonst noch etwas zu deiner Lage? Ich fasse es dir in ein, zwei Sätzen zusammen."
           }
         }
       }
@@ -5167,6 +5217,16 @@
         }
       }
     },
+    "First, what should I call you?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuerst: Wie soll ich dich nennen?"
+          }
+        }
+      }
+    },
     "Fix foreign-currency amounts": {
       "localizations": {
         "de": {
@@ -5367,6 +5427,16 @@
         }
       }
     },
+    "Got it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verstanden."
+          }
+        }
+      }
+    },
     "Greece": {
       "localizations": {
         "de": {
@@ -5469,6 +5539,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hier ist dein Zyklus — das hast du zur Verfügung. %@ hält es ehrlich, während du ausgibst."
+          }
+        }
+      }
+    },
+    "Hi, I’m %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hi, ich bin %@."
           }
         }
       }
@@ -5653,12 +5733,62 @@
         }
       }
     },
+    "I find what repeats and flag it when a price goes up.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich finde, was sich wiederholt, und melde mich, wenn ein Preis steigt."
+          }
+        }
+      }
+    },
+    "I keep the balance in view and count every repayment against it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich behalte den Restbetrag im Blick und rechne jede Rückzahlung dagegen."
+          }
+        }
+      }
+    },
+    "I lead with what’s left this cycle, not what you spent.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich zeige zuerst, was in diesem Zyklus übrig ist, nicht, was du ausgegeben hast."
+          }
+        }
+      }
+    },
     "I owe them": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Ich schulde ihnen etwas"
+          }
+        }
+      }
+    },
+    "I set your savings aside first, then show what’s really spendable.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich lege dein Sparziel zuerst beiseite und zeige dann, was du wirklich ausgeben kannst."
+          }
+        }
+      }
+    },
+    "I show what’s genuinely spare and track what you invest. Never advice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich zeige, was wirklich übrig ist, und verfolge, was du anlegst. Keine Anlageberatung."
           }
         }
       }
@@ -6129,6 +6259,16 @@
         }
       }
     },
+    "I’ll nudge you at the moments that matter — nothing spammy.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich melde mich in den Momenten, die zählen — kein Spam."
+          }
+        }
+      }
+    },
     "Jade": {
       "localizations": {
         "de": {
@@ -6451,6 +6591,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sein lassen"
+          }
+        }
+      }
+    },
+    "Let’s go": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los geht’s"
           }
         }
       }
@@ -7231,12 +7381,42 @@
         }
       }
     },
+    "Next: where your spending comes from.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Nächstes: woher deine Ausgaben kommen."
+          }
+        }
+      }
+    },
     "Nice roots. Your safety net is taking shape.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Schöne Wurzeln. Dein Polster nimmt Form an."
+          }
+        }
+      }
+    },
+    "Nice to meet you, %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schön, dich kennenzulernen, %@."
+          }
+        }
+      }
+    },
+    "Nice to meet you.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schön, dich kennenzulernen."
           }
         }
       }
@@ -8071,6 +8251,16 @@
         }
       }
     },
+    "One last money question": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine letzte Frage zum Geld"
+          }
+        }
+      }
+    },
     "One last thing": {
       "localizations": {
         "de": {
@@ -8537,6 +8727,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wähle, wie %@ deine Transaktionen bekommt — du kannst jederzeit mehr hinzufügen."
+          }
+        }
+      }
+    },
+    "Pick how I get your transactions — you can always add more later.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle, wie ich an deine Umsätze komme — du kannst später jederzeit mehr hinzufügen."
           }
         }
       }
@@ -10720,6 +10920,16 @@
         }
       }
     },
+    "Staying on track": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am Ball bleiben"
+          }
+        }
+      }
+    },
     "Steady business software sales": {
       "localizations": {
         "de": {
@@ -10746,6 +10956,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stabil, jeden Monat etwa gleich"
+          }
+        }
+      }
+    },
+    "Step %lld of %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritt %1$lld von %2$lld"
           }
         }
       }
@@ -11252,6 +11472,16 @@
         }
       }
     },
+    "That’s the money side done.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Geldseite ist erledigt."
+          }
+        }
+      }
+    },
     "The %@ tab is already on.": {
       "localizations": {
         "de": {
@@ -11718,6 +11948,16 @@
         }
       }
     },
+    "This is what you have to work with. I’ll keep it honest as you spend.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Damit kannst du arbeiten. Ich halte es ehrlich im Blick, während du ausgibst."
+          }
+        }
+      }
+    },
     "This is why %@ shows you a sector breakdown rather than only a list. The point is not that concentration is wrong; plenty of people choose it deliberately. The point is that you should be able to see it, so it is a decision rather than an accident.": {
       "localizations": {
         "de": {
@@ -11814,6 +12054,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Das bestimmt, wie vorsichtig %@s Zahlen sind."
+          }
+        }
+      }
+    },
+    "This shapes how cautious my numbers are.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danach richtet sich, wie vorsichtig meine Zahlen sind."
           }
         }
       }
@@ -12500,6 +12750,16 @@
         }
       }
     },
+    "What comes in each month?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was kommt jeden Monat rein?"
+          }
+        }
+      }
+    },
     "What does “diversification” mean?": {
       "localizations": {
         "de": {
@@ -12570,6 +12830,16 @@
         }
       }
     },
+    "What lands in your account, and the day your cycle starts — usually payday. That’s how I follow your real month, not the calendar.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was auf deinem Konto landet, und der Tag, an dem dein Zyklus beginnt — meist der Zahltag. So folge ich deinem echten Monat, nicht dem Kalender."
+          }
+        }
+      }
+    },
     "What lands in your account, and the day your cycle starts — usually payday. This is what makes %@ follow your real month, not the calendar.": {
       "localizations": {
         "de": {
@@ -12606,6 +12876,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Womit soll %@ am meisten helfen?"
+          }
+        }
+      }
+    },
+    "What should I help with most?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wobei soll ich dir am meisten helfen?"
           }
         }
       }
@@ -12826,6 +13106,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wohin es ging"
+          }
+        }
+      }
+    },
+    "Where should I find your spending?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wo finde ich deine Ausgaben?"
           }
         }
       }
@@ -13138,6 +13428,26 @@
         }
       }
     },
+    "Your answers are stored on this phone, encrypted.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Antworten werden verschlüsselt auf diesem Handy gespeichert."
+          }
+        }
+      }
+    },
+    "Your app": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine App"
+          }
+        }
+      }
+    },
     "Your bank": {
       "localizations": {
         "de": {
@@ -13194,6 +13504,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dein Budget für diesen Zyklus ist aufgebraucht, und es bleiben noch %@."
+          }
+        }
+      }
+    },
+    "Your cycle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Zyklus"
           }
         }
       }
@@ -13280,6 +13600,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dein Einkommen"
+          }
+        }
+      }
+    },
+    "Your money": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Geld"
           }
         }
       }
@@ -13386,6 +13716,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dein sicher verfügbares Budget für die kommende Woche."
+          }
+        }
+      }
+    },
+    "Your spending": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Ausgaben"
           }
         }
       }
@@ -13628,6 +13968,26 @@
         }
       }
     },
+    "a day is yours to spend, after fixed costs and saving.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pro Tag kannst du ausgeben, nach Fixkosten und Sparen."
+          }
+        }
+      }
+    },
+    "a day to spend, once your fixed costs come out.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pro Tag zum Ausgeben, sobald deine Fixkosten abgezogen sind."
+          }
+        }
+      }
+    },
     "about %@ a day": {
       "localizations": {
         "de": {
@@ -13664,6 +14024,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "hinzugefügt am %@"
+          }
+        }
+      }
+    },
+    "after fixed costs": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nach Fixkosten"
+          }
+        }
+      }
+    },
+    "after fixed costs and a %@%lld save target": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nach Fixkosten und einem Sparziel von %1$@%2$lld"
           }
         }
       }
