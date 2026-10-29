@@ -50,7 +50,8 @@ extension JadeDB {
     /// does; the web's local shim also swaps in a new id and date). nil for an empty symbol.
     public func savingWatch(symbol: String, name: String, note: String, now: Date = Date()) throws -> (db: JadeDB, id: String)? {
         func cut(_ s: String, _ n: Int) -> String { String(decoding: Array(s.utf16.prefix(n)), as: UTF16.self) }
-        let sym = cut(symbol.trimmingCharacters(in: .whitespacesAndNewlines).uppercased(), 8)
+        // 12, as the market search returns them ("NOVO-B.CO", "VWCE.DE"); the web's 8 cut longer listings in half
+        let sym = cut(symbol.trimmingCharacters(in: .whitespacesAndNewlines).uppercased(), 12)
         guard !sym.isEmpty else { return nil }
         var id = UUID().uuidString.lowercased()
         let next = try JadeDB(plaintext: StoreWrite.apply(to: plaintext) { o in

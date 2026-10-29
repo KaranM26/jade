@@ -27,7 +27,13 @@ struct WatchlistScreen: View {
             Group {
                 if !query.trimmingCharacters(in: .whitespaces).isEmpty {
                     Section("Results") {
-                        SymbolSearchRows(search: search, onPick: { detail = StockSymbol(symbol: $0.symbol) })
+                        SymbolSearchRows(search: search, onPick: { detail = StockSymbol(symbol: $0.symbol) },
+                                         added: Set(items.map(\.key)), onAdd: { h in
+                            _ = write { try $0.savingWatch(symbol: h.symbol, name: h.name, note: "")?.db ?? $0 }
+                            load()
+                            query = ""   // back to the list, where the new row now is
+                            Task { await market.ensure([h.symbol], api: api) }
+                        })
                     }
                 } else {
                 Section { hero }
@@ -105,7 +111,11 @@ struct WatchlistScreen: View {
             }
             .presentationDetents([.medium, .large])
         }
-        .sheet(item: $detail, onDismiss: load) { d in
+        .sheet(item: $detail, onDismiss: {
+            let before = items.count
+            load()
+            if items.count > before { query = "" }   // added from the stock's page: show the list it landed on
+        }) { d in
             NavigationStack { StockDetailSheet(symbol: d.symbol, bank: bank, write: write, autoRead: d.read, onClose: { detail = nil }) }
                 .presentationDetents([.large])
         }

@@ -202,7 +202,7 @@ public enum AIAction: Equatable, Sendable {
             }
             return items.isEmpty ? nil : .addHoldings(items)
         case "add_watchlist":
-            // the web's guardrails: 10 items, symbol upper-cased to 8, name to 80, note to 300
+            // the web's guardrails: 10 items, symbol upper-cased (to 12 natively; the web cut to 8), name to 80, note to 300
             guard case .array(let list)? = a["items"] else { return nil }
             let items = list.prefix(10).compactMap { e -> WatchDraft? in
                 guard case .object(let o) = e else { return nil }
@@ -436,12 +436,12 @@ public enum AskActions {
         var next = db, ids: [String] = [], added: [String] = []
         var before: [String: JSONValue] = [:]
         for i in items {
-            if let old = next.watchlist.first(where: { $0.key == String(i.symbol.prefix(8)) }), before[old.id] == nil {
+            if let old = next.watchlist.first(where: { $0.key == String(i.symbol.uppercased().prefix(12)) }), before[old.id] == nil {
                 before[old.id] = .object(["name": .string(old.name), "note": .string(old.note)])
             }
             guard let made = try next.savingWatch(symbol: i.symbol, name: i.name, note: i.note, now: now) else { continue }
             next = made.db
-            if !ids.contains(made.id) { ids.append(made.id); added.append(String(i.symbol.prefix(8))) }
+            if !ids.contains(made.id) { ids.append(made.id); added.append(String(i.symbol.prefix(12))) }
         }
         guard !ids.isEmpty else { return Outcome(db: db, entry: nil, note: String(localized: "Nothing was added.")) }
         var changes = [FieldChange(field: watchField, before: .object(before), after: .array(ids.map(JSONValue.string)))]

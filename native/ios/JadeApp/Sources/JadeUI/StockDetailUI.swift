@@ -43,6 +43,7 @@ struct StockDetailSheet: View {
         List {
             Group {
                 Section { header(hero, f, rc) }
+                actions(hold)
                 if let h = hold { HoldSinceSection(holding: h, today: today, cur: rc) }
                 PriceTargetSection(symbol: sym) { id in
                     let now = PriceAlerts.shared.priceNow(sym)
@@ -59,7 +60,6 @@ struct StockDetailSheet: View {
                 } else {
                     Section { Text("No market data available right now.").font(.jade(size: 12.5)).foregroundStyle(Jade.ink3).frame(maxWidth: .infinity) }
                 }
-                actions(hold)
             }
             .listRowBackground(Jade.surface)
         }
@@ -317,12 +317,26 @@ final class SymbolSearchModel {
 struct SymbolSearchRows: View {
     let search: SymbolSearchModel
     let onPick: (MarketAPI.SearchHit) -> Void
+    /// Watchlist: a one-tap add on each result, and a tick on what is already there.
+    var added: Set<String> = []
+    var onAdd: ((MarketAPI.SearchHit) -> Void)? = nil
 
     var body: some View {
         if search.searching && search.hits.isEmpty { HStack(spacing: 8) { ProgressView(); Text("Searching…").foregroundStyle(Jade.ink3) }.font(.jade(size: 13)) }
         if let note = search.note { Text(note).font(.jade(size: 12.5)).foregroundStyle(Jade.ink3) }
         ForEach(search.hits) { h in
-            Button { onPick(h) } label: { SearchHitRow(hit: h) }.buttonStyle(.plain)
+            HStack(spacing: 12) {
+                Button { onPick(h) } label: { SearchHitRow(hit: h) }.buttonStyle(.plain)
+                if let onAdd {
+                    if added.contains(h.symbol.uppercased()) {
+                        Image(systemName: "checkmark.circle.fill").font(.system(size: 22)).foregroundStyle(Jade.ink3)
+                            .accessibilityLabel(Text("On your watchlist"))
+                    } else {
+                        Button { onAdd(h) } label: { Image(systemName: "plus.circle.fill").font(.system(size: 22)).foregroundStyle(Jade.accent) }
+                            .buttonStyle(.borderless).accessibilityLabel(Text("Add to watchlist"))
+                    }
+                }
+            }
         }
     }
 }
