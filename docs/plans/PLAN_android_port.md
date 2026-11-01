@@ -41,7 +41,7 @@ Also run `scratchpad/verify_android_classifier.sh` when Swift logic changes: it 
 | B4 | PDF and photo statements |
 | C1, C4 | crowd data; "Sort the rest" |
 | D4, D8, E2 | AI summary card; check-in prose |
-| D6 | treat |
+| D6 | who picks the treat: gate, card, cooldown and guilt-free tag are built, no model answers until the cloud step wires `suggest-treat` (decided 2026-11-01), so no card appears (`TreatModel`) |
 | G2 | learning from receipts |
 | G3, G7, G10 | live quotes, charts; bank balances from sync |
 | H4 | price alerts; a scheduled alarm not yet watched firing at its time |

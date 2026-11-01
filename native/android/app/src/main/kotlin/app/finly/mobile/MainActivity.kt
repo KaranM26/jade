@@ -46,6 +46,7 @@ import androidx.core.content.edit
 import androidx.lifecycle.lifecycleScope
 import jade.core.CalendarDay
 import jade.core.afterInsert
+import jade.core.settingTreatOK
 import jade.core.CategoryLabels
 import jade.core.Demo
 import jade.core.DeviceStore
@@ -86,6 +87,12 @@ class MainActivity : FragmentActivity() {
         val l = jade.core.ExpenseLink.parse(u.scheme, u.host, q, app?.db?.profile?.currency) ?: return
         app?.let { it.prefill = l } ?: run { pendingLink = l }
     }
+    /** Debug builds: no model answers yet, so `--ez jade_demo_treat true` shows a canned one, through the same sanitiser. */
+    private fun demoTreat(a: JadeApp) {
+        if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE == 0 || !intent.getBooleanExtra("jade_demo_treat", false)) return
+        a.treat = jade.core.Treat.clean(jade.core.Treat.Raw("A slice at Pizza Mari", "🍕", 4.5, "you keep going back to Pizza Mari", "eating_out"), jade.core.Treat.Ask(120, 10.0, emptyList()))
+    }
+
     override fun onNewIntent(intent: android.content.Intent) { super.onNewIntent(intent); takeLink(intent) }
 
     override fun onStop() { super.onStop(); if (!isChangingConfigurations) { backgroundedAt = System.currentTimeMillis(); reschedule() } }
@@ -105,7 +112,7 @@ class MainActivity : FragmentActivity() {
         val dir = noBackupFilesDir
         val store = DeviceStore(dir, KeystoreSecretStore(dir))
         lock.locked = LockPolicy.lockedAtLaunch(lock.enabled, lock.canAuthenticate)
-        setContent { JadeTheme { if (lock.locked) LockScreen(lock) else JadeRoot(store, lock) { app = it; pendingLink?.let { l -> it.prefill = l; pendingLink = null } } }
+        setContent { JadeTheme { if (lock.locked) LockScreen(lock) else JadeRoot(store, lock) { app = it; demoTreat(it); pendingLink?.let { l -> it.prefill = l; pendingLink = null } } }
         takeLink(intent) }
     }
 }
@@ -151,8 +158,8 @@ class JadeApp(private val store: DeviceStore, private val scope: CoroutineScope,
     /** Onboarding's "by hand" door: the add sheet opens once the app is up. */
     var addOnArrival by mutableStateOf(false)
 
-    suspend fun clear() { withContext(Dispatchers.Default) { saving.withLock { store.clear() } }; prefs.edit { remove(RECAP_SEEN); remove(TREE_NET) }; onCleared(); recap = null; db = null; isDemo = false }
-    fun leaveDemo() { recap = null; demoSeen = null; db = null; isDemo = false }
+    suspend fun clear() { withContext(Dispatchers.Default) { saving.withLock { store.clear() } }; prefs.edit { remove(RECAP_SEEN); remove(TREE_NET) }; onCleared(); recap = null; treat = null; treatAsked = false; db = null; isDemo = false }
+    fun leaveDemo() { recap = null; treat = null; demoSeen = null; db = null; isDemo = false }
 
     /** Whether the net position rose since last seen, so a rise is celebrated once. One number, cleared with the store; the demo keeps none. */
     fun treeGrew(total: Double): Boolean {
@@ -183,6 +190,28 @@ class JadeApp(private val store: DeviceStore, private val scope: CoroutineScope,
         return n
     }
 
+    /** D6: the treat on show, this launch only. */
+    var treat by mutableStateOf<jade.core.Treat.Suggestion?>(null)
+    private var treatAsked = false
+
+    /** On every change: first the guilt-free tag (one row, once per treat), then, once a launch, whether a treat is earned. Showing one arms the 7-day cooldown. */
+    suspend fun treatCheck(store: TreatStore) {
+        var d = db ?: return
+        if (isDemo) return
+        var rec = store.load()
+        jade.core.Treat.absolution(rec, d.transactions)?.let { id ->
+            rec = rec!!.copy(tagged = id); store.save(rec!!)   // mark first: never tag twice
+            d = d.settingTreatOK(id); commit(d)
+        }
+        if (treatAsked) return
+        treatAsked = true
+        val today = CalendarDay.today(); val now = System.currentTimeMillis().toDouble()
+        val ask = withContext(Dispatchers.Default) { jade.core.Treat.ask(d, rec, today, now) } ?: return
+        val found = TreatModel.suggest(ask)?.let { jade.core.Treat.clean(it, ask) } ?: return
+        store.save(jade.core.Treat.Record(now, jade.core.CycleBounds.offset(0, d.cycleRule, today).start.iso, found.category, ask.cap))
+        treat = found
+    }
+
     suspend fun closeCycles() {
         val d = db ?: return
         val now = withContext(Dispatchers.Default) { d.applyingCardBills().closingPastCycles(CalendarDay.today()) }
@@ -209,7 +238,7 @@ private fun JadeRoot(store: DeviceStore, lock: AppLock, onApp: (JadeApp) -> Unit
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val appName = stringResource(R.string.app_name)
-    val app = remember { JadeApp(store, scope, context.getSharedPreferences("jade.recap", 0), appName, onCleared = { NudgeScheduler.removePending(context); NudgePrefs(context).clear(); SetupStore(context).clear() }) }
+    val app = remember { JadeApp(store, scope, context.getSharedPreferences("jade.recap", 0), appName, onCleared = { NudgeScheduler.removePending(context); NudgePrefs(context).clear(); SetupStore(context).clear(); TreatStore(context).clear() }) }
     LaunchedEffect(app) { onApp(app) }
     var boot by remember { mutableStateOf<Boot>(Boot.Loading) }
     var importing by rememberSaveable { mutableStateOf(false) }
@@ -222,6 +251,7 @@ private fun JadeRoot(store: DeviceStore, lock: AppLock, onApp: (JadeApp) -> Unit
     val db = app.db
     val inApp = db != null && !importing && !app.pendingOnboarding
     LaunchedEffect(inApp, app.isDemo) { if (inApp) { app.convertForeign(); app.closeCycles() } }
+    LaunchedEffect(inApp, app.db) { if (inApp) app.treatCheck(TreatStore(context)) }
     Box(Modifier.fillMaxSize().background(c.bg)) {
         when {
             boot == Boot.Loading -> {}

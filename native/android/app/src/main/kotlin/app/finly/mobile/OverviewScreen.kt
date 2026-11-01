@@ -53,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import jade.core.CalendarDay
 import jade.core.CardLayout
 import jade.core.CategoryLabels
@@ -141,11 +142,11 @@ fun OverviewScreen(app: JadeApp, db: JadeDB, onImport: () -> Unit, onSeeAll: () 
             VerdictHero(model, today, Modifier.riseIn(0))
         }
         // the cards that have something to say, so an empty one takes no slot in the stagger or the spacing
-        val shownCards = cards.visible.filter { when (it) { "pace" -> model.pace != null; "insights" -> model.insights.isNotEmpty(); "spending" -> model.whereItGoes != null; else -> true } }
+        val shownCards = cards.visible.filter { when (it) { "pace" -> model.pace != null; "insights" -> app.treat != null || model.insights.isNotEmpty(); "spending" -> model.whereItGoes != null; else -> true } }
         shownCards.forEachIndexed { i, k -> Box(Modifier.riseIn(i + 1)) { when (k) {
             "pace" -> model.pace?.let { PaceCard(it, model) }
             "recent" -> RecentCard(model, today, onCorrect = { correcting = it }, onSeeAll)
-            "insights" -> model.insights.firstOrNull()?.let { InsightCard(it) }
+            "insights" -> (app.treat?.let { jade.core.Insights.treatInsight(it, model.currency) } ?: model.insights.firstOrNull())?.let { i -> InsightCard(i, if (i.isTreat) ({ app.treat = null }) else null) }
             "spending" -> model.whereItGoes?.let { SpendingCard(it, model.currency) }
             "ledger" -> LedgerCard(model)
         } } }
@@ -371,19 +372,20 @@ private fun RecentCard(m: OverviewModel, today: CalendarDay, onCorrect: (Transac
 
 /** D6: one insight, the most urgent thing worth knowing. `**x**` becomes bold and nothing else: a body may one day carry a model's words. */
 @Composable
-private fun InsightCard(i: Insight) {
+private fun InsightCard(i: Insight, onDismiss: (() -> Unit)? = null) {
     val c = Jade.colors
-    val tint = when (i.level) { Insight.Level.bad -> c.negative; Insight.Level.warn -> c.warn; Insight.Level.info -> c.ink2; Insight.Level.good -> c.positive }
+    val tint = if (i.isTreat) c.accent else when (i.level) { Insight.Level.bad -> c.negative; Insight.Level.warn -> c.warn; Insight.Level.info -> c.ink2; Insight.Level.good -> c.positive }
     val icon = when (i.level) { Insight.Level.bad, Insight.Level.warn -> Icons.Filled.Warning; Insight.Level.good -> Icons.Filled.CheckCircle; Insight.Level.info -> Icons.Outlined.Info }
     CardBox {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(32.dp).background(tint.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) { Icon(icon, null, Modifier.size(17.dp), tint = tint) }
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Box(Modifier.size(32.dp).background(tint.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) { if (i.emoji != null) Text(i.emoji!!, fontSize = 18.sp) else Icon(icon, null, Modifier.size(17.dp), tint = tint) }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(i.title, style = jade(14.5f, FontWeight.SemiBold), color = c.ink)
                 Text(buildAnnotatedString {
                     i.body.split("**").forEachIndexed { n, run -> if (n % 2 == 1) withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = c.ink)) { append(run) } else append(run) }
                 }, style = jade(13f), color = c.ink2)
             }
+            if (onDismiss != null) Text("✕", style = jade(14f), color = c.ink3, modifier = Modifier.clickable(onClickLabel = stringResource(R.string.close), onClick = onDismiss).padding(4.dp))
         }
     }
 }

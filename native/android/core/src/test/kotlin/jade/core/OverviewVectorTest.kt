@@ -5,6 +5,7 @@ import java.time.Instant
 import kotlin.math.abs
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.double
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -220,6 +221,50 @@ class InsightsVectorTest {
             }
         }
         assertTrue(checked > 20)
+    }
+
+    /** Absolution, the gate, the sanitised treat and the cooldown, as InsightsTests.swift reads them. */
+    @Test fun theTreatMatchesTheRealJs() {
+        var offered = 0
+        for (raw in vectors("insights_vectors.json").jsonObject["scenarios"]!!.jsonArray) {
+            val s = raw.jsonObject; val name = s["name"]!!.s!!; val e = s["expect"]!!.jsonObject
+            val p = JsonObject(s["profile"]!!.jsonObject + ("id" to JsonPrimitive("p")))
+            // the web's debts have no principal: filled in as InsightsTests.swift does
+            val debts = (s["debts"] as? JsonArray)?.let { l -> JsonArray(l.map { d -> val o = d.jsonObject; JsonObject(o + ("principal" to (o["principal"] ?: o["balance"]!!))) }) }
+            var db = store("profiles" to JsonArray(listOf(p)), "transactions" to s["tx"], "incomes" to s["inc"], "debts" to debts)
+            val today = CalendarDay.ofIso(s["today"]!!.s!!)!!
+            val now = java.time.Instant.parse(s["today"]!!.s!! + "T12:00:00Z").toEpochMilli().toDouble()
+            var rec = (s["rec"] as? JsonObject)?.let { r -> Treat.Record(r["ts"]!!.jsonPrimitive.double, r["cycle_start"]!!.s!!, r["category"]!!.s!!, r["cap"]!!.jsonPrimitive.double, r["tagged"]?.s) }
+            val utc = java.time.ZoneOffset.UTC
+            val tagged = Treat.absolution(rec, db.transactions, utc)
+            assertEquals(name, e["tagged"]!!.jsonArray.map { it.s }, listOfNotNull(tagged))
+            if (tagged != null) { db = db.settingTreatOK(tagged); rec = rec!!.copy(tagged = tagged) }
+            assertEquals(name, null, Treat.absolution(rec, db.transactions, utc))
+            val ask = Treat.ask(db, rec, today, now); val asked = e["asked"] as? JsonObject
+            assertEquals(name, asked == null, ask == null)
+            if (ask == null || asked == null) continue
+            assertEquals(name, asked["surplus"]!!.jsonPrimitive.int, ask.surplus)
+            assertEquals(name, asked["cap"]!!.jsonPrimitive.double, ask.cap, 0.0)
+            assertEquals(name, asked["currency"]!!.s, ask.currency)
+            assertEquals(name, asked["recent_merchants"]!!.jsonArray.map { it.jsonObject["merchant"]!!.s to it.jsonObject["category"]!!.s }, ask.merchants.map { it.merchant to it.category })
+            val treat = Treat.parse("""{"treat":${s["model"] ?: "null"}}""", ask); val want = e["treat"] as? JsonObject
+            assertEquals(name, want == null, treat == null)
+            if (treat == null || want == null) continue
+            assertEquals(name, want["treat"]!!.s, treat.treat); assertEquals(name, want["emoji"]!!.s, treat.emoji)
+            assertEquals(name, want["est_price"]!!.jsonPrimitive.double, treat.estPrice, 0.0); assertEquals(name, want["reason"]!!.s, treat.reason)
+            assertEquals(name, want["category"]!!.s, treat.category); assertEquals(name, want["surplus"]!!.jsonPrimitive.int, treat.surplus)
+            val wr = e["rec"]!!.jsonObject
+            assertEquals(name, wr["ts"]!!.jsonPrimitive.double, now, 0.0); assertEquals(name, wr["cap"]!!.jsonPrimitive.double, ask.cap, 0.0)
+            assertEquals(name, wr["cycle_start"]!!.s, CycleBounds.offset(0, db.cycleRule, today).start.iso)
+            val after = e["after"]!!.jsonArray; val got = Insights.generate(db, today, treat = treat)
+            assertEquals(name, after.size, got.size)
+            got.zip(after).forEach { (g, w) -> val o = w.jsonObject
+                assertEquals(name, english(o["title"]!!.s!!), g.title)
+                if (g.title != Insights.t("ins.weekly.title")) assertEquals(name, english(o["body"]!!.s!!).replace("<strong>", "**").replace("</strong>", "**"), g.body) }
+            assertTrue(name, got[0].isTreat)
+            offered++
+        }
+        assertTrue(offered >= 2)
     }
 }
 

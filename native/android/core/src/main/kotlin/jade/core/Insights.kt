@@ -13,6 +13,8 @@ data class Insight(val level: Level, val icon: String, val title: String, val bo
 
 object Insights {
     internal val templates = mapOf(
+        "ins.treat.title" to "Treat unlocked",
+        "ins.treat.body" to "You're **{amt}** under pace. {treat} ({price}) is on the house. {why}",
         "ins.over.title" to "Over budget: caution mode",
         "ins.over.body" to "You're **{over} over** the {budget} budget with **{n} days left**. Essentials only from here: groceries, transport, existing commitments.",
         "ins.track.titleTight" to "Running tight",
@@ -71,7 +73,7 @@ object Insights {
     private val phoneRe = Regex("phone|mobile|handy|sim|telekom|magenta|drei|yesss", RegexOption.IGNORE_CASE)
 
     /** Up to five, most urgent first. */
-    fun generate(db: JadeDB, today: CalendarDay, c: String = "€"): List<Insight> {
+    fun generate(db: JadeDB, today: CalendarDay, c: String = "€", treat: Treat.Suggestion? = null): List<Insight> {
         val p = db.profile ?: return emptyList()
         val bounds = CycleBounds.offset(0, db.cycleRule, today)
         val budget = Budget.of(p).withExtra(db.extraBudget(bounds)).sharing(bounds)
@@ -137,6 +139,14 @@ object Insights {
                 out.add(Insight(Insight.Level.info, "coins", t("ins.salaryPending.title"), t("ins.salaryPending.body", mapOf("date" to fmtDate(due)))))
             }
         }
-        return out.sortedBy { it.level.ordinal }.take(5)   // stable: equal levels keep the order they were added in
+        // stable: equal levels keep the order they were added in; a treat, when there is one, leads
+        return (listOfNotNull(treat?.let { treatInsight(it, c) }) + out.sortedBy { it.level.ordinal }).take(5)
+    }
+
+    fun treatInsight(tc: Treat.Suggestion, c: String = "€"): Insight {
+        val why = if (tc.reason.isEmpty()) "" else tc.reason.take(1).uppercase() + tc.reason.drop(1)
+        val why2 = why + if (why.isNotEmpty() && why.last() in ".!?") "" else "."
+        return Insight(Insight.Level.good, "gift", t("ins.treat.title"),
+            t("ins.treat.body", mapOf("amt" to c + Money.num(tc.surplus.toDouble()), "treat" to tc.treat, "price" to c + Money.num(tc.estPrice, 2), "why" to why2)), tc.emoji)
     }
 }

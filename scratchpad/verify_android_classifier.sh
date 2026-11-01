@@ -8,9 +8,10 @@ R="$HOME/Library/Caches/jade-android/fixtures"; mkdir -p "$R"
 [[ -f "$R/import_inputs.json" ]] || python3 -I scratchpad/gen_android_import_inputs.py
 [[ -f "$R/module_inputs.json" ]] || python3 -I scratchpad/gen_android_module_inputs.py
 [[ -f "$R/recap_inputs.json" ]] || python3 -I scratchpad/gen_android_recap_inputs.py
+[[ -f "$R/treat_inputs.json" ]] || python3 -I scratchpad/gen_android_treat_inputs.py
 (cd native/ios/JadeApp && JADE_CLASSIFIER_IN="$R/classifier_inputs.json" JADE_CLASSIFIER_OUT="$R/classifier_swift.json" \
-  JADE_DIFF_IN="$R/diff_inputs.json" JADE_DIFF_OUT="$R/diff_swift.json" JADE_IMPORT_IN="$R/import_inputs.json" JADE_IMPORT_OUT="$R/import_swift.json" JADE_MODULES_IN="$R/module_inputs.json" JADE_MODULES_OUT="$R/module_swift.json" JADE_RECAP_IN="$R/recap_inputs.json" JADE_RECAP_OUT="$R/recap_swift.json" \
-  swift test --scratch-path "$HOME/Library/Caches/jade-android/swift-build" --filter 'AndroidClassifierFixtureTests|AndroidDiffFixtureTests|AndroidImportFixtureTests|AndroidModuleFixtureTests|AndroidRecapFixtureTests' 2>&1 | tail -4 | cut -c1-200)
+  JADE_TREAT_IN="$R/treat_inputs.json" JADE_TREAT_OUT="$R/treat_swift.json" JADE_DIFF_IN="$R/diff_inputs.json" JADE_DIFF_OUT="$R/diff_swift.json" JADE_IMPORT_IN="$R/import_inputs.json" JADE_IMPORT_OUT="$R/import_swift.json" JADE_MODULES_IN="$R/module_inputs.json" JADE_MODULES_OUT="$R/module_swift.json" JADE_RECAP_IN="$R/recap_inputs.json" JADE_RECAP_OUT="$R/recap_swift.json" \
+  swift test --scratch-path "$HOME/Library/Caches/jade-android/swift-build" --filter 'AndroidTreatFixtureTests|AndroidClassifierFixtureTests|AndroidDiffFixtureTests|AndroidImportFixtureTests|AndroidModuleFixtureTests|AndroidRecapFixtureTests' 2>&1 | tail -4 | cut -c1-200)
 ls -la "$R" | cut -c30-
 python3 -I - <<'P'
 import json,os
