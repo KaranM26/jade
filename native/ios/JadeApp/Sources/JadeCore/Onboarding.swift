@@ -74,15 +74,23 @@ public enum Onboarding {
     /// What is left for the cycle once fixed costs and the save target come out.
     public static func cycleBudget(_ d: Draft) -> Double { d.income - d.fixedTotal - d.preset.invest }
 
+    /// What gets stored from a list of fixed costs. The preview counts every amount, so an amount with no name keeps
+    /// it under a default name (dropping it would change the budget just shown). Only a row with neither goes.
+    /// Native-only: the web still drops it.
+    public static func keptFixed(_ rows: [FixedExpense]) -> [FixedExpense] {
+        rows.compactMap { e in
+            let label = e.label.trimmingCharacters(in: .whitespaces)
+            if !label.isEmpty { return FixedExpense(label: label, amount: e.amount) }
+            return e.amount > 0 ? FixedExpense(label: String(localized: "Fixed cost"), amount: e.amount) : nil
+        }
+    }
+
     /// `onbFinalizeWrite()`: the profile row, in the web's exact field names, so a backup
-    /// made here opens on the web and back. Fixed costs without a label are dropped.
+    /// made here opens on the web and back.
     public static func finish(_ d: Draft, into db: JadeDB, today: CalendarDay = .today()) throws -> JadeDB {
         let def = countryDefaults[d.country] ?? countryDefaults["OTHER"]!
         let p = d.preset
-        let fixed = d.fixed.compactMap { e -> FixedExpense? in
-            let label = e.label.trimmingCharacters(in: .whitespaces)
-            return label.isEmpty ? nil : FixedExpense(label: label, amount: e.amount)
-        }
+        let fixed = keptFixed(d.fixed)
         var profile = db.profile ?? Profile(income: 0, investGoal: 0, cycleDay: 1)
         profile.income = d.income
         profile.investGoal = p.invest

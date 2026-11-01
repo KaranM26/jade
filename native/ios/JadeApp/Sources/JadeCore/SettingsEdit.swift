@@ -62,10 +62,7 @@ public enum SettingsEdit {
 
     /// `saveBudgetFields`: rows without a label are dropped, the cycle day is 1…28.
     public static func budgetFields(_ d: BudgetDraft) -> [String: JSONValue] {
-        let fixed = d.fixed.compactMap { e -> JSONValue? in
-            let l = e.label.trimmingCharacters(in: .whitespaces)
-            return l.isEmpty ? nil : .object(["label": .string(l), "amount": .number(e.amount)])
-        }
+        let fixed = Onboarding.keptFixed(d.fixed).map { e -> JSONValue in .object(["label": .string(e.label), "amount": .number(e.amount)]) }
         return [
             "onboarded": .bool(true), "income": .number(d.income), "fixed_expenses": .array(fixed),
             "invest_goal": .number(d.invest), "cycle_day": .number(Double(min(28, max(1, d.cycleDay)))),

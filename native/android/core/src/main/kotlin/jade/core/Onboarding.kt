@@ -70,6 +70,12 @@ object Onboarding {
     fun perDay(d: Draft): Double? = if (d.income > 0) max(0.0, d.income - d.fixedTotal - d.preset.invest) / 30 else null
     fun cycleBudget(d: Draft) = d.income - d.fixedTotal - d.preset.invest
 
+    /** What gets stored from a list of fixed costs. The preview counts every amount, so an amount with no name keeps it under a default name. Only a row with neither goes. Native-only: the web still drops it. */
+    fun keptFixed(rows: List<FixedExpense>) = rows.mapNotNull { e ->
+        val label = Classifier.trimWs(e.label)
+        if (label.isNotEmpty()) FixedExpense(label, e.amount) else if (e.amount > 0) FixedExpense(L10n.tr("Fixed cost"), e.amount) else null
+    }
+
     /** The user's picks when there are any, else the preset. Switching every module off writes the preset back, as on the web. */
     fun writtenModules(d: Draft) = d.modules?.takeIf { it.isNotEmpty() } ?: d.preset.mods
 
@@ -79,11 +85,11 @@ object Onboarding {
         return if (id in on) on - id else on + id
     }
 
-    /** The profile row in the web's field names, so a backup made here opens on the web and back. Fixed costs without a label are dropped. */
+    /** The profile row in the web's field names, so a backup made here opens on the web and back. */
     fun finish(d: Draft, db: JadeDB, today: CalendarDay, now: Instant = Instant.now()): JadeDB {
         val def = countryDefaults[d.country] ?: countryDefaults.getValue("OTHER")
         val p = d.preset
-        val fixed = d.fixed.mapNotNull { e -> Classifier.trimWs(e.label).takeIf { it.isNotEmpty() }?.let { FixedExpense(it, e.amount) } }
+        val fixed = keptFixed(d.fixed)
         val profile = (db.profile ?: Profile(0.0, 0.0, 1)).copy(income = d.income, investGoal = p.invest, cycleDay = d.cycleDay, fixedExpenses = fixed, country = d.country, currency = def.first, goal = d.goal)
         val raw = linkedMapOf<String, JsonElement>(
             "locale" to jstr(def.second), "enabled_modules" to JsonArray(writtenModules(d).map { jstr(it) }), "onboarded" to JsonPrimitive(true),
@@ -116,4 +122,10 @@ object LockPolicy {
     fun lockedAtLaunch(enabled: Boolean, canAuthenticate: Boolean) = enabled && canAuthenticate
     /** A glance at a message and back is not "away"; five minutes is long enough for the phone to change hands. */
     fun relock(enabled: Boolean, canAuthenticate: Boolean, backgroundedAt: Long?, now: Long) = enabled && canAuthenticate && backgroundedAt != null && now - backgroundedAt >= RELOCK_AFTER_MS
+}
+
+/** Flow 01 §4, the leak's fix: leaving onboarding with no data leaves a trace. `deferred` is written once; a dismissal hides the card for the rest of that cycle only. */
+data class SetupState(val deferred: String? = null, val dismissedCycle: String? = null) {
+    /** On a fact (deferred, nothing has ever landed), not a timer. */
+    fun cardNeeded(hasProfile: Boolean, transactionCount: Int, cycleStart: String) = hasProfile && transactionCount == 0 && deferred != null && dismissedCycle != cycleStart
 }

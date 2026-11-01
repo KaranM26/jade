@@ -29,7 +29,7 @@ Stack decided 2026-10-21: Kotlin + Jetpack Compose, not Multiplatform. The featu
 
 Also run `scratchpad/verify_android_classifier.sh` when Swift logic changes: it compares real Swift with Kotlin on the Mac, and `:app:connectedDebugAndroidTest` repeats it on Android, whose regex and Unicode differ from the Mac's.
 
-## Status against the parity table (audited 2026-10-31, emulator only, nothing on a real phone)
+## Status against the parity table (audited 2026-10-31, B1/B2 updated 2026-11-01, emulator only, nothing on a real phone)
 **Built:** A1 A2 A3 A8 A10 B6 C5 C6 C7 C8 D1 D2 D3 D5 D9 G1 G9 G11 H1 H5 I3.
 **Built except a named part:**
 | Row | Missing |
@@ -37,8 +37,8 @@ Also run `scratchpad/verify_android_classifier.sh` when Swift logic changes: it 
 | A4 | canned AI |
 | A5 | bank return; expense link's prefill not seen with a real store |
 | A7 | live rates, converting foreign rows |
-| B1 | story beats, tree scenery, concierge, bank door |
-| B2 | "Later", the checklist; so the setup nudge never fires |
+| B1 | login tree scenery, concierge, bank door |
+| B2 | bank and receipt rails on the checklist |
 | B4 | PDF and photo statements |
 | C1, C4 | crowd data; "Sort the rest" |
 | D4, D8, E2 | AI summary card; check-in prose |

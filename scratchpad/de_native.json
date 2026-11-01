@@ -886,5 +886,6 @@
  "Received %@%@": "Erhalten %1$@%2$@",
  "Show all %lld": "Alle %lld anzeigen",
  "%lld×": "%lld×",
- "Calendar months. Transfers and anything marked not counted are left out; refunds come off the shop.": "Kalendermonate. Überweisungen und alles, was nicht gezählt wird, fehlen hier; Rückerstattungen werden beim Geschäft abgezogen."
+ "Calendar months. Transfers and anything marked not counted are left out; refunds come off the shop.": "Kalendermonate. Überweisungen und alles, was nicht gezählt wird, fehlen hier; Rückerstattungen werden beim Geschäft abgezogen.",
+ "Fixed cost": "Fixkosten"
 }

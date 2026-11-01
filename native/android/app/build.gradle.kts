@@ -30,6 +30,7 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
     implementation(libs.biometric)
+    implementation(libs.fragment) // biometric alone brings 1.2.5, whose FragmentActivity crashes every Activity Result launcher
     implementation(libs.compose.icons)
     implementation(libs.compose.preview)
     implementation(libs.activity.compose)

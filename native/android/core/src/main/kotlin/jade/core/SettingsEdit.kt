@@ -37,10 +37,10 @@ object SettingsEdit {
         }
     }
 
-    /** `saveBudgetFields`: rows without a label are dropped, the cycle day is 1…28. */
+    /** `saveBudgetFields`: the cycle day is 1…28. */
     fun budgetFields(d: BudgetDraft): Map<String, JsonElement> = mapOf(
         "onboarded" to JsonPrimitive(true), "income" to JsonPrimitive(d.income),
-        "fixed_expenses" to JsonArray(d.fixed.mapNotNull { e -> e.label.trim().takeIf { it.isNotEmpty() }?.let { JsonObject(mapOf("label" to JsonPrimitive(it), "amount" to JsonPrimitive(e.amount))) } }),
+        "fixed_expenses" to JsonArray(Onboarding.keptFixed(d.fixed).map { e -> JsonObject(mapOf("label" to JsonPrimitive(e.label), "amount" to JsonPrimitive(e.amount))) }),
         "invest_goal" to JsonPrimitive(d.invest), "cycle_day" to JsonPrimitive(min(28, max(1, d.cycleDay))),
         "salary_timing" to if (d.salaryMonthEnd) JsonPrimitive("month_end") else JsonNull,
         "charts_include_fixed" to JsonPrimitive(d.chartsIncludeFixed), "payday_learn" to JsonPrimitive(d.paydayLearn),
