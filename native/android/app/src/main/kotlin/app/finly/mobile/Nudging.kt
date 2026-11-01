@@ -68,7 +68,7 @@ object NudgeScheduler {
         val b: Budget = db.budgetFor(bounds)!!
         val t = Cycle.totals(db.transactions, db.incomes, bounds, b, db.categoryKeys)
         val input = Nudges.Input(Instant.now(), ZoneId.systemDefault(), false, rule, b.viewBudget, Plan.calc(db, today)?.perWeek, CycleDays.of(bounds, true, today), t.spent, db.transactions.size,
-            null, db.bankConnections, db.upcoming, Money.symbol(profile.currency), ctx.getString(R.string.app_name))
+            SetupStore(ctx).load().deferred, db.bankConnections, db.upcoming, Money.symbol(profile.currency), ctx.getString(R.string.app_name))
         val items = Nudges.schedule(input, prefs::ruleOn, prefs.quiet)
         removePending(ctx)
         val am = ctx.getSystemService(AlarmManager::class.java)

@@ -147,6 +147,8 @@ class JadeApp(private val store: DeviceStore, private val scope: CoroutineScope,
     var pendingOnboarding by mutableStateOf(false)
         private set
     fun finishOnboarding() { pendingOnboarding = false }
+    /** Onboarding's "by hand" door: the add sheet opens once the app is up. */
+    var addOnArrival by mutableStateOf(false)
 
     suspend fun clear() { withContext(Dispatchers.Default) { saving.withLock { store.clear() } }; prefs.edit { remove(RECAP_SEEN); remove(TREE_NET) }; onCleared(); recap = null; db = null; isDemo = false }
     fun leaveDemo() { recap = null; demoSeen = null; db = null; isDemo = false }
@@ -194,7 +196,7 @@ private fun JadeRoot(store: DeviceStore, lock: AppLock, onApp: (JadeApp) -> Unit
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val appName = stringResource(R.string.app_name)
-    val app = remember { JadeApp(store, scope, context.getSharedPreferences("jade.recap", 0), appName, onCleared = { NudgeScheduler.removePending(context); NudgePrefs(context).clear() }) }
+    val app = remember { JadeApp(store, scope, context.getSharedPreferences("jade.recap", 0), appName, onCleared = { NudgeScheduler.removePending(context); NudgePrefs(context).clear(); SetupStore(context).clear() }) }
     LaunchedEffect(app) { onApp(app) }
     var boot by remember { mutableStateOf<Boot>(Boot.Loading) }
     var importing by rememberSaveable { mutableStateOf(false) }

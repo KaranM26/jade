@@ -59,12 +59,12 @@ class NudgesTest {
         assertEquals(json["rules"]!!.jsonArray.map { val o = it.jsonObject; listOf(o["id"]!!.jsonPrimitive.content, o["label"]!!.jsonPrimitive.content, o["desc"]!!.jsonPrimitive.content) }, Nudges.rules.map { listOf(it.id, it.label, it.desc) })
     }
 
-    @Test fun budgetFieldsClearSalaryTimingAndDropBlankRows() {
+    @Test fun budgetFieldsClearSalaryTimingAndKeepUnlabelledAmounts() {
         val db = JadeDB.of("""{"profiles":[{"id":"p","income":1000,"invest_goal":0,"cycle_day":1,"salary_timing":"month_end"}],"transactions":[]}""".toByteArray())
-        val d = SettingsEdit.BudgetDraft(2000.0, listOf(FixedExpense(" Rent ", 700.0), FixedExpense("  ", 9.0)), 100.0, 40, false, true, false)
+        val d = SettingsEdit.BudgetDraft(2000.0, listOf(FixedExpense(" Rent ", 700.0), FixedExpense("  ", 9.0), FixedExpense(" ", 0.0)), 100.0, 40, false, true, false)
         assertEquals(1200.0 - 9.0, d.cycleBudget, 1e-9)
         val p = db.settingProfileFields(SettingsEdit.budgetFields(d)).profile!!
-        assertEquals(listOf(FixedExpense("Rent", 700.0)), p.fixedExpenses); assertEquals(28, p.cycleDay); assertEquals(null, p.salaryTiming); assertEquals(false, p.paydayLearn)
+        assertEquals(listOf(FixedExpense("Rent", 700.0), FixedExpense("Fixed cost", 9.0)), p.fixedExpenses); assertEquals(28, p.cycleDay); assertEquals(null, p.salaryTiming); assertEquals(false, p.paydayLearn)
     }
 
     @Test fun profileFieldsKeepTheOldNameWhenEmptyAndGoalsWhenNonePicked() {

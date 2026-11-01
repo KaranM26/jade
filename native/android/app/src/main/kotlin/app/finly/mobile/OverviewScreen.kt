@@ -95,9 +95,12 @@ fun OverviewScreen(app: JadeApp, db: JadeDB, onImport: () -> Unit, onSeeAll: () 
     var sizingExtra by remember { mutableStateOf(false) }
     var reviewHidden by rememberSaveable { mutableStateOf(false) }
     var oldNumbers by rememberSaveable { mutableStateOf(false) }
-    var setupHidden by rememberSaveable { mutableStateOf(false) }
+    var checklist by rememberSaveable { mutableStateOf(false) }
     var adding by remember { mutableStateOf<AddKind?>(null) }
     val context = androidx.compose.ui.platform.LocalContext.current
+    val setupStore = remember { SetupStore(context) }
+    var setup by remember { mutableStateOf(setupStore.load()) }
+    androidx.compose.runtime.LaunchedEffect(app.addOnArrival) { if (app.addOnArrival) { app.addOnArrival = false; adding = AddKind.manual } }
     var cards by remember { mutableStateOf(loadCards(context, "overview", CardLayout.overview)) }
     var editingCards by remember { mutableStateOf(false) }
     val link = app.prefill
@@ -114,7 +117,7 @@ fun OverviewScreen(app: JadeApp, db: JadeDB, onImport: () -> Unit, onSeeAll: () 
         }
         Text(DayText.range(model.days.start, model.days.end), style = jade(12.5f, FontWeight.Medium), color = c.ink3)
         // Flow 01: above the hero, because a hero built on no data is not worth reading. It never blocks.
-        if (model.transactionCount == 0 && !setupHidden && !app.isDemo) SetupCard({ adding = AddKind.manual }, { setupHidden = true })
+        if (!app.isDemo && setup.cardNeeded(true, model.transactionCount, model.days.start.iso)) SetupCard({ checklist = true }) { setupStore.dismiss(model.days.start.iso); setup = setupStore.load() }
         val lapse = model.lapse
         if (lapse != null && !oldNumbers) {
             // Flow 07: a welcome-back REPLACES the hero. A hero built on six-week-old data is the lie this flow exists to prevent.
@@ -146,6 +149,7 @@ fun OverviewScreen(app: JadeApp, db: JadeDB, onImport: () -> Unit, onSeeAll: () 
         }
         TextButton({ editingCards = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.cards_customise), style = jade(13f, FontWeight.Medium), color = c.ink3) }
     }
+    if (checklist) SetupChecklist(db, { checklist = false; adding = AddKind.manual }, { checklist = false; adding = AddKind.statement }) { checklist = false }
     when (adding) {
         AddKind.manual -> AddEntryDialog(app, db, today, link) { adding = null; app.prefill = null }
         AddKind.statement -> StatementImportDialog(app, db, today) { adding = null }

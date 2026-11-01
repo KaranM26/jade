@@ -106,11 +106,11 @@ struct OnboardingTests {
         }
     }
 
-    @Test("finish writes the profile in the web's field names; unlabelled fixed costs drop")
+    @Test("finish writes the profile in the web's field names; an unlabelled amount stays, a blank row goes")
     func finish() throws {
         var d = Onboarding.Draft()
         d.name = "  Karan "; d.country = "DE"; d.tier = "max"; d.goals = ["debt", "saving"]; d.income = 2600; d.cycleDay = 25
-        d.stability = "steady"; d.fixed = [FixedExpense(label: " Rent ", amount: 780), FixedExpense(label: "  ", amount: 9)]
+        d.stability = "steady"; d.fixed = [FixedExpense(label: " Rent ", amount: 780), FixedExpense(label: "  ", amount: 9), FixedExpense(label: " ", amount: 0)]
         let db = try Onboarding.finish(d, into: JadeDB.empty())
         let row = try #require((try JSONSerialization.jsonObject(with: db.plaintext) as? [String: Any])?["profiles"] as? [[String: Any]]).first!
         #expect(row["display_name"] as? String == "Karan")
@@ -121,9 +121,11 @@ struct OnboardingTests {
         #expect(row["onboarded"] as? Bool == true)
         #expect(row["enabled_modules"] as? [String] == ["plan", "savings", "debt"])
         let fx = row["fixed_expenses"] as? [[String: Any]]
-        #expect(fx?.count == 1 && fx?.first?["label"] as? String == "Rent")
+        #expect(fx?.count == 2 && fx?.first?["label"] as? String == "Rent")
+        #expect(fx?.last?["label"] as? String == "Fixed cost" && fx?.last?["amount"] as? Double == 9)
         #expect(db.profile?.cycleDay == 25)
-        #expect(Onboarding.cycleBudget(d) == 2600 - 789 - 130)   // the draft still holds the unlabelled €9
+        #expect(Onboarding.cycleBudget(d) == 2600 - 789 - 130)
+        #expect(Budget(profile: db.profile!).viewBudget == Onboarding.cycleBudget(d))   // the preview is what gets stored
     }
 
     @Test("the concierge's context line, said text and fallback")
