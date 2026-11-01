@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="add_expense" android:enabled="true" android:icon="@drawable/ic_stat_jade" android:shortcutShortLabel="@string/widget_add">
+        <intent android:action="android.intent.action.VIEW" android:data="com.karan.finly://add-expense" android:targetPackage="app.finly.mobile" android:targetClass="app.finly.mobile.MainActivity" />
+    </shortcut>
+</shortcuts>

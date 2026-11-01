@@ -44,3 +44,13 @@ __pycache__/
 
 # founder-skill business case (local only)
 founder/
+
+# Android (native/android sources ARE tracked; build output goes to ~/Library/Caches/jade-android)
+native/android/.gradle
+native/android/.kotlin/
+native/android/.idea/
+native/android/local.properties
+native/android/**/build/
+
+# test run logs
+scratchpad/*.log

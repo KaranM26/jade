@@ -8,6 +8,7 @@
     "device": "npm run copy && cap sync && cap open ios",
     "phone": "./native/ios/install-on-phone.sh",
     "sim": "./native/ios/run-on-simulator.sh",
+    "droid": "./native/android/run-on-emulator.sh",
     "device:android": "npm run copy && cap sync && cap open android",
     "serve": "npm run copy && npx serve www -l 5173",
     "sync": "cap sync",

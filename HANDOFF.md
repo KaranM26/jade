@@ -1,7 +1,109 @@
 # Jade — project handoff / current state
 
-_Last updated: 2026-10-29._
+_Last updated: 2026-10-31._
 
+> **▶ 2026-10-31: ANDROID CARDS, EXPENSE LINK, WIDGET, SHORTCUT — UNCOMMITTED, emulator only.** Customise Overview and History, `com.karan.finly://add-expense` (prefills only), home-screen widget (opens the store itself, says only "locked" with the app lock on), Add expense shortcut. `PlatformOnDeviceTest`: alarms schedule and clear, a real notification appears, widget sentence. **Status by parity row is now in `docs/plans/PLAN_android_port.md`: use it, not the lists below. NOT finished.** **Next:** offline: story onboarding + "Later" (B1, B2), then E1 donut, A7, H3, I1/I2. Then the cloud step, which needs Karan's sign-in.
+>
+> **▶ 2026-10-31: ANDROID FIND & EDIT, CATEGORIES, TREE, NOTIFICATIONS, SETTINGS — UNCOMMITTED, emulator only.** C4 + C8 (bulk category, money-in kind, don't count, send to a debt, by merchant), C7 custom categories, money tree art (Savings and recap), H4 notifications (AlarmManager, inexact; survives reboot, not yet watched firing at a scheduled time), Profile, Budget, reset, legal (`assets/legal.json` is a COPY of the iOS file: re-copy when it changes). Vectors for categories and notifications; Swift differential extended to debt links, leaf counts, colour repair: 0 differences. **The earlier "still open" lists undercounted: the parity table is the real list.** Not ported here: "Sort the rest" and price alerts (cloud); setup nudge never fires because Android has no "Later" yet. 5 new English strings have no catalog German (`fe_not_counted`, `fe_not_counting`, `fe_counting`, `fe_skipped`, `fe_send_note`) plus `st_line`.
+>
+> **▶ 2026-10-31: ANDROID CYCLE RECAP (FLOW 06) — UNCOMMITTED, emulator only.** Past three cycles close at open, one recap plays (timer, tap zones, back = seen), mood saved in the store, harvest on the streak card, German from the iOS catalog. Compared with real Swift on 500 adversarial stores (168 closed something, 1,171 cards): 0 differences; 12 of 12 mutations caught; `RecapOnDeviceTest` proves the close and mood reach the sealed file and a seen recap does not replay. **Not ported:** the money tree in the harvest (coins alone, not animated); writing the check-in prose (needs Ask; prose already in a store does show). Custom categories show their label here; iOS's default label would show the raw key (read from code, not run, iOS untouched). **Next offline, in order:** money tree art, editing rows by hand, nudges and notifications, Glance widgets, story-mode onboarding. **Karan's calls unchanged:** commit; iOS Insights crash; German review; sign-in for the cloud step.
+>
+> **▶ 2026-10-31: ANDROID HISTORY CHARTS + BY MERCHANT — UNCOMMITTED.** Spending over time (tap a bar), income vs spending, compare categories, by merchant. Logic matches real Swift on 462 stores. No donut (bars stand in), no customise editor. **Also still open on Android, offline:** nudges and notifications, Glance widgets, story-mode onboarding, money tree art, editing rows by hand. **Needs Karan's sign-in:** bank rail, Ask, AI categorising, PDF and receipt scans, live quotes, stock sheet, Pulse, price targets, entitlement. **Karan to decide:** commit; fix the iOS Insights crash (below); review the 121 unreviewed German strings.
+>
+> **▶ 2026-10-31: ANDROID APP LOCK — UNCOMMITTED, emulator only, tested with a PIN, not a real fingerprint.** On launch and after 5 minutes away; the gate is the app, not the key, as on iOS, so a future background refresh can open the store. Changing the switch asks too. **Next for Android, needs Karan:** cloud step (sign-in, bank, Ask, receipts, quotes) needs real sign-in. **Offline work still open:** customise cards, History charts and by-merchant, recap, nudges/notifications, Glance widgets, story-mode onboarding and the money tree art, editing rows by hand.
+>
+> **▶ 2026-10-31: ANDROID GERMAN — UNCOMMITTED.** `values-de` is generated (`scratchpad/gen_android_german.py`): 193 strings by exact match from the iOS catalog; **108 written by Claude, marked in the file, need Karan's review**. Core sentences use the web's German (`core/.../resources/jade/de.json`). Fixed: Kotlin said "Sep", iOS says "Sept". Web-inherited grammar: "Abos steigt stark" (template `{cat} steigt stark`), left as is on all platforms.
+>
+> **▶ 2026-10-31: ANDROID STEPS 5 + 6 (OFFLINE PARTS) — UNCOMMITTED, emulator only.** Money tab: Plan with the D9 pause, Subscriptions, Debt, Savings, Smart Shop. Invest tab: Portfolio and Watchlist with prices the user types (no quotes, charts, stock sheet, Pulse, price targets or Discover: those need the cloud). Settings: module switches. Compared with real Swift on 462 stores including exact boundaries: 0 differences; 10 of 10 mutations caught after boundary cases were added. **Tier check is off as on iOS (`Modules.PHONE_TIER` = max): must change before release.** Savings: no money-tree art yet, emoji stands in. **Next:** the cloud step needs Karan's sign-in.
+>
+> **▶ 2026-10-31: ANDROID STEP 3 — DONE except AI — UNCOMMITTED, emulator only.** Onboarding (questions and write; no story beats, tree or bank door yet), add by hand, CSV and Excel import with column mapping, money format follows the phone. A fresh user can now run Android with no iPhone. Importer compared with real Swift on 309 files and 343 redactions: 0 differences on the Mac AND on the Android runtime (`DeviceDifferentialTest`; Android's regex rejects `UNICODE_CHARACTER_CLASS`, which crashed onboarding, caught here). 56 core + 6 device tests. Not ported: AI categorising (C3), PDF statements, editing a row by hand.
+> iOS note: "across the 1 days left" (no plural in the catalog); Android fixed with plurals. **Next:** step 5 money modules, then 6 invest, then 4 cloud (needs Karan's sign-in; plan reordered).
+>
+> **▶ 2026-10-31: ANDROID STEP 2 + CORE OF STEP 3 — UNCOMMITTED, emulator only.** Overview (all cards), History, Settings data page, demo, category correction with undo. Core: Pace, History, Insights, ExtraPay, Demo, Classifier, Corrections, Credits, Debts, Reconcile. Tables are generated from Classifier.swift (`scratchpad/gen_android_classifier_tables.py`). **Differential:** `scratchpad/verify_android_classifier.sh` makes the REAL Swift answer 9,900+ merchant lines and 12 store operations on 600 adversarial stores (fixtures in `~/Library/Caches/jade-android/fixtures`, not in the repo); Kotlin matches with 0 differences. Added two test-only files to iOS: `AndroidInteropTests`, `AndroidDiffFixtureTests`/`AndroidClassifierFixtureTests` (env-gated).
+> **iOS BUG FOUND, NOT FIXED (iOS source untouched, Karan's call):** `Insights.generate` divides by `gAvg + eAvg`; when refunds make the two averages cancel exactly, `jsRound(NaN)` traps, so `OverviewModel(db:)` crashes the app on every open. 3 of 600 fuzz stores. Fix: guard the divide (`gAvg + eAvg == 0 ? 0.5 : ...`), as Kotlin does. Also unfixed on iOS: a negative `gAvg + eAvg` gives a negative weekly allowance; `JadeDB.table` reads a table with one non-object row as empty, so a write wipes it.
+> Not ported in the Overview: customise-cards editor, rhythm rail (left iOS Overview too), treat, AI summary, bank total. History: charts, by-merchant, search routes to Ask.
+>
+> **▶ 2026-10-31: ANDROID STEP 1, ON-DEVICE STORE — DONE, UNCOMMITTED, emulator only.** `DeviceStore` (Keystore-wrapped device secret, atomic writes, `noBackupFilesDir`, backup + device transfer excluded), `StoreWrite`, `Backup`, import and export screens. 42 core + 4 on-device tests. `scratchpad/verify_android_interop.sh`: Swift-sealed opens on Kotlin; Kotlin-sealed opens with the web's code and Swift's. Through the real UI: iOS-made file, wrong passphrase writes nothing, right one shows €1394, survives kill and cold boot, export opens in web code. Not tried: an actual export from Karan's iPhone. Not ported: review CSV, remove-data screen. **Found:** kotlinx accepted quoted numbers iOS rejects (fixed); iOS `JadeDB.table` reads a table with one non-object row as empty, so a write would wipe it (read from code, not run, iOS untouched). 0-byte font incident: see memory `android-build-environment`.
+>
+> **▶ 2026-10-31: ANDROID PORT STARTED — `native/android`, UNCOMMITTED, runs on the emulator (not on a phone).** Kotlin + Compose,
+> modules `core` (plain JVM, money) and `app` (Compose). AGP 9.5.0, Gradle 9.8.2, Kotlin 2.4.21, minSdk 26, target 37, id `app.finly.mobile`.
+> Ported: store crypto, CalendarDay, cycle, budget, payday, verdict, consent, slim OverviewModel, moss theme, Hanken, coin-forest icon, hero card.
+> 11 tests green, reading the iOS hero + migration vectors in place; two deliberate breaks both failed the gate. The hero shows a fixed SAMPLE, no store yet.
+> Build output is in `~/Library/Caches/jade-android` (`.gradle` is a symlink there) to stay out of iCloud. Icon not yet looked at on the launcher. Disk: 12 GB free, watch it.
+> **Run:** `npm run droid`. **Next:** step 1 of `docs/plans/PLAN_android_port.md`, the on-device store. iOS's uncommitted work above is untouched; port source is the working tree.
+>
+> **▶ 2026-10-30: HISTORY → BY MERCHANT — native only, UNCOMMITTED, ON KARAN'S PHONE (installed 2026-10-30, also carries the categoriser loop).** Calendar month with
+> chevrons, Spent/Received toggle, shops biggest first (top 8, Show all), tap = that shop's rows in `PeriodSheet`.
+> `JadeCore/MerchantSpend.swift`: a ~50-brand table (Amazon/AMZN, IKEA, McDonald's, Wien Mobil incl. Wiener Linien, BILLA...) and,
+> for the rest, the name minus FX marker, digits, legal form, trailing city. Read only, nothing stored; `Corrections.key` untouched.
+> Counts what `HistoryCharts.period` counts, so groups add up to the month. New `HistoryCardKey.byMerchant`: a saved History layout
+> gets it LAST (below Transactions), movable in Customise. Fixed in `PeriodSheet`: refunds printed "−€-20", split receipts now one row.
+> Skipped `/journey`: read-only view of existing data. **Limits:** no manual merge; "Hofer Thomas" would land in Hofer (surname edge);
+> PayPal/Klarna rows stay under the rail (remittance dropped, see below). Tests: 541, all merchant ones pass; only failure
+> DemoTests:156 `.keychain(-128)`, a cancelled Mac keychain prompt. l10n missing 0. Not exercised on screen: Received tab, month paging.
+> **Next:** Karan checks it against real data, then commit.
+>
+> **▶ 2026-10-30 (late night, Karan AFK): CATEGORISER SELF-IMPROVEMENT LOOP (orchestrated) — native, UNCOMMITTED, NOT
+> on the phone (phone unreachable at the end: `install-on-phone.sh` → "Unable to find a destination"; build verified).**
+> Measured with blind corpora written by agents that never saw the keyword lists: `scratchpad/categorise/corpus_{A,B,C,D}.json`
+> (A tune 258, B 184, C 242, D 232 — D is the clean final check), harness `Tests/JadeCoreTests/CategoriseCorpusTests.swift`
+> (prints CORPUS[X] lines, ratchet gates in `CorpusGates`). **D (clean): web-only 22.0% → 78.9% right; of the lines the
+> keywords file, 182/183 are right; 0 false positives.** B 93.5%, C 92.1% (each informed one round, so optimistic).
+> Mechanisms in `Classifier.swift`: transfer/salary/kinship veto markers (generic "Überweisung/Dauerauftrag" veto only when
+> nothing else matches; `billWords` exception never overrides salary); `localMap` (~1,400 AT/DE/CH keywords) with
+> longest-match vs the web map; weak web matches (mid-word, `personalVenues` = Karan's old cafés, `müller` vs a trade word);
+> German compound heads (+ inflection) and modifiers (+ `modExcl`); umlaut/diacritic folding for native lists (web map left
+> unfolded — folding it broke CorrectionsTests); cash first. Refund wording NOT vetoed: money back nets its category
+> (three corpus-D refund lines relabelled to match that rule). Perf: matching rewritten as a manual scalar scan with
+> precompiled, first-two-scalar-indexed tables — 5,000 classifies 15.5 s → 100 ms (release). `ClassifierAuditTests`
+> (~70 adversarial pairs), `ClassifierPerformanceTests` (< 1.5 s debug), 534 tests green, iOS build clean, l10n missing 0.
+> Known edges accepted: surname hits (Max Griller, Felber Hans, Norma Meier), Avanti Pizza → transport (Avanti = OMV fuel),
+> Pension Eder → other, MUELLER (ascii) → other, vets → other (no pets category), Twitch ambiguous.
+> **Open for Karan:** (1) install when the phone is connected; (2) commit; (3) privacy: ask Jade's AI before Apple's
+> on-device model when signed in; (4) `bank` edge function: when the counterparty is PayPal/Klarna/SumUp, the shop is only in
+> the remittance text, which is dropped — fixing it changes stored merchant strings (dedupe keys), needs his call + redeploy.
+>
+> **▶ 2026-10-30 (night): CATEGORISING — native, UNCOMMITTED, ON KARAN'S PHONE.** (1) **Bug: the AI undid hand
+> corrections.** `Categorize.apply` used `settingMerchantCategory` (every row + the rule) whenever a merchant had ANY
+> unplaced row — a new row the user's rule missed put the merchant back in `pending`, and the next sync's AI pass
+> overwrote all of it. Now `fillingMerchantCategory`: only unplaced rows, a rule only where none exists; the
+> transfer/fixed branch excludes only unplaced rows. Proven: the regression test fails on the old code. (2) **Built-ins
+> Bills, Health, Transport** (native-only; colours checked ≥3:1 / ≥11 ΔE, scratchpad/catcol.py; `Categories.hint` feeds
+> both on-device prompts; kept out of crowd contributions). (3) **`Classifier.localMap`**: ~400 Austrian/German chains
+> and billers, checked AFTER the web map (web vectors hold; Betriebskosten → bills and Café Zentral → eating_out are the
+> two recorded divergences; Wiener Linien + Nextbike moved travel → transport). On 79 hand-written statement lines:
+> 10/79 right before, 79/79 after, 10 look-alike traps stay other — a self-check, NOT Karan's data. (4) `Categorize.run`
+> step 0 `applyingClassifier()`: unplaced rows the rules/keywords now know (no rule written, crowd excluded). (5) With
+> fixed costs budgeted, a keyword-filed bill still goes past the AI once (`billToCheck`) so the rent is excluded, not
+> double-counted; its "expense" answer writes the rule that ends the asking. 528 tests, l10n missing 0.
+> **Open (needs Karan's sign-off, privacy):** ask Jade's AI before Apple's on-device model when signed in.
+>
+> **▶ 2026-10-29 (late night): DEMO BUTTON FIX, HISTORY CUSTOMISE, "SORT THE REST" — native, UNCOMMITTED.** (1) "Try it
+> first, no account" did nothing visible: the gate read the static `Demo.isOn`, which SwiftUI cannot observe, so the
+> login screen stayed until something else redrew (the old "~1 min or several taps" note). Root now holds `inDemo`
+> state (set in enterDemo, cleared in leaveDemo; the DEMO banner reads it). Verified on the simulator; installed on
+> Karan's phone. (2) `OverviewCards` → generic `CardLayout<Key: CardKey>`; `HistoryCards` (overTime, incomeVsSpending,
+> compare, cycle, whereItGoes, transactions) with the same eye/up/down `CardsEditor`; hiding "This cycle" resets to the
+> current cycle. Stored `jade.historyCards.v1`, cleared with the Overview's. (3) Find & edit: "Sort the rest
+> automatically" runs `autoCategorize(byHand:)` (crowd → on-device → `categorize` when signed in) on what has no
+> category; shows the count. The web's `recategorizeAll` had no caller. 519 tests, l10n missing 0.
+> **Open questions to Karan:** the lock flash on returning (PrivacyCover shows on any non-active phase), and which
+> animation feels rough. Suggested next feature: a merchant's all-time page ("all-time at Amazon").
+>
+> **▶ 2026-10-29 (night): SHORT FIRST CYCLE + NUMBERS IN THE PHONE'S FORMAT — native, UNCOMMITTED on top of ee7550b,
+> simulator only.** **First cycle (Karan's call: shorten it):** onboarding writes `profiles.first_cycle_from` (today);
+> `Payday.rule` puts it on `CycleRule.firstFrom`; `CycleBounds.offset` starts the cycle it falls in THAT day and sets
+> `share` = days it has ÷ full days; `Budget.sharing(bounds)` cuts the planned pot (never the counted extra) at every
+> per-cycle budget (Overview, History/Recap, Plan, Insights, Shop, AskContext, AskActions, Notifications). Days left,
+> pace and which transactions count follow the bounds. `learnedStart` ignores the join day; the "Income below normal"
+> insight is off in the cut cycle. First look adds one line ("Your first cycle is short… full €X"). Imported/demo
+> stores have no field → unchanged. **Native-only divergence: the web still gives a full cycle.**
+> **Numbers:** `Money.num` = the web's toFixed rounding, then the phone's grouping + decimal mark (`Money.locale`, set to
+> `Locale.current` at launch by `JadeFormat.adopt()`; nil in tests/AI context/backups/keys → plain). 69 UI + 38 Core
+> display sites moved over; inputs, the Siri URL, matching keys, CSV and AI context stay plain. Note: Apple formats
+> de_AT with a SPACE ("2 470"); en_AT / de_DE use dots; the iPhone's Number Format setting overrides. Seen on the
+> simulator in de_DE: €24.700, €1.300, +€0,00, recap €1.299. 517 tests, l10n missing 0. **Next:** commit on Karan's OK.
+>
 > **▶ 2026-10-29 (evening, later): ONBOARDING STORY MODE + COIN + NAME "Jade" — native, COMMITTED on main (not pushed),
 > simulator only.** `OnboardingFlow.swift` restyled after the cycle recap: segmented bars, uppercase chapter label, big
 > question, page tint per chapter (moss about-you / ochre money / Station Blue spending-AI-app / positive finale), big

@@ -1,0 +1,60 @@
+# Android port: build order
+
+Stack decided 2026-10-21: Kotlin + Jetpack Compose, not Multiplatform. The feature checklist is
+`PARITY_web_to_native.md`; the Swift app is the port source (native-only behaviour lives there, not on the web).
+
+**Size:** Swift to port is 13.4k lines JadeCore, 12.9k JadeUI, 8.9k tests (2026-10-31).
+
+## Rules
+- `core` holds every money decision and no Android imports; `app` holds Compose. Same split as JadeCore/JadeUI.
+- Tests read the vector JSON in `native/ios/` in place. Never copy, never hand-write expected numbers.
+- Port the Swift test file with the Swift source file. A disagreement is a bug report: find which side is wrong and say so.
+- Swift traps: `round()` is `roundAway()`, not `kotlin.math.round` (half-even). `String(format:)` needs `Locale.ROOT`.
+- Run: `npm run droid`. Tests: `cd native/android && ./gradlew :core:test`. Studio: open `native/android`.
+
+## Order
+| # | What | Swift source | Proves |
+|---|---|---|---|
+| ✅ 0 | Project, theme, font, icon, store crypto, cycle, budget, verdict, hero card | JadeStore, Cycle, Budget, Payday, Verdict, Consent | hero + migration vectors |
+| ✅ 1 | On-device store: Keystore-held secret, sealed file, writes that keep unknown tables | DeviceStore, StoreWrite, Backup | store a backup from iOS opens here |
+| ✅ 2 | Demo data, tab shell, Overview cards | Demo, OverviewModel, Pace, Insights, History | demo, pace, insights, history vectors |
+| ✅ 3 (no AI, PDF or story beats) | Getting data in: onboarding, CSV/XLSX import, classifier, corrections | Onboarding, StatementImport, XLSX, Classifier, Categorize, Corrections, Credits, Reconcile | classify, import, onboarding vectors + corpus gates |
+| ✅ 3b (no tree art or AI prose) | Cycle close and recap | Recap, RecapView | recap vectors + `AndroidRecapFixtureTests` |
+| 4 | Cloud: sign-in, bank rail, sync, Ask, receipts | Cloud, BankAPI, BankSync, AskAPI, AskContext, AskActions, Pseudonymise, Receipt* | context + receipt vectors |
+| ✅ 5 | Money modules: Plan, Subscriptions, Debts, Savings, Shop | same names | plan, subs, savings, shop vectors |
+| 🟡 6 (offline only) | Invest: Portfolio, StockDetail, Watchlist, Pulse, PriceTargets | same names | portfolio, stock, watch, pt vectors |
+| 7 | Android platform: app lock, notifications, Glance widgets, German, Play Billing | AppLock, Nudges, L10n | on a real phone |
+
+**Build order changed 2026-10-31:** 5 and 6 before 4. They can be proven offline; 4 needs a real sign-in only Karan can do.
+
+Also run `scratchpad/verify_android_classifier.sh` when Swift logic changes: it compares real Swift with Kotlin on the Mac, and `:app:connectedDebugAndroidTest` repeats it on Android, whose regex and Unicode differ from the Mac's.
+
+## Status against the parity table (audited 2026-10-31, emulator only, nothing on a real phone)
+**Built:** A1 A2 A3 A8 A10 B6 C5 C6 C7 C8 D1 D2 D3 D5 D9 G1 G9 G11 H1 H5 I3.
+**Built except a named part:**
+| Row | Missing |
+|---|---|
+| A4 | canned AI |
+| A5 | bank return; expense link's prefill not seen with a real store |
+| A7 | live rates, converting foreign rows |
+| B1 | story beats, tree scenery, concierge, bank door |
+| B2 | "Later", the checklist; so the setup nudge never fires |
+| B4 | PDF and photo statements |
+| C1, C4 | crowd data; "Sort the rest" |
+| D4, D8, E2 | AI summary card; check-in prose |
+| D6 | treat |
+| E1 | donut (bars stand in) |
+| G2 | learning from receipts |
+| G3, G7, G10 | live quotes, charts; bank balances from sync |
+| H4 | price alerts; a scheduled alarm not yet watched firing at its time |
+| H6 | widget never placed on a launcher (its text is tested); no voice |
+| I1, I2 | own icon set, motion |
+**Not started, needs Karan's sign-in to prove:** A6 B3 B5 C2 C3 D7 F1 G4 G5 G6 G8.
+**Not started, needs a decision or an account:** A9 (Play Billing), F2 (Gemini Nano or server: privacy sign-off). H3 (alternate icons) is offline, not started.
+
+## Android-specific work with no Swift to copy
+- **Bank redirect:** register `com.karan.finly://` as an intent filter. It carries live consents, so the scheme stays.
+- **Background refresh:** WorkManager in place of BGAppRefreshTask.
+- **On-device AI:** Apple's Foundation Models does not exist here. These paths need a server or Gemini Nano decision (privacy sign-off first).
+- **Paywall:** RevenueCat/Play Billing; check the edge functions make no iOS-only assumption.
+- **Siri equivalent:** none. App shortcuts cover part of it.
