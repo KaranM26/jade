@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import androidx.lifecycle.lifecycleScope
 import jade.core.CalendarDay
+import jade.core.afterInsert
 import jade.core.CategoryLabels
 import jade.core.Demo
 import jade.core.DeviceStore
@@ -170,6 +171,18 @@ class JadeApp(private val store: DeviceStore, private val scope: CoroutineScope,
     private val recapSeen get() = if (isDemo) demoSeen else prefs.getString(RECAP_SEEN, null)
 
     /** Flow 06: close every cycle that ended since the last open, then show exactly ONE recap, the most recent. Local and free. */
+    /** A7: rows stored in another currency, in the base one, then the exclude rules and debt links, as after any insert. Rates are asked for only when such a row exists. Returns how many changed. */
+    suspend fun convertForeign(): Int {
+        val d = db ?: return 0
+        if (isDemo || !jade.core.FXConvert.hasForeign(d)) return 0
+        val live = FXRates.current()
+        val now = db ?: return 0
+        val (out, n) = withContext(Dispatchers.Default) { jade.core.FXConvert.normalizing(now, live).let { (o, c) -> (if (c > 0) o.afterInsert(CalendarDay.today()) else o) to c } }
+        if (db !== now) return 0   // the user wrote meanwhile: never overwrite that; the next open converts it
+        if (n > 0) commit(out)
+        return n
+    }
+
     suspend fun closeCycles() {
         val d = db ?: return
         val now = withContext(Dispatchers.Default) { d.applyingCardBills().closingPastCycles(CalendarDay.today()) }
@@ -208,7 +221,7 @@ private fun JadeRoot(store: DeviceStore, lock: AppLock, onApp: (JadeApp) -> Unit
     }
     val db = app.db
     val inApp = db != null && !importing && !app.pendingOnboarding
-    LaunchedEffect(inApp, app.isDemo) { if (inApp) app.closeCycles() }
+    LaunchedEffect(inApp, app.isDemo) { if (inApp) { app.convertForeign(); app.closeCycles() } }
     Box(Modifier.fillMaxSize().background(c.bg)) {
         when {
             boot == Boot.Loading -> {}

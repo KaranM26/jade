@@ -30,27 +30,25 @@ Stack decided 2026-10-21: Kotlin + Jetpack Compose, not Multiplatform. The featu
 Also run `scratchpad/verify_android_classifier.sh` when Swift logic changes: it compares real Swift with Kotlin on the Mac, and `:app:connectedDebugAndroidTest` repeats it on Android, whose regex and Unicode differ from the Mac's.
 
 ## Status against the parity table (audited 2026-10-31, B1/B2 updated 2026-11-01, emulator only, nothing on a real phone)
-**Built:** A1 A2 A3 A8 A10 B6 C5 C6 C7 C8 D1 D2 D3 D5 D9 G1 G9 G11 H1 H5 I3.
+**Built:** A1 A2 A3 A7 A8 A10 B6 C5 C6 C7 C8 D1 D2 D3 D5 D9 E1 G1 G9 G11 H1 H5 I3.
 **Built except a named part:**
 | Row | Missing |
 |---|---|
 | A4 | canned AI |
 | A5 | bank return; expense link's prefill not seen with a real store |
-| A7 | live rates, converting foreign rows |
 | B1 | login tree scenery, concierge, bank door |
 | B2 | bank and receipt rails on the checklist |
 | B4 | PDF and photo statements |
 | C1, C4 | crowd data; "Sort the rest" |
 | D4, D8, E2 | AI summary card; check-in prose |
 | D6 | treat |
-| E1 | donut (bars stand in) |
 | G2 | learning from receipts |
 | G3, G7, G10 | live quotes, charts; bank balances from sync |
 | H4 | price alerts; a scheduled alarm not yet watched firing at its time |
 | H6 | widget never placed on a launcher (its text is tested); no voice |
-| I1, I2 | own icon set, motion |
+| I2 | count-up and pulse not watched moving; nav slider not ported |
 **Not started, needs Karan's sign-in to prove:** A6 B3 B5 C2 C3 D7 F1 G4 G5 G6 G8.
-**Not started, needs a decision or an account:** A9 (Play Billing), F2 (Gemini Nano or server: privacy sign-off). H3 (alternate icons) is offline, not started.
+**Not started, needs a decision or an account:** A9 (Play Billing), F2 (Gemini Nano or server: privacy sign-off). H3: nothing to port, iOS dropped alternate icons in 5012e5a (the parity row is stale). I1: not built on iOS either, Android uses Material icons.
 
 ## Android-specific work with no Swift to copy
 - **Bank redirect:** register `com.karan.finly://` as an intent filter. It carries live consents, so the scheme stays.

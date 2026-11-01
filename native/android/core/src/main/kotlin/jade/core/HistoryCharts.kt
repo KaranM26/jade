@@ -6,6 +6,12 @@ import kotlin.math.max
 
 /** History's charts (E1) and By Merchant. Ports of HistoryCharts.swift and MerchantSpend.swift, compared with the real Swift in DifferentialTest. */
 object HistoryCharts {
+    /** `donutDrill`: one slice's transactions in that cycle, newest first. */
+    fun drill(slice: History.Slice, db: JadeDB, offset: Int, today: CalendarDay): List<Transaction> {
+        val keys = (slice.keys ?: listOfNotNull(slice.key)).toSet()
+        return History.transactions(db, offset, today).filter { it.excluded != true && it.category in keys }
+    }
+
     enum class Range(val byMonth: Boolean) { week(false), month(false), sixMonths(true), year(true) }
     data class Bucket(val short: String, val label: String, val start: String, val end: String, val total: Int)
     data class Spending(val range: Range, val buckets: List<Bucket>) {
