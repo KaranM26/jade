@@ -82,7 +82,7 @@ fun VerdictHero(m: OverviewModel, today: CalendarDay, modifier: Modifier = Modif
                 modifier = Modifier.background(c.heroChip, CircleShape).padding(horizontal = 8.dp, vertical = 3.dp),
             )
         }
-        Text(money(amount), style = jade(44f, FontWeight.Bold, tabular = true), color = tint)
+        CountingFigure(amount, jade(44f, FontWeight.Bold, tabular = true), tint) { money(it) }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(line, style = jade(13f), color = c.heroInk2)
             // A stale number is dated in the hero itself: a banner can be scrolled past.

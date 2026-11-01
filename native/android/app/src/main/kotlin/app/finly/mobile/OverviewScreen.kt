@@ -138,15 +138,17 @@ fun OverviewScreen(app: JadeApp, db: JadeDB, onImport: () -> Unit, onSeeAll: () 
                     onKeep = { app.commit(db.settingCycleExtra(model.bounds, 0.0, "kept")) },
                     onUndo = { app.commit(db.removingCycleExtra(model.bounds)) })
             }
-            VerdictHero(model, today)
+            VerdictHero(model, today, Modifier.riseIn(0))
         }
-        for (k in cards.visible) when (k) {
+        // the cards that have something to say, so an empty one takes no slot in the stagger or the spacing
+        val shownCards = cards.visible.filter { when (it) { "pace" -> model.pace != null; "insights" -> model.insights.isNotEmpty(); "spending" -> model.whereItGoes != null; else -> true } }
+        shownCards.forEachIndexed { i, k -> Box(Modifier.riseIn(i + 1)) { when (k) {
             "pace" -> model.pace?.let { PaceCard(it, model) }
             "recent" -> RecentCard(model, today, onCorrect = { correcting = it }, onSeeAll)
             "insights" -> model.insights.firstOrNull()?.let { InsightCard(it) }
             "spending" -> model.whereItGoes?.let { SpendingCard(it, model.currency) }
             "ledger" -> LedgerCard(model)
-        }
+        } } }
         TextButton({ editingCards = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.cards_customise), style = jade(13f, FontWeight.Medium), color = c.ink3) }
     }
     if (checklist) SetupChecklist(db, { checklist = false; adding = AddKind.manual }, { checklist = false; adding = AddKind.statement }) { checklist = false }
@@ -313,7 +315,7 @@ private fun PaceCard(p: Pace.Card, m: OverviewModel) {
             }
         }
         val usualLine = c.ink2.copy(alpha = 0.7f); val dot = c.surface
-        Canvas(Modifier.fillMaxWidth().height(84.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(84.dp).drawOn()) {
             val last = max(days.total - 1, 1)
             fun pt(i: Int, v: Double) = Offset(size.width * i / last, (size.height * (80 - v / p.top * 76) / 84).toFloat())
             fun line(vals: List<Double>, col: Color, w: Float) { for (i in 1 until vals.size) drawLine(col, pt(i - 1, vals[i - 1]), pt(i, vals[i]), w, StrokeCap.Round) }

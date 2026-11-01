@@ -487,4 +487,11 @@
     <string name="sc_imported">%1$d imported</string>
     <string name="sc_added">%1$d added</string>
     <string name="sc_foot">Any one of them is enough to make the number real.</string>
+    <string name="hd_spent">spent</string>
+    <string name="hd_tap">Tap a slice or row to see those transactions.</string>
+    <string name="hd_none">Nothing in this slice.</string>
+    <string name="hd_total">%1$s · %2$s%3$s total</string>
+    <string name="fx_fix">Fix foreign-currency amounts</string>
+    <string name="fx_converting">Converting…</string>
+    <string name="fx_note">Some amounts are in another currency. Converting puts them in yours at today\'s ECB rate and keeps the original in the name.</string>
 </resources>

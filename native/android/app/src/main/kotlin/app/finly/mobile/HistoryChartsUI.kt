@@ -31,18 +31,25 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import jade.core.CalendarDay
 import jade.core.CategoryLabels
 import jade.core.DayText
+import jade.core.History
 import jade.core.HistoryCharts
 import jade.core.JadeDB
 import jade.core.MerchantSpend
 import jade.core.Money
+import jade.core.Transaction
 import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.hypot
 import kotlin.math.max
 
 /** The bars tap through to what they hold. Chart text stays outside the Canvas so it scales with the phone's font size. */
@@ -184,6 +191,60 @@ fun ByMerchant(db: JadeDB, today: CalendarDay, cur: String) {
         Text(stringResource(R.string.ch_merchant_foot), style = jade(11.5f), color = c.ink3)
     }
     pick?.let { g -> PeriodDialog("${g.label} · ${m.label}", MerchantSpend.rows(g.key, p), cur, today) { pick = null } }
+}
+
+/** The Where it goes ring. A tap on a slice opens its rows. */
+@Composable
+internal fun WhereItGoesDonut(slices: List<History.Slice>, total: Double, cur: String, onPick: (History.Slice) -> Unit) {
+    val c = Jade.colors
+    val sum = slices.sumOf { it.total }.takeIf { it > 0 } ?: 1.0
+    val desc = stringResource(R.string.spending) + ": " + slices.joinToString(", ") { it.label + " " + cur + Money.num(it.total) }
+    Box(Modifier.fillMaxWidth().height(190.dp).padding(vertical = 6.dp).semantics { contentDescription = desc }, contentAlignment = Alignment.Center) {
+        val colors = slices.map { categoryColor(it.key) }
+        Canvas(Modifier.size(178.dp).pointerInput(slices) {
+            detectTapGestures { p ->
+                val dx = p.x - size.width / 2f; val dy = p.y - size.height / 2f
+                val r = hypot(dx, dy); val outer = size.width / 2f
+                if (r > outer || r < outer * 0.62f) return@detectTapGestures
+                val turn = ((Math.toDegrees(atan2(dy, dx).toDouble()) + 90 + 360) % 360) / 360 * sum
+                var run = 0.0
+                for (s in slices) { run += s.total; if (turn <= run) { onPick(s); break } }
+            }
+        }) {
+            val w = size.width * 0.19f
+            var start = -90f
+            val gap = if (slices.size > 1) 1.5f else 0f
+            slices.forEachIndexed { i, s ->
+                val sweep = (s.total / sum * 360).toFloat()
+                drawArc(colors[i], start + gap / 2, (sweep - gap).coerceAtLeast(0.5f), false, topLeft = Offset(w / 2, w / 2), size = Size(size.width - w, size.height - w), style = Stroke(w))
+                start += sweep
+            }
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(cur + Money.num(total), style = jade(22f, FontWeight.Bold, tabular = true), color = c.ink)
+            Text(stringResource(R.string.hd_spent), style = jade(12f), color = c.ink3)
+        }
+    }
+}
+
+/** One slice's transactions in that cycle, newest first. */
+@Composable
+internal fun DrillDialog(slice: History.Slice, rows: List<Transaction>, period: String, cur: String, today: CalendarDay, onClose: () -> Unit) {
+    val c = Jade.colors
+    AlertDialog(onDismissRequest = onClose, title = { Text(slice.label, style = jade(16f, FontWeight.SemiBold)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(stringResource(R.string.hd_total, period, cur, Money.num(rows.sumOf { it.amount }, 2)), style = jade(13f, FontWeight.SemiBold), color = c.ink)
+                if (rows.isEmpty()) Text(stringResource(R.string.hd_none), style = jade(13f), color = c.ink3)
+                LazyColumn(Modifier.heightIn(max = 340.dp)) {
+                    items(rows, key = { it.id }) { t -> Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+                        Text(t.merchant + " · " + DayText.short(t.date, today), style = jade(13f), color = c.ink2, modifier = Modifier.weight(1f))
+                        Text(cur + Money.num(t.amount, 2), style = jade(13f, tabular = true), color = c.ink)
+                    } }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClose) { Text(stringResource(R.string.close)) } })
 }
 
 @Composable

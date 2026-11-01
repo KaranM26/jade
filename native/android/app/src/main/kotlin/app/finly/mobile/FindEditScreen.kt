@@ -22,6 +22,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -66,6 +68,8 @@ fun FindEditScreen(app: JadeApp, db: JadeDB, onClose: () -> Unit) {
     var picked by remember { mutableStateOf(setOf<String>()) }
     var merchants by remember { mutableStateOf(false) }
     var banner by remember { mutableStateOf<String?>(null) }
+    var converting by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     var debtKeys by remember { mutableStateOf<Set<String>?>(null) }
     BackHandler { if (merchants) merchants = false else onClose() }
     fun label(k: String) = CategoryLabels.label(k, db.customCategories)
@@ -87,6 +91,13 @@ fun FindEditScreen(app: JadeApp, db: JadeDB, onClose: () -> Unit) {
             TextButton({ if (merchants) merchants = false else onClose() }) { Text(stringResource(R.string.done)) }
         }
         OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp), singleLine = true, label = { Text(stringResource(R.string.fe_search)) })
+        // A7: launch already converts; this is the retry, shown only while some row is still in another currency
+        if (jade.core.FXConvert.hasForeign(db) && !app.isDemo) Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+            TextButton({ converting = true; scope.launch { val n = app.convertForeign(); banner = jade.core.FXConvert.toast(n, db.profile?.currency); converting = false } }, enabled = !converting) {
+                Text(stringResource(if (converting) R.string.fx_converting else R.string.fx_fix), style = jade(15f, FontWeight.SemiBold))
+            }
+            Text(stringResource(R.string.fx_note), style = jade(12.5f), color = c.ink3)
+        }
         banner?.let { Text(it, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).background(c.accent.copy(alpha = 0.12f)).padding(8.dp), style = jade(13f), color = c.ink) }
         if (merchants) { MerchantList(app, db, q, cur, ::label); return@Column }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {

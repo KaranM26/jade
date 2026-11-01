@@ -3,6 +3,7 @@ package app.finly.mobile
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,6 +33,7 @@ import jade.core.CategoryLabels
 import jade.core.Corrections
 import jade.core.DayText
 import jade.core.History
+import jade.core.HistoryCharts
 import jade.core.JadeDB
 import jade.core.Money
 import jade.core.PurchaseRow
@@ -60,6 +62,7 @@ fun HistoryScreen(app: JadeApp, db: JadeDB) {
     val context = androidx.compose.ui.platform.LocalContext.current
     var cards by remember { mutableStateOf(loadCards(context, "history", jade.core.CardLayout.history)) }
     var editingCards by remember { mutableStateOf(false) }
+    var drill by remember { mutableStateOf<History.Slice?>(null) }
     if (finding) { FindEditScreen(app, db) { finding = false }; return }
     val data by produceState<HistoryData?>(null, db, offset) {
         value = withContext(Dispatchers.Default) {
@@ -121,7 +124,9 @@ fun HistoryScreen(app: JadeApp, db: JadeDB) {
                                 null -> {}
                             }
                             val scale = w.slices.maxOfOrNull { max(it.total, it.usual ?: 0.0) } ?: 1.0
-                            for (s in w.slices) SliceRow(s, w.shareBase, scale, cur)
+                            if (w.slices.isNotEmpty()) WhereItGoesDonut(w.slices, w.shareBase, cur) { drill = it }
+                            for (s in w.slices) Box(Modifier.clickable { drill = s }) { SliceRow(s, w.shareBase, scale, cur) }
+                            if (w.slices.isNotEmpty()) Text(stringResource(R.string.hd_tap), style = jade(12.5f), color = c.ink3)
                         }
                     }
                 }
@@ -141,6 +146,7 @@ fun HistoryScreen(app: JadeApp, db: JadeDB) {
         item { androidx.compose.foundation.layout.Spacer(Modifier.padding(bottom = 12.dp)) }
     }
     correcting?.let { t -> CategorySheet(app, db, t) { correcting = null } }
+    drill?.let { s -> DrillDialog(s, HistoryCharts.drill(s, db, offset, today), data?.summary?.bounds?.let { DayText.range(it.start, it.end) } ?: "", cur, today) { drill = null } }
     if (editingCards) CardsEditor(cards, emptySet(), stringResource(R.string.cards_history), stringResource(R.string.cards_history_foot), { cards = it; saveCards(context, "history", it); if (!it.isOn("cycle")) offset = 0 }) { editingCards = false }
 }
 

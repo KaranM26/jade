@@ -355,6 +355,12 @@
     <string name="sc_imported">%1$d importiert</string>
     <string name="sc_added">%1$d hinzugefügt</string>
     <string name="sc_foot">Eine davon reicht schon, damit die Zahl stimmt.</string>
+    <string name="hd_spent">Ausgegeben</string>
+    <string name="hd_tap">Tippe auf ein Segment oder eine Zeile, um die Transaktionen zu sehen.</string>
+    <string name="hd_none">Nichts in diesem Segment.</string>
+    <string name="fx_fix">Fremdwährungsbeträge korrigieren</string>
+    <string name="fx_converting">Wird umgerechnet …</string>
+    <string name="fx_note">Manche Beträge sind in einer anderen Währung. Beim Umrechnen kommen sie zum heutigen EZB-Kurs in deine, und das Original bleibt im Namen erhalten.</string>
     <!-- Written by Claude, not from the iOS catalog, not yet reviewed -->
     <string name="import_replace_note">Die Daten auf diesem Gerät werden durch den Inhalt dieser Datei ersetzt. Beides wird nicht zusammengeführt.</string>
     <string name="import_passphrase_note">Deine Passphrase wird nie gespeichert und verlässt dieses Gerät nie. Sobald die Datei offen ist, versiegelt %1$s die Daten neu, mit einem Schlüssel im Keystore dieses Telefons.</string>
@@ -478,4 +484,5 @@
     <string name="ob_look_year">Bei %1$s%2$s pro Zyklus sind das %3$s%4$s, die du im Jahr zurücklegst.</string>
     <string name="ob_nudge_body">Ich melde mich in den Momenten, die zählen, ohne dich zuzuspammen.</string>
     <string name="sc_statement_d">Eine CSV- oder Excel-Datei, gratis, immer</string>
+    <string name="hd_total">%1$s · insgesamt %2$s%3$s</string>
 </resources>

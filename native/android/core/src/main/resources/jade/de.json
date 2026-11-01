@@ -160,6 +160,9 @@
 "This cycle": "Dieser Zyklus",
 "By merchant": "Nach Händler",
 "Transactions": "Umsätze",
-"Fixed cost": "Fixkosten"
+"Fixed cost": "Fixkosten",
+"Converted 1 foreign-currency entry to {0}. Amounts now count correctly.": "1 Fremdwährungsposten in {0} umgerechnet. Die Beträge zählen jetzt richtig.",
+"Converted {0} foreign-currency entries to {1}. Amounts now count correctly.": "{0} Fremdwährungsposten in {1} umgerechnet. Die Beträge zählen jetzt richtig.",
+"Nothing to convert - everything is already in your base currency.": "Nichts umzurechnen – alles ist schon in deiner Basiswährung."
 }
 }
