@@ -18,6 +18,9 @@ struct HistoryScreen: View {
     @State private var query = ""
     @State private var periodBucket: HistoryCharts.Bucket?
     @State private var drillSlice: History.Slice?
+    @State private var merchantPick: MerchantPick?
+    @State private var cards = HistoryCardsStore.load()
+    @State private var editingCards = false
 
     private var today: CalendarDay { .today() }
     private var currency: String { AskContext.currencySymbol(db?.profile?.currency) }
@@ -59,6 +62,23 @@ struct HistoryScreen: View {
             }
             .presentationDetents([.medium, .large])
         }
+        .sheet(item: $merchantPick) { p in
+            NavigationStack {
+                PeriodSheet(bucket: p.bucket, period: p.period, currency: currency) { merchantPick = nil }
+            }
+            .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: $editingCards) {
+            NavigationStack {
+                CardsEditor(cards: $cards, title: String(localized: "Customise History"),
+                            footer: String(localized: "Choose which sections you see and what order they come in. Hiding “This cycle” keeps the rest on the current cycle.")) { editingCards = false }
+            }
+            .presentationDetents([.medium])
+        }
+        .onChange(of: cards) { _, c in
+            HistoryCardsStore.save(c)
+            if !c.isOn(.cycle) { offset = 0 }   // no picker on screen, so no other cycle either
+        }
     }
 
     private func ask(_ q: String) {
@@ -95,7 +115,7 @@ struct HistoryScreen: View {
                 }
             } header: {
                 if !rows.isEmpty {
-                    Text("\(rows.count) · \(currency)\(JSNumber.toFixed(rows.reduce(0) { $0 + $1.tx.amount }, 2))")
+                    Text("\(rows.count) · \(currency)\(Money.num(rows.reduce(0) { $0 + $1.tx.amount }, 2))")
                 }
             }
         }
@@ -105,21 +125,39 @@ struct HistoryScreen: View {
 
     @ViewBuilder private var cycleView: some View {
         if let db, let s = History.summary(db: db, offset: offset, today: today) {
-            SpendingOverTimeSection(db: db, currency: currency) { periodBucket = $0 }
-            if let c = HistoryCharts.cycles(db: db, today: today) {
-                IncomeVsSpendingSection(cycles: c, currency: currency)
-                if !c.comparison.keys.isEmpty { CompareSection(cycles: c, currency: currency) }
+            ForEach(cards.visible, id: \.self) { k in section(k, db: db, s: s) }
+            Section {
+                Button { editingCards = true } label: {
+                    Label("Customise this screen", systemImage: "square.grid.2x2")
+                        .font(.jade(size: 13, weight: .medium)).foregroundStyle(Jade.ink3)
+                }
+                .frame(maxWidth: .infinity)
             }
+            .listRowBackground(Color.clear)
+        }
+    }
+
+    /// One of History's sections, in the order (and with the ones hidden) the user chose.
+    @ViewBuilder private func section(_ k: HistoryCardKey, db: JadeDB, s: History.Summary) -> some View {
+        switch k {
+        case .overTime:
+            SpendingOverTimeSection(db: db, currency: currency) { periodBucket = $0 }
+        case .incomeVsSpending:
+            if let c = HistoryCharts.cycles(db: db, today: today) { IncomeVsSpendingSection(cycles: c, currency: currency) }
+        case .compare:
+            if let c = HistoryCharts.cycles(db: db, today: today), !c.comparison.keys.isEmpty { CompareSection(cycles: c, currency: currency) }
+        case .cycle:
             Section {
                 Picker("Cycle", selection: $offset) {
                     ForEach(0..<History.cyclesShown, id: \.self) { o in
                         Text(o == 0 ? String(localized: "Current") : AskContext.periodLabel(CycleBounds.offset(o, rule: db.cycleRule, today: today))).tag(o)
                     }
                 }
-                LabeledContent("Spent", value: "\(currency)\(JSNumber.toFixed(s.spent, 0)) of \(currency)\(JSNumber.toFixed(s.budget, 0))")
-                LabeledContent("Income", value: "\(currency)\(JSNumber.toFixed(s.income, 0))")
+                LabeledContent("Spent", value: "\(currency)\(Money.num(s.spent, 0)) of \(currency)\(Money.num(s.budget, 0))")
+                LabeledContent("Income", value: "\(currency)\(Money.num(s.income, 0))")
                 LabeledContent(s.days.isCurrent ? String(localized: "Day") : String(localized: "Cycle"), value: s.days.isCurrent ? "\(s.days.passed) of \(s.days.total)" : "\(s.period), closed")
             }
+        case .whereItGoes:
             if let w = History.whereItGoes(db: db, offset: offset, today: today) {
                 Section {
                     if w.slices.isEmpty {
@@ -143,6 +181,9 @@ struct HistoryScreen: View {
                     }
                 }
             }
+        case .byMerchant:
+            MerchantMonthSection(db: db, currency: currency) { merchantPick = $0 }
+        case .transactions:
             let rows = Purchases.collapse(History.transactions(db: db, offset: offset, today: today))   // Flow 12: one row per purchase
             Section("Transactions") {
                 if rows.isEmpty { Text("None in this cycle.").foregroundStyle(Jade.ink3) }
@@ -171,11 +212,11 @@ struct SliceRow: View {
                 if let u = slice.usual, u > 0, JSNumber.toFixed(abs(slice.total - u), 0) != "0" {
                     let d = slice.total - u
                     // spending MORE is the negative direction, as on the web
-                    Text("\(d > 0 ? "+" : "−")\(currency)\(JSNumber.toFixed(abs(d), 0))")
+                    Text("\(d > 0 ? "+" : "−")\(currency)\(Money.num(abs(d), 0))")
                         .font(.jade(size: 12).monospacedDigit())
                         .foregroundStyle(d > 0 ? Jade.negative : Jade.positive)
                 }
-                Text("\(currency)\(JSNumber.toFixed(slice.total, 0)) · \(JSNumber.toFixed(slice.total / max(total, 0.01) * 100, 0))%")
+                Text("\(currency)\(Money.num(slice.total, 0)) · \(Money.num(slice.total / max(total, 0.01) * 100, 0))%")
                     .font(.jade(size: 14).monospacedDigit()).foregroundStyle(Jade.ink2)
             }
             if slice.usual != nil {
@@ -189,7 +230,7 @@ struct SliceRow: View {
                     }
                 }
                 .frame(height: 6)
-                .accessibilityLabel("Usually \(currency)\(JSNumber.toFixed(slice.usual ?? 0, 0)) by now")
+                .accessibilityLabel("Usually \(currency)\(Money.num(slice.usual ?? 0, 0)) by now")
             }
         }
         .padding(.vertical, 2)
@@ -219,7 +260,7 @@ struct TxRow: View {
             }
             Spacer()
             // money back (a refund, a friend paying back) is a negative row: shown as money in
-            Text("\(tx.amount < 0 ? "+" : "")\(currency)\(JSNumber.toFixed(abs(tx.amount), 2))")
+            Text("\(tx.amount < 0 ? "+" : "")\(currency)\(Money.num(abs(tx.amount), 2))")
                 .font(.jade(size: 15).monospacedDigit())
                 .foregroundStyle(tx.excluded == true ? Jade.ink3 : tx.amount < 0 ? Jade.positive : Jade.ink)
         }

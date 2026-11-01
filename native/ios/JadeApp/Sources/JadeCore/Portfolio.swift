@@ -307,7 +307,7 @@ public enum Portfolio {
 /// The Portfolio tab's sentences, as the web's English strings say them.
 public enum PortfolioCopy {
     /// "+3.0%" / "−3.0%" (a real minus sign), as the return bars print a return.
-    public static func pct(_ v: Double) -> String { (v >= 0 ? "+" : "−") + JSNumber.toFixed(abs(v), 1) + "%" }
+    public static func pct(_ v: Double) -> String { (v >= 0 ? "+" : "−") + Money.num(abs(v), 1) + "%" }
     /// `pf.returns.ref`.
     public static func barsRef(_ total: Double) -> String { String(localized: "Whole portfolio: \(pct(total))") }
     /// `pf.returns.verdict` when the best holding is up. When every holding is down the web

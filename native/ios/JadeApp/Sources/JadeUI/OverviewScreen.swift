@@ -185,7 +185,7 @@ extension OverviewScreen {
         return h
     }
 
-    @ViewBuilder func card(_ k: OverviewCards.Key) -> some View {
+    @ViewBuilder func card(_ k: OverviewCardKey) -> some View {
         switch k {
         case .pace:
             if let p = model.pace { PaceCard(card: p, days: model.days, currency: model.currency) }
@@ -257,7 +257,7 @@ struct BankTotalCard: View {
             HStack(alignment: .center, spacing: 10) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("In your accounts").font(.jade(size: 12.5)).foregroundStyle(Jade.ink3)
-                    Text(currency + JSNumber.toFixed(summary.total, 2))
+                    Text(currency + Money.num(summary.total, 2))
                         .font(.jade(size: 20, weight: .semibold)).monospacedDigit().foregroundStyle(Jade.ink)
                     Text((summary.banks + [asOf]).joined(separator: " · "))
                         .font(.jade(size: 11.5)).foregroundStyle(Jade.ink3).lineLimit(1)
@@ -273,7 +273,7 @@ struct BankTotalCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("In your accounts, \(currency)\(JSNumber.toFixed(summary.total, 2)), \(summary.banks.joined(separator: " and ")), \(asOf)")
+        .accessibilityLabel("In your accounts, \(currency)\(Money.num(summary.total, 2)), \(summary.banks.joined(separator: " and ")), \(asOf)")
     }
 
     /// "as of 16:40" today, "as of Oct 21" before.
@@ -374,7 +374,7 @@ struct ReconcileCard: View {
     let onYes: () -> Void
     let onNo: () -> Void
     /// each row in its own currency (a USD card payment next to a EUR receipt)
-    func money(_ t: JadeCore.Transaction) -> String { "\(t.currency.map { AskContext.currencySymbol($0) } ?? currency)\(JSNumber.toFixed(t.amount, 2))" }
+    func money(_ t: JadeCore.Transaction) -> String { "\(t.currency.map { AskContext.currencySymbol($0) } ?? currency)\(Money.num(t.amount, 2))" }
     var body: some View {
         let amount = money(proposal.bank)
         VStack(alignment: .leading, spacing: 10) {
@@ -420,7 +420,7 @@ struct ReviewCard: View {
                 Image(systemName: "questionmark.circle").foregroundStyle(Jade.warn)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(unplaced.count == 1 ? String(localized: "1 transaction needs a category") : String(localized: "\(unplaced.count) transactions need a category")).font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
-                    Text("That’s \(currency)\(JSNumber.toFixed(unplaced.amount, 0)) of this cycle \(Brand.name) can’t place. Fixing it makes the number right.")
+                    Text("That’s \(currency)\(Money.num(unplaced.amount, 0)) of this cycle \(Brand.name) can’t place. Fixing it makes the number right.")
                         .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
                 }
             }

@@ -80,7 +80,7 @@ public enum Invest {
     public static func blank(_ c: Cur, base: String? = nil) -> String { c.guessed || ambiguous(c, base: base) ? "— \(label(c))" : AskContext.currencySymbol(c.code) + "—" }
     /// "+€121.50" / "−€393.00": the sign goes before the currency.
     public static func signed(_ v: Double, _ c: Cur, digits: Int = 2, base: String? = nil) -> String {
-        let s = JSNumber.toFixed(abs(v), digits), sign = v >= 0 ? "+" : "−"
+        let s = Money.num(abs(v), digits), sign = v >= 0 ? "+" : "−"
         return c.guessed || ambiguous(c, base: base) ? "\(sign)\(s) \(label(c))" : sign + AskContext.currencySymbol(c.code) + s
     }
     /// For a chart axis: the symbol and the number; a guess or a shared symbol is a bare number (the header names the code).

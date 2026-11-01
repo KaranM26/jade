@@ -53,7 +53,7 @@ struct ReceiptScanSheet: View {
     private var amount: Double { OnboardingFlow.number(amountText) }
     /// The split as it would be saved: nil lines follow the main category, a remainder is a "Not matched" line.
     private var plan: ReceiptLines.Plan? { lines.isEmpty || amount <= 0 ? nil : ReceiptLines.plan(lines, total: amount, main: category) }
-    private func money(_ v: Double) -> String { (v < 0 ? "−" : "") + cur + JSNumber.toFixed(abs(v), 2) }
+    private func money(_ v: Double) -> String { (v < 0 ? "−" : "") + cur + Money.num(abs(v), 2) }
 
     var body: some View {
         Group {
@@ -305,7 +305,7 @@ struct ReceiptScanSheet: View {
                                     if known { Text("already tracked").font(.jade(size: 12)).foregroundStyle(Jade.ink3) }
                                 }
                                 Spacer()
-                                if it.price > 0 { Text(cur + JSNumber.toFixed(it.price, 2)).foregroundStyle(Jade.ink2).monospacedDigit() }
+                                if it.price > 0 { Text(cur + Money.num(it.price, 2)).foregroundStyle(Jade.ink2).monospacedDigit() }
                             }
                         }
                         .disabled(known)

@@ -48,6 +48,76 @@ struct SpendingOverTimeSection: View {
     }
 }
 
+/// What one calendar month went to and came from, shop by shop (`MerchantSpend`).
+struct MerchantMonthSection: View {
+    let db: JadeDB
+    let currency: String
+    let onPick: (MerchantPick) -> Void
+    @State private var index = 0
+    @State private var showIncome = false
+    @State private var showAll = false
+
+    var body: some View {
+        let months = MerchantSpend.months(transactions: db.transactions, incomes: db.incomes, today: .today())
+        let m = months[min(index, months.count - 1)]
+        let p = HistoryCharts.period(m, transactions: db.transactions, incomes: db.incomes)
+        let g = MerchantSpend.groups(p)
+        let rows = showIncome ? MerchantSpend.income(g) : MerchantSpend.spending(g)
+        Section {
+            HStack {
+                Button { index += 1; showAll = false } label: { Image(systemName: "chevron.left") }
+                    .disabled(index >= months.count - 1).accessibilityLabel("Earlier month")
+                Spacer()
+                Text(m.label).font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
+                Spacer()
+                Button { index -= 1; showAll = false } label: { Image(systemName: "chevron.right") }
+                    .disabled(index == 0).accessibilityLabel("Later month")
+            }
+            .buttonStyle(.borderless)
+            Picker("Show", selection: $showIncome) {
+                Text("Spent \(currency)\(Money.num(p.spent, 0))").tag(false)
+                Text("Received \(currency)\(Money.num(p.received, 0))").tag(true)
+            }
+            .pickerStyle(.segmented)
+            if rows.isEmpty { Text("Nothing in this period.").foregroundStyle(Jade.ink3) }
+            ForEach(showAll ? rows : Array(rows.prefix(8))) { r in
+                Button {
+                    onPick(MerchantPick(bucket: MerchantSpend.titled(r, m), period: MerchantSpend.rows(of: r.key, in: p)))
+                } label: { row(r) }
+                .buttonStyle(.plain)
+            }
+            if rows.count > 8 && !showAll {
+                Button("Show all \(rows.count)") { showAll = true }.font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.accent)
+            }
+        } header: {
+            Text("By merchant")
+        } footer: {
+            Text("Calendar months. Transfers and anything marked not counted are left out; refunds come off the shop.")
+        }
+    }
+
+    private func row(_ r: MerchantSpend.Group) -> some View {
+        let v = showIncome ? r.received : r.spent
+        return HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(r.label).font(.jade(size: 15)).foregroundStyle(Jade.ink).lineLimit(1)
+                Text("\(r.count)×").font(.jade(size: 12).monospacedDigit()).foregroundStyle(Jade.ink3)
+            }
+            Spacer()
+            Text("\(v < 0 || showIncome ? "+" : "")\(currency)\(Money.num(abs(v), 2))")
+                .font(.jade(size: 15).monospacedDigit()).foregroundStyle(v < 0 || showIncome ? Jade.positive : Jade.ink)
+        }
+        .contentShape(Rectangle())
+    }
+}
+
+/// One shop's month, for `PeriodSheet`.
+struct MerchantPick: Identifiable {
+    let bucket: HistoryCharts.Bucket
+    let period: HistoryCharts.Period
+    var id: String { bucket.label }
+}
+
 /// Did each cycle pay for itself: income against ALL outflow, rent included.
 struct IncomeVsSpendingSection: View {
     let cycles: HistoryCharts.Cycles
@@ -153,13 +223,13 @@ struct WhereItGoesDonut: View {
         }
         .chartBackground { _ in
             VStack(spacing: 0) {
-                Text("\(currency)\(JSNumber.toFixed(total, 0))").font(.jade(size: 22, weight: .bold).monospacedDigit()).foregroundStyle(Jade.ink)
+                Text("\(currency)\(Money.num(total, 0))").font(.jade(size: 22, weight: .bold).monospacedDigit()).foregroundStyle(Jade.ink)
                 Text("spent").font(.jade(size: 12)).foregroundStyle(Jade.ink3)
             }
         }
         .frame(height: 190)
         .padding(.vertical, 6)
-        .accessibilityLabel("Where it goes: \(slices.map { "\($0.label) \(currency)\(JSNumber.toFixed($0.total, 0))" }.joined(separator: ", "))")
+        .accessibilityLabel("Where it goes: \(slices.map { "\($0.label) \(currency)\(Money.num($0.total, 0))" }.joined(separator: ", "))")
     }
 }
 
@@ -174,8 +244,8 @@ struct PeriodSheet: View {
             Group {
                 Section {
                     HStack(spacing: 10) {
-                        Tile(label: String(localized: "Spent"), value: "\(currency)\(JSNumber.toFixed(period.spent, 0))", color: Jade.ink)
-                        Tile(label: String(localized: "Received"), value: "\(currency)\(JSNumber.toFixed(period.received, 0))", color: Jade.positive)
+                        Tile(label: String(localized: "Spent"), value: "\(currency)\(Money.num(period.spent, 0))", color: Jade.ink)
+                        Tile(label: String(localized: "Received"), value: "\(currency)\(Money.num(period.received, 0))", color: Jade.positive)
                     }
                 }
                 Section {
@@ -183,10 +253,11 @@ struct PeriodSheet: View {
                         Text("Nothing in this period.").foregroundStyle(Jade.ink3)
                     }
                     ForEach(period.incomes, id: \.id) { e in
-                        Row(name: e.label ?? String(localized: "Income"), date: e.date, amount: "+\(currency)\(JSNumber.toFixed(e.amount, 2))", color: Jade.positive)
+                        Row(name: e.label ?? String(localized: "Income"), date: e.date, amount: "+\(currency)\(Money.num(e.amount, 2))", color: Jade.positive)
                     }
-                    ForEach(period.expenses, id: \.id) { t in
-                        Row(name: t.merchant, date: t.date, amount: "−\(currency)\(JSNumber.toFixed(t.amount, 2))", color: Jade.ink)
+                    ForEach(Purchases.collapse(period.expenses), id: \.tx.id) { r in   // Flow 12: one row per purchase
+                        // money back is a negative row: money in, not "−€-20"
+                        Row(name: r.tx.merchant, date: r.tx.date, amount: "\(r.tx.amount < 0 ? "+" : "−")\(currency)\(Money.num(abs(r.tx.amount), 2))", color: r.tx.amount < 0 ? Jade.positive : Jade.ink)
                     }
                 }
             }
@@ -214,10 +285,10 @@ struct DrillSheet: View {
                 Section {
                     if rows.isEmpty { Text("Nothing in this slice.").foregroundStyle(Jade.ink3) }
                     ForEach(rows, id: \.id) { t in
-                        Row(name: t.merchant, date: t.date, amount: "\(currency)\(JSNumber.toFixed(t.amount, 2))", color: Jade.ink)
+                        Row(name: t.merchant, date: t.date, amount: "\(currency)\(Money.num(t.amount, 2))", color: Jade.ink)
                     }
                 } header: {
-                    Text("\(period) · \(currency)\(JSNumber.toFixed(rows.reduce(0) { $0 + $1.amount }, 2)) total")
+                    Text("\(period) · \(currency)\(Money.num(rows.reduce(0) { $0 + $1.amount }, 2)) total")
                 }
             }
             .listRowBackground(Jade.surface)

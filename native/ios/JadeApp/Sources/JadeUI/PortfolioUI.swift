@@ -13,7 +13,7 @@ extension CalendarDay {
 
 // The web's `INVCUR` ("$" for every holding) is gone: figures per holding are in the listing's currency,
 // totals in the base currency (`Invest`, in JadeCore).
-func signedPct(_ v: Double) -> String { (v >= 0 ? "+" : "−") + JSNumber.toFixed(abs(v), 1) + "%" }
+func signedPct(_ v: Double) -> String { (v >= 0 ? "+" : "−") + Money.num(abs(v), 1) + "%" }
 
 /// "Prices as of 16:40" today, "Prices as of Oct 21" before: the OLDEST stamp among the quotes shown.
 /// nil when none carries one (a stored `current_price` has no time, and none is invented).
@@ -320,11 +320,11 @@ struct PortfolioScreen: View {
                 .frame(height: 16)
             }
             .frame(height: 16)
-            Text("\(JSNumber.toFixed(pct, 0))%").font(.jade(size: 12, weight: .semibold)).monospacedDigit().foregroundStyle(Jade.ink).frame(width: 40, alignment: .trailing)
+            Text("\(Money.num(pct, 0))%").font(.jade(size: 12, weight: .semibold)).monospacedDigit().foregroundStyle(Jade.ink).frame(width: 40, alignment: .trailing)
             Text(Invest.money(value, b, digits: 0)).font(.jade(size: 11)).monospacedDigit().foregroundStyle(Jade.ink3).frame(width: 62, alignment: .trailing)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(label) \(JSNumber.toFixed(pct, 0)) percent")
+        .accessibilityLabel("\(label) \(Money.num(pct, 0)) percent")
     }
 
     func concentration(_ c: Pulse.Concentration, _ b: Invest.Cur) -> some View {
@@ -380,7 +380,7 @@ struct PortfolioScreen: View {
             Button { withAnimation(.snappy) { divOpen.toggle() } } label: {
                 HStack {
                     Text("Diversification").font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
-                    Text("· \(top.label) \(JSNumber.toFixed(top.pct, 0))%").font(.jade(size: 12)).foregroundStyle(Jade.ink3)
+                    Text("· \(top.label) \(Money.num(top.pct, 0))%").font(.jade(size: 12)).foregroundStyle(Jade.ink3)
                     Spacer()
                     Image(systemName: "chevron.down").rotationEffect(.degrees(divOpen ? 180 : 0)).foregroundStyle(Jade.ink3)
                 }
@@ -400,7 +400,7 @@ struct PortfolioScreen: View {
                                 Circle().fill(Self.color(b.slot)).frame(width: 8, height: 8)
                                 Text(b.label).font(.jade(size: 12)).foregroundStyle(Jade.ink).lineLimit(1)
                                 Spacer(minLength: 4)
-                                Text("\(JSNumber.toFixed(b.pct, 0))%").font(.jade(size: 12, weight: .semibold)).monospacedDigit().foregroundStyle(Jade.ink)
+                                Text("\(Money.num(b.pct, 0))%").font(.jade(size: 12, weight: .semibold)).monospacedDigit().foregroundStyle(Jade.ink)
                                 Text("· \(Invest.money(b.value, bc, digits: 0))").font(.jade(size: 11)).monospacedDigit().foregroundStyle(Jade.ink3)
                             }
                             .accessibilityElement(children: .combine)

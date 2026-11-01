@@ -8,7 +8,11 @@ import Foundation
 public struct CycleRule: Sendable, Equatable {
     public var day: Int
     public var arrivals: [String: CalendarDay]
-    public init(day: Int, arrivals: [String: CalendarDay] = [:]) { self.day = day; self.arrivals = arrivals }
+    /// The day the user joined (`Profile.firstCycleFrom`): the cycle it falls in starts there.
+    public var firstFrom: CalendarDay?
+    public init(day: Int, arrivals: [String: CalendarDay] = [:], firstFrom: CalendarDay? = nil) {
+        self.day = day; self.arrivals = arrivals; self.firstFrom = firstFrom
+    }
 
     public static func key(year: Int, month: Int) -> String {
         var y = year, m = month
@@ -25,6 +29,10 @@ public struct CycleRule: Sendable, Equatable {
 public struct CycleBounds: Sendable, Equatable {
     public let start: CalendarDay
     public let end: CalendarDay
+    /// The first cycle's part of a full one (days it has ÷ days the cycle has), else 1. The
+    /// budget is cut by it (`Budget.sharing`), so joining on the 29th is not a month's money
+    /// over three days.
+    public var share: Double = 1
 
     public static func offset(_ offset: Int, cycleDay: Int, today: CalendarDay) -> CycleBounds {
         CycleBounds.offset(offset, rule: CycleRule(day: cycleDay), today: today)
@@ -44,7 +52,12 @@ public struct CycleBounds: Sendable, Equatable {
         m -= offset
         while m < 1 { m += 12; y -= 1 }
         // Both ends go through the same JS-style rollover; see CalendarDay.rolled.
-        return CycleBounds(start: rule.start(year: y, month: m), end: CalendarDay(serial: rule.start(year: y, month: m + 1).serial - 1))
+        let start = rule.start(year: y, month: m), end = CalendarDay(serial: rule.start(year: y, month: m + 1).serial - 1)
+        // The cycle the user joined in starts on the day they joined.
+        if let f = rule.firstFrom, f.serial > start.serial, f.serial <= end.serial {
+            return CycleBounds(start: f, end: end, share: Double(end.serial - f.serial + 1) / Double(end.serial - start.serial + 1))
+        }
+        return CycleBounds(start: start, end: end)
     }
 
     public func contains(iso: String) -> Bool {

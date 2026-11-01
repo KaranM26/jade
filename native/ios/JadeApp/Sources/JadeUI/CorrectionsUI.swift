@@ -125,7 +125,7 @@ struct ReviewSheet: View {
                                     // the bank's own text: padded with runs of spaces, the shop often at the END ("E-COMM 15,00 IE D20 … O REVOLUT")
                                     Text(g.label.split(whereSeparator: \.isWhitespace).joined(separator: " "))
                                         .font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink).lineLimit(3).fixedSize(horizontal: false, vertical: true)
-                                    Text(g.count == 1 ? String(localized: "1 transaction · \(cur)\(JSNumber.toFixed(g.total, 2))") : String(localized: "\(g.count) transactions · \(cur)\(JSNumber.toFixed(g.total, 2))"))
+                                    Text(g.count == 1 ? String(localized: "1 transaction · \(cur)\(Money.num(g.total, 2))") : String(localized: "\(g.count) transactions · \(cur)\(Money.num(g.total, 2))"))
                                         .font(.jade(size: 12.5).monospacedDigit()).foregroundStyle(Jade.ink3)
                                 }
                                 Spacer()
@@ -142,7 +142,7 @@ struct ReviewSheet: View {
                             }
                         }
                     } header: {
-                        Text("\(s.count) transactions · \(model?.currency ?? "€")\(JSNumber.toFixed(s.amount, 0)) this cycle")
+                        Text("\(s.count) transactions · \(model?.currency ?? "€")\(Money.num(s.amount, 0)) this cycle")
                     } footer: {
                         Text("Each choice applies to every transaction from that merchant, now and in future imports.")
                     }
@@ -196,6 +196,9 @@ struct FindEditScreen: View {
     /// The all-merchants review (`openCategorizeModal()` without the unplaced filter).
     var onPickMerchant: (PickTarget, String) -> Void = { _, _ in }
     var onToggleMerchant: (PickTarget) -> Void = { _ in }
+    /// C3 by hand (Karan, 2026-10-29: "where is the option to auto re-categorise?"): the same pass
+    /// that runs after an import or a sync, on whatever still has no category.
+    var onSortRest: (() async -> Void)? = nil
     let onClose: () -> Void
 
     /// `category` nil: an income row. `credit`: what a row of money IN is (incomes and money back).
@@ -207,6 +210,9 @@ struct FindEditScreen: View {
     @State private var currency = "€"
     @State private var query = ""
     @State private var selection = Set<String>()
+    /// Merchants (and senders) still without a category — what "Sort the rest" would work on.
+    @State private var unsorted = 0
+    @State private var sorting = false
 
     private var shown: [Item] {
         let q = query.lowercased().trimmingCharacters(in: .whitespaces)
@@ -227,6 +233,28 @@ struct FindEditScreen: View {
     var body: some View {
         List(selection: $selection) {
             Group {
+                if let onSortRest {
+                    Section {
+                        Button {
+                            Task { sorting = true; await onSortRest(); sorting = false }
+                        } label: {
+                            HStack {
+                                Label(unsorted == 0 ? String(localized: "Everything has a category") : String(localized: "Sort the rest automatically"),
+                                      systemImage: unsorted == 0 ? "checkmark.circle" : "sparkles")
+                                    .font(.jade(size: 15, weight: .semibold))
+                                Spacer()
+                                if sorting { ProgressView().controlSize(.small) }
+                            }
+                        }
+                        .foregroundStyle(unsorted == 0 ? Jade.ink3 : Jade.accent)
+                        .disabled(unsorted == 0 || sorting)
+                    } footer: {
+                        if unsorted > 0 {
+                            Text(unsorted == 1 ? String(localized: "1 merchant has no category yet. \(Brand.name) tries on this phone first; what is left goes to its AI when you are signed in, with people’s names masked.")
+                                               : String(localized: "\(unsorted) merchants have no category yet. \(Brand.name) tries on this phone first; what is left goes to its AI when you are signed in, with people’s names masked."))
+                        }
+                    }
+                }
                 Section {
                     ForEach(shown) { it in
                         HStack {
@@ -236,7 +264,7 @@ struct FindEditScreen: View {
                                     .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
                             }
                             Spacer()
-                            Text("\(it.credit != nil ? "+" : "−")\(currency)\(JSNumber.toFixed(it.amount, 2))")
+                            Text("\(it.credit != nil ? "+" : "−")\(currency)\(Money.num(it.amount, 2))")
                                 .font(.jade(size: 15).monospacedDigit())
                                 .foregroundStyle(it.excluded ? Jade.ink3 : it.credit != nil ? Jade.positive : Jade.ink)
                         }
@@ -295,6 +323,7 @@ struct FindEditScreen: View {
             guard let db = try? DeviceStore.load() else { return }
             keys = db.categoryKeys
             currency = AskContext.currencySymbol(db.profile?.currency)
+            unsorted = Categorize.pending(db, billChecks: false).count
             items = (Purchases.collapse(db.transactions).map { r in
                         let t = r.tx
                         return Item(id: t.id, name: t.merchant, date: t.date, amount: abs(t.amount), category: t.category, excluded: t.excluded == true,
@@ -333,7 +362,7 @@ struct MerchantsReview: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(m.label).font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink).lineLimit(1)
-                                Text("\(m.count)× · \(currency)\(JSNumber.toFixed(m.total, 0))\(m.excluded ? " · not counted" : "")")
+                                Text("\(m.count)× · \(currency)\(Money.num(m.total, 0))\(m.excluded ? " · not counted" : "")")
                                     .font(.jade(size: 12.5).monospacedDigit()).foregroundStyle(Jade.ink3)
                             }
                             Spacer()

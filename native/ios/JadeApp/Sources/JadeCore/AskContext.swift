@@ -59,7 +59,7 @@ public enum AskContext {
             let t = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds,
                                  budget: b, categoryKeys: db.categoryKeys)
             let top = breakdown(cats: cats, totals: t.byCategory, cur: cur)
-            lines.append("\(offset == 0 ? "CURRENT cycle" : "Cycle") (\(period(bounds))): spent \(cur)\(JSNumber.toFixed(t.spent, 0)) of \(cur)\(JSNumber.toFixed(b.with(extra: db.extraBudget(for: bounds)).viewBudget, 0)) budget, income \(cur)\(JSNumber.toFixed(t.income, 0)). Breakdown: \(top.isEmpty ? "none" : top).")
+            lines.append("\(offset == 0 ? "CURRENT cycle" : "Cycle") (\(period(bounds))): spent \(cur)\(JSNumber.toFixed(t.spent, 0)) of \(cur)\(JSNumber.toFixed(b.with(extra: db.extraBudget(for: bounds)).sharing(bounds).viewBudget, 0)) budget, income \(cur)\(JSNumber.toFixed(t.income, 0)). Breakdown: \(top.isEmpty ? "none" : top).")
         }
         let d = CycleDays.of(CycleBounds.offset(0, rule: rule, today: today), isCurrent: true, today: today)
         lines.append("Today is day \(d.passed) of \(d.total) in the current cycle (\(d.left) days left).")
@@ -142,11 +142,28 @@ extension Categories {
     static let english = ["eating_out": "Eating out", "groceries": "Groceries", "subscriptions": "Subscriptions",
                           "shopping": "Shopping", "travel": "Travel", "fitness": "Fitness", "gambling": "Gambling",
                           "gaming": "Gaming", "gifting": "Gifting", "other": "Other", "fixed_costs": "Fixed costs"]
+    /// What a category means, for a model choosing one (the on-device prompts). A key with no
+    /// note is its own label.
+    public static func hint(_ key: String) -> String {
+        switch key {
+        case "cash": return "cash withdrawn at an ATM or counter"
+        case "household": return "cleaning, toiletries, drugstore and household goods"
+        case "bills": return "electricity, gas, heating, phone, internet, TV licence, insurance, rent and bank fees"
+        case "health": return "pharmacy, doctor, dentist, hospital, optician and therapy"
+        case "transport": return "public transport in town, taxis and ride-hailing, fuel, parking, tolls and car costs"
+        case "travel": return "trips: flights, long-distance trains and buses, hotels and car hire"
+        default: return label(key)
+        }
+    }
+
     /// `catLabel`: a built-in's name in the app's language (the web's cat.* strings), a custom
     /// category's own name, else the key.
     public static func label(_ key: String) -> String {
         if key == "cash" { return String(localized: "Cash") }   // native-only: the web has no cat.cash
         if key == "household" { return String(localized: "Household") }   // native-only (2026-10-29): Flow 12
+        if key == "bills" { return String(localized: "Bills") }             // native-only (2026-10-29)
+        if key == "health" { return String(localized: "Health") }
+        if key == "transport" { return String(localized: "Transport") }
         if let en = english[key] {
             return L10n.web("cat." + key, english: en)
         }
@@ -157,10 +174,25 @@ extension Categories {
 /// Money with the sign in front of the currency: "−€24", never "€-24". Spending CAN go
 /// below zero natively — money back counts in the cycle it arrives (decided 2026-10-22),
 /// so a refund landing after its purchase's cycle closed makes this cycle net negative.
+///
+/// Numbers on screen follow the phone's own number format (Karan, 2026-10-29: "€1.560" in Germany,
+/// "€1,560" in the US): `locale` is set to `Locale.current` at launch, so grouping and the decimal
+/// mark match every other app — including the iPhone's Number Format setting. The rounding stays
+/// the web's `toFixed`; only the separators change. Left nil (the tests, the AI's context, backups,
+/// matching keys), numbers print the web's plain "1560.50".
 public enum Money {
+    nonisolated(unsafe) public static var locale: Locale?
+
     public static func text(_ v: Double, _ currency: String, digits: Int = 0) -> String {
         let s = JSNumber.toFixed(abs(v), digits)
-        return (v < 0 && Double(s) != 0 ? "−" : "") + currency + s
+        return (v < 0 && Double(s) != 0 ? "−" : "") + currency + num(abs(v), digits)
+    }
+
+    /// `toFixed(v, digits)` in the phone's format: "2470" → "2.470" / "2,470" / "2 470".
+    public static func num(_ v: Double, _ digits: Int = 0, locale: Locale? = Money.locale) -> String {
+        let plain = JSNumber.toFixed(v, digits)
+        guard let locale, let d = Decimal(string: plain) else { return plain }
+        return d.formatted(.number.locale(locale).precision(.fractionLength(digits)))
     }
 }
 

@@ -91,7 +91,7 @@ public struct VerdictHero: View {
     private var ink2: Color { Jade.darkHero ? Jade.heroInk2 : Jade.ink2 }
     private var ink3: Color { Jade.darkHero ? Jade.heroInk2 : Jade.ink3 }
 
-    func money(_ v: Double) -> String { "\(currency)\(Int(v.rounded()))" }
+    func money(_ v: Double) -> String { currency + Money.num(v, 0) }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 6) {

@@ -48,7 +48,7 @@ struct CSVImportTests {
         """
         let (c, p) = Self.run(t)
         #expect(c.detected && c.date == 0 && c.merchant == 3 && c.amount == 7 && c.category == 2 && c.currency == 8)
-        #expect(Self.lines(p) == ["2026-01-05|HOFER DANKT 0815|-38.15|groceries||", "2026-01-07|Wiener Linien|-2.4|travel||", "2026-01-09|Booking.com|-1250|travel||USD"])
+        #expect(Self.lines(p) == ["2026-01-05|HOFER DANKT 0815|-38.15|groceries||", "2026-01-07|Wiener Linien|-2.4|transport||", "2026-01-09|Booking.com|-1250|travel||USD"])
     }
 
     @Test("Sparkasse CSV-CAMT: Buchungstag over Valutadatum, Beguenstigter/Zahlungspflichtiger over Buchungstext")
@@ -165,7 +165,7 @@ struct CSVImportTests {
         let store = try JadeDB(plaintext: Data(#"{"profiles":[{"id":"p","income":2600,"invest_goal":0,"cycle_day":1,"currency":"EUR"}],"transactions":[{"id":"t","date":"2026-01-02","merchant":"Spar","amount":5,"category":"groceries"}]}"#.utf8))
         let (ra, rb) = (StatementImport.csv(a), StatementImport.csv(b))
         let p = StatementImport.preview([.init(rows: ra, columns: StatementImport.detect(ra)), .init(rows: rb, columns: StatementImport.detect(rb))], existing: store)
-        #expect(Self.lines(p) == ["2026-01-05|BILLA DANKT 1234|-23.9|groceries||", "2026-01-06|Wiener Linien|-2.4|travel||", "2026-01-06|Wiener Linien|-2.4|travel||",
+        #expect(Self.lines(p) == ["2026-01-05|BILLA DANKT 1234|-23.9|groceries||", "2026-01-06|Wiener Linien|-2.4|transport||", "2026-01-06|Wiener Linien|-2.4|transport||",
                                   "2026-01-07|Hofer|-8.1|groceries||", "2026-01-02|Spar|-5|groceries||"])
         #expect(p.rows.map(\.included) == [true, true, false, true, false])
         #expect(p.rows.map(\.repeatInFile) == [false, false, true, false, false])
@@ -237,7 +237,7 @@ struct CSVImportTests {
         let t = "Datum;Saldo;Text;Wert\n05.01.2026;1.000,00;BILLA DANKT 1234;-23,90\n06.01.2026;976,10;Wiener Linien;-2,40\n"
         let (c, p) = Self.run(t)
         #expect(c.detected && c.date == 0 && c.amount == 3 && c.merchant == 2)
-        #expect(Self.lines(p) == ["2026-01-05|BILLA DANKT 1234|-23.9|groceries||", "2026-01-06|Wiener Linien|-2.4|travel||"])
+        #expect(Self.lines(p) == ["2026-01-05|BILLA DANKT 1234|-23.9|groceries||", "2026-01-06|Wiener Linien|-2.4|transport||"])
     }
 
     // MARK: second round (verifier findings)
@@ -287,7 +287,7 @@ struct CSVImportTests {
         let t = "Buchungstag;Name;Betrag;CdtDbtInd\n05.01.2026;BILLA DANKT;23,90;DBIT\n31.01.2026;GEHALT;2600,00;CRDT\n06.01.2026;Wiener Linien;-2,40;??\n07.01.2026;Rätsel;5,00;??\n"
         let (c, p) = Self.run(t)
         #expect(c.sign == 3)
-        #expect(Self.lines(p) == ["2026-01-05|BILLA DANKT|-23.9|groceries||", "2026-01-31|GEHALT|+2600||income|", "2026-01-06|Wiener Linien|-2.4|travel||"])
+        #expect(Self.lines(p) == ["2026-01-05|BILLA DANKT|-23.9|groceries||", "2026-01-31|GEHALT|+2600||income|", "2026-01-06|Wiener Linien|-2.4|transport||"])
         #expect(p.unreadable == 1)
         for name in ["Credit/Debit Indicator", "Soll/Haben-Kennzeichen", "Kennzeichen"] {
             #expect(Self.read("Datum;Name;Betrag;\(name)\n05.01.2026;X;1,00;S").cols.sign == 3, "\(name)")
@@ -331,7 +331,7 @@ struct CSVImportTests {
              [true, false, true]),
             ("umsatzliste.csv", [0, 1, 2], 1,
              ["2026-10-02|BILLA DANKT 1234|-64.2|groceries||", "2026-10-12|Bäckerei Müller; Wien 7|-4.8|eating_out||", "2026-10-14|HOFER DANKT 0815|-38.15|groceries||",
-              "2026-10-15|Wiener Linien|-2.4|travel||", "2026-10-16|GEHALT ARBEITGEBER GMBH|+2600||income|", "2026-10-17|Zara Mariahilfer Str|-59.95|shopping||"],
+              "2026-10-15|Wiener Linien|-2.4|transport||", "2026-10-16|GEHALT ARBEITGEBER GMBH|+2600||income|", "2026-10-17|Zara Mariahilfer Str|-59.95|shopping||"],
              [true]),
             ("sample.xlsx", [0, 1, 3], 0,
              ["2026-09-24|BILLA DANKT 1234|-64.2|groceries||", "2026-10-12|Bäckerei Müller & Söhne|-4.8|eating_out||", "2026-10-16|GEHALT|+2600||income|"],

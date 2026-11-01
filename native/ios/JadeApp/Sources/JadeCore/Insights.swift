@@ -95,13 +95,13 @@ public enum Insights {
     public static func generate(db: JadeDB, today: CalendarDay, treat: Treat.Suggestion? = nil, currency c: String = "€") -> [Insight] {
         guard let p = db.profile else { return [] }
         let bounds = CycleBounds.offset(0, rule: db.cycleRule, today: today)
-        let budget = Budget(profile: p).with(extra: db.extraBudget(for: bounds))
+        let budget = Budget(profile: p).with(extra: db.extraBudget(for: bounds)).sharing(bounds)
         let d = CycleDays.of(bounds, isCurrent: true, today: today)
         let totals = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds, budget: budget, categoryKeys: db.categoryKeys)
         let cc = totals.spent, vb = budget.viewBudget, remaining = vb - cc
         let avg = catAverages(db, budget: budget, today: today)
         let weeksLeft = max(Double(d.left) / 7, 0.15)
-        let money = { (v: Double, n: Int) in c + JSNumber.toFixed(v, n) }
+        let money = { (v: Double, n: Int) in c + Money.num(v, n) }
         var out: [Insight] = []
 
         if remaining < 0 {
@@ -155,7 +155,8 @@ public enum Insights {
             out.append(Insight(level: .info, icon: "calendar", title: t("ins.bill.title"),
                                body: t("ins.bill.body", ["label": phone.label, "amt": money(phone.amount, 2)])))
         }
-        if totals.income < budget.income * 0.95 {
+        // not in the cycle the user joined in: its salary landed before they did (`CycleBounds.share`)
+        if bounds.share == 1, totals.income < budget.income * 0.95 {
             // salary paid at month end: do not nag before it is due
             let due = p.salaryTiming == "month_end" ? lastWorkingDay(year: today.year, month: today.month).iso : nil
             if due == nil || today.iso >= due! {
@@ -178,7 +179,7 @@ public enum Insights {
         let why = tc.reason.isEmpty ? "" : tc.reason.prefix(1).uppercased() + tc.reason.dropFirst()
         let why2 = why + (why.range(of: "[.!?]$", options: .regularExpression) != nil ? "" : ".")
         return Insight(level: .good, icon: "gift", title: t("ins.treat.title"),
-                       body: t("ins.treat.body", ["amt": c + "\(tc.surplus)", "treat": tc.treat, "price": c + JSNumber.toFixed(tc.estPrice, 2), "why": why2]),
+                       body: t("ins.treat.body", ["amt": c + Money.num(Double(tc.surplus), 0), "treat": tc.treat, "price": c + Money.num(tc.estPrice, 2), "why": why2]),
                        emoji: tc.emoji)
     }
 
@@ -235,7 +236,7 @@ public enum Treat {
     public static func ask(db: JadeDB, record: Record?, today: CalendarDay, now: Date) -> Ask? {
         guard let p = db.profile else { return nil }
         let bounds = CycleBounds.offset(0, rule: db.cycleRule, today: today)
-        let budget = Budget(profile: p).with(extra: db.extraBudget(for: bounds))
+        let budget = Budget(profile: p).with(extra: db.extraBudget(for: bounds)).sharing(bounds)
         let d = CycleDays.of(bounds, isCurrent: true, today: today)
         guard d.passed >= 8 else { return nil }   // a week in, or it is noise
         let spent = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds, budget: budget, categoryKeys: db.categoryKeys).spent

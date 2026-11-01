@@ -59,7 +59,7 @@ struct OnDeviceReceiptCategoriser: ReceiptLineCategoriser {
 
     private static func instructions(_ keys: [String]) -> String {
         let cats = keys.map { k in
-            "\(k) (\(k == "household" ? "cleaning, toiletries, drugstore and household goods" : k == "cash" ? "cash withdrawn at an ATM or counter" : Categories.label(k)))"
+            "\(k) (\(Categories.hint(k)))"
         }.joined(separator: ", ")
         return """
             You are a bookkeeper filing the lines of one supermarket or drugstore till receipt (Austria or Germany) \

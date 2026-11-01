@@ -64,8 +64,8 @@ struct DebtsScreen: View {
                         let r = try db.linkingSenders([key], to: d.id); consumed = r.consumed; return r.db
                     }) {
                         linked = preview.count > 0
-                            ? (consumed == 1 ? String(localized: "Linked. 1 past transfer totalling \(currency)\(JSNumber.toFixed(preview.total, 2)) added to the debt.")
-                               : String(localized: "Linked. \(consumed) past transfers totalling \(currency)\(JSNumber.toFixed(preview.total, 2)) added to the debt."))
+                            ? (consumed == 1 ? String(localized: "Linked. 1 past transfer totalling \(currency)\(Money.num(preview.total, 2)) added to the debt.")
+                               : String(localized: "Linked. \(consumed) past transfers totalling \(currency)\(Money.num(preview.total, 2)) added to the debt."))
                             : String(localized: "Linked. New transfers from this sender will feed the debt automatically.")
                     }
                     load()
@@ -88,7 +88,7 @@ struct DebtsScreen: View {
             }
             Button("Cancel", role: .cancel) { adjusting = nil }
         } message: {
-            if let d = adjusting?.debt { Text("\(d.label) - \(currency)\(JSNumber.toFixed(max(0, d.balance), 2)) \(d.isOwed ? "owed to you" : "owed") right now.") }
+            if let d = adjusting?.debt { Text("\(d.label) - \(currency)\(Money.num(max(0, d.balance), 2)) \(d.isOwed ? "owed to you" : "owed") right now.") }
         }
         .confirmationDialog("Remove \(removing?.label ?? "this debt")?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
                             titleVisibility: .visible) {
@@ -102,7 +102,7 @@ struct DebtsScreen: View {
     /// TO them alongside, never netted against it.
     private var hero: some View {
         let s = DebtSummary(debts, owed: false), o = DebtSummary(debts, owed: true)
-        let m = { (v: Double) in currency + JSNumber.toFixed(v, 0) }
+        let m = { (v: Double) in currency + Money.num(v, 0) }
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text("TOTAL YOU OWE").font(.jade(size: 12, weight: .semibold)).kerning(0.8).foregroundStyle(Jade.ink3)
@@ -134,7 +134,7 @@ struct DebtsScreen: View {
                     Text(d.isOwed ? String(localized: "Owes you") : String(localized: "You owe")).font(.jade(size: 12)).foregroundStyle(d.isOwed ? Jade.positive : Jade.negative)
                 }
                 Spacer()
-                Text(bal <= 0 ? String(localized: "Cleared") : String(localized: "\(currency)\(JSNumber.toFixed(bal, 2)) of \(currency)\(JSNumber.toFixed(prin, 2))"))
+                Text(bal <= 0 ? String(localized: "Cleared") : String(localized: "\(currency)\(Money.num(bal, 2)) of \(currency)\(Money.num(prin, 2))"))
                     .font(.jade(size: 14).monospacedDigit()).foregroundStyle(Jade.ink2)
             }
             if let note = d.note, !note.isEmpty {
@@ -193,14 +193,14 @@ struct SendToDebtSheet: View {
         List {
             Group {
                 Section {
-                    Text("Everything from \(keys.sorted().map(\.capitalized).joined(separator: ", ")) — what is here and what comes later — moves the debt instead of counting as income or spending.\(preview.count > 0 ? " \(preview.count) transfer\(preview.count == 1 ? "" : "s") found (\(currency)\(JSNumber.toFixed(preview.total, 2)))." : "")")
+                    Text("Everything from \(keys.sorted().map(\.capitalized).joined(separator: ", ")) — what is here and what comes later — moves the debt instead of counting as income or spending.\(preview.count > 0 ? " \(preview.count) transfer\(preview.count == 1 ? "" : "s") found (\(currency)\(Money.num(preview.total, 2)))." : "")")
                         .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
                 }
                 if !debts.isEmpty {
                     Section("Add to") {
                         ForEach(debts) { d in
                             Button { onLink(d.id, nil, 0, d.isOwed) } label: {
-                                LabeledContent(d.label, value: "\(d.isOwed ? "owes you" : "you owe") \(currency)\(JSNumber.toFixed(max(0, d.balance), 0))")
+                                LabeledContent(d.label, value: "\(d.isOwed ? "owes you" : "you owe") \(currency)\(Money.num(max(0, d.balance), 0))")
                             }
                         }
                     }

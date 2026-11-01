@@ -76,7 +76,7 @@ public enum Onboarding {
 
     /// `onbFinalizeWrite()`: the profile row, in the web's exact field names, so a backup
     /// made here opens on the web and back. Fixed costs without a label are dropped.
-    public static func finish(_ d: Draft, into db: JadeDB) throws -> JadeDB {
+    public static func finish(_ d: Draft, into db: JadeDB, today: CalendarDay = .today()) throws -> JadeDB {
         let def = countryDefaults[d.country] ?? countryDefaults["OTHER"]!
         let p = d.preset
         let fixed = d.fixed.compactMap { e -> FixedExpense? in
@@ -97,6 +97,8 @@ public enum Onboarding {
             "enabled_modules": .array(writtenModules(d).map(JSONValue.string)),
             "onboarded": .bool(true),
             "goals": .array(d.goals.map(JSONValue.string)),
+            // the cycle this falls in starts today, its budget cut to the days left (`CycleRule.firstFrom`)
+            "first_cycle_from": .string(today.iso),
         ]
         if !name.isEmpty { raw["display_name"] = .string(name) }
         return try db.settingProfile(profile).settingProfileFields(raw)

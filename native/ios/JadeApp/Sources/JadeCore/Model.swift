@@ -32,6 +32,9 @@ public struct Profile: Codable, Sendable, Equatable {
     public var salaryTiming: String?
     /// nil or true: the cycle starts on the day the salary lands when that is up to 5 days early (`Payday`).
     public var paydayLearn: Bool?
+    /// The day onboarding finished (ISO). The cycle it falls in starts THAT day, with its budget cut
+    /// to the days left (Karan, 2026-10-29). Native only; absent in older and imported stores.
+    public var firstCycleFrom: String?
 
     enum CodingKeys: String, CodingKey {
         case income
@@ -45,6 +48,7 @@ public struct Profile: Codable, Sendable, Equatable {
         case ageBand = "age_band"
         case salaryTiming = "salary_timing"
         case paydayLearn = "payday_learn"
+        case firstCycleFrom = "first_cycle_from"
     }
 
     public init(income: Double, investGoal: Double, cycleDay: Int,
@@ -248,9 +252,11 @@ public struct NewIncome: Codable, Sendable, Equatable {
 public enum Categories {
     // cash got its own chart colour in the moss re-tune (2026-10-28, JadePalette.categoryColors);
     // household is native-only (2026-10-29, Flow 12: a receipt's toiletries and cleaning are not food)
+    // bills, health and transport are native-only (Karan, 2026-10-29): energy, phone, insurance and rent;
+    // pharmacy and doctor; fuel, public transport and taxis had no home and landed in Other
     public static let builtIn: [String] = [
         "eating_out", "groceries", "subscriptions", "shopping", "travel",
-        "fitness", "gambling", "gaming", "gifting", "household", "cash", "other",
+        "fitness", "gambling", "gaming", "gifting", "bills", "health", "transport", "household", "cash", "other",
     ]
     public static let fixedCostsKey = "fixed_costs"
 }

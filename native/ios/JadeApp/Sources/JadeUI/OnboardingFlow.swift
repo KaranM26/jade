@@ -28,7 +28,8 @@ struct OnboardingFlow: View {
     /// `TextField(value:format:)` only commits on submit, which would freeze it.
     @State private var fixedText: [String] = []
     @State private var rail: Rail?
-    @State private var budget: (amount: Double, perDay: Double, daysLeft: Int)?
+    /// First look's figures; `full` is a whole cycle's budget when this first one is cut short.
+    @State private var budget: (amount: Double, perDay: Double, daysLeft: Int, full: Double?)?
     @State private var error: String?
     /// The concierge's reflection (or its fallback), and whether the call is out.
     @State private var aiNote: String?
@@ -251,7 +252,8 @@ struct OnboardingFlow: View {
             let db = try Onboarding.finish(d, into: DeviceStore.load() ?? DeviceStore.createEmpty())
             try DeviceStore.save(db)
             if let model = OverviewModel(db: db) {
-                budget = (model.budget.viewBudget, model.budget.viewBudget / Double(max(model.days.left, 1)), model.days.left)
+                budget = (model.budget.viewBudget, model.budget.viewBudget / Double(max(model.days.left, 1)), model.days.left,
+                          model.budget.share < 1 ? model.budget.whole.viewBudget : nil)
             }
             error = nil
             return true
@@ -359,7 +361,7 @@ struct OnboardingFlow: View {
             // the keyboard never covers it while it moves.
             if let perDay = Onboarding.perDay(d) {
                 VStack(alignment: .leading, spacing: 0) {
-                    big("≈ \(cur)\(Int(perDay.rounded()))", size: 44)
+                    big("≈ \(cur)\(Money.num(perDay, 0))", size: 44)
                     Text("a day to spend, once your fixed costs come out.").font(.jade(size: 15)).foregroundStyle(Jade.ink2)
                 }
                 .transition(.opacity)
@@ -421,7 +423,7 @@ struct OnboardingFlow: View {
 
         case .mapped:
             if let perDay = Onboarding.perDay(d) {
-                big("≈ \(cur)\(Int(perDay.rounded()))", size: 64)
+                big("≈ \(cur)\(Money.num(perDay, 0))", size: 64)
                 storyLine(String(localized: "a day is yours to spend, after fixed costs and saving."))
             } else {
                 storyBig(String(localized: "Got it."))
@@ -507,10 +509,16 @@ struct OnboardingFlow: View {
             if let b = budget {
                 if d.income > 0 {
                     VStack(alignment: .leading, spacing: 4) {
-                        big("\(cur)\(Int(max(0, b.amount).rounded()))", size: 72)
+                        big("\(cur)\(Money.num(max(0, b.amount), 0))", size: 72)
                         Text("Your cycle budget").font(.jade(size: 22, weight: .medium)).foregroundStyle(Jade.ink)
-                        Text("≈ \(cur)\(Int(max(0, b.perDay).rounded()))/day for the next \(b.daysLeft) days")
+                        Text("≈ \(cur)\(Money.num(max(0, b.perDay), 0))/day for the next \(b.daysLeft) days")
                             .font(.jade(size: 16)).foregroundStyle(Jade.ink2).padding(.top, 4)
+                        // the first cycle runs from today to payday, so it gets that part of a cycle
+                        if let full = b.full {
+                            Text("Your first cycle is short — it runs to your next payday — so it gets that part. From then on it’s the full \(cur)\(Money.num(full, 0)).")
+                                .font(.jade(size: 15)).foregroundStyle(Jade.ink2).padding(.top, 8)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                     .padding(.vertical, 8)
                 } else {
@@ -518,7 +526,7 @@ struct OnboardingFlow: View {
                     Text("Add your income in Settings to see your cycle budget.").font(.jade(size: 18)).foregroundStyle(Jade.ink2)
                 }
                 if d.preset.invest > 0 {
-                    Text("At \(cur)\(Int(d.preset.invest)) a cycle, that is \(cur)\(Int(d.preset.invest * 12)) set aside in a year.")
+                    Text("At \(cur)\(Money.num(d.preset.invest, 0)) a cycle, that is \(cur)\(Money.num(d.preset.invest * 12, 0)) set aside in a year.")
                         .font(.jade(size: 15, weight: .medium)).foregroundStyle(Jade.positive)
                 }
             }
@@ -545,8 +553,8 @@ struct OnboardingFlow: View {
             let cc = Onboarding.cycleBudget(d)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Your cycle budget").font(.jade(size: 13, weight: .semibold)).foregroundStyle(Jade.ink3)
-                big("\(cur)\(Int(cc.rounded()))", size: 44, color: cc > 0 ? Jade.positive : Jade.negative)
-                Text(d.preset.invest > 0 ? String(localized: "after fixed costs and a \(cur)\(Int(d.preset.invest)) save target") : String(localized: "after fixed costs"))
+                big("\(cur)\(Money.num(cc, 0))", size: 44, color: cc > 0 ? Jade.positive : Jade.negative)
+                Text(d.preset.invest > 0 ? String(localized: "after fixed costs and a \(cur)\(Money.num(d.preset.invest, 0)) save target") : String(localized: "after fixed costs"))
                     .font(.jade(size: 14)).foregroundStyle(Jade.ink2)
             }
             .padding(.top, 8)

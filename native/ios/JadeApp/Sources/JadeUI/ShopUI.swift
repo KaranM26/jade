@@ -11,7 +11,7 @@ struct ShopScreen: View {
     @State private var adding = false
 
     private var today: CalendarDay { .today() }
-    private func whole(_ v: Double) -> String { (v < 0 ? "−" : "") + currency + JSNumber.toFixed(abs(v), 0) }
+    private func whole(_ v: Double) -> String { (v < 0 ? "−" : "") + currency + Money.num(abs(v), 0) }
 
     var body: some View {
         List {
@@ -32,11 +32,11 @@ struct ShopScreen: View {
                                 Text(r.item.name).font(.jade(size: 15)).foregroundStyle(Jade.ink)
                                 urgency(r)
                                 Spacer()
-                                Text(currency + JSNumber.toFixed(r.item.price, 2)).font(.jade(size: 14)).monospacedDigit().foregroundStyle(Jade.ink2)
+                                Text(currency + Money.num(r.item.price, 2)).font(.jade(size: 14)).monospacedDigit().foregroundStyle(Jade.ink2)
                             }
                         }
                         if !p.list.isEmpty {
-                            LabeledContent("Estimated total", value: currency + JSNumber.toFixed(p.listTotal, 2))
+                            LabeledContent("Estimated total", value: currency + Money.num(p.listTotal, 2))
                                 .font(.jade(size: 15, weight: .semibold))
                         }
                     } header: {
@@ -123,7 +123,7 @@ struct ShopScreen: View {
             Text(i.emoji).font(.jade(size: 22)).frame(width: 30)
             VStack(alignment: .leading, spacing: 2) {
                 Text(i.name).font(.jade(size: 15)).foregroundStyle(Jade.ink)
-                Text("Every \(i.freqDays)d\(i.learned ? " · learned" : "") · last bought \(last) · ~\(currency)\(JSNumber.toFixed(i.price, 2))")
+                Text("Every \(i.freqDays)d\(i.learned ? " · learned" : "") · last bought \(last) · ~\(currency)\(Money.num(i.price, 2))")
                     .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
             }
             Spacer(minLength: 6)

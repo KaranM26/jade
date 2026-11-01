@@ -80,7 +80,7 @@ extension JadeDB {
 
     /// The profile's budget for one cycle: `Budget(profile:)` plus that cycle's counted extra.
     public func budget(for bounds: CycleBounds) -> Budget? {
-        profile.map { Budget(profile: $0).with(extra: extraBudget(for: bounds)) }
+        profile.map { Budget(profile: $0).with(extra: extraBudget(for: bounds)).sharing(bounds) }
     }
 
     /// Writes the one row for the cycle (replacing any matched row); amount is clamped to ≥ 0, "kept" is always 0.
