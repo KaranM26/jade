@@ -127,9 +127,9 @@ public struct PaceCopy: Sendable {
             v.reduce(L10n.web(k, english: Self.templates[k]!)) { $0.replacingOccurrences(of: "{\($1.key)}", with: $1.value) }
         }
         title = fill("pace.title.\(c.mood.rawValue)", [:])
-        sub = c.mood == .same ? fill("pace.sub.same", ["amt": currency + JSNumber.toFixed(c.band, 0)])
+        sub = c.mood == .same ? fill("pace.sub.same", ["amt": currency + Money.num(c.band, 0)])
             : fill(c.mood == .fast ? "pace.sub.more" : "pace.sub.less",
-                   ["amt": currency + JSNumber.toFixed(abs(c.diff), 0), "n": "\(days.passed)"])
+                   ["amt": currency + Money.num(abs(c.diff), 0), "n": "\(days.passed)"])
         projected = fill("pace.projected", ["amt": Money.text(c.projected, currency)])
     }
 }
@@ -138,24 +138,11 @@ public struct PaceCopy: Sendable {
 /// `cycleCards` / `toggleCycleCard` / `moveCycleCard`. Stored as {order, off} rather
 /// than "what is visible", so a card added in a later build arrives visible at the
 /// end instead of hidden from everyone who ever opened the editor.
-public struct OverviewCards: Codable, Sendable, Equatable {
-    public enum Key: String, Codable, Sendable, CaseIterable {
-        case pace, recent, insights, summary, spending, ledger
-        public var label: String {
-            switch self {
-            case .pace: return String(localized: "Spending pace")
-            case .recent: return String(localized: "Recent transactions")
-            case .insights: return String(localized: "Insights")
-            case .summary: return String(localized: "Cycle summary")
-            case .spending: return String(localized: "Where it goes")
-            case .ledger: return String(localized: "Income and fixed costs")
-            }
-        }
-    }
+public struct CardLayout<Key: CardKey>: Codable, Sendable, Equatable {
     public private(set) var order: [Key]
     public private(set) var off: [Key]
 
-    public static let standard = OverviewCards(order: Key.allCases, off: [])
+    public static var standard: CardLayout<Key> { CardLayout(order: Key.allCases, off: []) }
 
     /// Unknown keys dropped, missing ones appended — whatever was saved, every card appears once.
     public init(order: [Key], off: [Key]) {
@@ -167,8 +154,7 @@ public struct OverviewCards: Codable, Sendable, Equatable {
 
     /// Tolerant of anything on disk: a key from a newer or older build is skipped, not fatal.
     public init(json: Data?) {
-        struct Raw: Decodable { var order: [String]?; var off: [String]? }
-        let raw = json.flatMap { try? JSONDecoder().decode(Raw.self, from: $0) }
+        let raw = json.flatMap { try? JSONDecoder().decode(CardLayoutRaw.self, from: $0) }
         self.init(order: (raw?.order ?? []).compactMap(Key.init(rawValue:)),
                   off: (raw?.off ?? []).compactMap(Key.init(rawValue:)))
     }
@@ -186,3 +172,44 @@ public struct OverviewCards: Codable, Sendable, Equatable {
         order.swapAt(i, j)
     }
 }
+
+/// What `CardLayout(json:)` reads: plain strings, so unknown keys are skipped rather than fatal.
+private struct CardLayoutRaw: Decodable { var order: [String]?; var off: [String]? }
+
+/// A card a screen lets the user hide or move.
+public protocol CardKey: RawRepresentable, Codable, CaseIterable, Hashable, Sendable where RawValue == String, AllCases == [Self] {
+    var label: String { get }
+}
+
+public enum OverviewCardKey: String, CardKey {
+    case pace, recent, insights, summary, spending, ledger
+    public var label: String {
+        switch self {
+        case .pace: return String(localized: "Spending pace")
+        case .recent: return String(localized: "Recent transactions")
+        case .insights: return String(localized: "Insights")
+        case .summary: return String(localized: "Cycle summary")
+        case .spending: return String(localized: "Where it goes")
+        case .ledger: return String(localized: "Income and fixed costs")
+        }
+    }
+}
+public typealias OverviewCards = CardLayout<OverviewCardKey>
+
+/// History's sections (Karan, 2026-10-29: customisable like the Overview). "This cycle" holds
+/// the cycle picker; hidden, the rest show the current cycle.
+public enum HistoryCardKey: String, CardKey {
+    case overTime, incomeVsSpending, compare, cycle, whereItGoes, byMerchant, transactions
+    public var label: String {
+        switch self {
+        case .overTime: return String(localized: "Spending over time")
+        case .incomeVsSpending: return String(localized: "Income vs spending")
+        case .compare: return String(localized: "Compare categories")
+        case .cycle: return String(localized: "This cycle")
+        case .whereItGoes: return String(localized: "Where it goes")
+        case .byMerchant: return String(localized: "By merchant")
+        case .transactions: return String(localized: "Transactions")
+        }
+    }
+}
+public typealias HistoryCards = CardLayout<HistoryCardKey>

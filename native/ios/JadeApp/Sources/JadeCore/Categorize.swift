@@ -38,7 +38,9 @@ public enum Categorize {
         public var credits: [CreditKind: Int] = [:]
         /// Rows the crowd placed, and merchants answered on this phone (nothing sent).
         public var fromCrowd = 0, onDevice = 0
-        public var isEmpty: Bool { categorised == 0 && excluded == 0 && credits.isEmpty && fromCrowd == 0 }
+        /// Rows the user's rules or the keyword maps place now (a keyword added since they came in).
+        public var fromRules = 0
+        public var isEmpty: Bool { categorised == 0 && excluded == 0 && credits.isEmpty && fromCrowd == 0 && fromRules == 0 }
     }
 
     /// What a categoriser needs besides the merchants. Built once per run.
@@ -70,8 +72,18 @@ public enum Categorize {
          "card_payment": .transfer, "debt": .debt][type]
     }
 
-    /// What is left for the AI, one item per merchant and direction, biggest first.
-    public static func pending(_ db: JadeDB) -> [Item] {
+    /// A keyword-filed bill the AI has not yet looked at, while the user budgets fixed costs: it may BE
+    /// one of them (the rent, the phone), which counts once in the budget and must not count again as
+    /// spending. Before the local map these came in as other and the AI excluded them; now they come in
+    /// as bills, so they still go past it once — its "expense" answer writes a rule, which ends the asking.
+    static func billToCheck(_ t: Transaction, db: JadeDB, rules: [String: String]) -> Bool {
+        t.category == "bills" && rules[Corrections.key(t.merchant)] == nil && (db.profile.map { Budget(profile: $0).fixed > 0 } ?? false)
+    }
+
+    /// What is left for the AI, one item per merchant and direction, biggest first. `billChecks` false:
+    /// only what has no category at all (what Find & edit counts).
+    public static func pending(_ db: JadeDB, billChecks: Bool = true) -> [Item] {
+        let rules = billChecks ? (db.profile?.merchantRules ?? [:]) : [:]
         var groups: [String: (name: String, credit: Bool, n: Int, total: Double)] = [:], order: [String] = []
         func add(_ key: String, _ name: String, _ credit: Bool, _ amount: Double) {
             let g = (credit ? "in|" : "out|") + key
@@ -79,7 +91,8 @@ public enum Categorize {
             groups[g]!.n += 1; groups[g]!.total += abs(amount)
         }
         let excluded = Set(db.excludedMerchants)
-        for t in db.transactions where t.amount > 0 && t.kind == nil && t.excluded != true && t.receiptID == nil && Corrections.isUnplaced(t.category) {
+        for t in db.transactions where t.amount > 0 && t.kind == nil && t.excluded != true && t.receiptID == nil
+            && (Corrections.isUnplaced(t.category) || (billChecks && billToCheck(t, db: db, rules: rules))) {
             let k = Corrections.key(t.merchant)
             if !excluded.contains(k) { add(k, t.merchant, false, t.amount) }
         }
@@ -140,12 +153,17 @@ public enum Categorize {
                 guard expenseTypes.contains(r.type) else { continue }
                 if r.type == "expense" {
                     guard category != "other" else { continue }
-                    let before = db.transactions.filter { $0.amount > 0 && $0.receiptID == nil && Corrections.key($0.merchant) == item.key && $0.category != category }.count
-                    db = try db.settingMerchantCategory(key: item.key, to: category)
+                    // fills only what is still unplaced: a row the user (or a rule) filed stays filed,
+                    // and a rule the user made is never replaced (Karan, 2026-10-29: syncs undid his corrections)
+                    let before = db.transactions.filter { $0.amount > 0 && $0.receiptID == nil && Corrections.key($0.merchant) == item.key && Corrections.isUnplaced($0.category) }.count
+                    db = try db.fillingMerchantCategory(key: item.key, to: category)
                     sum.categorised += before
                 } else {
                     // a transfer, a card bill or a budgeted fixed cost: kept, not counted as spending
-                    let ids = Set(db.transactions.filter { $0.amount > 0 && $0.excluded != true && $0.receiptID == nil && Corrections.key($0.merchant) == item.key }.map(\.id))
+                    // only the merchant's unplaced rows, or a keyword-filed bill still to check: one the user filed is theirs to count
+                    let rules = db.profile?.merchantRules ?? [:]
+                    let ids = Set(db.transactions.filter { $0.amount > 0 && $0.excluded != true && $0.receiptID == nil && Corrections.key($0.merchant) == item.key
+                        && (Corrections.isUnplaced($0.category) || billToCheck($0, db: db, rules: rules)) }.map(\.id))
                     let (next, skipped) = try db.settingExcluded(rows: ids, true)
                     db = next; sum.excluded += ids.count - skipped
                 }
@@ -162,7 +180,9 @@ public enum Categorize {
     /// phone's answers; with nothing answered it throws, and callers after an import stay
     /// quiet — the review card and Find & edit still do it by hand.
     public static func run(db start: JadeDB, client: CloudClient?, local: LocalCategorizer? = nil) async throws -> (db: JadeDB, summary: Summary)? {
-        var db = start
+        // 0. what the phone already knows, before anything is asked: rows imported before a keyword or a rule existed
+        let ruled = try start.applyingClassifier()
+        var db = ruled.db
         if let client {
             let keys = pending(db).filter { !$0.credit }.map(\.key)
             if !keys.isEmpty, let looked = try? await Crowd.lookup(keys, db: db, client: client) { db = looked }
@@ -186,11 +206,11 @@ public enum Categorize {
                     results += try parse(try await client.invoke("categorize", body: body(chunk, db: db), masking: mask))
                 }
             } catch {
-                if results.isEmpty && placed.count == 0 { throw error }
+                if results.isEmpty && placed.count == 0 && ruled.count == 0 { throw error }
             }
         }
         var (out, sum) = try apply(results, items: items, to: db)
-        sum.fromCrowd = placed.count; sum.onDevice = onDevice
+        sum.fromCrowd = placed.count; sum.onDevice = onDevice; sum.fromRules = ruled.count
         return sum.isEmpty ? nil : (out, sum)
     }
 }
@@ -202,6 +222,7 @@ extension Categorize.Summary {
         if categorised > 0 { parts.append("\(categorised) categorised") }
         for k in CreditKind.allCases { if let n = credits[k], n > 0 { parts.append("\(n) \(k.label.lowercased())") } }
         if excluded > 0 { parts.append(String(localized: "\(excluded) not counted (transfers, card bills, fixed costs)")) }
+        if fromRules > 0 { parts.append(String(localized: "\(fromRules) by shop names it knows")) }
         if fromCrowd > 0 { parts.append(String(localized: "\(fromCrowd) from other \(Brand.name) users' shop names")) }
         var out = "\(Brand.name) sorted \(parts.joined(separator: ", "))."
         if onDevice > 0 { out += String(localized: " \(onDevice) worked out on this phone; nothing sent.") }
@@ -215,4 +236,25 @@ extension Categorize.Summary {
 public protocol LocalCategorizer: Sendable {
     var isAvailable: Bool { get }
     func categorize(_ items: [Categorize.Item], context: Categorize.Context) async -> [Categorize.Result]
+}
+
+extension JadeDB {
+    /// Unplaced expense rows the classifier places now — the user's rules, then the keyword maps — without
+    /// writing a rule. Only what is still unplaced: a filed row is never touched.
+    public func applyingClassifier() throws -> (db: JadeDB, count: Int) {
+        // the user's rules and the keyword maps only — the crowd has its own step, and its own count
+        let all = BankSync.classifier(for: self)
+        let c = Classifier(merchantRules: all.merchantRules, customCategories: all.customCategories)
+        var n = 0
+        let db = try JadeDB(plaintext: StoreWrite.apply(to: plaintext) { o in
+            var tx = Self.table(o, "transactions")
+            for i in tx.indices where (tx[i]["amount"] as? Double ?? 0) > 0 && tx[i]["kind"] == nil && tx[i]["receipt_id"] == nil
+                && tx[i]["excluded"] as? Bool != true && Corrections.isUnplaced(tx[i]["category"] as? String) {
+                let k = c.classify(tx[i]["merchant"] as? String ?? "")
+                if !Corrections.isUnplaced(k) { tx[i]["category"] = k; n += 1 }
+            }
+            o["transactions"] = tx
+        })
+        return (db, n)
+    }
 }

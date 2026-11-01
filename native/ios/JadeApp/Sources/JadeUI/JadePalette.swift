@@ -127,6 +127,10 @@ extension Jade {
         "fixed_costs": dyn(light: 0x50606E, dark: 0x8396AE), "cash": dyn(light: 0x6E6A2C, dark: 0xB4AE5E),
         // household (2026-10-29): clover green; light 4.79:1 / dark 5.76:1 on surface, nearest category 15.9 / 18.0 ΔE76 (groceries)
         "household": dyn(light: 0x3F7A4E, dark: 0x7FBF8A),
+        // bills, health, transport (2026-10-29): umber, raspberry, petrol. On surface: light 7.06 / 5.58 / 3.69:1, dark
+        // 4.85 / 4.48 / 8.01:1; nearest other category ≥ 11.5 ΔE76 (scratchpad/catcol.py)
+        "bills": dyn(light: 0x6B4E3D, dark: 0xC09A82), "health": dyn(light: 0xB0384F, dark: 0xE8798F),
+        "transport": dyn(light: 0x608789, dark: 0xA9D8DB),
     ]
     /// A custom category, or the merged "Smaller categories" slice (nil).
     static let otherCategory = dyn(light: 0x7D8A6E, dark: 0x9AA68A)

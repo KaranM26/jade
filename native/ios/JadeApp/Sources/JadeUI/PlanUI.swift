@@ -79,11 +79,11 @@ struct PlanScreen: View {
                     .background(tone, in: Capsule())
             }
             Text(m(max(0, p.perWeek))).font(.jade(size: 44, weight: .bold)).monospacedDigit().foregroundStyle(tone)
-            Text("spread across ~\(JSNumber.toFixed(p.weeksLeft, 1)) weeks left in this cycle")
+            Text("spread across ~\(Money.num(p.weeksLeft, 1)) weeks left in this cycle")
                 .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
             StatStrip(cells: [
                 StatCell(label: String(localized: "Budget"), value: m(p.baseRemaining)),
-                StatCell(label: String(localized: "Planned"), value: "−" + currency + JSNumber.toFixed(p.upOut, 0), tint: p.upOut > 0 ? Jade.negative : nil),
+                StatCell(label: String(localized: "Planned"), value: "−" + currency + Money.num(p.upOut, 0), tint: p.upOut > 0 ? Jade.negative : nil),
                 StatCell(label: String(localized: "Safe"), value: m(max(0, p.safe))),
                 StatCell(label: String(localized: "Days left"), value: String(p.daysLeft)),
             ]).padding(.top, 8)
@@ -106,7 +106,7 @@ struct PlanScreen: View {
             Spacer()
             let paid = plan?.settled.contains(u.id) == true
             VStack(alignment: .trailing, spacing: 2) {
-                Text((u.isIn ? "+" : "−") + currency + JSNumber.toFixed(u.amount, 2))
+                Text((u.isIn ? "+" : "−") + currency + Money.num(u.amount, 2))
                     .font(.jade(size: 15, weight: .semibold)).monospacedDigit()
                     .foregroundStyle(paid ? Jade.ink3 : u.isIn ? Jade.positive : Jade.negative)
                 if paid { Text("Paid").font(.jade(size: 11)).foregroundStyle(Jade.ink3) }

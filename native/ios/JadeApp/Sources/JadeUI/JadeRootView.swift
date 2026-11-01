@@ -1,6 +1,12 @@
 import SwiftUI
 import JadeCore
 
+/// Numbers on screen take the phone's own format — grouping and decimal mark (see `Money`).
+/// The device app calls this once at launch, before anything is drawn or a background task runs.
+public enum JadeFormat {
+    public static func adopt() { Money.locale = .current }
+}
+
 /// The shell, and the one place that knows whether there is data yet.
 ///
 /// Three states, and the difference between them is the whole reason this file is
@@ -9,6 +15,10 @@ import JadeCore
 /// spine order, so exactly one tab has a screen and the rest name their spec.
 public struct JadeRootView: View {
     @State private var state: AppState
+    /// `Demo.isOn` as state the gate reads. The flag itself is a plain static SwiftUI cannot see,
+    /// so on the login screen (which reads nothing else that `enterDemo` changes) "Try it first"
+    /// started the demo and nothing redrew — the screen stayed put until something else did.
+    @State private var inDemo = Demo.isOn
     @State private var tab: Tab = .overview
     /// A10: the profile's `enabled_modules`, re-read with the store; they decide the tabs.
     @State private var modules: [String] = Self.storedModules()
@@ -190,7 +200,7 @@ public struct JadeRootView: View {
         Group {
             if !bank.sessionKnown && !LoginScreen.bypassed {
                 Jade.bg.ignoresSafeArea()
-            } else if bank.session == nil && !Demo.isOn && !LoginScreen.bypassed {
+            } else if bank.session == nil && !inDemo && !LoginScreen.bypassed {
                 // The hard gate (Karan, 2026-10-25): no account, no app — the demo excepted.
                 LoginScreen(bank: bank).environment(\.startDemo, enterDemo)
             } else if case .needsImport = state {
@@ -292,6 +302,7 @@ public struct JadeRootView: View {
                                },
                                onPickMerchant: { t, k in pick(t, k) },
                                onToggleMerchant: { toggleExcluded($0) },
+                               onSortRest: { await autoCategorize(byHand: true) },
                                onClose: { findEditing = false })
             }
             .overlay(alignment: .bottom) { bannerLayer(bottom: 72) }
@@ -482,7 +493,7 @@ public struct JadeRootView: View {
                 NavigationStack {
                     VStack(spacing: 0) {
                         if sampleModel != nil { SampleDataBanner() }
-                        if Demo.isOn { DemoBanner(onStory: playDemoStory, onLeave: leaveDemo) }
+                        if inDemo { DemoBanner(onStory: playDemoStory, onLeave: leaveDemo) }
                         if case .group(let g) = t {
                             let pick = groupPick[g].flatMap { present.contains($0) ? $0 : nil } ?? present[0]
                             // The chips are the page's first row (GroupHeaderRow), so they scroll with it. As a
@@ -583,11 +594,15 @@ public struct JadeRootView: View {
     /// on-device model (works signed out, sends nothing), then the edge function for what
     /// is left when signed in. A gate or network failure says nothing (the review card and
     /// Find & edit still do it by hand).
-    func autoCategorize() async {
+    /// `byHand`: from Find & edit's button, which says so when nothing could be done.
+    func autoCategorize(byHand: Bool = false) async {
         guard sampleModel == nil, let db = (try? DeviceStore.load()) ?? nil, !Categorize.pending(db).isEmpty else { return }
         guard let out = try? await Categorize.run(db: db, client: bank.session != nil ? bank.client : nil, local: OnDeviceCategorizer()),
               let fresh = (try? DeviceStore.load()) ?? nil, fresh.plaintext == db.plaintext   // nothing changed meanwhile
-        else { return }
+        else {
+            if byHand { show(String(localized: "Couldn’t sort them just now. Try again in a moment, or set them by hand.")) }
+            return
+        }
         do { try DeviceStore.save(out.db) } catch { return }
         reloadFromStore()
         show(String(localized: "\(out.summary.sentence()) Change anything in Find & edit."))
@@ -729,6 +744,7 @@ public struct JadeRootView: View {
     /// The sample budget in memory (never on disk), then the app opens on it as on a store.
     func enterDemo() {
         do { try Demo.start() } catch { return }
+        inDemo = true
         #if DEBUG
         // Flow 12: the demo receipt's card payment, €2 more (a tip) two days later — never auto-linked, so the purchase
         // sheet offers "Link to a bank payment"
@@ -748,6 +764,7 @@ public struct JadeRootView: View {
     func leaveDemo() {
         recap = nil; asking = false; treat = nil; treatAsked = false; summary = .idle; banner = nil; undo = nil; reviewDismissedAt = nil
         Demo.end()
+        inDemo = false
         Appearance.apply()
         MarketCache.shared.forgetDemo()
         PriceAlerts.shared.reload()

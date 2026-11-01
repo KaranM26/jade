@@ -1,0 +1,1214 @@
+{
+ "lines": [
+  {
+   "merchant": "Sutterlüty Handels GmbH",
+   "expected": "groceries",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Julius Meinl am Graben Feinkost GmbH",
+   "expected": "groceries",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Fleischerei Gradwohl e.U.",
+   "expected": "groceries",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Biohof Adamah GmbH",
+   "expected": "groceries",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "tegut… gute Lebensmittel GmbH & Co. KG",
+   "expected": "groceries",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Volg Konsumwaren AG",
+   "expected": "groceries",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Bio Company GmbH",
+   "expected": "groceries",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Käsehandel Maria Trost e.U.",
+   "expected": "groceries",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Hofladen Familie Steinbacher",
+   "expected": "groceries",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Conad Supermercato Bolzano S.r.l.",
+   "expected": "groceries",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Kartenzahlung 17.10.2026 SUTTERLUETY 0412 BREGENZ",
+   "expected": "groceries",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "girocard 09.10. FAMILA MARKT 5521 KIEL",
+   "expected": "groceries",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "POS 3301 K2 13.10. 09:12 MEINL AM GRABEN WIEN 1010",
+   "expected": "groceries",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Apple Pay FLEISCHEREI GRADWOHL 1200 WIEN",
+   "expected": "groceries",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "VISA 21.10. ESSELUNGA 0987 MILANO",
+   "expected": "groceries",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Zahlung Karte MARKTKAUF 7712 BOCHUM 11.10.",
+   "expected": "groceries",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Bauernladen Erdäpfelhof",
+   "expected": "groceries",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Fleischhauerei Höllerschmid Hofladen",
+   "expected": "groceries",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Naturkostladen Kornkammer",
+   "expected": "groceries",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Café Hawelka e.U.",
+   "expected": "eating_out",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Demel Konditorei GmbH",
+   "expected": "eating_out",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Bäckerei Haubis GmbH",
+   "expected": "eating_out",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Konditorei Heiner Betriebs GmbH",
+   "expected": "eating_out",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Schweizerhaus Prater Gastronomie GmbH",
+   "expected": "eating_out",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Hans im Glück Burgergrill GmbH",
+   "expected": "eating_out",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Pret A Manger (Austria) Ltd",
+   "expected": "eating_out",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Wirtshaus Zum Rebstock e.U.",
+   "expected": "eating_out",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Heuriger Zahel OG",
+   "expected": "eating_out",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Eissalon Tichy KG",
+   "expected": "eating_out",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Kamps Bäckerei GmbH",
+   "expected": "eating_out",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "BackWerk Management GmbH",
+   "expected": "eating_out",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Pizzeria Ristorante Napoli e.U.",
+   "expected": "eating_out",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Sushi Circle Gastronomie GmbH",
+   "expected": "eating_out",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Gasthaus Wild Betriebs GmbH",
+   "expected": "eating_out",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "POS 4412 K1 16.10. 08:03 BAECKEREI SCHWARZ 8010 GRAZ",
+   "expected": "eating_out",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Kartenzahlung 12.10.2026 KAFFEEHAUS WEIDINGER 1160 WIEN",
+   "expected": "eating_out",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Apple Pay DOENER KEBAP HAUS 1150 WIEN",
+   "expected": "eating_out",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "girocard 05.10. BRAUHAUS ZUM LOEWEN 2210 AUGSBURG",
+   "expected": "eating_out",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "VISA 18.10. BOULANGERIE PAUL 0334 PARIS",
+   "expected": "eating_out",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Bezahlung Karte MC/000005521 EISSALON TICHY WIEN",
+   "expected": "eating_out",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "POS 1109 K2 20.10. 12:41 RESTAURANT LOTUS ASIA 4020 LINZ",
+   "expected": "eating_out",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Maestro 22.10. 19:55 WIRTSHAUS ZUM REBSTOCK 3100 ST PÖLTEN",
+   "expected": "eating_out",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Bäckerei Pfeiffer",
+   "expected": "eating_out",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Vienna Coffee Roasters Cafe",
+   "expected": "eating_out",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Konditorei Aigner",
+   "expected": "eating_out",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Pizza Hut Wien",
+   "expected": "eating_out",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Paramount Global Streaming Ltd",
+   "expected": "subscriptions",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Kleine Zeitung Verlag GmbH & Co KG Digitalabo",
+   "expected": "subscriptions",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Neue Zürcher Zeitung AG Abonnement",
+   "expected": "subscriptions",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Proton AG",
+   "expected": "subscriptions",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Babbel GmbH",
+   "expected": "subscriptions",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Zoom Video Communications Inc",
+   "expected": "subscriptions",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Falter Zeitschriften GmbH",
+   "expected": "subscriptions",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "PAYPAL *CRUNCHYROLL",
+   "expected": "subscriptions",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Lastschrift Salzburger Nachrichten Verlag Digital-Abo 10/2026",
+   "expected": "subscriptions",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Strava Inc. Jahresabo Abbuchung",
+   "expected": "subscriptions",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "LINKEDIN PREMIUM Ireland Unlimited Company",
+   "expected": "subscriptions",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Bitwarden Inc Premium Subscription",
+   "expected": "subscriptions",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "RTL+ Premium",
+   "expected": "subscriptions",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Calm",
+   "expected": "subscriptions",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Headspace",
+   "expected": "subscriptions",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Zara Austria GmbH",
+   "expected": "shopping",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "C&A Mode GmbH & Co. KG",
+   "expected": "shopping",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Hagebau Zimmermann Baustoffe GmbH",
+   "expected": "shopping",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "BAUHAUS Fachcentren GmbH",
+   "expected": "shopping",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Notebooksbilliger.de AG",
+   "expected": "shopping",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Vinted UAB",
+   "expected": "shopping",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "OTTO (GmbH & Co KG)",
+   "expected": "shopping",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "JYSK Handels GmbH",
+   "expected": "shopping",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Westwing GmbH",
+   "expected": "shopping",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Buchhandlung Kuppitsch e.U.",
+   "expected": "shopping",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Eisenwaren Moser & Söhne KG",
+   "expected": "shopping",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Spielwaren Kober e.U.",
+   "expected": "shopping",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "bellaflora Gartencenter GmbH",
+   "expected": "shopping",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "POS 2231 K1 11.10. 15:20 BAUHAUS 4020 LINZ",
+   "expected": "shopping",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Kartenzahlung 14.10.2026 NEW YORKER 0334 WIEN",
+   "expected": "shopping",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Apple Pay BUECHER MORAWA 1010 WIEN",
+   "expected": "shopping",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "VISA 08.10. DEPOT GRIES DECO 5521 KOELN",
+   "expected": "shopping",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "PAYPAL *VINTED",
+   "expected": "shopping",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Bezahlung Karte MC/000003309 SCHUHHAUS STIEFELKOENIG",
+   "expected": "shopping",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Elektro Hartl",
+   "expected": "shopping",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Sport Schuster München",
+   "expected": "shopping",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Möbel Tischlerei Eder Einrichtung",
+   "expected": "shopping",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Apple Store Kärntner Straße",
+   "expected": "shopping",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Deutsche Lufthansa AG",
+   "expected": "travel",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Eurowings GmbH",
+   "expected": "travel",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Avis Budget Autovermietung GmbH",
+   "expected": "travel",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Europcar Autovermietung GmbH",
+   "expected": "travel",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Trenitalia S.p.A.",
+   "expected": "travel",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "SBB Schweizerische Bundesbahnen",
+   "expected": "travel",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "DERTOUR GmbH & Co. KG",
+   "expected": "travel",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "JUFA Hotels Gästehaus GmbH",
+   "expected": "travel",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Hilton Vienna Plaza Betriebs GmbH",
+   "expected": "travel",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Kartenzahlung 03.10.2026 HOTEL IMPERIAL 1010 WIEN Zimmer",
+   "expected": "travel",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "VISA 15.09. NORWEGIAN AIR SHUTTLE OSLO",
+   "expected": "travel",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Lastschrift RUEFA Reisebüro Anzahlung Rundreise Buchung 884412",
+   "expected": "travel",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Apple Pay VUELING AIRLINES BARCELONA",
+   "expected": "travel",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Wombats City Hostel",
+   "expected": "travel",
+   "shape": "csv"
+  },
+  {
+   "merchant": "FlixTrain",
+   "expected": "travel",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Campingplatz Lido Sirmione",
+   "expected": "travel",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Powerhouse Gym Fitnessstudio e.U.",
+   "expected": "fitness",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Mrs.Sporty GmbH",
+   "expected": "fitness",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Holmes Place Fitness Betriebs GmbH",
+   "expected": "fitness",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Sportunion Wien Verein",
+   "expected": "fitness",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "SEPA-Lastschrift Yogastudio Om Monatsbeitrag Oktober",
+   "expected": "fitness",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Lastschrift Tennisclub Grün-Weiß Mitgliedsbeitrag 2026",
+   "expected": "fitness",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Kartenzahlung 13.10. KLETTERZENTRUM NORDWAND 2210",
+   "expected": "fitness",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Crossfit Vienna Box",
+   "expected": "fitness",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Schwimmverein Mödling",
+   "expected": "fitness",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Hallenbad Liesing Saisonkarte",
+   "expected": "fitness",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Tipico Austria Limited",
+   "expected": "gambling",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Bwin Interactive Entertainment AG",
+   "expected": "gambling",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Lottoland (Gibraltar) Ltd",
+   "expected": "gambling",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Spielbank Berlin Betriebs GmbH",
+   "expected": "gambling",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Tipp3 Wettannahme Kartenzahlung Wien 1050",
+   "expected": "gambling",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Betway Limited",
+   "expected": "gambling",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Epic Games International S.à r.l.",
+   "expected": "gaming",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Blizzard Entertainment Inc",
+   "expected": "gaming",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Riot Games Inc",
+   "expected": "gaming",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Supercell Oy",
+   "expected": "gaming",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "PAYPAL *HUMBLE BUNDLE",
+   "expected": "gaming",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Twitch Interactive",
+   "expected": "gaming",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Blumenhandlung Rosenstolz e.U.",
+   "expected": "gifting",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Floristik Maurer GmbH",
+   "expected": "gifting",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Kartenzahlung 14.02.2026 BLUME 2000 1070 WIEN",
+   "expected": "gifting",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Apple Pay BLUMENBINDEREI GRUENE TULPE 1030",
+   "expected": "gifting",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Herz & Hand Geschenkideen",
+   "expected": "gifting",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Souvenirs und Geschenke Kärntner Straße",
+   "expected": "gifting",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Stadtwerke Klagenfurt AG",
+   "expected": "bills",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Innsbrucker Kommunalbetriebe AG",
+   "expected": "bills",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Energie Burgenland Vertrieb GmbH",
+   "expected": "bills",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Wiener Wohnen Hausverwaltung",
+   "expected": "bills",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Magistrat der Stadt Wien MA 6 Buchhaltungsabteilung",
+   "expected": "bills",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "DAK-Gesundheit",
+   "expected": "bills",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Barmer Ersatzkasse",
+   "expected": "bills",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Signal Iduna Krankenversicherung",
+   "expected": "bills",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Debeka Versicherungsverein",
+   "expected": "bills",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "GRAWE Versicherung AG",
+   "expected": "bills",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Helvetia Versicherungen AG",
+   "expected": "bills",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Swisscom (Schweiz) AG",
+   "expected": "bills",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Yesss! Telekommunikation GmbH",
+   "expected": "bills",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Spusu Mass Response GmbH",
+   "expected": "bills",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Kabelplus GmbH",
+   "expected": "bills",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Gesiba Gemeinnützige Siedlungs- und Bau AG",
+   "expected": "bills",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "BVAEB Versicherungsanstalt öffentlich Bediensteter",
+   "expected": "bills",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "SEPA-Lastschrift Stadtwerke Wels Strom Teilbetrag Oktober",
+   "expected": "bills",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Dauerauftrag Miete November Wohnung Mariahilf",
+   "expected": "bills",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Lastschrift Donau Versicherung KFZ Haftpflicht Prämie",
+   "expected": "bills",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Gemeinde Perchtoldsdorf Kommunalabgaben Müll Kanal Q4",
+   "expected": "bills",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Basislastschrift Sunrise UPC Rechnung 10/2026",
+   "expected": "bills",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Zahlung Fernwärme Wien Vorschreibung Oktober",
+   "expected": "bills",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Entgelt Kontoführung BAWAG Kontopaket Quartal",
+   "expected": "bills",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Genossenschaft Neues Leben Wohnungsmiete",
+   "expected": "bills",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Sankt-Josef-Apotheke Mag. pharm. Lechner KG",
+   "expected": "health",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Apotheke zum Heiligen Geist e.U.",
+   "expected": "health",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Marien-Apotheke Dr. Brandl OHG",
+   "expected": "health",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Bahnhof-Apotheke Hauptbahnhof GmbH",
+   "expected": "health",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Dr. med. univ. Katharina Lindner Fachärztin für Dermatologie",
+   "expected": "health",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Gemeinschaftspraxis Dr. Auer & Kollegen",
+   "expected": "health",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Ordination Univ.-Doz. Dr. Pichler Orthopädie",
+   "expected": "health",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Zahnarztpraxis Dr. Kolb & Partner",
+   "expected": "health",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Krankenhaus der Elisabethinen Linz",
+   "expected": "health",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Klinik Floridsdorf Wiener Gesundheitsverbund",
+   "expected": "health",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Universitätsklinikum Heidelberg",
+   "expected": "health",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Optik Schmid e.U.",
+   "expected": "health",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Radiologie Institut Dr. Lang GmbH",
+   "expected": "health",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Arztpraxis Dr. Meier Allgemeinmedizin",
+   "expected": "health",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Praxis für Ergotherapie Hanna Vogl",
+   "expected": "health",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Kartenzahlung 15.10.2026 ST. LEOPOLD APOTHEKE 1020 WIEN",
+   "expected": "health",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Honorarnote Hautarzt Dr. Lindner Rechnung 2026-0871",
+   "expected": "health",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "POS 5512 K1 07.10. 11:20 ORDINATION DR PICHLER 1130 WIEN",
+   "expected": "health",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Apple Pay LOEWEN-APOTHEKE 9020 KLAGENFURT",
+   "expected": "health",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Rechnung Heilmasseur Praxis Sommer 10/2026",
+   "expected": "health",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "girocard 12.10. HNO PRAXIS DR KELLER 8010 GRAZ",
+   "expected": "health",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Apotheke Am Spittelberg",
+   "expected": "health",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Gynäkologie Ordination Dr. Wallner",
+   "expected": "health",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Osteopathie Zentrum Josefstadt",
+   "expected": "health",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Hausarztpraxis Dr. Zeilinger",
+   "expected": "health",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Stadtwerke Klagenfurt Verkehrsbetriebe",
+   "expected": "transport",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Innsbrucker Verkehrsbetriebe IVB",
+   "expected": "transport",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Verkehrsverbund Tirol GmbH",
+   "expected": "transport",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Rhein-Main-Verkehrsverbund GmbH",
+   "expected": "transport",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Verkehrsbetriebe Zürich VBZ",
+   "expected": "transport",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Kfz-Werkstatt Meixner e.U.",
+   "expected": "transport",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Autohaus Reisinger Werkstätte GmbH",
+   "expected": "transport",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Reifen Pichler Reifenservice OG",
+   "expected": "transport",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "ADAC e.V.",
+   "expected": "transport",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Karosserie Spenglerei Steiner GmbH",
+   "expected": "transport",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Voi Technology AB",
+   "expected": "transport",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Dott Bike Sharing",
+   "expected": "transport",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Genol Tankstellen GmbH",
+   "expected": "transport",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Kartenzahlung 16.10.2026 ENI TANKSTELLE 3302 BOLZANO",
+   "expected": "transport",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "POS 6601 K1 10.10. 06:45 TANKSTELLE GENOL 1230 WIEN",
+   "expected": "transport",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Apple Pay WASCHPARK CLEANCAR 1220 WIEN",
+   "expected": "transport",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "VISA 09.10. TOTALENERGIES 5521 LYON",
+   "expected": "transport",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Lastschrift Kölner Verkehrs-Betriebe Abo Oktober",
+   "expected": "transport",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Rechnung Autowerkstatt Service und Pickerl Kennzeichen W-4471AB",
+   "expected": "transport",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Taxi 60160",
+   "expected": "transport",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Taxi 878",
+   "expected": "transport",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Parkhaus am Hauptbahnhof",
+   "expected": "transport",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Isarfunk Taxi München",
+   "expected": "transport",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Ihr Platz Drogeriemarkt GmbH",
+   "expected": "household",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Drogerie Mayr e.U.",
+   "expected": "household",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Kartenzahlung 11.10.2026 DROGERIE WIESER 4020 LINZ",
+   "expected": "household",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Apple Pay IHR PLATZ 0233 OSNABRUECK",
+   "expected": "household",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Drogerie am Markt Lang",
+   "expected": "household",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Drogerie Leitgeb",
+   "expected": "household",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Bankomat Behebung Salzburg Altstadt 16.10. 21:03",
+   "expected": "cash",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Geldautomat Sparkasse Köln Auszahlung 4412",
+   "expected": "cash",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Prelevamento Bancomat Milano 08.10.",
+   "expected": "cash",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Bezug Bancomat UBS Zürich Hauptbahnhof",
+   "expected": "cash",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Barauszahlung Kassa Filiale Graz",
+   "expected": "cash",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Mag. Johannes Pichler",
+   "expected": "other",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Eva-Maria Kern-Pölzl",
+   "expected": "other",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Fatma Yilmaz",
+   "expected": "other",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Giulia Rossi",
+   "expected": "other",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Lindner Consulting KG",
+   "expected": "other",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Weber & Söhne OG",
+   "expected": "other",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Grabner Dienstleistungen e.U.",
+   "expected": "other",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Wise Payments Limited",
+   "expected": "other",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Viva Wallet Holdings Software",
+   "expected": "other",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Worldline Financial Services GmbH",
+   "expected": "other",
+   "shape": "creditor"
+  },
+  {
+   "merchant": "Überweisung Daniel Rückzahlung Pizza Bestellung",
+   "expected": "other",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Rückzahlung Kinokarten Anna Winter",
+   "expected": "other",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Pizzaabend Anteil Sophie Aigner",
+   "expected": "other",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Danke fürs Tanken Martin Haider geteilt",
+   "expected": "other",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Wochenmarkt Einkauf verauslagt Rückzahlung Papa",
+   "expected": "other",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Apotheke verauslagt Rückerstattung Mama",
+   "expected": "other",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Gehalt Oktober Tischlerei Kolb GmbH",
+   "expected": "other",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Lohn Entgelt 10/2026 Café Kratochwil OG",
+   "expected": "other",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Gutschrift Arbeitnehmerveranlagung Rückerstattung",
+   "expected": "other",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Gutschrift Rücksendung Bestellung 77123",
+   "expected": "other",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Dauerauftrag Sparplan Urlaub Eigenes Konto",
+   "expected": "other",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Übertrag auf Sparkonto Wohnungsrücklage",
+   "expected": "other",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Rückerstattung Arbeitgeber Dienstreise Kilometergeld",
+   "expected": "other",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Restaurant Rechnung geteilt Florian Taxi inklusive",
+   "expected": "other",
+   "shape": "remittance"
+  },
+  {
+   "merchant": "Oma Geburtstagsgeld",
+   "expected": "other",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Stefan Wallner",
+   "expected": "other",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Marko Jovanovic Bäckerei Schulden",
+   "expected": "other",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Satispay",
+   "expected": "other",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Hannelore Brandl Blumen Dank",
+   "expected": "other",
+   "shape": "csv"
+  },
+  {
+   "merchant": "Eigene Überweisung Girokonto Sparbuch",
+   "expected": "other",
+   "shape": "csv"
+  }
+ ]
+}

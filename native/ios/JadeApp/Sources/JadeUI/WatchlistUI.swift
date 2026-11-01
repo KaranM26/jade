@@ -171,7 +171,7 @@ struct WatchlistScreen: View {
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(market.money(q.price, market.cur(w.symbol))).font(.jade(size: 15, weight: .semibold)).monospacedDigit().foregroundStyle(Jade.ink)
                     if let p = q.changePct {
-                        Text((p >= 0 ? "+" : "−") + JSNumber.toFixed(abs(p), 2) + "%").font(.jade(size: 11, weight: .semibold)).monospacedDigit()
+                        Text((p >= 0 ? "+" : "−") + Money.num(abs(p), 2) + "%").font(.jade(size: 11, weight: .semibold)).monospacedDigit()
                             .foregroundStyle(p >= 0 ? Jade.positive : Jade.negative)
                     }
                 }

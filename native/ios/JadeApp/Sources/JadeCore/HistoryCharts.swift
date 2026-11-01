@@ -40,7 +40,7 @@ public enum HistoryCharts {
         /// The burn rate the bars can't state on their own.
         public func verdict(currency: String) -> String {
             let avg = buckets.isEmpty ? 0 : Double(total) / Double(buckets.count)
-            return range.byMonth ? String(localized: "Averaging \(currency)\(JSNumber.toFixed(avg, 0)) a month.") : String(localized: "Averaging \(currency)\(JSNumber.toFixed(avg, 0)) a day.")
+            return range.byMonth ? String(localized: "Averaging \(currency)\(Money.num(avg, 0)) a month.") : String(localized: "Averaging \(currency)\(Money.num(avg, 0)) a day.")
         }
     }
 
@@ -133,7 +133,7 @@ public enum HistoryCharts {
             let done = columns.dropLast().filter(\.hasData)
             guard !done.isEmpty else { return nil }
             let total = done.reduce(0) { $0 + $1.saved }
-            let amt = currency + JSNumber.toFixed(abs(total), 0)
+            let amt = currency + Money.num(abs(total), 0)
             return total >= 0 ? String(localized: "You kept \(amt) across your last \(done.count) complete cycles.")
                               : String(localized: "You were \(amt) short across your last \(done.count) complete cycles.")
         }
@@ -188,8 +188,8 @@ extension HistoryCharts.Comparison.Verdict {
     public func sentence(currency: String) -> String {
         switch self {
         case .steady(let c): return String(localized: "\(c) is holding steady.")
-        case .rose(let c, let a): return String(localized: "\(c) rose \(currency)\(JSNumber.toFixed(a, 0)) last cycle.")
-        case .fell(let c, let a): return String(localized: "\(c) fell \(currency)\(JSNumber.toFixed(a, 0)) last cycle.")
+        case .rose(let c, let a): return String(localized: "\(c) rose \(currency)\(Money.num(a, 0)) last cycle.")
+        case .fell(let c, let a): return String(localized: "\(c) fell \(currency)\(Money.num(a, 0)) last cycle.")
         }
     }
 }

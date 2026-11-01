@@ -14,13 +14,20 @@ public struct Budget: Sendable, Equatable {
     public private(set) var extra: Double = 0
     public func with(extra e: Double) -> Budget { var b = self; b.extra = max(0, e); return b }
 
+    /// The cycle's part of a full one (`CycleBounds.share`): below 1 only for the cycle the user
+    /// joined in. It cuts the planned pot; the counted extra is real money and stays whole.
+    public private(set) var share: Double = 1
+    public func sharing(_ bounds: CycleBounds) -> Budget { var b = self; b.share = bounds.share; return b }
+    /// A whole cycle's budget, before any counted extra: what a cut first cycle grows into.
+    public var whole: Budget { var b = self; b.share = 1; b.extra = 0; return b }
+
     /// Income minus fixed costs minus the investing goal: the discretionary pot (plus the cycle's counted extra).
-    public var ccBudget: Double { income - fixed - investGoal + extra }
+    public var ccBudget: Double { (income - fixed - investGoal) * share + extra }
 
     /// The figure the UI compares against. When fixed costs are blended INTO the
     /// cycle totals they must not also be subtracted from the budget, or they are
     /// counted twice and the hero reads low by exactly the rent.
-    public var viewBudget: Double { chartsIncludeFixed ? income - investGoal + extra : ccBudget }
+    public var viewBudget: Double { chartsIncludeFixed ? (income - investGoal) * share + extra : ccBudget }
 
     public init(profile: Profile) {
         self.income = profile.income

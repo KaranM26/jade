@@ -560,10 +560,10 @@ public enum AskActions {
             return String(localized: "✓ Noted: your salary lands on the last working day of the month. The overview won’t flag low income before it’s due (this month: \(DayText.dm(due))).")
         case .chartsIncludeFixed(let on):
             return on
-                ? String(localized: "✓ Charts now include your fixed costs (\(cur)\(JSNumber.toFixed(b.fixed, 0))/mo) in cycle totals. The budget bar compares against income minus invest goal (\(cur)\(JSNumber.toFixed(b.viewBudget, 0))). You can flip this back by asking me.")
+                ? String(localized: "✓ Charts now include your fixed costs (\(cur)\(Money.num(b.fixed, 0))/mo) in cycle totals. The budget bar compares against income minus invest goal (\(cur)\(Money.num(b.viewBudget, 0))). You can flip this back by asking me.")
                 : String(localized: "✓ Charts are back to discretionary spending only; fixed costs are tracked separately again.")
         case .updateProfile(_, let noted):
-            return String(localized: "✓ Updated your profile: \(noted.joined(separator: "; ")). New discretionary budget: \(cur)\(JSNumber.toFixed(b.ccBudget, 2))/cycle.")
+            return String(localized: "✓ Updated your profile: \(noted.joined(separator: "; ")). New discretionary budget: \(cur)\(Money.num(b.ccBudget, 2))/cycle.")
         case .enableModule(let m):
             let label = Modules.info(m)?.label ?? m
             // the web says "in the top bar"; here it is the tab bar, or a group in it
@@ -626,7 +626,7 @@ public enum AskActions {
         case .string("month_end") where field == "salary_timing": return String(localized: "end of month")
         case .string(let s): return s
         case .bool(let b): return b ? "on" : "off"
-        case .number(let n): return cur + JSNumber.toFixed(n, 0)
+        case .number(let n): return cur + Money.num(n, 0)
         case .array(let items) where field == "enabled_modules":
             let names = items.compactMap { $0.stringValue.map { Modules.info($0)?.label ?? $0 } }
             return names.isEmpty ? "none" : names.joined(separator: ", ")
@@ -658,7 +658,7 @@ public struct AskEmptyState: Sendable, Equatable {
         }
         let cur = AskContext.currencySymbol(p.currency)
         let bounds = CycleBounds.offset(0, rule: db.cycleRule, today: today)
-        let b = Budget(profile: p).with(extra: db.extraBudget(for: bounds))
+        let b = Budget(profile: p).with(extra: db.extraBudget(for: bounds)).sharing(bounds)
         let t = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds,
                              budget: b, categoryKeys: db.categoryKeys)
         let hasData = !db.transactions.isEmpty
@@ -668,7 +668,7 @@ public struct AskEmptyState: Sendable, Equatable {
             let fixAdj = b.chartsIncludeFixed ? b.fixed : 0
             let raw = (t.spent - fixAdj) - (b.viewBudget - fixAdj) * Double(d.passed) / Double(d.total)
             let pacer = (raw + 0.5).rounded(.down)                     // Math.round
-            let amt = cur + JSNumber.toFixed(abs(pacer), 0)
+            let amt = cur + Money.num(abs(pacer), 0)
             opener = pacer > 0 ? String(localized: "You’re \(amt) behind pace with \(d.left) days left.")
                                : String(localized: "You’re \(amt) ahead of pace with \(d.left) days left.")
         }

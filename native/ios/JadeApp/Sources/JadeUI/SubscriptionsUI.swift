@@ -13,7 +13,7 @@ struct SubscriptionsScreen: View {
     @State private var hidden: [(key: String, label: String)] = []
 
     private var total: Double { subs.filter(\.active).reduce(0) { $0 + $1.monthly } }
-    private func whole(_ v: Double) -> String { currency + JSNumber.toFixed(v, 0) }
+    private func whole(_ v: Double) -> String { currency + Money.num(v, 0) }
 
     var body: some View {
         List {
@@ -97,7 +97,7 @@ struct SubscriptionsScreen: View {
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
-                Text(currency + JSNumber.toFixed(s.monthly, 2) + "/mo").font(.jade(size: 15, weight: .semibold)).monospacedDigit().foregroundStyle(Jade.ink)
+                Text(currency + Money.num(s.monthly, 2) + "/mo").font(.jade(size: 15, weight: .semibold)).monospacedDigit().foregroundStyle(Jade.ink)
                 Text(whole(s.monthly * 12) + "/year").font(.jade(size: 11)).foregroundStyle(Jade.ink3)
             }
         }

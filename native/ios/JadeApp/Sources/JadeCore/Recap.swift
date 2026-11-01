@@ -80,7 +80,7 @@ public enum Recap {
     public static func cards(for row: CycleRecord, history: [CycleRecord], transactions: [Transaction],
                              currency: String, label: (String) -> String = Categories.label) -> [RecapCard] {
         var cards: [RecapCard] = []
-        let amt = currency + JSNumber.toFixed(abs(row.actual - row.budget), 0)
+        let amt = currency + Money.num(abs(row.actual - row.budget), 0)
         cards.append(RecapCard(kind: .verdict, label: String(localized: "The verdict"), big: amt, tone: row.isUnder ? .pop : .bad,
                                line: row.isUnder ? String(localized: "You closed \(amt) under.") : String(localized: "You closed \(amt) over."), sub: ""))
 
@@ -102,7 +102,7 @@ public enum Recap {
                     if abs(d) > abs(bestD) { bestD = d; bestK = e.category }
                 }
                 if let k = bestK {
-                    moved = bestD > 0 ? String(localized: "\(label(k)) moved most — \(currency)\(JSNumber.toFixed(abs(bestD), 0)) up on last cycle.") : String(localized: "\(label(k)) moved most — \(currency)\(JSNumber.toFixed(abs(bestD), 0)) down on last cycle.")
+                    moved = bestD > 0 ? String(localized: "\(label(k)) moved most — \(currency)\(Money.num(abs(bestD), 0)) up on last cycle.") : String(localized: "\(label(k)) moved most — \(currency)\(Money.num(abs(bestD), 0)) down on last cycle.")
                 }
             }
             cards.append(RecapCard(kind: .shape, label: String(localized: "Where it went"), big: label(first.category), tone: .neutral, line: line, sub: moved))
@@ -122,7 +122,7 @@ public enum Recap {
             .sorted(by: { groups[$0.1]!.total != groups[$1.1]!.total ? groups[$0.1]!.total > groups[$1.1]!.total : $0.0 < $1.0 }).first?.1,
            let g = groups[k] {
             cards.append(RecapCard(kind: .surprise, label: String(localized: "You may have missed"), big: "\(g.n)×", tone: .info,
-                                   line: String(localized: "\(g.label) appeared \(g.n) times — \(currency)\(JSNumber.toFixed(g.total, 0)) in total."), sub: ""))
+                                   line: String(localized: "\(g.label) appeared \(g.n) times — \(currency)\(Money.num(g.total, 0)) in total."), sub: ""))
         }
 
         let st = streak(history)
@@ -148,7 +148,7 @@ public enum Recap {
         let diff = row.budget - row.actual
         guard row.isUnder, diff >= 1 else { return nil }
         return Harvest(coins: min(5, max(1, Int((diff / FX.threshold(50, currency: code)).rounded(.up)))),
-                       line: String(localized: "\(currency)\(JSNumber.toFixed(diff, 0)) under budget. Your tree banked it."))
+                       line: String(localized: "\(currency)\(Money.num(diff, 0)) under budget. Your tree banked it."))
     }
 
     /// D8 — `monthlyReviewWithAI`'s question, now card 1's optional prose for the cycle that
@@ -184,7 +184,7 @@ extension JadeDB {
         let rule = cycleRule
         let rows = [3, 2, 1].map { CycleBounds.offset($0, rule: rule, today: today) }
             .filter { c in !have.contains { abs($0 - c.start.serial) <= 6 } }
-            .compactMap { Recap.close($0, transactions: transactions, income: incomes, budget: budget.with(extra: extraBudget(for: $0)), categoryKeys: categoryKeys, now: now) }
+            .compactMap { Recap.close($0, transactions: transactions, income: incomes, budget: budget.with(extra: extraBudget(for: $0)).sharing($0), categoryKeys: categoryKeys, now: now) }
         guard !rows.isEmpty else { return self }
         let dicts = try rows.map { try Self.asDict($0) }
         return try JadeDB(plaintext: StoreWrite.apply(to: plaintext) { o in

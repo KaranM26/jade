@@ -131,7 +131,7 @@ public enum Pulse {
 
 /// The cards' sentences. They describe and explain; they never say what to buy, sell or hold.
 public enum PulseCopy {
-    static func p(_ v: Double) -> String { JSNumber.toFixed(v, 0) + "%" }
+    static func p(_ v: Double) -> String { Money.num(v, 0) + "%" }
 
     public static func concentrationHeadline(_ c: Pulse.Concentration) -> String {
         c.band == .one ? String(localized: "All of it is in \(c.top.symbol).") : String(localized: "\(c.top.symbol) is \(p(c.top.pct)) of your portfolio.")

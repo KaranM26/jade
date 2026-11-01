@@ -186,7 +186,7 @@ struct StatementImportSheet: View {
                 } }
             }
             Spacer()
-            Text("\(r.isCredit ? "+" : "")\(cur)\(JSNumber.toFixed(r.amount, 2))").font(.jade(size: 15, weight: .semibold).monospacedDigit())
+            Text("\(r.isCredit ? "+" : "")\(cur)\(Money.num(r.amount, 2))").font(.jade(size: 15, weight: .semibold).monospacedDigit())
                 .foregroundStyle(r.isCredit ? Jade.positive : Jade.ink)
         }
     }

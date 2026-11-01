@@ -102,7 +102,7 @@ public enum Nudges {
             ms(cal.date(from: DateComponents(year: d.year, month: d.month, day: d.day, hour: h))!)
         }
         func future(_ n: Int) -> CycleBounds { CycleBounds.offset(-n, rule: i.rule, today: today) }
-        let amt = { (x: Double) in cur + JSNumber.toFixed(x, 0) }
+        let amt = { (x: Double) in cur + Money.num(x, 0) }
         switch id {
         case "setup_nudge":
             // Flow 01 · exactly one nudge, 48h after the deferral; a landed rail removes the reason.

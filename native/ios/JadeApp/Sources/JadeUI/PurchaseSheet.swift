@@ -22,7 +22,7 @@ struct PurchaseSheet: View {
 
     private var purchase: Purchase? { db?.purchase(receiptID) }
     private var currency: String { AskContext.currencySymbol(db?.profile?.currency) }
-    private func money(_ v: Double) -> String { (v < 0 ? "−" : "") + currency + JSNumber.toFixed(abs(v), 2) }
+    private func money(_ v: Double) -> String { (v < 0 ? "−" : "") + currency + Money.num(abs(v), 2) }
 
     /// The card payment this purchase was paid with: counted once (with Unlink), or "Link to a bank payment" by hand.
     @ViewBuilder private var bankSection: some View {

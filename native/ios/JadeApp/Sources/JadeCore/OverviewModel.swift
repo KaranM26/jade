@@ -72,7 +72,7 @@ public struct OverviewModel: Sendable {
                 categoryKeys: [String] = Categories.builtIn, extras: [CycleExtra] = [], calendar: Calendar = .current) {
         let rule = Payday.rule(profile: profile, incomes: income)
         let bounds = CycleBounds.offset(0, rule: rule, today: today)
-        let budget = Budget(profile: profile).with(extra: ExtraPay.budget(rows: extras, income: income, bounds: bounds, profile: profile))
+        let budget = Budget(profile: profile).with(extra: ExtraPay.budget(rows: extras, income: income, bounds: bounds, profile: profile)).sharing(bounds)
         self.extraCard = ExtraPay.card(rows: extras, income: income, bounds: bounds, profile: profile)
         self.budget = budget
         self.days = CycleDays.of(bounds, isCurrent: true, today: today)

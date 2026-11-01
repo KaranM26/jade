@@ -177,7 +177,7 @@ private struct SearchResults: View {
             }
             if !rows.isEmpty {
                 let total = rows.reduce(0) { $0 + $1.tx.amount }
-                Text("Total \(currency)\(JSNumber.toFixed(total, 2))").font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+                Text("Total \(currency)\(Money.num(total, 2))").font(.jade(size: 13)).foregroundStyle(Jade.ink2)
             }
             ForEach(rows.prefix(200), id: \.tx.id) { r in
                 let t = r.tx
@@ -187,7 +187,7 @@ private struct SearchResults: View {
                         Text("\(DayText.short(t.date)) · \(r.parts > 1 ? String(localized: "\(r.parts) categories") : Categories.label(t.category))").font(.jade(size: 12)).foregroundStyle(Jade.ink3)
                     }
                     Spacer()
-                    Text("\(currency)\(JSNumber.toFixed(t.amount, 2))").font(.jade(size: 14).monospacedDigit()).foregroundStyle(Jade.ink)
+                    Text("\(currency)\(Money.num(t.amount, 2))").font(.jade(size: 14).monospacedDigit()).foregroundStyle(Jade.ink)
                 }
                 .padding(.vertical, 4)
                 Divider()

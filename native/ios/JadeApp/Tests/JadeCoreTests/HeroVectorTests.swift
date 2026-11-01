@@ -58,7 +58,7 @@ func categoryKeysMatch() throws {
     // scenario, because a key missing from both sides is simply never summed.
     // native diverges since 2026-10-27: cash withdrawals are their own category (the web files them under other)
     // native diverges since 2026-10-29: household is a built-in too (Flow 12)
-    #expect(Categories.builtIn.filter { $0 != "cash" && $0 != "household" } == v.catKeys)
+    #expect(Categories.builtIn.filter { !["cash", "household", "bills", "health", "transport"].contains($0) } == v.catKeys)   // native-only built-ins
 }
 
 @Test("every scenario matches the shipping JS")

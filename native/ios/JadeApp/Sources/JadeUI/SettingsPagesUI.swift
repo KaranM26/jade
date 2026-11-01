@@ -161,7 +161,7 @@ struct BudgetSettingsScreen: View {
         }
     }
 
-    func money(_ v: Double) -> String { currency.trimmingCharacters(in: .whitespaces) + JSNumber.toFixed(v, 2) }
+    func money(_ v: Double) -> String { currency.trimmingCharacters(in: .whitespaces) + Money.num(v, 2) }
 }
 
 extension View {

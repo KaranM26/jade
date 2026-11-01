@@ -19,15 +19,15 @@ public enum StockDetail {
     public static func fmtBig(_ n: Double?) -> String? {
         guard let n, n.isFinite else { return nil }
         let a = abs(n)
-        if a >= 1e12 { return JSNumber.toFixed(n / 1e12, 2) + "T" }
-        if a >= 1e9 { return JSNumber.toFixed(n / 1e9, 1) + "B" }
-        if a >= 1e6 { return JSNumber.toFixed(n / 1e6, 0) + "M" }
+        if a >= 1e12 { return Money.num(n / 1e12, 2) + "T" }
+        if a >= 1e9 { return Money.num(n / 1e9, 1) + "B" }
+        if a >= 1e6 { return Money.num(n / 1e6, 0) + "M" }
         let r = (n + 0.5).rounded(.down)
         return String(Int(r == 0 ? 0 : r))
     }
 
     /// `sPct`: "+1.23%" / "-4.50%" (the web's own hyphen-minus, as on its sheet).
-    public static func sPct(_ n: Double, _ d: Int = 2) -> String { (n >= 0 ? "+" : "") + JSNumber.toFixed(n, d) + "%" }
+    public static func sPct(_ n: Double, _ d: Int = 2) -> String { (n >= 0 ? "+" : "") + Money.num(n, d) + "%" }
 
     /// `clampDesc`: the provider slices descriptions at ~600 characters, often mid-word. End on a
     /// whole sentence where one finishes past 300 characters, else on a whole word and an ellipsis.
@@ -61,13 +61,13 @@ public enum StockDetail {
         func push(_ l: String, _ v: String?, _ sub: String = "", wide: Bool = false) {
             if let v, !v.isEmpty { out.append(Stat(label: l, value: v, sub: sub, wide: wide)) }
         }
-        push("EPS", f.eps.map { JSNumber.toFixed($0, 2) + c })
-        push(String(localized: "P/E ratio"), f.pe.map { JSNumber.toFixed($0, 1) }, f.peg.map { "PEG " + JSNumber.toFixed($0, 2) } ?? "")
+        push("EPS", f.eps.map { Money.num($0, 2) + c })
+        push(String(localized: "P/E ratio"), f.pe.map { Money.num($0, 1) }, f.peg.map { "PEG " + Money.num($0, 2) } ?? "")
         push(String(localized: "Market cap"), fmtBig(f.marketCap).map { $0 + c })
-        push(String(localized: "Dividend yield"), f.divYield.map { JSNumber.toFixed($0 * 100, 2) + "%" })
-        push(String(localized: "Profit margin"), f.profitMargin.map { JSNumber.toFixed($0 * 100, 1) + "%" })
-        push(String(localized: "Beta"), f.beta.map { JSNumber.toFixed($0, 2) }, f.pb.map { "P/B " + JSNumber.toFixed($0, 1) } ?? "")
-        if let lo = f.wk52lo, let hi = f.wk52hi { push(String(localized: "52-week range"), JSNumber.toFixed(lo, 2) + " – " + JSNumber.toFixed(hi, 2)) }
+        push(String(localized: "Dividend yield"), f.divYield.map { Money.num($0 * 100, 2) + "%" })
+        push(String(localized: "Profit margin"), f.profitMargin.map { Money.num($0 * 100, 1) + "%" })
+        push(String(localized: "Beta"), f.beta.map { Money.num($0, 2) }, f.pb.map { "P/B " + Money.num($0, 1) } ?? "")
+        if let lo = f.wk52lo, let hi = f.wk52hi { push(String(localized: "52-week range"), Money.num(lo, 2) + " – " + Money.num(hi, 2)) }
         push(sectorLabel, f.sector, f.industry ?? "", wide: true)
         return out
     }

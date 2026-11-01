@@ -18,7 +18,7 @@ Function counts show the size of each feature; they are not effort estimates.
 | 🔒 blocked | 0 | 0 |
 | **Total** | **57** | **632** |
 
-iOS is measured above. **Android: every row is to do**, because no Android code exists yet.
+iOS is measured above. **Android: every row is still to do.** Port under way since 2026-10-31 in native/android; progress and what is left are in docs/plans/PLAN_android_port.md, not yet tracked row by row here.
 
 ## Waves (proposed order — reorder freely)
 

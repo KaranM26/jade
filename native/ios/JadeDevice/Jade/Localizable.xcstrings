@@ -55,6 +55,7 @@
       }
     },
     " and a %@%lld save target": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -340,6 +341,7 @@
       }
     },
     "%@ app icon": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -366,6 +368,7 @@
       }
     },
     "%@ can nudge you at the moments that matter — nothing spammy.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -438,6 +441,7 @@
       }
     },
     "%@ finds what repeats and flags it when a price goes up.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -718,6 +722,7 @@
       }
     },
     "%@ keeps the balance in view and counts every repayment against it.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -728,6 +733,7 @@
       }
     },
     "%@ leads with what’s left this cycle, not what you spent.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -738,6 +744,7 @@
       }
     },
     "%@ leads with what’s left, not what you spent.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -864,6 +871,7 @@
       }
     },
     "%@ of %@ · 3-month safety net": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -976,6 +984,7 @@
       }
     },
     "%@ sets the target aside first, then shows what’s really spendable.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -986,6 +995,7 @@
       }
     },
     "%@ sets your savings aside first, then shows what’s really spendable.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -996,6 +1006,7 @@
       }
     },
     "%@ shows what is genuinely spare before you decide to invest it.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -1006,6 +1017,7 @@
       }
     },
     "%@ shows what’s genuinely spare and tracks what you invest. Never advice.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -1026,6 +1038,7 @@
       }
     },
     "%@ speaks English and German. Change it in iOS Settings → %@ → Language.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -1110,7 +1123,10 @@
     "%@ · %@": {
       "shouldTranslate": false
     },
-    "%@ · %@ %@%@": {
+    "%@ · %@ %@": {
+      "shouldTranslate": false
+    },
+    "%@ · %@ · %@": {
       "shouldTranslate": false
     },
     "%@ · %@%@": {
@@ -1300,6 +1316,16 @@
         }
       }
     },
+    "%lld by shop names it knows": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld anhand bekannter Geschäftsnamen"
+          }
+        }
+      }
+    },
     "%lld categories": {
       "localizations": {
         "de": {
@@ -1438,6 +1464,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld Zeilen"
+          }
+        }
+      }
+    },
+    "%lld merchants have no category yet. %@ tries on this phone first; what is left goes to its AI when you are signed in, with people’s names masked.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld Händler haben noch keine Kategorie. %2$@ versucht es zuerst auf diesem Handy; der Rest geht an die KI, wenn du angemeldet bist – Namen von Personen werden maskiert."
           }
         }
       }
@@ -1603,9 +1639,6 @@
         }
       }
     },
-    "%lld/%lld": {
-      "shouldTranslate": false
-    },
     "%lldY": {
       "shouldTranslate": false
     },
@@ -1618,6 +1651,9 @@
           }
         }
       }
+    },
+    "%lld×": {
+      "shouldTranslate": false
     },
     "%lld× · %@%@%@": {
       "shouldTranslate": false
@@ -1707,6 +1743,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "1 Zeile"
+          }
+        }
+      }
+    },
+    "1 merchant has no category yet. %@ tries on this phone first; what is left goes to its AI when you are signed in, with people’s names masked.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Händler hat noch keine Kategorie. %@ versucht es zuerst auf diesem Handy; der Rest geht an die KI, wenn du angemeldet bist – Namen von Personen werden maskiert."
           }
         }
       }
@@ -1823,6 +1869,7 @@
       }
     },
     "A few quick questions so %@ fits your money — about two minutes.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -2509,6 +2556,7 @@
       }
     },
     "Amber": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -2639,6 +2687,7 @@
       }
     },
     "Anything else about where you are? %@ will reflect it back in a sentence or two.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -2669,6 +2718,7 @@
       }
     },
     "App icon": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -2820,18 +2870,12 @@
         }
       }
     },
-    "At %@%lld a cycle, that is %@%lld set aside in a year.": {
+    "At %@%@ a cycle, that is %@%@ set aside in a year.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bei %1$@%2$lld pro Zyklus sind das %3$@%4$lld, die du im Jahr zurücklegst."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "At %1$@%2$lld a cycle, that is %3$@%4$lld set aside in a year."
+            "value": "Bei %1$@%2$@ pro Zyklus sind das %3$@%4$@, die du im Jahr zurücklegst."
           }
         }
       }
@@ -3129,6 +3173,16 @@
         }
       }
     },
+    "Bills": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechnungen"
+          }
+        }
+      }
+    },
     "Bills & subscriptions": {
       "localizations": {
         "de": {
@@ -3170,6 +3224,7 @@
       }
     },
     "Bring in your spending": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -3269,6 +3324,16 @@
         }
       }
     },
+    "Calendar months. Transfers and anything marked not counted are left out; refunds come off the shop.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalendermonate. Überweisungen und alles, was nicht gezählt wird, fehlen hier; Rückerstattungen werden beim Geschäft abgezogen."
+          }
+        }
+      }
+    },
     "Can't open the data on this device": {
       "localizations": {
         "de": {
@@ -3360,6 +3425,7 @@
       }
     },
     "Changes the icon on your home screen. iOS will tell you it changed.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -3489,6 +3555,16 @@
         }
       }
     },
+    "Choose which sections you see and what order they come in. Hiding “This cycle” keeps the rest on the current cycle.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle, welche Bereiche du siehst und in welcher Reihenfolge. Blendest du „Dieser Zyklus“ aus, zeigt der Rest den aktuellen Zyklus."
+          }
+        }
+      }
+    },
     "Clear": {
       "localizations": {
         "de": {
@@ -3500,6 +3576,7 @@
       }
     },
     "Clear data": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -3510,6 +3587,7 @@
       }
     },
     "Clear my data, keep my setup": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -3520,6 +3598,7 @@
       }
     },
     "Clear your data and keep your setup?": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -3782,6 +3861,7 @@
       }
     },
     "Could not change the app icon: %@": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -3933,6 +4013,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Konnte nicht gesendet werden. Prüfe die Benachrichtigungsrechte in den Geräteeinstellungen."
+          }
+        }
+      }
+    },
+    "Couldn’t sort them just now. Try again in a moment, or set them by hand.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das hat gerade nicht geklappt. Versuch es gleich noch einmal oder ordne sie von Hand zu."
           }
         }
       }
@@ -4097,6 +4187,16 @@
         }
       }
     },
+    "Customise History": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlauf anpassen"
+          }
+        }
+      }
+    },
     "Customise Overview": {
       "localizations": {
         "de": {
@@ -4218,6 +4318,7 @@
       }
     },
     "Data": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -4394,6 +4495,7 @@
       }
     },
     "Deletes every transaction and income, your own categories, connected banks and saved chats from this phone. Your budget, fixed costs and country stay. It cannot be undone — export a backup first if you are not sure.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -4664,6 +4766,7 @@
       }
     },
     "Dusk": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -4699,6 +4802,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jede Auswahl gilt für alle Umsätze dieses Händlers, jetzt und bei künftigen Importen."
+          }
+        }
+      }
+    },
+    "Earlier month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Früherer Monat"
           }
         }
       }
@@ -4784,6 +4897,7 @@
       }
     },
     "Empty": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -4895,6 +5009,16 @@
         }
       }
     },
+    "Everything has a category": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles hat eine Kategorie"
+          }
+        }
+      }
+    },
     "Everything is kept only on this phone, locked with a key that never leaves it — not on our servers, not in iCloud. A backup is a locked copy you can open on another phone with a password you choose. The spreadsheet is not locked: anyone you send it to can read it.": {
       "localizations": {
         "de": {
@@ -4956,6 +5080,7 @@
       }
     },
     "Export a backup…": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -4966,6 +5091,7 @@
       }
     },
     "Export a readable copy (CSV)…": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -5208,6 +5334,7 @@
       }
     },
     "First, the basics": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -5388,6 +5515,7 @@
       }
     },
     "Getting out from under debt": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -5493,6 +5621,16 @@
         }
       }
     },
+    "Health": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesundheit"
+          }
+        }
+      }
+    },
     "Heavy in a few tech names": {
       "localizations": {
         "de": {
@@ -5534,6 +5672,7 @@
       }
     },
     "Here’s your cycle — this is what you have to work with. %@ keeps it honest as you spend.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -6270,6 +6409,7 @@
       }
     },
     "Jade": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -6330,6 +6470,7 @@
       }
     },
     "Just exploring": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -6350,6 +6491,7 @@
       }
     },
     "Just want to stop leaking money": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -6370,6 +6512,7 @@
       }
     },
     "Key": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -6390,6 +6533,7 @@
       }
     },
     "Keychain, this device only": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -6410,6 +6554,7 @@
       }
     },
     "Know exactly where your money goes.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -6491,6 +6636,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Später"
+          }
+        }
+      }
+    },
+    "Later month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Späterer Monat"
           }
         }
       }
@@ -6616,6 +6771,7 @@
       }
     },
     "Let’s set up %@": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -6930,6 +7086,7 @@
       }
     },
     "Looking healthy - most of your net is here.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -6970,6 +7127,7 @@
       }
     },
     "Main money goal": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -7512,6 +7670,7 @@
       }
     },
     "No data on this device yet.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -7982,6 +8141,7 @@
       }
     },
     "Nothing here is uploaded or backed up to iCloud. A connected bank sends transactions to this phone; they go nowhere else. Removing the data removes the key with it.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -8202,6 +8362,7 @@
       }
     },
     "On this device, encrypted": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -8262,6 +8423,7 @@
       }
     },
     "One last thing": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -8402,6 +8564,7 @@
       }
     },
     "Orchid": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -8712,6 +8875,7 @@
       }
     },
     "Pick at least one.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -8722,6 +8886,7 @@
       }
     },
     "Pick how %@ gets your transactions — you can always add more later.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -8742,6 +8907,7 @@
       }
     },
     "Pick the one that matters right now. You can change it any time.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -9304,6 +9470,7 @@
       }
     },
     "Ready to start investing": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -9329,6 +9496,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Erhalten"
+          }
+        }
+      }
+    },
+    "Received %@%@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erhalten %1$@%2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Received %1$@%2$@"
           }
         }
       }
@@ -9494,6 +9677,7 @@
       }
     },
     "Remove all data from this device?": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -9504,6 +9688,7 @@
       }
     },
     "Remove data from this device": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -9564,6 +9749,7 @@
       }
     },
     "Replace with another backup": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -9720,6 +9906,7 @@
       }
     },
     "Rouge": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -9962,6 +10149,7 @@
       }
     },
     "Saving for something specific": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -10327,12 +10515,32 @@
         }
       }
     },
+    "Show": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anzeigen"
+          }
+        }
+      }
+    },
     "Show %@": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ anzeigen"
+          }
+        }
+      }
+    },
+    "Show all %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle %lld anzeigen"
           }
         }
       }
@@ -10704,6 +10912,16 @@
         }
       }
     },
+    "Sort the rest automatically": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den Rest automatisch sortieren"
+          }
+        }
+      }
+    },
     "Sort them out": {
       "localizations": {
         "de": {
@@ -10790,6 +11008,22 @@
         }
       }
     },
+    "Spent %@%@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgegeben %1$@%2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Spent %1$@%2$@"
+          }
+        }
+      }
+    },
     "Spreadsheets are read separately. Add %lld spreadsheet files on their own.": {
       "localizations": {
         "de": {
@@ -10821,6 +11055,7 @@
       }
     },
     "Stability-first: budget to your income, watch subscriptions and groceries for leaks, and track what you owe. Investing stays off until you are steady.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -10921,6 +11156,7 @@
       }
     },
     "Staying on track": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -11011,6 +11247,7 @@
       }
     },
     "Store": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -11201,6 +11438,7 @@
       }
     },
     "Tap a category to move a line. The purchase keeps its total.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -11267,6 +11505,7 @@
       }
     },
     "Tell %@ what’s on your mind — it tailors your setup around it.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -11603,6 +11842,7 @@
       }
     },
     "The encrypted store and its key are both deleted. If your only copy is here, it is gone. Export a portable backup first if you are not sure.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -11908,6 +12148,16 @@
         }
       }
     },
+    "This cycle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Zyklus"
+          }
+        }
+      }
+    },
     "This cycle started %@, when your salary landed.": {
       "localizations": {
         "de": {
@@ -12049,6 +12299,7 @@
       }
     },
     "This shapes how cautious %@’s numbers are.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -12250,6 +12501,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bereits verrechnete Überweisungen bleiben aus deinen Summen draußen."
+          }
+        }
+      }
+    },
+    "Transport": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mobilität"
           }
         }
       }
@@ -12841,6 +13102,7 @@
       }
     },
     "What lands in your account, and the day your cycle starts — usually payday. This is what makes %@ follow your real month, not the calendar.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -12871,6 +13133,7 @@
       }
     },
     "What should %@ help with most?": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -12911,6 +13174,7 @@
       }
     },
     "Whatever you pick, %@ keeps it private on your device and adjusts as it learns your habits.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -13539,6 +13803,7 @@
       }
     },
     "Your cycle budget will be **%@%lld** after fixed costs%@.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -13575,6 +13840,7 @@
       }
     },
     "Your data exists only on this phone. A backup is sealed with a passphrase you choose and opens anywhere with it. The CSV is a plain, readable copy for a person: it is not encrypted.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -13594,7 +13860,18 @@
         }
       }
     },
+    "Your first cycle is short — it runs to your next payday — so it gets that part. From then on it’s the full %@%@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein erster Zyklus ist kurz — er läuft bis zu deinem nächsten Zahltag — und bekommt deshalb nur diesen Teil. Danach ist es das volle %1$@%2$@."
+          }
+        }
+      }
+    },
     "Your income": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -13635,6 +13912,7 @@
       }
     },
     "Your name and country — %@ sets your currency from this.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -14038,12 +14316,12 @@
         }
       }
     },
-    "after fixed costs and a %@%lld save target": {
+    "after fixed costs and a %@%@ save target": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "nach Fixkosten und einem Sparziel von %1$@%2$lld"
+            "value": "nach Fixkosten und einem Sparziel von %1$@%2$@"
           }
         }
       }
@@ -14676,10 +14954,10 @@
         }
       }
     },
-    "· %@ %@%%": {
+    "· %@": {
       "shouldTranslate": false
     },
-    "· %@%@": {
+    "· %@ %@%%": {
       "shouldTranslate": false
     },
     "· as of %@": {
@@ -14699,6 +14977,7 @@
       "shouldTranslate": false
     },
     "“I mean to put something aside, and never do.”": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -14739,6 +15018,7 @@
       }
     },
     "“Money keeps disappearing and I don’t know where.”": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -14749,6 +15029,7 @@
       }
     },
     "“Something is owed and it never seems to shrink.”": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -14779,6 +15060,7 @@
       }
     },
     "“There’s usually money left over, and it just sits there.”": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -14807,7 +15089,18 @@
         }
       }
     },
+    "≈ %@%@/day for the next %lld days": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %1$@%2$@/Tag für die nächsten %3$lld Tage"
+          }
+        }
+      }
+    },
     "≈ %@%lld a day to spend, once your fixed costs come out.": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -14819,22 +15112,6 @@
           "stringUnit": {
             "state": "new",
             "value": "≈ %1$@%2$lld a day to spend, once your fixed costs come out."
-          }
-        }
-      }
-    },
-    "≈ %@%lld/day for the next %lld days": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "≈ %1$@%2$lld/Tag für die nächsten %3$lld Tage"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "≈ %1$@%2$lld/day for the next %3$lld days"
           }
         }
       }

@@ -160,16 +160,16 @@ struct SavingsScreen: View {
                         Button { showingAccounts = true } label: {
                             row(icon: "building.columns", label: a.bankName,
                                 sub: [a.ibanMasked, a.balanceAt.map { String(localized: "as of \(day($0))") }, a.adjustment != 0 ? "adjusted" : nil].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "),
-                                amount: a.balance == nil ? "–" : currency + JSNumber.toFixed(a.effective, 2))
+                                amount: a.balance == nil ? "–" : currency + Money.num(a.effective, 2))
                         }
                         .buttonStyle(.plain)
                     }
                     if holdings > 0 {
                         row(icon: "chart.line.uptrend.xyaxis", label: String(localized: "Portfolio"), sub: "\(holdings) \(holdings == 1 ? "holding" : "holdings")",
-                            amount: currency + JSNumber.toFixed(totals.portfolio, 2))
+                            amount: currency + Money.num(totals.portfolio, 2))
                     }
                     Button { extraText = totals.extra == 0 ? "" : JSNumber.string(totals.extra); editingExtra = true } label: {
-                        row(icon: "dollarsign.circle", label: String(localized: "Other savings"), sub: String(localized: "tap to edit · cash, other accounts"), amount: currency + JSNumber.toFixed(totals.extra, 2))
+                        row(icon: "dollarsign.circle", label: String(localized: "Other savings"), sub: String(localized: "tap to edit · cash, other accounts"), amount: currency + Money.num(totals.extra, 2))
                     }
                     .buttonStyle(.plain)
                 }
@@ -269,7 +269,7 @@ struct SavingsScreen: View {
     func summary(_ p: Savings.Projection) -> AttributedString {
         let tail = p.growth >= 0 ? String(localized: "\(grouped(p.growth)) of that is growth, not contributions.")
                                  : String(localized: "That is \(grouped(-p.growth)) less than you put in.")
-        let md = String(localized: "Saving **\(currency)\(JSNumber.toFixed(p.monthly, 0))/month** at \(JSNumber.string(p.rate))% from today's **\(m(totals.total))** grows to **\(grouped(p.end))** in \(p.years) years. \(tail)")
+        let md = String(localized: "Saving **\(currency)\(Money.num(p.monthly, 0))/month** at \(JSNumber.string(p.rate))% from today's **\(m(totals.total))** grows to **\(grouped(p.end))** in \(p.years) years. \(tail)")
         return (try? AttributedString(markdown: md)) ?? AttributedString(md)
     }
 
@@ -339,7 +339,7 @@ struct AccountsSheet: View {
                             Text([a.bankName, a.accountName].compactMap { $0 }.joined(separator: " · ") + " " + a.ibanMasked + (a.isCard ? " · card" : ""))
                                 .font(.jade(size: 15)).foregroundStyle(Jade.ink)
                             Spacer()
-                            Text(a.balance == nil ? "-" : currency + JSNumber.toFixed(a.effective, 2))
+                            Text(a.balance == nil ? "-" : currency + Money.num(a.effective, 2))
                                 .font(.jade(size: 15, weight: .semibold)).monospacedDigit()
                                 .foregroundStyle(a.effective < 0 ? Jade.negative : Jade.ink)
                         }
@@ -348,13 +348,13 @@ struct AccountsSheet: View {
                         if !a.reported.isEmpty {
                             a.reported.reduce(Text("bank reports: ")) { acc, r in
                                 let used = r.type == a.balanceType && abs(r.amount - (a.balance ?? .nan)) < 0.005
-                                let piece = Text("\(r.type) \(currency)\(JSNumber.toFixed(r.amount, 2))\(r.creditLimit ? " (incl. limit)" : "")")
+                                let piece = Text("\(r.type) \(currency)\(Money.num(r.amount, 2))\(r.creditLimit ? " (incl. limit)" : "")")
                                 return acc + (acc == Text("bank reports: ") ? Text("") : Text(" · ")) + (used ? piece.bold().foregroundColor(Jade.accent) : piece)
                             }
                             .font(.jade(size: 11.5)).foregroundStyle(Jade.ink3)
                         }
                         if a.adjustment != 0 {
-                            Text("−\(currency)\(JSNumber.toFixed(a.adjustment, 2)) your adjustment (drawing frame)").font(.jade(size: 11.5)).foregroundStyle(Jade.warn)
+                            Text("−\(currency)\(Money.num(a.adjustment, 2)) your adjustment (drawing frame)").font(.jade(size: 11.5)).foregroundStyle(Jade.warn)
                         }
                         Button(a.adjustment != 0 ? String(localized: "Edit adjustment") : String(localized: "Add adjustment")) {
                             adjText = a.adjustment == 0 ? "" : JSNumber.string(a.adjustment); adjusting = a
@@ -364,7 +364,7 @@ struct AccountsSheet: View {
                     .padding(.vertical, 4)
                 }
                 if !accounts.isEmpty {
-                    LabeledContent("Total on the Overview", value: currency + JSNumber.toFixed(accounts.reduce(0) { $0 + $1.effective }, 2))
+                    LabeledContent("Total on the Overview", value: currency + Money.num(accounts.reduce(0) { $0 + $1.effective }, 2))
                         .font(.jade(size: 15, weight: .semibold))
                 }
             }

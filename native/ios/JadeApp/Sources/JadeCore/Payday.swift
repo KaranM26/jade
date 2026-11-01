@@ -15,7 +15,9 @@ public enum Payday {
     /// 1...5 days before it wins (ties: the earlier date). A row ON the day changes nothing.
     public static func rule(profile: Profile?, incomes: [IncomeEntry]) -> CycleRule {
         guard let p = profile else { return CycleRule(day: 1) }
-        return rule(day: p.cycleDay, learn: p.paydayLearn != false, income: p.income, incomes: incomes)
+        var r = rule(day: p.cycleDay, learn: p.paydayLearn != false, income: p.income, incomes: incomes)
+        r.firstFrom = p.firstCycleFrom.flatMap(CalendarDay.init(iso:))
+        return r
     }
 
     /// The same from loose fields, for a settings screen previewing an unsaved draft.
@@ -41,7 +43,8 @@ public enum Payday {
     /// The current cycle's learned start, or nil when it began on the nominal day.
     public static func learnedStart(_ rule: CycleRule, today: CalendarDay) -> CalendarDay? {
         let s = CycleBounds.offset(0, rule: rule, today: today).start
-        return s != CycleBounds.offset(0, rule: CycleRule(day: rule.day), today: today).start ? s : nil
+        // against the same rule minus the arrivals, so the day the user joined never reads as an early salary
+        return s != CycleBounds.offset(0, rule: CycleRule(day: rule.day, firstFrom: rule.firstFrom), today: today).start ? s : nil
     }
 }
 

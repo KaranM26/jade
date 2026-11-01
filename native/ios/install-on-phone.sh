@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Build "Jade Native" and install it on your iPhone — no Xcode window needed.
+# Build "Jade" and install it on your iPhone — no Xcode window needed.
 #
 #   ./native/ios/install-on-phone.sh
 #
@@ -55,10 +55,10 @@ xcodebuild -project "$HERE/JadeDevice/Jade.xcodeproj" -scheme Jade -configuratio
 echo "→ Installing…"
 xcrun devicectl device install app --device "$UDID" "$DD/Build/Products/Debug-iphoneos/Jade.app" >/dev/null
 
-echo "→ Opening Jade Native…"
+echo "→ Opening Jade…"
 if ! xcrun devicectl device process launch --device "$UDID" "$BUNDLE" >/dev/null 2>&1; then
   echo "  Installed, but iOS would not open it yet. On the phone:"
   echo "  Settings → General → VPN & Device Management → your Apple ID → Trust. Then tap the app."
   exit 0
 fi
-echo "✓ Done. It's on your phone as 'Jade Native'."
+echo "✓ Done. It's on your phone as 'Jade'."

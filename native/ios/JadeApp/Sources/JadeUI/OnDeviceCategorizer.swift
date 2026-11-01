@@ -76,7 +76,7 @@ struct OnDeviceCategorizer: LocalCategorizer {
 
     private static func instructions(_ c: Categorize.Context) -> String {
         let cats = (c.categories.filter { $0.key == "other" } + c.categories.filter { $0.key != "other" })
-            .map { "\($0.key) (\($0.key == "cash" ? "cash withdrawn at an ATM or counter" : $0.key == "household" ? "cleaning, toiletries, drugstore and household goods" : $0.label))" }.joined(separator: ", ")
+            .map { "\($0.key) (\(["cash", "household", "bills", "health", "transport", "travel"].contains($0.key) ? Categories.hint($0.key) : $0.label))" }.joined(separator: ", ")
         let locale = c.country.map { " The user is in \($0), so recognise local merchants and chains there." } ?? ""
         let fixed = c.fixedExpenses.isEmpty ? "" : "\nThe user ALREADY budgets these as fixed monthly costs: \(c.fixedExpenses.map(\.label).joined(separator: ", ")). Money out that clearly matches one is type \"fixed\"."
         let examples = c.examples.isEmpty ? "" : "\nThis user has categorised these merchants themselves; stay consistent: \(c.examples.prefix(30).map { "\($0.merchant) → \($0.category)" }.joined(separator: ", "))."

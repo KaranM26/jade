@@ -16,6 +16,8 @@ import JadeUI
 /// from the answer: import, the Overview, or an honest "this will not open".
 @main
 struct JadeDeviceApp: App {
+    init() { JadeFormat.adopt() }
+
     var body: some Scene {
         WindowGroup {
             // A2: nothing behind this is built until the owner is confirmed (when they chose the lock)

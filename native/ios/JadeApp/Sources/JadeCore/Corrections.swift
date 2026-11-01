@@ -130,6 +130,20 @@ extension JadeDB {
         }
     }
 
+    /// What the AI may do to a merchant: file its still-unplaced rows, and add a rule only where the
+    /// user has none. Never touches a filed row or replaces the user's rule — `settingMerchantCategory`
+    /// is the user's own tool and does both.
+    public func fillingMerchantCategory(key: String, to category: String) throws -> JadeDB {
+        let hasRule = merchantRulesRaw[key] != nil
+        return try edit { o in
+            var tx = Self.table(o, "transactions")
+            for i in tx.indices where Corrections.key(tx[i]["merchant"] as? String) == key && tx[i]["receipt_id"] == nil
+                && Corrections.isUnplaced(tx[i]["category"] as? String) { tx[i]["category"] = category }
+            o["transactions"] = tx
+            if !hasRule { Self.setRule(&o, key, category) }
+        }
+    }
+
     /// `undoMerchantCategory`: each row back to what it was, and the rule back (or gone).
     public func restoring(_ s: Corrections.Snapshot) throws -> JadeDB {
         try edit { o in

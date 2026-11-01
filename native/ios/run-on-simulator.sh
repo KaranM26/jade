@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Build "Jade Native" and run it on the iPhone simulator — no Xcode window needed.
+# Build "Jade" and run it on the iPhone simulator — no Xcode window needed.
 #
 #   ./native/ios/run-on-simulator.sh          # keeps whatever data the simulator has
 #   ./native/ios/run-on-simulator.sh --fresh  # wipes it and starts from the demo budget

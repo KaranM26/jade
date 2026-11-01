@@ -7,6 +7,14 @@ enum OverviewCardsStore {
     static let key = "jade.overviewCards.v1"
     static func load() -> OverviewCards { OverviewCards(json: UserDefaults.standard.data(forKey: key)) }
     static func save(_ c: OverviewCards) { UserDefaults.standard.set(try? JSONEncoder().encode(c), forKey: key) }
+    static func clear() { UserDefaults.standard.removeObject(forKey: key); HistoryCardsStore.clear() }
+}
+
+/// History's card order, the same way.
+enum HistoryCardsStore {
+    static let key = "jade.historyCards.v1"
+    static func load() -> HistoryCards { HistoryCards(json: UserDefaults.standard.data(forKey: key)) }
+    static func save(_ c: HistoryCards) { UserDefaults.standard.set(try? JSONEncoder().encode(c), forKey: key) }
     static func clear() { UserDefaults.standard.removeObject(forKey: key) }
 }
 
@@ -191,19 +199,19 @@ struct LedgerCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            fold(String(localized: "Income this cycle"), "+\(currency)\(JSNumber.toFixed(incomeTotal, 2))", Jade.positive, $incomeOpen) {
+            fold(String(localized: "Income this cycle"), "+\(currency)\(Money.num(incomeTotal, 2))", Jade.positive, $incomeOpen) {
                 if income.isEmpty { item(String(localized: "Nothing received yet"), "") }
                 ForEach(income, id: \.id) { e in
-                    item("\(e.date)\(e.label.map { " · " + $0 } ?? "")", "+\(currency)\(JSNumber.toFixed(e.amount, 2))")
+                    item("\(e.date)\(e.label.map { " · " + $0 } ?? "")", "+\(currency)\(Money.num(e.amount, 2))")
                 }
             }
             Divider().overlay(Jade.hairline)
-            fold(String(localized: "Fixed costs"), "\(currency)\(JSNumber.toFixed(budget.fixed, 2))/mo", Jade.ink, $fixedOpen) {
+            fold(String(localized: "Fixed costs"), "\(currency)\(Money.num(budget.fixed, 2))/mo", Jade.ink, $fixedOpen) {
                 if budget.fixedExpenses.isEmpty { item(String(localized: "No fixed costs set"), "") }
                 ForEach(Array(budget.fixedExpenses.enumerated()), id: \.offset) { _, f in
-                    item(f.label, "\(currency)\(JSNumber.toFixed(f.amount, 2))")
+                    item(f.label, "\(currency)\(Money.num(f.amount, 2))")
                 }
-                item(String(localized: "Invest goal"), "\(currency)\(JSNumber.toFixed(budget.investGoal, 2))")
+                item(String(localized: "Invest goal"), "\(currency)\(Money.num(budget.investGoal, 2))")
             }
         }
         .overviewCard()
@@ -236,10 +244,12 @@ struct LedgerCard: View {
     }
 }
 
-/// "Customise Overview". Up/down rather than drag, as on the web: arrows work with a
-/// thumb and with VoiceOver without inventing a gesture.
-struct CardsEditor: View {
-    @Binding var cards: OverviewCards
+/// "Customise Overview" / "Customise History". Up/down rather than drag, as on the web: arrows
+/// work with a thumb and with VoiceOver without inventing a gesture. The eye hides a card.
+struct CardsEditor<Key: CardKey>: View {
+    @Binding var cards: CardLayout<Key>
+    var title = String(localized: "Customise Overview")
+    var footer = String(localized: "Choose which cards you see and what order they come in. The verdict and your budget always stay at the top.")
     let onDone: () -> Void
 
     var body: some View {
@@ -263,11 +273,11 @@ struct CardsEditor: View {
                     .listRowBackground(Jade.surface)
                 }
             } footer: {
-                Text("Choose which cards you see and what order they come in. The verdict and your budget always stay at the top.")
+                Text(footer)
             }
         }
         .jadeList()
-        .navigationTitle("Customise Overview")
+        .navigationTitle(title)
         .inlineTitle()
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("Reset") { cards = .standard } }
