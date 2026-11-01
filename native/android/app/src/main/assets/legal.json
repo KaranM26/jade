@@ -1,0 +1,135 @@
+{
+ "generated": "scratchpad/gen_legal_json.mjs from web/privacy.html + web/terms.html",
+ "privacy": {
+  "title": "Privacy Policy",
+  "sub": "Jade · Last updated September 5, 2026 · Beta service",
+  "blocks": [
+   {
+    "p": "Jade is a personal finance application currently operated as a beta project by its developer, based in Vienna, Austria. This policy explains what data Jade handles and how. The short version: your financial data stays on your own device, encrypted with a key that never leaves that device. It leaves your device only momentarily - when you ask the AI a question or sync a bank - and even then we never store it. It is never sold or shared for advertising."
+   },
+   {
+    "h": "What we collect"
+   },
+   {
+    "p": "The only thing held on our servers is your login account: your email address and a password hash (or your Google sign-in identity), used to authenticate you. Everything else stays on your device: your profile (country, currency, optional age band, money goals, budget figures) and all financial data you add or import - transactions, income entries, pantry items, investment holdings, and any connected-bank account identifiers and transactions."
+   },
+   {
+    "h": "Where data lives"
+   },
+   {
+    "p": "Your financial data is stored only on the device where you use Jade, inside your browser, encrypted with AES-256 using a key derived from a random secret generated on that device and kept there - in the device keychain, released by Face ID / fingerprint, in the mobile app. We never receive that key and cannot reset it. The only thing on our servers is your login account, held by Supabase Auth in the European Union (Frankfurt, Germany). Receipt and statement files you scan are processed entirely on your device and are never uploaded; only the extracted text, with account identifiers removed, is sent to be read (see Statements and receipts, below). Because your data is local, clearing your browser or switching devices will remove it unless you keep an encrypted backup, which you can export at any time from Settings."
+   },
+   {
+    "h": "Bank connections"
+   },
+   {
+    "p": "Bank data is accessed through Enable Banking Oy, a licensed account-information service provider under PSD2, only after you grant consent directly with your bank. Access is read-only: Jade can never move money or see your bank login credentials. Consent expires automatically after 90 days and you can revoke it at any time in the app or with your bank. Retrieved transactions (date, amount, counterparty, currency) and masked account identifiers are stored only on your device, encrypted - never in our database."
+   },
+   {
+    "h": "AI features"
+   },
+   {
+    "p": "When you use Jade's AI features, a summary of the relevant financial data (budget figures, category totals, pantry items, holdings) is sent from your device to Anthropic's API to generate the response. This happens per request, is not stored by us, and is not used by Anthropic to train models. Your chat history is stored only on your own device."
+   },
+   {
+    "p": "The per-stock read is narrower than that. It receives public market data about the instrument, and - only for a stock you actually hold - your percentage return so far and the month you first held it. It never receives how many shares you hold or what the position is worth."
+   },
+   {
+    "h": "Statements and receipts"
+   },
+   {
+    "p": "PDFs, spreadsheets and photos of statements and receipts are read on your device: text is extracted from PDFs in the browser, and photos are processed by an on-device OCR engine. The file itself is never uploaded."
+   },
+   {
+    "p": "Before the extracted text is sent to be turned into transactions, Jade removes account identifiers on your device: IBANs, card numbers (full or masked), account, sort, customer, reference and tax numbers, email addresses, phone numbers, and your own name where it appears as the account holder. Each is replaced with a placeholder such as [IBAN] so the layout survives. The date, the amount and the name of the shop or person you paid are kept, because that is what a transaction is. This runs before anything leaves the device, not after it arrives; identifier formats vary and OCR can garble them, so this removes the identifiers it can recognise rather than guaranteeing that none survive."
+   },
+   {
+    "h": "What we never do"
+   },
+   {
+    "p": "We do not sell your data. We do not share it with advertisers. We do not use it for marketing. We do not train AI models on it. There are no analytics trackers or third-party advertising scripts in the app."
+   },
+   {
+    "h": "Your rights (GDPR)"
+   },
+   {
+    "p": "You can access, correct, export, or delete your data at any time. Most of this is possible directly in the app; for full account deletion or a data export, contact us at the address below and we will action it within 30 days. You also have the right to lodge a complaint with the Austrian Data Protection Authority (dsb.gv.at)."
+   },
+   {
+    "h": "Beta notice"
+   },
+   {
+    "p": "Jade is in active development. Features may change, and while we apply standard security practices (on-device AES-256 encryption of your financial data, encrypted transport, hashed credentials, server-side API secrets), you use a beta service at your own discretion. Note that because your data is encrypted with a key held only on your device, we cannot recover it if that device or its keychain entry is lost and you have no backup."
+   },
+   {
+    "h": "Contact"
+   },
+   {
+    "p": "Data controller: Karan Mody (Jade), Vienna, Austria · [modykaran079@gmail.com](mailto:modykaran079@gmail.com)"
+   }
+  ]
+ },
+ "terms": {
+  "title": "Terms of Service",
+  "sub": "Jade · Last updated June 13, 2026 · Beta service",
+  "blocks": [
+   {
+    "p": "By creating an account or using Jade you agree to these terms. Jade is currently a free beta operated by its developer in Vienna, Austria."
+   },
+   {
+    "h": "What Jade is"
+   },
+   {
+    "p": "Jade is a personal finance tool: it tracks spending and income by billing cycle, imports transactions from files, receipts, and - with your consent - your bank, and provides automated, educational analysis of your own data."
+   },
+   {
+    "h": "What Jade is not"
+   },
+   {
+    "p": "Jade does not provide financial, investment, tax, or legal advice. Insights, AI responses, allowance suggestions, and portfolio figures are educational information computed from your own data. They are not recommendations to buy, sell, or hold any financial product, and you should not rely on them as professional advice. Decisions you make based on Jade are your own responsibility."
+   },
+   {
+    "h": "Bank connections"
+   },
+   {
+    "p": "Bank data access is read-only, provided through Enable Banking Oy under PSD2, and only after your explicit consent with your bank. Jade cannot initiate payments or transfers of any kind. You can revoke consent at any time."
+   },
+   {
+    "h": "Your account"
+   },
+   {
+    "p": "You are responsible for keeping your login credentials safe and for the accuracy of data you enter. One account per person; you must be at least 18 years old. You may delete your account and data at any time by contacting us."
+   },
+   {
+    "h": "Acceptable use"
+   },
+   {
+    "p": "Don't attempt to access other users' data, probe or disrupt the service, or use the AI features to generate content unrelated to your own personal finances."
+   },
+   {
+    "h": "Beta status, availability and liability"
+   },
+   {
+    "p": "Jade is provided \"as is\" during beta, without warranties of any kind. We aim for reliability but do not guarantee uninterrupted availability or error-free operation. To the maximum extent permitted by law, our liability is limited to cases of intent or gross negligence. Back up anything you cannot afford to lose; export features and your bank's own records remain the authoritative source of your financial data."
+   },
+   {
+    "h": "Changes and termination"
+   },
+   {
+    "p": "We may update these terms or modify or discontinue the beta with reasonable notice in the app. You may stop using Jade at any time; on request we will delete your account and data."
+   },
+   {
+    "h": "Governing law"
+   },
+   {
+    "p": "These terms are governed by Austrian law. Mandatory consumer protections of your country of residence remain unaffected."
+   },
+   {
+    "h": "Contact"
+   },
+   {
+    "p": "Karan Mody (Jade), Vienna, Austria · [modykaran079@gmail.com](mailto:modykaran079@gmail.com)"
+   }
+  ]
+ }
+}

@@ -9,6 +9,7 @@ web/      everything that ships: app.html, index.html, landing.html, privacy/ter
           config.js, sw.js, manifest.webmanifest, serve.json, icons/
 supabase/ edge functions (Deno) — the entire backend
 db/       schema.sql + migrations/ (legacy, run by hand; the app is local-first)
+native/   ios/ (Swift) and android/ (Kotlin + Compose): plan in docs/plans/PLAN_android_port.md
 docs/     DEPLOY_CHECKLIST, NATIVE_*, ROADMAP_coaching + plans/ (PLAN_*.md)
 design/   figma/ (.fig sources), mockups/, screenshots/ (ignored)
 product/  journeys/ — journey maps, service blueprints, build plans (/journey skill)
