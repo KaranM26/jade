@@ -44,3 +44,20 @@ export function claimsDoneWithoutBlock(text: string): boolean {
   if (hasFence(text)) return false;
   return CLAIM_EN.test(text) || CLAIM_DE.test(text);
 }
+
+/** A fenced block that does not parse, or names an action the app does not know. */
+export function brokenBlock(text: string): boolean {
+  for (const m of text.matchAll(/```json\s*([\s\S]*?)```/g)) {
+    try { const o = JSON.parse(m[1]); if (!o || !ACTIONS.includes(o.action)) return true; } catch { return true; }
+  }
+  return false;
+}
+
+/** Final step for a reply: restore a bare block's fence; if a cheap first model claimed an action without a valid
+ * block (or wrote a broken one), ask Sonnet via `redo` instead. Never throws; on any failure the first reply stands. */
+export async function settle(text: string, cheap: boolean, redo: () => Promise<string>): Promise<{ text: string; escalated: boolean }> {
+  text = rewrap(text);
+  if (!cheap || !(claimsDoneWithoutBlock(text) || brokenBlock(text))) return { text, escalated: false };
+  try { const t = rewrap(await redo()); if (t) return { text: t, escalated: true }; } catch (_e) { /* keep the first reply */ }
+  return { text, escalated: false };
+}

@@ -28,18 +28,20 @@ type AnthropicUsage = {
 /**
  * Emit one greppable line per Anthropic call.
  *
- *   supabase functions logs ask-finly | grep JADE_USAGE
+ * Read them in the Supabase Dashboard → Edge Functions → ask-finly → Logs, searching JADE_USAGE
+ * (the CLI has no `functions logs` subcommand in v2.105).
  *
  * `searches` is the field the cost model is missing; `cache_read` is how you
  * confirm prompt caching is actually working — if it stays 0 across repeated
  * requests with the same prefix, something volatile is leaking into the cached
  * block and the saving is silently gone.
  */
-export function logUsage(fn: string, data: { model?: string; usage?: AnthropicUsage }) {
+export function logUsage(fn: string, data: { model?: string; usage?: AnthropicUsage }, route?: string) {
   try {
     const u = data?.usage ?? {};
     console.log("JADE_USAGE " + JSON.stringify({
       fn,
+      route: route ?? "-",  // a word (haiku|sonnet) saying which route served the call; never anything about the question
       model: data?.model ?? "?",
       in: u.input_tokens ?? 0,
       out: u.output_tokens ?? 0,

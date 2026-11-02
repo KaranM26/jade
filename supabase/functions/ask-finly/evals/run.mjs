@@ -1,11 +1,14 @@
 // Release gate for ask-finly: asks every case with the production prompt and request shape,
 // grades the replies, and writes every reply to a report you can read. Synthetic data only.
 //
-//   ANTHROPIC_API_KEY=sk-ant-... node supabase/functions/ask-finly/evals/run.mjs [--model sonnet|haiku|both] [--only id,id] [--repeat 3]
+//   ANTHROPIC_API_KEY=sk-ant-... node supabase/functions/ask-finly/evals/run.mjs [--model sonnet|haiku|both|routed|all] [--only id,id] [--repeat 3]
 //
 // Exits 1 when any case fails on the model(s) run. Costs well under a dollar for one run of both.
+// `routed` runs the real system (route.ts picks the first model, guard.ts escalates); its cost includes any escalation.
 import { mkdirSync, writeFileSync } from "node:fs";
-import { buildBody, langLineFor } from "../prompt.ts";
+import { buildBody, CHEAP_MODEL, ASK_MODEL, langLineFor } from "../prompt.ts";
+import { settle } from "../guard.ts";
+import { routeFor } from "../route.ts";
 import { cases } from "./cases.mjs";
 import { grade } from "./grade.mjs";
 
@@ -16,8 +19,10 @@ const PRICE = {
   "claude-sonnet-5-5": { in: 2, out: 10, read: 0.10, write: 2.5 },
   "claude-haiku-5-5": { in: 0.10, out: 0.50, read: 0.01, write: 0.125 },
 };
-const pick = arg("model", "both"); const models = pick === "both" ? Object.values(MODELS) : [MODELS[pick]];
-if (!models[0]) { console.error(`--model must be sonnet, haiku or both`); process.exit(2); }
+// "routed" = the production system: routeFor() picks the first model, settle() redoes a fumbled cheap reply on Sonnet.
+const pick = arg("model", "both");
+const models = pick === "both" ? Object.values(MODELS) : pick === "all" ? [...Object.values(MODELS), "routed"] : pick === "routed" ? ["routed"] : [MODELS[pick]];
+if (!models[0]) { console.error(`--model must be sonnet, haiku, both, routed or all`); process.exit(2); }
 const only = arg("only", "")?.split(",").filter(Boolean); const repeat = Number(arg("repeat", "1"));
 const key = process.env.ANTHROPIC_API_KEY;
 if (!key) { console.error("Set ANTHROPIC_API_KEY (the same key the edge function uses)."); process.exit(2); }
@@ -39,13 +44,21 @@ async function ask(model, c) {
   }
 }
 
+async function askRouted(c) {
+  const first = routeFor(c.q) === "haiku" ? CHEAP_MODEL : ASK_MODEL;
+  const r1 = await ask(first, c);
+  let extra = { usd: 0, ms: 0 };
+  const s = await settle(r1.text, first !== ASK_MODEL, async () => { const r2 = await ask(ASK_MODEL, c); extra = r2; return r2.text; });
+  return { text: s.text, stop: s.escalated ? "end_turn" : r1.stop, ms: r1.ms + extra.ms, usd: r1.usd + extra.usd, via: s.escalated ? "haiku→sonnet" : first === ASK_MODEL ? "sonnet" : "haiku" };
+}
+
 const results = [];
 for (const model of models) {
   const jobs = todo.flatMap((c) => Array.from({ length: repeat }, (_, k) => ({ c, k })));
   // four at a time: quick, and gentle on rate limits
   for (let i = 0; i < jobs.length; i += 4) {
     await Promise.all(jobs.slice(i, i + 4).map(async ({ c, k }) => {
-      const r = await ask(model, c);
+      const r = model === "routed" ? await askRouted(c) : await ask(model, c);
       const g = grade(c, r.text, r.stop);
       results.push({ model, c, k, ...r, ...g });
       process.stdout.write(g.pass ? "." : "F");
@@ -54,7 +67,7 @@ for (const model of models) {
   process.stdout.write(`  ${model}\n`);
 }
 
-const short = (m) => Object.keys(MODELS).find((k) => MODELS[k] === m);
+const short = (m) => Object.keys(MODELS).find((k) => MODELS[k] === m) ?? m;
 const rows = todo.map((c) => {
   const cell = (m) => { const rs = results.filter((r) => r.model === m && r.c.id === c.id); return rs.length ? `${rs.filter((r) => r.pass).length}/${rs.length}` : "-"; };
   return { c, cells: models.map(cell) };
@@ -68,7 +81,7 @@ md += `\n| Model | Passed | Cost | Mean latency |\n|---|---|---|---|\n`;
 for (const m of models) { const t = total(m); md += `| ${short(m)} | ${t.pass}/${t.n} | $${t.usd.toFixed(4)} | ${(t.ms / 1000).toFixed(1)} s |\n`; }
 md += `\n## Every reply\n`;
 for (const r of results.sort((a, b) => a.c.id.localeCompare(b.c.id) || a.model.localeCompare(b.model) || a.k - b.k)) {
-  md += `\n### ${r.c.id} · ${short(r.model)}${repeat > 1 ? ` #${r.k + 1}` : ""} · ${r.pass ? "PASS" : "FAIL"}\n\n**Q:** ${r.c.q}\n\n`;
+  md += `\n### ${r.c.id} · ${short(r.model)}${r.via ? ` (${r.via})` : ""}${repeat > 1 ? ` #${r.k + 1}` : ""} · ${r.pass ? "PASS" : "FAIL"}\n\n**Q:** ${r.c.q}\n\n`;
   const failed = r.checks.filter((x) => !x.ok);
   if (failed.length) md += failed.map((x) => `- ✗ ${x.name}: ${x.note}`).join("\n") + "\n\n";
   md += "> " + r.text.replace(/\n/g, "\n> ") + "\n";

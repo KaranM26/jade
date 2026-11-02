@@ -6,6 +6,8 @@
 
 /** The chat model. The evals override it per run; production passes nothing. */
 export const ASK_MODEL = "claude-sonnet-5-5"; // best agentic model available: multi-constraint budgeting + tool use
+/** The cheap first route for questions routeFor() judges simple; Sonnet is the fallback. */
+export const CHEAP_MODEL = "claude-haiku-5-5";
 
 // ── the cached system prompt ──
 // Hoisted to module scope and kept free of ANY interpolation, because that is exactly

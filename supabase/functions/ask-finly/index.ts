@@ -9,8 +9,9 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { gate, gateDenial } from "../_shared/entitlements.ts";
 import { logUsage } from "../_shared/usage.ts";
-import { ASK_MODEL, buildBody, langLineFor } from "./prompt.ts";
-import { claimsDoneWithoutBlock, rewrap } from "./guard.ts";
+import { ASK_MODEL, buildBody, CHEAP_MODEL, langLineFor } from "./prompt.ts";
+import { settle } from "./guard.ts";
+import { routeFor, wantsResearch as isResearchy } from "./route.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -61,12 +62,14 @@ Deno.serve(async (req) => {
 
     // ── call Anthropic with the server-held key ──
     // attach web search only for research-flavoured questions (keeps cost + latency down)
-    const wantsResearch = /stock|etf|share|ticker|market|invest|fund|index|crypto|bitcoin|news|research|price of|quote|dividend|msci|s&p|nasdaq/i.test(String(question));
+    const wantsResearch = isResearchy(question);
     // Free never searches: the $10/1,000 search fee is flat, and the free tier's whole cost case
     // rests on not paying it. Paid tiers research as before.
     const research = wantsResearch && g.tier !== "free";
     const avKey = Deno.env.get("ALPHAVANTAGE_API_KEY");
-    const firstModel = ASK_MODEL;  // the chat model; a cheaper first route would be set here, with Sonnet as the escalation below
+    // route by the question alone (route.ts, fail-closed to Sonnet); a cheap reply that fumbles its action block is redone on Sonnet by settle()
+    const route = routeFor(question, kind);
+    const firstModel = route === "haiku" ? CHEAP_MODEL : ASK_MODEL;
     const callAnthropic = (withSearch: boolean, extra: { role: string; content: string }[] = [], model = firstModel) => {
       // For research questions, also connect Alpha Vantage's MCP server so Claude can
       // pull live quotes, fundamentals and indicators itself. Only attached when an AV
@@ -97,7 +100,7 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    logUsage(research ? "ask-finly:research" : "ask-finly:chat", data);
+    logUsage(research ? "ask-finly:research" : "ask-finly:chat", data, route);
 
     const joinText = (d: { content?: { text?: string }[] }) =>
       (d.content ?? []).map((b) => b.text ?? "").join("\n").trim();
@@ -112,21 +115,20 @@ Deno.serve(async (req) => {
         ]);
         const data2 = await resp2.json();
         if (!data2.error) {
-          logUsage("ask-finly:continuation", data2);  // a second billed call — must be counted
+          logUsage("ask-finly:continuation", data2, route);  // a second billed call — must be counted
           const more = joinText(data2);
           if (more) text = (text + " " + more).trim();
         }
       } catch (_e) { /* keep the partial text rather than failing the request */ }
     }
-    // guard: bare action JSON gets its fence back; "I have done X" with no block on a cheaper first model is redone on Sonnet
-    text = rewrap(text);
-    if (firstModel !== ASK_MODEL && claimsDoneWithoutBlock(text)) {
-      try {
-        const resp3 = await callAnthropic(false, [], ASK_MODEL);
-        const data3 = await resp3.json();
-        if (!data3.error) { logUsage("ask-finly:escalation", data3); const t3 = rewrap(joinText(data3)); if (t3) text = t3; }
-      } catch (_e) { /* keep the first reply */ }
-    }
+    // guard: bare action JSON gets its fence back; a cheap reply with a missing or broken block is redone on Sonnet
+    const done = await settle(text, firstModel !== ASK_MODEL, async () => {
+      const d3 = await (await callAnthropic(false, [], ASK_MODEL)).json();
+      if (d3.error) throw new Error("escalation failed");
+      logUsage("ask-finly:escalation", d3, "sonnet");
+      return joinText(d3);
+    });
+    text = done.text;
     if (!text) {
       // HTTP 200 like the gates: the client reads `error` from the body (supabase-js mangles non-2xx bodies)
       return new Response(JSON.stringify({ error: "Jade's reply came back empty. Please try again." }), {
