@@ -81,7 +81,7 @@ private val stationBlue = Color(0xFF2E6E8E)
 
 /**
  * Flow 01, story mode, as OnboardingFlow.swift: segmented bars, a chapter label over a big question, a page tint per chapter, two timed beats.
- * shortcut: no concierge or bank door (both need the cloud step); the building beat grows the money tree, not the login scenery.
+ * shortcut: no concierge (it needs Ask's onboarding prompt); the building beat grows the money tree, not the login scenery.
  */
 @Composable
 fun OnboardingScreen(app: JadeApp, onImport: () -> Unit, onDemo: () -> Unit) {
@@ -99,6 +99,7 @@ fun OnboardingScreen(app: JadeApp, onImport: () -> Unit, onDemo: () -> Unit) {
     var pickingDay by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     var byHand by remember { mutableStateOf(false) }
+    var byBank by remember { mutableStateOf(false) }   // a door is remembered; the rail opens once onboarding ends, since it needs the profile
     var beatDone by remember { mutableStateOf(false) }
     val fill = remember { Animatable(0f) }
     val cur = Money.symbol(Onboarding.countryDefaults[d.country]?.first)
@@ -134,6 +135,7 @@ fun OnboardingScreen(app: JadeApp, onImport: () -> Unit, onDemo: () -> Unit) {
         if (notify) NudgeScheduler.reschedule(context, db)
         app.addOnArrival = byHand
         app.finishOnboarding()
+        if (byBank) app.bank?.begin()
     }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { finish(true) }
     BackHandler(step != Step.welcome) { if (canBack) back() }   // past the profile write there is no way back, and leaving here would lose the setup trace
@@ -228,7 +230,8 @@ fun OnboardingScreen(app: JadeApp, onImport: () -> Unit, onDemo: () -> Unit) {
                         }
                         Step.connect -> {
                             Title(stringResource(R.string.ob_connect_title)); Lede(stringResource(R.string.ob_connect_body))
-                            Choice(stringResource(R.string.ob_door_hand), byHand, stringResource(R.string.ob_door_hand_d, stringResource(R.string.app_name))) { byHand = true; advance() }
+                            Choice(stringResource(R.string.ob_door_bank), byBank, stringResource(R.string.ob_door_bank_d)) { byBank = true; byHand = false; advance() }
+                            Choice(stringResource(R.string.ob_door_hand), byHand, stringResource(R.string.ob_door_hand_d, stringResource(R.string.app_name))) { byHand = true; byBank = false; advance() }
                         }
                         Step.modules -> {
                             Title(stringResource(R.string.ob_mod_title)); Lede(stringResource(R.string.ob_mod_body))
@@ -283,7 +286,7 @@ fun OnboardingScreen(app: JadeApp, onImport: () -> Unit, onDemo: () -> Unit) {
                 else Button({
                     sync()
                     when (step) {
-                        Step.connect -> { byHand = false; advance() }
+                        Step.connect -> { byHand = false; byBank = false; advance() }
                         // the profile is written on leaving the modules, so First look shows the real budget; a failed write keeps the draft
                         Step.modules -> scope.launch {
                             failed = false

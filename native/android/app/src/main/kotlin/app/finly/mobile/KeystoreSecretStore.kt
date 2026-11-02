@@ -19,8 +19,8 @@ import javax.crypto.spec.GCMParameterSpec
  * open the store with no prompt. The app lock is the gate for display. Credential-encrypted storage means
  * neither file is readable until the first unlock since boot.
  */
-class KeystoreSecretStore(dir: File, private val alias: String = "app.finly.native.store") : SecretStore {
-    private val file = File(dir, "jade-secret.bin")
+class KeystoreSecretStore(dir: File, private val alias: String = "app.finly.native.store", fileName: String = "jade-secret.bin") : SecretStore {
+    private val file = File(dir, fileName)
     private val keystore get() = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
 
     override fun read(): String? {

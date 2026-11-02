@@ -29,9 +29,9 @@ internal fun jsNumber(e: JsonElement?): Double? = when (e) {
 }
 internal fun num(e: JsonElement?) = jsNumber(e) ?: 0.0
 private fun newId() = UUID.randomUUID().toString()
-private fun JadeDB.appendRow(table: String, row: JsonObject) = edit { o -> o[table] = JsonArray((o[table] as? JsonArray).orEmpty() + row) }
+internal fun JadeDB.appendRow(table: String, row: JsonObject) = edit { o -> o[table] = JsonArray((o[table] as? JsonArray).orEmpty() + row) }
 private fun JadeDB.dropRows(table: String, keep: (JsonObject) -> Boolean) = edit { o -> o[table] = JsonArray((o[table] as? JsonArray).orEmpty().filter { e -> (e as? JsonObject)?.let(keep) ?: true }) }
-private fun jnum(d: Double) = JsonPrimitive(d)
+internal fun jnum(d: Double) = JsonPrimitive(d)
 
 data class Upcoming(val id: String, val kind: String, val label: String, val amount: Double, val date: String, val note: String) { val isIn: Boolean get() = kind == "in" }
 
@@ -373,18 +373,29 @@ object Invest {
         }
     }
 
-    /** A holding's currency: its own marker is trusted, nothing else it stores. Then the exchange suffix, an unmarked row's stored currency, else USD; those last three are guesses. */
-    fun currency(h: Holding): Cur {
-        code(h.listingCurrency)?.let { return Cur(it, false) }
-        val s = h.symbol.uppercase(); val dot = s.lastIndexOf('.')
+    /** In order: the quote's; the market record's listing currency; `stored` (only when the row is marked as the listing's); the exchange suffix; `legacy`, an unmarked row's stored currency; else USD. The last three are guesses. */
+    fun currency(symbol: String, fund: Fundamentals?, quote: Quote?, stored: String?, legacy: String? = null): Cur {
+        code(quote?.currency)?.let { return Cur(it, false) }
+        if (fund != null) code(fund.listedCurrency ?: fund.currency)?.let { return Cur(it, false) }
+        code(stored)?.let { return Cur(it, false) }
+        val s = symbol.uppercase(); val dot = s.lastIndexOf('.')
         if (dot >= 0) venueCurrency[s.substring(dot + 1)]?.let { return Cur(it, true) }
-        if (h.listingCurrency == null) code(h.currency)?.let { return Cur(it, true) }
+        code(legacy)?.let { return Cur(it, true) }
         return Cur("USD", true)
     }
+    /** A holding's: its own marker is trusted, nothing else it stores is. */
+    fun currency(h: Holding, fund: Fundamentals? = null, quote: Quote? = null) = currency(h.symbol, fund, quote, h.listingCurrency, if (h.listingCurrency == null) h.currency else null)
+    /** The code to write to a row: only one learned from a quote or the market record, never a guess. */
+    fun learned(symbol: String, fund: Fundamentals?, quote: Quote?) = currency(symbol, fund, quote, null).takeIf { !it.guessed }?.code
+    /** Rows that should now be marked as the listing's. id to code. */
+    fun backfill(hs: List<Holding>, fund: Map<String, Fundamentals>, quotes: Map<String, Quote> = emptyMap()) = hs.filter { it.currencySrc != "listing" }.mapNotNull { h -> learned(h.symbol, fund[h.key], quotes[h.key])?.let { h.id to it } }.toMap()
+    fun isPence(c: String?) = c == "GBp" || c == "GBX" || c == "GBx"
+    fun pounds(c: String?) = if (isPence(c)) "GBP" else c
 
-    class Ctx(profileCurrency: String?, val live: Map<String, Double>? = null) {
+    class Ctx(profileCurrency: String?, val live: Map<String, Double>? = null, val fund: Map<String, Fundamentals> = emptyMap(), val quotes: Map<String, Quote> = emptyMap()) {
         val base: String = (profileCurrency?.takeIf { it.isNotEmpty() } ?: "EUR").uppercase()
-        fun convert(amt: Double, h: Holding) = FX.convert(amt, currency(h).code, base, live)
+        fun cur(h: Holding) = currency(h, fund[h.key], quotes[h.key])
+        fun convert(amt: Double, h: Holding) = FX.convert(amt, cur(h).code, base, live)
     }
 
     /** `excluded`: holdings with no rate to the base, left out of every figure. `mixed`: the P/L then excludes currency moves. */
@@ -395,7 +406,7 @@ object Invest {
     fun totals(hs: List<Holding>, x: Ctx): BaseTotals {
         var v = 0.0; var cost = 0.0; var ex = 0; val codes = sortedSetOf<String>(); var mixed = false
         for (h in hs) {
-            val c = currency(h); val k = Portfolio.calc(h)
+            val c = x.cur(h); val k = Portfolio.calc(h)
             if (c.code != x.base) mixed = true
             val a = x.convert(k.value, h); val b = x.convert(k.cost, h)
             if (a == null || b == null) { ex += 1; codes.add(c.code); continue }
@@ -405,7 +416,12 @@ object Invest {
     }
 
     /** "€95.00"; a guess or a shared symbol away from the base reads "95.00 USD?". */
-    fun money(v: Double, c: Cur, digits: Int = 2): String = if (c.guessed) Money.text(v, "", digits) + " ${c.code}?" else Money.text(v, Money.symbol(c.code), digits)
+    fun money(v: Double, c: Cur, digits: Int = 2, base: String? = null): String = if (c.guessed || ambiguous(c, base)) Money.text(v, "", digits) + " " + label(c) else Money.text(v, Money.symbol(c.code), digits)
+    fun label(c: Cur) = c.code + if (c.guessed) "?" else ""
+    private val shared = listOf("USD", "CAD", "AUD", "SEK", "DKK", "NOK", "ISK")
+    /** "$" could be USD, CAD or AUD: away from the base it is shown as the code. */
+    fun ambiguous(c: Cur, base: String?) = base != null && c.code != base.uppercase() && c.code in shared
+    fun axis(v: Double, c: Cur, base: String? = null) = if (c.guessed || ambiguous(c, base)) JSNumber.string(v) else Money.symbol(c.code) + JSNumber.string(v)
 }
 
 object Portfolio {

@@ -32,14 +32,15 @@ class SetupStore(ctx: Context) {
     fun clear() = p.edit { clear() }
 }
 
-/** The rails this phone has today, each with its state on the right. shortcut: bank and receipt rails arrive with the cloud step. */
+/** The rails this phone has today, each with its state on the right. shortcut: the receipt rail arrives with the cloud step. */
 @Composable
-fun SetupChecklist(db: JadeDB, onManual: () -> Unit, onStatement: () -> Unit, onClose: () -> Unit) {
+fun SetupChecklist(db: JadeDB, onBank: (() -> Unit)?, onManual: () -> Unit, onStatement: () -> Unit, onClose: () -> Unit) {
     val manual = db.transactions.count { it.source == "manual" }
     val imported = db.transactions.count { it.source == "import" }
     AlertDialog(onDismissRequest = onClose, title = { Text(stringResource(R.string.sc_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                if (onBank != null) Rail(stringResource(R.string.sc_bank), stringResource(R.string.sc_bank_d), if (db.bankConnections.isNotEmpty()) stringResource(R.string.sc_bank_n, db.bankConnections.size) else stringResource(R.string.sc_not_started), onBank)
                 Rail(stringResource(R.string.sc_statement), stringResource(R.string.sc_statement_d), if (imported > 0) stringResource(R.string.sc_imported, imported) else stringResource(R.string.sc_not_started), onStatement)
                 Rail(stringResource(R.string.sc_hand), stringResource(R.string.sc_hand_d), if (manual > 0) stringResource(R.string.sc_added, manual) else stringResource(R.string.sc_not_started), onManual)
                 Text(stringResource(R.string.sc_foot), style = jade(12.5f), color = Jade.colors.ink3)

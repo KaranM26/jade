@@ -125,6 +125,8 @@ public enum Portfolio {
         public var currency, listedCurrency, viaSymbol: String?
         /// The price's currency was pence (GBp/GBX), so its history is in pence too.
         public var pence = false
+        /// Set by the server when it sends an expired record because a refresh failed: when the record was saved.
+        public var staleAsOf: String?
         public init(type: String, sector: String? = nil, name: String? = nil) { self.type = type; self.sector = sector; self.name = name }
         public init(json: Any?) {
             guard let o = json as? [String: Any] else { self.init(type: "unknown"); return }
@@ -136,10 +138,15 @@ public enum Portfolio {
             profitMargin = n("profitMargin"); beta = n("beta"); wk52hi = n("wk52hi"); wk52lo = n("wk52lo")
             industry = s("industry"); description = s("description")
             pence = Invest.isPence(s("listedCurrency") ?? s("currency"))
-            currency = Invest.pounds(s("currency")); listedCurrency = Invest.pounds(s("listedCurrency")); viaSymbol = s("viaSymbol")
+            currency = Invest.pounds(s("currency")); listedCurrency = Invest.pounds(s("listedCurrency")); viaSymbol = s("viaSymbol"); staleAsOf = s("stale_as_of")
         }
         public var isFundLike: Bool { type == "etf" || type == "fund" }
         public var hasStats: Bool { type == "equity" }
+        /// A saved 52-week range can be older than today's prices: a close this app has seen stretches it, so the price is never outside its own range.
+        public func widened(_ seen: [Double]) -> Fundamentals {
+            guard let lo = wk52lo, let hi = wk52hi, let a = seen.min(), let b = seen.max() else { return self }
+            var f = self; f.wk52lo = min(lo, a); f.wk52hi = max(hi, b); return f
+        }
     }
 
     /// One daily close from `market` history.

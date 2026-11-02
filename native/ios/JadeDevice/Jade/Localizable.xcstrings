@@ -8473,6 +8473,16 @@
         }
       }
     },
+    "One symbol": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Sonderzeichen"
+          }
+        }
+      }
+    },
     "One reminder, 48 hours after you defer. Never again after that.": {
       "localizations": {
         "de": {
@@ -8600,6 +8610,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Andere Ersparnisse"
+          }
+        }
+      }
+    },
+    "Company figures from %@. They update when our data provider allows.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unternehmenszahlen vom %@. Sie werden aktualisiert, sobald unser Datenanbieter es zulässt."
+          }
+        }
+      }
+    },
+    "Key stats aren’t available right now. The price chart above is live. Open this again later.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kennzahlen sind gerade nicht verfügbar. Der Kurschart oben ist aktuell. Öffne das später noch einmal."
           }
         }
       }

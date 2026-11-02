@@ -172,6 +172,7 @@ public actor CloudClient {
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.httpBody = try JSONSerialization.data(withJSONObject: ["email": email, "password": password, "data": ["display_name": name]])
         let (data, http) = try await send(req)
+        if http.statusCode == 422 { throw CloudError.auth(authErrorMessage(data)) }   // the server's own reason: weak password, address already registered
         if (200..<300).contains(http.statusCode),
            (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["access_token"] == nil { return nil }
         let s = try decodeSession(data: data, http: http)
@@ -368,13 +369,16 @@ public actor CloudClient {
     }
 }
 
-/// index.html's `PW_RULES`: the four ticks under the password field on sign-up.
+/// index.html's `PW_RULES`, plus the symbol Supabase Auth also requires (its error names exactly
+/// this set; index.html lacks it): the ticks under the password field on sign-up.
 public enum PasswordRules {
+    private static let symbols = "!@#$%^&*()_+-=[]{};\\':\"|<>?,./`~"
     public static let all: [(label: String, test: @Sendable (String) -> Bool)] = [
         (String(localized: "At least 8 characters"), { $0.utf16.count >= 8 }),   // JS length counts UTF-16 units
         (String(localized: "One capital letter"), { $0.range(of: "[A-Z]", options: .regularExpression) != nil }),
         (String(localized: "One lowercase letter"), { $0.range(of: "[a-z]", options: .regularExpression) != nil }),
         (String(localized: "One number"), { $0.range(of: "[0-9]", options: .regularExpression) != nil }),
+        (String(localized: "One symbol"), { $0.contains(where: symbols.contains) }),
     ]
     public static func ok(_ p: String) -> Bool { all.allSatisfy { $0.test(p) } }
 }

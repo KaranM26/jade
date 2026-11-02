@@ -24,6 +24,10 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
+import jade.core.holderName
+import jade.core.StatementReader
+import jade.core.CloudError
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -139,24 +143,70 @@ fun StatementImportDialog(app: JadeApp, db: JadeDB, today: CalendarDay, onClose:
     var preview by remember { mutableStateOf<StatementImport.Preview?>(null) }
     var failed by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        busy = true; failed = false
+    var signsKnown by remember { mutableStateOf(false) }
+    var note by remember { mutableStateOf<String?>(null) }
+    /** PDFs chosen and held until the account and the name model are there. A finished download never sends them by itself. */
+    var waiting by remember { mutableStateOf<List<ByteArray>?>(null) }
+    val appName = stringResource(R.string.app_name)
+    val names = app.ask?.names
+
+    fun readDocs(docs: List<ByteArray>) {
+        if (!app.signedIn || names?.state != NameModel.State.ready) { waiting = docs; return }
+        waiting = null; busy = true; failed = false; note = context.getString(R.string.st_reading); rows = null; cols = null; preview = null
         scope.launch {
-            val r = withContext(Dispatchers.Default) {
-                try {
-                    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readNBytes(MAX_FILE + 1) }?.takeIf { it.size <= MAX_FILE } ?: return@withContext null
-                    // a zip is an Excel file, whatever it is called
-                    if (bytes.size > 2 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte()) XLSX.rows(bytes) else StatementImport.csv(StatementImport.decode(bytes))
-                } catch (_: Exception) { null }
-            }
+            try {
+                val tagger = names.tagger()
+                val holder = db.holderName.orEmpty()
+                var removed = 0
+                val texts = withContext(Dispatchers.Default) { docs.map { if (PdfText.isPdf(it)) PdfText.read(context, it) else PdfText.image(it) } }.mapNotNull { r ->
+                    when (r) {
+                        is PdfText.Result.Text -> withContext(Dispatchers.Default) { StatementImport.redact(r.text, holder) }.let { removed += it.total; it.text }
+                        PdfText.Result.Empty -> throw CloudError.Server(context.getString(R.string.st_no_text))
+                        PdfText.Result.Locked -> throw CloudError.Server(context.getString(R.string.st_locked))
+                        PdfText.Result.Unreadable -> throw CloudError.Server(context.getString(R.string.st_pdf_bad))
+                    }
+                }
+                note = context.resources.getQuantityString(R.plurals.st_removed, removed, removed)
+                val parsed = withContext(Dispatchers.IO) { StatementReader.parse(texts, db.profile?.country, app.cloud, db, tagger::persons, today) }
+                signsKnown = true; note = null; rows = parsed; cols = StatementImport.Columns(0, 1, 2)
+            } catch (e: CloudError.Gate) {
+                note = context.getString(if (e.denial.reason == "upgrade") R.string.st_free_used else R.string.st_limit); failed = false
+            } catch (e: CloudError.NotSignedIn) { waiting = docs; note = null
+            } catch (e: CloudError) { note = context.getString(R.string.st_could_not, jade.core.BankRail.message(e, appName))
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e
+            } catch (_: Exception) { note = context.getString(R.string.as_names_failed) }
             busy = false
-            if (r.isNullOrEmpty()) { failed = true; rows = null; cols = null; preview = null } else { rows = r; cols = withContext(Dispatchers.Default) { StatementImport.detect(r) } }
         }
     }
-    LaunchedEffect(rows, cols) {
+
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris: List<Uri> ->
+        if (uris.isEmpty()) return@rememberLauncherForActivityResult
+        busy = true; failed = false; note = null; waiting = null
+        scope.launch {
+            val files = withContext(Dispatchers.Default) { uris.map { uri -> try { context.contentResolver.getType(uri) to context.contentResolver.openInputStream(uri)?.use { it.readNBytes(MAX_FILE + 1) }?.takeIf { it.size <= MAX_FILE } } catch (_: Exception) { null to null } } }
+            busy = false
+            val pdfs = files.mapNotNull { f -> f.second?.takeIf { PdfText.isPdf(it) || PdfText.isImage(it, f.first) } }
+            when {
+                pdfs.isNotEmpty() -> readDocs(pdfs)
+                files.size > 1 -> { note = context.getString(R.string.st_one_sheet); rows = null; cols = null; preview = null }
+                else -> {
+                    val bytes = files[0].second
+                    val r = withContext(Dispatchers.Default) {
+                        try {
+                            if (bytes == null) null
+                            // a zip is an Excel file, whatever it is called
+                            else if (bytes.size > 2 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte()) XLSX.rows(bytes) else StatementImport.csv(StatementImport.decode(bytes))
+                        } catch (_: Exception) { null }
+                    }
+                    signsKnown = false
+                    if (r.isNullOrEmpty()) { failed = true; rows = null; cols = null; preview = null } else { rows = r; cols = withContext(Dispatchers.Default) { StatementImport.detect(r) } }
+                }
+            }
+        }
+    }
+    LaunchedEffect(rows, cols, signsKnown) {
         val r = rows; val k = cols
-        preview = if (r != null && k != null) withContext(Dispatchers.Default) { StatementImport.preview(r, k, db = db, today = today) } else null
+        preview = if (r != null && k != null) withContext(Dispatchers.Default) { StatementImport.preview(r, k, signsKnown = signsKnown, db = db, today = today) } else null
     }
     val p = preview
     val n = p?.rows?.count { it.included } ?: 0
@@ -165,9 +215,23 @@ fun StatementImportDialog(app: JadeApp, db: JadeDB, today: CalendarDay, onClose:
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (p == null) Text(stringResource(R.string.st_body), style = jade(13f), color = c.ink2)
                 if (failed) Text(stringResource(R.string.st_unreadable), style = jade(13f, FontWeight.SemiBold), color = c.negative)
+                note?.let { Text(it, style = jade(13f), color = c.ink2) }
+                if (busy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = c.accent)
+                waiting?.let { docs ->
+                    when {
+                        !app.signedIn -> { Text(stringResource(R.string.st_sign_in, appName), style = jade(13f), color = c.ink2); AccountSection(app) }
+                        names?.state == NameModel.State.downloading -> { Text(stringResource(R.string.nm_progress, (names.progress * 100).toInt()), style = jade(13f), color = c.ink3); LinearProgressIndicator({ names.progress }, Modifier.fillMaxWidth(), color = c.accent) }
+                        names?.state != NameModel.State.ready -> {
+                            Text(stringResource(R.string.nm_body, appName), style = jade(13f), color = c.ink2)
+                            if (names?.state == NameModel.State.failed) Text(stringResource(R.string.nm_failed), style = jade(13f), color = c.negative)
+                            OutlinedButton({ names?.download() }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.nm_download)) }
+                        }
+                        else -> OutlinedButton({ readDocs(docs) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.st_read_now)) }
+                    }
+                }
                 OutlinedButton({ picker.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth(), enabled = !busy) { Text(stringResource(if (rows == null) R.string.st_choose else R.string.st_another)) }
                 val k = cols; val r = rows
-                if (k != null && r != null) {
+                if (k != null && r != null && !signsKnown) {
                     Text(stringResource(if (k.amount == null && k.moneyOut == null && k.moneyIn == null) R.string.st_need_amount else if (k.detected) R.string.st_detected else R.string.st_columns), style = jade(12f), color = c.ink3)
                     val head = r.getOrNull(k.header.coerceAtLeast(0)) ?: emptyList()
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -203,7 +267,7 @@ fun StatementImportDialog(app: JadeApp, db: JadeDB, today: CalendarDay, onClose:
         confirmButton = {
             TextButton({
                 val pv = p ?: return@TextButton
-                scope.launch { app.commit(withContext(Dispatchers.Default) { StatementImport.commit(pv, db, today).first }); onClose() }
+                val background = app.backgroundScope; scope.launch { app.commit(withContext(Dispatchers.Default) { StatementImport.commit(pv, db, today).first }); background.launch { app.autoCategorize() }; onClose() }
             }, enabled = n > 0) { Text(stringResource(R.string.st_import, n)) }
         },
         dismissButton = { TextButton(onClose) { Text(stringResource(R.string.cancel)) } })

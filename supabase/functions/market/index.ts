@@ -81,7 +81,7 @@ const TTL = { history: 20 * 3600_000, fundamentals: 7 * 86400_000, news: 6 * 360
 type Db = any;
 
 // pull the fresh cached rows for these symbols/kind; returns { SYM: data }
-async function readCache(db: Db, kind: string, symbols: string[]): Promise<Record<string, unknown>> {
+async function readCache(db: Db, kind: string, symbols: string[], expired?: Record<string, unknown>): Promise<Record<string, unknown>> {
   const out: Record<string, unknown> = {};
   const { data } = await db.from("market_cache").select("symbol,data,updated_at").eq("kind", kind).in("symbol", symbols);
   const ttl = TTL[kind as keyof typeof TTL];
@@ -92,6 +92,7 @@ async function readCache(db: Db, kind: string, symbols: string[]): Promise<Recor
     // out their 7-day TTL.
     if (r.data == null) continue;
     if (Date.now() - new Date(r.updated_at).getTime() < ttl) out[r.symbol] = r.data;
+    else if (expired) expired[r.symbol] = { ...r.data, stale_as_of: r.updated_at };   // the apps say how old it is
   }
   return out;
 }
@@ -392,7 +393,12 @@ async function fetchOverview(sym: string, key: string): Promise<Record<string, s
     if (!r.ok) return undefined; // transient HTTP error
     const o = await r.json() as Record<string, string>;
     // AV signals rate limit / problems via these keys (with no Symbol) — treat as transient
-    if (!o || o.Information || o.Note || o["Error Message"]) return undefined;
+    if (!o || o.Information || o.Note || o["Error Message"]) {
+      // a category only: Alpha Vantage's limit message can quote the API key
+      const why = String(o?.Information ?? o?.Note ?? o?.["Error Message"] ?? "");
+      console.warn("alphavantage overview refused:", /per day|daily/i.test(why) ? "daily_limit" : /per (second|minute)|sparingly|frequency|rate limit/i.test(why) ? "rate_limit" : /premium/i.test(why) ? "premium" : /invalid/i.test(why) ? "invalid" : "other");   // limits first: their messages also mention premium plans
+      return undefined;
+    }
     return o.Symbol ? o : null;
   } catch (_e) { return undefined; } // network/parse error → transient, don't cache
 }
@@ -461,7 +467,8 @@ Deno.serve(async (req) => {
     if (op === "fundamentals" && !key) return json({ error: "Market data service not configured" }, 503);
 
     // 1) serve everything fresh from the shared cache first
-    const cached = await readCache(db, op, symbols);
+    const expired: Record<string, unknown> = {};
+    const cached = await readCache(db, op, symbols, op === "fundamentals" ? expired : undefined);
     const missing = symbols.filter((s) => !(s in cached));
 
     // 2) fetch only the cache-misses, then persist them for the next caller
@@ -490,7 +497,13 @@ Deno.serve(async (req) => {
         // here was the second half of the ETF bug: the client stored that null and
         // rendered a rate-limited stock as a fund for the rest of the session.
         // Omitting the symbol is what tells it to try again.
-        if (data === undefined || data === null) continue;
+        if (data === undefined || data === null) {
+          // Company figures barely move, and Alpha Vantage's free tier often says no: an
+          // expired record beats a blank sheet. Not re-cached, so the next ask tries again.
+          // Fundamentals only: an old chart or old headlines would be wrong, not just dated.
+          if (expired[sym] !== undefined) cached[sym] = expired[sym];
+          continue;
+        }
         cached[sym] = data;
         await writeCache(db, op, sym, data);
       }

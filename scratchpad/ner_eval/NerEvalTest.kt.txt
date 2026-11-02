@@ -1,0 +1,113 @@
+package app.finly.mobile
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import jade.core.Budget
+import jade.core.JadeDB
+import jade.core.Mask
+import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import org.junit.Assume.assumeTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.tensorflow.lite.DataType
+import org.tensorflow.lite.Interpreter
+
+/** Throwaway evaluation of the on-device name model. Run by hand with `am instrument`, never connectedAndroidTest: that uninstalls the app. */
+@RunWith(AndroidJUnit4::class)
+class NerEvalTest {
+    private class Ner(dir: File) {
+        val vocab = File(dir, "vocab.txt").readLines().withIndex().associate { it.value to it.index }
+        val it = Interpreter(File(dir, "ner.tflite"), Interpreter.Options().setNumThreads(4))
+        val desc = buildString { for (i in 0 until it.inputTensorCount) it.getInputTensor(i).let { t -> append("in$i ${t.name()} ${t.shape().toList()} ${t.dataType()}; ") }; it.getOutputTensor(0).let { t -> append("out ${t.name()} ${t.shape().toList()} ${t.dataType()}") } }
+        private fun basic(s: String) = Regex("""\p{L}[\p{L}\p{M}]*|\p{N}+|[^\s\p{L}\p{N}]""").findAll(s).map { it.value }.toList()
+        private fun pieces(w: String): List<Int> {
+            val out = arrayListOf<Int>(); var a = 0
+            while (a < w.length) {
+                var b = w.length; var hit: Int? = null
+                while (b > a) { val p = (if (a > 0) "##" else "") + w.substring(a, b); hit = vocab[p]; if (hit != null) break; b-- }
+                if (hit == null) return listOf(vocab["[UNK]"]!!)
+                out.add(hit); a = b
+            }
+            return out
+        }
+        /** Words tagged PER in the first 512 tokens; a word counts when its first piece does, adjacent ones join. */
+        fun persons(text: String): List<String> {
+            val words = basic(text); val ids = arrayListOf(vocab["[CLS]"]!!); val first = arrayListOf<Int>()
+            for (w in words) { first.add(ids.size); ids.addAll(pieces(w)) }
+            ids.add(vocab["[SEP]"]!!)
+            val shapes = (0 until it.inputTensorCount).map { i -> it.getInputTensor(i).shape()[1] }
+            val n = if (shapes[0] > 1 && it.getInputTensor(0).shapeSignature()[1] != -1) shapes[0] else ids.size
+            val len = minOf(ids.size, n)
+            val inputs = Array<Any>(it.inputTensorCount) { i ->
+                val t = it.getInputTensor(i)
+                if (t.shapeSignature()[1] == -1) it.resizeInput(i, intArrayOf(1, n))
+                val mask = "mask" in t.name().lowercase()
+                val bb = ByteBuffer.allocateDirect(n * if (t.dataType() == DataType.INT64) 8 else 4).order(ByteOrder.nativeOrder())
+                for (k in 0 until n) { val v = if (mask) (if (k < len) 1 else 0) else (if (k < len) ids[k] else 0)
+                    if (t.dataType() == DataType.INT64) bb.putLong(v.toLong()) else bb.putInt(v) }
+                bb.rewind(); bb
+            }
+            it.allocateTensors()
+            val o = it.getOutputTensor(0).shape()
+            val out = Array(1) { Array(o[1]) { FloatArray(o[2]) } }
+            it.runForMultipleInputsOutputs(inputs, mapOf(0 to out))
+            val spans = arrayListOf<String>(); var cur = arrayListOf<String>()
+            words.forEachIndexed { i, w ->
+                val at = first[i]
+                val lab = if (at < len) out[0][at].indices.maxByOrNull { l -> out[0][at][l] }!! else 0
+                if (lab == 3 || lab == 4) cur.add(w) else if (cur.isNotEmpty()) { spans.add(cur.joinToString(" ")); cur = arrayListOf() }
+            }
+            if (cur.isNotEmpty()) spans.add(cur.joinToString(" "))
+            return spans
+        }
+    }
+    private val lead = setOf("miete","an","von","zahlung","überweisung","ueberweisung","gutschrift","lastschrift","dauerauftrag","rückzahlung","herr","frau","dr","familie","to","from","oma","opa","kaution","taschengeld","owes","schulde","mit")
+    /** The narrow rules: capitalised words right after a payment word or a title, unless known as a merchant word. */
+    private fun narrow(s: String): List<String> {
+        val w = Regex("""\p{L}[\p{L}'’-]*""").findAll(s).map { it.value }.toList(); val out = arrayListOf<String>(); var i = 0
+        val stop = setOf("der","die","das","den","dem","und","noch","the","a","my","meine","oktober","euro","vermieter","eur","sepa")
+        while (i < w.size) { if (w[i].lowercase() in lead) { var j = i + 1; val sp = arrayListOf<String>()
+                while (j < w.size && j <= i + 3 && w[j][0].isUpperCase() && w[j].lowercase() !in stop && w[j].lowercase() !in lead) { sp.add(w[j]); j++ }
+                if (sp.isNotEmpty()) out.add(sp.joinToString(" ")) }
+            i++ }
+        return out + Mask.listedNames(s)
+    }
+    private fun arr(x: List<String>) = JsonArray(x.map { JsonPrimitive(it) })
+
+    @Test fun evaluate() {
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        val dir = ctx.getExternalFilesDir("ner")!!; assumeTrue(File(dir, "ner.tflite").exists())
+        val t0 = System.nanoTime(); val ner = Ner(dir); val loadMs = (System.nanoTime() - t0) / 1_000_000
+        val all = listOf("lines.json", "lines2.json").map { Json.parseToJsonElement(File(dir, it).readText()).jsonObject }
+        val cache = hashMapOf<String, List<String>>(); val times = arrayListOf<Long>()
+        fun model(s: String) = cache.getOrPut(s) { val a = System.nanoTime(); ner.persons(s).also { times.add((System.nanoTime() - a) / 1_000_000) } }
+        val texts = all.flatMap { lines -> lines["names"]!!.jsonArray.map { it.jsonObject["text"]!!.jsonPrimitive.content } + lines["clean"]!!.jsonArray.map { it.jsonPrimitive.content } }
+        // the model is cased: a line with no case signal is also read title-cased, and both answers count
+        fun recased(s: String) = if (s == s.uppercase() || s == s.lowercase()) Regex("""\p{L}+""").replace(s) { m -> m.value.lowercase().replaceFirstChar { c -> c.uppercase() } } else s
+        fun modelN(s: String) = (model(s) + (recased(s).takeIf { it != s }?.let { model(it) } ?: emptyList())).distinct()
+        val rows = JsonArray(texts.map { s -> buildJsonObject { put("text", s); put("model", arr(model(s))); put("modelN", arr(modelN(s))); put("list", arr(Mask.listedNames(s))); put("narrow", arr(narrow(s))) } })
+        // the fixture: names Apple's tagger found that the list does not
+        val inputs = Json.parseToJsonElement(File(dir, "mask_inputs.json").readText()).jsonArray; val swift = Json.parseToJsonElement(File(dir, "mask_swift.json").readText()).jsonArray
+        val fixture = arrayListOf<kotlinx.serialization.json.JsonElement>()
+        inputs.zip(swift).forEach { (c, w) ->
+            val cx = c.jsonObject; val db = JadeDB.of(cx["store"]!!.toString().toByteArray())
+            val free = (cx["extra"]!!.jsonArray.map { it.jsonPrimitive.content } + (db.profile?.let { Budget.of(it).fixedExpenses.map { f -> f.label } } ?: emptyList()) + cx["senders"]!!.jsonArray.map { it.jsonPrimitive.content } + cx["texts"]!!.jsonArray.map { it.jsonPrimitive.content })
+            val whole = free.joinToString("\n")
+            val only = w.jsonObject["names"]!!.jsonArray.map { it.jsonPrimitive.content } - Mask.listedNames(whole).toSet()
+            if (only.isNotEmpty()) fixture.add(buildJsonObject { put("tagger", arr(only)); put("model", arr(free.flatMap { model(it) })); put("narrow", arr(free.flatMap { narrow(it) })) })
+        }
+        val sorted = times.sorted()
+        val out = buildJsonObject { put("desc", ner.desc); put("loadMs", loadMs); put("n", times.size); put("medianMs", sorted[sorted.size / 2]); put("p95Ms", sorted[sorted.size * 95 / 100]); put("maxMs", sorted.last()); put("heapMb", (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) / 1_000_000); put("rows", rows); put("fixture", JsonArray(fixture)) }
+        File(dir, "results.json").writeText(out.toString())
+    }
+}

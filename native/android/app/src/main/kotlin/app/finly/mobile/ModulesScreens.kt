@@ -1,5 +1,15 @@
 package app.finly.mobile
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import jade.core.settingHoldingCurrencies
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -276,37 +286,53 @@ private fun ShopPage(app: JadeApp, db: JadeDB, today: CalendarDay) {
 
 @Composable
 private fun PortfolioPage(app: JadeApp, db: JadeDB, today: CalendarDay) {
-    val c = Jade.colors
-    val hs = db.holdings; val x = remember(db) { Invest.Ctx(db.profile?.currency) }; val t = remember(db) { Invest.totals(hs, x) }
+    val c = Jade.colors; val m = app.market; val ctx = LocalContext.current; val scope = rememberCoroutineScope()
+    val hs = db.holdings; val x = Invest.Ctx(db.profile?.currency, null, m.fund, m.quotes); val t = Invest.totals(hs, x)
     val base = Invest.Cur(x.base, false)
-    var adding by remember { mutableStateOf(false) }; var sym by remember { mutableStateOf("") }; var qty by remember { mutableStateOf("") }; var buy by remember { mutableStateOf("") }; var now by remember { mutableStateOf("") }; var date by remember { mutableStateOf("") }; var err by remember { mutableStateOf<Int?>(null) }
+    var adding by remember { mutableStateOf(false) }; var sym by remember { mutableStateOf("") }; var nameIn by remember { mutableStateOf("") }; var picked by remember { mutableStateOf<String?>(null) }; var qty by remember { mutableStateOf("") }; var buy by remember { mutableStateOf("") }; var now by remember { mutableStateOf("") }; var date by remember { mutableStateOf("") }; var err by remember { mutableStateOf<Int?>(null) }
+    var refreshing by remember { mutableStateOf(false) }; var note by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(hs.map { it.key }) { m.ensure(hs.map { it.symbol }); m.backfill() }
     H(stringResource(R.string.pf_title))
     CardBox {
         Muted(stringResource(R.string.pf_value))
         Big(Invest.money(t.value, base))
-        if (t.cost > 0) Text((if (t.pl >= 0) "+" else "") + Invest.money(t.pl, base) + " · " + (if (t.plp >= 0) "+" else "−") + Money.num(abs(t.plp), 1) + "%", style = jade(14f, FontWeight.SemiBold, tabular = true), color = if (t.pl >= 0) c.positive else c.negative)
+        if (t.cost > 0) Text((if (t.pl >= 0) "+" else "") + Invest.money(t.pl, base) + " · " + (if (t.plp >= 0) "+" else "−") + Money.num(abs(t.plp), 1) + "%", style = jade(14f, FontWeight.SemiBold), color = if (t.pl >= 0) c.positive else c.negative)
         if (t.excluded > 0) Text(stringResource(R.string.pf_excluded, t.excluded, t.excludedCodes.joinToString(", ")), style = jade(12.5f), color = c.warn)
         if (t.mixed) Muted(stringResource(R.string.pf_mixed, x.base))
-        Muted(stringResource(R.string.pf_live))
+        if (!m.enabled) Muted(stringResource(R.string.pf_live))
     }
-    OutlinedButton({ adding = true; sym = ""; qty = ""; buy = ""; now = ""; date = ""; err = null }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.pf_add)) }
+    if (m.enabled && hs.isNotEmpty()) {
+        TextButton({ refreshing = true; note = null; scope.launch { note = m.refreshHoldings(ctx); refreshing = false } }, enabled = !refreshing) { Text(stringResource(if (refreshing) R.string.mk_refreshing else R.string.mk_refresh)) }
+        note?.let { Text(it, style = jade(12.5f), color = c.warn) }
+    }
+    jade.core.MarketPortfolio.series(hs, m.series, today, x)?.let { (_, vals) -> CardBox { Muted(stringResource(R.string.mk_value_time)); LineChart(vals, vals.last() >= t.cost) } }
+    jade.core.MarketPortfolio.returnBars(hs, x)?.let { CardBox { Muted(stringResource(R.string.mk_returns)); ReturnBars(it) } }
+    if (m.fund.isNotEmpty()) jade.core.MarketPortfolio.sectorSplit(hs, m.fund, x).takeIf { it.classified > 0 }?.let { CardBox { Muted(stringResource(R.string.mk_sectors)); SectorSplit(it) } }
+    OutlinedButton({ adding = true; sym = ""; nameIn = ""; picked = null; qty = ""; buy = ""; now = ""; date = ""; err = null }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.pf_add)) }
     CardBox {
         if (hs.isEmpty()) Muted(stringResource(R.string.pf_none))
         for (h in hs) {
-            val k = Portfolio.calc(h); val cu = Invest.currency(h)
+            val k = Portfolio.calc(h); val cu = x.cur(h)
             val held = Portfolio.heldLabel(Portfolio.daysHeld(h, today))
-            Row2(h.key, Invest.money(k.value, cu), (if (k.pl >= 0) "+" else "−") + Money.num(abs(k.plp), 1) + "%" + if (held.isNotEmpty()) " · " + stringResource(R.string.pf_held, held) else "")
+            Box(Modifier.fillMaxWidth().clickable { app.stock = h.key }) { Row2(h.key, Invest.money(k.value, cu, base = x.base), (if (k.pl >= 0) "+" else "−") + Money.num(abs(k.plp), 1) + "%" + if (held.isNotEmpty()) " · " + stringResource(R.string.pf_held, held) else "") }
             TextButton({ app.commit(db.deletingHoldings(listOf(h.id)).first) }) { Text(stringResource(R.string.delete), style = jade(12f), color = c.ink3) }
         }
     }
     if (adding) AddDialog(stringResource(R.string.pf_add), true, { adding = false }, {
         when (val d = Portfolio.draft(sym, "", qty, buy, now, date, date.isNotBlank(), today)) {
-            is Portfolio.DraftResult.Ok -> { app.commit(db.savingHolding(null, d, d.currentPrice ?: d.buyPrice).first); adding = false }
+            is Portfolio.DraftResult.Ok -> { adding = false
+                // a blank current price takes the latest quote, else the buy price. A public ticker only; a failure never blocks the save
+                scope.launch {
+                    val q = if (d.currentPrice == null && m.enabled) try { withContext(Dispatchers.IO) { m.api.quotes(listOf(d.symbol)) }[d.symbol]?.takeIf { it.price > 0 } } catch (_: Exception) { null } else null
+                    val cur = app.db ?: return@launch; val (next, id) = cur.savingHolding(null, d.copy(name = nameIn.trim().ifEmpty { d.name }), d.currentPrice ?: q?.price ?: d.buyPrice)
+                    if (q != null) m.quotes[d.symbol] = q
+                    app.commit(Invest.learned(d.symbol, m.fund[d.symbol], q)?.let { next.settingHoldingCurrencies(mapOf(id to it)) } ?: next)
+                } }
             Portfolio.DraftResult.Fill -> err = R.string.pf_fill
             Portfolio.DraftResult.Future -> err = R.string.pf_future
         }
     }) {
-        Field(sym, stringResource(R.string.pf_symbol)) { sym = it }; Field(qty, stringResource(R.string.pf_qty), true) { qty = it }; Field(buy, stringResource(R.string.pf_buy), true) { buy = it }
+        Field(sym, stringResource(R.string.pf_symbol)) { sym = it }; SymbolHits(app, sym, picked) { h -> sym = h.symbol; picked = h.symbol; nameIn = h.name }; Field(qty, stringResource(R.string.pf_qty), true) { qty = it }; Field(buy, stringResource(R.string.pf_buy), true) { buy = it }
         Field(now, stringResource(R.string.pf_now), true) { now = it }; Field(date, stringResource(R.string.pf_date)) { date = it }
         err?.let { Text(stringResource(it), style = jade(13f, FontWeight.SemiBold), color = c.negative) }
     }
@@ -314,19 +340,37 @@ private fun PortfolioPage(app: JadeApp, db: JadeDB, today: CalendarDay) {
 
 @Composable
 private fun WatchPage(app: JadeApp, db: JadeDB) {
-    val c = Jade.colors
+    val c = Jade.colors; val m = app.market; val ctx = LocalContext.current; val scope = rememberCoroutineScope()
     val items = db.watchlist
-    var adding by remember { mutableStateOf(false) }; var sym by remember { mutableStateOf("") }; var note by remember { mutableStateOf("") }
+    var adding by remember { mutableStateOf(false) }; var sym by remember { mutableStateOf("") }; var nameIn by remember { mutableStateOf("") }; var picked by remember { mutableStateOf<String?>(null) }; var note by remember { mutableStateOf("") }
+    var refreshing by remember { mutableStateOf(false) }; var said by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(items.map { it.symbol }) { m.ensure(items.map { it.symbol }) }
     H(stringResource(R.string.wl_title))
-    OutlinedButton({ adding = true; sym = ""; note = "" }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.wl_add)) }
+    OutlinedButton({ adding = true; sym = ""; nameIn = ""; picked = null; note = "" }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.wl_add)) }
+    if (m.enabled && items.isNotEmpty()) {
+        TextButton({ refreshing = true; said = null; scope.launch { said = m.refreshWatch(ctx); refreshing = false } }, enabled = !refreshing) { Text(stringResource(if (refreshing) R.string.mk_refreshing else R.string.mk_refresh)) }
+        said?.let { Text(it, style = jade(12.5f), color = c.warn) }
+    }
     CardBox {
         if (items.isEmpty()) Muted(stringResource(R.string.wl_none))
         for (w in items) {
-            Row2(w.symbol, "", w.note.ifEmpty { null })
+            val k = w.symbol.uppercase(); val q = m.quotes[k]; val s = m.series[k]
+            Row(Modifier.fillMaxWidth().clickable { app.stock = k }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text(w.symbol, style = jade(15f, FontWeight.SemiBold), color = c.ink)
+                    val sub = listOfNotNull(w.note.ifEmpty { null }, jade.core.MarketPortfolio.chip(k, m.fund)).joinToString(" · ")
+                    if (sub.isNotEmpty()) Text(sub, style = jade(12f), color = c.ink3, maxLines = 2)
+                }
+                if (s != null && s.size >= 2) LineChart(s.map { it.c }, jade.core.MarketPortfolio.sparkUp(s), Modifier.width(56.dp).height(24.dp), area = false)
+                if (q != null) Column(horizontalAlignment = Alignment.End) {
+                    Text(Invest.money(q.price, m.cur(k, null), base = db.profile?.currency), style = jade(14f, FontWeight.SemiBold, tabular = true), color = c.ink)
+                    q.changePct?.let { Text(jade.core.StockDetail.sPct(it), style = jade(12f, tabular = true), color = if (it >= 0) c.positive else c.negative) }
+                }
+            }
             TextButton({ app.commit(db.removingWatch(listOf(w.id)).first) }) { Text(stringResource(R.string.delete), style = jade(12f), color = c.ink3) }
         }
     }
-    if (adding) AddDialog(stringResource(R.string.wl_add), sym.isNotBlank(), { adding = false }, { db.savingWatch(sym, "", note)?.let { app.commit(it.first) }; adding = false }) {
-        Field(sym, stringResource(R.string.pf_symbol)) { sym = it }; Field(note, stringResource(R.string.wl_note)) { note = it }
+    if (adding) AddDialog(stringResource(R.string.wl_add), sym.isNotBlank(), { adding = false }, { db.savingWatch(sym, nameIn, note)?.let { app.commit(it.first) }; adding = false }) {
+        Field(sym, stringResource(R.string.pf_symbol)) { sym = it }; SymbolHits(app, sym, picked) { h -> sym = h.symbol; picked = h.symbol; nameIn = h.name }; Field(note, stringResource(R.string.wl_note)) { note = it }
     }
 }

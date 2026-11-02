@@ -56,7 +56,7 @@ struct StockDetailSheet: View {
                 } else if let s, !s.isEmpty {
                     Section { chart(s, up: hero.up, rc) }
                     readSection(s)
-                    statsSections(f)
+                    statsSections(f?.widened(s.map(\.c) + (hero.price.map { [$0] } ?? [])))
                 } else {
                     Section { Text("No market data available right now.").font(.jade(size: 12.5)).foregroundStyle(Jade.ink3).frame(maxWidth: .infinity) }
                 }
@@ -213,8 +213,11 @@ struct StockDetailSheet: View {
                 }
                 ForEach(cells.filter(\.wide), id: \.label) { statCell($0) }
             } header: { Text("Key stats") } footer: {
-                if let via = f.viaSymbol {
-                    Text("Company figures are from the \(via) listing, reported in \(f.currency ?? "USD"). The price and chart above are your own listing.")
+                VStack(alignment: .leading, spacing: 4) {
+                    if let at = f.staleAsOf { Text("Company figures from \(DayText.short(String(at.prefix(10)))). They update when our data provider allows.").foregroundStyle(Jade.warn) }
+                    if let via = f.viaSymbol {
+                        Text("Company figures are from the \(via) listing, reported in \(f.currency ?? "USD"). The price and chart above are your own listing.")
+                    }
                 }
             }
             if let d = f.description, !d.isEmpty {
@@ -222,7 +225,9 @@ struct StockDetailSheet: View {
             }
         } else {
             Section {
-                Text(f?.isFundLike == true
+                // no record at all means the server could not ask right now, and it asks again next time: not the same as "not published"
+                Text(f == nil ? String(localized: "Key stats aren’t available right now. The price chart above is live. Open this again later.")
+                     : f?.isFundLike == true
                      ? String(localized: "Fundamentals aren’t published for funds and ETFs, but the price chart above is live.")
                      : String(localized: "Our data provider doesn’t publish per-share fundamentals for this listing, which is common outside US exchanges. The price chart above is live."))
                     .font(.jade(size: 12)).foregroundStyle(Jade.ink3)

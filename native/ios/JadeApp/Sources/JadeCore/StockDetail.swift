@@ -177,7 +177,7 @@ public enum StockDetail {
         if let t = Self.trend(s), let d = try? JSONEncoder().encode(t), let o = try? JSONSerialization.jsonObject(with: d) { tr = o }
         var o: [String: Any] = ["symbol": sym.uppercased(), "name": name, "lang": L10n.language, "price": price, "change_3mo_pct": chg3, "trend": tr]
         o["currency"] = listing ?? f?.currency ?? fallbackCurrency   // native since 2026-10-27: the resolved listing code wins
-        o["fundamentals"] = f.map(fundJSON) ?? NSNull()
+        o["fundamentals"] = f.map { fundJSON($0.widened(s?.map(\.c) ?? [])) } ?? NSNull()
         let heads: [[String: String]]? = news.map { $0.prefix(8).map { ["title": $0.title, "date": $0.date, "source": $0.source] } }
         o["news"] = heads ?? NSNull()
         if let p = position { o["position"] = ["basis": p.basis, "month": p.month, "months_held": p.monthsHeld, "pct": p.pct] as [String: Any] }
