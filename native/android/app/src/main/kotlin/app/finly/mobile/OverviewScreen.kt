@@ -34,6 +34,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -126,7 +127,7 @@ fun OverviewScreen(app: JadeApp, db: JadeDB, onImport: () -> Unit, onSeeAll: () 
         } else {
             // The slot above the hero holds exactly one occupant: consent before staleness, because a lapsed consent is why the data went stale.
             val consent = model.consent
-            if (consent != null) ConsentBanner(consent) else if (model.freshness.state == Freshness.State.stale) StaleBanner(model.freshness, today, onImport)
+            if (consent != null) ConsentBanner(consent, if (app.isDemo) null else ({ app.bank?.begin() })) else if (model.freshness.state == Freshness.State.stale) StaleBanner(model.freshness, today, onImport)
             val proposal = model.reconcile
             if (consent == null && model.freshness.state != Freshness.State.stale) {
                 if (proposal != null) ReconcileCard(proposal, model.currency, today,
@@ -152,7 +153,8 @@ fun OverviewScreen(app: JadeApp, db: JadeDB, onImport: () -> Unit, onSeeAll: () 
         } } }
         TextButton({ editingCards = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.cards_customise), style = jade(13f, FontWeight.Medium), color = c.ink3) }
     }
-    if (checklist) SetupChecklist(db, { checklist = false; adding = AddKind.manual }, { checklist = false; adding = AddKind.statement }) { checklist = false }
+    LaunchedEffect(app.statementOnArrival) { if (app.statementOnArrival) { app.statementOnArrival = false; adding = AddKind.statement } }
+    if (checklist) SetupChecklist(db, if (app.isDemo) null else ({ checklist = false; app.bank?.begin() }), { checklist = false; adding = AddKind.manual }, { checklist = false; adding = AddKind.statement }) { checklist = false }
     when (adding) {
         AddKind.manual -> AddEntryDialog(app, db, today, link) { adding = null; app.prefill = null }
         AddKind.statement -> StatementImportDialog(app, db, today) { adding = null }
@@ -198,7 +200,7 @@ private fun StaleBanner(f: Freshness, today: CalendarDay, onAction: () -> Unit) 
 }
 
 @Composable
-private fun ConsentBanner(k: Consent) {
+private fun ConsentBanner(k: Consent, onRenew: (() -> Unit)?) {
     val c = Jade.colors
     val tint = if (k.state == Consent.State.expired) c.negative else c.warn
     val bank = k.bank ?: stringResource(R.string.your_bank)
@@ -210,6 +212,7 @@ private fun ConsentBanner(k: Consent) {
             k.days == 1 -> stringResource(R.string.consent_day)
             else -> stringResource(R.string.consent_days, k.days)
         }, style = jade(12.5f), color = c.ink2)
+        if (onRenew != null) TextButton(onRenew) { Text(stringResource(R.string.consent_renew), style = jade(13f, FontWeight.SemiBold), color = c.accent) }
     }
 }
 

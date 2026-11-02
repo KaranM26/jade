@@ -17,12 +17,14 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- It only ever pre-fills the add sheet. The bank's return will share this scheme. -->
+            <!-- add-expense only ever pre-fills the add sheet. bank-callback is acted on only while a connect from this phone is pending. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="com.karan.finly" android:host="add-expense" />
+                <data android:host="bank-callback" />
+                <data android:host="login-callback" />
             </intent-filter>
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>

@@ -1,0 +1,185 @@
+{
+"names": [
+{
+"text": "Bargeld von Stefan Hofer",
+"must": [
+"Stefan",
+"Hofer"
+]
+},
+{
+"text": "DAUERAUFTRAG WOHNUNG LEITNER MONIKA",
+"must": [
+"LEITNER",
+"MONIKA"
+]
+},
+{
+"text": "Geschenk für Jelena",
+"must": [
+"Jelena"
+]
+},
+{
+"text": "ÜBERWEISUNG FRAU AIGNER",
+"must": [
+"AIGNER"
+]
+},
+{
+"text": "Wer ist Thomas Egger?",
+"must": [
+"Thomas",
+"Egger"
+]
+},
+{
+"text": "Bezahlt von Nguyen Thi Lan",
+"must": [
+"Nguyen",
+"Thi",
+"Lan"
+]
+},
+{
+"text": "Rückzahlung Kredit Mehmet Öztürk",
+"must": [
+"Mehmet",
+"Öztürk"
+]
+},
+{
+"text": "Reinigung Haider",
+"must": [
+"Haider"
+]
+},
+{
+"text": "Ich habe Sophie Brandl 40 Euro überwiesen",
+"must": [
+"Sophie",
+"Brandl"
+]
+},
+{
+"text": "Nachhilfe bei Frau Moser bezahlt",
+"must": [
+"Moser"
+]
+},
+{
+"text": "sent money to rahul verma",
+"must": [
+"rahul",
+"verma"
+]
+},
+{
+"text": "Kostenbeitrag Wimmer Josef",
+"must": [
+"Wimmer",
+"Josef"
+]
+},
+{
+"text": "lastschrift kofler sabine",
+"must": [
+"kofler",
+"sabine"
+]
+},
+{
+"text": "Babysitter Nina Schuster",
+"must": [
+"Nina",
+"Schuster"
+]
+},
+{
+"text": "How much does Tom Baker owe me?",
+"must": [
+"Tom",
+"Baker"
+]
+},
+{
+"text": "VON GRUBER PETER EUR 120",
+"must": [
+"GRUBER",
+"PETER"
+]
+},
+{
+"text": "Dr. Haas Zahnarzt Rechnung",
+"must": [
+"Haas"
+]
+},
+{
+"text": "Geburtstag Onkel Ferdinand",
+"must": [
+"Ferdinand"
+]
+},
+{
+"text": "Mitbewohner Dragan Ilić Anteil Strom",
+"must": [
+"Dragan",
+"Ilić"
+]
+},
+{
+"text": "Elif zahlt mir die Hälfte",
+"must": [
+"Elif"
+]
+}
+],
+"clean": [
+"Gib mir einen Überblick über meine Finanzen",
+"Wie hoch sind meine Fixkosten?",
+"Ich möchte mehr sparen",
+"Reicht mein Budget bis Monatsende?",
+"Warum sind die Lebensmittel so teuer geworden?",
+"Wann kommt mein Gehalt?",
+"Bitte kategorisiere die Rechnung vom Zahnarzt",
+"Der Kindergarten kostet jetzt mehr",
+"Mein Auto braucht neue Reifen",
+"Für die Hochzeit lege ich Geld zurück",
+"Wie viel habe ich für Kaffee ausgegeben?",
+"Soll ich die Kreditkarte abbezahlen?",
+"Am Wochenende war ich im Restaurant",
+"Weihnachten wird teuer",
+"Ausgaben für Kinder und Haustiere",
+"What is my biggest expense this year?",
+"How can I save more on food?",
+"Is my car insurance too high?",
+"Remind me about the phone bill",
+"My landlord raised the rent",
+"INTERSPAR DANKT",
+"MERKUR MARKT 1190 WIEN",
+"PENNY MARKT",
+"ÖBB Ticket Shop",
+"A1 Telekom Austria",
+"Magenta Rechnung",
+"IKEA Vösendorf",
+"H&M Mariahilfer Strasse",
+"Thalia Buchhandlung",
+"Bipa Filiale",
+"Cafe Central Wien",
+"Gasthaus Zur Post",
+"Pizzeria Da Mario",
+"Trafik Mayer",
+"Rewe International",
+"Uniqa Versicherung",
+"Allianz Elementar",
+"Raiffeisen Kontoführung",
+"Erste Bank Gebühr",
+"Tankstelle Shell",
+"Lieferando Bestellung",
+"Wolt Austria",
+"Apple.com/bill",
+"Google Play",
+"Uber Trip"
+]
+}

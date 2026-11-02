@@ -94,8 +94,10 @@ fun SettingsScreen(app: JadeApp, db: JadeDB, lock: AppLock, onImport: () -> Unit
             Switch(m.id in on, { app.commit(db.settingModule(m.id, it)) }, enabled = !Modules.locked(m.id))
         }
         Text(stringResource(R.string.set_modules_foot), style = jade(12f), color = c.ink3)
+        if (!app.isDemo) { BankConnectionsSection(app, db); AccountSection(app); app.ask?.let { NameModelSection(it) } }
         Text(stringResource(R.string.set_about), style = jade(15f, FontWeight.SemiBold), color = c.ink)
         Text(stringResource(R.string.set_font), style = jade(13f), color = c.ink3)
+        Text(stringResource(R.string.set_credit_model), style = jade(13f), color = c.ink3)
         TextButton({ page = "privacy" }) { Text(stringResource(R.string.st_privacy)) }
         TextButton({ page = "terms" }) { Text(stringResource(R.string.st_terms)) }
         Text(stringResource(R.string.st_line, stringResource(R.string.app_name)), style = jade(12f), color = c.ink3)

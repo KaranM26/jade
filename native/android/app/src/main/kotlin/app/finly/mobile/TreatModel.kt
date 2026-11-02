@@ -2,6 +2,9 @@ package app.finly.mobile
 
 import android.content.Context
 import androidx.core.content.edit
+import jade.core.CloudClient
+import jade.core.JadeDB
+import jade.core.Mask
 import jade.core.Treat
 
 /** The cooldown record, beside the store. A category and a timestamp, nothing personal; cleared with the store. */
@@ -15,8 +18,11 @@ class TreatStore(ctx: Context) {
     fun clear() = p.edit { clear() }
 }
 
-/**
- * Who picks the treat. shortcut: nobody yet. iOS asks Apple's on-device model, then `suggest-treat` when signed in. Android uses `suggest-treat` only (Karan, 2026-11-01),
- * wired in the cloud step; no on-device model. Until then the gate runs and no card can appear: an unanswered ask arms no cooldown.
- */
-object TreatModel { suspend fun suggest(ask: Treat.Ask): Treat.Raw? = null }
+/** Who picks the treat: `suggest-treat` only (Karan, 2026-11-01), no on-device model. iOS asks Apple's model first. An unanswered ask arms no cooldown. */
+object TreatModel {
+    /** Signed out, nothing is asked. Names and categories only, through the mask. A failure is simply no treat. */
+    fun suggest(client: CloudClient, db: JadeDB, ask: Treat.Ask): Treat.Suggestion? {
+        if (client.currentSession() == null) return null
+        return try { Treat.parse(client.invoke("suggest-treat", ask.body, Mask(db)), ask) } catch (_: Exception) { null }
+    }
+}

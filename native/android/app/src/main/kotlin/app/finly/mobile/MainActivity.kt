@@ -81,14 +81,19 @@ class MainActivity : FragmentActivity() {
     }
 
     private var pendingLink: jade.core.ExpenseLink? = null
+    private var pendingBank: String? = null
+    private var pendingLogin: String? = null
     private fun takeLink(i: android.content.Intent?) {
         val u = i?.data ?: return
+        if (u.host?.lowercase() == "login-callback") { app?.let { it.loginReturn = u.toString() } ?: run { pendingLogin = u.toString() }; return }
+        if (u.host?.lowercase() == "bank-callback") { app?.let { it.bankReturn = u.toString() } ?: run { pendingBank = u.toString() }; return }
         val q = u.queryParameterNames.associateWith { u.getQueryParameter(it) ?: "" }
         val l = jade.core.ExpenseLink.parse(u.scheme, u.host, q, app?.db?.profile?.currency) ?: return
         app?.let { it.prefill = l } ?: run { pendingLink = l }
     }
     /** Debug builds: no model answers yet, so `--ez jade_demo_treat true` shows a canned one, through the same sanitiser. */
     private fun demoTreat(a: JadeApp) {
+        if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) intent.getStringExtra("jade_stock")?.let { a.stock = it }   // opens the sheet on a public ticker; writes nothing
         if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE == 0 || !intent.getBooleanExtra("jade_demo_treat", false)) return
         a.treat = jade.core.Treat.clean(jade.core.Treat.Raw("A slice at Pizza Mari", "🍕", 4.5, "you keep going back to Pizza Mari", "eating_out"), jade.core.Treat.Ask(120, 10.0, emptyList()))
     }
@@ -112,7 +117,7 @@ class MainActivity : FragmentActivity() {
         val dir = noBackupFilesDir
         val store = DeviceStore(dir, KeystoreSecretStore(dir))
         lock.locked = LockPolicy.lockedAtLaunch(lock.enabled, lock.canAuthenticate)
-        setContent { JadeTheme { if (lock.locked) LockScreen(lock) else JadeRoot(store, lock) { app = it; demoTreat(it); pendingLink?.let { l -> it.prefill = l; pendingLink = null } } }
+        setContent { JadeTheme { if (lock.locked) LockScreen(lock) else JadeRoot(store, lock) { app = it; demoTreat(it); pendingLink?.let { l -> it.prefill = l; pendingLink = null }; pendingBank?.let { b -> it.bankReturn = b; pendingBank = null }; pendingLogin?.let { l -> it.loginReturn = l; pendingLogin = null } } }
         takeLink(intent) }
     }
 }
@@ -128,7 +133,7 @@ private sealed interface Boot {
 }
 
 /** The one place the store is written. The screen shows the new DB at once; saves run in order, off the main thread. The demo saves nothing. */
-class JadeApp(private val store: DeviceStore, private val scope: CoroutineScope, private val prefs: SharedPreferences, private val appName: String, private val onCleared: () -> Unit = {}) {
+class JadeApp(private val store: DeviceStore, private val scope: CoroutineScope, private val prefs: SharedPreferences, private val appName: String, val cloud: jade.core.CloudClient, private val onCleared: () -> Unit = {}) {
     var db by mutableStateOf<JadeDB?>(null)
         private set
     var isDemo by mutableStateOf(false)
@@ -169,6 +174,33 @@ class JadeApp(private val store: DeviceStore, private val scope: CoroutineScope,
         return last != null && total > last + 0.5
     }
 
+    /** Flow 02. Held here so a return from the bank reaches it from anywhere, once the store is open. */
+    var bank: BankModel? = null
+    var ask: AskModel? = null
+    val market by lazy { MarketCache(this) }
+    /** The stock sheet's symbol. */
+    var stock by mutableStateOf<String?>(null)
+    var bankReturn by mutableStateOf<String?>(null)
+    /** The trust screen's escape: the add sheet's statement door, on Overview. */
+    var statementOnArrival by mutableStateOf(false)
+
+    /** One passing sentence above the Ask bar. */
+    var notice by mutableStateOf<String?>(null)
+    /** Outlives the dialog that started the work. */
+    val backgroundScope get() = scope
+    /** C3: after an import or a sync, and from Find & edit's button (`byHand`, which says so when nothing could be done). A failure otherwise says nothing: the review card and Find & edit still do it by hand. */
+    suspend fun autoCategorize(byHand: Boolean = false) {
+        val d = db ?: return
+        if (isDemo || jade.core.Categorize.pending(d).isEmpty() && !byHand) return
+        val names = ask?.names
+        val tagger = if (signedIn && names?.state == NameModel.State.ready) try { names.tagger() } catch (_: Exception) { null } else null
+        val out = try { withContext(Dispatchers.IO) { jade.core.Categorize.run(d, if (signedIn) cloud else null, tagger?.let { it::persons }) } } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { if (byHand) notice = sortFailed; return }
+        if (out == null) { if (byHand) notice = if (tagger == null) sortNeeds else sortFailed; return }
+        if (db !== d) return   // the user wrote meanwhile: never overwrite that; the next import or button sorts it
+        commit(out.first); notice = out.second.sentence(appName) + " " + sortChange
+    }
+    var sortFailed = ""; var sortNeeds = ""; var sortChange = ""
+
     /** A5: an expense link waiting for the add sheet. */
     var prefill by mutableStateOf<jade.core.ExpenseLink?>(null)
     var recap by mutableStateOf<PendingRecap?>(null)
@@ -190,6 +222,9 @@ class JadeApp(private val store: DeviceStore, private val scope: CoroutineScope,
         return n
     }
 
+    var signedIn by mutableStateOf(cloud.currentSession() != null)
+    var loginReturn by mutableStateOf<String?>(null)
+
     /** D6: the treat on show, this launch only. */
     var treat by mutableStateOf<jade.core.Treat.Suggestion?>(null)
     private var treatAsked = false
@@ -207,7 +242,7 @@ class JadeApp(private val store: DeviceStore, private val scope: CoroutineScope,
         treatAsked = true
         val today = CalendarDay.today(); val now = System.currentTimeMillis().toDouble()
         val ask = withContext(Dispatchers.Default) { jade.core.Treat.ask(d, rec, today, now) } ?: return
-        val found = TreatModel.suggest(ask)?.let { jade.core.Treat.clean(it, ask) } ?: return
+        val found = withContext(Dispatchers.IO) { TreatModel.suggest(cloud, d, ask) } ?: return
         store.save(jade.core.Treat.Record(now, jade.core.CycleBounds.offset(0, d.cycleRule, today).start.iso, found.category, ask.cap))
         treat = found
     }
@@ -238,7 +273,7 @@ private fun JadeRoot(store: DeviceStore, lock: AppLock, onApp: (JadeApp) -> Unit
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val appName = stringResource(R.string.app_name)
-    val app = remember { JadeApp(store, scope, context.getSharedPreferences("jade.recap", 0), appName, onCleared = { NudgeScheduler.removePending(context); NudgePrefs(context).clear(); SetupStore(context).clear(); TreatStore(context).clear() }) }
+    val app = remember { JadeApp(store, scope, context.getSharedPreferences("jade.recap", 0), appName, jade.core.CloudClient(jade.core.SupabaseConfig.production, KeystoreSessionStore(context.noBackupFilesDir)), onCleared = { NudgeScheduler.removePending(context); NudgePrefs(context).clear(); SetupStore(context).clear(); TreatStore(context).clear() }) }
     LaunchedEffect(app) { onApp(app) }
     var boot by remember { mutableStateOf<Boot>(Boot.Loading) }
     var importing by rememberSaveable { mutableStateOf(false) }
@@ -250,7 +285,12 @@ private fun JadeRoot(store: DeviceStore, lock: AppLock, onApp: (JadeApp) -> Unit
     }
     val db = app.db
     val inApp = db != null && !importing && !app.pendingOnboarding
-    LaunchedEffect(inApp, app.isDemo) { if (inApp) { app.convertForeign(); app.closeCycles() } }
+    val bank = remember { BankModel(app, context.applicationContext, scope, appName).also { app.bank = it } }
+    val ask = remember { AskModel(app, context.applicationContext, scope, appName).also { app.ask = it } }
+    app.sortFailed = stringResource(R.string.so_failed); app.sortNeeds = stringResource(R.string.so_needs, appName); app.sortChange = stringResource(R.string.so_change)
+    LaunchedEffect(inApp, app.isDemo) { if (inApp) { app.convertForeign(); app.closeCycles(); if (jade.core.BankRail.isStale(bank.connections, java.time.Instant.now())) bank.sync(silently = true) } }
+    LaunchedEffect(app.loginReturn) { app.loginReturn?.let { url -> app.loginReturn = null; GoogleLogin.finish(context.applicationContext, app, url) } }
+    LaunchedEffect(inApp, app.bankReturn) { if (inApp && !app.isDemo) app.bankReturn?.let { app.bankReturn = null; bank.receive(it) } }
     LaunchedEffect(inApp, app.db) { if (inApp) app.treatCheck(TreatStore(context)) }
     Box(Modifier.fillMaxSize().background(c.bg)) {
         when {
@@ -265,6 +305,9 @@ private fun JadeRoot(store: DeviceStore, lock: AppLock, onApp: (JadeApp) -> Unit
             else -> MainTabs(app, db, store, lock) { importing = true }
         }
         if (inApp) app.recap?.let { RecapScreen(it, app::saveMood, app::recapDone) }
+        if (inApp && !app.isDemo && bank.open) ConnectBankFlow(app, bank) { app.statementOnArrival = true }
+        if (inApp && ask.open) AskScreen(app, ask)
+        if (inApp) app.stock?.let { sym -> StockSheet(app, sym) { app.stock = null } }
     }
 }
 
@@ -274,10 +317,15 @@ private enum class Tab { overview, history, money, invest, settings }
 private fun MainTabs(app: JadeApp, db: JadeDB, store: DeviceStore, lock: AppLock, onImport: () -> Unit) {
     val c = Jade.colors
     var tab by rememberSaveable { mutableStateOf(Tab.overview) }
-    LaunchedEffect(app.prefill) { if (app.prefill != null) tab = Tab.overview }
+    LaunchedEffect(app.prefill, app.statementOnArrival) { if (app.prefill != null || app.statementOnArrival) tab = Tab.overview }
     Scaffold(
         containerColor = c.bg,
-        bottomBar = {
+        bottomBar = { Column {
+            app.notice?.let { n ->
+                LaunchedEffect(n) { kotlinx.coroutines.delay(8000); app.notice = null }
+                Text(n, Modifier.fillMaxWidth().background(c.surface).padding(horizontal = 16.dp, vertical = 8.dp), style = jade(13f), color = c.ink2)
+            }
+            AskBarButton { app.ask?.open = true }
             NavigationBar(containerColor = c.surface) {
                 val mods = db.enabledModules
                 buildList {
@@ -289,7 +337,7 @@ private fun MainTabs(app: JadeApp, db: JadeDB, store: DeviceStore, lock: AppLock
                     NavigationBarItem(tab == t, { tab = t }, { Icon(icon, null) }, label = { Text(stringResource(label), style = jade(11f, FontWeight.Medium)) })
                 }
             }
-        },
+        } },
     ) { inner ->
         Column(Modifier.fillMaxSize().padding(bottom = inner.calculateBottomPadding()).statusBarsPadding()) {
             if (app.isDemo) DemoBanner(onLeave = app::leaveDemo)

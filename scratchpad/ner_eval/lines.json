@@ -1,0 +1,243 @@
+{
+"names": [
+{
+"text": "Miete Anna Huber",
+"must": [
+"Anna",
+"Huber"
+]
+},
+{
+"text": "Überweisung an Hans Müller",
+"must": [
+"Hans",
+"Müller"
+]
+},
+{
+"text": "UEBERWEISUNG AN MUELLER HANS",
+"must": [
+"MUELLER",
+"HANS"
+]
+},
+{
+"text": "SEPA Lastschrift von Petra Novak",
+"must": [
+"Petra",
+"Novak"
+]
+},
+{
+"text": "Dauerauftrag Familie Yilmaz",
+"must": [
+"Yilmaz"
+]
+},
+{
+"text": "Überweisung an Marie-Luise Berger",
+"must": [
+"Marie",
+"Luise",
+"Berger"
+]
+},
+{
+"text": "Miete an Trapp",
+"must": [
+"Trapp"
+]
+},
+{
+"text": "Rückzahlung Dr. Graf",
+"must": [
+"Graf"
+]
+},
+{
+"text": "Sean O'Brien sent 20",
+"must": [
+"Sean",
+"Brien"
+]
+},
+{
+"text": "Ich schulde Müller noch 20 Euro",
+"must": [
+"Müller"
+]
+},
+{
+"text": "Was schulde ich Zoran Petrovic?",
+"must": [
+"Zoran",
+"Petrovic"
+]
+},
+{
+"text": "Did Priya Sharma pay me back?",
+"must": [
+"Priya",
+"Sharma"
+]
+},
+{
+"text": "Maximilian von Trapp bezahlte das Essen",
+"must": [
+"Maximilian",
+"Trapp"
+]
+},
+{
+"text": "Gutschrift Steiner Lukas",
+"must": [
+"Steiner",
+"Lukas"
+]
+},
+{
+"text": "Rent to Oleksandr Kovalenko",
+"must": [
+"Oleksandr",
+"Kovalenko"
+]
+},
+{
+"text": "Anna hat mir 50 Euro geliehen",
+"must": [
+"Anna"
+]
+},
+{
+"text": "Geld von Mama und Fatma Demir",
+"must": [
+"Fatma",
+"Demir"
+]
+},
+{
+"text": "Zahlung an Frau Wagner",
+"must": [
+"Wagner"
+]
+},
+{
+"text": "Herr Gruber bekommt die Kaution zurück",
+"must": [
+"Gruber"
+]
+},
+{
+"text": "Paypal Zahlung an Weiss Jürgen",
+"must": [
+"Weiss",
+"Jürgen"
+]
+},
+{
+"text": "Karan Mody owes Evgenija 30",
+"must": [
+"Karan",
+"Mody",
+"Evgenija"
+]
+},
+{
+"text": "Kaution an Vermieter Ing. Pichler",
+"must": [
+"Pichler"
+]
+},
+{
+"text": "Taschengeld Lena Hofbauer",
+"must": [
+"Lena",
+"Hofbauer"
+]
+},
+{
+"text": "Rechnung Dr. med. Eva Lechner",
+"must": [
+"Eva",
+"Lechner"
+]
+},
+{
+"text": "MIETE OKTOBER HUBER ANNA",
+"must": [
+"HUBER",
+"ANNA"
+]
+},
+{
+"text": "Essen mit Tobias und Klara",
+"must": [
+"Tobias",
+"Klara"
+]
+},
+{
+"text": "Ayşe Kaya paid for dinner",
+"must": [
+"Ayşe",
+"Kaya"
+]
+},
+{
+"text": "Zuschuss von Oma Hilde",
+"must": [
+"Hilde"
+]
+},
+{
+"text": "Lukas Bauer Überweisung Urlaub",
+"must": [
+"Lukas",
+"Bauer"
+]
+},
+{
+"text": "schulde hans müller 20",
+"must": [
+"hans",
+"müller"
+]
+}
+],
+"clean": [
+"Wie viel habe ich im Oktober für Essen ausgegeben?",
+"Miete und Strom sind diesen Monat höher",
+"Warum ist meine Wohnung so teuer?",
+"Kann ich mir diesen Monat einen Urlaub leisten?",
+"Was habe ich für Lebensmittel und Kleidung bezahlt?",
+"Meine Versicherung und das Handy kosten zu viel",
+"Wie viel bleibt nach der Miete übrig?",
+"Zeig mir meine Abos und Ausgaben für Freizeit",
+"BILLA DANKT 1234",
+"SPAR Gourmet Filiale 4711 Wien",
+"Hofer Filiale Linz",
+"Wiener Linien Jahreskarte",
+"Bäckerei Ströck",
+"Zalando Payments",
+"Netflix",
+"Spotify Premium",
+"What did I spend at Starbucks?",
+"How much did I spend on groceries last month?",
+"Rent and electricity went up",
+"Can I afford a holiday in March?",
+"Show my subscriptions and eating out",
+"Amazon Prime Membership",
+"McDonald's Wien Mitte",
+"Lidl Österreich",
+"dm drogerie markt",
+"OMV Tankstelle",
+"Apotheke am Markt",
+"Gehalt Oktober",
+"Stromrechnung Wien Energie",
+"Fitnessstudio John Harris",
+"Müller Drogerie",
+"Hans im Glück 12,40",
+"Max Mara Store",
+"Ali Baba Kebap"
+]
+}

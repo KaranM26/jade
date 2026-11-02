@@ -27,7 +27,7 @@ class RecapOnDeviceTest {
     private val dir = File(ctx.noBackupFilesDir, "test-recap")
     private val prefs = ctx.getSharedPreferences("jade.test.recap", 0)
     private fun store() = DeviceStore(dir, KeystoreSecretStore(dir, "jade.test.recap"))
-    private fun app() = JadeApp(store(), CoroutineScope(Dispatchers.Default), prefs, "Jade")
+    private fun app() = JadeApp(store(), CoroutineScope(Dispatchers.Default), prefs, "Jade", jade.core.CloudClient(jade.core.SupabaseConfig("https://127.0.0.1:1", "k"), jade.core.InMemorySessionStore()))
 
     @After fun tidy() { store().clear(); dir.deleteRecursively(); prefs.edit().clear().commit() }
 

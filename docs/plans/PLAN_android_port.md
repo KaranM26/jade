@@ -35,22 +35,26 @@ Also run `scratchpad/verify_android_classifier.sh` when Swift logic changes: it 
 | Row | Missing |
 |---|---|
 | A4 | canned AI |
-| A5 | bank return; expense link's prefill not seen with a real store |
+| A5 | browser hop of the bank return unproven (bridge and app tested apart); expense link's prefill not seen with a real store |
 | B1 | login tree scenery, concierge, bank door |
-| B2 | bank and receipt rails on the checklist |
+| B2 | receipt rail on the checklist |
+| B3 | built 2026-11-01: never completed with a real bank (account has no plan); no background refresh; logos are initials; system browser |
 | B4 | PDF and photo statements |
 | C1, C4 | crowd data; "Sort the rest" |
 | D4, D8, E2 | AI summary card; check-in prose |
-| D6 | who picks the treat: gate, card, cooldown and guilt-free tag are built, no model answers until the cloud step wires `suggest-treat` (decided 2026-11-01), so no card appears (`TreatModel`) |
+| D6 | wired to `suggest-treat` through the mask, without the name model; never yet called against the real server |
+| F1 | built 2026-11-01 behind the name model; never sent a real question. Chats open from the Ask screen, not a tab; no canned demo answers |
+| A6 | email and password only, optional in Settings; no Google; hard login gate last (Karan) |
 | G2 | learning from receipts |
-| G3, G7, G10 | live quotes, charts; bank balances from sync |
+| G3, G7, G10 | live quotes, charts; balances wired, never seen with a real bank |
 | H4 | price alerts; a scheduled alarm not yet watched firing at its time |
 | H6 | widget never placed on a launcher (its text is tested); no voice |
 | I2 | count-up and pulse not watched moving; nav slider not ported |
-**Not started, needs Karan's sign-in to prove:** A6 B3 B5 C2 C3 D7 F1 G4 G5 G6 G8.
+**Not started, needs Karan's sign-in to prove:** B3 B5 C2 C3 D7 F1 G4 G5 G6 G8.
 **Not started, needs a decision or an account:** A9 (Play Billing), F2 (Gemini Nano or server: privacy sign-off). H3: nothing to port, iOS dropped alternate icons in 5012e5a (the parity row is stale). I1: not built on iOS either, Android uses Material icons.
 
 ## Android-specific work with no Swift to copy
+- **The mask has no name tagger (2026-11-01):** iOS adds Apple's on-device tagger, Android has only the user's data and the first-name list, so it can pass surnames and unlisted names iOS would catch (`MaskDifferentialTest` prints them). Decide before porting Ask or statement parsing, which carry free text.
 - **Bank redirect:** register `com.karan.finly://` as an intent filter. It carries live consents, so the scheme stays.
 - **Background refresh:** WorkManager in place of BGAppRefreshTask.
 - **On-device AI:** Apple's Foundation Models does not exist here. These paths need a server or Gemini Nano decision (privacy sign-off first).

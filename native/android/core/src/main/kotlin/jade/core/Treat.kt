@@ -19,7 +19,11 @@ object Treat {
     val categories = listOf("eating_out", "groceries", "shopping", "travel", "fitness", "gaming", "gifting")
 
     /** What a model is given. Nothing else leaves the phone. */
-    data class Ask(val surplus: Int, val cap: Double, val merchants: List<Merchant>, val currency: String = "EUR") { data class Merchant(val merchant: String, val category: String) }
+    data class Ask(val surplus: Int, val cap: Double, val merchants: List<Merchant>, val currency: String = "EUR") {
+        data class Merchant(val merchant: String, val category: String)
+        val body get() = JsonObject(mapOf("surplus" to JsonPrimitive(surplus), "cap" to JsonPrimitive(cap), "currency" to JsonPrimitive(currency), "lang" to JsonPrimitive(L10n.language),
+            "recent_merchants" to kotlinx.serialization.json.JsonArray(merchants.map { JsonObject(mapOf("merchant" to JsonPrimitive(it.merchant), "category" to JsonPrimitive(it.category))) })))
+    }
     /** A model's answer, after the phone has checked every field. */
     data class Suggestion(val treat: String, val emoji: String, val estPrice: Double, val reason: String, val category: String, val surplus: Int)
     /** A model's answer as it came back: every field may be missing or wrong. */

@@ -9,7 +9,7 @@ AVD="${JADE_AVD:-Medium_Phone_API_37.0}"
 
 if ! "$ADB" devices | grep -q 'emulator-.*device$'; then
   echo "→ Starting the $AVD emulator…"
-  nohup "$ANDROID_HOME/emulator/emulator" -avd "$AVD" -memory 3072 -no-snapshot-save >/dev/null 2>&1 &
+  nohup "$ANDROID_HOME/emulator/emulator" -avd "$AVD" -memory 3072 -cores 4 -gpu host -no-audio -no-boot-anim -no-snapshot-save >/dev/null 2>&1 &
   "$ADB" wait-for-device
   until [[ "$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; do sleep 2; done
 fi

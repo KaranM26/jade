@@ -76,6 +76,15 @@ struct StockDetailTests {
         #expect(StockDetail.hero(series: nil, quote: nil, holding: nil).price == nil)
     }
 
+    @Test("a price is never outside its own 52-week range, and an expired record says how old it is")
+    func widenedRange() {
+        let f = Portfolio.Fundamentals(json: ["type": "equity", "wk52lo": 234.16, "wk52hi": 344.27, "stale_as_of": "2026-09-11T11:48:48+00:00"])
+        #expect(f.staleAsOf == "2026-09-11T11:48:48+00:00")
+        let w = f.widened([302.2, 348.98])
+        #expect(w.wk52hi == 348.98 && w.wk52lo == 234.16)
+        #expect(f.widened([200]).wk52lo == 200 && f.widened([]) == f && Portfolio.Fundamentals(type: "equity").widened([1]).wk52hi == nil)
+    }
+
     @Test("Discover items parse, de-dash and cap pros and cons; the note is the why")
     func discover() {
         let d = DiscoverItem(json: ["symbol": " vuaa ", "name": "S&P 500 — UCITS", "why": "", "category": "Broad US ETF",

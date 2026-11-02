@@ -91,6 +91,12 @@ fun FindEditScreen(app: JadeApp, db: JadeDB, onClose: () -> Unit) {
             TextButton({ if (merchants) merchants = false else onClose() }) { Text(stringResource(R.string.done)) }
         }
         OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp), singleLine = true, label = { Text(stringResource(R.string.fe_search)) })
+        // C3 by hand: what has no category at all
+        if (!merchants && !app.isDemo) { val open = jade.core.Categorize.pending(db, billChecks = false).size
+            var sorting by remember { mutableStateOf(false) }
+            TextButton({ sorting = true; scope.launch { app.autoCategorize(byHand = true); sorting = false } }, Modifier.padding(horizontal = 8.dp), enabled = open > 0 && !sorting) {
+                Text(stringResource(if (sorting) R.string.so_sorting else if (open == 0) R.string.so_done else R.string.so_sort), style = jade(14f, FontWeight.SemiBold))
+            } }
         // A7: launch already converts; this is the retry, shown only while some row is still in another currency
         if (jade.core.FXConvert.hasForeign(db) && !app.isDemo) Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
             TextButton({ converting = true; scope.launch { val n = app.convertForeign(); banner = jade.core.FXConvert.toast(n, db.profile?.currency); converting = false } }, enabled = !converting) {

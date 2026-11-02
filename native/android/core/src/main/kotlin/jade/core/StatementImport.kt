@@ -21,11 +21,11 @@ object StatementImport {
     // NSRegularExpression is ICU, where \b, \d and case folding are Unicode. Android's regex is ICU too; the JVM's needs asking.
     // Android refuses the flag outright, so it is asked for only where it exists. DeviceDifferentialTest proves the answers match on Android too.
     private val unicodeClasses = try { Pattern.compile("a", Pattern.UNICODE_CHARACTER_CLASS); Pattern.UNICODE_CHARACTER_CLASS } catch (_: IllegalArgumentException) { 0 }
-    private fun rx(p: String, ci: Boolean = false) = Pattern.compile(p, unicodeClasses or (if (ci) Pattern.CASE_INSENSITIVE or Pattern.UNICODE_CASE else 0))
-    private fun rxEsc(s: String) = buildString { for (ch in s) { if (ch in ".*+?^\${}()|[]\\") append('\\'); append(ch) } }
+    internal fun rx(p: String, ci: Boolean = false) = Pattern.compile(p, unicodeClasses or (if (ci) Pattern.CASE_INSENSITIVE or Pattern.UNICODE_CASE else 0))
+    internal fun rxEsc(s: String) = buildString { for (ch in s) { if (ch in ".*+?^\${}()|[]\\") append('\\'); append(ch) } }
 
     /** JS `String.replace(/re/g, fn)`. `fn` gets the match and its groups ("" for one that took no part), and returns the replacement or null to keep the match. */
-    private fun replace(s: String, p: Pattern, fn: (List<String>) -> String?): String {
+    internal fun replace(s: String, p: Pattern, fn: (List<String>) -> String?): String {
         val m = p.matcher(s); val out = StringBuilder(); var last = 0
         while (m.find()) {
             val g = (0..m.groupCount()).map { m.group(it) ?: "" }
@@ -35,12 +35,12 @@ object StatementImport {
         return out.append(s, last, s.length).toString()
     }
 
-    private val rEmail = rx("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}")
-    private val rIban = rx("\\b[A-Z]{2}\\d{2}(?:[ \\t]?[A-Z0-9]{3,4}){2,8}(?:[ \\t]?[A-Z0-9]{1,2})?\\b")
-    private val rCard = rx("\\b[\\dXx*]{4}[ -]?[\\dXx*]{4}[ -]?[\\dXx*]{4}[ -]?[\\dXx*]{4}\\b")
+    internal val rEmail = rx("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}")
+    internal val rIban = rx("\\b[A-Z]{2}\\d{2}(?:[ \\t]?[A-Z0-9]{3,4}){2,8}(?:[ \\t]?[A-Z0-9]{1,2})?\\b")
+    internal val rCard = rx("\\b[\\dXx*]{4}[ -]?[\\dXx*]{4}[ -]?[\\dXx*]{4}[ -]?[\\dXx*]{4}\\b")
     private val rLabelled = rx("\\b($REDACT_LABELS)\\s*[:.#]?\\s*$REDACT_VALUE", ci = true)
     private val rBic = rx("\\b(BIC|SWIFT(?:[ -]?code)?)\\s*[:.#]?\\s*([A-Z]{6}[A-Z0-9]{2}(?:[A-Z0-9]{3})?)\\b")
-    private val rPhone = rx("(^|[^\\d])(?:\\+|00)\\d{1,3}[ \\-/().]{0,2}(?:\\d[ \\-/().]{0,2}){7,13}\\d(?!\\d)(?![.,]\\d)")
+    internal val rPhone = rx("(^|[^\\d])(?:\\+|00)\\d{1,3}[ \\-/().]{0,2}(?:\\d[ \\-/().]{0,2}){7,13}\\d(?!\\d)(?![.,]\\d)")
     private val rId = rx("(^|[^\\d.,])(\\d{9,})(?![\\d.,])")
 
     /** The only thing between a statement and the server. */

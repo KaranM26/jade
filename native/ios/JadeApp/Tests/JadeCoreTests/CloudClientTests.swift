@@ -94,10 +94,10 @@ struct CloudClientTests {
         await #expect(throws: CloudError.self) { _ = try await Self.makeClient().signUp(email: "n@b.com", password: "Secret12", name: "") }
     }
 
-    @Test("password rules match index.html's PW_RULES")
+    @Test("password rules match what Supabase Auth requires")
     func passwordRules() {
-        #expect(PasswordRules.all.map(\.label) == ["At least 8 characters", "One capital letter", "One lowercase letter", "One number"])
-        #expect(PasswordRules.ok("Secret12") && !PasswordRules.ok("secret12") && !PasswordRules.ok("SECRET12") && !PasswordRules.ok("Secretxx") && !PasswordRules.ok("Secre1"))
+        #expect(PasswordRules.all.map(\.label) == ["At least 8 characters", "One capital letter", "One lowercase letter", "One number", "One symbol"])
+        #expect(PasswordRules.ok("Secret12!") && !PasswordRules.ok("Secret12") && !PasswordRules.ok("Secret12€") && !PasswordRules.ok("secret12!") && !PasswordRules.ok("SECRET12!") && !PasswordRules.ok("Secretxx!") && !PasswordRules.ok("Secr1!"))
         #expect(PasswordRules.all[0].test("Aa1😀😀ab"))   // 8 UTF-16 units, as JS counts
     }
 

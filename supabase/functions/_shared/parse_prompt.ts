@@ -15,6 +15,10 @@ export function parseStatementSystem(country: string | null | undefined): string
     "headers, page numbers, and the statement's own summary. Do not invent transactions. If a row's amount or date is " +
     "unreadable, skip it.\n\n" +
     REDACTION_NOTE + "\n\n" +
+    "[You] and [Person 1], [Person 2] and so on are different: each stands for a real payee or sender whose name " +
+    "the device hid, and the device puts the name back. They are NOT removed identifiers. A line whose payee is one " +
+    "of them is a real transaction: return it, and copy the placeholder exactly as written into merchant, with any " +
+    "words beside it ('Miete [Person 2]').\n\n" +
     "Respond with STRICT JSON only, no prose or markdown, no keys inside rows:\n" + ROW_EXAMPLE
   );
 }
