@@ -67,8 +67,8 @@ Deno.serve(async (req) => {
     // rests on not paying it. Paid tiers research as before.
     const research = wantsResearch && g.tier !== "free";
     const avKey = Deno.env.get("ALPHAVANTAGE_API_KEY");
-    // route by the question alone (route.ts, fail-closed to Sonnet); a cheap reply that fumbles its action block is redone on Sonnet by settle()
-    const route = routeFor(question, kind);
+    // Haiku first, Sonnet for research questions (route.ts); a Haiku reply that fumbles its action block is redone on Sonnet by settle()
+    const route = routeFor(question);
     const firstModel = route === "haiku" ? CHEAP_MODEL : ASK_MODEL;
     const callAnthropic = (withSearch: boolean, extra: { role: string; content: string }[] = [], model = firstModel) => {
       // For research questions, also connect Alpha Vantage's MCP server so Claude can

@@ -4,7 +4,8 @@
 //   ANTHROPIC_API_KEY=sk-ant-... node supabase/functions/ask-finly/evals/run.mjs [--model sonnet|haiku|both|routed|all] [--only id,id] [--repeat 3]
 //
 // Exits 1 when any case fails on the model(s) run. Costs well under a dollar for one run of both.
-// `routed` runs the real system (route.ts picks the first model, guard.ts escalates); its cost includes any escalation.
+// `routed` runs the real system: Haiku first (Sonnet for research-worded questions), and guard.ts settle() redoes a Haiku reply
+// that drops or breaks its action block on Sonnet; its cost includes any escalation.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { buildBody, CHEAP_MODEL, ASK_MODEL, langLineFor } from "../prompt.ts";
 import { settle } from "../guard.ts";
@@ -19,7 +20,7 @@ const PRICE = {
   "claude-sonnet-5-5": { in: 2, out: 10, read: 0.10, write: 2.5 },
   "claude-haiku-5-5": { in: 0.10, out: 0.50, read: 0.01, write: 0.125 },
 };
-// "routed" = the production system: routeFor() picks the first model, settle() redoes a fumbled cheap reply on Sonnet.
+// "routed" = the production system: routeFor() picks the first model (Haiku unless research-worded), settle() redoes a fumbled Haiku reply on Sonnet.
 const pick = arg("model", "both");
 const models = pick === "both" ? Object.values(MODELS) : pick === "all" ? [...Object.values(MODELS), "routed"] : pick === "routed" ? ["routed"] : [MODELS[pick]];
 if (!models[0]) { console.error(`--model must be sonnet, haiku, both, routed or all`); process.exit(2); }
