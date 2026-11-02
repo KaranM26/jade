@@ -16,21 +16,18 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
 import jade.core.holderName
 import jade.core.StatementReader
 import jade.core.CloudError
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -63,7 +60,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class AddKind { manual, statement }
+enum class AddKind { manual, statement, receipt }
 
 @Composable
 fun AddMenu(onPick: (AddKind) -> Unit) {
@@ -73,6 +70,7 @@ fun AddMenu(onPick: (AddKind) -> Unit) {
         DropdownMenu(open, { open = false }) {
             DropdownMenuItem({ Text(stringResource(R.string.add_hand)) }, { open = false; onPick(AddKind.manual) })
             DropdownMenuItem({ Text(stringResource(R.string.add_statement)) }, { open = false; onPick(AddKind.statement) })
+            DropdownMenuItem({ Text(stringResource(R.string.add_receipt)) }, { open = false; onPick(AddKind.receipt) })
         }
     }
 }

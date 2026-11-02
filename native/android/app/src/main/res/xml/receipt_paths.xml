@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The camera writes a receipt photo here; it is deleted as soon as it has been read. -->
+<paths><cache-path name="receipts" path="." /></paths>

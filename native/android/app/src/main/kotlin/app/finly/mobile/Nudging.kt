@@ -76,6 +76,9 @@ object NudgeScheduler {
         prefs.pending = items.map { it.id }.toSet()
     }
 
+    /** A banner held back by quiet hours, delivered at the window's end. Not in `pending`, so a nudge reschedule leaves it. */
+    fun showAt(ctx: Context, id: String, at: Long, title: String, body: String) = ctx.getSystemService(AlarmManager::class.java).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent(ctx, id, title, body))
+
     fun show(ctx: Context, id: Int, title: String, body: String): Boolean {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CHANNEL, ctx.getString(R.string.nt_title), NotificationManager.IMPORTANCE_DEFAULT))

@@ -32,6 +32,7 @@ dependencies {
     implementation(libs.litert) // runs the on-device name model (NameModel)
     implementation(libs.pdfbox) // a PDF statement's own text, on the phone (PdfText)
     implementation(libs.mlkit.text) // scans and photos, bundled so nothing is fetched at run time (PdfText)
+    implementation(libs.work.runtime) // background bank refresh and rung B (BackgroundWork); already pulled in by ML Kit at this version
     implementation(libs.biometric)
     implementation(libs.fragment) // biometric alone brings 1.2.5, whose FragmentActivity crashes every Activity Result launcher
     implementation(libs.compose.icons)

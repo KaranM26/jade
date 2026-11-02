@@ -30,12 +30,12 @@ import kotlin.math.min
 
 /** I2, as Motion.swift: every effect off with animations off, nothing plays on a figure's first paint, and nothing can be left invisible. */
 private val springEase = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
-private val setEase = CubicBezierEasing(0.32f, 0.72f, 0f, 1f)
+internal val setEase = CubicBezierEasing(0.32f, 0.72f, 0f, 1f)
 /** Monotone, so no frame shows a figure the user never had. Overshoot is banned on money. */
 private val moneyEase = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
 
 @Composable
-private fun motionOff(): Boolean { val ctx = LocalContext.current; return remember { Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f } }
+internal fun motionOff(): Boolean { val ctx = LocalContext.current; return remember { Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f } }
 
 /** Cards rise 12dp and fade in, 45 ms apart, the first eight only. */
 fun Modifier.riseIn(index: Int): Modifier = composed {

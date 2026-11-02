@@ -1,5 +1,8 @@
 package app.finly.mobile
 
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -16,10 +19,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -102,17 +103,26 @@ fun IncomeVsSpending(db: JadeDB, today: CalendarDay, cur: String) {
             val amt = cur + Money.num(abs(cy.keptTotal))
             Text(if (cy.keptTotal >= 0) stringResource(R.string.ch_kept, amt, cy.doneCount) else stringResource(R.string.ch_short, amt, cy.doneCount), style = jade(13f, FontWeight.SemiBold), color = if (cy.kept) c.positive else c.negative)
         }
-        val top = max(cy.columns.maxOf { max(it.income, it.outflow) }, 1); val inC = c.positive; val outC = c.ink3
-        Canvas(Modifier.fillMaxWidth().height(110.dp)) {
+        // a value axis at the right, as iOS: round steps (1, 2 or 5 of a power of ten), the top one at or above the tallest bar
+        val most = max(cy.columns.maxOf { max(it.income, it.outflow) }, 1)
+        val step = niceStep(most / 3.0); val ticks = kotlin.math.ceil(most / step).toInt().coerceAtLeast(1); val top = step * ticks
+        val inC = c.positive.copy(alpha = 0.68f); val outC = c.ink3.copy(alpha = 0.68f); val grid = c.hairline
+        Row {
+        Canvas(Modifier.weight(1f).height(180.dp).drawOn()) {
+            for (g in 0..ticks) { val y = size.height * g / ticks; drawLine(grid, Offset(0f, y), Offset(size.width, y), 1.dp.toPx()) }
             val w = size.width / cy.columns.size
             cy.columns.forEachIndexed { i, k ->
-                val bw = w * 0.32f; val x = i * w + w * 0.14f
-                val a = k.income.toFloat() / top * size.height; val b = max(0, k.outflow).toFloat() / top * size.height
+                val bw = w * 0.26f; val x = i * w + w * 0.2f
+                val a = k.income.toFloat() / top.toFloat() * size.height; val b = max(0, k.outflow).toFloat() / top.toFloat() * size.height
                 drawRoundRect(inC, Offset(x, size.height - a), Size(bw, max(a, 2f)), CornerRadius(3.dp.toPx()))
-                drawRoundRect(outC, Offset(x + bw + 2.dp.toPx(), size.height - b), Size(bw, max(b, 2f)), CornerRadius(3.dp.toPx()))
+                drawRoundRect(outC, Offset(x + bw + 5.dp.toPx(), size.height - b), Size(bw, max(b, 2f)), CornerRadius(3.dp.toPx()))
             }
         }
-        Row { for (k in cy.columns) Text(k.label, style = jade(10.5f), color = c.ink3, modifier = Modifier.weight(1f), maxLines = 1) }
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.width(54.dp).height(180.dp)) {
+            for (g in 0..ticks) Text(cur + Money.num(top - step * g), Modifier.padding(start = 6.dp).offset(y = maxHeight * g / ticks - 7.dp), style = jade(10.5f, tabular = true), color = c.ink3, maxLines = 1)
+        }
+        }
+        Row(Modifier.padding(end = 54.dp)) { for (k in cy.columns) Text(k.label, style = jade(10.5f), color = c.ink3, modifier = Modifier.weight(1f), maxLines = 1, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) { Key(inC, stringResource(R.string.ch_income)); Key(outC, stringResource(R.string.ch_spending)) }
         Text(stringResource(R.string.ch_ivs_foot), style = jade(11.5f), color = c.ink3)
     }
@@ -265,4 +275,11 @@ private fun PeriodDialog(title: String, p: HistoryCharts.Period, cur: String, to
             }
         },
         confirmButton = { TextButton(onClose) { Text(stringResource(R.string.close)) } })
+}
+
+/** 1, 2 or 5 times a power of ten, the smallest at or above `raw`. */
+internal fun niceStep(raw: Double): Double {
+    if (raw <= 0) return 1.0
+    val p = Math.pow(10.0, kotlin.math.floor(kotlin.math.log10(raw)))
+    return listOf(1.0, 2.0, 5.0, 10.0).first { it * p >= raw } * p
 }

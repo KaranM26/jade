@@ -14,19 +14,20 @@ import kotlinx.serialization.json.putJsonArray
 /**
  * C3: AI categorisation after an import or a sync. Port of Categorize.swift. Only what the phone could not settle is sent: merchants still in "other" and credits nobody has filed, one row per merchant, a name, a direction, an average. No account-holder name.
  * Every answer is validated, and it only fills gaps: a filed row stays filed, a user's rule is never replaced, and a credit RULE is only ever the user's choice. Answers come back by index, so nothing needs mapping back.
- * shortcut: no crowd step (C2) and no on-device model step; Android goes rules, then this function. The cloud step REQUIRES the name tagger, like Ask: without it, nothing is sent.
+ * shortcut: no on-device model step; Android goes rules, the crowd, then this function. The cloud step REQUIRES the name tagger, like Ask: without it, nothing is sent.
  */
 object Categorize {
     data class Item(val i: Int, val key: String, val name: String, val credit: Boolean, val amount: Int)
     data class Result(val i: Int, val category: String, val type: String)
-    data class Summary(val categorised: Int = 0, val excluded: Int = 0, val credits: Map<CreditKind, Int> = emptyMap(), val fromRules: Int = 0) {
-        val isEmpty get() = categorised == 0 && excluded == 0 && credits.isEmpty() && fromRules == 0
+    data class Summary(val categorised: Int = 0, val excluded: Int = 0, val credits: Map<CreditKind, Int> = emptyMap(), val fromRules: Int = 0, val fromCrowd: Int = 0) {
+        val isEmpty get() = categorised == 0 && excluded == 0 && credits.isEmpty() && fromRules == 0 && fromCrowd == 0
         fun sentence(app: String): String {
             val parts = buildList {
                 if (categorised > 0) add("$categorised " + L10n.tr("categorised"))
                 for (k in CreditKind.entries) credits[k]?.takeIf { it > 0 }?.let { n -> add("$n " + L10n.tr(creditLabels.getValue(k)).lowercase()) }
                 if (excluded > 0) add(L10n.tr("{0} not counted (transfers, card bills, fixed costs)", excluded))
                 if (fromRules > 0) add(L10n.tr("{0} by shop names it knows", fromRules))
+                if (fromCrowd > 0) add(L10n.tr("{0} from other {1} users' shop names", fromCrowd, app))
             }
             return "$app " + L10n.tr("sorted") + " " + parts.joinToString(", ") + "."
         }
@@ -113,14 +114,17 @@ object Categorize {
 
     /** Blocking. Rules first, on the phone; then the edge function only with both an account and the tagger. A cloud failure with nothing else done throws. Null when nothing changed. */
     fun run(start: JadeDB, client: CloudClient?, tagger: ((String) -> List<IntRange>)?, today: CalendarDay = CalendarDay.today()): Pair<JadeDB, Summary>? {
-        val (ruled, count) = start.applyingClassifier(); val items = pending(ruled); val results = arrayListOf<Result>()
+        val (ruled0, count) = start.applyingClassifier()
+        val looked = if (client != null && tagger != null) pending(ruled0).filter { !it.credit }.map { it.key }.takeIf { it.isNotEmpty() }?.let { try { Crowd.lookup(it, ruled0, client, tagger) } catch (_: Exception) { null } } ?: ruled0 else ruled0
+        val (ruled, placed) = looked.applyingCrowd()
+        val items = pending(ruled); val results = arrayListOf<Result>()
         if (client != null && tagger != null && items.isNotEmpty()) {
             try {
                 for (chunk in items.chunked(120)) results += parse(client.invoke("categorize", body(chunk, ruled), Mask(ruled, chunk.map { it.name }, chunk.filter { it.credit }.map { it.name }, tagger)))
-            } catch (e: Exception) { if (results.isEmpty() && count == 0) throw e }
+            } catch (e: Exception) { if (results.isEmpty() && count == 0 && placed == 0) throw e }
         }
         val (out, sum) = apply(results, items, ruled, today)
-        return if (sum.isEmpty && count == 0) null else out to sum.copy(fromRules = count)
+        return if (sum.isEmpty && count == 0 && placed == 0) null else out to sum.copy(fromRules = count, fromCrowd = placed)
     }
 }
 

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -19,7 +18,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import kotlinx.coroutines.launch
@@ -134,7 +132,7 @@ fun FindEditScreen(app: JadeApp, db: JadeDB, onClose: () -> Unit) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Menu(stringResource(R.string.fe_set_cat), expenses.isNotEmpty()) { close ->
                 for (k in db.categoryKeys) DropdownMenuItem({ Text(label(k)) }, {
-                    close(); app.commit(db.settingCategory(expenses, k)); picked = emptySet()
+                    close(); val shops = db.transactions.filter { it.id in expenses && it.amount > 0 && it.receiptId == null }.map { jade.core.Corrections.key(it.merchant) to k }.distinct(); app.commit(db.settingCategory(expenses, k)); app.contribute(shops); picked = emptySet()
                     banner = ctx.resources.getQuantityString(R.plurals.fe_set_done, expenses.size, expenses.size, label(k))
                 })
             }
@@ -185,7 +183,7 @@ private fun MerchantList(app: JadeApp, db: JadeDB, q: String, cur: String, label
                 }
                 if (m.excluded) TextButton({ app.commit(db.togglingMerchantExcluded(m.key)) }) { Text(stringResource(R.string.fe_count_it)) }
                 else Menu(label(m.category), true) { close ->
-                    for (k in db.categoryKeys) DropdownMenuItem({ Text(label(k), style = jade(15f, if (k == m.category) FontWeight.Bold else FontWeight.Normal)) }, { close(); app.commit(db.settingMerchantCategory(m.key, k)) })
+                    for (k in db.categoryKeys) DropdownMenuItem({ Text(label(k), style = jade(15f, if (k == m.category) FontWeight.Bold else FontWeight.Normal)) }, { close(); app.commit(db.settingMerchantCategory(m.key, k)); app.contribute(listOf(m.key to k)) })
                     HorizontalDivider()
                     DropdownMenuItem({ Text(stringResource(R.string.fe_dont_count_these)) }, { close(); app.commit(db.togglingMerchantExcluded(m.key)) })
                 }

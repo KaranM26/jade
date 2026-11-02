@@ -10,11 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,6 +35,13 @@ import jade.core.HistoryCharts
 import jade.core.JadeDB
 import jade.core.Money
 import jade.core.PurchaseRow
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.shadow
+import androidx.compose.material.icons.filled.Search
 import jade.core.Purchases
 import jade.core.Transaction
 import jade.core.loadOrder
@@ -78,19 +83,24 @@ fun HistoryScreen(app: JadeApp, db: JadeDB) {
         }
     }
     fun label(k: String) = CategoryLabels.label(k, db.customCategories)
-    LazyColumn(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    LazyColumn(Modifier.fillMaxWidth().padding(horizontal = 16.dp), contentPadding = tabBottom(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
             Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(stringResource(R.string.tab_history), style = jade(34f, FontWeight.Bold), color = c.ink)
-                    TextButton({ finding = true }) { Text(stringResource(R.string.fe_title), style = jade(15f)) }
-                }
-                OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.hist_search)) })
+                PageTitle(stringResource(R.string.tab_history), top = false, trailing = {
+                    Box(Modifier.shadow(6.dp, RoundedCornerShape(24.dp)).background(c.surface, RoundedCornerShape(24.dp)).bounceClick(to = 0.95f) { finding = true }.padding(horizontal = 16.dp, vertical = 11.dp)) { Text(stringResource(R.string.fe_title), style = jade(15f, FontWeight.Medium), color = c.accent) }
+                })
+                androidx.compose.foundation.text.BasicTextField(query, { query = it }, Modifier.fillMaxWidth().height(50.dp).background(c.ink.copy(alpha = 0.07f), RoundedCornerShape(25.dp)).padding(horizontal = 16.dp), singleLine = true, textStyle = jade(16.5f).copy(color = c.ink), cursorBrush = androidx.compose.ui.graphics.SolidColor(c.accent), decorationBox = { inner ->
+                    Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Search, null, tint = c.ink2)
+                        Box { if (query.isEmpty()) Text(stringResource(R.string.hist_search), style = jade(16.5f), color = c.ink3); inner() }
+                    }
+                })
+                LocalPageTop.current()
             }
         }
         if (query.isNotBlank()) {
             if (found.isEmpty()) item { Text(stringResource(R.string.hist_nothing), style = jade(14f), color = c.ink3) }
-            items(found, key = { it.tx.id }) { r -> TxRow(r.tx, r.parts, cur, today, ::label, if (r.parts > 1) null else ({ correcting = r.tx })) }
+            items(found, key = { it.tx.id }) { r -> TxRow(r.tx, r.parts, cur, today, ::label, { correcting = r.tx }) }
         } else {
             val d = data
             if (d == null) { if (db.profile == null) item { Text(stringResource(R.string.no_budget), color = c.ink3) } }
@@ -137,7 +147,7 @@ fun HistoryScreen(app: JadeApp, db: JadeDB) {
                     "byMerchant" -> item { ByMerchant(db, today, cur) }
                     "transactions" -> {
                         item { Text(stringResource(R.string.hist_tx), style = jade(15f, FontWeight.SemiBold), color = c.ink) }
-                        items(d.rows, key = { it.tx.id }) { r -> TxRow(r.tx, r.parts, cur, today, ::label, if (r.parts > 1) null else ({ correcting = r.tx })) }
+                        items(d.rows, key = { it.tx.id }) { r -> TxRow(r.tx, r.parts, cur, today, ::label, { correcting = r.tx }) }
                     }
                 }
                 item { TextButton({ editingCards = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.cards_screen), style = jade(13f, FontWeight.Medium), color = c.ink3) } }
@@ -145,7 +155,7 @@ fun HistoryScreen(app: JadeApp, db: JadeDB) {
         }
         item { androidx.compose.foundation.layout.Spacer(Modifier.padding(bottom = 12.dp)) }
     }
-    correcting?.let { t -> CategorySheet(app, db, t) { correcting = null } }
+    correcting?.let { t -> val r = t.receiptId; if (r != null) PurchaseSheet(app, r, today) { correcting = null } else CategorySheet(app, db, t) { correcting = null } }
     drill?.let { s -> DrillDialog(s, HistoryCharts.drill(s, db, offset, today), data?.summary?.bounds?.let { DayText.range(it.start, it.end) } ?: "", cur, today) { drill = null } }
     if (editingCards) CardsEditor(cards, emptySet(), stringResource(R.string.cards_history), stringResource(R.string.cards_history_foot), { cards = it; saveCards(context, "history", it); if (!it.isOn("cycle")) offset = 0 }) { editingCards = false }
 }
@@ -172,7 +182,7 @@ fun CategorySheet(app: JadeApp, db: JadeDB, t: Transaction, onClose: () -> Unit)
                             val name = CategoryLabels.label(k, db.customCategories)
                             Row(Modifier.fillMaxWidth().clickable {
                                 val snap = db.merchantSnapshot(key, t.merchant)
-                                app.commit(db.settingMerchantCategory(key, k))
+                                app.commit(db.settingMerchantCategory(key, k)); app.contribute(listOf(key to k))
                                 undo = snap to name
                             }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Text(name, style = jade(15f, if (k == t.category) FontWeight.Bold else FontWeight.Normal), color = if (k == t.category) c.accent else c.ink)

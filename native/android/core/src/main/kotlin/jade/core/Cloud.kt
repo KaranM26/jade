@@ -111,8 +111,12 @@ class CloudClient(private val config: SupabaseConfig, private val store: Session
         return if (s.expiresAtMs - now() > 60_000) s.accessToken else refresh(s).accessToken
     }
 
+    /** A4: while set, every function is answered on the phone. Nothing is sent. */
+    @Volatile var demo: ((String, JsonElement) -> String)? = null
+
     /** POST to a function. One retry after a forced refresh on 401, never more, so a broken function cannot spin in a refresh loop. */
     fun invoke(function: String, body: JsonElement): String {
+        demo?.let { return it(function, body) }
         val token = validAccessToken()
         var r = send(functionRequest(function, body, token))
         if (r.status == 401) r = send(functionRequest(function, body, refresh(currentSession() ?: throw CloudError.NotSignedIn).accessToken))
@@ -121,7 +125,7 @@ class CloudClient(private val config: SupabaseConfig, private val store: Session
     }
 
     /** `invoke` through the privacy layer: the body leaves masked, the reply comes back unmasked. */
-    fun invoke(function: String, body: JsonElement, masking: Mask): String = masking.unmaskBody(invoke(function, masking.mask(body)))
+    fun invoke(function: String, body: JsonElement, masking: Mask): String = if (demo != null) invoke(function, body) else masking.unmaskBody(invoke(function, masking.mask(body)))
 
     private fun refresh(s: CloudSession): CloudSession = try {
         decodeSession(send(tokenRequest("refresh_token", mapOf("refresh_token" to s.refreshToken)))).also(::remember)

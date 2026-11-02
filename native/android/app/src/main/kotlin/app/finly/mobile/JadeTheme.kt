@@ -7,6 +7,8 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
@@ -14,6 +16,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 
 /** The moss theme, decided 2026-10-28. Same hexes as JadePalette.swift, which verify_native_palette.mjs checks for contrast. */
 @Immutable
@@ -56,11 +59,13 @@ fun JadeTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> 
         secondaryContainer = c.accent.copy(alpha = 0.16f), onSecondaryContainer = c.ink, surfaceContainerHigh = c.surface, onSurfaceVariant = c.ink2, outline = c.ink3, outlineVariant = c.hairline, error = c.negative,
     )
     val base = Typography()
-    val type = base.copy(
-        bodyLarge = base.bodyLarge.copy(fontFamily = HankenGrotesk), bodySmall = base.bodySmall.copy(fontFamily = HankenGrotesk),
-        labelLarge = base.labelLarge.copy(fontFamily = HankenGrotesk), headlineSmall = base.headlineSmall.copy(fontFamily = HankenGrotesk),
-    )
-    CompositionLocalProvider(LocalJade provides c) { MaterialTheme(colorScheme = scheme, typography = type, content = content) }
+    fun h(s: androidx.compose.ui.text.TextStyle) = s.copy(fontFamily = HankenGrotesk)
+    val type = Typography(h(base.displayLarge), h(base.displayMedium), h(base.displaySmall), h(base.headlineLarge), h(base.headlineMedium), h(base.headlineSmall), h(base.titleLarge), h(base.titleMedium), h(base.titleSmall), h(base.bodyLarge), h(base.bodyMedium), h(base.bodySmall), h(base.labelLarge), h(base.labelMedium), h(base.labelSmall))
+    val view = androidx.compose.ui.platform.LocalView.current
+    // status bar ink follows the app's choice, not the phone's
+    if (!view.isInEditMode) androidx.compose.runtime.SideEffect { (view.context as? android.app.Activity)?.window?.let { androidx.core.view.WindowCompat.getInsetsController(it, view).isAppearanceLightStatusBars = !dark } }
+    val r = { d: Int -> androidx.compose.foundation.shape.RoundedCornerShape(d.dp) }
+    CompositionLocalProvider(LocalJade provides c) { MaterialTheme(colorScheme = scheme, typography = type, shapes = androidx.compose.material3.Shapes(r(14), r(14), r(16), r(22), r(26)), content = content) }
 }
 
 /** Chart colours, re-tuned to the moss family. Same pairs as JadePalette.swift. */
@@ -74,8 +79,17 @@ private val categoryPairs = mapOf(
 
 @Composable
 fun categoryColor(key: String?): Color {
-    val dark = isSystemInDarkTheme()
+    val dark = Appearance.dark()
     fun pick(p: Pair<Long, Long>) = Color(if (dark) p.second else p.first)
     if (key == null) return pick(0xFFB9B1A2 to 0xFF6F6A62)   // the merged "Smaller categories" slice
     return pick(categoryPairs[key] ?: (0xFF7D8A6E to 0xFF9AA68A))
+}
+
+/** H2: light, dark, or follow the phone. Per device, never in the encrypted store. */
+object Appearance {
+    private var prefs: android.content.SharedPreferences? = null
+    var pick by androidx.compose.runtime.mutableStateOf("system"); private set
+    fun load(c: android.content.Context) { prefs = c.getSharedPreferences("jade.look", 0); pick = prefs!!.getString("appearance", "system")!! }
+    fun set(v: String) { pick = v; prefs?.edit()?.putString("appearance", v)?.apply() }
+    @Composable fun dark() = when (pick) { "light" -> false; "dark" -> true; else -> isSystemInDarkTheme() }
 }

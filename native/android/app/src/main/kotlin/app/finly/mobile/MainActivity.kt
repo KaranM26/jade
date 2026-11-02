@@ -1,5 +1,7 @@
 package app.finly.mobile
 
+import androidx.compose.foundation.layout.heightIn
+
 import android.content.SharedPreferences
 import android.os.Bundle
 import androidx.activity.compose.setContent
@@ -27,7 +29,6 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -59,9 +60,13 @@ import jade.core.closingPastCycles
 import jade.core.cycleHistory
 import jade.core.moodLog
 import jade.core.recapCheckin
+import jade.core.settingRecapCheckin
 import jade.core.savingMood
 import androidx.fragment.app.FragmentActivity
 import jade.core.enabledModules
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.navigationBarsPadding
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -93,6 +98,9 @@ class MainActivity : FragmentActivity() {
     }
     /** Debug builds: no model answers yet, so `--ez jade_demo_treat true` shows a canned one, through the same sanitiser. */
     private fun demoTreat(a: JadeApp) {
+        noLoginFlag = intent.getBooleanExtra("jade_no_login", false); showLoginFlag = debugBuild(this) && intent.getBooleanExtra("jade_login", false); LoginScenery.forced = if (debugBuild(this)) intent.getStringExtra("jade_season") else null
+        // debug: the in-memory demo over any store, which it never touches, so a screen can be run without the real data
+        if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0 && intent.getBooleanExtra("jade_demo", false)) lifecycleScope.launch { a.open(withContext(Dispatchers.Default) { Demo.started(CalendarDay.today()) }, demo = true) }
         if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) intent.getStringExtra("jade_stock")?.let { a.stock = it }   // opens the sheet on a public ticker; writes nothing
         if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE == 0 || !intent.getBooleanExtra("jade_demo_treat", false)) return
         a.treat = jade.core.Treat.clean(jade.core.Treat.Raw("A slice at Pizza Mari", "🍕", 4.5, "you keep going back to Pizza Mari", "eating_out"), jade.core.Treat.Ask(120, 10.0, emptyList()))
@@ -100,11 +108,19 @@ class MainActivity : FragmentActivity() {
 
     override fun onNewIntent(intent: android.content.Intent) { super.onNewIntent(intent); takeLink(intent) }
 
-    override fun onStop() { super.onStop(); if (!isChangingConfigurations) { backgroundedAt = System.currentTimeMillis(); reschedule() } }
+    private var seenRevision = 0
+    override fun onStop() { super.onStop(); if (!isChangingConfigurations) { BackgroundWork.appOpen.set(false); seenRevision = BackgroundWork.revision.get(); backgroundedAt = System.currentTimeMillis(); reschedule() } }
     override fun onStart() {
         super.onStart()
         if (LockPolicy.relock(lock.enabled, lock.canAuthenticate, backgroundedAt, System.currentTimeMillis())) lock.locked = true
         backgroundedAt = null
+        BackgroundWork.appOpen.set(true)
+        val a = app
+        if (a != null && !a.isDemo && BackgroundWork.revision.get() != seenRevision) {
+            // the worker wrote while the app was away: the copy held here is older than the file
+            val dir = noBackupFilesDir; lifecycleScope.launch(Dispatchers.Default) { try { DeviceStore(dir, KeystoreSecretStore(dir)).load()?.let { d -> withContext(Dispatchers.Main) { a.open(d) } } } catch (_: Exception) {} }
+        }
+        if (a != null) lifecycleScope.launch { a.market.sweep(a, applicationContext) }
         reschedule()
     }
 
@@ -116,11 +132,19 @@ class MainActivity : FragmentActivity() {
         // noBackupFilesDir: Jade's own state, in the one directory Android's backup never copies.
         val dir = noBackupFilesDir
         val store = DeviceStore(dir, KeystoreSecretStore(dir))
+        BackgroundWork.schedule(applicationContext)
         lock.locked = LockPolicy.lockedAtLaunch(lock.enabled, lock.canAuthenticate)
-        setContent { JadeTheme { if (lock.locked) LockScreen(lock) else JadeRoot(store, lock) { app = it; demoTreat(it); pendingLink?.let { l -> it.prefill = l; pendingLink = null }; pendingBank?.let { b -> it.bankReturn = b; pendingBank = null }; pendingLogin?.let { l -> it.loginReturn = l; pendingLogin = null } } }
+        Appearance.load(applicationContext)
+        setContent { JadeTheme(Appearance.dark()) { if (lock.locked) LockScreen(lock) else JadeRoot(store, lock) { app = it; demoTreat(it); pendingLink?.let { l -> it.prefill = l; pendingLink = null }; pendingBank?.let { b -> it.bankReturn = b; pendingBank = null }; pendingLogin?.let { l -> it.loginReturn = l; pendingLogin = null } } }
         takeLink(intent) }
     }
 }
+
+/** Debug only: `--ez jade_no_login true` passes the front door, for driving screens. */
+internal var noLoginFlag = false
+/** Debug only: `--ez jade_login true` shows the front door to a signed-in phone, so it can be looked at without signing out. */
+internal var showLoginFlag = false
+internal fun noLogin(c: android.content.Context) = noLoginFlag && debugBuild(c)
 
 private const val RECAP_SEEN = "finly_recap_seen"
 private const val TREE_NET = "jade.treeNet.v1"
@@ -142,7 +166,11 @@ class JadeApp(private val store: DeviceStore, private val scope: CoroutineScope,
         private set
     private val saving = Mutex()
 
-    fun open(d: JadeDB, demo: Boolean = false) { db = d; isDemo = demo }
+    fun open(d: JadeDB, demo: Boolean = false) {
+        if (isDemo && !demo) return   // a store finishing its load never replaces a demo already up
+        db = d; isDemo = demo
+        cloud.demo = if (demo) ({ name, body -> jade.core.DemoAI.answer(name, body, CalendarDay.today()).toString() }) else null
+    }
 
     fun commit(d: JadeDB) {
         db = d
@@ -164,7 +192,7 @@ class JadeApp(private val store: DeviceStore, private val scope: CoroutineScope,
     var addOnArrival by mutableStateOf(false)
 
     suspend fun clear() { withContext(Dispatchers.Default) { saving.withLock { store.clear() } }; prefs.edit { remove(RECAP_SEEN); remove(TREE_NET) }; onCleared(); recap = null; treat = null; treatAsked = false; db = null; isDemo = false }
-    fun leaveDemo() { recap = null; treat = null; demoSeen = null; db = null; isDemo = false }
+    fun leaveDemo() { recap = null; treat = null; demoSeen = null; db = null; isDemo = false; cloud.demo = null; market.discover = null; market.series.clear(); market.fund.clear(); market.quotes.clear(); market.reads.clear() }
 
     /** Whether the net position rose since last seen, so a rise is celebrated once. One number, cleared with the store; the demo keeps none. */
     fun treeGrew(total: Double): Boolean {
@@ -188,6 +216,12 @@ class JadeApp(private val store: DeviceStore, private val scope: CoroutineScope,
     var notice by mutableStateOf<String?>(null)
     /** Outlives the dialog that started the work. */
     val backgroundScope get() = scope
+    /** C2: a category the USER set, offered to the crowd. Filtered on the phone and again on the server; needs the account and the name model. */
+    fun contribute(items: List<Pair<String, String>>) {
+        val d = db ?: return; val names = ask?.names
+        if (isDemo || !signedIn || names?.state != NameModel.State.ready || items.isEmpty()) return
+        scope.launch(Dispatchers.IO) { try { val t = names.tagger(); jade.core.Crowd.contribute(items, d, cloud, t::persons) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { } }
+    }
     /** C3: after an import or a sync, and from Find & edit's button (`byHand`, which says so when nothing could be done). A failure otherwise says nothing: the review card and Find & edit still do it by hand. */
     suspend fun autoCategorize(byHand: Boolean = false) {
         val d = db ?: return
@@ -201,6 +235,8 @@ class JadeApp(private val store: DeviceStore, private val scope: CoroutineScope,
     }
     var sortFailed = ""; var sortNeeds = ""; var sortChange = ""
 
+    /** A chip the Money tab should open on, then forgets. */
+    var moneyPick by mutableStateOf<String?>(null)
     /** A5: an expense link waiting for the add sheet. */
     var prefill by mutableStateOf<jade.core.ExpenseLink?>(null)
     var recap by mutableStateOf<PendingRecap?>(null)
@@ -232,7 +268,10 @@ class JadeApp(private val store: DeviceStore, private val scope: CoroutineScope,
     /** On every change: first the guilt-free tag (one row, once per treat), then, once a launch, whether a treat is earned. Showing one arms the 7-day cooldown. */
     suspend fun treatCheck(store: TreatStore) {
         var d = db ?: return
-        if (isDemo) return
+        if (isDemo) {   // the canned one, and no cooldown or tag follows the user out of the demo
+            if (!treatAsked) { treatAsked = true; val today = CalendarDay.today(); jade.core.Treat.ask(d, null, today, System.currentTimeMillis().toDouble())?.let { a -> treat = jade.core.Treat.parse(cloud.invoke("suggest-treat", a.body), a) } }
+            return
+        }
         var rec = store.load()
         jade.core.Treat.absolution(rec, d.transactions)?.let { id ->
             rec = rec!!.copy(tagged = id); store.save(rec!!)   // mark first: never tag twice
@@ -257,6 +296,23 @@ class JadeApp(private val store: DeviceStore, private val scope: CoroutineScope,
         val cur = Money.symbol(now.profile?.currency)
         recap = PendingRecap(r.start, Recap.cards(r, history, now.transactions, cur, appName) { CategoryLabels.label(it, now.customCategories) },
             now.moodLog.firstOrNull { it.cycle == r.start }?.mood, now.recapCheckin(r.start), Recap.harvest(r, cur, now.profile?.currency))
+        scope.launch { recapProse(r) }
+    }
+    /** D8: fetched while the recap already plays, signed in with the name model only, no prompt over a recap. A gate, an error or offline shows nothing. One a week free, shared with the cycle check. */
+    private suspend fun recapProse(r: jade.core.CycleRecord) {
+        val d = db ?: return
+        if (d.recapCheckin(r.start) != null) return
+        val names = ask?.names
+        if (!isDemo && (!signedIn || names?.state != NameModel.State.ready)) return
+        val ctx = jade.core.AskContext.build(d, CalendarDay.today()) ?: return
+        val text = try {
+            val tagger = if (isDemo) null else names!!.tagger()
+            val raw = withContext(Dispatchers.IO) { jade.core.AskApi(cloud).ask(jade.core.checkinQuestion(r.start, r.end), emptyList(), ctx, d, { s -> tagger?.persons(s) ?: emptyList() }, jade.core.CycleSummary.KIND) }
+            jade.core.CycleSummary.clean(raw)
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { return }
+        if (text.isEmpty()) return
+        db?.let { commit(it.settingRecapCheckin(text, r.start)) }
+        if (recap?.id == r.start) recap = recap?.copy(prose = text)
     }
     fun saveMood(v: Int) { val r = recap ?: return; db?.let { commit(it.savingMood(v, r.id, CalendarDay.today())) }; recap = r.copy(mood = v) }
     /** Leaving mid-way counts as seen. */
@@ -284,7 +340,9 @@ private fun JadeRoot(store: DeviceStore, lock: AppLock, onApp: (JadeApp) -> Unit
         }
     }
     val db = app.db
-    val inApp = db != null && !importing && !app.pendingOnboarding
+    // leaving the demo: back to the real store if there is one, so onboarding can never start over it
+    LaunchedEffect(db == null, boot) { if (db == null && boot == Boot.Ready && !importing) try { withContext(Dispatchers.Default) { store.load() }?.let { app.open(it) } } catch (_: Exception) {} }
+    val inApp = db != null && !importing && !app.pendingOnboarding && (app.signedIn || app.isDemo || noLogin(context))
     val bank = remember { BankModel(app, context.applicationContext, scope, appName).also { app.bank = it } }
     val ask = remember { AskModel(app, context.applicationContext, scope, appName).also { app.ask = it } }
     app.sortFailed = stringResource(R.string.so_failed); app.sortNeeds = stringResource(R.string.so_needs, appName); app.sortChange = stringResource(R.string.so_change)
@@ -294,6 +352,8 @@ private fun JadeRoot(store: DeviceStore, lock: AppLock, onApp: (JadeApp) -> Unit
     LaunchedEffect(inApp, app.db) { if (inApp) app.treatCheck(TreatStore(context)) }
     Box(Modifier.fillMaxSize().background(c.bg)) {
         when {
+            // A4 and the front door: no session means this and nothing else, at once, while the store opens behind it
+            (!app.signedIn || showLoginFlag) && !app.isDemo && !app.pendingOnboarding && !noLogin(context) -> LoginScreen(app) { scope.launch { app.open(withContext(Dispatchers.Default) { Demo.started(CalendarDay.today()) }, demo = true) } }
             boot == Boot.Loading -> {}
             (db == null && !importing && boot != Boot.Unreadable) || app.pendingOnboarding -> Box(Modifier.safeDrawingPadding()) {
                 OnboardingScreen(app, onImport = { importing = true },
@@ -311,42 +371,48 @@ private fun JadeRoot(store: DeviceStore, lock: AppLock, onApp: (JadeApp) -> Unit
     }
 }
 
-private enum class Tab { overview, history, money, invest, settings }
+private enum class Tab { overview, money, invest, chats, settings }
 
 @Composable
 private fun MainTabs(app: JadeApp, db: JadeDB, store: DeviceStore, lock: AppLock, onImport: () -> Unit) {
     val c = Jade.colors
     var tab by rememberSaveable { mutableStateOf(Tab.overview) }
     LaunchedEffect(app.prefill, app.statementOnArrival) { if (app.prefill != null || app.statementOnArrival) tab = Tab.overview }
-    Scaffold(
-        containerColor = c.bg,
-        bottomBar = { Column {
-            app.notice?.let { n ->
-                LaunchedEffect(n) { kotlinx.coroutines.delay(8000); app.notice = null }
-                Text(n, Modifier.fillMaxWidth().background(c.surface).padding(horizontal = 16.dp, vertical = 8.dp), style = jade(13f), color = c.ink2)
-            }
-            AskBarButton { app.ask?.open = true }
-            NavigationBar(containerColor = c.surface) {
-                val mods = db.enabledModules
-                buildList {
-                    add(Triple(Tab.overview, Icons.Filled.Home, R.string.tab_overview)); add(Triple(Tab.history, Icons.Filled.DateRange, R.string.tab_history))
-                    if (mods.any { it in moneyModules }) add(Triple(Tab.money, Icons.Filled.ShoppingCart, R.string.tab_money))
-                    if (mods.any { it in investModules }) add(Triple(Tab.invest, Icons.Filled.Star, R.string.tab_invest))
-                    add(Triple(Tab.settings, Icons.Filled.Settings, R.string.tab_settings))
-                }.forEach { (t, icon, label) ->
-                    NavigationBarItem(tab == t, { tab = t }, { Icon(icon, null) }, label = { Text(stringResource(label), style = jade(11f, FontWeight.Medium)) })
+    LaunchedEffect(app.moneyPick) { if (app.moneyPick != null) tab = Tab.money }
+    val mods = db.enabledModules
+    val items = buildList {
+        add(TabItem(Tab.overview.name, stringResource(R.string.tab_overview), tabOverview)); add(TabItem(Tab.money.name, stringResource(R.string.tab_money), tabMoney))
+        if (mods.any { it in investModules }) add(TabItem(Tab.invest.name, stringResource(R.string.tab_invest), tabInvest))
+        add(TabItem(Tab.chats.name, stringResource(R.string.as_chats), tabChats)); add(TabItem(Tab.settings.name, stringResource(R.string.tab_settings), tabSettings))
+    }
+    val holder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+    val asking = tab == Tab.overview
+    CompositionLocalProvider(LocalTabInset provides if (asking) 170.dp else 110.dp, LocalPageTop provides { if (app.isDemo) DemoBanner(onLeave = app::leaveDemo) }) {
+        Box(Modifier.fillMaxSize().background(c.bg)) {
+            Column(Modifier.fillMaxSize().statusBarsPadding()) {
+                androidx.compose.animation.AnimatedContent(tab, Modifier.weight(1f), transitionSpec = {
+                    (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220, 40)) + androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(320, easing = androidx.compose.animation.core.CubicBezierEasing(0.22f, 1f, 0.36f, 1f))) { it / 40 }) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120))
+                }, label = "tabs") { t ->
+                    holder.SaveableStateProvider(t.name) {
+                        when (t) {
+                            Tab.overview -> OverviewScreen(app, db, onImport, onSeeAll = { app.moneyPick = "history" })
+                            Tab.money -> ModulesScreen(app, db, listOf("history") + moneyModules)
+                            Tab.invest -> ModulesScreen(app, db, investModules)
+                            Tab.chats -> app.ask?.let { m -> Column(Modifier.fillMaxSize().padding(tabBottom())) { Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)) { PageTitle(stringResource(R.string.as_chats)) }; ChatsPage(app, m) } }
+                            Tab.settings -> SettingsScreen(app, db, lock, onImport)
+                        }
+                    }
                 }
             }
-        } },
-    ) { inner ->
-        Column(Modifier.fillMaxSize().padding(bottom = inner.calculateBottomPadding()).statusBarsPadding()) {
-            if (app.isDemo) DemoBanner(onLeave = app::leaveDemo)
-            when (tab) {
-                Tab.overview -> OverviewScreen(app, db, onImport, onSeeAll = { tab = Tab.history })
-                Tab.history -> HistoryScreen(app, db)
-                Tab.money -> ModulesScreen(app, db, moneyModules)
-                Tab.invest -> ModulesScreen(app, db, investModules)
-                Tab.settings -> SettingsScreen(app, db, lock, onImport)
+            Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                app.notice?.let { n ->
+                    LaunchedEffect(n) { kotlinx.coroutines.delay(8000); app.notice = null }
+                    Text(n, Modifier.fillMaxWidth().background(c.surface, androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).padding(horizontal = 16.dp, vertical = 10.dp), style = jade(13f), color = c.ink2)
+                }
+                androidx.compose.animation.AnimatedVisibility(asking, enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.expandVertically(), exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.shrinkVertically()) {
+                    FloatingSearch(stringResource(R.string.as_bar, stringResource(R.string.app_name))) { app.ask?.open = true }
+                }
+                FloatingTabBar(items, tab.name) { tab = Tab.valueOf(it) }
             }
         }
     }
@@ -356,11 +422,10 @@ private fun MainTabs(app: JadeApp, db: JadeDB, store: DeviceStore, lock: AppLock
 @Composable
 private fun DemoBanner(onLeave: () -> Unit) {
     val c = Jade.colors
-    Row(Modifier.fillMaxWidth().background(c.warn.copy(alpha = 0.10f)).padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.demo_tag), style = jade(11f, FontWeight.Bold), color = c.warn,
             modifier = Modifier.background(c.warn.copy(alpha = 0.18f), CircleShape).padding(horizontal = 7.dp, vertical = 3.dp))
-        Text(stringResource(R.string.demo_note), style = jade(12f, FontWeight.Medium), color = c.warn, maxLines = 1)
-        Spacer(Modifier.weight(1f))
-        TextButton(onLeave) { Text(stringResource(R.string.demo_leave), style = jade(12f, FontWeight.SemiBold), color = c.accent) }
+        Text(stringResource(R.string.demo_note), Modifier.weight(1f), style = jade(13f, FontWeight.Medium), color = c.warn, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        Text(stringResource(R.string.demo_leave), Modifier.bounceClick(to = 0.95f, onClick = onLeave).padding(vertical = 8.dp), style = jade(13f, FontWeight.SemiBold), color = c.accent)
     }
 }
