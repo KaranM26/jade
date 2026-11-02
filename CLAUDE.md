@@ -13,6 +13,8 @@ native/   ios/ (Swift) and android/ (Kotlin + Compose): plan in docs/plans/PLAN_
 docs/     DEPLOY_CHECKLIST, NATIVE_*, ROADMAP_coaching + plans/ (PLAN_*.md)
 design/   figma/ (.fig sources), mockups/, screenshots/ (ignored)
 product/  journeys/ — journey maps, service blueprints, build plans (/journey skill)
+company/  Jade Co. — the AI company (/company skill): charter, org, state per department,
+          reports, decisions. Departments are sessions; staff are .claude/agents/co-*.md
 www/      BUILD OUTPUT of `npm run copy` — never edit, never commit
 archive/  outdated snapshots, git-ignored
 ```

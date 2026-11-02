@@ -1,0 +1,8 @@
+{
+  "_note": "Session ids for each department, filled by /company boot. Departments SendMessage to these ids.",
+  "section_id": null,
+  "sessions": {
+    "founder": null, "engineering": null, "radar": null, "design": null, "research": null,
+    "finance": null, "legal": null, "security": null, "gtm": null, "board": null
+  }
+}
