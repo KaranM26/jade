@@ -225,7 +225,6 @@ val JadeDB.crowdEntries: Map<String, CrowdEntry> get() =
         CrowdEntry(k, o.s("c"), t)
     }.associateBy { it.key }
 
-object Crowd { const val POSITIVE_TTL = 30 * 86_400.0; const val NEGATIVE_TTL = 7 * 86_400.0 }
 
 /** A fresh, positive answer naming a category we know, else null. */
 fun JadeDB.crowdCategory(key: String, now: Instant = Instant.now()): String? {

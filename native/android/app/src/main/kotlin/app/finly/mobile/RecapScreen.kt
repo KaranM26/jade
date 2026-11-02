@@ -26,10 +26,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -135,9 +133,7 @@ fun RecapScreen(r: PendingRecap, onMood: (Int) -> Unit, onDone: () -> Unit) {
             if (card.kind == RecapCard.Kind.streak) r.harvest?.let { Text(it.line, Modifier.padding(top = 10.dp), style = jade(16f, FontWeight.Medium), color = c.positive) }
             Spacer(Modifier.weight(1f))
             if (last) {
-                Button(onDone, Modifier.fillMaxWidth().height(52.dp), colors = ButtonDefaults.buttonColors(containerColor = c.accent, contentColor = c.onAccent)) {
-                    Text(stringResource(R.string.recap_start), style = jade(17f, FontWeight.SemiBold))
-                }
+                PrimaryButton(stringResource(R.string.recap_start), onClick = onDone)
             } else {
                 Text(stringResource(R.string.recap_tap), Modifier.fillMaxWidth().clearAndSetSemantics {}, style = jade(14f).copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center), color = c.ink3)
             }

@@ -1,5 +1,11 @@
 package app.finly.mobile
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.shape.CircleShape
+
 import android.content.Context
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -18,11 +24,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -84,7 +88,8 @@ class MarketCache(private val app: JadeApp) {
     private val asking = HashSet<String>()
     var gated by mutableStateOf(false)
         private set
-    val enabled get() = Modules.PHONE_TIER == "max" && !app.isDemo && app.signedIn
+    var discover by mutableStateOf<List<jade.core.DiscoverItem>?>(null)
+    val enabled get() = app.isDemo || (Modules.PHONE_TIER == "max" && app.signedIn)
 
     /** Only symbols not yet settled. A failed call leaves them unmarked, so a later visit retries. */
     suspend fun ensure(symbols: List<String>) {
@@ -198,44 +203,53 @@ fun SymbolHits(app: JadeApp, query: String, chosen: String?, onPick: (SearchHit)
     }
 }
 
-/** G4: the 3-month chart, the since-you-bought block, Jade's read, key stats and About. shortcut: no price targets or holding editor yet (G8). */
+/** G4 and G8: the price, targets, the since-you-bought block, the 3-month chart, Jade's read, key stats and About. */
 @Composable
 fun StockSheet(app: JadeApp, symbol: String, onClose: () -> Unit) {
     val c = Jade.colors; val m = app.market; val sym = symbol.uppercase(); val db = app.db ?: return; val name = stringResource(R.string.app_name); val ctx = LocalContext.current; val scope = rememberCoroutineScope()
     val today = CalendarDay.today(); val hold = db.holdings.firstOrNull { it.key == sym }; val watch = db.watchlist
     var loading by remember { mutableStateOf(true) }; var reading by remember { mutableStateOf(false) }; var note by remember { mutableStateOf<String?>(null) }
+    var ladder by remember { mutableStateOf(false) }; var editingHolding by remember { mutableStateOf(false) }
     LaunchedEffect(sym) { m.ensure(listOf(sym)); loading = false }
     val s = m.series[sym]; val f = m.fund[sym]; val rc = m.cur(sym, hold); val hero = StockDetail.hero(s, m.quotes[sym], hold); val base = db.profile?.currency
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    SheetPage(onClose) { close ->
+        if (ladder) LadderDialog { ladder = false }
+        if (editingHolding && hold != null) HoldingEditor(app, hold) { editingHolding = false }
         Column(Modifier.fillMaxSize().background(c.bg).safeDrawingPadding()) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(sym, Modifier.weight(1f).padding(start = 8.dp), style = jade(15f, FontWeight.SemiBold), color = c.ink)
-                TextButton(onClose) { Text(stringResource(R.string.done)) }
-            }
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            SheetToolbar(sym) { TextButton(close) { Text(stringResource(R.string.done)) } }
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 val cur = f?.listedCurrency ?: f?.currency ?: ""
-                Text(StockDetail.displayName(sym, f, db.holdings, watch) + if (cur.isEmpty()) "" else " · $cur", style = jade(13f), color = c.ink3, maxLines = 1)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(hero.price?.let { Invest.money(it, rc, base = base) } ?: "—", Modifier.weight(1f), style = jade(32f, FontWeight.Bold, tabular = true), color = if (hero.up) c.positive else c.negative)
-                    Column(horizontalAlignment = Alignment.End) {
-                        hero.dayPct?.let { Text(stringResource(R.string.mk_day) + " " + StockDetail.sPct(it), style = jade(12.5f, FontWeight.SemiBold, tabular = true), color = if (it >= 0) c.positive else c.negative) }
-                        hero.moPct?.let { Text("3-mo " + StockDetail.sPct(it), style = jade(12.5f, FontWeight.SemiBold, tabular = true), color = if (it >= 0) c.positive else c.negative) }
+                Pad {
+                    Text(StockDetail.displayName(sym, f, db.holdings, watch) + if (cur.isEmpty()) "" else " · $cur", style = jade(13.5f), color = c.ink3, maxLines = 1)
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        Text(hero.price?.let { Invest.money(it, rc, base = base) } ?: "—", Modifier.weight(1f), style = jade(36f, FontWeight.Bold, tabular = true), color = if (hero.up) c.positive else c.negative, maxLines = 1)
+                        Column(Modifier.padding(bottom = 6.dp), horizontalAlignment = Alignment.End) {
+                            hero.dayPct?.let { Text(stringResource(R.string.mk_day) + " " + StockDetail.sPct(it), style = jade(12.5f, FontWeight.SemiBold, tabular = true), color = if (it >= 0) c.positive else c.negative) }
+                            hero.moPct?.let { Text("3-mo " + StockDetail.sPct(it), style = jade(12.5f, FontWeight.SemiBold, tabular = true), color = if (it >= 0) c.positive else c.negative) }
+                        }
                     }
                 }
-                if (hold != null) Since(hold, today, rc, base)
-                if (watch.none { it.symbol.uppercase() == sym }) TextButton({ db.savingWatch(sym, f?.name ?: hold?.name ?: "", "")?.let { app.commit(it.first) } }) { Text(stringResource(R.string.wl_add)) } else Text(stringResource(R.string.mk_on_watch), style = jade(13f), color = c.ink2)
+                GroupCard {
+                    Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) { TargetBlock(app, db, sym, rc) { ladder = true } }
+                    if (hold != null) ActionRow(stringResource(R.string.pf_edit), Icons.Outlined.Edit) { editingHolding = true }
+                    if (watch.none { it.symbol.uppercase() == sym }) ActionRow(stringResource(R.string.wl_add), Icons.Outlined.Visibility) { db.savingWatch(sym, f?.name ?: hold?.name ?: "", "")?.let { app.commit(it.first) } }
+                    else ItemRow(stringResource(R.string.mk_on_watch), icon = Icons.Outlined.Visibility, iconTint = c.ink3, divider = false)
+                }
+                if (hold != null) Pad { Since(hold, today, rc, base) }
                 when {
-                    !m.enabled || m.gated -> Text(stringResource(R.string.mk_sheet_max, name), style = jade(13f), color = c.ink2)
-                    loading && s == null -> Text(stringResource(R.string.mk_loading), style = jade(12.5f), color = c.ink3)
+                    !m.enabled || m.gated -> Pad { Text(stringResource(R.string.mk_sheet_max, name), style = jade(13.5f), color = c.ink2) }
+                    loading && s == null -> Pad { Text(stringResource(R.string.mk_loading), style = jade(12.5f), color = c.ink3) }
                     !s.isNullOrEmpty() -> {
-                        LineChart(s.map { it.c }, hero.up)
-                        Row { Text(Invest.axis(s.minOf { it.c }, rc, base), Modifier.weight(1f), style = jade(11f), color = c.ink3); Text(Invest.axis(s.maxOf { it.c }, rc, base), style = jade(11f), color = c.ink3) }
+                        Pad {
+                            LineChart(s.map { it.c }, hero.up)
+                            Row { Text(Invest.axis(s.minOf { it.c }, rc, base), Modifier.weight(1f), style = jade(11f), color = c.ink3); Text(Invest.axis(s.maxOf { it.c }, rc, base), style = jade(11f), color = c.ink3) }
+                        }
                         val r = m.reads[sym]
-                        if (r != null) {
-                            if (r.moved.isNotEmpty()) { Head(stringResource(R.string.mk_moved)); Text(r.moved, style = jade(13.5f), color = c.ink) }
-                            if (r.read.isNotEmpty()) { Head(stringResource(R.string.mk_read_title, name)); Text(r.read, style = jade(13.5f), color = c.ink) }
-                        } else {
-                            Button({ reading = true; note = null; scope.launch { note = m.read(ctx, sym, StockDetail.displayName(sym, f, db.holdings, watch), today); reading = false } }, Modifier.fillMaxWidth(), enabled = !reading, shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = c.accent, contentColor = c.onAccent)) {
+                        if (r != null) Pad {
+                            if (r.moved.isNotEmpty()) { Head(stringResource(R.string.mk_moved)); Text(r.moved, style = jade(14f), color = c.ink) }
+                            if (r.read.isNotEmpty()) { Head(stringResource(R.string.mk_read_title, name)); Text(r.read, style = jade(14f), color = c.ink) }
+                        } else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button({ reading = true; note = null; scope.launch { note = m.read(ctx, sym, StockDetail.displayName(sym, f, db.holdings, watch), today); reading = false } }, Modifier.fillMaxWidth(), enabled = !reading, shape = CircleShape, colors = ButtonDefaults.buttonColors(containerColor = c.accent, contentColor = c.onAccent)) {
                                 if (reading) CircularProgressIndicator(Modifier.size(16.dp).padding(end = 4.dp), color = c.onAccent, strokeWidth = 2.dp)
                                 Text(stringResource(if (reading) R.string.mk_reading else R.string.mk_get_read, name), style = jade(14f, FontWeight.SemiBold))
                             }
@@ -243,17 +257,20 @@ fun StockSheet(app: JadeApp, symbol: String, onClose: () -> Unit) {
                             MarketPortfolio.since(sym, db.holdings, today)?.let { p -> Text(stringResource(if (p.basis == "bought") R.string.mk_sends_bought else R.string.mk_sends_added), style = jade(12f), color = c.ink3) }
                             note?.let { Text(it, style = jade(12.5f), color = c.warn) }
                         }
-                        Stats(f?.widened(s.map { it.c } + listOfNotNull(hero.price)), loading, today)
+                        Pad { Stats(f?.widened(s.map { it.c } + listOfNotNull(hero.price)), loading, today) }
                     }
-                    else -> Text(stringResource(R.string.mk_no_data), style = jade(12.5f), color = c.ink3)
+                    else -> Pad { Text(stringResource(R.string.mk_no_data), style = jade(12.5f), color = c.ink3) }
                 }
-                Text(stringResource(R.string.mk_disclaimer), style = jade(11.5f), color = c.ink3)
+                SectionFooter(stringResource(R.string.mk_disclaimer))
             }
         }
     }
 }
 
-@Composable private fun Head(t: String) = Text(t, style = jade(15f, FontWeight.SemiBold), color = Jade.colors.ink)
+@Composable private fun Head(t: String) = Text(t, style = jade(15.5f, FontWeight.SemiBold), color = Jade.colors.ink)
+
+/** One block of the sheet on its own card, as iOS's grouped sections. */
+@Composable private fun Pad(content: @Composable ColumnScope.() -> Unit) = GroupCard { Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content) }
 
 /** The heading agrees with the date under it: "added" is never "bought". */
 @Composable

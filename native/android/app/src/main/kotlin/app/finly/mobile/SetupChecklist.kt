@@ -7,9 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,16 +30,18 @@ class SetupStore(ctx: Context) {
     fun clear() = p.edit { clear() }
 }
 
-/** The rails this phone has today, each with its state on the right. shortcut: the receipt rail arrives with the cloud step. */
+/** The four rails, each with its state on the right. */
 @Composable
-fun SetupChecklist(db: JadeDB, onBank: (() -> Unit)?, onManual: () -> Unit, onStatement: () -> Unit, onClose: () -> Unit) {
+fun SetupChecklist(db: JadeDB, onBank: (() -> Unit)?, onManual: () -> Unit, onStatement: () -> Unit, onReceipt: () -> Unit, onClose: () -> Unit) {
     val manual = db.transactions.count { it.source == "manual" }
     val imported = db.transactions.count { it.source == "import" }
+    val scanned = jade.core.Purchases.collapse(db.transactions.filter { it.source == "ocr" }).size
     AlertDialog(onDismissRequest = onClose, title = { Text(stringResource(R.string.sc_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 if (onBank != null) Rail(stringResource(R.string.sc_bank), stringResource(R.string.sc_bank_d), if (db.bankConnections.isNotEmpty()) stringResource(R.string.sc_bank_n, db.bankConnections.size) else stringResource(R.string.sc_not_started), onBank)
                 Rail(stringResource(R.string.sc_statement), stringResource(R.string.sc_statement_d), if (imported > 0) stringResource(R.string.sc_imported, imported) else stringResource(R.string.sc_not_started), onStatement)
+                Rail(stringResource(R.string.sc_receipt), stringResource(R.string.sc_receipt_d), if (scanned > 0) stringResource(R.string.sc_scanned, scanned) else stringResource(R.string.sc_not_started), onReceipt)
                 Rail(stringResource(R.string.sc_hand), stringResource(R.string.sc_hand_d), if (manual > 0) stringResource(R.string.sc_added, manual) else stringResource(R.string.sc_not_started), onManual)
                 Text(stringResource(R.string.sc_foot), style = jade(12.5f), color = Jade.colors.ink3)
             }

@@ -1,5 +1,16 @@
 package app.finly.mobile
 
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
+
+import androidx.compose.material3.OutlinedTextField
+import jade.core.AskApi
+import jade.core.AskReply
+import jade.core.Concierge
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+
 import android.Manifest
 import android.os.Build
 import android.provider.Settings
@@ -33,12 +44,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -75,13 +82,13 @@ import jade.core.Onboarding
 import kotlin.math.max
 import kotlinx.coroutines.launch
 
-private enum class Step { welcome, namePlace, meet, goal, income, stability, fixed, gap, mapped, connect, modules, building, firstLook, nudges }
+private enum class Step { welcome, namePlace, meet, goal, income, stability, fixed, gap, mapped, connect, concierge, modules, building, firstLook, nudges }
 private const val BEAT_MS = 3600
 private val stationBlue = Color(0xFF2E6E8E)
 
 /**
  * Flow 01, story mode, as OnboardingFlow.swift: segmented bars, a chapter label over a big question, a page tint per chapter, two timed beats.
- * shortcut: no concierge (it needs Ask's onboarding prompt); the building beat grows the money tree, not the login scenery.
+ * shortcut: the building beat grows the money tree, not the login scenery.
  */
 @Composable
 fun OnboardingScreen(app: JadeApp, onImport: () -> Unit, onDemo: () -> Unit) {
@@ -98,6 +105,7 @@ fun OnboardingScreen(app: JadeApp, onImport: () -> Unit, onDemo: () -> Unit) {
     var picking by remember { mutableStateOf(false) }
     var pickingDay by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
+    var said by remember { mutableStateOf("") }; var aiNote by remember { mutableStateOf<String?>(null) }; var thinking by remember { mutableStateOf(false) }
     var byHand by remember { mutableStateOf(false) }
     var byBank by remember { mutableStateOf(false) }   // a door is remembered; the rail opens once onboarding ends, since it needs the profile
     var beatDone by remember { mutableStateOf(false) }
@@ -108,7 +116,7 @@ fun OnboardingScreen(app: JadeApp, onImport: () -> Unit, onDemo: () -> Unit) {
     val canBack = step != Step.welcome && step !in listOf(Step.building, Step.firstLook, Step.nudges)
     val tint = when (step) {
         Step.income, Step.stability, Step.fixed, Step.gap, Step.mapped -> c.warn
-        Step.connect, Step.modules -> stationBlue
+        Step.connect, Step.concierge, Step.modules -> stationBlue
         Step.building, Step.firstLook, Step.nudges -> c.positive
         else -> c.accent
     }
@@ -116,7 +124,7 @@ fun OnboardingScreen(app: JadeApp, onImport: () -> Unit, onDemo: () -> Unit) {
         Step.namePlace, Step.meet, Step.goal -> R.string.ob_k_about
         Step.income, Step.stability, Step.fixed, Step.gap, Step.mapped -> R.string.ob_k_money
         Step.connect -> R.string.ob_k_spending
-        Step.modules -> R.string.ob_k_app
+        Step.concierge, Step.modules -> R.string.ob_k_app
         Step.firstLook -> R.string.ob_k_cycle
         else -> null
     }
@@ -124,9 +132,11 @@ fun OnboardingScreen(app: JadeApp, onImport: () -> Unit, onDemo: () -> Unit) {
         d = d.copy(income = jade.core.StatementImport.amount(incomeText)?.takeIf { it > 0 } ?: 0.0,
             fixed = fixedRows.map { FixedExpense(it.first, jade.core.StatementImport.amount(it.second)?.takeIf { a -> a > 0 } ?: 0.0) })
     }
-    fun advance() { forward = true; step = Step.entries[step.ordinal + 1] }
+    /** The concierge shows only with an account and the name model: nothing is asked for mid-onboarding, and nothing leaves without the mask. */
+    val conciergeOn = app.signedIn && app.ask?.names?.state == NameModel.State.ready
+    fun advance() { forward = true; val n = Step.entries[step.ordinal + 1]; step = if (n == Step.concierge && !conciergeOn) Step.modules else n }
     /** Back skips the beats: landing on one would only play it forward again. */
-    fun back() { forward = false; step = Step.entries.take(step.ordinal).last { it != Step.meet && it != Step.mapped } }
+    fun back() { forward = false; step = Step.entries.take(step.ordinal).last { it != Step.meet && it != Step.mapped && (it != Step.concierge || conciergeOn) } }
     /** The master follows the choice either way. The setup trace is written before scheduling, so its 48-hour nudge is in the first batch. */
     fun finish(notify: Boolean) {
         val prefs = NudgePrefs(context); prefs.master = notify
@@ -174,8 +184,8 @@ fun OnboardingScreen(app: JadeApp, onImport: () -> Unit, onDemo: () -> Unit) {
                         Step.welcome -> { Coin(92); Title(stringResource(R.string.ob_hi, stringResource(R.string.app_name))); Lede(stringResource(R.string.ob_hi_body)) }
                         Step.namePlace -> {
                             Title(stringResource(R.string.ob_name_title)); Lede(stringResource(R.string.ob_name_body))
-                            OutlinedTextField(d.name, { d = d.copy(name = it) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.ob_name)) })
-                            OutlinedButton({ picking = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.ob_country) + ": " + Onboarding.countries.first { it.first == d.country }.second) }
+                            JadeField(d.name, { d = d.copy(name = it) }, placeholder = stringResource(R.string.ob_name))
+                            PickerRow(stringResource(R.string.ob_country), Onboarding.countries.first { it.first == d.country }.second) { picking = true }
                         }
                         Step.meet -> {
                             StoryBig(if (firstName.isEmpty()) stringResource(R.string.ob_meet) else stringResource(R.string.ob_meet_name, firstName), tint)
@@ -190,11 +200,10 @@ fun OnboardingScreen(app: JadeApp, onImport: () -> Unit, onDemo: () -> Unit) {
                         }
                         Step.income -> {
                             Title(stringResource(R.string.ob_income_title)); Lede(stringResource(R.string.ob_income_body))
-                            OutlinedTextField(incomeText, { incomeText = it; sync() }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.ob_income, cur.trim())) },
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                            JadeField(incomeText, { incomeText = it; sync() }, label = stringResource(R.string.ob_income, cur.trim()), placeholder = "0", number = true)
                             // no number asked cold: hidden until income > 0
                             Onboarding.perDay(d)?.let { Column { Big("≈ $cur${Money.num(it)}", 44); Lede(stringResource(R.string.ob_perday_line)) } }
-                            OutlinedButton({ pickingDay = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.ob_cycle_day) + ": " + dayOfMonth(d.cycleDay)) }
+                            PickerRow(stringResource(R.string.ob_cycle_day), dayOfMonth(d.cycleDay)) { pickingDay = true }
                         }
                         Step.stability -> {
                             Title(stringResource(R.string.ob_stab_title)); Lede(stringResource(R.string.ob_stab_body))
@@ -205,12 +214,12 @@ fun OnboardingScreen(app: JadeApp, onImport: () -> Unit, onDemo: () -> Unit) {
                             if (fixedRows.isEmpty()) Text(stringResource(R.string.ob_fixed_none), style = jade(13f), color = c.ink3)
                             fixedRows.forEachIndexed { i, r ->
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    OutlinedTextField(r.first, { fixedRows[i] = it to r.second; sync() }, Modifier.weight(1.4f), singleLine = true, label = { Text(stringResource(R.string.ob_fixed_label)) })
-                                    OutlinedTextField(r.second, { fixedRows[i] = r.first to it; sync() }, Modifier.weight(1f), singleLine = true, label = { Text(stringResource(R.string.ob_fixed_amount)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-                                    TextButton({ fixedRows.removeAt(i); sync() }) { Text("✕", color = c.ink3) }
+                                    JadeField(r.first, { fixedRows[i] = it to r.second; sync() }, Modifier.weight(1.4f), placeholder = stringResource(R.string.ob_fixed_label))
+                                    JadeField(r.second, { fixedRows[i] = r.first to it; sync() }, Modifier.weight(1f), placeholder = stringResource(R.string.ob_fixed_amount), number = true)
+                                    ToolIcon(androidx.compose.material.icons.Icons.Filled.Close, stringResource(R.string.mh_remove)) { fixedRows.removeAt(i); sync() }
                                 }
                             }
-                            OutlinedButton({ fixedRows.add("" to "") }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.ob_fixed_add)) }
+                            RingButton(stringResource(R.string.ob_fixed_add), icon = androidx.compose.material.icons.Icons.Filled.Add) { fixedRows.add("" to "") }
                             if (d.income > 0) Column(Modifier.padding(top = 8.dp)) {
                                 val cc = Onboarding.cycleBudget(d)
                                 Text(stringResource(R.string.ob_look_title), style = jade(13f, FontWeight.SemiBold), color = c.ink3)
@@ -232,6 +241,18 @@ fun OnboardingScreen(app: JadeApp, onImport: () -> Unit, onDemo: () -> Unit) {
                             Title(stringResource(R.string.ob_connect_title)); Lede(stringResource(R.string.ob_connect_body))
                             Choice(stringResource(R.string.ob_door_bank), byBank, stringResource(R.string.ob_door_bank_d)) { byBank = true; byHand = false; advance() }
                             Choice(stringResource(R.string.ob_door_hand), byHand, stringResource(R.string.ob_door_hand_d, stringResource(R.string.app_name))) { byHand = true; byBank = false; advance() }
+                        }
+                        Step.concierge -> {
+                            Title(stringResource(R.string.ob_con_title)); Lede(stringResource(R.string.ob_con_body))
+                            OutlinedTextField(said, { said = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.ob_con_field)) })
+                            Text(if (thinking) stringResource(R.string.ob_con_thinking, stringResource(R.string.app_name)) else aiNote ?: stringResource(R.string.ob_con_note, stringResource(R.string.app_name)), style = jade(14f), color = c.ink2)
+                            TextButton({
+                                thinking = true; val draft = d; val text = said; val appN = context.getString(R.string.app_name); val cur = Money.symbol((Onboarding.countryDefaults[draft.country] ?: Onboarding.countryDefaults.getValue("OTHER")).first)
+                                scope.launch {
+                                    val reply = withTimeoutOrNull(Concierge.TIMEOUT_MS) { try { val t = app.ask!!.names.tagger(); withContext(Dispatchers.IO) { AskApi(app.cloud).ask(Concierge.question, emptyList(), Concierge.context(draft, text, cur), null, t::persons, extra = listOf(text)) } } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null } }
+                                    aiNote = reply?.let(AskReply::prose)?.ifEmpty { null } ?: Concierge.fallback(draft, appN); thinking = false
+                                }
+                            }, enabled = !thinking) { Text(stringResource(R.string.ob_con_go, stringResource(R.string.app_name))) }
                         }
                         Step.modules -> {
                             Title(stringResource(R.string.ob_mod_title)); Lede(stringResource(R.string.ob_mod_body))
@@ -282,8 +303,8 @@ fun OnboardingScreen(app: JadeApp, onImport: () -> Unit, onDemo: () -> Unit) {
             }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 val filled = when (step) { Step.goal -> d.goals.isNotEmpty(); Step.stability -> d.stability != null; Step.building -> beatDone; else -> true }
-                if (isBeat) TextButton({ advance() }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.ob_tap_on), color = c.ink3) }
-                else Button({
+                if (isBeat) TextButton({ advance() }, Modifier.fillMaxWidth().height(54.dp)) { Text(stringResource(R.string.ob_tap_on), style = jade(14f), color = c.ink3) }
+                else PrimaryButton(stringResource(when (step) { Step.welcome -> R.string.ob_start; Step.connect -> R.string.ob_later; Step.building -> R.string.ob_see; Step.nudges -> R.string.ob_nudge_on; else -> R.string.ob_next }), enabled = filled, onClick = {
                     sync()
                     when (step) {
                         Step.connect -> { byHand = false; byBank = false; advance() }
@@ -295,14 +316,12 @@ fun OnboardingScreen(app: JadeApp, onImport: () -> Unit, onDemo: () -> Unit) {
                         Step.nudges -> if (Build.VERSION.SDK_INT >= 33 && !NudgeScheduler.permitted(context)) ask.launch(Manifest.permission.POST_NOTIFICATIONS) else finish(true)
                         else -> advance()
                     }
-                }, Modifier.fillMaxWidth().height(54.dp), enabled = filled) {
-                    Text(stringResource(when (step) { Step.welcome -> R.string.ob_start; Step.connect -> R.string.ob_later; Step.building -> R.string.ob_see; Step.nudges -> R.string.ob_nudge_on; else -> R.string.ob_next }), style = jade(17f, FontWeight.SemiBold))
-                }
+                })
                 if (step == Step.welcome) {
-                    TextButton(onImport, Modifier.fillMaxWidth()) { Text(stringResource(R.string.ob_have_backup, stringResource(R.string.app_name))) }
+                    TextButton(onImport, Modifier.fillMaxWidth()) { Text(stringResource(R.string.ob_have_backup, stringResource(R.string.app_name)), style = jade(14.5f, FontWeight.Medium), color = c.accent) }
                     TextButton(onDemo, Modifier.fillMaxWidth()) { Text(stringResource(R.string.demo_try), color = c.ink2) }
                 }
-                if (step == Step.nudges) TextButton({ finish(false) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.ob_nudge_off)) }
+                if (step == Step.nudges) TextButton({ finish(false) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.ob_nudge_off), style = jade(14.5f, FontWeight.Medium), color = c.accent) }
             }
         }
     }
@@ -328,7 +347,7 @@ private fun dayOfMonth(n: Int): String {
 @Composable private fun Big(t: String, size: Int, color: Color = Jade.colors.positive) = Text(t, style = jade(size.toFloat(), FontWeight.Bold, tabular = true), color = color, maxLines = 1)
 
 @Composable
-private fun Coin(size: Int) = Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.size(size.dp).clip(CircleShape).background(Jade.colors.accent))
+private fun Coin(size: Int) = JadeCoin(size)
 
 /** Plain until picked, then filled moss with cream type. */
 @Composable
@@ -336,7 +355,7 @@ private fun Choice(label: String, on: Boolean, sub: String? = null, onClick: () 
     val c = Jade.colors
     val shape = RoundedCornerShape(18.dp)
     val onFill = MaterialTheme.colorScheme.onPrimary
-    Column(Modifier.fillMaxWidth().background(if (on) c.accent else c.surface, shape).border(1.dp, if (on) c.accent else c.hairline, shape).clip(shape).clickable(onClick = onClick).padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.fillMaxWidth().background(if (on) c.accent else c.surface, shape).border(1.dp, if (on) c.accent else c.hairline, shape).clip(shape).bounceClick(to = 0.98f, onClick = onClick).padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(label, style = jade(16f, FontWeight.SemiBold), color = if (on) onFill else c.ink)
         sub?.let { Text(it, style = jade(13.5f), color = if (on) onFill.copy(alpha = 0.82f) else c.ink2) }
     }

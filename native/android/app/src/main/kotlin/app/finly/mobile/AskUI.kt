@@ -1,5 +1,15 @@
 package app.finly.mobile
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.Icon
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AutoFixHigh
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.Forum
+import androidx.compose.material.icons.outlined.QuestionAnswer
+import androidx.compose.ui.unit.sp
+
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,13 +30,11 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -113,7 +121,10 @@ class AskModel(private val app: JadeApp, private val context: Context, private v
     /** Nothing leaves the phone before both gates pass: an account, and the name model on this phone. The question stays in the field; a finished download never sends it by itself. */
     fun ask(question: String) {
         val q = question.trim(); if (q.isEmpty() || inflight) return
-        if (app.isDemo) { input = q; messages = messages + ChatMessage("user", q); input = ""; say(context.getString(R.string.as_demo)); return }
+        if (app.isDemo) {   // answered on the phone by the canned reply; nothing is sent
+            messages = messages + ChatMessage("user", q); input = ""; searchQuery = null
+            say(AskReply.prose(AskApi(app.cloud).ask(q, emptyList(), "", null, { emptyList() }))); return
+        }
         if (!app.signedIn) { pending = q; needsSignIn = true; return }
         if (names.state != NameModel.State.ready) { input = q; searchQuery = null; needsModel = true; return }
         val db = app.db
@@ -183,15 +194,15 @@ fun AskBarButton(onClick: () -> Unit) {
 @Composable
 fun AskScreen(app: JadeApp, m: AskModel) {
     val c = Jade.colors; val name = stringResource(R.string.app_name)
-    Dialog(onDismissRequest = { if (m.page != "thread") m.page = "thread" else m.open = false }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    SheetPage({ m.open = false }) { close ->
+        androidx.activity.compose.BackHandler(m.page != "thread") { m.page = "thread" }
         Column(Modifier.fillMaxSize().background(c.bg).safeDrawingPadding().imePadding()) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton({ if (m.page != "thread") m.page = "thread" else if (m.needsSignIn) m.cancelSignIn() else if (m.needsModel) m.needsModel = false else m.open = false }) {
+            SheetToolbar(when (m.page) { "chats" -> stringResource(R.string.as_chats); "changes" -> stringResource(R.string.as_changes, name); else -> name },
+                left = { TextButton({ if (m.page != "thread") m.page = "thread" else if (m.needsSignIn) m.cancelSignIn() else if (m.needsModel) m.needsModel = false else close() }) {
                     Text(stringResource(if (m.page != "thread") R.string.bk_back else if (m.needsSignIn || m.needsModel) R.string.cancel else R.string.close))
-                }
-                Text(when (m.page) { "chats" -> stringResource(R.string.as_chats); "changes" -> stringResource(R.string.as_changes, name); else -> name }, Modifier.weight(1f), style = jade(15f, FontWeight.SemiBold), color = c.ink)
-                if (m.page == "thread" && !m.needsSignIn && !m.needsModel && !app.isDemo) TextButton({ m.page = "chats" }) { Text(stringResource(R.string.as_chats)) }
-                if (m.page == "thread" && m.messages.isNotEmpty()) TextButton(m::newChat) { Text(stringResource(R.string.as_new)) }
+                } }) {
+                if (m.page == "thread" && !m.needsSignIn && !m.needsModel && !app.isDemo) ToolIcon(Icons.Outlined.Forum, stringResource(R.string.as_chats)) { m.page = "chats" }
+                if (m.page == "thread" && m.messages.isNotEmpty()) ToolIcon(Icons.Outlined.EditNote, stringResource(R.string.as_new), m::newChat)
             }
             when {
                 m.page == "chats" -> ChatsPage(app, m)
@@ -270,8 +281,8 @@ private fun Content(app: JadeApp, m: AskModel) {
         m.messages.isEmpty() -> {
             val e = remember(db) { AskEmptyState.make(db, CalendarDay.today()) }
             Text(e.opener, style = jade(17f, FontWeight.SemiBold), color = c.ink)
-            if (e.questions.isNotEmpty()) Pick(stringResource(R.string.as_ask), e.questions, m::ask)
-            if (e.tasks.isNotEmpty()) Pick(stringResource(R.string.as_do), e.tasks, m::ask)
+            if (e.questions.isNotEmpty()) Pick(stringResource(R.string.as_ask), e.questions, Icons.Outlined.QuestionAnswer, m::ask)
+            if (e.tasks.isNotEmpty()) Pick(stringResource(R.string.as_do), e.tasks, Icons.Outlined.AutoFixHigh, m::ask)
         }
         else -> {
             for (msg in m.messages) Bubble(msg, msg.entryId?.let { id -> db.aiLog.firstOrNull { it.id == id } }, msg.entryId != null && msg.entryId == m.undoableId, cur, app, m::undo)
@@ -283,10 +294,13 @@ private fun Content(app: JadeApp, m: AskModel) {
 }
 
 @Composable
-private fun Pick(title: String, items: List<String>, onPick: (String) -> Unit) {
+private fun Pick(title: String, items: List<String>, icon: androidx.compose.ui.graphics.vector.ImageVector, onPick: (String) -> Unit) {
     val c = Jade.colors
-    Text(title.uppercase(), style = jade(11f, FontWeight.SemiBold), color = c.ink3)
-    for (i in items) Text(i, Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(12.dp)).clickable { onPick(i) }.padding(12.dp), style = jade(14f), color = c.ink)
+    Text(title.uppercase(), Modifier.padding(top = 8.dp), style = jade(11.5f, FontWeight.SemiBold).copy(letterSpacing = 0.6.sp), color = c.ink3)
+    for (i in items) Row(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(14.dp)).clip(RoundedCornerShape(14.dp)).bounceClick(to = 0.98f) { onPick(i) }.padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Icon(icon, null, Modifier.size(19.dp), tint = c.accent)
+        Text(i, style = jade(15f), color = c.ink)
+    }
 }
 
 @Composable
@@ -294,7 +308,7 @@ private fun Bubble(msg: ChatMessage, diff: AILogEntry?, canUndo: Boolean, cur: S
     val c = Jade.colors; val user = msg.role == "user"
     Row(Modifier.fillMaxWidth()) {
         if (user) Spacer(Modifier.weight(0.15f))
-        Column(Modifier.weight(0.85f, fill = false).background(if (user) c.accent else c.surface, RoundedCornerShape(14.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.weight(0.85f, fill = false).background(if (user) c.accent else c.surface, RoundedCornerShape(18.dp)).padding(horizontal = 14.dp, vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             SelectionContainer { Text(msg.text, style = jade(14f), color = if (user) c.onAccent else if (msg.isError) c.negative else c.ink) }
             if (diff != null) {
                 for (d in diff.changes) Text(AskActions.diffLine(d, cur, app.db?.customCategories.orEmpty()), style = jade(13f, FontWeight.Medium), color = c.ink2)
@@ -311,10 +325,10 @@ private fun Composer(m: AskModel) {
     val c = Jade.colors; val name = stringResource(R.string.app_name); val route = m.route()
     Column(Modifier.background(c.bg).padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(m.input, { v -> if ('\n' in v) { m.input = v.replace("\n", ""); m.submit() } else m.input = v }, Modifier.weight(1f), maxLines = 4, placeholder = { Text(stringResource(R.string.as_bar, name)) },
-                keyboardOptions = KeyboardOptions(imeAction = if (route == AskBar.Route.ask) ImeAction.Send else ImeAction.Search), keyboardActions = KeyboardActions { m.submit() })
+            JadeField(m.input, { v -> if ('\n' in v) { m.input = v.replace("\n", ""); m.submit() } else m.input = v }, Modifier.weight(1f), placeholder = stringResource(R.string.as_bar, name), singleLine = false,
+                ime = if (route == AskBar.Route.ask) ImeAction.Send else ImeAction.Search, onIme = m::submit)
             // the button names the route BEFORE anything is spent
-            TextButton(m::submit, enabled = route != AskBar.Route.empty && !m.inflight) { Text(if (route == AskBar.Route.ask) stringResource(R.string.as_ask_name, name) else stringResource(R.string.as_search), style = jade(14f, FontWeight.SemiBold)) }
+            TextButton(m::submit, enabled = route != AskBar.Route.empty && !m.inflight) { Text(if (route == AskBar.Route.ask) stringResource(R.string.as_ask_name, name) else stringResource(R.string.as_search), style = jade(15f, FontWeight.SemiBold), color = if (route == AskBar.Route.empty) c.ink3 else c.accent) }
         }
         Text(stringResource(R.string.as_foot, name), style = jade(11f), color = c.ink3)
     }
@@ -322,11 +336,11 @@ private fun Composer(m: AskModel) {
 
 /** The saved conversations, newest first. shortcut: iOS gives these a tab; Android's five tabs are full, so they open from the Ask screen. */
 @Composable
-private fun ChatsPage(app: JadeApp, m: AskModel) {
+internal fun ChatsPage(app: JadeApp, m: AskModel) {
     val c = Jade.colors; val name = stringResource(R.string.app_name); val threads = app.db?.chats.orEmpty()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (threads.isEmpty()) Text(stringResource(R.string.as_no_chats, name), style = jade(13f), color = c.ink3)
-        for (t in threads) Row(Modifier.fillMaxWidth().clickable { m.open(t.id) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        for (t in threads) Row(Modifier.fillMaxWidth().bounceClick(to = 0.98f) { m.open(t.id); m.open = true }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(t.title, style = jade(15f, FontWeight.SemiBold), color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 t.messages.lastOrNull()?.let { Text(it.text, style = jade(13f), color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis) }
@@ -334,7 +348,7 @@ private fun ChatsPage(app: JadeApp, m: AskModel) {
             }
             TextButton({ m.delete(t.id) }) { Text(stringResource(R.string.as_delete), color = c.negative) }
         }
-        TextButton({ m.page = "changes" }) { Text(stringResource(R.string.as_changes, name)) }
+        TextButton({ m.page = "changes"; m.open = true }) { Text(stringResource(R.string.as_changes, name)) }
     }
 }
 

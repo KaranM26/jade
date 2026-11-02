@@ -27,12 +27,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,6 +39,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -107,16 +109,14 @@ fun OverviewScreen(app: JadeApp, db: JadeDB, onImport: () -> Unit, onSeeAll: () 
     var editingCards by remember { mutableStateOf(false) }
     val link = app.prefill
     androidx.compose.runtime.LaunchedEffect(link) { if (link != null && !app.isDemo) adding = AddKind.manual }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(tabBottom()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         val model = m
         if (model == null) {
             if (db.profile == null) Text(stringResource(R.string.no_budget), style = jade(15f), color = c.ink3)
             return@Column
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.tab_overview), style = jade(34f, FontWeight.Bold), color = c.ink, modifier = Modifier.weight(1f))
-            if (!app.isDemo) AddMenu { adding = it }
-        }
+        if (!app.isDemo || debugBuild(context)) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { GlassCircle { AddMenu { adding = it } } }
+        PageTitle(stringResource(R.string.tab_overview))
         Text(DayText.range(model.days.start, model.days.end), style = jade(12.5f, FontWeight.Medium), color = c.ink3)
         // Flow 01: above the hero, because a hero built on no data is not worth reading. It never blocks.
         if (!app.isDemo && setup.cardNeeded(true, model.transactionCount, model.days.start.iso)) SetupCard({ checklist = true }) { setupStore.dismiss(model.days.start.iso); setup = setupStore.load() }
@@ -141,6 +141,7 @@ fun OverviewScreen(app: JadeApp, db: JadeDB, onImport: () -> Unit, onSeeAll: () 
                     onUndo = { app.commit(db.removingCycleExtra(model.bounds)) })
             }
             VerdictHero(model, today, Modifier.riseIn(0))
+            jade.core.Savings.bankSummary(jade.core.Savings.accounts(db))?.let { b -> AccountsCard(b, model.currency, today) { app.moneyPick = "savings" } }
         }
         // the cards that have something to say, so an empty one takes no slot in the stagger or the spacing
         val shownCards = cards.visible.filter { when (it) { "pace" -> model.pace != null; "insights" -> app.treat != null || model.insights.isNotEmpty(); "spending" -> model.whereItGoes != null; else -> true } }
@@ -149,20 +150,21 @@ fun OverviewScreen(app: JadeApp, db: JadeDB, onImport: () -> Unit, onSeeAll: () 
             "recent" -> RecentCard(model, today, onCorrect = { correcting = it }, onSeeAll)
             "insights" -> (app.treat?.let { jade.core.Insights.treatInsight(it, model.currency) } ?: model.insights.firstOrNull())?.let { i -> InsightCard(i, if (i.isTreat) ({ app.treat = null }) else null) }
             "spending" -> model.whereItGoes?.let { SpendingCard(it, model.currency) }
+            "summary" -> SummaryCard(app, db, today)
             "ledger" -> LedgerCard(model)
         } } }
-        TextButton({ editingCards = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.cards_customise), style = jade(13f, FontWeight.Medium), color = c.ink3) }
+        TextButton({ editingCards = true }, Modifier.fillMaxWidth()) { Icon(androidx.compose.material.icons.Icons.Filled.Dashboard, null, Modifier.padding(end = 8.dp).size(16.dp), tint = c.ink3); Text(stringResource(R.string.cards_customise), style = jade(14f, FontWeight.Medium), color = c.ink3) }
     }
     LaunchedEffect(app.statementOnArrival) { if (app.statementOnArrival) { app.statementOnArrival = false; adding = AddKind.statement } }
-    if (checklist) SetupChecklist(db, if (app.isDemo) null else ({ checklist = false; app.bank?.begin() }), { checklist = false; adding = AddKind.manual }, { checklist = false; adding = AddKind.statement }) { checklist = false }
+    if (checklist) SetupChecklist(db, if (app.isDemo) null else ({ checklist = false; app.bank?.begin() }), { checklist = false; adding = AddKind.manual }, { checklist = false; adding = AddKind.statement }, { checklist = false; adding = AddKind.receipt }) { checklist = false }
     when (adding) {
         AddKind.manual -> AddEntryDialog(app, db, today, link) { adding = null; app.prefill = null }
         AddKind.statement -> StatementImportDialog(app, db, today) { adding = null }
+        AddKind.receipt -> ReceiptScanDialog(app, db, today) { adding = null }
         null -> {}
     }
-    correcting?.let { t -> CategorySheet(app, db, t) { correcting = null } }
-    // the AI summary card arrives with Ask, so it is not offered yet
-    if (editingCards) CardsEditor(cards, setOf("summary"), stringResource(R.string.cards_overview), stringResource(R.string.cards_overview_foot), { cards = it; saveCards(context, "overview", it) }) { editingCards = false }
+    correcting?.let { t -> val r = t.receiptId; if (r != null) PurchaseSheet(app, r, today) { correcting = null } else CategorySheet(app, db, t) { correcting = null } }
+    if (editingCards) CardsEditor(cards, emptySet(), stringResource(R.string.cards_overview), stringResource(R.string.cards_overview_foot), { cards = it; saveCards(context, "overview", it) }) { editingCards = false }
     if (sizingExtra) m?.let { model -> model.extraCard?.let { e ->
         ExtraSheet(model, e, onSave = { a -> sizingExtra = false; app.commit(if (a > 0) db.settingCycleExtra(model.bounds, a, "added") else db.removingCycleExtra(model.bounds)) }) { sizingExtra = false }
     } }
@@ -178,11 +180,25 @@ private fun SetupCard(onOpen: () -> Unit, onDismiss: () -> Unit) {
     }
 }
 
+/** "In your accounts": every connected account's latest balance, dated by the oldest. It stays out of the hero on purpose. */
+@Composable
+private fun AccountsCard(b: jade.core.Savings.BankSummary, cur: String, today: CalendarDay, onOpen: () -> Unit) {
+    val c = Jade.colors
+    Box(Modifier.bounceClick(to = 0.98f, onClick = onOpen)) { CardBox { Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(stringResource(R.string.sav_bank), style = jade(13f), color = c.ink3)
+            Text(cur + Money.num(b.total, 2), style = jade(20f, FontWeight.SemiBold, tabular = true), color = c.ink)
+            Text((b.banks + stringResource(R.string.hero_as_of, DayText.short(b.asOf.take(10), today)).removePrefix("· ")).joinToString(" · "), style = jade(11.5f), color = c.ink3, maxLines = 1)
+        }
+        Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.ink3)
+    } } }
+}
+
 @Composable
 internal fun CardBox(modifier: Modifier = Modifier, pad: Int = 14, content: @Composable ColumnScope.() -> Unit) {
     val c = Jade.colors
-    val shape = RoundedCornerShape(14.dp)
-    Column(modifier.fillMaxWidth().background(c.surface, shape).border(1.dp, c.hairline, shape).padding(pad.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
+    val shape = RoundedCornerShape(18.dp)
+    Column(modifier.fillMaxWidth().background(c.surface, shape).border(1.dp, c.hairline, shape).padding(pad.dp + 2.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
 }
 
 @Composable
@@ -369,7 +385,7 @@ private fun RecentCard(m: OverviewModel, today: CalendarDay, onCorrect: (Transac
             Text(stringResource(R.string.see_all), style = jade(13f), color = c.accent, modifier = Modifier.clickable(onClick = onSeeAll))
         }
         if (m.recent.isEmpty()) Text(stringResource(R.string.recent_none), style = jade(12.5f), color = c.ink3)
-        for (r in m.recent) TxRow(r.tx, r.parts, m.currency, today, { CategoryLabels.label(it) }, if (r.parts > 1) null else ({ onCorrect(r.tx) }))
+        for (r in m.recent) TxRow(r.tx, r.parts, m.currency, today, { CategoryLabels.label(it) }, { onCorrect(r.tx) })
     }
 }
 
@@ -458,11 +474,13 @@ private fun LedgerCard(m: OverviewModel) {
 private fun Fold(title: String, amount: String, tint: Color, content: @Composable () -> Unit) {
     val c = Jade.colors
     var open by rememberSaveable(title) { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(vertical = 2.dp)) {
-        Text(title, style = jade(14f, FontWeight.SemiBold), color = c.ink, modifier = Modifier.weight(1f))
-        Text(amount, style = jade(14f, FontWeight.SemiBold, tabular = true), color = tint)
+    val turn by androidx.compose.animation.core.animateFloatAsState(if (open) 180f else 0f, label = "fold")
+    Row(Modifier.fillMaxWidth().bounceClick(to = 0.99f) { open = !open }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, style = jade(15f, FontWeight.SemiBold), color = c.ink, modifier = Modifier.weight(1f))
+        Text(amount, style = jade(15f, FontWeight.SemiBold, tabular = true), color = tint)
+        Icon(androidx.compose.material.icons.Icons.Filled.KeyboardArrowDown, null, Modifier.padding(start = 6.dp).size(20.dp).graphicsLayer { rotationZ = turn }, tint = c.ink3)
     }
-    if (open) content()
+    androidx.compose.animation.AnimatedVisibility(open) { Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { content() } }
 }
 
 @Composable

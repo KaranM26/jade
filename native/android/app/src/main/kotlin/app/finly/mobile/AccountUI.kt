@@ -7,10 +7,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -78,7 +76,7 @@ fun AccountSection(app: JadeApp) {
 }
 
 @Composable
-private fun SignInDialog(app: JadeApp, up: Boolean, onClose: () -> Unit) {
+internal fun SignInDialog(app: JadeApp, up: Boolean, onClose: () -> Unit) {
     val c = Jade.colors
     val scope = rememberCoroutineScope()
     var name by remember { mutableStateOf("") }; var email by remember { mutableStateOf("") }; var password by remember { mutableStateOf("") }
@@ -89,6 +87,8 @@ private fun SignInDialog(app: JadeApp, up: Boolean, onClose: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (confirm) Text(stringResource(R.string.ac_confirm), style = jade(14f), color = c.ink)
                 else {
+                    val ctx = androidx.compose.ui.platform.LocalContext.current; val noBrowser = stringResource(R.string.ac_no_browser)
+                    OutlinedButton({ if (!GoogleLogin.start(ctx, app)) error = noBrowser }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.ac_google)) }
                     if (up) OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.ob_name)) })
                     OutlinedTextField(email, { email = it.trim() }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.ac_email)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
                     OutlinedTextField(password, { password = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.ac_password)) }, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
@@ -108,7 +108,7 @@ private fun SignInDialog(app: JadeApp, up: Boolean, onClose: () -> Unit) {
                     } catch (e: CloudError) { error = e.message ?: failed }
                     busy = false
                 }
-            }, enabled = !busy && email.isNotEmpty() && password.isNotEmpty() && (!up || PasswordRules.ok(password))) { Text(stringResource(if (up) R.string.ac_create else R.string.ac_sign_in)) }
+            }, enabled = !busy && email.isNotEmpty() && password.isNotEmpty() && (!up || PasswordRules.ok(password))) { Text(stringResource(if (up) R.string.ob_next else R.string.ac_sign_in)) }
         },
         dismissButton = { if (!confirm) TextButton(onClose) { Text(stringResource(R.string.cancel)) } })
 }

@@ -53,6 +53,8 @@ Also run `scratchpad/verify_android_classifier.sh` when Swift logic changes: it 
 **Not started, needs Karan's sign-in to prove:** B3 B5 C2 C3 D7 F1 G4 G5 G6 G8.
 **Not started, needs a decision or an account:** A9 (Play Billing), F2 (Gemini Nano or server: privacy sign-off). H3: nothing to port, iOS dropped alternate icons in 5012e5a (the parity row is stale). I1: not built on iOS either, Android uses Material icons.
 
+**2026-11-02 (night), supersedes the tables above where they differ:** B5, C2, G4 to G8, background refresh, D4, D7, D8, E2, B1 concierge and A4 built; see HANDOFF for what has and has not been run. Left: A9 Play Billing, F2 on-device AI (both need Karan), then the design pass and the login gate.
+
 ## Android-specific work with no Swift to copy
 - **The mask has no name tagger (2026-11-01):** iOS adds Apple's on-device tagger, Android has only the user's data and the first-name list, so it can pass surnames and unlisted names iOS would catch (`MaskDifferentialTest` prints them). Decide before porting Ask or statement parsing, which carry free text.
 - **Bank redirect:** register `com.karan.finly://` as an intent filter. It carries live consents, so the scheme stays.

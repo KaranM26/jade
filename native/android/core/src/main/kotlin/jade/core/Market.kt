@@ -61,6 +61,15 @@ class MarketApi(private val client: CloudClient) {
     }
     private fun op(op: String, syms: List<String>) = buildJsonObject { put("op", op); putJsonArray("symbols") { syms.forEach { add(JsonPrimitive(it)) } } }
 
+    /** Only the watchlist's symbols and names leave the phone, never a note. */
+    fun discover(watch: List<WatchItem>): List<DiscoverItem> {
+        if (watch.isEmpty()) return emptyList()
+        val o = call("discover", buildJsonObject { putJsonArray("watchlist") { watch.forEach { w -> add(buildJsonObject { put("symbol", w.symbol.uppercase()); put("name", w.name) }) } }; put("lang", L10n.language) })
+        val items = (o["discover"] as? JsonArray).orEmpty().mapNotNull(DiscoverItem::of)
+        if (items.isEmpty()) throw CloudError.Decoding("discover")
+        return items
+    }
+
     fun quotes(raw: List<String>): Map<String, Quote> {
         val s = symbols(raw); if (s.isEmpty()) return emptyMap()
         val q = call("quotes", buildJsonObject { putJsonArray("symbols") { s.forEach { add(JsonPrimitive(it)) } } })["quotes"] as? JsonObject ?: return emptyMap()
@@ -283,3 +292,26 @@ fun JadeDB.settingHoldingPrices(prices: Map<String, Double>, currencies: Map<Str
     return out to n
 }
 fun JadeDB.settingHoldingCurrencies(byId: Map<String, String>): JadeDB = if (byId.isEmpty()) this else edit { o -> o.editRows("holdings") { r -> byId[r.str("id")]?.let { c -> r["currency"] = JsonPrimitive(c); r["currency_src"] = JsonPrimitive("listing") } } }
+
+/** G6: related instruments to research, each with pros and cons. */
+data class DiscoverItem(val symbol: String, val name: String, val category: String, val why: String, val pros: List<String>, val cons: List<String>) {
+    /** The note keeps the model's "why": a factual takeaway, never a verdict. */
+    val watchNote get() = why.ifEmpty { category }
+    companion object {
+        private fun dash(s: String) = s.replace(Regex("\\s*—\\s*"), ", ")
+        fun of(e: kotlinx.serialization.json.JsonElement): DiscoverItem? {
+            val o = e as? JsonObject ?: return null
+            fun d(k: String) = dash(o.str(k) ?: "")
+            val sym = (o.str("symbol") ?: "").trim().uppercase(); if (sym.isEmpty()) return null
+            fun list(k: String) = (o[k] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content }.map(::dash).take(3)
+            return DiscoverItem(sym, d("name"), d("category"), d("why"), list("pros"), list("cons"))
+        }
+    }
+}
+
+/** The OLDEST stamp among the quotes. First: epoch ms of the stamp; second: whether it carries a clock time. Null when none has one: a stored price has no time and none is invented. */
+fun oldestAsOf(qs: List<Quote>, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): Pair<java.time.Instant, Boolean>? = qs.mapNotNull { q ->
+    val s = q.asOf ?: return@mapNotNull null
+    (try { java.time.OffsetDateTime.parse(s).toInstant() } catch (_: Exception) { null })?.let { it to true }
+        ?: (try { java.time.LocalDate.parse(s).atStartOfDay(zone).toInstant() } catch (_: Exception) { null })?.let { it to false }
+}.minByOrNull { it.first }
