@@ -54,3 +54,6 @@ native/android/**/build/
 
 # test run logs
 scratchpad/*.log
+
+# ask-finly eval reports (synthetic data, regenerated per run)
+supabase/functions/ask-finly/evals/results/
