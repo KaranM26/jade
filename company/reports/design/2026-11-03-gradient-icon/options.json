@@ -1,0 +1,27 @@
+[
+ {
+  "k": "current",
+  "n": "Shipped today",
+  "note": "Gradient exists but spans #5A7264\u2192#3F5147: ~8% lightness, reads flat. Slate-green, not a moss value."
+ },
+ {
+  "k": "a-moss-dusk",
+  "n": "A \u00b7 Moss dusk",
+  "note": "Vertical: Leaf in Shade #7A8B57 \u2192 deep moss #45522F \u2192 #2C3620. Same leaf. The safest step: the shipped icon, made moss and given real range."
+ },
+ {
+  "k": "b-canopy-light",
+  "n": "B \u00b7 Canopy light",
+  "note": "Radial: sunlight from the top-left (#8C9C62) through moss #45522F to #232B19 corners; the leaf is top-lit pale moss #D8EAB0 \u2192 #93AF6E. Most \"app-store\" of the four."
+ },
+ {
+  "k": "c-plaster-leaf",
+  "n": "C \u00b7 Plaster leaf",
+  "note": "Diagonal: Leaf in Shade #7A8B57 top-left \u2192 #2B3320 bottom-right; the leaf flips to Warm Plaster #F2ECDD \u2192 #E7DCC8. Highest contrast, so it holds best at 29 px, and ties to the dark-mode hero card."
+ },
+ {
+  "k": "d-forest-glow",
+  "n": "D \u00b7 Forest glow",
+  "note": "Deep moss #45522F \u2192 #26301B, plus a soft pale-moss glow (radial, 0\u219235% alpha) behind the leaf. Moodiest; the leaf sits in light. Glow is a gradient, not a blur, so it ports to an Android vector."
+ }
+]

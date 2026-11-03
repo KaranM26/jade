@@ -1,0 +1,18 @@
+{
+  "_note": "Session ids for each department, filled by /company boot on 2026-11-02. Departments SendMessage to these ids.",
+  "section_id": "cg-1df372e8-108d-48e0-bebe-32e750b553c7",
+  "base_branch": "co/base",
+  "boot_checkpoint": "co/pre-20261102-2207-boot",
+  "sessions": {
+    "founder": "local_83f98f1b-eef6-4e3f-bb91-d0e8725c63c2",
+    "engineering": "local_f74dfdbf-d4a0-4af2-98ed-e2fd99d34758",
+    "radar": "local_2459e110-de94-4e29-8c71-1722fd48ff33",
+    "design": "local_fd332e8c-8b85-4269-951d-797a81e4409f",
+    "research": "local_9e167f57-76a3-4f62-b3e7-481543b079c0",
+    "finance": "local_f8d2d8ce-7475-4367-a236-e4f0f69add99",
+    "legal": "local_70ee075d-d0b0-4754-aee4-d38b21893f42",
+    "security": "local_21023fc8-b8a5-42bd-9215-290239015f27",
+    "gtm": "local_f03c343d-42f9-4090-8444-988f4cc21422",
+    "board": "local_ccb7f466-21ab-4e37-bde4-01a09e7b2b81"
+  }
+}
