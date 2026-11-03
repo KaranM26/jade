@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed icon (Android 13+, D-design-3, 2026-11-03): company/reports/design/2026-11-03-gradient-icon/monochrome.svg,
+     stem and solid leaf (its other layers are opacity 0), placed exactly as ic_launcher_foreground. The launcher tints it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="1024" android:viewportHeight="1024">
+    <group android:pivotX="512" android:pivotY="512" android:scaleX="0.6666667" android:scaleY="0.6666667">
+        <path android:pathData="M512 812C512 780 510 760 506 742" android:strokeColor="#FF000000" android:strokeWidth="30" android:strokeLineCap="round" />
+        <group android:translateX="506" android:translateY="742" android:scaleX="8" android:scaleY="8">
+            <path android:fillColor="#FF000000" android:pathData="M0 0C-12 -5 -26 -8 -33 -19C-40 -30 -37 -42 -26 -47C-19 -50 -13 -45 -11 -50C-7 -58 7 -58 11 -50C13 -45 19 -50 26 -47C37 -42 40 -30 33 -19C26 -8 12 -5 0 0Z" />
+        </group>
+    </group>
+</vector>
