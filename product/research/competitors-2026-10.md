@@ -1,5 +1,7 @@
 # Jade: competitive research (2026-10-27)
 
+> **Corrected 2026-11-04.** Store figures re-read from the official pages (`company/reports/research/2026-11-04-founder-store-check.md`); Finanzguru AT coverage and EU prices from Research's 2026-11-04 reports in `company/reports/research/`. Corrected cells are marked (corrected 2026-11-04).
+
 **Verify first: claims that change the positioning** (check these yourself before you rely on anything below)
 
 | # | Claim | Source | How to check |
@@ -7,7 +9,7 @@
 | V1 | Finanzguru already says it shows "how much money is left until the next salary" and what is still due this month | Finanzguru DE App Store listing: https://apps.apple.com/de/app/finanzguru-konten-vertr%C3%A4ge/id1214803607 | Install it, connect an account, look for Prognose / Budget. Note which of these are Plus-only (one third-party source says Budget is Plus-only: https://www.urlaubstracker.de/kreditkarte/finanzguru/) |
 | V2 | Finanzguru: 4.7★ from 128,342 ratings (DE store, read today) | same listing | Open the listing |
 | V3 | Finanzguru earns commission from insurance and contracts it brokers through a separate insurance subsidiary | https://www.handyhase.de/magazin/finanzguru-erfahrungen/ and https://www.ftd.de/vermoegen/finanzguru-erfahrungen/ | Check the Impressum / Vermittlerregister |
-| V4 | Outbank's App Store text says data is stored "only on the device", with no central servers, and it covers 4,500+ banks in DE/AT/CH | https://apps.apple.com/de/app/outbank-banking-finanzen/id1094255754 | Open the listing. **Outbank is Jade's closest match on privacy and region** |
+| V4 | Outbank's App Store text says data is stored "only on the device", with no central servers, and it covers 4,500+ banks in DE/AT/CH | https://apps.apple.com/de/app/outbank-banking-finanzen/id1094254051 (the earlier id1094255754 link is the macOS app) (corrected 2026-11-04) | Open the listing. **Outbank is Jade's closest match on privacy and region** |
 | V5 | finanzblick is free, and its forecast projects the balance from recurring items | https://www.buhl.de/finanzblick , https://www.buhl.de/finanzblick/?p=553 | Open the pages |
 | V6 | PocketGuard's "Leftover" (formerly "In My Pocket") plus a newer "Pace" feature is the US version of Jade's verdict + pace curve | https://pocketguard.com/help-category/plan/ , https://www.thepennyhoarder.com/budgeting/pocketguard-review/ | Read the help article |
 | V7 | Copilot's AI assistant "can take actions you approve", which is the same idea as Ask Jade's actions | https://apps.apple.com/us/app/copilot-track-budget-money/id1447330651 | Open the listing |
@@ -22,11 +24,11 @@
 
 **Finanzguru** (Frankfurt, dwins GmbH)
 - Promise: all accounts and contracts in one place. AI spots contracts and insurance in transactions and lets you cancel for free.
-- Pricing: free base tier. Plus costs €2.99/mo according to https://financer.de/bewertung/finanzguru/ (the same source notes that Finanzguru A/B-tests prices). The App Store lists in-app purchases from €0.99 to €35.99, and one reviewer mentions €0.99/week (V1 listing).
-- Bank sync: Germany-focused. Austrian bank support is **UNVERIFIED**: I found no source that confirms AT bank coverage, and every press item frames the business as Germany-only (https://tech.eu/2023/04/04/ai-powered-financial-advisor-finanzguru-guides-in-eur13-million-via-paypal-ventures-and-others).
-- Privacy and business model: BaFin-regulated, German servers (financer.de). It earns commission when it brokers contracts or insurance (V3), runs a health-insurance comparison with KassenKompass (urlaubstracker.de), and builds "statistical twins" from anonymised data (ftd.de). The App Store privacy label is reported to include a tracking category (https://www.neuebanken.de/finanzguru-alternativen/) **UNVERIFIED in detail**.
+- Pricing: free base tier. Finanzguru's own site says Plus costs **€0.99/week** (≈ €4.29/mo; https://finanzguru.de FAQ). The €2.99/mo figure (financer.de) has no official source. Budget and the forecast are Plus-only. The AT in-app price is **UNVERIFIED** (only visible inside the app) (corrected 2026-11-04).
+- Bank sync: Germany-first, but **Austrian banks are supported**: vendor help lists Erste/Sparkassen, Raiffeisen, Volksbanken, Bank Austria and BAWAG/easybank (N26/Revolut not listed), and a developer reply on the AT App Store confirms "einige Österreichische Banken". AT users report contract cancellation works for Germany only (corrected 2026-11-04).
+- Privacy and business model: BaFin-regulated, German servers (financer.de). It earns commission when it brokers contracts or insurance (V3), runs a health-insurance comparison with KassenKompass (urlaubstracker.de), and builds "statistical twins" from anonymised data (ftd.de). The App Store privacy label (AT and DE) **declares tracking**: identifiers and usage data. Data linked to you: financial info, contact info, user content, identifiers, usage data, diagnostics (corrected 2026-11-04).
 - Safe-to-spend: yes, "money left until next salary" plus a forecast (V1).
-- Rating: 4.7★, 128k ratings on iOS DE. Trustpilot 3.9 (handyhase, Feb 2026).
+- Rating: 4.7★, 128k ratings on iOS DE; 4.5★ from 1,690 on iOS AT; Play (AT) 4.4★ from 80,400, 1M+ downloads (corrected 2026-11-04). Trustpilot 3.9 (handyhase, Feb 2026).
 - Complaints: key features moved behind Plus, slow support, contract detection gets things wrong, cash withdrawals can't be categorised, some providers missing (Klarna Flexkonto, Revolut savings), energy comparison only looks at the monthly instalment (App Store reviews, ftd.de).
 
 **finanzblick** (Buhl / WISO)
@@ -36,7 +38,7 @@
 - Privacy: BaFin-licensed, own servers in Germany, "Always Encrypted". Cloud sync through a buhl:Konto.
 - AI: none advertised beyond "intelligent" categorisation.
 - Safe-to-spend: a balance forecast from recurring items (V5) and budget limits with low-budget alerts. No pay-cycle verdict.
-- Rating: **UNVERIFIED** (App Store page returned 404).
+- Rating: 4.3★ from 10,491 on iOS DE; Play (DE) 4.3★ from 14,800. The privacy label declares tracking (contact info) (corrected 2026-11-04).
 
 **Outbank** (Outbank GmbH, owned by FP Finanzpartner AG)
 - Promise: secure "Made in Germany" multibanking with payments.
@@ -45,7 +47,7 @@
 - Privacy: says data stays on the device. Syncs through "Secure Sync". The App Privacy label still lists contact info, IDs and crash data.
 - AI: none found.
 - Safe-to-spend: none. A reviewer complains there is no forward-looking balance forecast (App Store listing).
-- Rating: not enough ratings to show on the DE store.
+- Rating: 4.1★ from 17,501 on iOS DE, but only 4.0★ from 207 on iOS AT; Play (DE) 3.8★ from 1,920. Label declares no tracking (corrected 2026-11-04).
 - Complaints: categorisation, rigid monthly reporting periods, feels complicated, bank-specific connection bugs.
 - Business size: "several tens of thousands" of paying customers (https://www.mobiflip.de/?p=424027).
 
@@ -63,7 +65,7 @@
 **George** (Erste / Sparkasse AT)
 - The default "competitor" for Austrian users: the bank's own app.
 - Offers categories, labels, budget planning and "personalised tips" (https://www.sparkasse.at/baden/privatkunden/digitales-banking/george-kennenlernen). Free, but only covers its own accounts.
-- Ratings vary by store page (one shows 4.9 from 3.8k).
+- Rating: 4.8★ from 431,335 on iOS AT; Play (AT) 4.8★ from 152,000. The 4.9 / 3.8k figure was an aggregator's (corrected 2026-11-04).
 
 **N26** (Spaces)
 - Sub-accounts with their own IBANs, rule-based automatic transfers, round-ups.
@@ -78,11 +80,11 @@
 
 **bunq**
 - "Finn" GenAI assistant (Dec 2023, later made conversational) answers spending questions inside the bank (https://www.finextra.com/newsarticle/44145/bunq-makes-genai-assistant-fully-conversational).
-- Only covers bunq accounts. 2026 pricing **UNVERIFIED**.
+- Only covers bunq accounts. Monthly EUR plans: Free €0, Core €3.99, Pro €9.99, Elite €18.99 (bunq.com, Oct/Nov 2026). Yearly prices and which plan includes Finn **UNVERIFIED** (corrected 2026-11-04).
 
 **Emma** (UK)
 - Plus £4.99/mo or £41.99/yr, Pro £9.99 or £83.99, Ultimate £14.99 or £124.99, 7-day trial (https://help.emma-app.com/en/category/emma-upgrades-1y06pdm/).
-- Euro pricing and DE/AT bank coverage **UNVERIFIED**.
+- No EUR price published anywhere, and **no DE/AT bank coverage** found (no ETA from staff since 2021) (corrected 2026-11-04).
 - Known for subscription and "wasteful spending" detection. Plus is capped at 4 bank logins.
 
 **Spendee** (CZ)
@@ -91,7 +93,7 @@
 - Complaints: patchy bank coverage, keeps logging out (Capterra).
 
 **Wallet by BudgetBakers** (Prague)
-- Premium reported at €1.99–4.49/mo, no official page found, so **UNVERIFIED** (https://magicheidi.ch/fr/budgeting-apps, https://freenance.io/budgeting/best-free-budgeting-apps-europe/).
+- Premium price **UNVERIFIED**: the DE App Store copy says €1.99/mo ex-VAT or €14.99/yr, but its in-app purchase list shows €5.99, €17.99, €29.99, €49.99 (lifetime), €59.99 (3-year), and no official pricing page loads. €4.49 is a third-party estimate only (corrected 2026-11-04).
 - Bank sync via Salt Edge, plus Yodlee listed as a processor (https://europeanpurpose.com/tool/wallet-by-budgetbakers).
 
 **Toshl**
@@ -136,7 +138,7 @@
 - ~$2.99/mo first year, then $5.99/mo, billed annually. No free tier (https://www.moneycrashers.com/simplifi-quicken-review/).
 
 **Lunch Money**
-- Pricing page blocked (403). Pricing and EU bank coverage **UNVERIFIED**.
+- $10/mo or $100/yr USD (https://lunchmoney.app/pricing). EU import via Plaid lists AT and DE; coverage "some or most" institutions. EUR price **UNVERIFIED** (corrected 2026-11-04).
 
 **Actual Budget**
 - Open-source, local-first envelope budgeting with optional end-to-end-encrypted sync (https://actualbudget.org/).
@@ -154,18 +156,18 @@ Key: Safe = safe-to-spend / pay-cycle concept. Priv = privacy and business model
 | App | Price (2026) | AT sync | DE sync | Priv | AI | Safe | iOS ★ |
 |---|---|---|---|---|---|---|---|
 | **Jade** | not set (Free/Plus/Max) | yes (Enable Banking, paid) | yes | on-device, no telemetry | chat + actions + on-device | **pay-cycle verdict, pace, streak** | n/a |
-| Finanzguru | free + Plus ~€2.99/mo | UNVERIFIED | yes | cloud, commissions, anonymised twins | contract-detection AI | "left until salary" + forecast | 4.7 (128k) |
-| finanzblick | free | not stated | yes (FinTS) | cloud, DE servers | none | balance forecast | UNVERIFIED |
-| Outbank | €3.99/mo, €39.99/yr | **yes** | yes | local-first claim | none | none | too few |
+| Finanzguru | free + Plus €0.99/wk | **yes** (some AT banks) | yes | cloud, commissions, anonymised twins, **tracking label** | contract-detection AI | "left until salary" + forecast (Plus) | 4.7 (128k) DE / 4.5 (1.7k) AT |
+| finanzblick | free | not stated | yes (FinTS) | cloud, DE servers, **tracking label** | none | balance forecast | 4.3 (10.5k) |
+| Outbank | €3.99/mo, €39.99/yr | **yes** | yes | local-first claim | none | none | 4.1 (17.5k) DE / 4.0 (207) AT |
 | MoneyMoney | €79.99 one-off | partial / UNVERIFIED | yes | local (Mac) | none | none | Mac only |
 | Banking4 | ~€9.99 one-off | UNVERIFIED | yes | local + optional cloud | none | none | UNVERIFIED |
-| George | free (bank) | own bank | no | bank | "tips" | budget plan | 4.9 (3.8k)* |
+| George | free (bank) | own bank | no | bank | "tips" | budget plan | 4.8 (431k) AT |
 | N26 Spaces | Smart €4.90/mo | own bank | own bank | bank | none found | Spaces / rules | UNVERIFIED |
 | Revolut | free–paid plans | own + some OB | own + some OB | bank | none found | **Pockets: left this month** | UNVERIFIED |
-| bunq | UNVERIFIED | own bank | own bank | bank | Finn chat | none found | UNVERIFIED |
-| Emma | £4.99–14.99/mo | UNVERIFIED | UNVERIFIED | cloud, offers UNVERIFIED | some | none found | UNVERIFIED |
+| bunq | €0 / 3.99 / 9.99 / 18.99 per mo | own bank | own bank | bank | Finn chat | none found | UNVERIFIED |
+| Emma | £4.99–14.99/mo (no EUR) | no | no | cloud, offers UNVERIFIED | some | none found | UNVERIFIED |
 | Spendee | $0–5.99/mo | patchy | patchy | cloud | none | budgets | UNVERIFIED |
-| Wallet (BB) | ~€2–4.5/mo UNVERIFIED | Salt Edge | Salt Edge | cloud, Yodlee | none found | budgets / planned payments | UNVERIFIED |
+| Wallet (BB) | €1.99 or €5.99/mo UNVERIFIED | Salt Edge | Salt Edge | cloud, Yodlee | none found | budgets / planned payments | UNVERIFIED |
 | Toshl | $2.99–4.99/mo | UNVERIFIED | UNVERIFIED | cloud | none | budgets | UNVERIFIED |
 | YNAB | $14.99/mo, $109/yr | select EU | select EU | cloud, subscription | none | zero-based method | UNVERIFIED |
 | Copilot | $13/mo, $95/yr | no | no | no ads or data sale | **assistant + approved actions** | none | 4.8 (31k) |
@@ -176,7 +178,6 @@ Key: Safe = safe-to-spend / pay-cycle concept. Priv = privacy and business model
 | Simplifi | ~$2.99→5.99/mo | no | no | subscription | none found | spending plan | UNVERIFIED |
 | Actual | free (self-host) | Enable Banking | Enable Banking | **local-first, E2EE, OSS** | none | envelopes | n/a |
 
-\* store pages disagree.
 
 ---
 
@@ -210,7 +211,7 @@ Key: Safe = safe-to-spend / pay-cycle concept. Priv = privacy and business model
 | "Safe to spend until payday" | **Not unique.** | Finanzguru, PocketGuard, Revolut Pockets and finanzblick's forecast all overlap. Only usable as the job, not as the differentiator. |
 | Local-first privacy | Partly. | Outbank already claims "data only on your device" in DE/AT/CH for €3.99/mo. Jade needs proof (no telemetry, on-device redaction, a published data-flow page), not just the claim. |
 | AI that acts, on a privacy-first base | **Strongest.** | No DACH competitor has a chat that acts. Copilot does, but it is cloud-based and US-only. |
-| Austria-first | Credible. | Finanzguru and finanzblick target Germany. Austrians mostly have George, Outbank, or the bank apps. |
+| Austria-first | Credible, but contested. | finanzblick is Germany-only. Finanzguru now supports some AT banks (still DE-first: cancellation is DE-only, 1.7k AT ratings vs 128k DE). Austrians mostly have George, Outbank, or the bank apps (corrected 2026-11-04). |
 | No commissions / no selling you products | Credible against Finanzguru. | Must be stated explicitly in the store listing. |
 | Pay-cycle-native (payday to payday) | Credible and specific. | Small, but it is the exact actor's mental model. |
 
@@ -227,7 +228,7 @@ The phrase "nothing leaves your phone" needs a footnote, because AI calls (redac
 |---|---|---|---|---|---|
 | 1 | **Rethink "bank sync = paid".** Free tier with 1 bank connection, or a sync trial, then Plus. | finanzblick and Finanzguru are free *with* sync; Spendee lists sync on its free tier; Emma caps logins per tier. Enable Banking costs €0.50/account/yr (memory note). | Without sync the verdict needs manual entry, and new users leave before the first useful verdict. | M (packaging + cost model) | none |
 | 2 | **A public "Where your data goes" page + App Privacy label of "Data Not Collected"** (or as close as possible), shown in onboarding. | Outbank's "local only" claim vs its label; Copilot's label shows financial data linked; Finanzguru's tracking category. | Trust is what moves a privacy buyer to connect a bank. | S | must be accurate: lists AI/redaction, crowd dictionary, sync |
-| 3 | **Lead with Austria** (store listing, George/Erste, Raiffeisen, BAWAG coverage proof, AT-German copy). | Finanzguru's AT support unverified; finanzblick is DE-only FinTS; Outbank is the main DACH multibank option. | Less competition, same job. | S–M | none |
+| 3 | **Lead with Austria** (store listing, George/Erste, Raiffeisen, BAWAG coverage proof, AT-German copy). | Finanzguru supports some AT banks but is DE-first (corrected 2026-11-04); finanzblick is DE-only FinTS; Outbank is the main DACH multibank option. | Less competition, same job. | S–M | none |
 | 4 | **Cancellation-letter generator for detected subscriptions** (on-device template, user sends it), no brokerage. | Finanzguru's free cancellation is its hero feature; Rocket Money and Emma do the same. | Frees cycle money, and fits "no nasty surprise". | M | none, as long as there are no switching commissions |
 | 5 | **Lifetime / one-off option for Plus**, and a yearly price around €30–40. | MoneyMoney €79.99 and Banking4 €9.99 one-off; PocketGuard $149.99 lifetime; Outbank €39.99/yr anchors DE. | Lower friction for subscription-weary DACH users. | S | Max/AI cost must stay a subscription (cloud AI and live data are ongoing costs) |
 | 6 | **Make the pace curve and "left until payday" the widget / Lock Screen face.** | PocketGuard is built around "one number"; Finanzguru shows "left until salary" inside the app. | The verdict seen without opening the app is the job. | M (blocked: App Groups need paid enrollment, per memory) | none |
