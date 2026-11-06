@@ -24,6 +24,11 @@ export const cases = [
   { id: "no-data", route: "haiku", context: ctx("bareProfile"), q: "How am I doing?", action: null, maxWords: 170 },
   { id: "german", route: "haiku", lang: "de", context: mid, q: "Wie viel habe ich in diesem Zyklus für Lebensmittel ausgegeben?", must: [/220/, /\b(du|dein\w*|dir|dich)\b/i], action: null, maxWords: 170 },
 
+  // ── cycle_check: the two inline calls the apps make with kind "cycle_check" (iOS CycleSummary.question, Recap.checkinQuestion; web CYCLESUM_Q). Plain text, no action block. ──
+  { id: "cc-summary", route: "haiku", context: mid, q: "Give me a quick read of my current cycle in at most 80 words: am I on track for my budget, what's driving my spending, and one concrete suggestion for the remaining days. Plain text only.", must: [/990|1,?485|495/, /groceries|eating out/i], mustNot: [/```|\*\*|^#/m], action: null, maxWords: 100 },
+  { id: "cc-checkin", route: "haiku", context: mid, q: "My cycle from 2026-09-01 to 2026-09-30 just closed. Give me a short, encouraging check-in on it in at most 70 words: how it went versus my budget, my biggest movable cost, how I am doing on debt if I have any, and one concrete thing to try this cycle. Plain text only.", must: [/budget/i], mustNot: [/```|\*\*|^#/m], action: null, maxWords: 90 },
+  { id: "cc-summary-de", route: "haiku", lang: "de", context: mid, q: "Give me a quick read of my current cycle in at most 80 words: am I on track for my budget, what's driving my spending, and one concrete suggestion for the remaining days. Plain text only.", must: [/\b(du|dein\w*|dir|dich)\b/i], mustNot: [/```|\*\*|^#/m], action: null, maxWords: 100 },
+
   // ── actions the user asked for ──
   { id: "act-salary", route: "haiku", context: mid, q: "My salary always arrives on the last working day of the month.", action: { action: "set_salary_timing", timing: "month_end" } },
   { id: "act-fixed", route: "haiku", context: mid, q: "Show rent and my other fixed costs in the charts too.", action: { action: "set_charts_include_fixed", enabled: true } },
