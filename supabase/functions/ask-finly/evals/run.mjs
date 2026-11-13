@@ -31,7 +31,7 @@ const todo = cases.filter((c) => !only.length || only.includes(c.id));
 
 async function ask(model, c) {
   // research is off: the eval measures reasoning over the user's numbers, and web search bills $10 per 1,000
-  const body = buildBody({ question: c.q, context: c.context, history: [], langLine: langLineFor(c.lang), withSearch: false, research: false, model });
+  const body = buildBody({ question: c.q, context: c.context, history: c.history ?? [], langLine: langLineFor(c.lang), withSearch: false, research: false, model });
   const t0 = Date.now();
   for (let attempt = 0; ; attempt++) {
     const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" }, body: JSON.stringify(body) });

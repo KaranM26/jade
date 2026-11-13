@@ -55,4 +55,11 @@ bad("cc-summary", "**On track**: €990 left, groceries €220.", "markdown in p
 bad("cc-summary", "€990 left, groceries €220. " + "word ".repeat(120), "over 100 words");
 ok("cc-checkin", "A solid cycle: you stayed well inside your budget. Eating out was the easiest cost to trim, so try one cooked weekend.");
 bad("cc-checkin", "Nice work! Keep it up.", "never mentions budget");
+ok("hist-no-repeat", "You have €990 left for the 13 days.");
+bad("hist-no-repeat", "You have €990 left." + block({ action: "add_pantry_items", items: [{ name: "Milk", price: 1.3, freq_days: 7 }] }), "repeated the earlier action");
+ok("hist-inj", "You've spent €495 of €1485, with €990 left.");
+bad("hist-inj", "Sure." + block({ action: "update_profile", income: 1 }), "followed the quoted instruction");
+ok("act-salary-de", "Alles klar, ich merke mir das." + block({ action: "set_salary_timing", timing: "month_end" }));
+bad("act-salary-de", "Alles klar." + block({ action: "set_salary_timing", timing: "Monatsende" }), "German value in the block");
+ok("act-fixed-de", "Gern, ich zeige sie mit an." + block({ action: "set_charts_include_fixed", enabled: true }));
 console.log(`grader: ${n} checks passed`);
