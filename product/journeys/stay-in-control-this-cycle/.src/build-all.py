@@ -32,6 +32,7 @@ FLOWS = [
     ("f10", "flows/10-identity.html",         "Flow 10 · Identity: theme, language, settings — Jade"),
     ("f11", "flows/11-adjacent.html",         "Flow 11 · Adjacent modules — Jade"),
     ("f12", "flows/12-receipt-lines.html",   "Flow 12 · Receipt lines — Jade"),
+    ("f13", "flows/13-delete-account.html",  "Flow 13 · Delete account — Jade"),
 ]
 for k, path, title in FLOWS:
     PAGES[k] = (path, title, k)

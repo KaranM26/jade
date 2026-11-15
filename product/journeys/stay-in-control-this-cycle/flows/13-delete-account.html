@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flow 13 · Delete account — Jade</title>
+<style>
+/* journey skill — self-contained document styles. No external deps.
+   Inline this whole file into a style element in every generated page.
+   Never write an angle-bracket tag name in a comment here: the string that
+   closes a style element would terminate the stylesheet and break the page. */
+
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --r:10px; --r-sm:6px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}}
+:root[data-theme="dark"]{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}
+:root[data-theme="light"]{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 80px}
+
+/* ── header ── */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-bottom:26px}
+.top-in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.crumb{font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.top nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.top nav a{font:600 12.5px/1 var(--sans);color:var(--ink-2);text-decoration:none;
+  padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
+.top nav a:hover{border-color:var(--accent);color:var(--accent)}
+.top nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.top nav a[aria-current]{color:#0E1512}}
+:root[data-theme="dark"] .top nav a[aria-current]{color:#0E1512}
+
+h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:26px 0 6px;font-weight:680}
+h2{font-size:19px;letter-spacing:-.01em;margin:38px 0 12px;font-weight:660;
+  padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:14.5px;margin:22px 0 8px;font-weight:640}
+.lede{color:var(--ink-2);font-size:16px;max-width:70ch;margin:0 0 4px}
+.meta{color:var(--ink-3);font-size:12.5px;font-family:var(--mono);margin:8px 0 0}
+p{max-width:78ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:var(--surface-2);
+  border:1px solid var(--line-2);border-radius:var(--r-sm);padding:1px 5px}
+
+/* ── cards ── */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:16px 17px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 7px;display:flex;align-items:baseline;gap:8px}
+.card .n{font:700 11px/1 var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:99px;padding:4px 7px;letter-spacing:.04em}
+.card p{margin:0;font-size:14px;color:var(--ink-2)}
+.card p+p{margin-top:9px}
+.quote{border-left:3px solid var(--accent);padding:2px 0 2px 13px;margin:10px 0 0;
+  font-size:15px;color:var(--ink);font-style:italic}
+
+/* ── badges ── */
+.b{display:inline-block;font:600 10.5px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;
+  padding:4px 7px;border-radius:5px;white-space:nowrap;vertical-align:middle}
+.b-built{background:var(--built-bg);color:var(--built)}
+.b-partial{background:var(--partial-bg);color:var(--partial)}
+.b-missing{background:var(--missing-bg);color:var(--missing)}
+.b-drift{background:var(--drift-bg);color:var(--drift)}
+.b-neutral{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.assumption{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--ink);
+  border-radius:var(--r-sm);padding:2px 6px;font-size:13px}
+
+/* ── callouts ── */
+.callout{border-radius:var(--r);padding:13px 15px;margin:16px 0;font-size:14px;border:1px solid}
+.callout p{margin:0;max-width:none}.callout p+p{margin-top:8px}
+.callout .ct{font-weight:660;display:block;margin-bottom:4px}
+.c-warn{background:var(--warn-bg);border-color:var(--warn-line)}
+.c-note{background:var(--note-bg);border-color:var(--note-line)}
+
+/* ── tables ── */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
+th{background:var(--surface-2);font:640 11.5px/1.3 var(--sans);letter-spacing:.03em;
+  text-transform:uppercase;color:var(--ink-3);white-space:nowrap;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface-2)}
+td.num{font-family:var(--mono);color:var(--ink-3);white-space:nowrap}
+
+/* ── journey map: sticky row labels, stages scroll ── */
+.map{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.map-in{display:grid;min-width:max-content}
+.map-in>div{border-bottom:1px solid var(--line-2);padding:11px 13px;font-size:13px;
+  min-width:220px;background:var(--surface)}
+.map-in>.rl{position:sticky;left:0;z-index:2;min-width:132px;width:132px;
+  background:var(--surface-2);border-right:1px solid var(--line);
+  font:640 11px/1.3 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.map-in>.st{background:var(--surface-2);border-bottom:1px solid var(--line);padding:13px}
+.st .sn{font:700 10.5px/1 var(--mono);color:var(--ink-3);display:block;margin-bottom:5px}
+.st .sl{font-weight:660;font-size:14px;display:block;line-height:1.3}
+.st.mot{background:var(--accent-soft);box-shadow:inset 0 -2px 0 var(--accent)}
+.st.mot .sl{color:var(--accent)}
+.map-in>.feels{color:var(--ink-2);font-style:italic}
+.map-in>.fail{color:var(--missing)}
+.map-in>.opp{color:var(--accent)}
+
+/* ── blueprint: bands + the three lines ── */
+.bp{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.bp-in{display:grid;min-width:max-content}
+.bp-in>div{padding:11px 13px;font-size:13px;min-width:210px;border-bottom:1px solid var(--line-2)}
+.bp-in>.bl{position:sticky;left:0;z-index:2;min-width:124px;width:124px;background:var(--surface-2);
+  border-right:1px solid var(--line);font:640 11px/1.3 var(--sans);letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-3)}
+.bp-in>.hd{background:var(--surface-2);border-bottom:1px solid var(--line);font-weight:660;font-size:13.5px}
+.bp-in>.sep{grid-column:1/-1;min-width:0;padding:5px 13px;background:var(--bg);
+  border-top:1px dashed var(--accent);border-bottom:1px dashed var(--accent);
+  font:600 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  position:sticky;left:0}
+.bp-in>.evi{background:var(--surface-2)}
+.bp-in>.fail{color:var(--missing)}
+.bp-in>.edge{color:var(--ink-3);font-size:12.5px}
+
+/* ── flow diagram (pure CSS boxes + SVG connectors) ── */
+.flow{margin:18px 0;overflow-x:auto;padding:4px}
+.flow svg{display:block;min-width:min-content;max-width:100%;height:auto}
+.flow .nd{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.flow .nd-acc{fill:var(--accent-soft);stroke:var(--accent)}
+.flow .nd-bad{fill:var(--missing-bg);stroke:var(--missing)}
+.flow text{font:13px var(--sans);fill:var(--ink)}
+.flow text.sm{font-size:11px;fill:var(--ink-3);font-family:var(--mono)}
+.flow .ln{stroke:var(--ink-3);stroke-width:1.4;fill:none}
+.flow .ln-bad{stroke:var(--missing);stroke-dasharray:4 3}
+.flow .ar{fill:var(--ink-3)}
+
+/* ── ranked list ── */
+.rank{list-style:none;counter-reset:r;padding:0;margin:14px 0}
+.rank li{counter-increment:r;position:relative;padding:12px 14px 12px 46px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px}
+.rank li::before{content:counter(r);position:absolute;left:13px;top:12px;width:22px;height:22px;
+  border-radius:50%;background:var(--accent);color:#fff;font:700 12px/22px var(--mono);text-align:center}
+@media (prefers-color-scheme:dark){.rank li::before{color:#0E1512}}
+:root[data-theme="dark"] .rank li::before{color:#0E1512}
+.rank .rt{font-weight:640;display:block;margin-bottom:3px}
+.rank .rw{color:var(--ink-2);font-size:13.5px}
+
+/* ── checklist ── */
+.chk{list-style:none;padding:0;margin:14px 0}
+.chk li{padding:9px 0 9px 28px;border-bottom:1px solid var(--line-2);position:relative;font-size:14px}
+.chk li::before{content:"";position:absolute;left:2px;top:12px;width:13px;height:13px;
+  border:1.5px solid var(--ink-3);border-radius:3px}
+
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
+  color:var(--ink-3);font-size:12.5px;font-family:var(--mono)}
+
+@media (max-width:640px){
+  h1{font-size:24px}.wrap{padding:0 14px 60px}.top-in{padding:10px 14px}
+}
+@media print{
+  .top{position:static;backdrop-filter:none}.map,.bp,.tw,.flow{overflow:visible}
+  body{background:#fff}.card{break-inside:avoid}
+}
+
+</style>
+</head><body>
+<header class="top"><div class="top-in">
+  <span class="crumb">Jade &middot; stay in control this cycle</span>
+  <nav>
+    <a href="../index.html">Overview</a>
+    <a href="../01-frame.html">1 · Frame</a>
+    <a href="../02-journey-map.html">2 · Map</a>
+    <a href="../../../research/mobbin-patterns.html">Patterns</a>
+    <a href="../03-blueprint.html">3 · Blueprint</a>
+    <a href="../04-build-plan.html">4 · Build plan</a>
+    <a href="index.html">Flows</a>
+  </nav>
+</div></header>
+<div class="wrap">
+<h1>Flow 13 · Delete account</h1>
+<p class="lede">Someone is leaving, or wants their trace gone. The flow has one job: <strong>say exactly what goes, what stays, and what this phone keeps, then do that and nothing else.</strong> It is the last screen a leaving user sees, so it is the one that decides whether “privacy is the product” was true.</p>
+<p class="meta">Decision D-security-13 (Karan, 2026-11-15) · server spec <code>company/reports/security/2026-11-13-delete-account-spec.md</code> · Design 2026-11-15 · iOS + Android parity · code today: <code>AccountUI.swift</code>, <code>AccountUI.kt</code>, <code>BankModel.disconnect</code>, <code>bank</code> <code>forget_session</code></p>
+
+<div class="callout c-warn">
+  <span class="ct">Store rules this flow exists for</span>
+  <p><strong>Apple (App Review 5.1.1(v))</strong>: an app that lets people create an account must let them start deleting it <em>inside the app</em>, and an app with subscriptions must tell them billing continues through Apple until they cancel. Once Sign in with Apple is on, the server must also revoke the Apple token. <strong>Google Play</strong>: the same in-app path, <em>plus a web link</em> in the Play Console where someone who has uninstalled can ask for deletion. The web is frozen, so that link is an open dependency (§7).</p>
+</div>
+
+<h2>1 · The job</h2>
+<div class="grid">
+  <div class="card"><h3>Who</h3><p>Three people. <strong>The leaver</strong> is done with {app}. <strong>The cleaner</strong> keeps the app but wants the server copy gone, since the numbers live on the phone anyway. <strong>The restarter</strong> wants a clean slate, often after a test account.</p></div>
+  <div class="card"><h3>Needs to know</h3><p class="quote">“What exactly do you delete? Does my bank still have you connected? Am I still paying? What happens to my numbers here?”</p></div>
+  <div class="card"><h3>Done</h3><p>The account is gone from the server, the phone is in the state they chose, and nothing they were promised is still running: no bank access and no surprise charge.</p></div>
+  <div class="card"><h3>Why it is different here</h3><p>In most apps the account <em>is</em> the data. In {app} the account is only the key to bank sync and Ask, and the money lives on the phone. So deleting the account and erasing the phone are <strong>two separate questions</strong>, and the flow must ask both.</p></div>
+</div>
+
+<h2>2 · Patterns borrowed</h2>
+<div class="tw"><table>
+<thead><tr><th>Pattern</th><th>What Jade takes</th><th>What Jade refuses</th></tr></thead>
+<tbody>
+<tr><td>A <strong>review page</strong> before the button, listing what goes and what stays (common to well-reviewed iOS apps since 5.1.1(v))</td><td>Two lists, “What we delete” and “What this doesn’t touch”, with the phone choice in the same place.</td><td>A wall of legal text. Each line is one fact a person can check.</td></tr>
+<tr><td>A <strong>system destructive confirm</strong> (iOS <code>confirmationDialog</code>, Android <code>AlertDialog</code>), already used for Sign out and Disconnect</td><td>The same component, so it reads as part of the app.</td><td><strong>A typed “DELETE”.</strong> Security’s spec suggests one. It is an English word in a German UI, a hard task with VoiceOver or TalkBack, and two deliberate steps (review, then confirm) already meet WCAG 3.3.4. The server still requires <code>{"confirm":"DELETE"}</code>: that is the API’s guard, sent by the client, never typed by the person. <em>Cross-review question for Security.</em></td></tr>
+<tr><td><strong>Retention offers</strong> (“Are you sure? Here’s 50% off”)</td><td>Nothing.</td><td>Any discount, guilt line or survey before deletion. A one-line optional “why” is acceptable only <em>after</em> Done, and only if Research asks for it.</td></tr>
+<tr><td><strong>“Deactivate instead”</strong></td><td>Nothing.</td><td>A softer option that keeps the server record. Sign out already does that job honestly.</td></tr>
+</tbody></table></div>
+
+<h2>3 · Screen by screen</h2>
+<div class="tw"><table>
+<thead><tr><th>#</th><th>Screen / state</th><th>What it answers</th><th>One primary action</th><th>Must never</th></tr></thead>
+<tbody>
+<tr><td class="num">S0</td><td><strong>Entry</strong>: Settings → Account, under Sign out, as a plain destructive-coloured row “Delete account”. Shown only when signed in. <strong>Not in demo</strong>, which has no account.</td><td>“Where do I do this?”</td><td>Open S1</td><td>Appear inside the Account blocks that Android reuses in Ask, Bank, Receipt and the AI cards (<code>AskUI.kt:255</code>, <code>BankUI.kt:276</code>, <code>ReceiptUI.kt:223</code>). Delete lives in Settings only.</td></tr>
+<tr><td class="num">S1</td><td><strong>Review</strong>: a full screen pushed from Settings, not a dialog. Three groups:<br>· <em>What we delete</em><br>· <em>What this doesn’t touch</em> (subscription, bank consent if it can’t be revoked, anonymous dictionary counts)<br>· <em>This phone</em>: two choices, <strong>Erase everything on this phone</strong> (preselected) or <strong>Keep my numbers on this phone</strong>, with a “Save a backup first” link to the Backup page.</td><td>“What exactly happens?”</td><td>“Delete account” (destructive, full width, at the bottom)</td><td>Preselect “Keep”. Erasing is the expectation of someone deleting; keeping is the informed exception. Never hide the subscription line when a subscription is active.</td></tr>
+<tr><td class="num">S1a</td><td><strong>Subscription active</strong> (entitlement tier ≠ free and from a store): the subscription line becomes a card with “Manage subscription”, opening the store’s own page (iOS <code>showManageSubscriptions</code>, Android Play subscriptions deep link).</td><td>“Am I still paying?”</td><td>Manage subscription (secondary)</td><td>Block deletion. Apple requires that we say it, not that we stop them.</td></tr>
+<tr><td class="num">S1b</td><td><strong>Bank connected</strong>: one line per bank by name.</td><td>“Does my bank still have you?”</td><td>none</td><td>Say “access ends” unless the server actually revokes the consent at Enable Banking. Today it does not: <code>forget_session</code> only deletes our row (<code>bank/index.ts:92-94</code>). Two copy variants in §4; ship only the true one.</td></tr>
+<tr><td class="num">S1c</td><td><strong>Offline</strong>: the button is disabled with the reason underneath.</td><td>“Why can’t I?”</td><td>none</td><td>Erase anything locally before the server has confirmed. A wiped phone with a live account is the worst outcome on this page.</td></tr>
+<tr><td class="num">S2</td><td><strong>Confirm</strong>: the system destructive dialog. The message depends on the S1 choice. If App Lock is on, Face ID or the device check runs first.</td><td>“Last chance.”</td><td>“Delete account” (destructive) / Cancel</td><td>Default focus on the destructive button.</td></tr>
+<tr><td class="num">S3</td><td><strong>Working</strong>: a full-screen progress state that cannot be dismissed and announces itself to VoiceOver and TalkBack. Order: <strong>1</strong> save the intent (erase or keep) to a small flag file; <strong>2</strong> POST <code>delete-account</code>; on <code>{ok:true}</code>: <strong>3</strong> erase if chosen; <strong>4</strong> drop the local session; <strong>5</strong> clear the flag; then S4.</td><td>“Is it happening?”</td><td>none</td><td>Run a step out of order. Step 1 is what lets a crash between 2 and 3 finish on the next launch (§6).</td></tr>
+<tr><td class="num">S4</td><td><strong>Done</strong>: a full screen that confirms and says what is left. On iOS, “Done” leads to the sign-in gate (<code>JadeRootView.swift:202-204</code>). On Android, with no gate yet, it leads to onboarding after an erase, or to the app signed out after a keep.</td><td>“Is it really gone?”</td><td>Done</td><td>Mention a newsletter or win-back offer, or ask them to rate the app.</td></tr>
+<tr><td class="num">E1</td><td><strong>Session expired (401)</strong>: the sign-in sheet opens with the reason, then returns to S1 with the choice kept.</td><td>“Why do I have to sign in?”</td><td>Sign in</td><td>Lose the S1 choice.</td></tr>
+<tr><td class="num">E2</td><td><strong>Failed</strong> (5xx, timeout, network drop during S3): back on S1 with an inline error and the button reading “Try again”.</td><td>“Did anything happen?”</td><td>Try again</td><td>Say “partly deleted”. The function is retry-safe: votes, then the user, and a second call on a gone user returns 401 → E1 → sign-in fails → treat as done (§6).</td></tr>
+</tbody></table></div>
+
+<h2>4 · Copy (EN · DE, du-form, <code>{app}</code> token throughout)</h2>
+<div class="tw"><table>
+<thead><tr><th>Key</th><th>English</th><th>Deutsch</th></tr></thead>
+<tbody>
+<tr><td><code>da.row</code></td><td>Delete account</td><td>Konto löschen</td></tr>
+<tr><td><code>da.title</code></td><td>Delete your account</td><td>Konto löschen</td></tr>
+<tr><td><code>da.intro</code></td><td>Your money data lives on this phone, not with us. Deleting your account removes what {app} keeps on its server, and you choose what happens to this phone.</td><td>Deine Finanzdaten liegen auf diesem Handy, nicht bei uns. Wenn du dein Konto löschst, entfernen wir, was {app} auf dem Server speichert. Was mit diesem Handy passiert, entscheidest du.</td></tr>
+<tr><td><code>da.goes.h</code></td><td>What we delete</td><td>Was wir löschen</td></tr>
+<tr><td><code>da.goes.login</code></td><td>Your sign-in and email address</td><td>Deine Anmeldung und E-Mail-Adresse</td></tr>
+<tr><td><code>da.goes.plan</code></td><td>Your plan record and how often you used the AI features</td><td>Deinen Tarif-Eintrag und wie oft du die KI-Funktionen genutzt hast</td></tr>
+<tr><td><code>da.goes.bank</code></td><td>Your bank connections on our server</td><td>Deine Bankverbindungen auf unserem Server</td></tr>
+<tr><td><code>da.goes.votes</code></td><td>Your contributions to the shared merchant list</td><td>Deine Beiträge zur gemeinsamen Händlerliste</td></tr>
+<tr><td><code>da.stays.h</code></td><td>What this doesn’t touch</td><td>Was davon unberührt bleibt</td></tr>
+<tr><td><code>da.stays.sub.ios</code></td><td>Your subscription. Apple keeps billing it until you cancel it in your Apple account.</td><td>Dein Abo. Apple rechnet es weiter ab, bis du es in deinem Apple-Konto kündigst.</td></tr>
+<tr><td><code>da.stays.sub.android</code></td><td>Your subscription. Google Play keeps billing it until you cancel it in Google Play.</td><td>Dein Abo. Google Play rechnet es weiter ab, bis du es dort kündigst.</td></tr>
+<tr><td><code>da.manage</code></td><td>Manage subscription</td><td>Abo verwalten</td></tr>
+<tr><td><code>da.stays.dict</code></td><td>Merchant names already in the shared list, as anonymous counts</td><td>Händlernamen, die schon als anonyme Zählung in der gemeinsamen Liste sind</td></tr>
+<tr><td><code>da.bank.revoked</code> <span class="b b-missing">only if revocation is built</span></td><td>{app} ends its access to {bank}.</td><td>{app} beendet den Zugriff auf {bank}.</td></tr>
+<tr><td><code>da.bank.manual</code> <span class="b b-built">true today</span></td><td>{bank} may still list {app}’s access until it runs out. To end it now, remove it in your bank’s app or online banking.</td><td>{bank} zeigt den Zugriff von {app} eventuell weiter an, bis er abläuft. Um ihn sofort zu beenden, entferne ihn in der App oder im Online-Banking deiner Bank.</td></tr>
+<tr><td><code>da.others</code></td><td>Other phones signed in to this account are signed out. Their numbers stay on them.</td><td>Andere Handys mit diesem Konto werden abgemeldet. Die Zahlen darauf bleiben erhalten.</td></tr>
+<tr><td><code>da.phone.h</code></td><td>This phone</td><td>Dieses Handy</td></tr>
+<tr><td><code>da.erase</code></td><td>Erase everything on this phone</td><td>Alles auf diesem Handy löschen</td></tr>
+<tr><td><code>da.erase.sub</code></td><td>Transactions, budget, chats and settings. Save a backup first if you might come back.</td><td>Umsätze, Budget, Chats und Einstellungen. Sichere vorher ein Backup, falls du zurückkommen möchtest.</td></tr>
+<tr><td><code>da.keep</code></td><td>Keep my numbers on this phone</td><td>Meine Zahlen auf diesem Handy behalten</td></tr>
+<tr><td><code>da.keep.sub.ios</code></td><td>They stay on this phone. {app} needs an account to open, so you’ll see them again if you sign up.</td><td>Sie bleiben auf diesem Handy. {app} braucht zum Öffnen ein Konto, du siehst sie also wieder, wenn du dich neu registrierst.</td></tr>
+<tr><td><code>da.keep.sub.android</code></td><td>They stay on this phone and {app} keeps working without an account.</td><td>Sie bleiben auf diesem Handy und {app} funktioniert weiter ohne Konto.</td></tr>
+<tr><td><code>da.backup</code></td><td>Save a backup first</td><td>Zuerst ein Backup sichern</td></tr>
+<tr><td><code>da.go</code></td><td>Delete account</td><td>Konto löschen</td></tr>
+<tr><td><code>da.offline</code></td><td>Deleting needs an internet connection.</td><td>Zum Löschen brauchst du eine Internetverbindung.</td></tr>
+<tr><td><code>da.confirm.t</code></td><td>Delete your {app} account?</td><td>Dein {app}-Konto löschen?</td></tr>
+<tr><td><code>da.confirm.erase</code></td><td>Your account and everything on this phone will be deleted. This can’t be undone.</td><td>Dein Konto und alles auf diesem Handy werden gelöscht. Das lässt sich nicht rückgängig machen.</td></tr>
+<tr><td><code>da.confirm.keep</code></td><td>Your account will be deleted. Your numbers stay on this phone. This can’t be undone.</td><td>Dein Konto wird gelöscht. Deine Zahlen bleiben auf diesem Handy. Das lässt sich nicht rückgängig machen.</td></tr>
+<tr><td><code>da.working</code></td><td>Deleting your account…</td><td>Dein Konto wird gelöscht …</td></tr>
+<tr><td><code>da.done.t</code></td><td>Your account is deleted.</td><td>Dein Konto ist gelöscht.</td></tr>
+<tr><td><code>da.done.erase</code></td><td>Your numbers are gone from this phone too.</td><td>Deine Zahlen sind auch von diesem Handy entfernt.</td></tr>
+<tr><td><code>da.done.keep</code></td><td>Your numbers are still on this phone.</td><td>Deine Zahlen sind noch auf diesem Handy.</td></tr>
+<tr><td><code>da.done.btn</code></td><td>Done</td><td>Fertig</td></tr>
+<tr><td><code>da.err</code></td><td>Your account couldn’t be deleted. Nothing has changed.</td><td>Dein Konto konnte nicht gelöscht werden. Es wurde nichts geändert.</td></tr>
+<tr><td><code>da.retry</code></td><td>Try again</td><td>Erneut versuchen</td></tr>
+<tr><td><code>da.reauth</code></td><td>Sign in again to delete your account.</td><td>Melde dich erneut an, um dein Konto zu löschen.</td></tr>
+</tbody></table></div>
+<p><strong>Copy rules.</strong> Never write “all your data is deleted”: Anthropic’s retention of past Ask requests is outside our control (Legal’s retention item), and the dictionary counts stay. Never promise a number of days for the bank consent. German runs about 25% longer, so the S1 rows must wrap and never truncate.</p>
+
+<h2>5 · Code that changes</h2>
+<div class="tw"><table>
+<thead><tr><th>Where</th><th>Change</th><th>Owner · kind</th></tr></thead>
+<tbody>
+<tr><td><code>supabase/functions/delete-account</code></td><td>As Security’s spec, plus, before <code>deleteUser</code>: <strong>revoke every Enable Banking session</strong> of the user (DELETE the session at Enable Banking, then drop <code>bank_sessions</code>) and, once Apple sign-in is on, revoke the Apple token. Return <code>{ok:true, bank_revoked:bool}</code> so the client shows the true bank line on S4.</td><td>Security · new (deploy is Karan’s)</td></tr>
+<tr><td>iOS <code>AccountUI.swift</code> · Android <code>AccountUI.kt</code></td><td>A “Delete account” row under Sign out, <strong>only in the Settings placement</strong>. Android needs a flag on <code>AccountSection</code> because the same composable is reused in four other places.</td><td>Engineering · edit</td></tr>
+<tr><td>New <code>DeleteAccountScreen</code> on both</td><td>S1 to S4 and E1/E2. Builds the lists from the local store (bank connection names) and the entitlement (store subscription yes/no).</td><td>Engineering · new</td></tr>
+<tr><td><code>CloudClient</code> / <code>Cloud.kt</code></td><td><code>deleteAccount()</code>: POST with <code>{"confirm":"DELETE"}</code>, then the existing <code>signOut()</code> clean-up.</td><td>Engineering · new</td></tr>
+<tr><td>New full local erase, both platforms</td><td>Today only “Start fresh, keep my budget” exists (<code>resettingData</code>). Erase must remove the store file <strong>and its key</strong> (Keychain / Keystore), the cloud session, App Lock and setup flags, cached chats, the on-device name model cache (Android), any widget summary blob, and pending background work (BGAppRefreshTask, WorkManager, Nudging alarms). Afterwards the app is in first-install state.</td><td>Engineering · new</td></tr>
+<tr><td>Pending-intent flag</td><td>A small, non-personal file (<code>erase</code> / <code>keep</code>), written before the call and read on launch (§6).</td><td>Engineering · new</td></tr>
+<tr><td>i18n</td><td>The 36 keys in §4, EN + DE in the same commit, on both platforms.</td><td>Engineering · new</td></tr>
+<tr><td><code>web/privacy.html</code> + in-app <code>legal.json</code></td><td>A deletion section that matches §4 exactly. The web is frozen, but the privacy text is Legal’s, not a feature.</td><td>Legal · edit</td></tr>
+</tbody></table></div>
+
+<h2>6 · Edge and failure</h2>
+<div class="tw"><table>
+<thead><tr><th>State</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><td><em>Offline at S1</em></td><td>S1c: the button is disabled with the reason. Nothing is queued, so the deletion never fires later by surprise.</td></tr>
+<tr><td><em>Connection drops during S3</em></td><td>E2. If the server did finish, the retry gets 401, refresh fails, user not found: treat that as success, run steps 3 to 5, show S4.</td></tr>
+<tr><td><em>App killed after the server said ok, before the erase</em></td><td>On launch, a pending flag plus no valid session means finish the job: run the erase if the flag says so, then show S4 once. <strong>Without the flag, a person who chose “erase” would find their numbers still on the phone.</strong></td></tr>
+<tr><td><em>Session expired</em></td><td>E1: sign in, then back to S1 with the choice kept.</td></tr>
+<tr><td><em>Subscription active</em></td><td>S1a. Deletion is allowed. Once the account is deleted, the RevenueCat record no longer matches a user; Finance and Security confirm the webhook ignores events for a deleted user rather than recreating rows.</td></tr>
+<tr><td><em>Bank connected, revocation not built</em></td><td><code>da.bank.manual</code> on S1 and S4. With revocation built: <code>da.bank.revoked</code> on S1. If the server returns <code>bank_revoked:false</code>, S4 shows the manual line.</td></tr>
+<tr><td><em>Signed in on two phones</em></td><td>The other phone’s session fails at its next refresh. It shows the sign-in gate (iOS) or signs out (Android), and its numbers stay. That is what <code>da.others</code> says.</td></tr>
+<tr><td><em>Chose keep, iOS</em></td><td>The numbers stay on the phone behind the gate. Signing up again opens them. <span class="b b-partial">assumption to verify</span>: the store key is per device, not per account. If it is per account, “keep” is a lie on iOS: drop the option there and say so.</td></tr>
+<tr><td><em>App Lock on</em></td><td>The device-owner check runs before S2. Failing it returns to S1.</td></tr>
+<tr><td><em>Demo</em></td><td>The row is hidden. Demo has no account to delete.</td></tr>
+<tr><td><em>Signed out, wants deletion</em></td><td>They sign in first: the function needs the token. Someone who has uninstalled uses the Play web link (§7, open).</td></tr>
+<tr><td><em>Screen readers</em></td><td>S1 groups read as headings. The two phone choices are a radio group with the selected state spoken. S3 is announced. The S4 title is announced on arrival. Targets are at least 44 pt / 48 dp. These are the baseline’s findings applied up front.</td></tr>
+</tbody></table></div>
+
+<h2>7 · Open dependencies (not Design’s to decide)</h2>
+<ul class="chk">
+  <li><strong>Enable Banking revocation</strong> in the function. Recommend yes; it needs Legal’s read of the AISP terms. Until then, ship <code>da.bank.manual</code>.</li>
+  <li><strong>Play web deletion link</strong>: a URL for the Play Console where an uninstalled user can request deletion. The web is frozen, so it is a GTM/Legal call (a static page plus a mailbox is the minimum).</li>
+  <li><strong>Apple token revocation</strong> once Sign in with Apple is enabled (after paid enrolment).</li>
+  <li><strong>Typed confirmation</strong>: Design recommends none (§2). Security to APPROVE or BLOCK.</li>
+  <li><strong>Store key per device or per account</strong>: decides whether “keep” exists on iOS (§6).</li>
+</ul>
+
+<h2>8 · Done when</h2>
+<ul class="chk">
+  <li>Signed in, Settings → Account shows “Delete account”. It is not shown signed out, in demo, or in any other place the Account block appears.</li>
+  <li>S1 lists what is deleted and what is not, and the subscription line appears exactly when a store subscription is active.</li>
+  <li>“Erase everything on this phone” is preselected, and “Save a backup first” opens Backup and comes back to S1 with the choice kept.</li>
+  <li>Offline, the button is disabled with the reason, and nothing is erased.</li>
+  <li>After deletion with erase, a fresh launch is first-install state: no store, no key, no session, no background work.</li>
+  <li>After deletion with keep, the numbers are still on the phone, and on iOS signing up again opens them.</li>
+  <li>Killing the app between the server’s ok and the erase still ends erased, with S4 shown once on the next launch.</li>
+  <li>In the database, the user has no rows in any table, including <code>merchant_votes</code> by hash, and the server log contains no user id or email.</li>
+  <li>The bank line shown is the true one for the build (manual today).</li>
+  <li>Every string exists in EN and DE on both platforms, and no S1 row truncates in German.</li>
+  <li>VoiceOver and TalkBack read S1’s groups, the selected choice, S3 and S4 in order.</li>
+</ul>
+</div>
+<footer>product/journeys/stay-in-control-this-cycle/flows/13-delete-account.html &middot; /journey skill</footer>
+</body></html>
