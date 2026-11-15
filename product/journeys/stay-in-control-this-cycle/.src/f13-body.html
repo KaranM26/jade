@@ -92,7 +92,7 @@
 <tr><td>iOS <code>AccountUI.swift</code> · Android <code>AccountUI.kt</code></td><td>A “Delete account” row under Sign out, <strong>only in the Settings placement</strong>. Android needs a flag on <code>AccountSection</code> because the same composable is reused in four other places.</td><td>Engineering · edit</td></tr>
 <tr><td>New <code>DeleteAccountScreen</code> on both</td><td>S1 to S4 and E1/E2. Builds the lists from the local store (bank connection names) and the entitlement (store subscription yes/no).</td><td>Engineering · new</td></tr>
 <tr><td><code>CloudClient</code> / <code>Cloud.kt</code></td><td><code>deleteAccount()</code>: POST with <code>{"confirm":"DELETE"}</code>, then the existing <code>signOut()</code> clean-up.</td><td>Engineering · new</td></tr>
-<tr><td>New full local erase, both platforms</td><td>Today only “Start fresh, keep my budget” exists (<code>resettingData</code>). Erase must remove the store file <strong>and its key</strong> (Keychain / Keystore), the cloud session, App Lock and setup flags, cached chats, the on-device name model cache (Android), any widget summary blob, and pending background work (BGAppRefreshTask, WorkManager, Nudging alarms). Afterwards the app is in first-install state.</td><td>Engineering · new</td></tr>
+<tr><td>New full local erase, both platforms</td><td>Today only “Start fresh, keep my budget” exists (<code>resettingData</code>). Erase must remove the store file <strong>and its key</strong> (the Keychain item <code>app.finly.native.store</code>/<code>device-secret</code>, the Keystore alias <code>app.finly.native.store</code>), the cloud session, App Lock and setup flags, cached chats, the on-device name model cache (Android), any widget summary blob, and pending background work (BGAppRefreshTask, WorkManager, Nudging alarms). Afterwards the app is in first-install state.</td><td>Engineering · new</td></tr>
 <tr><td>Pending-intent flag</td><td>A small, non-personal file (<code>erase</code> / <code>keep</code>), written before the call and read on launch (§6).</td><td>Engineering · new</td></tr>
 <tr><td>i18n</td><td>The 36 keys in §4, EN + DE in the same commit, on both platforms.</td><td>Engineering · new</td></tr>
 <tr><td><code>web/privacy.html</code> + in-app <code>legal.json</code></td><td>A deletion section that matches §4 exactly. The web is frozen, but the privacy text is Legal’s, not a feature.</td><td>Legal · edit</td></tr>
@@ -109,7 +109,7 @@
 <tr><td><em>Subscription active</em></td><td>S1a. Deletion is allowed. Once the account is deleted, the RevenueCat record no longer matches a user; Finance and Security confirm the webhook ignores events for a deleted user rather than recreating rows.</td></tr>
 <tr><td><em>Bank connected, revocation not built</em></td><td><code>da.bank.manual</code> on S1 and S4. With revocation built: <code>da.bank.revoked</code> on S1. If the server returns <code>bank_revoked:false</code>, S4 shows the manual line.</td></tr>
 <tr><td><em>Signed in on two phones</em></td><td>The other phone’s session fails at its next refresh. It shows the sign-in gate (iOS) or signs out (Android), and its numbers stay. That is what <code>da.others</code> says.</td></tr>
-<tr><td><em>Chose keep, iOS</em></td><td>The numbers stay on the phone behind the gate. Signing up again opens them. <span class="b b-partial">assumption to verify</span>: the store key is per device, not per account. If it is per account, “keep” is a lie on iOS: drop the option there and say so.</td></tr>
+<tr><td><em>Chose keep, iOS</em></td><td>The numbers stay on the phone behind the gate. Signing up again opens them. <span class="b b-built">verified 2026-11-15</span> (Engineering): the store key is per device on both platforms, with no user id in it (iOS Keychain <code>app.finly.native.store</code>/<code>device-secret</code>, <code>DeviceStore.swift:34-35</code>; Android Keystore alias <code>app.finly.native.store</code>, <code>KeystoreSecretStore.kt:22</code>). So “keep” deletes the server account and the session only; the store and its key stay.</td></tr>
 <tr><td><em>App Lock on</em></td><td>The device-owner check runs before S2. Failing it returns to S1.</td></tr>
 <tr><td><em>Demo</em></td><td>The row is hidden. Demo has no account to delete.</td></tr>
 <tr><td><em>Signed out, wants deletion</em></td><td>They sign in first: the function needs the token. Someone who has uninstalled uses the Play web link (§7, open).</td></tr>
@@ -122,7 +122,6 @@
   <li><strong>Play web deletion link</strong>: a URL for the Play Console where an uninstalled user can request deletion. The web is frozen, so it is a GTM/Legal call (a static page plus a mailbox is the minimum).</li>
   <li><strong>Apple token revocation</strong> once Sign in with Apple is enabled (after paid enrolment).</li>
   <li><strong>Typed confirmation</strong>: Design recommends none (§2). Security to APPROVE or BLOCK.</li>
-  <li><strong>Store key per device or per account</strong>: decides whether “keep” exists on iOS (§6).</li>
 </ul>
 
 <h2>8 · Done when</h2>
