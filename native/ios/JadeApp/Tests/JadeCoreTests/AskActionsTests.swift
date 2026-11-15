@@ -35,6 +35,28 @@ struct AskActionsTests {
         #expect(AIAction.parse(Self.reply(#"{"action":"update_profile"}"#), currency: "€") == nil)
     }
 
+    @Test("D-security-11: add_holdings bounds a model-written quantity and price; an absurd quantity is dropped, an absurd price is capped")
+    func holdingBounds() {
+        let big = AIAction.parse(Self.reply(#"{"action":"add_holdings","items":[{"symbol":"VWCE","qty":1e30,"buy_price":98.5},{"symbol":"AAPL","qty":"1e999","buy_price":1}]}"#), currency: "€")
+        #expect(big == nil)                                    // both quantities out of range: nothing to add
+        let capped = AIAction.parse(Self.reply(#"{"action":"add_holdings","items":[{"symbol":"VWCE","qty":10,"buy_price":1e30,"current_price":"1e999"},{"symbol":"AAPL","qty":3,"buy_price":150}]}"#), currency: "€")
+        guard case .addHoldings(let items)? = capped else { Issue.record("not parsed"); return }
+        #expect(items.count == 2)
+        #expect(items[0].buyPrice == 10_000_000)
+        #expect(items[0].currentPrice == 10_000_000)
+        #expect(items[1].qty == 3 && items[1].buyPrice == 150 && items[1].currentPrice == 150)   // ordinary values untouched
+    }
+
+    @Test("D-security-11: an empty or unusable fixed_expenses list is never applied, because it would replace (wipe) the whole list")
+    func emptyFixedNeverWipes() {
+        #expect(AIAction.parse(Self.reply(#"{"action":"update_profile","fixed_expenses":[]}"#), currency: "€") == nil)
+        #expect(AIAction.parse(Self.reply(#"{"action":"update_profile","fixed_expenses":[{"label":"","amount":5}]}"#), currency: "€") == nil)
+        // with another valid field the rest still applies, without touching fixed_expenses
+        guard case .updateProfile(let f, let noted)? = AIAction.parse(Self.reply(#"{"action":"update_profile","income":2900,"fixed_expenses":[]}"#), currency: "€") else { Issue.record("not parsed"); return }
+        #expect(f["income"] == .number(2900) && f["fixed_expenses"] == nil)
+        #expect(noted == ["income €2900"])
+    }
+
     @Test("no block, broken JSON and unknown actions are ignored; known web-only ones are named")
     func unknowns() {
         #expect(AIAction.parse("Just prose.", currency: "€") == nil)

@@ -6,6 +6,9 @@
 
 /** The chat model. The evals override it per run; production passes nothing. */
 export const ASK_MODEL = "claude-sonnet-5-5"; // best agentic model available: multi-constraint budgeting + tool use
+/** Output caps. Plain chat answers are short (<= ~170 words, the eval cap); research keeps headroom for the tool loop. D-security-10: 8000 -> 3000. */
+export const CHAT_MAX_TOKENS = 3000;
+export const RESEARCH_MAX_TOKENS = 12000;
 /** The cheap first route for questions routeFor() judges simple; Sonnet is the fallback. */
 export const CHEAP_MODEL = "claude-haiku-5-5";
 
@@ -98,7 +101,7 @@ export function buildBody(o: { question: unknown; context: unknown; history?: un
     // generous cap: with server-side web search the tool loop consumes output
     // budget before the final text, and a low cap truncates answers mid-word.
     // max_tokens only bills what is actually used, so headroom is free insurance.
-    max_tokens: o.research ? 12000 : 8000,
+    max_tokens: o.research ? RESEARCH_MAX_TOKENS : CHAT_MAX_TOKENS,
     // Sonnet 5 / 5.5 THINK BY DEFAULT (adaptive, hidden) and the thinking counts against max_tokens: at
     // 2000 a harder ask ("recategorise these") spent the whole cap thinking and returned no text
     // (2026-10-28). Low effort is the documented setting for chat; the cap above is headroom only.

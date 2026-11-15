@@ -48,6 +48,19 @@ class AskTest {
         assertNull(parse("""{"action":"update_profile","income":100000}""")); assertNull(parse("""{"action":"update_profile"}"""))
     }
 
+    @Test fun holdingBounds() {   // D-security-11, the same cases as iOS AskActionsTests.holdingBounds
+        assertNull(parse("""{"action":"add_holdings","items":[{"symbol":"VWCE","qty":1e30,"buy_price":98.5},{"symbol":"AAPL","qty":"1e999","buy_price":1}]}"""))
+        val items = (parse("""{"action":"add_holdings","items":[{"symbol":"VWCE","qty":10,"buy_price":1e30,"current_price":"1e999"},{"symbol":"AAPL","qty":3,"buy_price":150}]}""") as AIAction.AddHoldings).items
+        assertEquals(2, items.size); assertEquals(10_000_000.0, items[0].buyPrice, 0.0); assertEquals(10_000_000.0, items[0].currentPrice, 0.0)
+        assertEquals(3.0, items[1].qty, 0.0); assertEquals(150.0, items[1].buyPrice, 0.0); assertEquals(150.0, items[1].currentPrice, 0.0)
+    }
+
+    @Test fun emptyFixedNeverWipes() {   // D-security-11: fixed_expenses REPLACES the list, so empty or unusable is never applied
+        assertNull(parse("""{"action":"update_profile","fixed_expenses":[]}""")); assertNull(parse("""{"action":"update_profile","fixed_expenses":[{"label":"","amount":5}]}"""))
+        val a = parse("""{"action":"update_profile","income":2900,"fixed_expenses":[]}""") as AIAction.UpdateProfile
+        assertNull(a.fields["fixed_expenses"]); assertEquals(2900.0, a.fields.getValue("income").jsonPrimitive.content.toDouble(), 0.0); assertEquals(listOf("income €2900"), a.noted)
+    }
+
     @Test fun nothingToDo() {
         assertNull(AIAction.parse("Just prose.", "€")); assertNull(AIAction.parse("```json\n{not json\n```", "€"))
         for (j in listOf("""{"action":"launch_rocket"}""", """{"action":"add_watchlist","items":[]}""", """{"action":"add_holdings","items":[]}""", """{"action":"add_pantry_items","items":[]}""")) assertNull(j, parse(j))

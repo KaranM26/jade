@@ -34,7 +34,8 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { merchants, categories, country, fixed_expenses, account_holder, examples } = await req.json();
+    // account_holder (the user's own name) is deliberately NOT read: only the frozen web app still sends it, and the name must not reach the model (D-legal-1)
+    const { merchants, categories, country, fixed_expenses, examples } = await req.json();
     if (!Array.isArray(merchants) || !merchants.length) {
       return new Response(JSON.stringify({ error: "No merchants provided" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -88,7 +89,7 @@ Deno.serve(async (req) => {
       "it paid back (often eating out), else 'other'.\n" +
       "- \"debt\": ('in' only) a loan arriving (Darlehen, Kredit) or a larger sum from a person that repays money the user lent.\n" +
       "- \"transfer\": (either direction) money moved between the user's OWN accounts - to/from own savings, wallet top-ups (Top-Up/Aufladung), " +
-      (account_holder ? `any transaction whose name is the account holder's own name \"${account_holder}\", ` : "the user's own name, ") +
+      "the user's own name, " +
       "'Exchanged to <currency>' FX conversions between own wallets, 'transfer', 'Umbuchung', 'Eigenübertrag', 'Überweisung' to self. " +
       "This is NOT real income or spending.\n" +
       "- \"card_payment\": a payment from a bank account TO a credit-card issuer/processor (e.g. 'card complete', 'PayLife', " +

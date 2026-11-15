@@ -10,7 +10,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 import { gate, gateDenial } from "../_shared/entitlements.ts";
 import { logUsage } from "../_shared/usage.ts";
 import { ASK_MODEL, buildBody, CHEAP_MODEL, langLineFor } from "./prompt.ts";
-import { settle } from "./guard.ts";
+import { cleanHistory, MAX_BODY_CHARS, settle, trimToSentence } from "./guard.ts";
 import { routeFor, wantsResearch as isResearchy } from "./route.ts";
 
 const corsHeaders = {
@@ -39,8 +39,15 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { question, context, history, kind, lang } = await req.json();
-    if (!question || !context) {
+    // body cap before parsing: a 50 MB JSON would otherwise be read in full (HTTP 200 + error, like the gates: supabase-js mangles non-2xx bodies)
+    const tooBig = () => new Response(JSON.stringify({ error: "That message is too long." }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY_CHARS * 4) return tooBig();   // chars can be up to 4 bytes
+    const raw = await req.text();
+    if (raw.length > MAX_BODY_CHARS) return tooBig();
+    const body = JSON.parse(raw);
+    const { question, context, kind, lang } = body;
+    const history = cleanHistory(body.history);
+    if (typeof question !== "string" || typeof context !== "string" || !question || !context) {
       return new Response(JSON.stringify({ error: "Missing question or context" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -105,9 +112,10 @@ Deno.serve(async (req) => {
     const joinText = (d: { content?: { text?: string }[] }) =>
       (d.content ?? []).map((b) => b.text ?? "").join("\n").trim();
     let text = joinText(data);
-    // never ship a truncated answer: if the cap was hit, ask the model to finish
-    // (one continuation, no tools - cheap, and the user sees a complete reply)
-    if (data.stop_reason === "max_tokens" && text) {
+    // a cut-off reply: paid tiers get ONE continuation call (no tools); the free tier does not pay for a second call,
+    // so its reply is trimmed back to the last full sentence (D-security-10)
+    if (data.stop_reason === "max_tokens" && text && g.tier === "free") text = trimToSentence(text);
+    else if (data.stop_reason === "max_tokens" && text) {
       try {
         const resp2 = await callAnthropic(false, [
           { role: "assistant", content: text },

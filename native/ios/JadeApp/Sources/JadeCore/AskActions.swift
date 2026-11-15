@@ -205,8 +205,9 @@ public enum AIAction: Equatable, Sendable {
             let items = list.prefix(15).compactMap { e -> HoldingDraft? in
                 guard case .object(let o) = e else { return nil }
                 let sym = cut(jsString(o["symbol"]).uppercased(), 8), qty = o["qty"]?.parseFloat ?? 0
-                guard !sym.isEmpty, qty > 0 else { return nil }
-                let buy = o["buy_price"]?.parseFloat ?? 0, cur = o["current_price"]?.parseFloat ?? 0
+                // D-security-11: a model-written quantity or price is bounded (a hallucinated 1e30 must not land in the portfolio)
+                guard !sym.isEmpty, qty > 0, qty <= Self.maxHoldingQty else { return nil }
+                let buy = min(Self.maxHoldingPrice, o["buy_price"]?.parseFloat ?? 0), cur = min(Self.maxHoldingPrice, o["current_price"]?.parseFloat ?? 0)
                 return HoldingDraft(symbol: sym, name: cut(jsString(o["name"]), 60), qty: qty, buyPrice: max(0, buy),
                                     currentPrice: max(0, cur != 0 ? cur : buy))
             }
@@ -250,15 +251,23 @@ public enum AIAction: Equatable, Sendable {
                     let amount = max(0, min(FX.threshold(50000, currency: code), o["amount"]?.parseFloat ?? 0))
                     return label.isEmpty ? nil : (label, amount)
                 }
-                fields["fixed_expenses"] = .array(fx.map { .object(["label": .string($0.0), "amount": .number($0.1)]) })
-                let shown = fx.map { "\($0.0) \(cur)\(JSNumber.string($0.1))" }.joined(separator: ", ")
-                noted.append(shown.isEmpty ? String(localized: "fixed costs: none") : String(localized: "fixed costs: \(shown)"))
+                // D-security-11: fixed_expenses REPLACES the whole list, so an empty or unusable list is never applied
+                // (a prompt-injected or hallucinated one would wipe every fixed cost). Revisit once a confirm sheet exists.
+                if !fx.isEmpty {
+                    fields["fixed_expenses"] = .array(fx.map { .object(["label": .string($0.0), "amount": .number($0.1)]) })
+                    let shown = fx.map { "\($0.0) \(cur)\(JSNumber.string($0.1))" }.joined(separator: ", ")
+                    noted.append(String(localized: "fixed costs: \(shown)"))
+                }
             }
             return fields.isEmpty ? nil : .updateProfile(fields: fields, noted: noted)
         default:
             return webOnly.contains(name) ? .notYetOnPhone(name) : nil
         }
     }
+
+    /// Upper bounds for a model-written holding (D-security-11). Real positions sit far below both.
+    static let maxHoldingQty = 1_000_000_000.0
+    static let maxHoldingPrice = 10_000_000.0
 
     /// `String(e.label||'')` for the values a label can arrive as.
     static func jsString(_ v: JSONValue?) -> String {

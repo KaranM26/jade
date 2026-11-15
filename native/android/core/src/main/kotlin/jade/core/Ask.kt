@@ -272,8 +272,8 @@ sealed interface AIAction {
                 "add_holdings" -> (a["items"] as? JsonArray)?.take(15)?.mapNotNull { e ->
                     val o = e as? JsonObject ?: return@mapNotNull null
                     val sym = utf16(jsString(o["symbol"]).uppercase(), 8); val qty = parseFloat(o["qty"]) ?: 0.0
-                    if (sym.isEmpty() || qty <= 0) return@mapNotNull null   // the web lands a sliver of a share; dropped here, as on iOS
-                    val buy = parseFloat(o["buy_price"]) ?: 0.0; val c = parseFloat(o["current_price"]) ?: 0.0
+                    if (sym.isEmpty() || qty <= 0 || qty > MAX_HOLDING_QTY) return@mapNotNull null   // the web lands a sliver of a share; dropped here, as on iOS. D-security-11: so is a hallucinated 1e30
+                    val buy = min(MAX_HOLDING_PRICE, parseFloat(o["buy_price"]) ?: 0.0); val c = min(MAX_HOLDING_PRICE, parseFloat(o["current_price"]) ?: 0.0)
                     HoldingDraft(sym, utf16(jsString(o["name"]), 60), qty, max(0.0, buy), max(0.0, if (c != 0.0) c else buy))
                 }?.takeIf { it.isNotEmpty() }?.let { AddHoldings(it) }
                 "add_watchlist" -> (a["items"] as? JsonArray)?.take(10)?.mapNotNull { e ->
@@ -298,9 +298,12 @@ sealed interface AIAction {
                             val l = graphemes(jsString(o["label"]), 40).trim()
                             if (l.isEmpty()) null else l to max(0.0, min(FX.threshold(50000.0, code), parseFloat(o["amount"]) ?: 0.0))
                         }
-                        fields["fixed_expenses"] = JsonArray(fx.map { obj("label" to JsonPrimitive(it.first), "amount" to jnum(it.second)) })
-                        val shown = fx.joinToString(", ") { "${it.first} $currency${JSNumber.string(it.second)}" }
-                        noted.add(if (shown.isEmpty()) L10n.tr("fixed costs: none") else L10n.tr("fixed costs: {0}", shown))
+                        // D-security-11: fixed_expenses REPLACES the whole list, so an empty or unusable one is never applied (it would wipe every fixed cost); as on iOS
+                        if (fx.isNotEmpty()) {
+                            fields["fixed_expenses"] = JsonArray(fx.map { obj("label" to JsonPrimitive(it.first), "amount" to jnum(it.second)) })
+                            val shown = fx.joinToString(", ") { "${it.first} $currency${JSNumber.string(it.second)}" }
+                            noted.add(L10n.tr("fixed costs: {0}", shown))
+                        }
                     }
                     if (fields.isEmpty()) null else UpdateProfile(fields, noted)
                 }
@@ -309,6 +312,10 @@ sealed interface AIAction {
         }
     }
 }
+
+/** Upper bounds for a model-written holding (D-security-11); the same numbers as iOS AskActions. */
+private const val MAX_HOLDING_QTY = 1_000_000_000.0
+private const val MAX_HOLDING_PRICE = 10_000_000.0
 
 object AskReply {
     fun prose(text: String) = deDash(text.trim()).replace(Regex("""```json[\s\S]*?```"""), "").trim()
