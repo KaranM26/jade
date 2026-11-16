@@ -44,8 +44,8 @@ for (const f of fns) {
 const names = new Set(fns.map(f => f.name));
 for (const r of rows) for (const n of r.fns || []) if (!names.has(n)) errors.push(`stale: ${r.id} lists ${n}, which app.html no longer has`);
 for (const r of rows) if (!owners.get(r.id)) errors.push(`empty row: ${r.id} owns no function`);
-const STATUSES = ['done', 'partial', 'todo', 'blocked'];
-for (const r of rows) if (!STATUSES.includes(r.ios)) errors.push(`bad status on ${r.id}: ${r.ios}`);
+const STATUSES = ['done', 'partial', 'todo', 'blocked', 'dropped'];
+for (const r of rows) for (const k of ['ios', 'android']) if (!STATUSES.includes(r[k] ?? 'todo')) errors.push(`bad ${k} status on ${r.id}: ${r[k]}`);
 
 if (errors.length) {
   console.log(errors.join('\n'));
@@ -56,7 +56,8 @@ console.log(`✔ all ${fns.length} functions in web/app.html map to exactly one 
 if (process.argv.includes('--check')) process.exit(0);
 
 // ── the checklist ────────────────────────────────────────────────────────
-const ICON = { done: '✅ done', partial: '🟡 partial', todo: '⬜ to do', blocked: '🔒 blocked' };
+const ICON = { done: '✅ done', partial: '🟡 partial', todo: '⬜ to do', blocked: '🔒 blocked', dropped: '❌ dropped' };
+const droid = (r) => r.android ?? 'todo';
 const count = (pred) => rows.filter(pred).length;
 const fnCount = (pred) => rows.filter(pred).reduce((a, r) => a + owners.get(r.id).length, 0);
 const edges = [...new Set(rows.flatMap(r => r.edge || []))].sort();
@@ -74,12 +75,12 @@ Function counts show the size of each feature; they are not effort estimates.
 
 ## Where it stands
 
-| | Rows | Web functions |
-|---|---|---|
-${STATUSES.map(s => `| ${ICON[s]} | ${count(r => r.ios === s)} | ${fnCount(r => r.ios === s)} |`).join('\n')}
-| **Total** | **${rows.length}** | **${fns.length}** |
+| | iOS rows | iOS web functions | Android rows | Android web functions |
+|---|---|---|---|---|
+${STATUSES.map(s => `| ${ICON[s]} | ${count(r => r.ios === s)} | ${fnCount(r => r.ios === s)} | ${count(r => droid(r) === s)} | ${fnCount(r => droid(r) === s)} |`).join('\n')}
+| **Total** | **${rows.length}** | **${fns.length}** | **${rows.length}** | **${fns.length}** |
 
-iOS is measured above. **Android: every row is still to do.** Port under way since 2026-10-31 in native/android; progress and what is left are in docs/plans/PLAN_android_port.md, not yet tracked row by row here.
+Android measured from the Kotlin on 2026-11-16 (Engineering, co-parity-auditor); each row's Android note names the files and what is missing.
 
 ## Waves (proposed order — reorder freely)
 
@@ -93,7 +94,7 @@ for (const a of map.areas) {
   for (const r of a.rows) {
     const own = owners.get(r.id);
     const edge = r.edge ? ` Edge: ${r.edge.map(e => '`' + e + '`').join(', ')}.` : '';
-    md += `| ${r.id} | ${r.feature} | ${ICON[r.ios]} | ⬜ to do | ${r.wave} | ${own.length} | ${(r.note || '') + edge} |\n`;
+    md += `| ${r.id} | ${r.feature} | ${ICON[r.ios]} | ${ICON[droid(r)]} | ${r.wave} | ${own.length} | ${(r.note || '') + edge}${r.android_note ? ' **Android:** ' + r.android_note : ''} |\n`;
   }
   md += '\n';
 }
