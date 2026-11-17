@@ -205,6 +205,11 @@ footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
 <p class="lede">Seven of seven paywalls in the research pre-select annual and do the per-month maths for you. The layout is a solved problem and copying it is fine. What is <em>not</em> solved by anyone is <strong>when the gate fires</strong> — and in Jade’s case it currently fires on the sixth question of the month, which is the one the user most needed answered. Timing is the differentiator available here; layout is table stakes.</p>
 <p class="meta">Journey J10 · gap G11 · Pass 5 · code: <code>openPaywall()</code>, <code>paywallSoon()</code>, <code>tierMatrixHTML()</code>, <code>gate()</code>, <code>entitlement</code> + <code>revenuecat-webhook</code> fns</p>
 
+<div class="callout c-warn">
+  <span class="ct">Launch slice, 2026-11-17: read §10 first</span>
+  <p>Sections 1–9 were written for the web with three tiers. At launch {app} sells <strong>Free and Plus only</strong> (D-gtm-1), and both native apps currently hard-code the tier to Max (D-engineering-3, a launch blocker). <a href="#launch">§10</a> is the native launch spec and wins wherever it disagrees with §1–9.</p>
+</div>
+
 <h2>1 · The job</h2>
 <div class="grid">
   <div class="card"><h3>Who</h3><p>Someone who has hit a wall mid-task. They did not open the app to consider a subscription; they opened it to answer a question.</p></div>
@@ -325,6 +330,103 @@ footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
   <li>A completed purchase unlocks the feature without an app restart.</li>
   <li>Restore purchases works on a fresh install of a previously subscribing account.</li>
   <li>A lapsed subscription still lists existing bank connections.</li>
+</ul>
+
+<h2 id="launch">10 · Launch slice: Free and Plus, native (2026-11-17)</h2>
+<p class="meta">Decisions D-gtm-1 (Free + Plus only; no Max, Discover or Pulse at launch), D-legal-2 (no live prices or charts on free market-data keys), D-legal-3 (Discover held), D-finance-5 (Plus parse cap 5/mo, PDF/AI parses only). Open: D-engineering-3, waiting on Karan, which this section is the design for. Code today: iOS <code>Modules.swift:66-71</code> <code>phoneTier</code> returns <code>"max"</code>; Android <code>Onboarding.kt:22-23</code> <code>PHONE_TIER = "max"</code>.</p>
+
+<h3>The rule in one line</h3>
+<p><strong>Show what the person’s plan gives them, hide what nobody can buy, and never sell a tier that isn’t for sale.</strong> Max is not a locked door at launch: it does not exist in the interface.</p>
+
+<h3>10.1 · Reading the tier</h3>
+<div class="tw"><table>
+<thead><tr><th>Situation</th><th>Tier the app uses</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Signed out, or signed in but never fetched</td><td><strong>free</strong></td><td>Nothing paid is known.</td></tr>
+<tr><td>Signed in: on launch and on return to the app, call <code>entitlement</code>, at most once an hour unless forced</td><td>the server’s answer</td><td>The server is the only truth (<code>entitlements.ts</code> header). The hourly cache is the existing rule in §2.</td></tr>
+<tr><td>Offline or the call fails, with a cached answer <strong>under 3 days old</strong></td><td>the cached tier</td><td><span class="b b-drift">differs from Engineering’s proposal</span>, which falls back to free when offline. A paying person on a train would lose Portfolio until they reconnect, which breaks this flow’s own rule (§8, “a user who has paid must not be gated”). Three days matches the server’s grace (<code>GRACE_MS</code>). The server still refuses anything unpaid, so a stale cache costs nothing.</td></tr>
+<tr><td>Cache older than 3 days, still offline</td><td><strong>free</strong></td><td>Past the server’s own grace, so it can no longer be assumed.</td></tr>
+<tr><td>Right after a purchase or restore</td><td>forced refresh, optimistic unlock</td><td>As §8.</td></tr>
+<tr><td>Server answers <code>max</code> (comp or test account)</td><td><strong>plus</strong> while <code>maxSold = false</code></td><td>D-legal-2 forbids live prices on free data keys <em>for anyone</em>, so a comp Max account must not light up Max surfaces either.</td></tr>
+<tr><td>Demo</td><td><strong>plus</strong>, canned</td><td>Demo shows what can be bought. It is the store reviewer’s first look.</td></tr>
+</tbody></table></div>
+<p>DEBUG builds keep the <code>-jadeTier</code> launch argument (<code>Modules.swift:67-69</code>) and an Android equivalent, so every tier can still be checked on a simulator. A release build never reads it.</p>
+
+<h3>10.2 · What each plan shows at launch</h3>
+<div class="tw"><table>
+<thead><tr><th>Surface</th><th>Free</th><th>Plus</th><th>Code anchors (from Engineering’s 2026-11-16 sweep)</th></tr></thead>
+<tbody>
+<tr><td>Cycle, verdict, history, charts of your own money, treats, debt, backup</td><td>✓</td><td>✓</td><td>Never gated (tier table).</td></tr>
+<tr><td>Ask</td><td>5/month, the T1–T3 timing rules of §4</td><td>fair use</td><td><code>chat</code> in <code>LIMITS</code></td></tr>
+<tr><td>Statement import</td><td>CSV/XLSX unlimited · 1 PDF/AI parse a month</td><td>CSV/XLSX unlimited · 5 PDF/AI parses a month (D-finance-5)</td><td><code>parse</code>; server change pending (D-engineering-2)</td></tr>
+<tr><td>Bank sync</td><td>hidden behind the Plus offer, with statement import offered as the free path</td><td>up to 3 banks</td><td><code>bank</code></td></tr>
+<tr><td><strong>Portfolio</strong> (manual table: units, buy price, your own values)</td><td>module hidden, not teased (<code>Modules.swift:73-78</code>)</td><td>✓, with no live prices</td><td><code>PortfolioUI.swift:46</code> <code>enabled</code> is false on Plus. Check that no “Refresh prices” or chart entry shows.</td></tr>
+<tr><td><strong>Watchlist</strong></td><td>hidden with Portfolio</td><td>✓ as a plain reading list: name, ticker, your note. No sparkline, no chip, no Discover.</td><td>iOS <code>WatchlistUI.swift:44,59,82,97,144,156,241</code> already check <code>MarketCache.enabled</code>. <strong>But the footer copy at <code>WatchlistUI.swift:80</code> promises “its chart and {app}’s read” on every plan</strong>; it needs a Plus variant.</td></tr>
+<tr><td>Stock detail</td><td>none</td><td>name, ticker, your note and holdings. No chart, no “read”.</td><td><code>StockDetailUI.swift:52,77,142</code></td></tr>
+<tr><td><strong>Price targets</strong></td><td>none</td><td>Creation hidden. Any targets already stored are listed under the watchlist with <code>pt.notChecked</code>, never as “Watching for”.</td><td>iOS <code>PriceTargetsUI.swift:138,300</code>; Android <code>PriceAlertsUI.kt:108,131</code>, <code>BackgroundWork.kt:61</code> (the background check must also stay off)</td></tr>
+<tr><td>Discover, Pulse, stock reads, live quotes, market charts</td><td colspan="2"><strong>Absent.</strong> No tab, row, button, Ask suggestion or onboarding module mentions them.</td><td>Android <code>ModulesScreens.kt:346,417</code>, <code>InvestUI.kt:92,240</code>; iOS <code>PortfolioUI.swift:166</code></td></tr>
+<tr><td>Ask action <code>add_holdings</code></td><td>not run: the answer says <code>ask.plusOnly</code> and offers Plus</td><td>runs</td><td><code>AskActions.swift:404</code> takes the tier; Android the same path</td></tr>
+<tr><td>Onboarding module picker</td><td>no Invest module offered</td><td>Invest offered as Portfolio + Watchlist</td><td>Android <code>Onboarding.kt:22-23</code></td></tr>
+</tbody></table></div>
+
+<h3>10.3 · The paywall at launch</h3>
+<div class="tw"><table>
+<thead><tr><th>Element</th><th>Launch spec</th></tr></thead>
+<tbody>
+<tr><td>Plans</td><td><strong>Free and Plus only</strong>: two columns, no third column and no “coming soon” Max. Annual pre-selected, as §5.</td></tr>
+<tr><td>Price</td><td><strong>From the store product, never typed into the app.</strong> StoreKit and Play Billing return the localised price, so DE/AT show the right format and the app can never disagree with the checkout. Pricing is still unvalidated (D5); this rule means changing it needs no app update.</td></tr>
+<tr><td>Matrix rows</td><td>Ask, PDF/AI statement parses, AI categorise, receipt lines, bank sync, Portfolio + Watchlist. Every figure comes from <code>LIMITS</code> after D-engineering-2 lands (Plus parse = 5). <strong>No row for anything Max.</strong></td></tr>
+<tr><td>Before purchase is possible</td><td>Until paid Apple enrolment and RevenueCat products exist, the paywall still opens and shows the matrix, and the button reads <code>pw.notYet</code>, disabled. It never fakes a checkout, and never shows <code>paywallSoon()</code>’s placeholder.</td></tr>
+<tr><td>A denial for something unsold</td><td>If an old build or a stale call gets <code>'upgrade'</code> for a Max-only feature, show <code>gate.unsold</code>, a plain line with <strong>no paywall</strong>. Selling Plus to someone who asked for a Max feature is a bait-and-switch.</td></tr>
+<tr><td>Restore purchases</td><td>In Settings → Your plan and on the paywall, both platforms.</td></tr>
+</tbody></table></div>
+
+<h3>10.4 · Copy (EN · DE)</h3>
+<div class="tw"><table>
+<thead><tr><th>Key</th><th>English</th><th>Deutsch</th></tr></thead>
+<tbody>
+<tr><td><code>pt.notChecked</code></td><td>Price targets aren’t checked on your plan.</td><td>Kursziele werden in deinem Tarif nicht geprüft.</td></tr>
+<tr><td><code>wl.footer.plus</code></td><td>A watchlist is a reading list, not a recommendation. Swipe to edit or remove.</td><td>Eine Watchlist ist eine Leseliste, keine Empfehlung. Wische, um zu bearbeiten oder zu entfernen.</td></tr>
+<tr><td><code>ask.plusOnly</code></td><td>Adding holdings is part of Plus. Nothing was changed.</td><td>Positionen hinzufügen ist Teil von Plus. Es wurde nichts geändert.</td></tr>
+<tr><td><code>pw.notYet</code></td><td>Plus isn’t on sale yet.</td><td>Plus ist noch nicht erhältlich.</td></tr>
+<tr><td><code>gate.unsold</code></td><td>This isn’t part of {app} yet.</td><td>Das gibt es in {app} noch nicht.</td></tr>
+<tr><td><code>pf.lapsed</code></td><td>Your holdings stay here. Editing them is part of Plus.</td><td>Deine Positionen bleiben hier. Sie zu bearbeiten ist Teil von Plus.</td></tr>
+<tr><td><code>plan.offline</code></td><td>Showing your plan as of {date}. It updates when you’re online.</td><td>Dein Tarif mit Stand {date}. Er wird aktualisiert, sobald du online bist.</td></tr>
+</tbody></table></div>
+<p>The plan name “Plus” follows GTM’s naming (D-gtm-1). If GTM keeps the Track / Autopilot names from §2, swap the word in all five strings at once.</p>
+
+<h3>10.5 · Edge and failure</h3>
+<div class="tw"><table>
+<thead><tr><th>State</th><th>What shows</th></tr></thead>
+<tbody>
+<tr><td><em>Plus lapses (after the 3-day grace)</em></td><td>Portfolio and Watchlist stay <strong>visible, read-only</strong>, with <code>pf.lapsed</code>. This overrides the tier table’s “module hidden” for people who had it: §8 says never hide the user’s own data. A Free user who never had Plus still sees nothing.</td></tr>
+<tr><td><em>Downgrade while the app is open</em></td><td>The change applies on the next entitlement read. Nothing is taken away mid-edit; an open edit sheet can be saved.</td></tr>
+<tr><td><em>Offline, paying</em></td><td>The cached tier, under 3 days old, with <code>plan.offline</code> on the Your plan row only. No banner across the app.</td></tr>
+<tr><td><em>Comp Max account</em></td><td>Behaves as Plus (10.1).</td></tr>
+<tr><td><em>Demo</em></td><td>Plus, with canned Portfolio and Watchlist and no Max surfaces. <strong>The canned stock reads and Discover cards are not shown</strong>, though they stay in the code for later.</td></tr>
+<tr><td><em>Background work</em></td><td>The price-target check (Android <code>BackgroundWork.kt:61</code>, iOS <code>PriceTargetsUI.swift:138</code>) and any market refresh never run while <code>maxSold = false</code>, on any tier.</td></tr>
+</tbody></table></div>
+
+<h3>10.6 · Needs from other departments</h3>
+<ul class="chk">
+  <li><strong>Security</strong>: the entitlement read on launch and on return is a new call pattern (JWT, at most hourly). Review it.</li>
+  <li><strong>Finance</strong>: one <code>entitlement</code> call per person per hour at most; confirm the cost is negligible. The function only reads the database, with no AI involved.</li>
+  <li><strong>GTM</strong>: the plan name (Plus vs Autopilot) before strings ship.</li>
+  <li><strong>Engineering</strong>: the full audit of Max entry points; the anchors above come from their own sweep and are not exhaustive.</li>
+</ul>
+
+<h3>10.7 · Done when</h3>
+<ul class="chk">
+  <li>A release build never reports Max: no code path returns <code>"max"</code> from <code>phoneTier</code> or <code>PHONE_TIER</code>, and a comp Max account behaves as Plus.</li>
+  <li>Signed out or free: no Portfolio, Watchlist, stock detail, price targets, Discover, Pulse, chart or “read” anywhere, including in Ask suggestions and onboarding.</li>
+  <li>Plus: Portfolio and Watchlist work as plain lists, and nothing that needs live prices appears.</li>
+  <li>No string anywhere mentions a chart or a “read” for a watchlist item on Free or Plus.</li>
+  <li>A paying person who goes offline keeps Plus for up to 3 days from the last successful read.</li>
+  <li>The paywall shows two plans, store-supplied prices, and Plus parse = 5. Before products exist, the button is disabled with <code>pw.notYet</code>.</li>
+  <li>An <code>'upgrade'</code> denial for a Max-only feature shows <code>gate.unsold</code> and never opens the paywall.</li>
+  <li>The price-target background check never runs.</li>
+  <li>Demo shows Plus surfaces only.</li>
+  <li>All seven strings exist in EN and DE on both platforms.</li>
 </ul>
 </div>
 <footer>product/journeys/stay-in-control-this-cycle/flows/09-paywall.html &middot; /journey skill</footer>
