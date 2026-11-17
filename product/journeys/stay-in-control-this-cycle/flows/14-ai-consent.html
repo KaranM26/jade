@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flow 14 · AI consent — Jade</title>
+<style>
+/* journey skill — self-contained document styles. No external deps.
+   Inline this whole file into a style element in every generated page.
+   Never write an angle-bracket tag name in a comment here: the string that
+   closes a style element would terminate the stylesheet and break the page. */
+
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --r:10px; --r-sm:6px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}}
+:root[data-theme="dark"]{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}
+:root[data-theme="light"]{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 80px}
+
+/* ── header ── */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-bottom:26px}
+.top-in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.crumb{font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.top nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.top nav a{font:600 12.5px/1 var(--sans);color:var(--ink-2);text-decoration:none;
+  padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
+.top nav a:hover{border-color:var(--accent);color:var(--accent)}
+.top nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.top nav a[aria-current]{color:#0E1512}}
+:root[data-theme="dark"] .top nav a[aria-current]{color:#0E1512}
+
+h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:26px 0 6px;font-weight:680}
+h2{font-size:19px;letter-spacing:-.01em;margin:38px 0 12px;font-weight:660;
+  padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:14.5px;margin:22px 0 8px;font-weight:640}
+.lede{color:var(--ink-2);font-size:16px;max-width:70ch;margin:0 0 4px}
+.meta{color:var(--ink-3);font-size:12.5px;font-family:var(--mono);margin:8px 0 0}
+p{max-width:78ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:var(--surface-2);
+  border:1px solid var(--line-2);border-radius:var(--r-sm);padding:1px 5px}
+
+/* ── cards ── */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:16px 17px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 7px;display:flex;align-items:baseline;gap:8px}
+.card .n{font:700 11px/1 var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:99px;padding:4px 7px;letter-spacing:.04em}
+.card p{margin:0;font-size:14px;color:var(--ink-2)}
+.card p+p{margin-top:9px}
+.quote{border-left:3px solid var(--accent);padding:2px 0 2px 13px;margin:10px 0 0;
+  font-size:15px;color:var(--ink);font-style:italic}
+
+/* ── badges ── */
+.b{display:inline-block;font:600 10.5px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;
+  padding:4px 7px;border-radius:5px;white-space:nowrap;vertical-align:middle}
+.b-built{background:var(--built-bg);color:var(--built)}
+.b-partial{background:var(--partial-bg);color:var(--partial)}
+.b-missing{background:var(--missing-bg);color:var(--missing)}
+.b-drift{background:var(--drift-bg);color:var(--drift)}
+.b-neutral{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.assumption{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--ink);
+  border-radius:var(--r-sm);padding:2px 6px;font-size:13px}
+
+/* ── callouts ── */
+.callout{border-radius:var(--r);padding:13px 15px;margin:16px 0;font-size:14px;border:1px solid}
+.callout p{margin:0;max-width:none}.callout p+p{margin-top:8px}
+.callout .ct{font-weight:660;display:block;margin-bottom:4px}
+.c-warn{background:var(--warn-bg);border-color:var(--warn-line)}
+.c-note{background:var(--note-bg);border-color:var(--note-line)}
+
+/* ── tables ── */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
+th{background:var(--surface-2);font:640 11.5px/1.3 var(--sans);letter-spacing:.03em;
+  text-transform:uppercase;color:var(--ink-3);white-space:nowrap;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface-2)}
+td.num{font-family:var(--mono);color:var(--ink-3);white-space:nowrap}
+
+/* ── journey map: sticky row labels, stages scroll ── */
+.map{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.map-in{display:grid;min-width:max-content}
+.map-in>div{border-bottom:1px solid var(--line-2);padding:11px 13px;font-size:13px;
+  min-width:220px;background:var(--surface)}
+.map-in>.rl{position:sticky;left:0;z-index:2;min-width:132px;width:132px;
+  background:var(--surface-2);border-right:1px solid var(--line);
+  font:640 11px/1.3 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.map-in>.st{background:var(--surface-2);border-bottom:1px solid var(--line);padding:13px}
+.st .sn{font:700 10.5px/1 var(--mono);color:var(--ink-3);display:block;margin-bottom:5px}
+.st .sl{font-weight:660;font-size:14px;display:block;line-height:1.3}
+.st.mot{background:var(--accent-soft);box-shadow:inset 0 -2px 0 var(--accent)}
+.st.mot .sl{color:var(--accent)}
+.map-in>.feels{color:var(--ink-2);font-style:italic}
+.map-in>.fail{color:var(--missing)}
+.map-in>.opp{color:var(--accent)}
+
+/* ── blueprint: bands + the three lines ── */
+.bp{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.bp-in{display:grid;min-width:max-content}
+.bp-in>div{padding:11px 13px;font-size:13px;min-width:210px;border-bottom:1px solid var(--line-2)}
+.bp-in>.bl{position:sticky;left:0;z-index:2;min-width:124px;width:124px;background:var(--surface-2);
+  border-right:1px solid var(--line);font:640 11px/1.3 var(--sans);letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-3)}
+.bp-in>.hd{background:var(--surface-2);border-bottom:1px solid var(--line);font-weight:660;font-size:13.5px}
+.bp-in>.sep{grid-column:1/-1;min-width:0;padding:5px 13px;background:var(--bg);
+  border-top:1px dashed var(--accent);border-bottom:1px dashed var(--accent);
+  font:600 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  position:sticky;left:0}
+.bp-in>.evi{background:var(--surface-2)}
+.bp-in>.fail{color:var(--missing)}
+.bp-in>.edge{color:var(--ink-3);font-size:12.5px}
+
+/* ── flow diagram (pure CSS boxes + SVG connectors) ── */
+.flow{margin:18px 0;overflow-x:auto;padding:4px}
+.flow svg{display:block;min-width:min-content;max-width:100%;height:auto}
+.flow .nd{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.flow .nd-acc{fill:var(--accent-soft);stroke:var(--accent)}
+.flow .nd-bad{fill:var(--missing-bg);stroke:var(--missing)}
+.flow text{font:13px var(--sans);fill:var(--ink)}
+.flow text.sm{font-size:11px;fill:var(--ink-3);font-family:var(--mono)}
+.flow .ln{stroke:var(--ink-3);stroke-width:1.4;fill:none}
+.flow .ln-bad{stroke:var(--missing);stroke-dasharray:4 3}
+.flow .ar{fill:var(--ink-3)}
+
+/* ── ranked list ── */
+.rank{list-style:none;counter-reset:r;padding:0;margin:14px 0}
+.rank li{counter-increment:r;position:relative;padding:12px 14px 12px 46px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px}
+.rank li::before{content:counter(r);position:absolute;left:13px;top:12px;width:22px;height:22px;
+  border-radius:50%;background:var(--accent);color:#fff;font:700 12px/22px var(--mono);text-align:center}
+@media (prefers-color-scheme:dark){.rank li::before{color:#0E1512}}
+:root[data-theme="dark"] .rank li::before{color:#0E1512}
+.rank .rt{font-weight:640;display:block;margin-bottom:3px}
+.rank .rw{color:var(--ink-2);font-size:13.5px}
+
+/* ── checklist ── */
+.chk{list-style:none;padding:0;margin:14px 0}
+.chk li{padding:9px 0 9px 28px;border-bottom:1px solid var(--line-2);position:relative;font-size:14px}
+.chk li::before{content:"";position:absolute;left:2px;top:12px;width:13px;height:13px;
+  border:1.5px solid var(--ink-3);border-radius:3px}
+
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
+  color:var(--ink-3);font-size:12.5px;font-family:var(--mono)}
+
+@media (max-width:640px){
+  h1{font-size:24px}.wrap{padding:0 14px 60px}.top-in{padding:10px 14px}
+}
+@media print{
+  .top{position:static;backdrop-filter:none}.map,.bp,.tw,.flow{overflow:visible}
+  body{background:#fff}.card{break-inside:avoid}
+}
+
+</style>
+</head><body>
+<header class="top"><div class="top-in">
+  <span class="crumb">Jade &middot; stay in control this cycle</span>
+  <nav>
+    <a href="../index.html">Overview</a>
+    <a href="../01-frame.html">1 · Frame</a>
+    <a href="../02-journey-map.html">2 · Map</a>
+    <a href="../../../research/mobbin-patterns.html">Patterns</a>
+    <a href="../03-blueprint.html">3 · Blueprint</a>
+    <a href="../04-build-plan.html">4 · Build plan</a>
+    <a href="index.html">Flows</a>
+  </nav>
+</div></header>
+<div class="wrap">
+<h1>Flow 14 · AI consent</h1>
+<p class="lede">Some features send a little of someone’s money data to an AI provider. The flow has one job: <strong>before the first time each feature does that, say who gets what, and let the person say yes or not now, with a working app either way.</strong> It is asked at the tap that needs it, never as a wall, and it can be taken back in Settings.</p>
+<p class="meta"><strong>DRAFT: decision D-legal-5 is not yet made by Karan; Founder recommends yes.</strong> Nothing here is built or approved. · Source: Legal, <code>company/reports/legal/2026-11-16-apple-512-ai-consent-and-age-rating.md</code> (gate G13) · Design 2026-11-17 · iOS + Android parity · code read in the main checkout 2026-11-17</p>
+
+<div class="callout c-warn">
+  <span class="ct">The rule this flow exists for</span>
+  <p><strong>Apple App Review 5.1.2(i)</strong>, as quoted by Radar (developer.apple.com/app-store/review/guidelines, fetched 2026-11-16; start date unverified): disclose where personal data goes to a third-party AI and get explicit permission before sharing it. Legal’s verdict: the bundled privacy policy is disclosure, not permission, and no AI permission prompt exists on either platform today. <strong>Launch-blocking for the App Store; Play likely wants the same (unverified).</strong> This flow narrows nothing and widens nothing: it adds a gate in front of paths the privacy promise already allows. Legal’s note: Apple’s “permission” is a store rule, not a switch of the GDPR legal basis (contract, Art. 6(1)(b)); the copy must not muddle the two (L4).</p>
+</div>
+
+<h2>1 · The job</h2>
+<div class="grid">
+  <div class="card"><h3>Who</h3><p><strong>The curious</strong> taps Ask and has never seen a consent. <strong>The careful</strong> reads every line and may say “not now” to all of it. <strong>The importer</strong> only wanted their statement in and meets a sheet about AI. <strong>The late-night checker</strong> taps the cycle check after overspending and must not meet a hurdle that feels like a lecture.</p></div>
+  <div class="card"><h3>Needs to know</h3><p class="quote">“Who gets this? What exactly? Can I still use the app if I say no? Can I change my mind?”</p></div>
+  <div class="card"><h3>Done</h3><p>Nothing that names a person’s spending has left the phone for an AI path they have not allowed, and “not now” cost them nothing they could not do another way.</p></div>
+  <div class="card"><h3>Why it is hard here</h3><p>Three paths fire <strong>without a tap</strong> (§1a). A sheet cannot interrupt background work, so the gate must live in the client that makes the call, not in the screen that asks. The screens only collect the yes.</p></div>
+</div>
+
+<h3>1a · Every path that sends data to the AI provider (code read 2026-11-17)</h3>
+<p>The provider for all of them is <strong>Anthropic</strong>, an AI provider in the US (Legal’s wording; the edge functions call <code>api.anthropic.com</code>). Names of people are masked on the phone first (<code>Mask</code>, <code>Pseudonymise.swift:23</code>), but the code itself says it can miss a name that is in none of the user’s data, so <strong>nothing here may be called “anonymous”.</strong> Statement and receipt <em>text is read on the phone</em> and only that text is sent: never the file, never the photo.</p>
+<div class="tw"><table>
+<thead><tr><th>Consent path</th><th>Edge function · where it fires (iOS · Android)</th><th>What it sends (from the request bodies)</th><th>Without a tap?</th><th>Launch</th></tr></thead>
+<tbody>
+<tr><td><strong>Ask</strong> (one consent, four entry points)</td><td><code>ask-finly</code> <code>AskAPI.swift:45</code> · <code>Ask.kt:41</code>.<br>(a) chat: <code>AskUI.kt:126,138</code><br>(b) cycle check card, <code>kind: cycle_check</code>: <code>JadeRootView.swift:647-660</code> · <code>AiCards.kt:36-55</code><br>(c) cycle recap check-in: <code>JadeRootView.swift:546,724-735</code> · <code>MainActivity.kt:304-318</code><br>(d) onboarding concierge reflection: <code>OnboardingFlow.swift:287</code> · <code>OnboardingScreen.kt:252</code></td><td>The question and the last 8 turns (each cut to 1,500 characters), language, and a context summary (<code>AskContext.build</code>): country, currency, age band, goal; income, fixed costs and their labels, invest goal, cycle budget; for four cycles the total spent, income and top categories with amounts; today’s day in the cycle; the 10 latest grocery purchases with shop, amount, date. (d) sends the context built from the answers so far plus the sentence the person typed.</td><td>(a) tap. (b) tap on the card. <strong>(c) NO TAP</strong>: starts at launch when a closed cycle’s recap shows and the person is signed in. (d) tap, but inside onboarding.</td><td>Yes</td></tr>
+<tr><td><strong>PDF statement</strong></td><td><code>parse-statement</code> <code>StatementImport.swift:558</code> via <code>StatementImportSheet.swift:269</code> · <code>StatementReader.kt:46</code> via <code>AddData.kt:168</code></td><td>The statement’s text, read on the phone and redacted first (<code>StatementImport.redact</code>: holder name, email, IBAN, card, labelled numbers, phone, ids), up to 4 batches of 45,000 characters, plus the country name. Not the file.</td><td>Tap (the person picked the file).</td><td>Yes</td></tr>
+<tr><td><strong>Receipt</strong></td><td><code>parse-receipt</code> <code>ReceiptItems.swift:100</code> via <code>ReceiptScanSheet.swift:256</code> (a button after the phone found no lines) and <code>:343</code> (finding items in the shop flow) · <code>ReceiptCore.kt:132</code>, <code>ReceiptUI.kt:95</code> (“only on a tap”)</td><td>The text the phone read from the receipt, redacted and with masked card tails as <code>[CARD]</code>, the list of category keys, the currency. Not the photo.</td><td>Tap.</td><td>Yes</td></tr>
+<tr><td><strong>AI sorting</strong></td><td><code>categorize</code> <code>Categorize.swift:206</code> from <code>JadeRootView.swift:600</code> · <code>Categorize.kt:123</code> from <code>MainActivity.kt:235</code></td><td>Up to 120 items per request: a numbered shop or sender name, amount, and money in or out; the category keys and labels; the labels and amounts of fixed costs; examples of how the person filed shops before (shop and category); the country. Money-in senders are masked as persons unless a merchant.</td><td><strong>NO TAP</strong> in three places: after a statement import (<code>JadeRootView.swift:242</code>), after a bank sync (<code>:539</code> · <code>BankUI.kt:145,154</code>). Tap only for “Sort the rest” in Find &amp; edit (<code>:305</code> · <code>FindEditScreen.kt:95</code>).</td><td>Yes</td></tr>
+<tr><td><strong>Treat ideas</strong></td><td><code>suggest-treat</code> <code>JadeRootView.swift:635</code> (only when Apple’s on-device model could not answer) · <code>TreatModel.kt:26</code>, <code>MainActivity.kt:273-288</code></td><td>Surplus and cap in the person’s currency, language, and recent shops with their categories (<code>Treat.Ask.body</code>, <code>Insights.swift:205</code>).</td><td><strong>NO TAP</strong>: <code>treatCheck()</code> runs once per launch on every store reload (<code>JadeRootView.swift:575</code> · <code>MainActivity.kt:356</code>), gated by a week-8 and surplus check.</td><td>Yes in code. Legal wrote “if it ships”: Karan’s call, see §7.</td></tr>
+<tr><td>Pulse report, stock read, Discover</td><td><code>analyze-portfolio</code> (no native call site found; <code>Pulse.swift:3</code> says it was replaced), <code>stock-read</code> <code>MarketAPI.swift:126</code> · <code>Market.kt:103</code>, <code>discover</code> <code>MarketAPI.swift:136</code> · <code>Market.kt:67</code></td><td>Not read for this draft (stock-read takes a percentage and a trend shape per <code>Portfolio.swift:97</code>, <code>Market.kt:115</code>).</td><td>Not checked.</td><td><strong>No.</strong> Max, Discover and Pulse are not sold at launch (D-gtm-1, 2026-11-15). No screen is designed for them. If Invest is reachable on Free or Plus they would fire, so §7 asks Engineering to prove it is not.</td></tr>
+</tbody></table></div>
+<p><strong>Not AI, but outbound and not covered here:</strong> <code>merchant-dict</code> (<code>Crowd.swift:35,44</code> · <code>Crowd.kt:24,34</code>) sends normalised shop names and base categories to our own function, and runs inside AI sorting before the model. It is not a third-party AI; Security should confirm it calls no model (§7).</p>
+
+<h2>2 · Patterns borrowed</h2>
+<div class="tw"><table>
+<thead><tr><th>Pattern</th><th>What Jade takes</th><th>What Jade refuses</th></tr></thead>
+<tbody>
+<tr><td><strong>Just-in-time permission</strong> (iOS camera and location prompts: asked at the tap that needs it, with a purpose line)</td><td>The sheet appears at the first tap of a feature, with the reason in the feature’s own words.</td><td>An upfront “AI” wall in onboarding, and one sheet for everything. A person must be able to allow statements and refuse chat.</td></tr>
+<tr><td><strong>Two equal buttons</strong> (Legal’s proposal)</td><td>“Allow” and “Not now” at the same size and weight, same row.</td><td>A big filled Allow beside a grey text link. Pre-selecting Allow. A close button that is secretly a yes.</td></tr>
+<tr><td><strong>A settings list of what is shared</strong> (iOS Settings → Privacy rows with value on the right)</td><td>One row per path, value on the right, in “AI and your data”.</td><td>A single master switch that hides which paths are on.</td></tr>
+<tr><td><strong>Re-prompting</strong> (apps that ask again every launch)</td><td>Nothing.</td><td>Any repeat ask that the person did not trigger by tapping the feature. A badge, banner or notification about AI.</td></tr>
+<tr><td><strong>Reassurance claims</strong> (“private”, “anonymous”, “never stored”)</td><td>Only what the code proves: what is sent, to whom, and that names of people are masked first.</td><td>“Anonymous” (the masking can miss a name). “Not stored” and “not used for training” until the Anthropic DPA has been read (Legal L8).</td></tr>
+</tbody></table></div>
+
+<h2>3 · Screen by screen</h2>
+<div class="tw"><table>
+<thead><tr><th>#</th><th>Screen / state</th><th>What it answers</th><th>One primary action</th><th>Must never</th></tr></thead>
+<tbody>
+<tr><td class="num">S0</td><td><strong>Where it is asked</strong>: at the first tap of each feature, once signed in (the existing sign-in sheet comes first; consent is not asked of someone who then declines to sign in). Entry taps: Ask bar or an Ask chip; the cycle check card; “Import PDF”; the receipt server-read button and shop-flow find-items; “Sort the rest” in Find &amp; edit and the “Sort with AI” line after an import (S6); a treat card is never a tap (see §6).</td><td>“Why is this asking me now?”</td><td>none</td><td>Appear in onboarding as a screen. The onboarding concierge (d) asks at its own tap like any other (§6). Never appear in demo.</td></tr>
+<tr><td class="num">S1</td><td><strong>Consent sheet</strong>: a modal dialog with a heading, in four short blocks: <em>who</em> (Anthropic, an AI provider in the US), <em>what is sent</em> for this path (§4), <em>what is done first</em> (names of people masked; for files, account details removed), <em>if you say not now</em> (the working alternative, in one line). Link “How this is handled” to the privacy policy. Two equal buttons: Allow, Not now.</td><td>“Who gets what, and what if I say no?”</td><td>Allow (and Not now, equal weight)</td><td>Scroll to reach the buttons on a normal phone at default text size. Say “anonymous”, “not stored” or “not used for training”. Show a count of what will be sent. Pre-select. Offer “don’t ask again” (Not now already never nags).</td></tr>
+<tr><td class="num">S2</td><td><strong>Allowed</strong>: the sheet closes and the action the person tapped just continues, with no second confirmation. A statement already picked stays picked; a typed question stays typed.</td><td>“Did my tap still count?”</td><td>none</td><td>Lose what they were doing, or confirm twice.</td></tr>
+<tr><td class="num">S3</td><td><strong>Not now</strong>: the sheet closes and the path’s fallback shows with one line saying what still works: statements → pick a CSV or Excel file; receipt → the phone’s own reading plus manual lines; sorting → the phone’s rules and shop list, plus Apple’s on-device model on iPhone, and the rest by hand in Find &amp; edit; Ask → the Ask screen stays but its field is off, with “Turn on” (S4).</td><td>“What do I do instead?”</td><td>The fallback itself</td><td>Show an error, a spinner, or a reduced app. Ask again before the person taps the feature again. Record the answer anywhere that syncs or is backed up.</td></tr>
+<tr><td class="num">S4</td><td><strong>Locked Ask</strong>: a person who said Not now to Ask sees the Ask screen with its field disabled and one line with a “Turn on” button that opens S1. The cycle check card shows its normal button, which opens S1 as well.</td><td>“Why can’t I type?”</td><td>Turn on</td><td>Hide Ask, or show a lock icon with no words.</td></tr>
+<tr><td class="num">S5</td><td><strong>Settings → AI and your data</strong> (new, under Privacy in Settings, iOS <code>SettingsPagesUI.swift</code>, Android <code>SettingsPages.kt</code>). Five rows, each with its value on the right: Ask, PDF statements, Receipts, AI sorting, Treat ideas. Values: <strong>Allowed</strong> or <strong>Off</strong>. A footer line says what turning off does and does not undo. Tapping a row opens a small detail with the same wording as S1 and one button: “Allow” if Off, “Stop sharing” if Allowed.</td><td>“What have I allowed, and can I take it back?”</td><td>Open a row</td><td>Show a switch that flips on a single tap with no wording (it would allow without S1’s disclosure). Show rows in demo (hidden there). Combine paths into one master switch.</td></tr>
+<tr><td class="num">S6</td><td><strong>After an import, sorting not allowed</strong>: if rows are still unsorted once the phone’s own steps have run, the import result shows one quiet line: “{n} still unsorted” with a button “Sort with AI”, which opens S1. It shows at most once per import and never after an explicit Not now for sorting until the person taps “Sort the rest” themselves.</td><td>“Why are some rows unsorted?”</td><td>Sort with AI</td><td>Open S1 by itself after the import. Run the sort in the background to “help”.</td></tr>
+<tr><td class="num">E1</td><td><strong>Offline at S1</strong>: before the sheet, a line “You’re offline”, no sheet, nothing recorded.</td><td>“Why nothing?”</td><td>none</td><td>Record a consent for a call that cannot happen.</td></tr>
+<tr><td class="num">E2</td><td><strong>The wording changed</strong> (what a path sends grows): the stored answer carries a copy version; a changed version counts as not asked, so S1 shows again at the next tap of that feature only.</td><td>“Is it sending more than I agreed to?”</td><td>Allow / Not now</td><td>Widen what a path sends while the old “Allowed” still stands.</td></tr>
+</tbody></table></div>
+
+<h2>4 · Copy (EN · DE, du-form, <code>{app}</code> token throughout)</h2>
+<div class="tw"><table>
+<thead><tr><th>Key</th><th>English</th><th>Deutsch</th></tr></thead>
+<tbody>
+<tr><td><code>ai.who</code></td><td>To do this, {app} sends the data below to Anthropic, an AI provider in the US.</td><td>Dafür schickt {app} die folgenden Daten an Anthropic, einen KI-Anbieter in den USA.</td></tr>
+<tr><td><code>ai.sent.h</code></td><td>What is sent</td><td>Was gesendet wird</td></tr>
+<tr><td><code>ai.first.h</code></td><td>Done first, on your phone</td><td>Vorher auf deinem Handy</td></tr>
+<tr><td><code>ai.no.h</code></td><td>If you say not now</td><td>Wenn du „Nicht jetzt“ wählst</td></tr>
+<tr><td><code>ai.allow</code></td><td>Allow</td><td>Erlauben</td></tr>
+<tr><td><code>ai.notnow</code></td><td>Not now</td><td>Nicht jetzt</td></tr>
+<tr><td><code>ai.policy</code></td><td>How this is handled</td><td>So gehen wir damit um</td></tr>
+<tr><td><code>ai.notrain</code> <span class="b b-missing">only after Legal L8</span></td><td>(No line about storage or training until Legal has read Anthropic’s terms.)</td><td>(Keine Aussage zu Speicherung oder Training, bis Legal Anthropics Bedingungen gelesen hat.)</td></tr>
+<tr><td><code>ai.mask</code></td><td>Names of people are masked first. Masking can miss a name, so leave out anything you don’t want sent.</td><td>Namen von Personen werden vorher maskiert. Die Maskierung kann einen Namen übersehen, lass also weg, was nicht gesendet werden soll.</td></tr>
+<tr><td><code>ai.ask.t</code></td><td>Let {app} answer with AI?</td><td>Soll {app} mit KI antworten?</td></tr>
+<tr><td><code>ai.ask.sent</code></td><td>Your question and the last few messages of this chat, plus a summary of your budget: income, fixed costs, what you spent by category over the last four cycles, and your ten latest grocery purchases with shop, amount and date. The cycle check, the cycle recap and the first question in setup use the same summary.</td><td>Deine Frage und die letzten Nachrichten dieses Chats, dazu eine Zusammenfassung deines Budgets: Einkommen, Fixkosten, deine Ausgaben nach Kategorie der letzten vier Zyklen und deine zehn letzten Lebensmitteleinkäufe mit Geschäft, Betrag und Datum. Der Zyklus-Check, der Zyklus-Rückblick und die erste Frage beim Einrichten nutzen dieselbe Zusammenfassung.</td></tr>
+<tr><td><code>ai.ask.no</code></td><td>{app} won’t answer questions. Your numbers, charts and the rest of the app work as before.</td><td>{app} beantwortet dann keine Fragen. Deine Zahlen, Diagramme und der Rest der App funktionieren wie bisher.</td></tr>
+<tr><td><code>ai.stmt.t</code></td><td>Let {app} read this statement with AI?</td><td>Soll {app} diesen Kontoauszug mit KI lesen?</td></tr>
+<tr><td><code>ai.stmt.sent</code></td><td>The text of the statement, read on this phone, and your country. Not the file itself.</td><td>Der Text des Kontoauszugs, auf diesem Handy gelesen, und dein Land. Nicht die Datei selbst.</td></tr>
+<tr><td><code>ai.stmt.first</code></td><td>Your name, email, phone number, and account and card numbers are removed.</td><td>Dein Name, deine E-Mail-Adresse, Telefonnummer sowie Konto- und Kartennummern werden entfernt.</td></tr>
+<tr><td><code>ai.stmt.no</code></td><td>You can still import a CSV or Excel file from your bank.</td><td>Du kannst weiterhin eine CSV- oder Excel-Datei deiner Bank importieren.</td></tr>
+<tr><td><code>ai.rcpt.t</code></td><td>Let {app} read this receipt with AI?</td><td>Soll {app} diesen Beleg mit KI lesen?</td></tr>
+<tr><td><code>ai.rcpt.sent</code></td><td>The text this phone read from the receipt, your category names and your currency. Not the photo.</td><td>Der Text, den dieses Handy vom Beleg gelesen hat, deine Kategorienamen und deine Währung. Nicht das Foto.</td></tr>
+<tr><td><code>ai.rcpt.first</code></td><td>Your name, card numbers and similar details are removed.</td><td>Dein Name, Kartennummern und ähnliche Angaben werden entfernt.</td></tr>
+<tr><td><code>ai.rcpt.no</code></td><td>{app} uses what the phone already read, and you add the rest by hand.</td><td>{app} nutzt, was das Handy schon gelesen hat, den Rest trägst du von Hand ein.</td></tr>
+<tr><td><code>ai.sort.t</code></td><td>Let {app} sort the rest with AI?</td><td>Soll {app} den Rest mit KI sortieren?</td></tr>
+<tr><td><code>ai.sort.sent</code></td><td>Shop or sender names and amounts of the transactions {app} couldn’t sort itself, your category names, your fixed costs, a few examples of how you filed shops before, and your country.</td><td>Geschäfts- oder Absendernamen und Beträge der Umsätze, die {app} nicht selbst einordnen konnte, deine Kategorienamen, deine Fixkosten, ein paar Beispiele, wie du Geschäfte bisher eingeordnet hast, und dein Land.</td></tr>
+<tr><td><code>ai.sort.no</code></td><td>{app} sorts with its own shop list and, on iPhone, Apple’s on-device model. The rest you set by hand in Find &amp; edit.</td><td>{app} sortiert mit der eigenen Händlerliste und auf dem iPhone mit Apples Modell auf dem Gerät. Den Rest legst du in „Suchen &amp; bearbeiten“ von Hand fest.</td></tr>
+<tr><td><code>ai.treat.t</code></td><td>Let {app} suggest treats with AI?</td><td>Soll {app} Belohnungen mit KI vorschlagen?</td></tr>
+<tr><td><code>ai.treat.sent</code></td><td>How much you could spare this cycle, your currency, and the names and categories of your recent shops.</td><td>Wie viel du in diesem Zyklus übrig hast, deine Währung sowie Namen und Kategorien deiner letzten Geschäfte.</td></tr>
+<tr><td><code>ai.treat.no</code></td><td>{app} won’t suggest treats from the cloud.</td><td>{app} schlägt keine Belohnungen aus der Cloud vor.</td></tr>
+<tr><td><code>ai.locked</code></td><td>Asking {app} is off.</td><td>Fragen an {app} sind ausgeschaltet.</td></tr>
+<tr><td><code>ai.turnon</code></td><td>Turn on</td><td>Einschalten</td></tr>
+<tr><td><code>ai.unsorted</code></td><td>{n} still unsorted.</td><td>{n} noch nicht sortiert.</td></tr>
+<tr><td><code>ai.sortbtn</code></td><td>Sort with AI</td><td>Mit KI sortieren</td></tr>
+<tr><td><code>ai.offline</code></td><td>You’re offline. Nothing was sent. Try again when you’re connected.</td><td>Du bist offline. Es wurde nichts gesendet. Versuche es erneut, wenn du verbunden bist.</td></tr>
+<tr><td><code>ai.set.t</code></td><td>AI and your data</td><td>KI und deine Daten</td></tr>
+<tr><td><code>ai.set.ask</code></td><td>Ask {app}</td><td>{app} fragen</td></tr>
+<tr><td><code>ai.set.stmt</code></td><td>PDF statements</td><td>PDF-Kontoauszüge</td></tr>
+<tr><td><code>ai.set.rcpt</code></td><td>Receipts</td><td>Belege</td></tr>
+<tr><td><code>ai.set.sort</code></td><td>AI sorting</td><td>KI-Sortierung</td></tr>
+<tr><td><code>ai.set.treat</code></td><td>Treat ideas</td><td>Belohnungsideen</td></tr>
+<tr><td><code>ai.val.on</code></td><td>Allowed</td><td>Erlaubt</td></tr>
+<tr><td><code>ai.val.off</code></td><td>Off</td><td>Aus</td></tr>
+<tr><td><code>ai.set.foot</code></td><td>Each feature asks the first time you use it. Turning one off stops anything new from being sent. It can’t take back what was already sent.</td><td>Jede Funktion fragt beim ersten Mal. Wenn du eine ausschaltest, wird nichts Neues mehr gesendet. Was schon gesendet wurde, lässt sich dadurch nicht zurückholen.</td></tr>
+<tr><td><code>ai.stop</code></td><td>Stop sharing</td><td>Nicht mehr teilen</td></tr>
+<tr><td><code>ai.a11y.dialog</code></td><td>Permission to share data</td><td>Erlaubnis zum Teilen von Daten</td></tr>
+<tr><td><code>ai.a11y.row</code></td><td>{name}, {value}</td><td>{name}, {value}</td></tr>
+</tbody></table></div>
+<p><strong>Copy rules.</strong> The name of the processor is always “Anthropic, an AI provider in the US”, as in Legal’s report. Never “anonymous”, “private AI”, “not stored” or “not used for training” (until L8). Each “what is sent” line is built from the request bodies in §1a; if a body changes, the copy and its version change in the same commit. German runs about 25% longer, so the lines must wrap and the buttons must stay on screen without scrolling at default text size.</p>
+
+<h2>5 · Code that changes</h2>
+<div class="tw"><table>
+<thead><tr><th>Where</th><th>Change</th><th>Owner · kind</th></tr></thead>
+<tbody>
+<tr><td><code>CloudClient.invoke</code> iOS (<code>Pseudonymise.swift:337</code> wraps <code>Cloud.swift:256</code>) · Android <code>Cloud.kt:118,128</code></td><td><strong>The one gate.</strong> A map from function name to consent path (<code>ask-finly</code> → ask, <code>parse-statement</code> → stmt, <code>parse-receipt</code> → rcpt, <code>categorize</code> → sort, <code>suggest-treat</code> → treat). If the path is not allowed, throw a new <code>CloudError.consent(path)</code> before any request is built. Skipped in demo (<code>Demo.isOn</code> / <code>demo != null</code>, which answers from canned data and sends nothing). <code>merchant-dict</code> and <code>bank</code> are not in the map. Because every caller goes through this, background and automatic paths cannot forget it.</td><td>Engineering · edit</td></tr>
+<tr><td>New <code>AiConsent</code> store on both platforms</td><td>Per path: allowed, copy version, date. Kept in a small device-local file or preference, <strong>not</strong> in the encrypted money store, so a <code>.finlybackup</code> restore never carries a yes onto another phone. Removed by Delete account and by a full local erase (Flow 13).</td><td>Engineering · new</td></tr>
+<tr><td>New <code>AiConsentSheet</code> on both</td><td>S1 for each path from §4. Real dialog: SwiftUI sheet with a heading trait and <code>accessibilityAddTraits(.isHeader)</code>; Compose <code>AlertDialog</code> or modal sheet with <code>heading()</code> semantics. Buttons at least 44 pt / 48 dp, same size, side by side or stacked in the same order on both platforms.</td><td>Engineering · new</td></tr>
+<tr><td>Callers that must catch <code>consent</code></td><td>Ask: <code>AskAPI.swift:45</code> · <code>AskUI.kt:126,138</code>, S0 open before the call. Cycle check: <code>JadeRootView.swift:647</code> · <code>AiCards.kt:36</code>. Statement: <code>StatementImportSheet.swift:269</code> · <code>AddData.kt:168</code>. Receipt: <code>ReceiptScanSheet.swift:256,343</code> · <code>ReceiptUI.kt</code>. <strong>Silent callers, no sheet, no error shown:</strong> <code>recapCheckin()</code> (<code>JadeRootView.swift:724</code> · <code>MainActivity.kt:309</code>), <code>autoCategorize()</code> (<code>JadeRootView.swift:598</code> · <code>MainActivity.kt:230</code>), <code>treatCheck()</code> (<code>JadeRootView.swift:615</code> · <code>MainActivity.kt:273</code>). Each treats <code>consent</code> as “nothing to add” and goes on with its on-device steps.</td><td>Engineering · edit</td></tr>
+<tr><td><code>Categorize.run</code> (<code>Categorize.swift:182</code> · <code>Categorize.kt</code>)</td><td>Pass the client only when sorting is allowed, so the rules, crowd cache and on-device steps still run. Return how many rows are left, for the S6 line.</td><td>Engineering · edit</td></tr>
+<tr><td><code>OnboardingFlow.swift:287</code> · <code>OnboardingScreen.kt:252</code></td><td>On <code>consent</code>, use <code>Concierge.fallback</code> (already the answer on a gate, an error or a timeout) after S1 returns Not now.</td><td>Engineering · edit</td></tr>
+<tr><td>Settings: <code>SettingsPagesUI.swift</code> · <code>SettingsPages.kt</code> / <code>SettingsScreen.kt</code></td><td>The “AI and your data” page, S5; hidden in demo. C14 (“Where your data goes”) may host it; the row list is this flow’s only claim on that page.</td><td>Engineering · new</td></tr>
+<tr><td>i18n</td><td>The 45 keys in §4, EN + DE in the same commit on both platforms.</td><td>Engineering · new</td></tr>
+<tr><td><code>web/privacy.html</code> + in-app <code>legal.json</code></td><td>A section matching §4. The policy must say permission is asked per feature and that the legal basis is a separate matter (L4).</td><td>Legal · edit</td></tr>
+</tbody></table></div>
+
+<h2>6 · Edge and failure</h2>
+<div class="tw"><table>
+<thead><tr><th>State</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><td><em>Recap check-in at launch (no tap)</em></td><td>If Ask is not allowed the recap plays exactly as it does today with no prose card (<code>prose</code> is already optional). No sheet over a recap, ever. The person meets S1 only when they tap Ask or the cycle check.</td></tr>
+<tr><td><em>After an import or bank sync (no tap)</em></td><td>The phone’s steps run: rules, crowd cache, Apple’s on-device model on iPhone. The cloud step is skipped silently. S6 shows its one line. A bank sync that arrives later in the background adds no sheet and no line beyond S6’s once-per-import rule.</td></tr>
+<tr><td><em>Treat check (no tap)</em></td><td>Without consent: iPhone still uses Apple’s on-device model (nothing leaves the phone); Android has no on-device treat model, so no treat appears. The cooldown is not armed by a skipped check. A treat card is never a place to ask: asking about a treat would be a nag about a feature the person did not tap.</td></tr>
+<tr><td><em>Onboarding concierge</em></td><td>It is a tap, so S1 may appear there for the Ask path. “Not now” gives the canned goal message. The person is not asked anywhere else in onboarding.</td></tr>
+<tr><td><em>Not now, then tap again</em></td><td>S1 shows again at that tap, only. Not at launch, not on another path, not on a timer.</td></tr>
+<tr><td><em>Allow in one path, others untouched</em></td><td>Each path keeps its own answer. Allowing Ask does not allow sorting.</td></tr>
+<tr><td><em>Turned off while a call is in flight</em></td><td>The reply is discarded and nothing is saved from it. What was already sent cannot be recalled (said in <code>ai.set.foot</code>).</td></tr>
+<tr><td><em>Offline at the tap</em></td><td>E1: no sheet, no recorded answer.</td></tr>
+<tr><td><em>Signed out</em></td><td>The AI features already require sign-in. Sign in first, then S1. Consent is never asked of a signed-out person.</td></tr>
+<tr><td><em>Restore from backup, new phone, second phone</em></td><td>Consent is per device and is not in the backup, so a restored phone asks again at the first tap. A second phone on the same account asks separately. Open question for Legal: is per-device enough, or per account (§7).</td></tr>
+<tr><td><em>Delete account or erase this phone</em></td><td>All five answers are removed with the store (Flow 13).</td></tr>
+<tr><td><em>Wording changed</em></td><td>E2: the changed path asks again at its next tap. Others keep their answer.</td></tr>
+<tr><td><em>Demo</em></td><td>No sheet and no Settings rows: the demo client answers from canned data and nothing leaves the phone. A line in Settings is not needed.</td></tr>
+<tr><td><em>The person does not read it</em></td><td>S1 is four short blocks and two equal buttons, so a quick Allow is still informed: the “what is sent” block is always visible without scrolling. The app cannot make someone read; it can make not reading cost nothing hidden (nothing is sent that the sheet did not list).</td></tr>
+<tr><td><em>A person lies to the app</em></td><td>A person who allows and then types a friend’s full name into Ask is covered by <code>ai.mask</code>, which says masking can miss. No other special case.</td></tr>
+<tr><td><em>Checking at 2am after overspending</em></td><td>The cycle check tap opens S1 only the first time. Not now leaves the Overview as it is, with its own numbers. The sheet carries no warning about spending and no extra step.</td></tr>
+<tr><td><em>Android name model not ready</em></td><td>Android sends only once its on-device name model is ready (<code>AskUI</code>, <code>MainActivity.kt:225,311</code>). Open for Engineering: whether S1 comes before or after that model’s download (§7).</td></tr>
+<tr><td><em>Screen readers</em></td><td>The sheet is announced as a dialog with its heading; focus starts on the heading. The two buttons are separate stops, 44 pt / 48 dp. Settings rows read as “name, value”. The selected state is spoken as “Allowed” or “Off”. The S3 fallback line is announced.</td></tr>
+</tbody></table></div>
+
+<h2>7 · Open dependencies (not Design’s to decide)</h2>
+<ul class="chk">
+  <li><strong>Karan: D-legal-5</strong> (adopt this flow). Founder recommends yes; this is a draft until it is in <code>company/decisions.md</code>.</li>
+  <li><strong>Legal:</strong> read the wording of every “sent” and “first” line (§4) as claims. Confirm 5.1.2(i)’s start date and Play’s equivalent. Confirm per device, not per account, is enough (§6). Confirm the policy keeps “permission” and the GDPR basis apart (L4). Confirm “Anthropic, an AI provider in the US” is the right naming for DE and AT users. Anthropic DPA (L8) before any storage or training line.</li>
+  <li><strong>Security:</strong> confirm <code>merchant-dict</code> calls no model and may stay outside the gate (§1a). Confirm the gate belongs in <code>CloudClient.invoke</code> and that a device-local consent file is enough for Apple’s review. Review that masking limits are stated honestly (<code>Pseudonymise.swift:20-22</code>).</li>
+  <li><strong>Karan:</strong> does Treat ideas ship at launch? Legal said “if it ships”. It is live in both builds today.</li>
+  <li><strong>Engineering:</strong> prove the Invest tab’s <code>stock-read</code>, <code>discover</code> and <code>analyze-portfolio</code> are unreachable on Free and Plus (D-gtm-1). If any is reachable, it needs a path and a row.</li>
+  <li><strong>Engineering:</strong> list any local Ask routing that answers without the model (<code>AskBar.swift:8</code>); it keeps working when Ask is Off, and S4 should say so.</li>
+  <li><strong>Engineering:</strong> confirm the statement redactor’s categories (<code>StatementImport.swift:34-36</code>: holder, email, IBAN, card, labelled numbers, phone, ids) match <code>ai.stmt.first</code>.</li>
+  <li><strong>Engineering:</strong> whether S1 or the Android name-model download comes first (§6).</li>
+  <li><strong>Gate G13:</strong> GTM adds it to the launch gates (Legal’s report); it blocks external TestFlight if Ask or AI parsing is in the cohort build.</li>
+</ul>
+
+<h2>8 · Done when</h2>
+<ul class="chk">
+  <li>On a fresh install, no request to <code>ask-finly</code>, <code>parse-statement</code>, <code>parse-receipt</code>, <code>categorize</code> or <code>suggest-treat</code> is made until its path is allowed, including on launch, after an import, after a bank sync, and when a recap shows (checked by watching the requests).</li>
+  <li>Each of the five paths shows S1 once at its first tap, with its own “sent” line from §4, in EN and DE.</li>
+  <li>“Allow” and “Not now” are the same size and weight, 44 pt / 48 dp at least, both visible without scrolling at default text size in German.</li>
+  <li>“Not now” leaves a working fallback for each path: CSV/XLSX import, on-device receipt reading, rules plus Find &amp; edit for sorting, and a locked but explained Ask.</li>
+  <li>After “Not now”, nothing asks again until that same feature is tapped again.</li>
+  <li>Settings → AI and your data shows five rows with Allowed or Off on the right, and each can be turned on or off. Turning one off stops the next call.</li>
+  <li>The consent answers are not in a <code>.finlybackup</code> and are gone after Delete account or a full erase.</li>
+  <li>In demo there is no sheet and no Settings rows, and nothing is sent.</li>
+  <li>Offline at the tap shows the offline line and records nothing.</li>
+  <li>No string says “anonymous”, “not stored” or “not used for training”, and the processor is named exactly as in Legal’s report.</li>
+  <li>VoiceOver and TalkBack announce the dialog and its heading, each button, the Settings values, and the fallback line after “Not now”.</li>
+  <li>Every string exists in EN and DE on both platforms, with <code>{app}</code> and no hardcoded product name.</li>
+</ul>
+</div>
+<footer>product/journeys/stay-in-control-this-cycle/flows/14-ai-consent.html &middot; /journey skill</footer>
+</body></html>
