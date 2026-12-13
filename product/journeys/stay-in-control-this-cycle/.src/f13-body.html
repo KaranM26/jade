@@ -1,6 +1,6 @@
 <h1>Flow 13 · Delete account</h1>
 <p class="lede">Someone is leaving, or wants their trace gone. The flow has one job: <strong>say exactly what goes, what stays, and what this phone keeps, then do that and nothing else.</strong> It is the last screen a leaving user sees, so it is the one that decides whether “privacy is the product” was true.</p>
-<p class="meta">Decision D-security-13 (Karan, 2026-11-15) · server spec <code>company/reports/security/2026-11-13-delete-account-spec.md</code> · Design 2026-11-15 · iOS + Android parity · code today: <code>AccountUI.swift</code>, <code>AccountUI.kt</code>, <code>BankModel.disconnect</code>, <code>bank</code> <code>forget_session</code></p>
+<p class="meta">Decision D-security-13 (Karan, 2026-11-15) · server spec <code>company/reports/security/2026-11-13-delete-account-spec.md</code> · Design 2026-11-15, web page §9 2026-12-13 · iOS + Android parity · code today: <code>AccountUI.swift</code>, <code>AccountUI.kt</code>, <code>BankModel.disconnect</code>, <code>bank</code> <code>forget_session</code></p>
 
 <div class="callout c-warn">
   <span class="ct">Store rules this flow exists for</span>
@@ -112,17 +112,18 @@
 <tr><td><em>Chose keep, iOS</em></td><td>The numbers stay on the phone behind the gate. Signing up again opens them. <span class="b b-built">verified 2026-11-15</span> (Engineering): the store key is per device on both platforms, with no user id in it (iOS Keychain <code>app.finly.native.store</code>/<code>device-secret</code>, <code>DeviceStore.swift:34-35</code>; Android Keystore alias <code>app.finly.native.store</code>, <code>KeystoreSecretStore.kt:22</code>). So “keep” deletes the server account and the session only; the store and its key stay.</td></tr>
 <tr><td><em>App Lock on</em></td><td>The device-owner check runs before S2. Failing it returns to S1.</td></tr>
 <tr><td><em>Demo</em></td><td>The row is hidden. Demo has no account to delete.</td></tr>
-<tr><td><em>Signed out, wants deletion</em></td><td>They sign in first: the function needs the token. Someone who has uninstalled uses the Play web link (§7, open).</td></tr>
+<tr><td><em>Signed out, wants deletion</em></td><td>They sign in first: the function needs the token. Someone who has uninstalled, or can’t sign in, uses the web page (§9): it takes the request by email, without sending them back to the app.</td></tr>
 <tr><td><em>Screen readers</em></td><td>S1 groups read as headings. The two phone choices are a radio group with the selected state spoken. S3 is announced. The S4 title is announced on arrival. Targets are at least 44 pt / 48 dp. These are the baseline’s findings applied up front.</td></tr>
 </tbody></table></div>
 
 <h2>7 · Open dependencies (not Design’s to decide)</h2>
 <ul class="chk">
   <li><strong>Enable Banking revocation</strong> in the function. Security APPROVES; it still needs Legal’s read of the AISP terms and a check of Enable Banking’s delete-session endpoint. Until then, ship <code>da.bank.manual</code>.</li>
-  <li><strong>Play web deletion link</strong>: a URL for the Play Console where an uninstalled user can request deletion. The web is frozen, so it is a GTM/Legal call (a static page plus a mailbox is the minimum).</li>
+  <li><strong>Play web deletion link</strong>: <span class="b b-built">specified</span> in §9 (one static page plus the privacy mailbox, EN+DE, no script). Still needs Karan’s yes to the frozen-web exception (D-founder-5), the privacy address and operator name (Legal’s Impressum, L7), Legal’s confirmation of the 30-day reply period, and the operator variant of the function (§9.3, Security, under D-security-14).</li>
   <li><strong>Apple token revocation</strong> once Sign in with Apple is enabled (after paid enrolment).</li>
   <li><strong>Typed confirmation</strong>: <span class="b b-built">settled</span> none. Security, 2026-11-15: APPROVE IF the review page says what goes and what stays, the confirm button reads “Delete account” in destructive style, the App Lock check runs when on, the server rejects anything but <code>{"confirm":"DELETE"}</code>, and nothing but Settings can reach S1–S2. This flow meets all five.</li>
-  <li><strong>RevenueCat webhook</strong> ignoring deleted users: Security’s fix, waiting on Karan’s go.</li>
+  <li><strong>RevenueCat webhook</strong> ignoring deleted users: Security’s fix, waiting on Karan’s go (D-security-14, together with the function and the §9.3 operator variant).</li>
+  <li><strong>Privacy policy</strong> (Legal’s publish gate): the deletion section uses S1’s lists word for word, links to §9’s page by anchor, and states the reply period. Purchase records kept for tax stay an open question (Legal’s Annex A5); if they are kept, <code>da.stays</code> and <code>web.da.stays</code> gain the same line.</li>
 </ul>
 
 <h2>8 · Done when</h2>
@@ -140,6 +141,57 @@
   <li>With an expired token, a retry refreshes and deletes; the app never shows S4 for an account that still exists.</li>
   <li>Every string exists in EN and DE on both platforms, and no S1 row truncates in German.</li>
   <li>VoiceOver and TalkBack read S1’s groups, the selected choice, S3 and S4 in order.</li>
+</ul>
+
+<h2 id="web">9 · The web deletion page (Google Play), added 2026-12-13</h2>
+<p class="meta">For D-founder-5, which waits on Karan: one static page as an exception to the frozen web, with no app logic. Requirements are from Google Play’s Help Center, “Understanding Google Play’s app account deletion requirements” (support.google.com/googleplay/android-developer/answer/13327111, read 2026-12-13). The page must load without error, name the app or developer as on the store listing, make the deletion path “prominently featured and easily discoverable”, and let the person actually request deletion; “a customer service email or a form” is acceptable. It must work for someone who has uninstalled the app “without sending the user back to the app”. Steps that must come first, such as cancelling a subscription, “must be clearly outlined”. Retained data must be disclosed. No fixed deadline: requests are completed “within a reasonably quick period of time”.</p>
+
+<h3>9.1 · What the page is</h3>
+<div class="tw"><table>
+<thead><tr><th>Part</th><th>Spec</th></tr></thead>
+<tbody>
+<tr><td>Where</td><td>One static HTML page on the existing web host, e.g. <code>/delete-account</code>, linked from the privacy policy’s deletion section by an anchor (Play accepts that if the section is “highlighted and reasonably prominent”). No script, no form that posts, no sign-in. It never reads or stores anything.</td></tr>
+<tr><td>Language</td><td>EN and DE on the same page, DE first for AT/DE visitors (a static page cannot detect; both are short).</td></tr>
+<tr><td>The two ways, at the top</td><td><strong>1. In the app</strong>: Settings → Account → Delete account (this flow, S0–S4). <strong>2. Without the app</strong>: email the privacy address <em>from the email address you sign in with</em>. Both are on screen without scrolling on a phone.</td></tr>
+<tr><td>Before you delete</td><td>Cancel the subscription in the App Store or Google Play (deleting does not cancel it); end bank access in your bank’s app (until revocation ships, §7).</td></tr>
+<tr><td>What is deleted / what is kept</td><td>The same lists as S1 (§4 <code>da.goes.*</code>, <code>da.stays.*</code>), word for word, so the app and the page never disagree. Plus: the numbers on your phone are not ours to delete: uninstalling {app} removes them.</td></tr>
+<tr><td>How long</td><td>“We confirm by email when it’s done, within 30 days.” <strong>Legal to confirm</strong> the period (GDPR’s one month for answering a request is Legal’s reading, not Design’s).</td></tr>
+<tr><td>No marketing</td><td>No app-store badges, no “before you go”, no survey. The page does one job.</td></tr>
+</tbody></table></div>
+
+<h3>9.2 · Page copy (EN · DE)</h3>
+<div class="tw"><table>
+<thead><tr><th>Key</th><th>English</th><th>Deutsch</th></tr></thead>
+<tbody>
+<tr><td><code>web.da.h1</code></td><td>Delete your Jade account</td><td>Dein Jade-Konto löschen</td></tr>
+<tr><td><code>web.da.app</code></td><td>In the app: Settings → Account → Delete account. It takes a minute, and you choose what happens to the numbers on your phone.</td><td>In der App: Einstellungen → Konto → Konto löschen. Das dauert eine Minute, und du entscheidest, was mit den Zahlen auf deinem Handy passiert.</td></tr>
+<tr><td><code>web.da.mail</code></td><td>Without the app: email {privacy-email} from the email address you sign in with, subject “Delete my account”. We reply to that address to confirm it’s you, then delete the account.</td><td>Ohne die App: Schreib an {privacy-email} von der E-Mail-Adresse, mit der du dich anmeldest, Betreff „Konto löschen“. Wir antworten an diese Adresse, um zu bestätigen, dass du es bist, und löschen dann das Konto.</td></tr>
+<tr><td><code>web.da.first</code></td><td>First, if you pay for Plus: cancel it in the App Store or Google Play. Deleting your account does not cancel the subscription.</td><td>Zuerst, falls du Plus bezahlst: Kündige es im App Store oder bei Google Play. Das Löschen deines Kontos kündigt das Abo nicht.</td></tr>
+<tr><td><code>web.da.bank</code></td><td>If you connected a bank: your bank may still list Jade’s access until it runs out. To end it now, remove it in your bank’s app or online banking.</td><td>Falls du eine Bank verbunden hast: Deine Bank zeigt den Zugriff von Jade eventuell weiter an, bis er abläuft. Um ihn sofort zu beenden, entferne ihn in der App oder im Online-Banking deiner Bank.</td></tr>
+<tr><td><code>web.da.goes</code></td><td>We delete: your sign-in and email address, your plan record, how often you used the AI features, your bank connections on our server, and your contributions to the shared merchant list.</td><td>Wir löschen: deine Anmeldung und E-Mail-Adresse, deinen Tarif-Eintrag, wie oft du die KI-Funktionen genutzt hast, deine Bankverbindungen auf unserem Server und deine Beiträge zur gemeinsamen Händlerliste.</td></tr>
+<tr><td><code>web.da.stays</code></td><td>We keep: merchant names already in the shared list, as anonymous counts. [If Legal says purchase records must be kept for tax: “Records of payments, as the law requires, for {n} years.”]</td><td>Wir behalten: Händlernamen, die schon als anonyme Zählung in der gemeinsamen Liste sind. [Falls Legal sagt, Kaufbelege müssen für die Steuer aufbewahrt werden: „Zahlungsbelege, wie gesetzlich vorgeschrieben, {n} Jahre lang.“]</td></tr>
+<tr><td><code>web.da.phone</code></td><td>Your money data lives on your phone, not with us. Uninstalling Jade removes it from your phone.</td><td>Deine Finanzdaten liegen auf deinem Handy, nicht bei uns. Wenn du Jade deinstallierst, werden sie von deinem Handy entfernt.</td></tr>
+<tr><td><code>web.da.when</code></td><td>We confirm by email when it’s done, within 30 days.</td><td>Wir bestätigen dir per E-Mail, wenn es erledigt ist, innerhalb von 30 Tagen.</td></tr>
+</tbody></table></div>
+<p>The page is a web document, not app UI, so “Jade” is written out; the <code>{app}</code> token rule is for the apps. <code>{privacy-email}</code> and the operator’s name come with the Impressum (Legal L7, no entity yet). <strong>“Anonymous counts”</strong> repeats the S1 wording that Security approved for the dictionary’s k-anonymous aggregates; the votes themselves are deleted.</p>
+
+<h3>9.3 · What happens to an emailed request (operator path)</h3>
+<div class="tw"><table>
+<thead><tr><th>#</th><th>Step</th><th>Owner</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td>The email arrives. If it doesn’t come from an address with an account, reply once: “We couldn’t find an account for this address. Write from the address you sign in with.” Nothing else is said, so the reply confirms nothing about anyone.</td><td>Karan</td></tr>
+<tr><td class="num">2</td><td>Reply to that address: “Reply ‘yes’ to delete your Jade account. This can’t be undone.” Deletion starts only on the reply. This proves the person controls the mailbox, which is the same proof the app’s sign-in uses.</td><td>Karan</td></tr>
+<tr><td class="num">3</td><td>Run the <strong>operator variant</strong> of <code>delete-account</code>: the same three server steps in the same order (revoke bank sessions → <code>merchant_votes</code> by hash → <code>deleteUser</code> last), keyed by user id, run by Karan with the service role. It never logs the email or user id, the same as the in-app call. <span class="b b-missing">does not exist</span>: today’s spec only takes the user’s own token.</td><td>Security (build), Karan (run)</td></tr>
+<tr><td class="num">4</td><td>Reply: “Your Jade account is deleted.” Then delete the email thread. Keeping a dated note that a request was handled (no address) is Legal’s call (accountability record).</td><td>Karan · Legal</td></tr>
+</tbody></table></div>
+
+<h3>9.4 · Done when (web page)</h3>
+<ul class="chk">
+  <li>The page loads on a phone without sign-in, names Jade, and shows both ways without scrolling.</li>
+  <li>The deleted and kept lists match S1 word for word in EN and DE.</li>
+  <li>The privacy policy’s deletion section links to it by anchor, and the same URL is in the Play Console’s Data safety form.</li>
+  <li>An emailed request from a test account goes through steps 1–4, and afterwards the user has no rows in any table, the same check as §8.</li>
+  <li>The page has no script, no tracking, and no form that posts.</li>
 </ul>
 
 FOOTER: product/journeys/stay-in-control-this-cycle/flows/13-delete-account.html &middot; /journey skill
