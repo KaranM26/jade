@@ -925,7 +925,8 @@ public struct JadeRootView: View {
             case .sample(let m):
                 OverviewScreen(model: m) { replacing = true }
             case .ready(let m):
-                OverviewScreen(model: m, onImportAgain: { replacing = true },
+                // B7: a statement user gets the statement importer, a bank user a sync; never Restore backup
+                OverviewScreen(model: m, onImportAgain: { if m.freshness.source == .bank { Task { await bank.sync() } } else { importingStatement = true } },
                                setup: setup.cardNeeded(hasProfile: true, transactionCount: m.transactionCount, cycleStart: m.days.start.iso)
                                    ? (open: { setupOpen = true }, dismiss: { SetupStore.dismiss(cycleStart: m.days.start.iso); setup = SetupStore.load() })
                                    : nil,
