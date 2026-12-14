@@ -70,4 +70,38 @@ struct ImportReviewTests {
         let confirmedOne = try Self.db().markingReviewed(["out|" + Corrections.key("BILLA DANKT")])
         #expect(ImportReview.build(confirmedOne).paymentCount == 6)
     }
+
+    @Test("bulk pick: every ticked merchant gets the category and a rule, moved ones count again, off the review; undo puts all of it back")
+    func bulkPick() throws {
+        let d = try Self.db()
+        let m = ImportReview.build(d)
+        let picked = m.outs.filter { ["XYZ*9981", "Kreditkarte Abrechnung", "SPAR 4711"].contains($0.label) }
+        #expect(picked.count == 3)
+        let r = try d.settingCategory(merchants: picked, to: "transport")
+        let after = ImportReview.build(r.db)
+        #expect(!after.outs.contains { picked.map(\.id).contains($0.id) })
+        for o in picked {
+            #expect(r.db.transactions.filter { Corrections.key($0.merchant) == o.key }.allSatisfy { $0.category == "transport" })
+        }
+        #expect(!r.db.isMerchantExcluded(Corrections.key("Kreditkarte Abrechnung")))
+        #expect(r.wereMoved == [Corrections.key("Kreditkarte Abrechnung")])
+        // Billa untouched
+        #expect(r.db.transactions.filter { $0.merchant == "BILLA DANKT" }.allSatisfy { $0.category == "groceries" })
+        let back = try r.db.undoingBulk(r.snaps, wereMoved: r.wereMoved, ids: Set(picked.map(\.id)))
+        #expect(back.transactions.map(\.category) == d.transactions.map(\.category))
+        #expect(back.isMerchantExcluded(Corrections.key("Kreditkarte Abrechnung")))
+        #expect(ImportReview.build(back).outs.map(\.id) == m.outs.map(\.id))
+    }
+
+    @Test("bulk moved: ticked merchants are excluded and off the review; turning it off counts them and brings them back")
+    func bulkMoved() throws {
+        let d = try Self.db()
+        let picked = ImportReview.build(d).outs.filter { ["XYZ*9981", "SPAR 4711"].contains($0.label) }
+        let on = try d.settingMoved(merchants: picked, true)
+        #expect(picked.allSatisfy { on.isMerchantExcluded($0.key) })
+        #expect(!ImportReview.build(on).outs.contains { picked.map(\.id).contains($0.id) })
+        let off = try on.settingMoved(merchants: picked, false)
+        #expect(picked.allSatisfy { !off.isMerchantExcluded($0.key) })
+        #expect(ImportReview.build(off).outs.filter { picked.map(\.id).contains($0.id) }.count == 2)
+    }
 }

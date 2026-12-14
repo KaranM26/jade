@@ -340,7 +340,9 @@ public struct JadeRootView: View {
                                   onLater: { m in
                                       ImportReviewDeferral.add(m.keys)
                                       checkingImport = false
-                                  })
+                                  },
+                                  onPickMany: { outs, k in pickMany(outs, k) },
+                                  onMoveMany: { outs in moveMany(outs) })
             }
             .modifier(ShareAsk(items: $askingToShare, onAnswer: answerShare))
             .overlay(alignment: .bottom) { bannerLayer(bottom: 140) }
@@ -499,6 +501,30 @@ public struct JadeRootView: View {
     func correct(_ tx: JadeCore.Transaction) {
         if let r = tx.receiptID { purchasing = PurchaseTarget(id: r); return }
         picking = PickTarget(key: Corrections.key(tx.merchant), label: tx.merchant.isEmpty ? String(localized: "Unknown") : tx.merchant, current: tx.category, txID: tx.id, tx: tx)
+    }
+
+    /// Check what came in, select mode: one category for every ticked merchant, one banner, one Undo.
+    func pickMany(_ outs: [ImportReview.Out], _ category: String) {
+        guard !outs.isEmpty else { return }
+        var undo: (snaps: [Corrections.Snapshot], moved: [String])?
+        if write({ db in let r = try db.settingCategory(merchants: outs, to: category); undo = (r.snaps, r.wereMoved); return r.db }), let undo {
+            contribute(outs.map { ($0.key, category) })
+            let ids = Set(outs.map(\.id))
+            show(outs.count == 1 ? String(localized: "1 merchant in \(Categories.label(category)). Remembered.")
+                                 : String(localized: "\(outs.count) merchants in \(Categories.label(category)). Remembered.")) {
+                if write({ try $0.undoingBulk(undo.snaps, wereMoved: undo.moved, ids: ids) }) { show(String(localized: "Put them back.")) }
+            }
+        }
+    }
+
+    func moveMany(_ outs: [ImportReview.Out]) {
+        guard !outs.isEmpty else { return }
+        let was = Set(((try? DeviceStore.load()) ?? nil).map { db in outs.filter { db.isMerchantExcluded($0.key) }.map(\.key) } ?? [])
+        if write({ try $0.settingMoved(merchants: outs, true) }) {
+            show(outs.count == 1 ? String(localized: "1 merchant moved, not counted.") : String(localized: "\(outs.count) merchants moved, not counted.")) {
+                write { db in try db.settingMoved(merchants: outs.filter { !was.contains($0.key) }, false) }
+            }
+        }
     }
 
     /// B5/B6: one payment's category, no merchant rule. Undo puts its old category back.

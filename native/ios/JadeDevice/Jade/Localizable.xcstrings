@@ -17725,6 +17725,116 @@
           }
         }
       }
+    },
+    "Select all": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle auswählen"
+          }
+        }
+      }
+    },
+    "Select": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auswählen"
+          }
+        }
+      }
+    },
+    "Tick the ones that belong together": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hake an, was zusammengehört"
+          }
+        }
+      }
+    },
+    "Set category for 1": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kategorie für 1 festlegen"
+          }
+        }
+      }
+    },
+    "Set category for %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kategorie für %lld festlegen"
+          }
+        }
+      }
+    },
+    "1 merchant in %@. Remembered.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Händler in %@. Gemerkt."
+          }
+        }
+      }
+    },
+    "%lld merchants in %@. Remembered.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Händler in %@. Gemerkt."
+          }
+        }
+      }
+    },
+    "Put them back.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurückgesetzt."
+          }
+        }
+      }
+    },
+    "1 merchant moved, not counted.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Händler verschoben, nicht gezählt."
+          }
+        }
+      }
+    },
+    "%lld merchants moved, not counted.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Händler verschoben, nicht gezählt."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
