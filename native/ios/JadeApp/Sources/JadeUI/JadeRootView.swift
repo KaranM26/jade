@@ -342,7 +342,8 @@ public struct JadeRootView: View {
                                       checkingImport = false
                                   },
                                   onPickMany: { outs, k in pickMany(outs, k) },
-                                  onMoveMany: { outs in moveMany(outs) })
+                                  onMoveMany: { outs in moveMany(outs) },
+                                  onKindMany: { ins, k in kindMany(ins, k) })
             }
             .modifier(ShareAsk(items: $askingToShare, onAnswer: answerShare))
             .overlay(alignment: .bottom) { bannerLayer(bottom: 140) }
@@ -513,6 +514,19 @@ public struct JadeRootView: View {
             show(outs.count == 1 ? String(localized: "1 merchant in \(Categories.label(category)). Remembered.")
                                  : String(localized: "\(outs.count) merchants in \(Categories.label(category)). Remembered.")) {
                 if write({ try $0.undoingBulk(undo.snaps, wereMoved: undo.moved, ids: ids) }) { show(String(localized: "Put them back.")) }
+            }
+        }
+    }
+
+    /// Money in, select mode: one kind for every ticked sender. Undo restores the store as it was a moment ago.
+    func kindMany(_ ins: [ImportReview.In], _ kind: CreditKind) {
+        guard !ins.isEmpty, let before = (try? DeviceStore.load()) ?? nil else { return }
+        if write({ try $0.settingCreditKind(senders: ins, kind) }) {
+            let msg = kind.isExcluded
+                ? (ins.count == 1 ? String(localized: "1 sender: \(kind.label), moved. Remembered.") : String(localized: "\(ins.count) senders: \(kind.label), moved. Remembered."))
+                : (ins.count == 1 ? String(localized: "1 sender: \(kind.label). Remembered.") : String(localized: "\(ins.count) senders: \(kind.label). Remembered."))
+            show(msg) {
+                if write({ _ in before }) { show(String(localized: "Put them back.")) }
             }
         }
     }
