@@ -273,3 +273,24 @@ struct LedgerSecondaryTests {
         #expect(Recap.harvest(for: r, currency: "€") == .init(coins: 4, line: "€200 moved to your own accounts."))
     }
 }
+
+/// D-founder-32 (2026-12-14): pay days 29–31 and "last day of the month"; a savings goal above income.
+struct PayDayAndGoalTests {
+    @Test func aPayDayPastTheMonthEndIsItsLastDay() {
+        let r = CycleRule(day: 31)
+        #expect(r.nominal(year: 2027, month: 2).iso == "2027-02-28")
+        #expect(r.nominal(year: 2028, month: 2).iso == "2028-02-29")
+        #expect(r.nominal(year: 2026, month: 4).iso == "2026-04-30")
+        #expect(r.nominal(year: 2026, month: 12).iso == "2026-12-31")
+        let feb = CycleBounds.offset(0, rule: r, today: CalendarDay(iso: "2027-03-10")!)
+        #expect(feb.start.iso == "2027-02-28" && feb.end.iso == "2027-03-30")
+        #expect(CycleRule(day: 15).nominal(year: 2027, month: 2).iso == "2027-02-15")
+    }
+
+    @Test func aGoalAboveIncomeAlertsOnlyBelowZero() {
+        let big = Ledger(moneyIn: 2000, inIsExpected: false, bills: 900, everyday: 900, stillToCome: [], savingsGoal: 2500)
+        #expect(!big.isShort)                                    // 200 left: the goal can never be met, so no alert
+        let below = Ledger(moneyIn: 2000, inIsExpected: false, bills: 900, everyday: 1200, stillToCome: [], savingsGoal: 2500)
+        #expect(below.isShort)                                   // −100: below €0 still alerts
+    }
+}

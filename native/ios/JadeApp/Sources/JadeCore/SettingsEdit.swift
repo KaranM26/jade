@@ -65,7 +65,7 @@ public enum SettingsEdit {
         let fixed = Onboarding.keptFixed(d.fixed).map { e -> JSONValue in .object(["label": .string(e.label), "amount": .number(e.amount)]) }
         return [
             "onboarded": .bool(true), "income": .number(d.income), "fixed_expenses": .array(fixed),
-            "invest_goal": .number(d.invest), "cycle_day": .number(Double(min(28, max(1, d.cycleDay)))),
+            "invest_goal": .number(d.invest), "cycle_day": .number(Double(min(31, max(1, d.cycleDay)))),
             "salary_timing": d.salaryMonthEnd ? .string("month_end") : .null,
             "charts_include_fixed": .bool(d.chartsIncludeFixed), "payday_learn": .bool(d.paydayLearn),
         ]

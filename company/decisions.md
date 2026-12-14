@@ -112,3 +112,7 @@ One line per decision Karan made in the Founder session. Newest last.
   On the 14–27 Dec cycle, Karan: "that's because of the rule that when a new user setup begins the cycle starts from that day, it's not the day the amount is coming in which is kind of stupid if you think about it". Rule change pending his pick.
 
 - 2026-12-14 ~14:00 · D-founder-31 · The first cycle starts from the LAST PAY DAY before setup, not the setup day. Example: setup on 14 Dec, pay on the 28th → first cycle 28 Nov – 27 Dec, a full cycle, with no pro-rating of expected pay. The imported statement or bank sync fills it. Karan picked "From the last pay day (Recommended)", after: "when a new user setup begins the cycle starts from that day, it's not the day the amount is coming in which is kind of stupid".
+
+- 2026-12-14 ~14:20 · D-founder-32 · From Engineering's setup stress test, Karan picked:
+  - **Pay day:** the picker offers 1–31 plus "Last day of the month". A short month uses its last day. Karan: "Add 29–31 + 'Last day' (Recommended)".
+  - **Savings goal above income:** setup warns "That's more than comes in each month" and allows it. The alert then compares left over with €0, not the goal. Karan: "Warn in setup, allow it (Recommended)".

@@ -20,7 +20,12 @@ public struct CycleRule: Sendable, Equatable {
         while m < 1 { m += 12; y -= 1 }
         return String(format: "%04d-%02d", y, m)
     }
-    public func nominal(year: Int, month: Int) -> CalendarDay { CalendarDay.rolled(year: year, month: month, day: day) }
+    /// D-founder-32 (2026-12-14): a pay day past the month's end is that month's last day (31 = "last day of the
+    /// month"); it no longer rolls into the next month (day 31 in February was 3 March).
+    public func nominal(year: Int, month: Int) -> CalendarDay {
+        let first = CalendarDay.rolled(year: year, month: month, day: 1), next = CalendarDay.rolled(year: year, month: month + 1, day: 1)
+        return CalendarDay(serial: first.serial + min(day, next.serial - first.serial) - 1)
+    }
     public func start(year: Int, month: Int) -> CalendarDay {
         arrivals.isEmpty ? nominal(year: year, month: month) : (arrivals[Self.key(year: year, month: month)] ?? nominal(year: year, month: month))
     }

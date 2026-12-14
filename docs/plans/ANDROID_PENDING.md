@@ -32,6 +32,7 @@ No Android work until Karan lifts the hold. Every iOS decision or change that An
 | 2026-12-14 | B7 | **"Import again" on the stale banner** opens the statement importer (bank: Sync now), never Restore backup. | `OverviewScreen` StaleBanner, `JadeRootView` onImportAgain |
 | 2026-12-14 | D-founder-31 | **First cycle from the last pay day**, not setup day: `Payday.rule(profile:)` no longer sets `firstFrom`; the income-low insight skips the cycle containing `first_cycle_from`. | `Payday.swift`, `Insights.swift` |
 | 2026-12-14 | R2 (setup stress) | **Recap does not close a cycle whose pay came before the data starts:** no money in that cycle, money in elsewhere, data starting after its start, so no record yet. | `Recap.close` |
+| 2026-12-14 | D-founder-32 | **Pay days 1–31** (31 = "Last day of the month") in setup and Settings; `CycleRule.nominal` clamps to the month's last day instead of rolling over. A savings goal above money in: Settings warns, and `Ledger.isShort` compares with €0. Setup's summary shows a usual cycle's day share. | `Cycle.swift`, `MoneyModel.swift`, `OnboardingFlow`, `SettingsPagesUI`, `SettingsEdit` |
 | 2026-12-13 | D-founder-19/20 | **Voice input for Ask** and the Ask-box keyboard-suggestion fix. | `JadeUI/VoiceInput.swift`, `AskSheet` |
 
 ## Pending for Android only after Karan decides on iOS

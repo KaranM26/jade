@@ -53,6 +53,8 @@ struct NudgesTests {
                 return (Nudges.ms(Self.vienna.date(bySettingHour: 9, minute: 0, second: 0, of: d)!), w.1, w.2)
             }.sorted { $0.0 < $1.0 }
         }
+        // D-founder-32: pay days 29–31 clamp to a short month's last day; the web rolled them over
+        if (s["cycleDay"] as! Int) > 28 { return }
         // D-founder-28: the edge alert reads the ledger now (LedgerNudgeTests); the web's budget version is left out
         want = want.filter { $0.1 != "Watch your pace" }
         let got = Self.run(s).map { ($0.at, $0.title, $0.body) }.filter { $0.1 != "Check your left over" }

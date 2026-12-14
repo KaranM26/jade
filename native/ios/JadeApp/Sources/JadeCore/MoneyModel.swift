@@ -91,7 +91,8 @@ public struct Ledger: Sendable, Equatable {
 
     /// D-founder-28: the one alert test, for notifications and insights. Quiet while pay is still expected (left over is
     /// naturally low before payday); otherwise below €0, or below the savings goal when one is set.
-    public var isShort: Bool { !inIsExpected && leftOver < max(0, savingsGoal) }
+    /// D-founder-32: a savings goal above what comes in can never be met, so the alert compares with €0 then.
+    public var isShort: Bool { !inIsExpected && leftOver < (savingsGoal > moneyIn ? 0 : max(0, savingsGoal)) }
 
     /// The cycle at `bounds`, with `previous` (the cycle before) used only to find bills still to come.
     public static func of(profile: Profile, transactions: [Transaction], income: [IncomeEntry],
