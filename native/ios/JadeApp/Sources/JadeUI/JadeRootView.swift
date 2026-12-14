@@ -316,7 +316,8 @@ public struct JadeRootView: View {
             .animation(.snappy, value: banner)
             .presentationDetents([.medium, .large])
         }
-        .modifier(ShareAsk(items: $askingToShare, onAnswer: answerShare))
+        // Karan 2026-12-14: only when no sheet hosts the question, or presenting it here pushes that sheet closed
+        .modifier(ShareAsk(items: $askingToShare, onAnswer: answerShare, enabled: !(findEditing || checkingImport || reviewing || picking != nil || purchasing != nil || asking || adding || importingStatement || scanningReceipt)))
         .sheet(isPresented: $checkingImport) {
             NavigationStack {
                 ImportReviewSheet(revision: revision, ask: ask,
@@ -1336,8 +1337,9 @@ struct DebtKeys: Identifiable { let keys: Set<String>; var id: String { keys.sor
 struct ShareAsk: ViewModifier {
     @Binding var items: [(String, String)]?
     let onAnswer: (Bool, [(String, String)]) -> Void
+    var enabled = true
     func body(content: Content) -> some View {
-        content.alert(String(localized: "Help other \(Brand.name) users?"), isPresented: Binding(get: { items != nil }, set: { if !$0 { items = nil } })) {
+        content.alert(String(localized: "Help other \(Brand.name) users?"), isPresented: Binding(get: { enabled && items != nil }, set: { if !$0 && enabled { items = nil } })) {
             Button(String(localized: "Share shop names")) { let i = items ?? []; items = nil; onAnswer(true, i) }
             Button(String(localized: "Not now"), role: .cancel) { items = nil; onAnswer(false, []) }
         } message: {
