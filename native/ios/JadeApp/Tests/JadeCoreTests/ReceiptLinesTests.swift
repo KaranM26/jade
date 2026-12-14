@@ -324,7 +324,7 @@ struct ReceiptLinesTests {
 
     @Test("Crowd never contributes a household name (the server has no such category yet)")
     func crowdHousehold() throws {
-        #expect(try Self.db().contributable([(key: "rossmann", category: "household"), (key: "billa", category: "groceries")]).map(\.key) == ["billa"])
+        #expect(try Self.db().settingSharesMerchants(true).contributable([(key: "rossmann", category: "household"), (key: "billa", category: "groceries")]).map(\.key) == ["billa"])
     }
 
     // MARK: editing a purchase

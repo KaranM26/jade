@@ -86,6 +86,8 @@ public struct JadeRootView: View {
     @State private var summary: SummaryState = .idle
     /// A2: the one-time "Lock this with Face ID?".
     @State private var offeringLock = false
+    /// E10: the one-time "help other users?" question, holding the fix that prompted it
+    @State private var askingToShare: [(String, String)]?
 
     /// The sample entry point, used by the preview and by a build with no store.
     public init(sample model: OverviewModel) {
@@ -302,8 +304,10 @@ public struct JadeRootView: View {
                                onToggleExcluded: { picking = nil; toggleExcluded(t) },
                                settlement: settlement(for: t))
             }
+            .modifier(ShareAsk(items: $askingToShare, onAnswer: answerShare))
             .presentationDetents([.medium, .large])
         }
+        .modifier(ShareAsk(items: $askingToShare, onAnswer: answerShare))
         .sheet(isPresented: $checkingImport) {
             NavigationStack {
                 ImportReviewSheet(revision: revision, ask: ask,
@@ -332,6 +336,7 @@ public struct JadeRootView: View {
                                       checkingImport = false
                                   })
             }
+            .modifier(ShareAsk(items: $askingToShare, onAnswer: answerShare))
             .overlay(alignment: .bottom) { bannerLayer(bottom: 140) }
             .animation(.snappy, value: banner)
         }
@@ -341,6 +346,7 @@ public struct JadeRootView: View {
                             onFixCurrencies: { let n = await convertForeign(); show(FX.toast(n, base: ((try? DeviceStore.load()) ?? nil)?.profile?.currency)) },
                             onClose: { reviewing = false })
             }
+            .modifier(ShareAsk(items: $askingToShare, onAnswer: answerShare))
             // a sheet covers the root's banner, and this one is where "from now on" matters most
             .overlay(alignment: .bottom) { bannerLayer(bottom: 24) }
             .animation(.snappy, value: banner)
@@ -374,6 +380,7 @@ public struct JadeRootView: View {
                                onCheckNew: { findEditing = false; Task { try? await Task.sleep(for: .milliseconds(450)); checkingImport = true } },
                                onClose: { findEditing = false })
             }
+            .modifier(ShareAsk(items: $askingToShare, onAnswer: answerShare))
             .overlay(alignment: .bottom) { bannerLayer(bottom: 72) }
             .sheet(item: $debtKeys) { dk in
                 NavigationStack {
@@ -784,8 +791,15 @@ public struct JadeRootView: View {
 
     /// C2: a category the USER set, offered to the crowd — filtered here (people, the user's
     /// own name, only built-in categories, only while sharing is on) and again on the server.
+    /// E10: the answer to the one-time question; yes shares the fix that prompted it
+    func answerShare(_ yes: Bool, _ items: [(String, String)]) {
+        if write({ try $0.settingSharesMerchants(yes) }), yes { contribute(items) }
+    }
+
     func contribute(_ items: [(String, String)]) {
         guard bank.session != nil, let db = (try? DeviceStore.load()) ?? nil else { return }
+        // D-founder-33 / E10: off by default; the first fix asks once
+        if !db.sharesMerchantsAsked { askingToShare = items; return }
         let client = bank.client
         Task { await Crowd.contribute(items.map { (key: $0.0, category: $0.1) }, db: db, client: client) }
     }
@@ -1083,7 +1097,7 @@ struct SettingsScreen: View {
                     }
                     Section {
                         Toggle("Help other \(Brand.name) users", isOn: Binding(
-                            get: { ((try? DeviceStore.load()) ?? nil)?.sharesMerchants ?? true },
+                            get: { ((try? DeviceStore.load()) ?? nil)?.sharesMerchants ?? false },
                             set: { on in _ = write { try $0.settingSharesMerchants(on) } }))
                     } footer: {
                         Text("When you put a shop in a category yourself, its name and that category are shared, so other people's imports land right. Never amounts, dates, people, or your name; a name is only published once several devices agree.")
@@ -1227,3 +1241,18 @@ private extension View {
 
 /// Senders on their way to a debt (an `Identifiable` for the sheet).
 struct DebtKeys: Identifiable { let keys: Set<String>; var id: String { keys.sorted().joined(separator: "|") } }
+
+/// D-founder-33 / E10: "help other users?", asked once after the first category fix. Attached to the root and to
+/// each sheet a fix can come from, so it shows on whichever is on top.
+struct ShareAsk: ViewModifier {
+    @Binding var items: [(String, String)]?
+    let onAnswer: (Bool, [(String, String)]) -> Void
+    func body(content: Content) -> some View {
+        content.alert(String(localized: "Help other \(Brand.name) users?"), isPresented: Binding(get: { items != nil }, set: { if !$0 { items = nil } })) {
+            Button(String(localized: "Share shop names")) { let i = items ?? []; items = nil; onAnswer(true, i) }
+            Button(String(localized: "Not now"), role: .cancel) { items = nil; onAnswer(false, []) }
+        } message: {
+            Text("When you put a shop in a category, its name and that category can be shared so other people's imports land right. Never amounts, dates, people or your name. You can change this in Settings.")
+        }
+    }
+}

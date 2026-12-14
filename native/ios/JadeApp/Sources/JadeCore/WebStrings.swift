@@ -24,7 +24,7 @@ enum WebDE {
         "ins.pace.titleUnder": "Unter dem Soll, stark",
         "ins.salaryPending.body": "Das Gehalt kommt meist am **letzten Werktag** (diesen Monat der {date}), niedrige Einnahmen sind jetzt also normal.",
         "ins.salaryPending.title": "Gehalt noch nicht fällig",
-        "ins.track.body": "**{amt}** übrig für {n} Tage, etwa **{daily}/Tag**. {tail}",
+        "ins.track.body": "**{amt}** übrig für {n} Tage. {tail}",
         "ins.track.tailOk": "In diesem Tempo bleibt Luft.",
         "ins.track.tailTight": "Schau vor weiteren Ausgaben, was noch kommt.",
         "ins.track.titleOk": "Bisher übrig",

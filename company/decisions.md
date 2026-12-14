@@ -116,3 +116,4 @@ One line per decision Karan made in the Founder session. Newest last.
 - 2026-12-14 ~14:20 · D-founder-32 · From Engineering's setup stress test, Karan picked:
   - **Pay day:** the picker offers 1–31 plus "Last day of the month". A short month uses its last day. Karan: "Add 29–31 + 'Last day' (Recommended)".
   - **Savings goal above income:** setup warns "That's more than comes in each month" and allows it. The alert then compares left over with €0, not the goal. Karan: "Warn in setup, allow it (Recommended)".
+| 2026-12-14 | D-founder-33 | Fix list decisions (FIX-LIST.md "Your decisions"): (1) before the 7pm friend test, Batch 1 quick fixes AND B5/B6 (edit or delete one payment) — "Also edit one payment"; (2) B8 keep the sign-in gate, fix the copy — "Keep it, fix the copy"; (3) E10 "Help other Jade users" off by default, asked once after the first category fix — "Off, ask once"; (4) B10 balance check after the pilot — "After the pilot". | Karan, question card |

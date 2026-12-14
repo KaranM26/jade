@@ -32,7 +32,11 @@ public struct Budget: Sendable, Equatable {
     /// (income − usual bills − savings goal); see the overnight PROGRESS.md "Left for Design + Engineering".
     public var viewBudget: Double { chartsIncludeFixed ? (income - investGoal) * share + extra : ccBudget }
 
+    /// B3 (2026-12-14): the profile's currency. A row still in another currency with no rate is left out of totals.
+    public private(set) var currency: String? = nil
+
     public init(profile: Profile) {
+        self.currency = profile.currency
         self.income = profile.income
         self.investGoal = profile.investGoal
         self.cycleDay = profile.cycleDay

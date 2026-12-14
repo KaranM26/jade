@@ -48,6 +48,14 @@ public struct LedgerHero: View {
         }
     }
 
+    /// B3: rows still in another currency, left out until converted
+    var foreignLine: String? {
+        guard ledger.notCounted > 0 else { return nil }
+        let codes = ledger.notCountedCodes.joined(separator: ", ")
+        return ledger.notCounted == 1 ? String(localized: "1 payment in \(codes) not counted yet. Convert it in Sort them out.")
+                                      : String(localized: "\(ledger.notCounted) payments in \(codes) not counted yet. Convert them in Sort them out.")
+    }
+
     var planLine: String? {
         guard let free = ledger.freeToSpend else { return nil }
         return free >= 0
@@ -89,6 +97,10 @@ public struct LedgerHero: View {
                 Text("Nothing has come in yet this cycle, so this uses the pay you expect.")
                     .font(.jade(size: 12.5)).foregroundStyle(ink3).fixedSize(horizontal: false, vertical: true)
             }
+            if let foreignLine {
+                Label(foreignLine, systemImage: "coloncurrencysign.circle")
+                    .font(.jade(size: 12.5)).foregroundStyle(ink2).fixedSize(horizontal: false, vertical: true)
+            }
             if let dueLine {
                 Text(dueLine).font(.jade(size: 13)).foregroundStyle(ink2).fixedSize(horizontal: false, vertical: true).padding(.top, 4)
             }
@@ -109,6 +121,6 @@ public struct LedgerHero: View {
                              (ledger.inIsExpected ? String(localized: "Expected in") : String(localized: "Money in")) + " " + money(ledger.moneyIn),
                              String(localized: "Bills") + " " + money(ledger.bills),
                              String(localized: "Everyday") + " " + money(ledger.everyday),
-                             dueLine, movedLine, planLine].compactMap { $0 }.joined(separator: ", "))
+                             dueLine, movedLine, foreignLine, planLine].compactMap { $0 }.joined(separator: ", "))
     }
 }

@@ -84,10 +84,12 @@ struct PlanScreen: View {
             StatStrip(cells: [
                 // D-founder-28: starts from the Overview's left over; the plan takes off what is planned and saved
                 StatCell(label: String(localized: "Left over"), value: m(p.baseRemaining)),
-                StatCell(label: String(localized: "Planned"), value: "−" + currency + Money.num(p.upOut, 0), tint: p.upOut > 0 ? Jade.negative : nil),
-                StatCell(label: String(localized: "Savings"), value: "−" + currency + Money.num(max(0, p.baseRemaining - p.upOut - p.safe), 0)),
+                // only what takes something off, so the strip never needs five cells
+                p.upOut > 0 ? StatCell(label: String(localized: "Planned"), value: "−" + currency + Money.num(p.upOut, 0), tint: Jade.negative) : nil,
+                p.due > 0 ? StatCell(label: String(localized: "Still to come"), value: "−" + currency + Money.num(p.due, 0)) : nil,
+                p.savingsGoal > 0 ? StatCell(label: String(localized: "Savings"), value: "−" + currency + Money.num(p.savingsGoal, 0)) : nil,
                 StatCell(label: String(localized: "Free to spend"), value: m(max(0, p.safe))),
-            ]).padding(.top, 8)
+            ].compactMap { $0 }).padding(.top, 8)
         }
         .padding(.vertical, 6)
         .accessibilityElement(children: .combine)
