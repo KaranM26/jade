@@ -39,6 +39,13 @@ class Classifier(
         crowd?.invoke(lc)?.let { return it }
         // 3) the user's custom categories, then the keyword maps
         for ((key, kws) in customC) if (kws.any { hit(hl, it) }) return key
+        // D-founder-24 (2026-12-14): the keyword maps still say `bills` for rent, energy, phone and insurance (shared
+        // with the web vectors); the standard set splits that here, and only here.
+        return Categories.refined(keywords(l, hl), merchant = l)
+    }
+
+    /** The built-in keyword map: steps 4 onward of `classify`, before the bills split. */
+    private fun keywords(l: String, hl: Hay): String {
         // Native compares on the folded text; the web map stays on the unfolded text.
         val lf = fold(l)
         val hf = Hay(lf)
@@ -304,5 +311,25 @@ class Classifier(
             val known = db.crowdEntries.keys.mapNotNull { k -> db.crowdCategory(k)?.let { k to it } }.toMap()
             return Classifier(rules, customs, if (known.isEmpty()) null else { k -> known[k] })
         }
+    }
+}
+
+/**
+ * One-for-one repeat matching (B14, Karan 2026-12-14). Two identical rows (same day, amount and name) are two real
+ * payments, so a repeat is never dropped because it repeats. A row is "already known" only while an existing copy is
+ * left to cover it. Keyed by `Classifier.dupKey`. Port of RepeatMatcher in Classifier.swift.
+ */
+class RepeatMatcher(keys: List<String>) {
+    private val covered = HashMap<String, Int>().also { m -> for (k in keys) m[k] = (m[k] ?: 0) + 1 }
+    private var used = HashMap<String, Int>()
+    /** True (and uses up one copy) when an existing copy still covers `key`. */
+    fun known(key: String): Boolean {
+        if ((used[key] ?: 0) >= (covered[key] ?: 0)) return false
+        used[key] = (used[key] ?: 0) + 1; return true
+    }
+    /** Starts a new batch (the next file of the same import): `accepted` keys are now covered too and the used copies are free again. */
+    fun nextBatch(adding: List<String>) {
+        for (k in adding) covered[k] = (covered[k] ?: 0) + 1
+        used = HashMap()
     }
 }

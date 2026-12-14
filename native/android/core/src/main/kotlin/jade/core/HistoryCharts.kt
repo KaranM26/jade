@@ -60,7 +60,9 @@ object HistoryCharts {
         inc.filter { it.excluded != true && it.date >= b.start && it.date <= b.end }.sortedByDescending { it.date })
 
     /** `hasData`: anything imported in this cycle, either side. A cycle with none is unknown, not a loss. */
-    data class CycleColumn(val offset: Int, val label: String, val spent: Double, val income: Int, val outflow: Int, val saved: Double, val hasData: Boolean)
+    data class CycleColumn(val offset: Int, val label: String, val spent: Double, val income: Int, val outflow: Int, val saved: Double, val hasData: Boolean,
+        /** D-founder-24: the out side split by group (the month chart's stacked bar). */
+        val bills: Double = 0.0, val everyday: Double = 0.0)
     sealed interface Verdict { data class Steady(val c: String) : Verdict; data class Rose(val c: String, val a: Double) : Verdict; data class Fell(val c: String, val a: Double) : Verdict }
     data class Comparison(val keys: List<String>, val labels: Map<String, String>, val series: Map<String, List<Int>>, val verdict: Verdict?)
     data class Cycles(val columns: List<CycleColumn>, val comparison: Comparison) {
@@ -82,12 +84,15 @@ object HistoryCharts {
         for (offset in History.CYCLES_SHOWN - 1 downTo 0) {
             val bounds = CycleBounds.offset(offset, rule, today)
             val t = Cycle.totals(db.transactions, db.incomes, bounds, b, db.categoryKeys)
-            val fixedOut = if (b.chartsIncludeFixed) 0.0 else b.fixed
-            val saved = floor((t.income - fixedOut - t.spent - b.investGoal) * 100 + 0.5) / 100
+            val fixedOut = 0.0   // ledger (D-founder-24): left over = in - out; the plan is never subtracted
+            val saved = floor((t.income - fixedOut - t.spent) * 100 + 0.5) / 100
             val s = bounds.start
             val label = if (offset == 0) currentLabel else if (L10n.isGerman) DayText.dm(s) else "${shortMonths[s.month - 1]} ${s.day}"
+            var bills = 0.0; var everyday = 0.0
+            for ((k, v) in t.byCategory) if (Categories.group(k, p.categoryGroups) == Categories.Group.BILLS) bills += v else everyday += v
             columns.add(CycleColumn(offset, label, t.spent, js(t.income), js(t.spent + fixedOut), saved,
-                db.incomes.any { it.excluded != true && bounds.contains(it.date) } || db.transactions.any { it.excluded != true && bounds.contains(it.date) }))
+                db.incomes.any { it.excluded != true && bounds.contains(it.date) } || db.transactions.any { it.excluded != true && bounds.contains(it.date) },
+                cents(bills), cents(everyday)))
             per.add(t.byCategory)
         }
         val all = hashMapOf<String, Double>()

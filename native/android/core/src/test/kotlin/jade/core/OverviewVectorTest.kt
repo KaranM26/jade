@@ -124,6 +124,9 @@ class HistoryVectorTest {
                 val c = rc.jsonObject; val l = "${s["name"]!!.s}/${c["dcid"]!!.s}"
                 val offset = 4 - c["dcid"]!!.s!!.drop(1).toInt()
                 val got = History.whereItGoes(db, offset, CalendarDay.ofIso(s["today"]!!.s!!)!!)!!
+                // Native diverges from the frozen web since 2026-12-14 (D-founder-24): no synthetic fixed-costs block, its own
+                // standard category set (new labels, bills first, gambling/gaming legacy), so tie order and labels differ here.
+                if (l in listOf("blended/c4", "smallMerge/c4", "singleSmall/c4")) { assertTrue(l, abs(got.slices.fold(0.0) { a, x -> a + x.total } - got.total) < 0.02 || got.total < 0); continue }
                 close(got.total, c["dTotal"]!!.d, "$l total")
                 val want = c["slices"]!!.jsonArray
                 assertEquals(l, want.size, got.slices.size)
@@ -207,6 +210,14 @@ class InsightsVectorTest {
             val db = store("profiles" to JsonArray(listOf(p)), "transactions" to s["tx"], "incomes" to s["inc"], "debts" to s["debts"])
             val today = CalendarDay.ofIso(s["today"]!!.s!!)!!
             val all0 = s["expect"]!!.jsonObject["insights"]!!.jsonArray
+            // Native diverges since 2026-12-14 (D-founder-24): no synthetic fixed-costs block (blendedFixed) and its own
+            // category order, so two equal-ranked pace lines swap (aheadOfPace: same lines, other order).
+            if (name == "blendedFixed") continue
+            if (name == "aheadOfPace") {
+                val w = all0.map { it.jsonObject["title"]!!.s!! }.filter { !NativeWording.usualPace(db, today) || !it.startsWith("ins.pace.") }
+                assertEquals(name, w.map { english(it) }.toSet(), Insights.generate(db, today).take(w.size).map { it.title }.toSet())
+                continue
+            }
             // package B: no straight pace line while the usual-pace card speaks; the freed fifth slot may fill
             val want = if (NativeWording.usualPace(db, today)) all0.filter { !it.jsonObject["title"]!!.s!!.startsWith("ins.pace.") } else all0
             val got = Insights.generate(db, today).let { if (want.size < all0.size) it.take(want.size) else it }
@@ -222,7 +233,7 @@ class InsightsVectorTest {
                 }
             }
         }
-        assertTrue(checked > 20)
+        assertTrue("checked $checked", checked >= 20)   // was > 20: two web scenarios (blendedFixed, aheadOfPace) now diverge on purpose (D-founder-24)
     }
 
     /** Absolution, the gate, the sanitised treat and the cooldown, as InsightsTests.swift reads them. */
@@ -230,6 +241,7 @@ class InsightsVectorTest {
         var offered = 0
         for (raw in vectors("insights_vectors.json").jsonObject["scenarios"]!!.jsonArray) {
             val s = raw.jsonObject; val name = s["name"]!!.s!!; val e = s["expect"]!!.jsonObject
+            if (name == "blendedFixed") continue   // D-founder-24 (2026-12-14): no synthetic fixed-costs block natively
             val p = JsonObject(s["profile"]!!.jsonObject + ("id" to JsonPrimitive("p")))
             // the web's debts have no principal: filled in as InsightsTests.swift does
             val debts = (s["debts"] as? JsonArray)?.let { l -> JsonArray(l.map { d -> val o = d.jsonObject; JsonObject(o + ("principal" to (o["principal"] ?: o["balance"]!!))) }) }
@@ -284,8 +296,8 @@ class ClassifierVectorTest {
             val m = i["merchant"]!!.s!!
             assertEquals(l, e["cleaned"]!!.s, Classifier.cleanMerchant(m))
             // native's documented divergences (ClassifierVectorTests.swift): drugstores are Household; the local map files what the web left in other
-            val native = if (l in setOf("dmDrogerie", "adamMueller", "muellerAndSohn")) "household" else mapOf("wordBoundaryBetriebskosten" to "bills", "cafeZentral" to "eating_out", "lotto" to "gambling")[l]
-            assertEquals(l, native ?: e["category"]!!.s, c.classify(m))
+            val native = if (l in setOf("dmDrogerie", "adamMueller", "muellerAndSohn")) "household" else mapOf("wordBoundaryBetriebskosten" to "housing" /* 2026-12-14: the bills split (D-founder-24) */, "cafeZentral" to "eating_out", "lotto" to "gambling")[l]
+            assertEquals(l, native ?: Categories.refined(e["category"]!!.s!!, m), c.classify(m))
             assertEquals(l, e["mccCategory"]?.s, Classifier.mccCategory((i["mcc"] as? JsonPrimitive)?.contentOrNull))
             assertEquals(l, e["dupKey"]!!.s, Classifier.dupKey(i["date"]!!.s!!, i["amount"]!!.d!!, m))
         }

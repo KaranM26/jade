@@ -7,18 +7,26 @@ import kotlin.math.min
 object CategoryLabels {
     private val english = mapOf(
         "eating_out" to "Eating out", "groceries" to "Groceries", "subscriptions" to "Subscriptions", "shopping" to "Shopping",
-        "travel" to "Travel", "fitness" to "Fitness", "gambling" to "Gambling", "gaming" to "Gaming", "gifting" to "Gifting",
-        "other" to "Other", "fixed_costs" to "Fixed costs", "cash" to "Cash", "household" to "Household", "bills" to "Bills",
-        "health" to "Health", "transport" to "Transport",
+        "travel" to "Travel", "gambling" to "Gambling", "gaming" to "Gaming",
+        "other" to "Other", "fixed_costs" to "Fixed costs",
     )
-    fun label(key: String, custom: List<CustomCategory> = emptyList()) = english[key]?.let { L10n.web("cat.$key", L10n.tr(it)) } ?: custom.firstOrNull { it.key == key }?.label ?: key
+    fun label(key: String, custom: List<CustomCategory> = emptyList()): String {
+        // native-only keys, then the standard set agreed 2026-12-14 (D-founder-24), as Categories.label in AskContext.swift
+        when (key) {
+            "cash" -> return L10n.tr("Cash"); "household" -> return L10n.tr("Household & personal care")
+            "housing" -> return L10n.tr("Rent & housing"); "utilities" -> return L10n.tr("Utilities"); "phone_internet" -> return L10n.tr("Phone & internet")
+            "insurance" -> return L10n.tr("Insurance"); "debt_repayments" -> return L10n.tr("Loans & debts"); "fun" -> return L10n.tr("Going out & fun")
+            "credit_card" -> return L10n.tr("Credit card"); "fitness" -> return L10n.tr("Gym & memberships"); "gifting" -> return L10n.tr("Gifts")
+            "bills" -> return L10n.tr("Other bills"); "health" -> return L10n.tr("Health & pharmacy"); "transport" -> return L10n.tr("Transport")
+        }
+        return english[key]?.let { L10n.web("cat.$key", L10n.tr(it)) } ?: custom.firstOrNull { it.key == key }?.label ?: key
+    }
 }
 
-/** `chartCats()`: built-ins, then custom, then Fixed costs when blended. */
-internal fun chartCategories(db: JadeDB, b: Budget): List<Pair<String, String>> = buildList {
-    Categories.builtIn.forEach { add(it to CategoryLabels.label(it)) }
-    db.customCategories.forEach { add(it.key to it.label) }
-    if (b.chartsIncludeFixed) add(Categories.FIXED_COSTS to CategoryLabels.label(Categories.FIXED_COSTS))
+/** `chartCats()`: counted, not builtIn: legacy keys (gambling, gaming) on old rows must still show. No fixed-costs block (D-founder-24). */
+internal fun chartCategories(db: JadeDB, @Suppress("UNUSED_PARAMETER") b: Budget): List<Pair<String, String>> = buildList {
+    Categories.counted.forEach { add(it to CategoryLabels.label(it)) }
+    db.customCategories.filter { it.key !in Categories.counted }.forEach { add(it.key to it.label) }
 }
 
 /** Newest first, equal dates in store order: `.order('date', desc)` as the web loads it. */

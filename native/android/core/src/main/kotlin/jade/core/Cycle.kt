@@ -62,7 +62,7 @@ data class CycleTotals(val spent: Double, val byCategory: Map<String, Double>, v
 object Cycle {
     /** Each category is rounded to cents FIRST and the sum after, matching getCycleTotals(). */
     fun totals(transactions: List<Transaction>, income: List<IncomeEntry>, bounds: CycleBounds, budget: Budget,
-               categoryKeys: List<String> = Categories.builtIn): CycleTotals {
+               categoryKeys: List<String> = Categories.counted): CycleTotals {
         val inWindow = transactions.filter { it.excluded != true && bounds.contains(it.date) }
         val by = linkedMapOf<String, Double>()
         var spent = 0.0
@@ -71,12 +71,8 @@ object Cycle {
             by[key] = t
             spent += t
         }
-        if (budget.chartsIncludeFixed && budget.fixed > 0) {
-            // a short first cycle carries only its share of the fixed costs, as the budget does (X6, 2026-11-24)
-            val fixed = budget.fixed * bounds.share
-            by[Categories.FIXED_COSTS] = cents(fixed)
-            spent += fixed   // unrounded, then rounded once: matches the JS
-        }
+        // 2026-12-14 (D-founder-24): no synthetic "fixed costs" block any more. Bills are real payments in their own
+        // categories; the setup's fixed costs are a plan and never enter a total (that was E1).
         val inc = cents(income.filter { it.excluded != true && bounds.contains(it.date) }.fold(0.0) { a, r -> a + r.amount })
         return CycleTotals(cents(spent), by, inc)
     }
@@ -91,7 +87,10 @@ data class Budget(
     fun sharing(b: CycleBounds) = copy(share = b.share)
 
     val ccBudget: Double get() = (income - fixed - investGoal) * share + extra
-    /** Fixed costs blended into the totals must not also come off the budget, or rent counts twice. */
+    /** Fixed costs blended into the totals must not also come off the budget, or rent counts twice.
+     *  D-founder-24 (2026-12-14): the Overview hero and charts no longer read this (they are the Ledger). It still feeds
+     *  pace, insights, nudges, Plan, Recap and Treat: OPEN: those must compare EVERYDAY spending against
+     *  (income - usual bills - savings goal). */
     val viewBudget: Double get() = if (chartsIncludeFixed) (income - investGoal) * share + extra else ccBudget
 
     companion object {

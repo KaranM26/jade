@@ -2,6 +2,7 @@ package jade.core
 
 import java.time.Instant
 import kotlin.math.abs
+import kotlin.math.max
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -46,6 +47,31 @@ object Corrections {
         val low = m.lowercase().trim()
         return low.ifEmpty { "unknown" }
     }
+
+    /**
+     * Do some consecutive days of one batch add up to the bill? A run of days, not the whole batch, so two monthly statements imported
+     * together each still match their own bill (Design C3). The bill may be up to 5% (+2) MORE than the purchases, for fees and interest
+     * the statement charges without a row (C1); never more than 1% less.
+     */
+    internal fun coversBill(bill: Double, rows: List<Pair<String, Double>>): Boolean {
+        if (rows.isEmpty()) return false
+        fun fits(net: Double) = net > 0 && bill >= net - max(1.0, net * 0.01) && bill <= net * 1.05 + 2
+        for (i in rows.indices) {
+            if (i > 0 && rows[i - 1].first == rows[i].first) continue   // start a run at the first row of a day
+            var net = 0.0
+            for (j in i until rows.size) {
+                net += rows[j].second
+                if ((j + 1 == rows.size || rows[j + 1].first != rows[j].first) && fits(net)) return true   // end a run at the last row of a day
+            }
+        }
+        return false
+    }
+
+    /** Money moved to your own account is not spending. Same words as a credit's transfer guess; only undecided bank and statement rows. */
+    fun isOwnTransfer(merchant: String): Boolean { val low = merchant.lowercase(); return ownTransferWords.any { Classifier.keywordMatch(low, it) } }
+    /** The credit list minus words that on a DEBIT are usually spending: "Aufladung"/"top-up" (phone credit), "pocket", "vault". */
+    val ownTransferWords = listOf("umbuchung", "eigenübertrag", "eigenuebertrag", "übertrag", "uebertrag", "sparkonto", "savings",
+        "own account", "eigenes konto", "kontoübertrag", "kontouebertrag")
 
     fun isUnplaced(category: String?) = (category ?: "").lowercase() in setOf("", "other", "unclassified", "uncategorised", "uncategorized")
 
@@ -190,12 +216,48 @@ fun JadeDB.settingExcluded(rows: Set<String>, on: Boolean): Pair<JadeDB, Int> {
     return db to skipped
 }
 
-/** Card bills from a bank or statement are not counted. Only rows nobody decided on: "Count" writes false, and that is never overridden. */
+/**
+ * The card rule (D-founder-24 M4, Karan 2026-12-14): most banks in Europe don't share card statements over the API, so a card
+ * bill paid from the current account COUNTS as money out ("Credit card") until the card's own statement is imported. Then its
+ * purchases replace it and the bill becomes moved (excluded). A statement "covers" a bill when one import batch (rows sharing
+ * `created_at`) holds purchases from the two months before the bill that add up to it within 1%. Only rows nobody decided on
+ * (`excluded` absent) are touched: "Count" writes false and wins.
+ */
 fun JadeDB.applyingCardBills(): JadeDB {
     if (transactions.none { it.excluded == null && Corrections.isCardBill(it.merchant) }) return this
     return edit { o ->
+        // Each import batch (rows sharing `created_at`), as (date, signed amount), date order. Purchases count plus, refunds on the card
+        // (money back, stored negative) count minus (Design C2).
+        val batches = HashMap<String, MutableList<Pair<String, Double>>>()
+        for (r in o.objs("transactions")) {
+            val c = r.s("created_at") ?: continue; val a = r.n("amount") ?: continue; val d = r.s("date") ?: continue
+            if (a == 0.0 || (r["excluded"] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull == true || "debt_linked" in r || Corrections.isCardBill(r.s("merchant") ?: "")) continue
+            if (a > 0 && "kind" in r) continue
+            batches.getOrPut(c) { mutableListOf() }.add(d to a)
+        }
+        // A batch that holds a card bill or any money in is a BANK statement, never the card statement: a run of its ordinary
+        // payments can add up to the bill by chance (oracle V4a, 2026-12-14).
+        for (r in o.objs("transactions")) if (Corrections.isCardBill(r.s("merchant") ?: "")) r.s("created_at")?.let { batches.remove(it) }
+        for (r in o.objs("incomes")) r.s("created_at")?.let { batches.remove(it) }
+        for (v in batches.values) v.sortBy { it.first }
         o.editRows("transactions") { r ->
             if ("excluded" !in r && "kind" !in r && "receipt_id" !in r && r.str("source") in setOf("bank", "import") && (r.num("amount") ?: 0.0) > 0 && Corrections.isCardBill(r.str("merchant") ?: "")) {
+                val a = r.num("amount") ?: 0.0; val d = r.str("date") ?: ""
+                val day = CalendarDay.ofIso(d) ?: return@editRows
+                val from = CalendarDay.rolled(day.year, day.month - 2, day.day).iso
+                if (batches.values.any { b -> Corrections.coversBill(a, b.filter { it.first >= from && it.first <= d }) }) r["excluded"] = JsonPrimitive(true)
+                else if ((r.str("category") ?: "") in setOf("other", "bills", "")) r["category"] = JsonPrimitive("credit_card")
+            }
+        }
+    }
+}
+
+/** Money moved to your own account (savings, a pocket, a top-up) is not spending (D-founder-24 M4, oracle L2b). Only undecided bank and statement rows. */
+fun JadeDB.applyingMoved(): JadeDB {
+    if (transactions.none { it.excluded == null && it.amount > 0 && Corrections.isOwnTransfer(it.merchant) }) return this
+    return edit { o ->
+        o.editRows("transactions") { r ->
+            if ("excluded" !in r && "kind" !in r && "receipt_id" !in r && r.str("source") in setOf("bank", "import") && (r.num("amount") ?: 0.0) > 0 && Corrections.isOwnTransfer(r.str("merchant") ?: "")) {
                 r["excluded"] = JsonPrimitive(true)
             }
         }
@@ -230,5 +292,5 @@ val JadeDB.crowdEntries: Map<String, CrowdEntry> get() =
 fun JadeDB.crowdCategory(key: String, now: Instant = Instant.now()): String? {
     val e = crowdEntries[key] ?: return null
     val c = e.c ?: return null
-    return if (now.toEpochMilli() / 1000.0 - e.t <= Crowd.POSITIVE_TTL && c in Categories.builtIn) c else null
+    return if (now.toEpochMilli() / 1000.0 - e.t <= Crowd.POSITIVE_TTL && c in Categories.counted) c else null
 }

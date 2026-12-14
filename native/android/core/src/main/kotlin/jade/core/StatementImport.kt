@@ -296,8 +296,12 @@ object StatementImport {
 
     /** Several files, one preview: each with its own mapping, repeats caught across them and against the store. */
     fun preview(sources: List<Source>, db: JadeDB, today: CalendarDay): Preview {
-        val known = db.transactions.filter { it.amount > 0 }.map { Classifier.dupKey(it.date, it.amount, it.merchant) }.toSet()
-        val knownCredit = (db.incomes.map { Classifier.dupKey(it.date, it.amount, it.label ?: "") } + db.transactions.filter { it.amount < 0 }.map { Classifier.dupKey(it.date, it.amount, it.merchant) }).toSet()
+        // B14: matched one for one, never by "seen before": two identical rows are two payments.
+        // Expenses and credits share one matcher with an "in|" prefix on credits.
+        val known = RepeatMatcher(db.transactions.filter { it.amount > 0 }.map { Classifier.dupKey(it.date, it.amount, it.merchant) }
+            // a credit already in: an income row, or money back filed as a negative transaction
+            + db.incomes.map { "in|" + Classifier.dupKey(it.date, it.amount, it.label ?: "") }
+            + db.transactions.filter { it.amount < 0 }.map { "in|" + Classifier.dupKey(it.date, it.amount, it.merchant) })
         val twins = Reconcile.TwinIndex(db, today)   // a payment bank sync already brought in under its own wording
         val holder = db.holderName
         val classifier = Classifier.of(db)
@@ -312,9 +316,11 @@ object StatementImport {
             }
         }
         for (i in db.incomes) convertedInc.getOrPut(Classifier.dupKey(i.date, 0.0, i.label ?: "")) { mutableListOf() }.add(abs(i.amount))
-        val seen = hashSetOf<String>(); val out = mutableListOf<Row>(); var bad = 0; var skipped = 0
+        val out = mutableListOf<Row>(); var bad = 0; var skipped = 0; var accepted = mutableListOf<String>()
         fun cell(r: List<String>, i: Int?) = i?.let { r.getOrElse(it) { "" } } ?: ""
-        for (src in sources) {
+        val earlier = RepeatMatcher(emptyList())   // rows accepted from earlier FILES of this import
+        for ((n, src) in sources.withIndex()) {
+            if (n > 0) { earlier.nextBatch(accepted); accepted = mutableListOf() }   // a later file is matched against the earlier files too
             val c = src.columns
             val body = src.rows.drop(c.header + 1)
             val hasIO = c.moneyOut != null || c.moneyIn != null
@@ -340,10 +346,12 @@ object StatementImport {
                 val d = date(cell(r, c.date)); val v = value(r)
                 if (merchant.isEmpty() || d == null || v == null || v == 0.0) { bad += 1; continue }
                 val income = mixed && v > 0
-                val plain = Classifier.dupKey(d, abs(v), merchant)
+                // B12: key on the same 80-character name `commit` stores, or a long name never matches its stored copy
+                val plain = Classifier.dupKey(d, abs(v), merchant.take(80))
                 val key = (if (income) "in|" else "") + plain
-                var inStore = if (income) plain in knownCredit else key in known
-                val rep = !seen.add(key)
+                var inStore = known.known(key)
+                // "Already in this import": an earlier file of this import has it. A repeat inside ONE file is always new.
+                val rep = !inStore && earlier.known(key)
                 val cc = c.amountCurrency ?: Classifier.trimWs(cell(r, c.currency)).uppercase()
                 val cur = cc.takeIf { rCode.matches(it) && it != base }
                 if (!income && !inStore && twins.contains(d, abs(v), merchant, cur ?: base)) inStore = true
@@ -357,6 +365,7 @@ object StatementImport {
                         inStore = convertedInc[nk]?.any { abs(it - want) <= want * 0.03 } ?: false
                     }
                 }
+                if (!inStore && !rep) accepted.add(key)
                 val own = c.category?.let { cats[headerName(cell(r, it))] }
                 if (income) {
                     val g = Credits.guess(merchant, abs(v), d, db, holder)
@@ -379,7 +388,7 @@ object StatementImport {
         val m = hashMapOf<String, String>()
         fun add(name: String, key: String) { val n = headerName(name); if (n.isNotEmpty()) m.putIfAbsent(n, key) }
         for (k in db.categoryKeys) { add(k, k); add(k.replace("_", " "), k) }
-        for ((k, en, de) in categoryNamesEnDe) { add(en, k); add(de, k) }
+        for ((k, en, de) in categoryNamesEnDe) if (k in Categories.builtIn) { add(en, k); add(de, k) }   // as Swift: only the standard set's web names
         add("Bargeld", "cash")
         for (c in db.customCategories) add(c.label, c.key)
         return m

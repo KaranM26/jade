@@ -67,8 +67,9 @@ class RecapTest {
         val b = Budget.of(Profile(1000.0, 0.0, 15, listOf(FixedExpense("Rent", 600.0)), chartsIncludeFixed = true))
         val txs = (1..5).map { Transaction("t$it", "2026-09-2$it", 90.0, "shopping", "Zara") }
         val r = Recap.close(bounds("2026-09-15", "2026-10-14"), txs, emptyList(), b, Categories.builtIn, now)!!
-        assertEquals(listOf(1000.0, 1050.0), listOf(r.budget, r.actual))
-        assertEquals("over", r.verdict)
+        // D-founder-24 (2026-12-14): no synthetic fixed block in any total; the rent is a plan, not a payment
+        assertEquals(listOf(1000.0, 450.0), listOf(r.budget, r.actual))
+        assertEquals("under", r.verdict)
     }
 
     @Test fun bootCloseIsIdempotentAndThreeCyclesLateIsOneRecap() {

@@ -77,8 +77,12 @@ class BankTest {
         assertTrue(plain(row("  spar  ", -12.50), d = manual).transactions.isEmpty())
         val income = db("""{"profiles":[],"custom_categories":[],"transactions":[],"incomes":[{"id":"i1","date":"2026-09-02","amount":50,"label":"Employer"}]}""")
         assertTrue(plain(row("Employer", 50.0, "CRDT", date = "2026-09-02"), d = income).incomes.isEmpty())
+        // B14 (Karan 2026-12-14): two identical fetched rows without an id are two payments; a re-sync adds none
         val same = row("Same Merchant", -20.0)
-        assertEquals(1, plain(same, same).transactions.size)
+        val two = plain(same, same); assertEquals(2, two.transactions.size)
+        val stored = JadeDB.empty().inserting(two.transactions, emptyList(), null)
+        assertTrue(plain(same, same, d = stored).transactions.isEmpty())
+        assertEquals(1, plain(same, same, same, d = stored).transactions.size)
     }
 
     private val two = """{"profiles":[],"custom_categories":[],"transactions":[],"incomes":[],"bank_connections":[{"id":"conn-1","account_uid":"acct-1","bank_name":"Bank One","account_type":"CACC"},{"id":"conn-2","account_uid":"acct-2","bank_name":"Bank Two","account_type":"CACC"}]}"""

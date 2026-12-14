@@ -9,14 +9,17 @@ import kotlin.math.max
  */
 class OverviewModel(
     profile: Profile, transactions: List<Transaction>, income: List<IncomeEntry>, banks: List<BankConnection>,
-    today: CalendarDay, now: Instant, hour: Int, categoryKeys: List<String> = Categories.builtIn, extras: List<CycleExtra> = emptyList(),
+    today: CalendarDay, now: Instant, hour: Int, categoryKeys: List<String> = Categories.counted, extras: List<CycleExtra> = emptyList(),
 ) {
     val rule = Payday.rule(profile, income)
     val bounds = CycleBounds.offset(0, rule, today)
     val budget: Budget = Budget.of(profile).withExtra(ExtraPay.budget(extras, income, bounds, profile)).sharing(bounds)
-    val extraCard: ExtraPay.Card? = ExtraPay.card(extras, income, bounds, profile)
+    // every payment in counts in the ledger, so the "count this extra?" card has nothing left to decide
+    val extraCard: ExtraPay.Card? = null
     val days: CycleDays = CycleDays.of(bounds, true, today)
     val totals: CycleTotals = Cycle.totals(transactions, income, bounds, budget, categoryKeys)
+    /** The cycle as a statement (D-founder-24): money in, bills, everyday, left over, still to come, plan. */
+    val ledger: Ledger = Ledger.of(profile, transactions, income, bounds, CycleBounds.offset(1, rule, today), categoryKeys, budget.share)
     val freshness: Freshness = Freshness.evaluate(transactions, banks, now)
     val consent: Consent? = Consent.evaluate(banks, now)
     val emphasis: HeroEmphasis = HeroEmphasis.of(days, hour)
@@ -38,7 +41,8 @@ class OverviewModel(
     var insights: List<Insight> = emptyList()
         private set
 
-    val remaining: Double get() = cents(budget.viewBudget - totals.spent)
+    /** "Left over so far": money in - everything out. The plan is never subtracted (E1). */
+    val remaining: Double get() = ledger.leftOver
     val perDay: Double get() = remaining / max(days.left, 1)
     val mood: HeroMood get() = HeroMood.of(days, remaining, currencyCode)
     val perDayFloor: Double get() = FX.threshold(HERO_PER_DAY_FLOOR, currencyCode)

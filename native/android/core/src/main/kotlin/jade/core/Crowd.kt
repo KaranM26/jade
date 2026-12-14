@@ -68,7 +68,9 @@ fun JadeDB.settingSharesMerchants(on: Boolean) = settingProfileFields(mapOf("sha
 /** The contribution filter; checked again on the server. Every sender of money in is a person or an employer, never a shop to share. */
 fun JadeDB.contributable(items: List<Pair<String, String>>): List<Pair<String, String>> {
     if (!sharesMerchants) return emptyList()
-    val base = Categories.builtIn.toSet() - setOf("other", "cash", "household", "bills", "health", "transport")
+    // 2026-12-14: payees here are often people (a landlord, family), and the merchant-dict function accepts none of the new bill keys yet
+    val base = Categories.builtIn.toSet() - setOf("other", "cash", "household", "bills", "health", "transport",
+        "housing", "debt_repayments", "credit_card", "utilities", "phone_internet", "insurance", "fun")
     val tokens = (holderName ?: "").lowercase().split(Regex("[^\\p{L}]+")).filter { it.length >= 3 }
     val people = (debtLinks.keys + creditRules.keys + incomes.map { Corrections.key(it.label) } + transactions.filter { it.amount < 0 || it.debtLinked != null }.map { Corrections.key(it.merchant) }).toSet()
     val seen = hashSetOf<String>()

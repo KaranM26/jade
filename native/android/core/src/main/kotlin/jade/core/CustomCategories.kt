@@ -21,6 +21,12 @@ object CustomCategories {
     private val builtInColors = mapOf("eating_out" to "#BB6546", "groceries" to "#749742", "subscriptions" to "#9862A4", "shopping" to "#C66B89",
         "travel" to "#01785B", "fitness" to "#3275B4", "gambling" to "#C5953B", "gaming" to "#35AFC9", "gifting" to "#8F5F7E", "other" to "#8494A8")
 
+    /** The order colours are measured in: the web's CATS first (the vectors pin it), then native's own keys. */
+    private val colorOrder: List<String> = run {
+        val web = listOf("eating_out", "groceries", "subscriptions", "shopping", "travel", "fitness", "gambling", "gaming", "gifting", "other")
+        web + Categories.counted.filter { it !in web }
+    }
+
     /** `colDist`: enough to keep two slices from reading as one wedge. */
     fun distance(a: String, b: String): Double {
         fun rgb(h: String): Triple<Double, Double, Double> { val v = h.drop(1).toIntOrNull(16) ?: 0; return Triple((v shr 16 and 255).toDouble(), (v shr 8 and 255).toDouble(), (v and 255).toDouble()) }
@@ -32,7 +38,7 @@ object CustomCategories {
 
     private fun used(db: JadeDB, cats: List<CustomCategory>, skipKey: String?): List<String> {
         val live = db.transactions.map { it.category }.toSet(); val custom = db.customCategories.map { it.key }.toSet()
-        return (Categories.builtIn.map { it to (builtInColors[it] ?: "") } + cats.map { it.key to (it.color ?: FALLBACK_COLOR) })
+        return (colorOrder.map { it to (builtInColors[it] ?: "") } + cats.map { it.key to (it.color ?: FALLBACK_COLOR) })
             .filter { it.first != skipKey && (it.first in custom || it.first in live) }.map { it.second.uppercase() }.filter(::isHex)
     }
     /** `liveCatColors`: every custom category, plus the built-ins that carry spend. */
@@ -60,7 +66,7 @@ object CustomCategories {
     /** `dedupeCatColors`: the FIRST category to claim a colour keeps it; only later duplicates move. */
     fun dedupe(db: JadeDB): List<Pair<String, String>> {
         val custom = db.customCategories.map { it.key }.toSet()
-        val seen = Categories.builtIn.filter { k -> k !in custom && db.transactions.any { it.category == k } }.mapNotNull { builtInColors[it]?.uppercase() }.toMutableSet()
+        val seen = colorOrder.filter { k -> k !in custom && db.transactions.any { it.category == k } }.mapNotNull { builtInColors[it]?.uppercase() }.toMutableSet()
         val cats = db.customCategories.toMutableList(); val moves = mutableListOf<Pair<String, String>>()
         for (i in cats.indices) {
             val col = (cats[i].color ?: "").uppercase()

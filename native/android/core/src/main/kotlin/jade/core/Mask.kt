@@ -29,7 +29,7 @@ class Mask(db: JadeDB?, extra: List<String> = emptyList(), senders: List<String>
             if (w.size >= 2) multi.add(w.joinToString(" "))
         }
         for ((key, words) in Classifier.tables.keywordMap) { protect(key); words.forEach(::protect) }
-        for (key in Categories.builtIn + Categories.FIXED_COSTS) { protect(key); protect(CategoryLabels.label(key)) }
+        for (key in Categories.counted + Categories.FIXED_COSTS) { protect(key); protect(CategoryLabels.label(key)) }
         val txKeys = hashSetOf<String>()
         val transferLead = listOf("uberweisung", "überweisung", "zahlung", "sepa", "dauerauftrag", "transfer", "payment", "rent", "miete", "gutschrift", "lastschrift")
         if (db != null) {

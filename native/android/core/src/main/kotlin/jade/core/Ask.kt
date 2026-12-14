@@ -76,16 +76,18 @@ object AskContext {
         }
         lines.add("User demographics: ${parts.joinToString(", ")}. Use the $code currency${if (country != null) " and norms of their country" else ""} in answers.")
         val fx = b.fixedExpenses.joinToString(", ") { "${it.label} $cur${n(it.amount)}" }
-        lines.add("User profile: income $cur${n(b.income)}/mo, fixed costs: ${fx.ifEmpty { "none set" }} (total $cur${n(b.fixed)}), invest goal $cur${n(b.investGoal)}. Discretionary cycle budget: $cur${f(b.ccBudget, 2)} (billing cycle starts day ${b.cycleDay}).")
-        lines.add(if (b.chartsIncludeFixed) "Chart setting: fixed costs ARE blended into the cycle totals and charts below (budget shown is income minus invest goal, $cur${f(b.viewBudget, 0)})."
-            else "Chart setting: fixed costs are NOT included in cycle totals/charts (discretionary only). The user can ask you to change this.")
+        // D-founder-24 (2026-12-14): plain bookkeeping. The setup answers are the PLAN; the ledger is what happened.
+        lines.add("User plan (setup answers; a plan only, NEVER subtracted from what happened): expected income $cur${n(b.income)}/mo, usual bills: ${fx.ifEmpty { "none set" }} (total $cur${n(b.fixed)}), savings goal $cur${n(b.investGoal)} (cycle starts day ${b.cycleDay}).")
+        lines.add("Money model: every payment is money in, money out, or moved between the user's own accounts (moved counts nowhere). Money out is Bills (regular commitments, amounts may vary) or Everyday, by category. Left over = money in − bills − everyday. Never describe spending as 'of a budget'; if the user set a savings goal, free to spend = left over − bills still to come − savings goal.")
         if (p.salaryTiming == "month_end") lines.add("Salary timing: the user is paid on the LAST WORKING DAY of the month (this month: ${Insights.lastWorkingDay(today.year, today.month).iso}). Low income figures before that date are normal and expected, never a concern.")
         val cats = chartCategories(db, b); val rule = db.cycleRule
         for (offset in 3 downTo 0) {
             val bounds = CycleBounds.offset(offset, rule, today)
             val t = Cycle.totals(db.transactions, db.incomes, bounds, b, db.categoryKeys)
             val top = cats.withIndex().filter { (t.byCategory[it.value.first] ?: 0.0) > 0 }.sortedByDescending { t.byCategory[it.value.first] ?: 0.0 }.joinToString(", ") { "${it.value.second} $cur${f(t.byCategory[it.value.first] ?: 0.0, 0)}" }
-            lines.add("${if (offset == 0) "CURRENT cycle" else "Cycle"} (${period(bounds)}): spent $cur${f(t.spent, 0)} of $cur${f(b.withExtra(db.extraBudget(bounds)).sharing(bounds).viewBudget, 0)} budget, income $cur${f(t.income, 0)}. Breakdown: ${top.ifEmpty { "none" }}.")
+            var bills = 0.0
+            for ((k, v) in t.byCategory) if (Categories.group(k, p.categoryGroups) == Categories.Group.BILLS) bills += v
+            lines.add("${if (offset == 0) "CURRENT cycle" else "Cycle"} (${period(bounds)}): money in $cur${f(t.income, 0)}, bills $cur${f(bills, 0)}, everyday $cur${f(t.spent - bills, 0)}, left over $cur${f(t.income - t.spent, 0)}. Breakdown: ${top.ifEmpty { "none" }}.")
         }
         val d = CycleDays.of(CycleBounds.offset(0, rule, today), true, today)
         lines.add("Today is day ${d.passed} of ${d.total} in the current cycle (${d.left} days left).")
@@ -364,7 +366,8 @@ object AskActions {
     fun apply(action: AIAction, question: String, db: JadeDB, now: Instant = Instant.now(), today: CalendarDay = CalendarDay.today(), tier: String = Modules.PHONE_TIER): Outcome {
         val fields: Map<String, JsonElement> = when (action) {
             is AIAction.SalaryTiming -> mapOf("salary_timing" to (action.timing?.let { JsonPrimitive(it) } ?: JsonNull))
-            is AIAction.ChartsIncludeFixed -> mapOf("charts_include_fixed" to JsonPrimitive(action.on))
+            // D-founder-24 (2026-12-14): every payment always counts, bills included; there is no switch any more
+            is AIAction.ChartsIncludeFixed -> return Outcome(db, null, L10n.tr("Nothing to change: {0} now always counts every payment, rent and bills included, and never subtracts your plan from what happened.", "Jade"))
             is AIAction.UpdateProfile -> action.fields
             is AIAction.Recategorize -> return recategorize(action.merchant, action.category, question, db, now)
             is AIAction.CleanSubscriptions -> return cleanSubscriptions(action.names, question, db, now, today)
@@ -549,7 +552,6 @@ data class AskEmptyState(val opener: String, val questions: List<String>, val ta
             val top = chartCategories(db, b).filter { (t.byCategory[it.first] ?: 0.0) > 0 }.maxByOrNull { t.byCategory[it.first] ?: 0.0 }
             val qs = buildList { top?.let { add(L10n.tr("Why is {0} so high this cycle?", it.second)) }; add(L10n.tr("What’s still to leave my account this cycle?")); add(L10n.tr("Am I on track for the rest of this cycle?")) }
             val tasks = buildList {
-                add(if (b.chartsIncludeFixed) L10n.tr("Show my spending without fixed costs") else L10n.tr("Include my fixed costs in the totals"))
                 if (p.salaryTiming != "month_end") add(L10n.tr("My salary arrives at the end of the month"))
                 add(L10n.tr("Update my income or fixed costs"))
             }

@@ -301,6 +301,19 @@
 "Other": "Sonstiges",
 "Profit margin": "Gewinnmarge",
 "{0} is doing the most work at {1}.": "{0} leistet mit {1} am meisten.",
-"New start. Your best is one cycle.": "Neuer Anfang. Dein Rekord: ein Zyklus."
+"New start. Your best is one cycle.": "Neuer Anfang. Dein Rekord: ein Zyklus.",
+"Rent & housing": "Miete & Wohnen",
+"Utilities": "Energie & Nebenkosten",
+"Phone & internet": "Handy & Internet",
+"Insurance": "Versicherungen",
+"Loans & debts": "Kredite & Schulden",
+"Going out & fun": "Ausgehen & Freizeit",
+"Credit card": "Kreditkarte",
+"Gym & memberships": "Fitness & Mitgliedschaften",
+"Gifts": "Geschenke",
+"Other bills": "Sonstige Rechnungen",
+"Health & pharmacy": "Gesundheit & Apotheke",
+"Household & personal care": "Haushalt & Pflege",
+"Nothing to change: {0} now always counts every payment, rent and bills included, and never subtracts your plan from what happened.": "Nichts zu ändern: {0} zählt jetzt immer jede Zahlung, Miete und Rechnungen inklusive, und zieht deinen Plan nie von dem ab, was passiert ist."
 }
 }

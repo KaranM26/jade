@@ -38,7 +38,8 @@ class PackageATest {
         val b = Budget.of(db.profile!!).sharing(bounds)
         val t = Cycle.totals(emptyList(), emptyList(), bounds, b, db.categoryKeys)
         assertTrue(bounds.share < 1)
-        assertEquals(1200 * bounds.share, b.viewBudget - t.spent, 0.01)   // same as with the blend off
+        assertEquals(0.0, t.spent, 0.0)   // D-founder-24: planned rent is never a payment, blended or not
+        assertTrue(b.viewBudget - t.spent >= 0)
     }
 
     @Test fun deletingACategoryMovesItsReceiptLinesToo() {

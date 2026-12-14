@@ -22,6 +22,8 @@ data class Profile(
     @SerialName("salary_timing") val salaryTiming: String? = null,
     @SerialName("payday_learn") val paydayLearn: Boolean? = null,
     @SerialName("first_cycle_from") val firstCycleFrom: String? = null,
+    /** Category key to "bills" or "everyday", where the user moved a category from its default (D-founder-24). */
+    @SerialName("category_groups") val categoryGroups: Map<String, String>? = null,
 )
 
 @Serializable
@@ -94,10 +96,43 @@ data class NewIncome(
 )
 
 object Categories {
-    // Native-only beyond the web's ten: bills, health, transport, household, cash (see Model.swift).
+    // 2026-12-14 (D-founder-24): the standard set: bills first, then everyday. Gambling and gaming left the
+    // standard list (`legacy`) but still count where rows carry them. `bills` stays as "Other bills".
     val builtIn = listOf(
-        "eating_out", "groceries", "subscriptions", "shopping", "travel", "fitness", "gambling",
-        "gaming", "gifting", "bills", "health", "transport", "household", "cash", "other",
+        "housing", "utilities", "phone_internet", "insurance", "subscriptions", "fitness", "debt_repayments", "bills",
+        "groceries", "eating_out", "transport", "shopping", "health", "fun", "travel", "gifting", "household", "cash", "credit_card", "other",
     )
     const val FIXED_COSTS = "fixed_costs"
+    /** Out of the standard list since 2026-12-14 but still counted wherever old rows carry them. */
+    val legacy = listOf("gambling", "gaming")
+    /** Every key a total must sum when it does not know the store: the standard set plus the legacy keys. */
+    val counted: List<String> = builtIn + legacy
+    /** Standard categories that are bills by default. Everything else, custom ones included, is everyday. */
+    val billsByDefault = setOf("housing", "utilities", "phone_internet", "insurance", "subscriptions", "fitness", "debt_repayments", "bills")
+
+    enum class Group(val raw: String) { BILLS("bills"), EVERYDAY("everyday") }
+
+    /** A category's group: the user's choice when there is one, else the default. */
+    fun group(key: String, overrides: Map<String, String>? = null): Group {
+        val g = overrides?.get(key)?.let { o -> Group.values().firstOrNull { it.raw == o } }
+        return g ?: if (key in billsByDefault) Group.BILLS else Group.EVERYDAY
+    }
+
+    /** The classifier still files rent, energy, phone and insurance together as `bills`; new rows are split here. */
+    fun refineBills(merchant: String): String {
+        val m = merchant.lowercase()
+        fun has(words: List<String>) = words.any { m.contains(it) }
+        if (has(listOf("miete", "mietzins", "betriebskosten", "hausverwaltung", "wiener wohnen", "wohnbau", "genossenschaft", "landlord"))) return "housing"
+        if (has(listOf("versicherung", "krankenkasse", "gesundheitskasse", "uniqa", "allianz", "wiener städtische", "wiener staedtische", "generali",
+                "zurich", "ergo ", "insurance", "barmer", "techniker krankenkasse", "aok"))) return "insurance"
+        if (has(listOf("a1 telekom", "a1telekom", "magenta", "telekom", "t-mobile", "drei.at", "hutchison", "yesss", "spusu", "hot telekom", "hofer telekom",
+                "telering", "educom", "vodafone", "congstar", "o2 ", "telefonica", "telefónica", "1&1", "liwest", "kabelplus", "swisscom", "sunrise",
+                "internet", "mobilfunk"))) return "phone_internet"
+        if (has(listOf("energie", "wiener netze", "evn", "verbund", "fernwärme", "fernwaerme", "gasnetz", "strom", "stadtwerke", "kommunal", "abwasser",
+                "müll", "muell", "kanal", "wasser", "gis", "orf-beitrag", "beitragsservice"))) return "utilities"
+        return "bills"
+    }
+
+    /** `refineBills` for a classifier answer: only `bills` is split. */
+    fun refined(category: String, merchant: String): String = if (category == "bills") refineBills(merchant) else category
 }

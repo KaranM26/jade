@@ -314,7 +314,7 @@ fun JadeDB.applyingReconciliation(today: CalendarDay): JadeDB {
 }
 
 /** Exclude rules, card bills, debt links, then one purchase counted once: what every insert path runs before saving. */
-fun JadeDB.afterInsert(today: CalendarDay): JadeDB = applyingExcludeRules().applyingCardBills().applyingDebtLinks().applyingReconciliation(today)
+fun JadeDB.afterInsert(today: CalendarDay): JadeDB = applyingExcludeRules().applyingMoved().applyingCardBills().applyingDebtLinks().applyingReconciliation(today)
 
 /** The second row is counted by the first: it leaves every total, never deleted. Re-checked now: a card can sit on Overview for days. */
 fun JadeDB.linking(pairs: List<Pair<String, String>>, today: CalendarDay): JadeDB {

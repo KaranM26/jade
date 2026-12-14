@@ -169,26 +169,28 @@ object BankSync {
 
     /**
      * The merge, pure. Two dedupe layers: by `external_id` when the row has one, against existing BANK transactions or incomes; by dup key when it has none, against ALL transactions or incomes.
-     * Rows accepted earlier in this call count as seen. Order is as fetched.
+     * Native departs from the web here (B14, Karan 2026-12-14): a row without an id is a repeat only while a STORED copy is left to cover it,
+     * so two identical fetched rows insert twice on a first sync and not at all on a re-sync. Order is as fetched.
      */
     fun plan(fetched: List<FetchedTransaction>, connection: BankConnection, db: JadeDB, classifier: Classifier): Plan {
         val seenTx = db.transactions.filter { it.source == "bank" }.mapNotNull { it.externalId }.toHashSet()
         val seenInc = db.incomes.mapNotNull { it.externalId }.toHashSet()
-        val dupTx = db.transactions.map { Classifier.dupKey(it.date, it.amount, it.merchant) }.toHashSet()
-        val dupInc = db.incomes.map { Classifier.dupKey(it.date, it.amount, it.label ?: "") }.toHashSet()
+        // B14: rows without a bank id are matched one for one, not by "seen before": two identical payments in one fetch are two coffees.
+        val dupTx = RepeatMatcher(db.transactions.map { Classifier.dupKey(it.date, it.amount, it.merchant) })
+        val dupInc = RepeatMatcher(db.incomes.map { Classifier.dupKey(it.date, it.amount, it.label ?: "") })
         val isCard = connection.accountType == "CARD"
         val tx = arrayListOf<NewTransaction>(); val inc = arrayListOf<NewIncome>()
         for (t in fetched) {
             val dup = Classifier.dupKey(t.date, t.amount, t.merchant)
             if (t.side == "DBIT" || isCard) {
-                if (if (t.externalId != null) t.externalId in seenTx else dup in dupTx) continue
-                t.externalId?.let { seenTx.add(it) }; dupTx.add(dup)
+                if (if (t.externalId != null) t.externalId in seenTx else dupTx.known(dup)) continue
+                t.externalId?.let { seenTx.add(it) }
                 // Credits on a CARD are bill payments or refunds, never income: the payment already left the current account. Visible, excluded from totals.
                 tx.add(if (t.side == "DBIT") NewTransaction(t.date, t.merchant, t.amount, Classifier.mccCategory(t.mcc) ?: classifier.classify(t.merchant), "bank", t.currency, t.externalId, txDate = t.txDate, bookedDate = t.bookingDate ?: t.valueDate)
                     else NewTransaction(t.date, t.merchant, t.amount, "other", "bank", t.currency, t.externalId, excluded = true, txDate = t.txDate, bookedDate = t.bookingDate ?: t.valueDate))
             } else {
-                if (if (t.externalId != null) t.externalId in seenInc else dup in dupInc) continue
-                t.externalId?.let { seenInc.add(it) }; dupInc.add(dup)
+                if (if (t.externalId != null) t.externalId in seenInc else dupInc.known(dup)) continue
+                t.externalId?.let { seenInc.add(it) }
                 inc.add(NewIncome(t.date, t.merchant, t.amount, t.currency, t.externalId))
             }
         }

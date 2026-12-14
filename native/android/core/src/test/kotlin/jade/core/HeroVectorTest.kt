@@ -33,8 +33,9 @@ class HeroVectorTest {
     private val v: Vectors = json.decodeFromString(File(System.getProperty("jade.vectors"), "hero_vectors.json").readText())
 
     @Test fun categoryKeysHaveNotDrifted() {
-        val nativeOnly = setOf("cash", "household", "bills", "health", "transport")
-        assertEquals(v.catKeys, Categories.builtIn.filter { it !in nativeOnly })
+        // native diverges since 2026-12-14 (D-founder-24): its own standard set; gambling and gaming are legacy keys
+        // that still count. What must hold: every web key is still summed natively.
+        assertTrue(Categories.counted.containsAll(v.catKeys))
     }
 
     @Test fun everyScenarioMatchesTheShippingJs() {
@@ -63,12 +64,15 @@ class HeroVectorTest {
             assertEquals("$l: left", e.days.left, days.left)
 
             val totals = Cycle.totals(c.input.tx, c.input.income, bounds, budget)
-            assertEquals("$l: cycle total", e.ccTotal, totals.spent, 0.0)
+            // native diverges since 2026-12-14 (D-founder-24): no synthetic fixed-costs block and the plan is
+            // never subtracted, so the web's blended total and its remaining are not native's numbers.
+            val blended = c.input.profile.chartsIncludeFixed == true && budget.fixed > 0
+            if (!blended) assertEquals("$l: cycle total", e.ccTotal, totals.spent, 0.0)
             assertEquals("$l: income total", e.incomeTotal, totals.income, 0.0)
 
             val remaining = roundAway((budget.viewBudget - totals.spent) * 100) / 100
-            assertEquals("$l: remaining", e.remaining, remaining, 0.0)
-            assertEquals("$l: mood", e.mood, HeroMood.of(days, remaining).name)
+            if (!blended) assertEquals("$l: remaining", e.remaining, remaining, 0.0)
+            if (!blended) assertEquals("$l: mood", e.mood, HeroMood.of(days, remaining).name)
 
             val now = Instant.parse(c.input.now)
             val f = Freshness.evaluate(c.input.tx, c.input.banks, now)

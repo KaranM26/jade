@@ -25,7 +25,10 @@ class JadeDB private constructor(
     val skipped: Map<String, Int>,
 ) {
     val profile: Profile? get() = profiles.firstOrNull()
-    val categoryKeys: List<String> get() = (Categories.builtIn + customCategories.map { it.key }).distinct()
+    // the legacy keys (gambling, gaming) always count, so old rows and receipt lines never vanish from a total
+    val categoryKeys: List<String> get() = (Categories.counted + customCategories.map { it.key }).distinct()
+    /** What a category picker offers: everything counted except the legacy keys, which left the standard set. */
+    val pickerKeys: List<String> get() = categoryKeys.filter { it !in Categories.legacy }
     val cycleRule: CycleRule get() = Payday.rule(profile, incomes)
 
     companion object {
