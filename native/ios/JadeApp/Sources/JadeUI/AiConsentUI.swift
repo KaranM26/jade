@@ -98,16 +98,20 @@ final class ConsentAsker: ObservableObject {
 }
 
 extension View {
-    func aiConsent(_ asker: ConsentAsker) -> some View {
-        modifier(AiConsentModifier(asker: asker))
+    /// `enabled`: false while another sheet is up, which then hosts the question itself (Karan 2026-12-15:
+    /// the root's sheet cannot show over Find & edit, so "Sort the rest" waited forever for an unseen answer).
+    func aiConsent(_ asker: ConsentAsker, enabled: Bool = true) -> some View {
+        modifier(AiConsentModifier(asker: asker, enabled: enabled))
     }
 }
 
 private struct AiConsentModifier: ViewModifier {
     @ObservedObject var asker: ConsentAsker
+    var enabled = true
     func body(content: Content) -> some View {
         content
-            .sheet(item: $asker.asking, onDismiss: { asker.dismissed() }) { p in
+            .sheet(item: Binding(get: { enabled ? asker.asking : nil }, set: { if $0 == nil && enabled { asker.asking = nil } }),
+                   onDismiss: { if enabled { asker.dismissed() } }) { p in
                 NavigationStack {
                     AiConsentSheet(path: p,
                                    onAllow: { asker.answer(p, allowed: true) },
@@ -116,7 +120,7 @@ private struct AiConsentModifier: ViewModifier {
                 .presentationDetents([.large])
             }
             .alert(String(localized: "You’re offline. Nothing was sent. Try again when you’re connected."),
-                   isPresented: $asker.offline) { Button("OK", role: .cancel) {} }
+                   isPresented: Binding(get: { enabled && asker.offline }, set: { if !$0 && enabled { asker.offline = false } })) { Button("OK", role: .cancel) {} }
     }
 }
 

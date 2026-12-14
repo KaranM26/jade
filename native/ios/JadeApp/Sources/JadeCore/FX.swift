@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 /// A7 · multi-market money: `FX_TO_EUR`, `fetchFxRates`, `toBase`, `normalizeCurrencies` and
 /// `fixCurrenciesBtn`'s toast (`web/app.html:3329-3457`, `3901-3921`), checked against
@@ -34,6 +35,11 @@ public enum FX {
         }
         return m.count > 5 ? m : nil
     }
+
+    /// The ECB map once this run has fetched it, for code that cannot await (Overview, totals);
+    /// nil until then, which means the static table.
+    public static var cachedLive: [String: Double]? { liveBox.withLock { $0 } }
+    static let liveBox = Mutex<[String: Double]?>(nil)
 
     static func code(_ c: String?) -> String? { (c?.isEmpty ?? true) ? nil : c!.uppercased() }
     /// `((P&&P.currency)||'EUR').toUpperCase()`
@@ -164,7 +170,7 @@ public actor FXRates {
     public func current(fetch: @Sendable (URL) async throws -> Data = FXRates.get) async -> [String: Double]? {
         if let live { return live }
         if Demo.isOn { return nil }   // A4: the demo is all euros; it asks nothing of anyone
-        if let data = try? await fetch(FX.ratesURL), let m = FX.liveMap(data) { live = m }
+        if let data = try? await fetch(FX.ratesURL), let m = FX.liveMap(data) { live = m; FX.liveBox.withLock { $0 = m } }
         return live
     }
 
