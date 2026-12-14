@@ -18,6 +18,8 @@ data class Ledger(
     val stillToCome: List<Due>,
     /** The optional plan line: only when the user set what they want to save. */
     val savingsGoal: Double,
+    /** D-founder-26: nothing is hidden. Money moved between the user's own accounts, shown outside in and out. A `settled_by` row is the same payment, in neither. */
+    val movedOut: Double = 0.0, val movedIn: Double = 0.0,
 ) {
     data class Due(val name: String, val amount: Double)
 
@@ -45,7 +47,9 @@ data class Ledger(
                 due = last.values.map { Due(it.first, cents(it.second)) }.sortedWith(compareByDescending<Due> { it.amount }.thenComparator { a, b -> swiftOrder(a.name, b.name) })
             }
             // the cycle the user joined in expects only its part of a month's pay (`CycleBounds.share`)
-            return Ledger(if (expected) cents(profile.income * share) else t.income, expected, cents(bills), cents(everyday), due, profile.investGoal)
+            return Ledger(if (expected) cents(profile.income * share) else t.income, expected, cents(bills), cents(everyday), due, profile.investGoal,
+                cents(transactions.filter { it.excluded == true && it.amount > 0 && it.settledBy == null && bounds.contains(it.date) }.fold(0.0) { a, t -> a + t.amount }),
+                cents(income.filter { it.excluded == true && bounds.contains(it.date) }.fold(0.0) { a, t -> a + t.amount }))
         }
     }
 }

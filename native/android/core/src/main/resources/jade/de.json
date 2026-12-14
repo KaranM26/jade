@@ -279,7 +279,7 @@
 "✓ {0} tab enabled.": "✓ Tab {0} ist aktiviert.",
 "No transactions found in the selected statements": "In den ausgewählten Kontoauszügen wurden keine Umsätze gefunden.",
 "Too many pages for one import. Try fewer files at a time.": "Zu viele Seiten für einen Import. Versuch es mit weniger Dateien auf einmal.",
-"{0} not counted (transfers, card bills, fixed costs)": "{0} nicht gezählt (Überweisungen, Kartenabrechnungen, Fixkosten)",
+"{0} moved (own transfers, covered card bills)": "{0} verschoben (eigene Überweisungen, gedeckte Kartenabrechnungen)",
 "{0} by shop names it knows": "{0} anhand bekannter Geschäftsnamen",
 "The categoriser sent back something unreadable": "Die Kategorisierung hat etwas Unlesbares zurückgeschickt",
 "Income": "Einnahmen",

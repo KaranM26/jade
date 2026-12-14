@@ -210,7 +210,7 @@
     <string name="ch_income">Einnahmen</string>
     <string name="ch_spending">Ausgaben</string>
     <string name="ch_merchant">Nach Händler</string>
-    <string name="ch_merchant_foot">Kalendermonate. Überweisungen und alles, was nicht gezählt wird, fehlen hier; Rückerstattungen werden beim Geschäft abgezogen.</string>
+    <string name="ch_merchant_foot">Kalendermonate. Geld, das zwischen deinen eigenen Konten verschoben wurde, fehlt hier; Rückerstattungen werden beim Geschäft abgezogen.</string>
     <string name="ch_nothing">Nichts in diesem Zeitraum.</string>
     <string name="close">Schließen</string>
     <string name="recap_skip">Überspringen</string>
@@ -232,17 +232,17 @@
     <string name="fe_set_cat">Kategorie festlegen</string>
     <string name="fe_money_in">Der Geldeingang ist …</string>
     <string name="fe_more">Mehr</string>
-    <string name="fe_dont_count">Nicht zählen</string>
-    <string name="fe_count_again">Wieder zählen</string>
+    <string name="fe_dont_count">Verschoben</string>
+    <string name="fe_count_again">Ausgaben</string>
     <string name="fe_send_debt">Einer Schuld zuordnen …</string>
     <string name="fe_send_debt_title">An eine Schuld senden</string>
     <string name="fe_new_debt">Eine neue Schuld</string>
-    <string name="fe_count_it">Zählen</string>
-    <string name="fe_dont_count_these">Diese nicht zählen</string>
+    <string name="fe_count_it">Ausgaben</string>
+    <string name="fe_dont_count_these">Auf mein eigenes Konto verschoben</string>
     <string name="fe_merchant_foot">Leg für jeden Händler die richtige Kategorie fest. %1$s merkt sich deine Wahl und wendet sie bei künftigen Importen automatisch an.</string>
     <string name="done">Fertig</string>
     <string name="fe_filed">%1$d als %2$s abgelegt. %3$s macht das ab jetzt bei diesen Absendern genauso.</string>
-    <string name="fe_filed_out">%1$d als %2$s abgelegt, nicht gezählt. %3$s macht das ab jetzt bei diesen Absendern genauso.</string>
+    <string name="fe_filed_out">%1$d als %2$s abgelegt, verschoben. %3$s macht das ab jetzt bei diesen Absendern genauso.</string>
     <string name="cats_title">Kategorien</string>
     <string name="cats_none">Noch keine eigenen Kategorien. Füge eine für Ausgaben hinzu, die die Standardliste nicht abdeckt.</string>
     <string name="cats_add">Kategorie hinzufügen</string>
@@ -678,7 +678,8 @@
     <string name="rv_body">Das sind %1$s dieses Zyklus, die %2$s nicht zuordnen kann. Wenn du das klärst, stimmt die Zahl.</string>
     <string name="spending_top">%1$s macht %2$d%% davon aus.</string>
     <string name="per_month">%1$s/Monat</string>
-    <string name="not_counted">nicht gezählt</string>
+    <string name="same_payment">dieselbe Zahlung wie dein Beleg</string>
+    <string name="not_counted">verschoben</string>
     <string name="hist_search">Umsätze suchen</string>
     <string name="hist_nothing">Nichts gefunden.</string>
     <string name="note_more">%1$s mehr als üblich bei %2$s</string>
@@ -879,7 +880,7 @@
     <string name="story_pause">Story anhalten</string>
     <string name="story_resume">Story fortsetzen</string>
     <!-- 2026-11-24: the 52 strings Android showed German users in English (D-engineering-4) -->
-    <string name="fe_not_counted">nicht gezählt</string>
+    <string name="fe_not_counted">verschoben</string>
     <string name="fe_not_counting">%1$d Posten werden nicht gezählt.</string>
     <string name="fe_counting">%1$d Posten werden jetzt gezählt.</string>
     <string name="fe_skipped">%1$d mit einer Schuld verknüpfte blieben unverändert.</string>

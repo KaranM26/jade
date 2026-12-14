@@ -367,7 +367,7 @@ internal fun TxRow(t: Transaction, parts: Int, cur: String, today: CalendarDay, 
                     modifier = Modifier.background(c.positive.copy(alpha = 0.14f), CircleShape).padding(horizontal = 7.dp, vertical = 1.5.dp))
             }
             val what = if (parts > 1) stringResource(R.string.parts, parts) else labels(t.category)
-            val tail = if (t.excluded == true) " · " + stringResource(R.string.not_counted) else ""
+            val tail = if (t.excluded == true) " · " + stringResource(if (t.settledBy != null) R.string.same_payment else R.string.not_counted) else ""
             Text("${DayText.short(t.date, today)} · $what$tail", style = jade(12f), color = c.ink3)
         }
         // money back is a negative row: shown as money in

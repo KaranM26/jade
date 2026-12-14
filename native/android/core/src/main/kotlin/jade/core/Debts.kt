@@ -14,7 +14,7 @@ import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * Debts, and senders linked to them. Port of Debts.swift. A linked sender's money moves the balance and never counts as income;
- * money OUT counts against the cycle unless a fixed cost names it. Every consumed row gets `debt_linked`, the idempotency marker.
+ * D-founder-26 (2026-12-14): a linked row is never hidden. Money out to them is money out, money in from them is money in; the debt's balance moves either way. Every consumed row gets `debt_linked`, the idempotency marker.
  */
 @Serializable
 data class Debt(
@@ -100,16 +100,6 @@ fun JadeDB.applyingDebtLinks(): JadeDB = applyingDebtLinksCounted().first
 fun JadeDB.applyingDebtLinksCounted(): Pair<JadeDB, Int> {
     val links = debtLinks
     if (links.isEmpty()) return this to 0
-    val fixed = profile?.let { Budget.of(it).fixedExpenses } ?: emptyList()
-    /** Budgeted = a fixed cost whose name matches the merchant or the debt. The amount is not compared. */
-    fun budgeted(merchant: String?, d: Debt): Boolean {
-        val m = Corrections.key(merchant); val dl = Corrections.key(d.label)
-        return fixed.any { f ->
-            if (f.label.isBlank()) return@any false
-            val k = Corrections.key(f.label)
-            k != "unknown" && (Plan.keyMatch(k, m) || Plan.keyMatch(k, dl))
-        }
-    }
     // money back from a linked person is really their side of the debt: file it as debt first
     val back = transactions.filter { it.amount < 0 && it.debtLinked == null && Corrections.key(it.merchant) in links }.map { it.id }.toSet()
     val start = if (back.isEmpty()) this else settingCreditKind(back, CreditKind.debt)
@@ -133,14 +123,13 @@ fun JadeDB.applyingDebtLinksCounted(): Pair<JadeDB, Int> {
                 if (!d.isOwed && d.linkRepay == false) continue
                 move(d.id, abs(r.num("amount") ?: 0.0), grows = d.isOwed)
                 r["debt_linked"] = jstr(d.id)
-                if (budgeted(r.str("merchant"), d)) r["excluded"] = JsonPrimitive(true)
                 consumed += 1
             } else {
                 val r = inc[s.i]!!
                 val d = links[Corrections.key(r.str("label"))] ?: continue
                 // owe: borrowed more; owed: they paid back
                 move(d.id, abs(r.num("amount") ?: 0.0), grows = !d.isOwed)
-                r["debt_linked"] = jstr(d.id); r["excluded"] = JsonPrimitive(true); r["kind"] = jstr(CreditKind.debt.name); consumed += 1
+                r["debt_linked"] = jstr(d.id); r["kind"] = jstr(CreditKind.debt.name); consumed += 1
             }
         }
         o["debts"] = JsonArray(debtRows.map { JsonObject(it) })

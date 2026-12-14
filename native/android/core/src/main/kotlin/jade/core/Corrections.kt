@@ -294,3 +294,14 @@ fun JadeDB.crowdCategory(key: String, now: Instant = Instant.now()): String? {
     val c = e.c ?: return null
     return if (now.toEpochMilli() / 1000.0 - e.t <= Crowd.POSITIVE_TTL && c in Categories.counted) c else null
 }
+
+/** D-founder-26 repair: borrowed money filed as a loan was hidden (it is money in now), and a repayment to a linked person that matched a planned bill was hidden (it is money out now). Only those two; own transfers stay moved. */
+fun JadeDB.unhidingLoansAndRepayments(): JadeDB {
+    val hit = incomes.any { it.kind == CreditKind.debt.name && it.excluded == true }
+        || transactions.any { it.debtLinked != null && it.amount > 0 && it.excluded == true && it.settledBy == null }
+    if (!hit) return this
+    return edit { o ->
+        o.editRows("incomes") { r -> if (r.str("kind") == CreditKind.debt.name && r.bool("excluded") == true) r.remove("excluded") }
+        o.editRows("transactions") { r -> if ("debt_linked" in r && (r.num("amount") ?: 0.0) > 0 && r.bool("excluded") == true && "settled_by" !in r) r.remove("excluded") }
+    }
+}

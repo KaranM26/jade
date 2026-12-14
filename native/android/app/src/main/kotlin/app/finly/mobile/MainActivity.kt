@@ -56,6 +56,7 @@ import jade.core.LockPolicy
 import jade.core.Money
 import jade.core.Recap
 import jade.core.applyingCardBills
+import jade.core.unhidingLoansAndRepayments
 import jade.core.closingPastCycles
 import jade.core.cycleHistory
 import jade.core.moodLog
@@ -146,6 +147,7 @@ internal var noLoginFlag = false
 internal var showLoginFlag = false
 internal fun noLogin(c: android.content.Context) = noLoginFlag && debugBuild(c)
 
+private const val NOHIDDEN = "jade.nohidden.v1"
 private const val RECAP_SEEN = "finly_recap_seen"
 private const val TREE_NET = "jade.treeNet.v1"   // the last-total key TREE_HEALTH replaced (2026-11-07); only ever removed now
 private const val TREE_HEALTH = "jade.treeHealth.v1"   // last health (2026-11-07 to 2026-11-25); only ever removed now
@@ -292,6 +294,16 @@ class JadeApp(private val store: DeviceStore, private val scope: CoroutineScope,
         treat = found
     }
 
+    /** D-founder-26: once per device, un-hide what the old rules hid without a reason the user can see (Swift `repairHiddenMoney`). */
+    suspend fun repairHiddenMoney() {
+        val d = db ?: return
+        if (isDemo || prefs.getBoolean(NOHIDDEN, false)) return
+        val fixed = withContext(Dispatchers.Default) { d.unhidingLoansAndRepayments() }
+        if (db !== d) return   // the user wrote meanwhile: the next open repairs it
+        if (!fixed.plaintext.contentEquals(d.plaintext)) commit(fixed)
+        prefs.edit { putBoolean(NOHIDDEN, true) }
+    }
+
     suspend fun closeCycles() {
         val d = db ?: return
         val now = withContext(Dispatchers.Default) { d.applyingCardBills().closingPastCycles(CalendarDay.today()) }
@@ -352,7 +364,7 @@ private fun JadeRoot(store: DeviceStore, lock: AppLock, onApp: (JadeApp) -> Unit
     val bank = remember { BankModel(app, context.applicationContext, scope, appName).also { app.bank = it } }
     val ask = remember { AskModel(app, context.applicationContext, scope, appName).also { app.ask = it } }
     app.sortFailed = stringResource(R.string.so_failed); app.sortNeeds = stringResource(R.string.so_needs, appName); app.sortChange = stringResource(R.string.so_change)
-    LaunchedEffect(inApp, app.isDemo) { if (inApp) { app.convertForeign(); app.closeCycles(); if (jade.core.BankRail.isStale(bank.connections, java.time.Instant.now())) bank.sync(silently = true) } }
+    LaunchedEffect(inApp, app.isDemo) { if (inApp) { app.convertForeign(); app.closeCycles(); app.repairHiddenMoney(); if (jade.core.BankRail.isStale(bank.connections, java.time.Instant.now())) bank.sync(silently = true) } }
     LaunchedEffect(app.loginReturn) { app.loginReturn?.let { url -> app.loginReturn = null; GoogleLogin.finish(context.applicationContext, app, url) } }
     LaunchedEffect(inApp, app.bankReturn) { if (inApp && !app.isDemo) app.bankReturn?.let { app.bankReturn = null; bank.receive(it) } }
     LaunchedEffect(inApp, app.db) { if (inApp) app.treatCheck(TreatStore(context)) }

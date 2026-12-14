@@ -45,7 +45,7 @@ class MoneyDifferentialTest {
     }
     private fun obj(d: JadeDB) = Json.parseToJsonElement(d.plaintext.toString(Charsets.UTF_8))
     private fun op(fn: () -> JadeDB): JsonElement = try { obj(fn()) } catch (_: Exception) { JsonPrimitive("THROW") }
-    private fun ledger(l: Ledger) = listOf(f(l.moneyIn), if (l.inIsExpected) "1" else "0", f(l.bills), f(l.everyday), f(l.out), f(l.leftOver), l.freeToSpend?.let(::f) ?: "-") + l.stillToCome.map { "${it.name}=${f(it.amount)}" }
+    private fun ledger(l: Ledger) = listOf(f(l.movedOut), f(l.movedIn), f(l.moneyIn), if (l.inIsExpected) "1" else "0", f(l.bills), f(l.everyday), f(l.out), f(l.leftOver), l.freeToSpend?.let(::f) ?: "-") + l.stillToCome.map { "${it.name}=${f(it.amount)}" }
     private fun check(bad: List<String>, n: Int, what: String) { println("money differential $what: $n cases, ${bad.size} differences"); assertEquals("${bad.size} differences:\n" + bad.take(30).joinToString("\n") { it.take(400) }, 0, bad.size) }
 
     @Test fun storesAnswerAsSwiftDoes() {
@@ -58,6 +58,8 @@ class MoneyDifferentialTest {
             val got = linkedMapOf<String, JsonElement>()
             got["moved"] = op { db.applyingMoved() }; got["cards"] = op { db.applyingCardBills() }; got["after"] = op { db.afterInsert(day) }
             got["setGroup"] = op { db.settingCategoryGroup(c["key"]!!.s, grp) }
+            got["unhide"] = op { db.unhidingLoansAndRepayments() }; got["links"] = op { db.applyingDebtLinks() }
+            got["excludedKinds"] = strs(CreditKind.entries.map { "${it.name}=${if (it.isExcluded) 1 else 0}" })
             got["keys"] = strs(db.categoryKeys); got["picker"] = strs(db.pickerKeys)
             db.profile?.let { p ->
                 got["groups"] = strs((Categories.counted + "pets").map { "$it=${Categories.group(it, p.categoryGroups).raw}" })

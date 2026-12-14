@@ -11,7 +11,7 @@ import kotlinx.serialization.json.JsonPrimitive
 enum class CreditKind {
     income, refund, repaid, transfer, debt;
     val isMoneyBack: Boolean get() = this == refund || this == repaid
-    val isExcluded: Boolean get() = this == transfer || this == debt
+    val isExcluded: Boolean get() = this == transfer
 }
 
 object Credits {

@@ -25,7 +25,7 @@ object Categorize {
             val parts = buildList {
                 if (categorised > 0) add("$categorised " + L10n.tr("categorised"))
                 for (k in CreditKind.entries) credits[k]?.takeIf { it > 0 }?.let { n -> add("$n " + L10n.tr(creditLabels.getValue(k)).lowercase()) }
-                if (excluded > 0) add(L10n.tr("{0} not counted (transfers, card bills, fixed costs)", excluded))
+                if (excluded > 0) add(L10n.tr("{0} moved (own transfers, covered card bills)", excluded))
                 if (fromRules > 0) add(L10n.tr("{0} by shop names it knows", fromRules))
                 if (fromCrowd > 0) add(L10n.tr("{0} from other {1} users' shop names", fromCrowd, app))
             }
