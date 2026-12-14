@@ -58,6 +58,16 @@ struct ImportReviewTests {
         #expect(ImportReview.payments(d, in: zara).map(\.amount) == [20])
         let pay = m.ins.first { $0.label == "ARBEITGEBER GMBH" }!
         #expect(ImportReview.payments(d, in: pay).map(\.id) == ["i1"])
-        #expect(m.outTotal == 506 && m.inTotal == 3260)
+        // E2: moved money (the card bill, the salary filed as a transfer) is in neither total
+        #expect(m.outTotal == 106 && m.inTotal == 60 && m.movedTotal == 3600)
+    }
+
+    @Test("B9: the check says how many payments, how many came in, and which days")
+    func span() throws {
+        let m = ImportReview.build(try Self.db())
+        #expect(m.paymentCount == 8 && m.inPaymentCount == 3)
+        #expect(m.firstDate == "2026-11-28" && m.lastDate == "2026-12-09")
+        let confirmedOne = try Self.db().markingReviewed(["out|" + Corrections.key("BILLA DANKT")])
+        #expect(ImportReview.build(confirmedOne).paymentCount == 6)
     }
 }

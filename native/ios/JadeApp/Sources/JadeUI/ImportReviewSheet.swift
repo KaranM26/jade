@@ -61,7 +61,7 @@ struct ImportReviewSheet: View {
                         HStack {
                             Text(title(g.id))
                             Spacer()
-                            Text(verbatim: signed(g.total, incoming: false)).monospacedDigit()
+                            Text(verbatim: signed(g.total, incoming: false)).monospacedDigit().lineLimit(1).fixedSize()
                         }
                     } footer: {
                         if g.id == "unsure" { Text("Nothing could tell what these are. Pick a category, or ask \(Brand.name) below.") }
@@ -122,10 +122,28 @@ struct ImportReviewSheet: View {
         "\(incoming ? "+" : "−")\(currency)\(Money.num(v, 2))"
     }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// B9: what this check covers. E2: totals of what counts; moved money said apart.
     private var summary: some View {
-        HStack(spacing: 10) {
-            tile(String(localized: "Money in"), signed(model.inTotal, incoming: true), model.ins.count, incoming: true)
-            tile(String(localized: "Money out"), signed(model.outTotal, incoming: false), model.outs.count, incoming: false)
+        VStack(alignment: .leading, spacing: 10) {
+            if let a = model.firstDate, let b = model.lastDate {
+                let range = a == b ? DayText.short(a) : "\(DayText.short(a)) – \(DayText.short(b))"
+                Text(model.paymentCount == 1 ? String(localized: "1 payment · \(range)")
+                                             : String(localized: "\(model.paymentCount) payments · \(range) · \(model.inPaymentCount) money in"))
+                    .font(.jade(size: 13.5, weight: .medium)).foregroundStyle(Jade.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            // E7: side by side, stacked at the largest text sizes so an amount never breaks
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+            layout {
+                tile(String(localized: "Money in"), signed(model.inTotal, incoming: true), model.ins.count, incoming: true)
+                tile(String(localized: "Money out"), signed(model.outTotal, incoming: false), model.outs.count, incoming: false)
+            }
+            if model.movedTotal > 0 {
+                Text("\(currency)\(Money.num(model.movedTotal, 2)) moved between your own accounts is in neither total.")
+                    .font(.jade(size: 12.5)).foregroundStyle(Jade.ink3).fixedSize(horizontal: false, vertical: true)
+            }
         }
         .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
         .listRowBackground(Color.clear)
@@ -147,15 +165,16 @@ struct ImportReviewSheet: View {
     }
 
     private func sideHeader(_ title: String, _ sub: String, icon: String, total: Double, incoming: Bool) -> some View {
-        HStack(alignment: .firstTextBaseline) {
+        // M8: at the largest sizes the total goes under the title instead of squeezing it mid-word
+        (typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline))) {
             VStack(alignment: .leading, spacing: 2) {
                 Label(title, systemImage: icon).font(.jade(size: 17, weight: .bold))
                     .foregroundStyle(incoming ? Jade.positive : Jade.ink)
                 Text(sub).font(.jade(size: 12)).foregroundStyle(Jade.ink3).textCase(nil)
             }
-            Spacer()
+            if !typeSize.isAccessibilitySize { Spacer() }
             Text(verbatim: signed(total, incoming: incoming)).font(.jade(size: 15, weight: .semibold).monospacedDigit())
-                .foregroundStyle(incoming ? Jade.positive : Jade.ink)
+                .foregroundStyle(incoming ? Jade.positive : Jade.ink).lineLimit(1).minimumScaleFactor(0.6)
         }
         .textCase(nil)
         .padding(.top, 8)
@@ -193,7 +212,7 @@ struct ImportReviewSheet: View {
                     // the bank's own text when it differs from the grouped name (e.g. a branch number)
                     Text(name(p.text) == name(label) ? "" : name(p.text)).font(.jade(size: 12.5)).foregroundStyle(Jade.ink3).lineLimit(2)
                     Spacer()
-                    Text(verbatim: signed(p.amount, incoming: incoming)).font(.jade(size: 13.5, weight: .medium).monospacedDigit())
+                    Text(verbatim: signed(p.amount, incoming: incoming)).font(.jade(size: 13.5, weight: .medium).monospacedDigit()).lineLimit(1).fixedSize()
                         .foregroundStyle(incoming ? Jade.positive : Jade.ink)
                 }
             }
@@ -207,8 +226,9 @@ struct ImportReviewSheet: View {
             VStack(alignment: .leading, spacing: 3) {
                 nameBlock(id: i.id, label: i.label, count: i.count, total: i.total, incoming: true)
                 if i.notCounted {
+                    // E9: decided and correctly not counted, so neutral, not a warning
                     Label("Moved, not money in", systemImage: "arrow.left.arrow.right")
-                        .font(.jade(size: 12, weight: .semibold)).foregroundStyle(Jade.warn)
+                        .font(.jade(size: 12, weight: .semibold)).foregroundStyle(Jade.ink3)
                 }
             }
             Spacer()
@@ -221,7 +241,7 @@ struct ImportReviewSheet: View {
             } label: {
                 Text(i.kind?.label ?? String(localized: "Income?"))
                     .font(.jade(size: 14, weight: .semibold))
-                    .foregroundStyle(i.notCounted ? Jade.warn : Jade.accent)
+                    .foregroundStyle(Jade.accent)
             }
             .accessibilityLabel(Text("What \(name(i.label)) is"))
         }

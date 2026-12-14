@@ -70,11 +70,11 @@ public enum BankSync {
         var seenTx = Set(db.transactions.compactMap { t -> String? in
             guard t.source == "bank", let ext = t.externalID else { return nil }
             return ext
-        })
+        }).union(db.deletedPayments.externalIDs)   // B5/B6: a payment the user deleted stays deleted
         var seenInc = Set(db.incomes.compactMap(\.externalID))
         // B14 (2026-12-14): rows without a bank id are matched one for one, not by "seen before" — two identical
         // payments in one fetch are two coffees. The store's copies cover re-fetched rows; nothing else does.
-        var dupTx = RepeatMatcher(db.transactions.map { Classifier.dupKey(date: $0.date, amount: $0.amount, merchant: $0.merchant) })
+        var dupTx = RepeatMatcher(db.transactions.map { Classifier.dupKey(date: $0.date, amount: $0.amount, merchant: $0.merchant) } + db.deletedPayments.keys)
         var dupInc = RepeatMatcher(db.incomes.map { Classifier.dupKey(date: $0.date, amount: $0.amount, merchant: $0.label ?? "") })
         let isCard = connection.accountType == "CARD"
 

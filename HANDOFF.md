@@ -2,6 +2,14 @@
 
 _Last updated: 2026-12-14._
 
+> **▶ 2026-12-14 evening: D-founder-33 FIXES BUILT, UNCOMMITTED.** The friend test moved (friend out); no TestFlight upload yet. The 5eba99b archive is now stale.
+> - **B5/B6:** tap any payment → payment sheet (`CorrectionsUI.CategoryPicker` with `PaymentActions`). "Just this one" changes one row's category or moved state with no merchant rule; Delete with Undo; deleted payments stay deleted across re-sync/re-import (`JadeCore/PaymentEdit.swift`, `deleted_payments`).
+> - **B9, E2, E9** (import review), **E4/P2** (two-line names, − signs), **E6** ("Usual by day N"), **E12** (localised bank button and Ask "Do"), **E7/M8** (largest text: hero strip, review, Face ID offer, column pickers). German added for every new string.
+> - **Checked:** 647/647 tests; oracle v2 10/10, v3 6/6, setup stress 36/36. Simulator (demo): sheet opens, Just this one + Undo, Delete + Undo, signs, hero at the largest text size.
+> - **Not checked:** the import review screen on the simulator (unit-tested only); German on screen; Design has not re-walked.
+> - **Noticed, not fixed:** Overview hero "Everyday −€912" vs pace card "€911" in demo — two roundings of one figure.
+> - **Next:** Karan's word to commit → archive → Karan signs in to Xcode → upload.
+
 > **▶ 2026-12-14 13:10: EVERYTHING COMMITTED 53a37f3** (incl. Android Package A/B and delete-account source).
 > - Friend test 19:00 via internal TestFlight.
 > - Release archive at ~/Library/Caches/jade-archive/Jade.xcarchive.

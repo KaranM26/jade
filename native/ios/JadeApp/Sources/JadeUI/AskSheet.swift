@@ -182,7 +182,7 @@ private struct EmptyStateView: View {
                 Group_(title: String(localized: "Ask"), items: state.questions, icon: "questionmark.bubble", onPick: onPick)
             }
             if !state.tasks.isEmpty {
-                Group_(title: "Do", items: state.tasks, icon: "wand.and.stars", onPick: onPick)
+                Group_(title: String(localized: "Do"), items: state.tasks, icon: "wand.and.stars", onPick: onPick)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

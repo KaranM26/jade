@@ -401,7 +401,8 @@ public enum StatementImport {
         var known = RepeatMatcher(db.transactions.filter { $0.amount > 0 }.map { Classifier.dupKey(date: $0.date, amount: $0.amount, merchant: $0.merchant) }
             // a credit already in: an income row, or money back filed as a negative transaction
             + db.incomes.map { "in|" + Classifier.dupKey(date: $0.date, amount: $0.amount, merchant: $0.label ?? "") }
-            + db.transactions.filter { $0.amount < 0 }.map { "in|" + Classifier.dupKey(date: $0.date, amount: $0.amount, merchant: $0.merchant) })
+            + db.transactions.filter { $0.amount < 0 }.map { "in|" + Classifier.dupKey(date: $0.date, amount: $0.amount, merchant: $0.merchant) }
+            + db.deletedPayments.statementKeys)   // B5/B6: a payment the user deleted is not imported again
         let twins = Reconcile.TwinIndex(db)   // Flow 12: a payment bank sync already brought in under its own wording
         let holder = db.holderName
         let classifier = BankSync.classifier(for: db)

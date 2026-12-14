@@ -249,7 +249,7 @@ struct TxRow: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(tx.merchant).font(.jade(size: 15)).foregroundStyle(Jade.ink).lineLimit(1)
+                    Text(tx.merchant.split(whereSeparator: \.isWhitespace).joined(separator: " ")).font(.jade(size: 15)).foregroundStyle(Jade.ink).lineLimit(2)
                     // D6: the one row a treat made guilt-free
                     if tx.treatOk == true {
                         Text("guilt-free ✓").font(.jade(size: 10, weight: .bold)).foregroundStyle(Jade.positive)
@@ -262,8 +262,9 @@ struct TxRow: View {
             }
             Spacer()
             // money back (a refund, a friend paying back) is a negative row: shown as money in
-            Text("\(tx.amount < 0 ? "+" : "")\(currency)\(Money.num(abs(tx.amount), 2))")
-                .font(.jade(size: 15).monospacedDigit())
+            // P2: − on money out, + on money in; E7: an amount never breaks over two lines
+            Text("\(tx.amount < 0 ? "+" : "−")\(currency)\(Money.num(abs(tx.amount), 2))")
+                .font(.jade(size: 15).monospacedDigit()).lineLimit(1).fixedSize()
                 .foregroundStyle(tx.excluded == true ? Jade.ink3 : tx.amount < 0 ? Jade.positive : Jade.ink)
         }
     }

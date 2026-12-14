@@ -100,12 +100,12 @@ struct MerchantMonthSection: View {
         let v = showIncome ? r.received : r.spent
         return HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(r.label).font(.jade(size: 15)).foregroundStyle(Jade.ink).lineLimit(1)
+                Text(r.label).font(.jade(size: 15)).foregroundStyle(Jade.ink).lineLimit(2)
                 Text("\(r.count)×").font(.jade(size: 12).monospacedDigit()).foregroundStyle(Jade.ink3)
             }
             Spacer()
-            Text("\(v < 0 || showIncome ? "+" : "")\(currency)\(Money.num(abs(v), 2))")
-                .font(.jade(size: 15).monospacedDigit()).foregroundStyle(v < 0 || showIncome ? Jade.positive : Jade.ink)
+            Text("\(v < 0 || showIncome ? "+" : "−")\(currency)\(Money.num(abs(v), 2))")
+                .font(.jade(size: 15).monospacedDigit()).lineLimit(1).fixedSize().foregroundStyle(v < 0 || showIncome ? Jade.positive : Jade.ink)
         }
         .contentShape(Rectangle())
     }
@@ -304,7 +304,7 @@ struct DrillSheet: View {
                 Section {
                     if rows.isEmpty { Text("Nothing in this slice.").foregroundStyle(Jade.ink3) }
                     ForEach(rows, id: \.id) { t in
-                        Row(name: t.merchant, date: t.date, amount: "\(currency)\(Money.num(t.amount, 2))", color: Jade.ink)
+                        Row(name: t.merchant, date: t.date, amount: "\(t.amount < 0 ? "+" : "−")\(currency)\(Money.num(abs(t.amount), 2))", color: t.amount < 0 ? Jade.positive : Jade.ink)
                     }
                 } header: {
                     Text("\(period) · \(currency)\(Money.num(rows.reduce(0) { $0 + $1.amount }, 2)) total")
@@ -380,11 +380,11 @@ private struct Row: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(name).font(.jade(size: 15)).foregroundStyle(Jade.ink).lineLimit(1)
+                Text(name).font(.jade(size: 15)).foregroundStyle(Jade.ink).lineLimit(2)
                 Text(date).font(.jade(size: 12)).foregroundStyle(Jade.ink3)
             }
             Spacer()
-            Text(amount).font(.jade(size: 15).monospacedDigit()).foregroundStyle(color)
+            Text(amount).font(.jade(size: 15).monospacedDigit()).foregroundStyle(color).lineLimit(1).fixedSize()
         }
     }
 }

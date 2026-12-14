@@ -91,7 +91,7 @@ struct PaceCard: View {
             }
             HStack(spacing: 24) {
                 figure(String(localized: "EVERYDAY SO FAR"), card.now, tint)
-                figure(String(localized: "USUAL BY NOW"), card.usual, Jade.ink2)
+                figure(String(localized: "USUAL BY DAY \(days.passed)"), card.usual, Jade.ink2)   // E6: "Sonst" alone meant nothing
             }
             chart.frame(height: 84).drawOn()
             HStack {
@@ -110,7 +110,7 @@ struct PaceCard: View {
     func figure(_ label: String, _ v: Double, _ c: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(label).font(.jade(size: 9.5, weight: .semibold)).kerning(0.5).foregroundStyle(Jade.ink3)
-            Text(Money.text(v, currency)).font(.jade(size: 23, weight: .bold)).monospacedDigit().foregroundStyle(c)
+            Text(Money.text(v, currency)).font(.jade(size: 23, weight: .bold)).monospacedDigit().foregroundStyle(c).lineLimit(1).minimumScaleFactor(0.5)
         }
     }
 

@@ -137,6 +137,7 @@ struct StatementImportSheet: View {
         Picker(label, selection: Binding(get: { cols[keyPath: key] }, set: { sources[sel].s.columns[keyPath: key] = $0; refresh() })) {
             ForEach(Array(names.enumerated()), id: \.offset) { i, h in Text(h.isEmpty ? String(localized: "Column \(i + 1)") : h).tag(i) }
         }
+        .modifier(WidePicker())
     }
 
     /// The same with a "None" choice, for a column the file may not have.
@@ -152,6 +153,7 @@ struct StatementImportSheet: View {
             Text("None").tag(-1)
             ForEach(Array(names.enumerated()), id: \.offset) { i, h in Text(h.isEmpty ? String(localized: "Column \(i + 1)") : h).tag(i) }
         }
+        .modifier(WidePicker())
     }
 
     private func row(_ r: StatementImport.Row) -> some View {
@@ -309,5 +311,17 @@ struct StatementImportSheet: View {
         let ok = url.startAccessingSecurityScopedResource()
         defer { if ok { url.stopAccessingSecurityScopedResource() } }
         return try body(url)
+    }
+}
+
+/// M8: at the largest text sizes a menu picker cuts the column name mid-word ("Buch…atum"); a list page shows it whole.
+private struct WidePicker: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    func body(content: Content) -> some View {
+        #if os(iOS)
+        if typeSize.isAccessibilitySize { content.pickerStyle(.navigationLink) } else { content }
+        #else
+        content
+        #endif
     }
 }
