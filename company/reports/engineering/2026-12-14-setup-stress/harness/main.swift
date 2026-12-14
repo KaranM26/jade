@@ -147,7 +147,8 @@ print("\nCASE 5  savings goal larger than income")
 do {
     let db = try importing(statement(from: "2026-12-01", to: "2026-12-14", salary: [("2026-12-01", 2000)]), into: try onboard(income: 2000, payday: 1, on: "2026-12-01", invest: 2500))
     let m = show(db, "2026-12-14", "goal 2500 > income 2000: ")
-    check("5a", m?.ledger.isShort == true, "alert fires: left can never reach the goal (left \(f(m?.ledger.leftOver ?? 0)) < goal 2500): \(m?.ledger.isShort == true ? "on" : "off") — by the rule; see README for whether that is wanted")
+    // D-founder-32: a goal above income alerts only below €0 (left 942.50 → quiet)
+    check("5a", m?.ledger.isShort == false, "D-32: goal above income, left \(f(m?.ledger.leftOver ?? 0)) ≥ 0 → alert \(m?.ledger.isShort == true ? "ON" : "off") (expect off)")
     check("5b", m.flatMap { $0.ledger.freeToSpend }.map { $0 < 0 } ?? false, "free to spend is negative, not hidden: \(m.flatMap { $0.ledger.freeToSpend }.map(f) ?? "nil")")
     let ob = Onboarding.Draft(); _ = ob
 }

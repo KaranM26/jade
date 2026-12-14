@@ -13,7 +13,7 @@ import JadeCore
 /// `.mapped` after the money questions — which play like recap cards (a timed bar, tap to go on).
 struct OnboardingFlow: View {
     /// Where the user chose to bring data in. Nil = "I'll add data later".
-    enum Rail { case bank, manual }
+    enum Rail { case bank, statement, manual }
 
     /// Set only while signed in: the concierge's reflection needs `ask-finly`, so a phone
     /// without an account skips that step rather than asking for one mid-onboarding.
@@ -358,10 +358,11 @@ struct OnboardingFlow: View {
             }
             // Flow 01 §5: no number asked cold. Hidden until income > 0; right under the box, so
             // the keyboard never covers it while it moves.
-            if let perDay = Onboarding.perDay(d) {
+            // Design pilot walk M3 (2026-12-14): Flow 15 §1.4 has no per-day figure; the plan is a month
+            if d.income > 0 {
                 VStack(alignment: .leading, spacing: 0) {
-                    big("≈ \(cur)\(Money.num(perDay, 0))", size: 44)
-                    Text("a day in a 30-day cycle, once your fixed costs come out.").font(.jade(size: 15)).foregroundStyle(Jade.ink2)
+                    big("≈ \(cur)\(Money.num(max(0, Onboarding.cycleBudget(d)), 0))", size: 44)
+                    Text("a month in your plan, once your usual bills come out.").font(.jade(size: 15)).foregroundStyle(Jade.ink2)
                 }
                 .transition(.opacity)
             }
@@ -414,16 +415,16 @@ struct OnboardingFlow: View {
         case .gap:
             title(String(localized: "One last money question"))
             lede(String(localized: "Are you covering a monthly gap with borrowed money?"))
-            ForEach([("no", "No"), ("family", String(localized: "Yes, from family or a friend")), ("savings", String(localized: "Yes, from my savings"))], id: \.0) { k, label in
+            ForEach([("no", String(localized: "No")), ("family", String(localized: "Yes, from family or a friend")), ("savings", String(localized: "Yes, from my savings"))], id: \.0) { k, label in
                 choice(selected: d.gap == k, action: { d.gap = k }) { on in
                     Text(label).font(.jade(size: 16, weight: .medium)).foregroundStyle(ink(on))
                 }
             }
 
         case .mapped:
-            if let perDay = Onboarding.perDay(d) {
-                big("≈ \(cur)\(Money.num(perDay, 0))", size: 64)
-                storyLine(String(localized: "a day in a 30-day cycle is yours to spend, after fixed costs and saving."))
+            if d.income > 0 {
+                big("≈ \(cur)\(Money.num(max(0, Onboarding.cycleBudget(d)), 0))", size: 64)
+                storyLine(String(localized: "a month is free in your plan, after your usual bills."))
             } else {
                 storyBig(String(localized: "Got it."))
                 storyLine(String(localized: "That’s the money side done."))
@@ -437,6 +438,9 @@ struct OnboardingFlow: View {
                  desc: String(localized: "Read-only and secure. Balances and up to a year of history fill in automatically. Part of Plus.")) { pick(.bank) }
             door(icon: "square.and.pencil", name: String(localized: "Add spending by hand"), tag: String(localized: "Free"),
                  desc: String(localized: "About thirty seconds an entry. Good for cash, and for trying \(Brand.name) out.")) { pick(.manual) }
+            // Design pilot walk M1 (2026-12-14): the statement door, for a friend holding a CSV from their bank
+            door(icon: "doc.text", name: String(localized: "Import a statement"), tag: String(localized: "Free"),
+                 desc: String(localized: "A CSV, Excel or PDF file you download from your bank's website or app.")) { pick(.statement) }
 
         case .concierge:
             HStack(spacing: 12) {
@@ -495,7 +499,7 @@ struct OnboardingFlow: View {
             }
             .frame(maxWidth: .infinity).frame(height: 250)
             .onAppear { treeStart = Date() }
-            Text([String(localized: "Building your cycle…"), String(localized: "Reading your pay date…"), String(localized: "Setting your daily figure…")][beat])
+            Text([String(localized: "Building your cycle…"), String(localized: "Reading your pay date…"), String(localized: "Setting up your month…")][beat])
                 .font(.jade(size: 24, weight: .semibold)).foregroundStyle(Jade.ink)
                 .frame(maxWidth: .infinity)
                 .id(beat).transition(.opacity)
@@ -509,9 +513,9 @@ struct OnboardingFlow: View {
                 if d.income > 0 {
                     VStack(alignment: .leading, spacing: 4) {
                         big("\(cur)\(Money.num(max(0, b.amount), 0))", size: 72)
-                        Text(b.full == nil ? String(localized: "Your cycle budget") : String(localized: "This first cycle")).font(.jade(size: 22, weight: .medium)).foregroundStyle(Jade.ink)
-                        Text("≈ \(cur)\(Money.num(max(0, b.perDay), 0)) a day in a usual cycle")
-                            .font(.jade(size: 16)).foregroundStyle(Jade.ink2).padding(.top, 4)
+                        Text("Free in your plan each month").font(.jade(size: 22, weight: .medium)).foregroundStyle(Jade.ink)
+                        Text("Your plan only. What you really have left is counted from your payments, once they're in.")
+                            .font(.jade(size: 16)).foregroundStyle(Jade.ink2).padding(.top, 4).fixedSize(horizontal: false, vertical: true)
                         // the first cycle runs from today to payday, so it gets that part of a cycle
                         if let full = b.full {
                             // D-engineering-5 #10: which figure is the short first cycle, which a full one

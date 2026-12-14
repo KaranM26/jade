@@ -237,7 +237,13 @@ struct ImportReviewSheet: View {
             nameBlock(id: o.id, label: o.label, count: o.count, total: o.total, incoming: false)
             Spacer()
             if o.excluded {
-                Button("Money out") { onToggleOut(o) }.font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.accent)
+                // Design pilot walk M5: the tag says what the row IS (moved, not counted); counting it is a menu choice,
+                // never a one-tap toggle
+                Menu {
+                    Button("Count it as spending") { onToggleOut(o) }
+                } label: {
+                    Text("Moved").font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.accent)
+                }
             } else {
                 Menu {
                     Button { creatingFor = o } label: { Label("New category…", systemImage: "plus") }

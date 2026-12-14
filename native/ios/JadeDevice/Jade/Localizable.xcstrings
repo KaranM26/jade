@@ -17329,6 +17329,94 @@
           }
         }
       }
+    },
+    "Count it as spending": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Ausgabe zählen"
+          }
+        }
+      }
+    },
+    "No": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nein"
+          }
+        }
+      }
+    },
+    "a month in your plan, once your usual bills come out.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "im Monat laut deinem Plan, nach deinen üblichen Rechnungen."
+          }
+        }
+      }
+    },
+    "a month is free in your plan, after your usual bills.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "im Monat sind laut deinem Plan frei, nach deinen üblichen Rechnungen."
+          }
+        }
+      }
+    },
+    "Setting up your month…": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Monat wird eingerichtet…"
+          }
+        }
+      }
+    },
+    "Free in your plan each month": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laut Plan jeden Monat frei"
+          }
+        }
+      }
+    },
+    "Your plan only. What you really have left is counted from your payments, once they're in.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur dein Plan. Was dir wirklich übrig bleibt, rechne ich aus deinen Zahlungen, sobald sie da sind."
+          }
+        }
+      }
+    },
+    "A CSV, Excel or PDF file you download from your bank's website or app.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine CSV-, Excel- oder PDF-Datei aus dem Online-Banking oder der App deiner Bank."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -233,6 +233,7 @@ public struct JadeRootView: View {
                     switch rail {
                     case .bank?: bank.begin(); connecting = true
                     case .manual?: adding = true
+                    case .statement?: importingStatement = true
                     case nil: if AppLock.shared.offerDue { offeringLock = true }
                     }
                 }
@@ -539,9 +540,9 @@ public struct JadeRootView: View {
     func toggleExcluded(_ t: PickTarget) {
         guard let fresh = try? DeviceStore.load() else { return }
         let was = fresh.isMerchantExcluded(t.key)
-        if write({ try $0.togglingMerchantExcluded(t.key) }) {
+        if write({ try $0.settingMerchantExcluded(t.key, !was) }) {
             show(was ? String(localized: "Counting \(t.label) again.") : String(localized: "Not counting \(t.label), now or in future imports.")) {
-                write { try $0.togglingMerchantExcluded(t.key) }
+                write { try $0.settingMerchantExcluded(t.key, was) }
             }
         }
     }

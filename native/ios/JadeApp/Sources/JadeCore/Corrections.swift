@@ -163,9 +163,12 @@ extension JadeDB {
     /// `toggleMerchantExcluded`: flip every row (debt-linked money IN is its link's; linked money OUT
     /// is flippable, and `debt_linked` and the balance are untouched), and
     /// remember it so re-imports from this merchant stay as chosen.
-    public func togglingMerchantExcluded(_ key: String) throws -> JadeDB {
-        let on = !isMerchantExcluded(key)
-        return try edit { o in
+    public func togglingMerchantExcluded(_ key: String) throws -> JadeDB { try settingMerchantExcluded(key, !isMerchantExcluded(key)) }
+
+    /// Design pilot walk M5 (2026-12-14): set, never flip, so an Undo restores the state it saw even if it runs
+    /// twice or after another change ("toggle, Undo" once left savings counted as spending).
+    public func settingMerchantExcluded(_ key: String, _ on: Bool) throws -> JadeDB {
+        try edit { o in
             if !on { Self.unlinkRows(&o, Set(Self.table(o, "transactions").filter { Corrections.key($0["merchant"] as? String) == key }.compactMap { $0["id"] as? String }), decline: true) }   // Flow 12: Count on a settled bank row unlinks first
             var tx = Self.table(o, "transactions")
             for i in tx.indices where Corrections.key(tx[i]["merchant"] as? String) == key && (tx[i]["debt_linked"] == nil || (tx[i]["amount"] as? Double ?? 0) > 0) { tx[i]["excluded"] = on }

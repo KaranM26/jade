@@ -126,11 +126,9 @@ public enum Insights {
         let eAvg = (avg["eating_out"] ?? 0) != 0 ? avg["eating_out"]! : dflt
         // refunds can net a category below zero, or the two to zero: an even split says something true (Int(-inf) traps)
         let gShare = gAvg <= 0 || gAvg + eAvg <= 0 ? 0.5 : min(1, gAvg / (gAvg + eAvg))
-        if remaining > 0 {
-            let weekly = remaining * share / weeksLeft
-            out.append(Insight(level: .info, icon: "wallet", title: t("ins.weekly.title"),
-                               body: t("ins.weekly.body", ["wG": c + "\(jsRound(weekly * gShare))", "wE": c + "\(jsRound(weekly * (1 - gShare)))"])))
-        }   // D-founder-28: no "essentials only" caution mode
+        // Design pilot walk M6 (2026-12-14): no "suggested weekly allowance": it is the old budget model and, with no
+        // data, invented "your habits". D-founder-28: no "essentials only" caution mode either.
+        _ = (share, gShare, weeksLeft)
         // D-founder-28: no even-pace line against a plan budget. Overview's pace card (everyday vs usual) is the one pace message.
         let labels = Dictionary(AskContext.chartCategories(db: db, budget: budget).map { ($0.key, $0.label) }, uniquingKeysWith: { a, _ in a })
         for k in db.categoryKeys {

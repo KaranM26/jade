@@ -1,0 +1,84 @@
+Build complete! (18,61 secs)
+CASE 1  pay day 28, setup 2026-12-14, income 2678.57 (Karan's phone: expected €1,250 = 2678.57 × 14/30)
+  no data   app shows: cycle 2026-11-28..2026-12-27 share 1.00 · Day 17/30 · in 2678.57 (EXPECTED, nothing came in) · out 0.00 · left 2678.57 · alert off · pace none
+  1a PASS  D-31: 2026-11-28..2026-12-27, Day 17/30, expected in 2678.57 (expect 28.11–27.12, Day 17/30, expected 2678.57)
+  statement app shows: cycle 2026-11-27..2026-12-27 share 1.00 · Day 18/31 · in 2678.57 · out 1128.30 · left 1550.27 · alert off · pace none
+  1b PASS  the month runs payday to payday: expect 2026-11-27 (salary Fri 27.11), app starts 2026-11-27
+  1c PASS  money in = what arrived: expect 2678.57 arrived, app 2678.57
+  1d PASS  money out since payday: expect 1128.30, app 1128.30
+  1e PASS  every day is in exactly one cycle: gaps [], overlaps []
+  rows in the gap (in no cycle at all): 9, in 2678.57, out 1128.30
+  ALTERNATIVE A, first cycle from the last pay day (first_cycle_from cleared):
+    A no data   app shows: cycle 2026-11-28..2026-12-27 share 1.00 · Day 17/30 · in 2678.57 (EXPECTED, nothing came in) · out 0.00 · left 2678.57 · alert off · pace none
+    A statement app shows: cycle 2026-11-27..2026-12-27 share 1.00 · Day 18/31 · in 2678.57 · out 1128.30 · left 1550.27 · alert off · pace none
+  ALTERNATIVE B, keep the setup-day start only until a statement or bank data reaches back past it (then as A):
+    no data: as today (Day 1/14, expected 1250.00); after the statement: as A
+  History offset 1: 2026-10-28..2026-11-26 in 0.00 out 1199.10
+  History offset 2: 2026-09-28..2026-10-27 in 0.00 out 0.00
+  1f PASS  a cycle the file only half covers (28.10–26.11, file starts 1.11, salary 28.10 not in it) is not closed as a loss: not closed
+
+CASE 2  pay day 29/30/31 (the onboarding and Settings pickers offer 1…28 only; Ask can set salary_timing month_end)
+  2-29 PASS  stored day 29: 2027-01-15→2026-12-29..2027-01-28(31d) 2027-02-15→2027-01-29..2027-02-27(30d) 2027-02-28→2027-02-28..2027-03-28(29d) 2027-03-01→2027-02-28..2027-03-28(29d) 2027-03-15→2027-02-28..2027-03-28(29d) gaps [] overlaps []
+  2-30 PASS  stored day 30: 2027-01-15→2026-12-30..2027-01-29(31d) 2027-02-15→2027-01-30..2027-02-27(29d) 2027-02-28→2027-02-28..2027-03-29(30d) 2027-03-01→2027-02-28..2027-03-29(30d) 2027-03-15→2027-02-28..2027-03-29(30d) gaps [] overlaps []
+  2-31 PASS  stored day 31: 2027-01-15→2026-12-31..2027-01-30(31d) 2027-02-15→2027-01-31..2027-02-27(28d) 2027-02-28→2027-02-28..2027-03-30(31d) 2027-03-01→2027-02-28..2027-03-30(31d) 2027-03-15→2027-02-28..2027-03-30(31d) gaps [] overlaps []
+  paid 30th, picked 28, on 29.11: app shows: cycle 2026-11-28..2026-12-27 share 1.00 · Day 2/30 · in 3000.00 (EXPECTED, nothing came in) · out 0.00 · left 3000.00 · alert off · pace none
+  2p PASS  two days before pay the alert stays quiet (pay is still to come): alert off, in 3000.00 expected true
+
+CASE 3  pay arrives early or late (pay day 28)
+  3a PASS  early pay Fri 27.11 starts the cycle: 2026-11-27
+  late pay, on 29.10: app shows: cycle 2026-10-28..2026-11-27 share 1.00 · Day 2/31 · in 3000.00 (EXPECTED, nothing came in) · out 35.40 · left 2964.60 · alert off · pace none
+  3b PASS  late pay (due 28.10, came 30.10): on 29.10 the alert stays quiet: alert off, in 3000.00 expected true
+  3c PASS  the late October salary is counted in the October cycle (2026-09-28..2026-10-27 in 3000.00)
+
+CASE 4  no income; income set but none in the file; two incomes
+  income 0: app shows: cycle 2026-12-01..2026-12-31 share 1.00 · Day 20/31 · in 0.00 · out 0.00 · left 0.00 · alert off · pace none
+  4a PASS  no income entered and nothing yet: no alarm on day one (alert off)
+  income set, file has none: app shows: cycle 2026-12-01..2026-12-31 share 1.00 · Day 14/31 · in 3000.00 (EXPECTED, nothing came in) · out 1057.50 · left 1942.50 · alert off · pace none
+  4b PASS  pay not in the file reads as expected, alert quiet: expected true, alert off
+  two incomes 1800+1200: app shows: cycle 2026-12-01..2026-12-31 share 1.00 · Day 14/31 · in 1800.00 · out 1057.50 · left 742.50 · alert off · pace none
+  4c PASS  money in is what arrived so far (1800; the second pay on 15.12 has not come): 1800.00
+  4d PASS  November counts both pays: 3000.00
+
+CASE 5  savings goal larger than income
+  goal 2500 > income 2000: app shows: cycle 2026-12-01..2026-12-31 share 1.00 · Day 14/31 · in 2000.00 · out 1057.50 · left 942.50 · alert off · pace none
+  5a PASS  D-32: goal above income, left 942.50 ≥ 0 → alert off (expect off)
+  5b PASS  free to spend is negative, not hidden: -1557.50
+
+CASE 6  setup 2026-12-10 (pay day 1); statement that starts before setup; one that ends before it
+  file 1.11–12.12: app shows: cycle 2026-12-01..2026-12-31 share 1.00 · Day 12/31 · in 3000.00 · out 1057.50 · left 1942.50 · alert off · pace none
+  6a PASS  December's salary (1.12, before setup on 10.12) is this month's money in: 3000.00
+  file 1.10–30.11: app shows: cycle 2026-12-01..2026-12-31 share 1.00 · Day 12/31 · in 3000.00 (EXPECTED, nothing came in) · out 0.00 · left 3000.00 · alert off · pace shown
+  6b PASS  a file that ends before this month leaves it empty: pay expected, no alert (expected true, alert off)
+  6c PASS  History shows November whole: 2026-11-01..2026-11-30 in 3000.00 out 1269.90
+
+CASE 7  pay day 28 → 1 after setup (2026-12-14), with a statement 1.11–14.12
+  after the change: app shows: cycle 2026-11-27..2026-12-31 share 1.00 · Day 18/35 · in 3000.00 · out 1128.30 · left 1871.70 · alert off · pace none
+  7a PASS  the new month runs from the 1st, pulled to 27.11 by the pay that landed 4 days early: 2026-11-27..2026-12-31 (expect 2026-11-27..2026-12-31)
+  7b PASS  no day lost or doubled: gaps [] overlaps []
+  Recap records before the change: []; after: ["2026-11-01..2026-11-26", "2026-11-27..2026-12-31"]
+  7c PASS  Recap records never overlap after the change: 0 overlapping
+
+CASE 8  the same cycle in Overview, History and Recap (pilot-like store, pay day 28, setup 2026-09-01)
+  8-2026-09-28 PASS  Recap 2026-09-28..2026-10-27 in 3000.00 out 1269.90 vs History 2026-09-28..2026-10-27 in 3000.00 out 1269.9
+  8-2026-10-28 PASS  Recap 2026-10-28..2026-11-26 in 3000.00 out 1269.90 vs History 2026-10-28..2026-11-26 in 3000.00 out 1269.9
+  first cycle (setup 01.09 falls in 28.08–27.09): 2026-08-28..2026-09-27 share 1.00
+  8f PASS  the setup cycle, whose pay came before the user's data starts, is not closed as a loss: not closed
+
+CASE 9  setup 2026-12-14 with no data, pay day 28, then a bank sync (Founder, D-founder-31)
+  before sync         app shows: cycle 2026-11-28..2026-12-27 share 1.00 · Day 17/30 · in 2678.57 (EXPECTED, nothing came in) · out 0.00 · left 2678.57 · alert off · pace none
+  after sync (2026-11-28) app shows: cycle 2026-11-28..2026-12-27 share 1.00 · Day 17/30 · in 2678.57 · out 1031.25 · left 1647.32 · alert off · pace none
+  9a-28 PASS  money in switches from expected 2678.57 to actual 2678.57 (expect 2678.57 once, not 5357.14)
+  9b-28 PASS  out 1031.25 (expect 1031.25), left 1647.32 (expect 1647.32)
+  same sync again     app shows: cycle 2026-11-28..2026-12-27 share 1.00 · Day 17/30 · in 2678.57 · out 1031.25 · left 1647.32 · alert off · pace none
+  9c-28 PASS  a second sync of the same rows adds nothing: incomes 1→1, rows 5→5
+  9d-28 PASS  the month starts on the day the pay landed: 2026-11-28..2026-12-27
+  before sync         app shows: cycle 2026-11-28..2026-12-27 share 1.00 · Day 17/30 · in 2678.57 (EXPECTED, nothing came in) · out 0.00 · left 2678.57 · alert off · pace none
+  after sync (2026-11-27) app shows: cycle 2026-11-27..2026-12-27 share 1.00 · Day 18/31 · in 2678.57 · out 1031.25 · left 1647.32 · alert off · pace none
+  9a-27 PASS  money in switches from expected 2678.57 to actual 2678.57 (expect 2678.57 once, not 5357.14)
+  9b-27 PASS  out 1031.25 (expect 1031.25), left 1647.32 (expect 1647.32)
+  same sync again     app shows: cycle 2026-11-27..2026-12-27 share 1.00 · Day 18/31 · in 2678.57 · out 1031.25 · left 1647.32 · alert off · pace none
+  9c-27 PASS  a second sync of the same rows adds nothing: incomes 1→1, rows 5→5
+  9d-27 PASS  the month starts on the day the pay landed: 2026-11-27..2026-12-27
+
+0 FAIL
+scratch: /tmp/jade-setup.ljSo3H (delete when done)

@@ -27,9 +27,9 @@ struct OnboardingTests {
     func singleReasons() {
         #expect(Self.preset(["budgeting"]) == .init(mods: ["plan", "subscriptions"], invest: 0))
         #expect(Self.preset(["bills"]) == .init(mods: ["plan", "subscriptions"], invest: 0))
-        #expect(Self.preset(["saving"]) == .init(mods: ["plan", "savings"], invest: 100))
+        #expect(Self.preset(["saving"]) == .init(mods: ["plan", "savings"], invest: 0))   // Design pilot walk M3: a reason never sets a goal
         #expect(Self.preset(["debt"]) == .init(mods: ["plan", "debt"], invest: 0))
-        #expect(Self.preset(["investing"]) == .init(mods: ["plan", "portfolio", "savings", "watchlist"], invest: 200))
+        #expect(Self.preset(["investing"]) == .init(mods: ["plan", "portfolio", "savings", "watchlist"], invest: 0))
         #expect(Self.preset([]) == .init(mods: ["plan"], invest: 0))
         #expect(Self.preset(["debt"]).mods.contains("debt"))   // regression: debt alone used to lack the Debt tab
     }
@@ -38,7 +38,7 @@ struct OnboardingTests {
     func shortfall() {
         #expect(Self.preset(["saving"], gap: "family") == .init(mods: ["plan", "savings", "debt"], invest: 0))
         #expect(Self.preset(["saving"], gap: "family").mods == ["plan", "savings", "debt"])
-        #expect(Self.preset(["investing"], income: 3000, stability: "irregular") == .init(mods: ["plan", "portfolio", "savings", "watchlist"], invest: 150))
+        #expect(Self.preset(["investing"], income: 3000, stability: "irregular") == .init(mods: ["plan", "portfolio", "savings", "watchlist"], invest: 0))
         #expect(Self.preset(["budgeting"], gap: "savings").mods == ["plan", "subscriptions", "savings"])
     }
 
@@ -88,8 +88,8 @@ struct OnboardingTests {
         d.tier = "max"
         #expect(Onboarding.perDay(d) == nil)
         d.income = 3000; d.goals = ["investing"]; d.fixed = [FixedExpense(label: "Rent", amount: 900)]
-        #expect(Onboarding.cycleBudget(d) == 3000 - 900 - 300)
-        #expect(abs(Onboarding.perDay(d)! - 1800 / 30) < 1e-9)
+        #expect(Onboarding.cycleBudget(d) == 3000 - 900)   // M3: no silent save target
+        #expect(abs(Onboarding.perDay(d)! - 2100 / 30) < 1e-9)
         d.gap = "family"   // set-aside drops to zero
         #expect(Onboarding.cycleBudget(d) == 2100 && abs(Onboarding.perDay(d)! - 70) < 1e-9)
         d.income = 500; d.fixed = [FixedExpense(label: "Rent", amount: 900)]
@@ -116,7 +116,7 @@ struct OnboardingTests {
         #expect(row["display_name"] as? String == "Karan")
         #expect(row["country"] as? String == "DE" && row["currency"] as? String == "EUR" && row["locale"] as? String == "de-DE")
         #expect(row["income"] as? Double == 2600 && row["cycle_day"] as? Int == 25)
-        #expect(row["invest_goal"] as? Double == 130 && row["goal"] as? String == "saving")
+        #expect(row["invest_goal"] as? Double == 0 && row["goal"] as? String == "saving")
         #expect(row["goals"] as? [String] == ["saving", "debt"])
         #expect(row["onboarded"] as? Bool == true)
         #expect(row["enabled_modules"] as? [String] == ["plan", "savings", "debt"])
@@ -124,7 +124,7 @@ struct OnboardingTests {
         #expect(fx?.count == 2 && fx?.first?["label"] as? String == "Rent")
         #expect(fx?.last?["label"] as? String == "Fixed cost" && fx?.last?["amount"] as? Double == 9)
         #expect(db.profile?.cycleDay == 25)
-        #expect(Onboarding.cycleBudget(d) == 2600 - 789 - 130)
+        #expect(Onboarding.cycleBudget(d) == 2600 - 789)
         #expect(Budget(profile: db.profile!).viewBudget == Onboarding.cycleBudget(d))   // the preview is what gets stored
     }
 
