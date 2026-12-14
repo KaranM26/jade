@@ -305,12 +305,15 @@ public struct JadeRootView: View {
                                settlement: settlement(for: t),
                                payment: t.tx.map { tx in
                                    PaymentActions(currency: AskContext.currencySymbol((try? DeviceStore.load())??.profile?.currency),
-                                                  onPickOne: { k in picking = nil; pickOne(tx, k) },
-                                                  onMoveOne: { on in picking = nil; moveOne(tx, on) },
+                                                  // Karan 2026-12-14: a one-payment change keeps the sheet open
+                                                  onPickOne: { k in pickOne(tx, k) },
+                                                  onMoveOne: { on in moveOne(tx, on) },
                                                   onDelete: JadeDB.canDelete(tx) ? { picking = nil; deleteOne(tx) } : nil)
                                })
             }
             .modifier(ShareAsk(items: $askingToShare, onAnswer: answerShare))
+            .overlay(alignment: .bottom) { bannerLayer(bottom: 24) }
+            .animation(.snappy, value: banner)
             .presentationDetents([.medium, .large])
         }
         .modifier(ShareAsk(items: $askingToShare, onAnswer: answerShare))
@@ -543,20 +546,30 @@ public struct JadeRootView: View {
 
     /// B5/B6: one payment's category, no merchant rule. Undo puts its old category back.
     func pickOne(_ tx: JadeCore.Transaction, _ category: String) {
-        guard category != tx.category else { return }
+        let was = ((try? DeviceStore.load()) ?? nil)?.transactions.first { $0.id == tx.id }?.category ?? tx.category
+        guard category != was else { return }
         if write({ try $0.settingCategory(transactionIDs: [tx.id], to: category) }) {
+            refreshPicking(tx.id)
             show(String(localized: "Changed this payment to \(Categories.label(category)).")) {
-                if write({ try $0.settingCategory(transactionIDs: [tx.id], to: tx.category) }) { show(String(localized: "Put it back.")) }
+                if write({ try $0.settingCategory(transactionIDs: [tx.id], to: was) }) { refreshPicking(tx.id); show(String(localized: "Put it back.")) }
             }
         }
     }
 
+    /// The open payment sheet shows the payment as it is now (same id, so the sheet stays up).
+    private func refreshPicking(_ txID: String) {
+        guard let t = picking, t.tx?.id == txID,
+              let fresh = ((try? DeviceStore.load()) ?? nil)?.transactions.first(where: { $0.id == txID }) else { return }
+        picking = PickTarget(key: t.key, label: t.label, current: t.current, txID: t.txID, tx: fresh)
+    }
+
     /// B5/B6: one payment moved or counted again, no merchant rule.
     func moveOne(_ tx: JadeCore.Transaction, _ on: Bool) {
-        let was = tx.excluded == true
+        let was = (((try? DeviceStore.load()) ?? nil)?.transactions.first { $0.id == tx.id }?.excluded ?? tx.excluded) == true
         if write({ try $0.settingPaymentExcluded(id: tx.id, on) }) {
+            refreshPicking(tx.id)
             show(on ? String(localized: "This payment is moved, not counted.") : String(localized: "This payment counts as money out again.")) {
-                write { try $0.settingPaymentExcluded(id: tx.id, was) }
+                if write({ try $0.settingPaymentExcluded(id: tx.id, was) }) { refreshPicking(tx.id) }
             }
         }
     }
