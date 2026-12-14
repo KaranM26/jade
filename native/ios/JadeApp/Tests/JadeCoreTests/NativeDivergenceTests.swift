@@ -896,7 +896,9 @@ struct CashTests {
         }
         let today = Self.day("2026-03-10")
         let learned = try db(#"{"id":"s","date":"2026-01-30","amount":2600}"#).closingPastCycles(today: today)
-        #expect(learned.cycleHistory.map(\.start) == ["2026-01-01", "2026-02-01"])   // January closes; no 2026-01-30 twin of February
+        // no 2026-01-30 twin of February. R2 (2026-12-14): January's data starts on the 10th and its pay is not in
+        // the data (the 30 Jan pay is February's), so January stays open until older data arrives
+        #expect(learned.cycleHistory.map(\.start) == ["2026-02-01"])
         let plain = try db("").closingPastCycles(today: today)
         #expect(plain.cycleHistory.map(\.start) == ["2026-01-01", "2026-02-01"])
     }

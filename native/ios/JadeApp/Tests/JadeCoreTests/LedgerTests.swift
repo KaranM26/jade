@@ -247,6 +247,18 @@ struct LedgerSecondaryTests {
         #expect(r.movedToSavings == 0 && Recap.harvest(for: r, currency: "€") == nil)   // left over alone grows nothing
     }
 
+    @Test func aCycleWhosePayCameBeforeTheDataIsNotClosed() throws {
+        // statement 1 Nov – 14 Dec, pay on the 27th: Oct 27 – Nov 26 has no money in and data starting inside it
+        var rows: [[String: Any]] = []
+        for (i, d) in ["2026-11-01", "2026-11-03", "2026-11-08", "2026-11-15", "2026-11-20"].enumerated() { rows.append(Self.t("x\(i)", d, 40, "groceries")) }
+        let db = try Self.db(rows, inc: [["id": "p", "date": "2026-11-27", "label": "Gehalt", "amount": 2000]])
+        let oct = CycleBounds(start: CalendarDay(iso: "2026-10-27")!, end: CalendarDay(iso: "2026-11-26")!)
+        #expect(Recap.close(oct, transactions: db.transactions, income: db.incomes, budget: Budget(profile: db.profile!), categoryKeys: db.categoryKeys, now: Date()) == nil)
+        // the same cycle with data reaching back before its start closes as usual
+        let older = try Self.db(rows + [Self.t("o", "2026-10-20", 10, "groceries")], inc: [["id": "p", "date": "2026-11-27", "label": "Gehalt", "amount": 2000]])
+        #expect(Recap.close(oct, transactions: older.transactions, income: older.incomes, budget: Budget(profile: older.profile!), categoryKeys: older.categoryKeys, now: Date())?.verdict == "over")
+    }
+
     @Test func theTreeGrowsWithMoneyMovedToYourOwnAccounts() throws {
         let rows: [[String: Any]] = [Self.t("r", "2026-10-01", 900, "housing"), Self.t("a", "2026-10-03", 300, "groceries"),
                                      Self.t("b", "2026-10-09", 300, "eating_out"), Self.t("c", "2026-10-20", 80, "shopping"),

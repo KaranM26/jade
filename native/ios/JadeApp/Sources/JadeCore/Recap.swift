@@ -55,6 +55,13 @@ public enum Recap {
         let t = Cycle.totals(transactions: transactions, income: income, bounds: bounds, budget: budget, categoryKeys: categoryKeys)
         // D-founder-28: the month statement. Money in is what arrived (a closed cycle expects nothing).
         let actual = t.spent, view = t.income
+        // R2 (Engineering setup stress test, 2026-12-14): the data starts inside this cycle and nothing came
+        // in, so its pay most likely landed before the data does. A statement of "€0 in, more went out" would
+        // be wrong; leave the cycle unclosed until older data arrives.
+        let earliest = (transactions.map(\.date) + income.map(\.date)).min()
+        // Only when the data does carry money in elsewhere: with none at all, there is no pay to have missed.
+        let hasIncome = income.contains { $0.excluded != true }
+        if view == 0, hasIncome, let e = earliest, e > bounds.start.iso { return nil }
         var bills = 0.0
         for (k, v) in t.byCategory where Categories.group(k, overrides: groups) == .bills { bills += v }
         let movedOut = transactions.filter { $0.excluded == true && $0.amount > 0 && $0.settledBy == nil && $0.category != "credit_card" && bounds.contains(iso: $0.date) }
