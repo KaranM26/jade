@@ -45,8 +45,8 @@ struct FirstCycleTests {
         #expect(db.profile?.firstCycleFrom == "2026-10-29")
         let m = try #require(OverviewModel(db: db, today: today))
         #expect(m.days.left == 3)
-        #expect(abs(m.budget.viewBudget - 2600 * 3.0 / 31) < 1e-9)      // ≈ €252, not €2600
-        #expect(abs(m.perDay - 2600.0 / 31) < 0.01)                      // ≈ €84 a day, as a full cycle would give (remaining is in cents)
+        // D-founder-31: the first cycle is the whole pay cycle (1–31 Oct), with no pay cut
+        #expect(m.days.start.iso == "2026-10-01" && m.budget.share == 1)
     }
 
     @Test func theJoinDayIsNotAnEarlySalary() {

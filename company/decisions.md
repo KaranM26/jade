@@ -110,3 +110,5 @@ One line per decision Karan made in the Founder session. Newest last.
   - Engineering stress-tests setup.
   Karan: "Don't care about the limit for engineering override it". Engineering works now whatever its usage window, and the setup test comes before D-engineering-11.
   On the 14–27 Dec cycle, Karan: "that's because of the rule that when a new user setup begins the cycle starts from that day, it's not the day the amount is coming in which is kind of stupid if you think about it". Rule change pending his pick.
+
+- 2026-12-14 ~14:00 · D-founder-31 · The first cycle starts from the LAST PAY DAY before setup, not the setup day. Example: setup on 14 Dec, pay on the 28th → first cycle 28 Nov – 27 Dec, a full cycle, with no pro-rating of expected pay. The imported statement or bank sync fills it. Karan picked "From the last pay day (Recommended)", after: "when a new user setup begins the cycle starts from that day, it's not the day the amount is coming in which is kind of stupid".

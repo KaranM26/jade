@@ -147,8 +147,10 @@ public enum Insights {
             out.append(Insight(level: .info, icon: "calendar", title: t("ins.bill.title"),
                                body: t("ins.bill.body", ["label": phone.label, "amt": money(phone.amount, 2)])))
         }
-        // not in the cycle the user joined in: its salary landed before they did (`CycleBounds.share`)
-        if bounds.share == 1, totals.income < budget.income * 0.95 {
+        // not in the cycle the user joined in: its salary landed before they did, and may not be imported
+        // (D-founder-31: that cycle is now a full one, so the join day is read from the profile)
+        let joinedHere = db.profile?.firstCycleFrom.map { bounds.contains(iso: $0) } ?? false
+        if bounds.share == 1, !joinedHere, totals.income < budget.income * 0.95 {
             // salary paid at month end: do not nag before it is due
             let due = p.salaryTiming == "month_end" ? lastWorkingDay(year: today.year, month: today.month).iso : nil
             if due == nil || today.iso >= due! {
