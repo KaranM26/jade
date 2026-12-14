@@ -147,7 +147,7 @@ public enum Categorize {
                 guard !ids.isEmpty else { continue }
                 // a refund's shop says what was refunded; what a friend paid back, no model can know —
                 // the matching earlier payment can (Credits.category), so a model's guess is ignored
-                db = try db.settingCreditKind(ids: ids, kind, category: kind == .refund && category != "other" ? category : nil)
+                db = try db.settingCreditKind(ids: ids, kind, category: kind.isMoneyBack && category != "other" ? category : nil)
                 sum.credits[kind, default: 0] += ids.count
             } else {
                 guard expenseTypes.contains(r.type) else { continue }
@@ -221,7 +221,10 @@ extension Categorize.Summary {
     public func sentence() -> String {
         var parts: [String] = []
         if categorised > 0 { parts.append("\(categorised) categorised") }
-        for k in CreditKind.allCases { if let n = credits[k], n > 0 { parts.append("\(n) \(k.label.lowercased())") } }
+        for k in CreditKind.choices {
+            let n = CreditKind.allCases.filter { $0.asChoice == k }.reduce(0) { $0 + (credits[$1] ?? 0) }
+            if n > 0 { parts.append("\(n) \(k.label.lowercased())") }
+        }
         if excluded > 0 { parts.append(String(localized: "\(excluded) moved (own transfers, covered card bills)")) }
         if fromRules > 0 { parts.append(String(localized: "\(fromRules) by shop names it knows")) }
         if fromCrowd > 0 { parts.append(String(localized: "\(fromCrowd) from other \(Brand.name) users' shop names")) }

@@ -18,9 +18,6 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -49,6 +46,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -72,18 +70,17 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import java.util.Locale
-import kotlinx.coroutines.delay
 import jade.core.CalendarDay
 import jade.core.CycleBounds
 import jade.core.FixedExpense
 import jade.core.Modules
 import jade.core.Money
 import jade.core.Onboarding
+import jade.core.StoryPace
 import kotlin.math.max
 import kotlinx.coroutines.launch
 
 private enum class Step { welcome, namePlace, meet, goal, income, stability, fixed, gap, mapped, connect, concierge, modules, building, firstLook, nudges }
-private const val BEAT_MS = 3600
 private val stationBlue = Color(0xFF2E6E8E)
 
 /**
@@ -108,8 +105,12 @@ fun OnboardingScreen(app: JadeApp, onImport: () -> Unit, onDemo: () -> Unit) {
     var said by remember { mutableStateOf("") }; var aiNote by remember { mutableStateOf<String?>(null) }; var thinking by remember { mutableStateOf(false) }
     var byHand by remember { mutableStateOf(false) }
     var byBank by remember { mutableStateOf(false) }   // a door is remembered; the rail opens once onboarding ends, since it needs the profile
-    var beatDone by remember { mutableStateOf(false) }
-    val fill = remember { Animatable(0f) }
+    // a timed step's clock and its pause, both fresh for each step: a question sits between any two timed steps
+    val fill = remember(step) { mutableFloatStateOf(0f) }
+    var paused by remember(step) { mutableStateOf(false) }
+    val spoken = remember { screenReaderOn(context) }
+    // with TalkBack or animations off the building beat does not hold Continue: it starts done
+    var beatDone by remember(step) { mutableStateOf(still || spoken) }
     val cur = Money.symbol(Onboarding.countryDefaults[d.country]?.first)
     val firstName = d.name.trim().split(" ").first()
     val isBeat = step == Step.meet || step == Step.mapped
@@ -151,26 +152,27 @@ fun OnboardingScreen(app: JadeApp, onImport: () -> Unit, onDemo: () -> Unit) {
     BackHandler(step != Step.welcome) { if (canBack) back() }   // past the profile write there is no way back, and leaving here would lose the setup trace
     // A beat plays like a recap card: the bar fills, then the next card. Animations off: no timer, the tap moves on.
     LaunchedEffect(step) {
-        fill.snapTo(0f); failed = false
-        if (isBeat) {
-            if (still) fill.snapTo(1f) else { fill.animateTo(1f, tween(BEAT_MS, easing = LinearEasing)); advance() }
-        }
+        failed = false
     }
+    // the beats wait for a tap with animations off or TalkBack on; building's lines always play
+    val timed = (isBeat && !still && !spoken) || (step == Step.building && !beatDone)
+    StoryTimer(fill, if (step == Step.building) StoryPace.BUILD else StoryPace.BEAT, timed && !paused) { if (isBeat) advance() else beatDone = true }
     Box(Modifier.fillMaxSize().background(tint.copy(alpha = 0.13f))) {
         Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 12.dp)) {
             if (step != Step.welcome) {
                 val shown = Step.entries.size - 1
                 val stepLabel = stringResource(R.string.ob_step, step.ordinal, shown)
-                Row(Modifier.fillMaxWidth().height(40.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (canBack) Text("‹", style = jade(26f, FontWeight.SemiBold), color = c.ink, modifier = Modifier.clickable { back() }.padding(horizontal = 6.dp))
                     Row(Modifier.weight(1f).semantics { contentDescription = stepLabel }, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         for (k in 1..shown) {
-                            val part = if (k < step.ordinal) 1f else if (k == step.ordinal) (if (isBeat) fill.value else 1f) else 0f
+                            val part = if (k < step.ordinal) 1f else if (k == step.ordinal) (if (timed) fill.floatValue else 1f) else 0f
                             Box(Modifier.weight(1f).height(3.dp).clip(CircleShape).background(c.ink.copy(alpha = 0.15f))) {
                                 Box(Modifier.fillMaxWidth(part).height(3.dp).background(c.ink))
                             }
                         }
                     }
+                    if (timed) StoryPauseButton(paused) { paused = !paused }
                 }
             }
             AnimatedContent(step, Modifier.weight(1f).fillMaxWidth(), transitionSpec = {
@@ -222,7 +224,7 @@ fun OnboardingScreen(app: JadeApp, onImport: () -> Unit, onDemo: () -> Unit) {
                             RingButton(stringResource(R.string.ob_fixed_add), icon = androidx.compose.material.icons.Icons.Filled.Add) { fixedRows.add("" to "") }
                             if (d.income > 0) Column(Modifier.padding(top = 8.dp)) {
                                 val cc = Onboarding.cycleBudget(d)
-                                Text(stringResource(R.string.ob_look_title), style = jade(13f, FontWeight.SemiBold), color = c.ink3)
+                                Text(stringResource(R.string.ob_full_cycle), style = jade(13f, FontWeight.SemiBold), color = c.ink3)
                                 Big(cur + Money.num(cc), 44, if (cc > 0) c.positive else c.negative)
                                 Text(if (d.preset.invest > 0) stringResource(R.string.ob_after_save, cur, Money.num(d.preset.invest)) else stringResource(R.string.ob_after_fixed), style = jade(14f), color = c.ink2)
                             }
@@ -260,16 +262,10 @@ fun OnboardingScreen(app: JadeApp, onImport: () -> Unit, onDemo: () -> Unit) {
                             for (m in Modules.all) Choice(m.label, m.id in on, m.description) { d = d.copy(modules = Onboarding.toggling(m.id, d)) }
                         }
                         Step.building -> {
-                            val grow = remember { Animatable(0f) }
-                            var beat by remember { mutableStateOf(0) }
-                            // three true lines, 1.5 s apart (0.45 s with animations off), then the button
-                            LaunchedEffect(Unit) {
-                                beatDone = false
-                                val gap = if (still) 450L else 1500L
-                                launch { grow.animateTo(1f, tween(if (still) 0 else 4500)) }
-                                for (i in 1..3) { delay(gap); if (i < 3) beat = i else beatDone = true }
-                            }
-                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { MoneyTree(grow.value.toDouble(), 190.dp) }
+                            // three true lines, then the button; sliding out, it stays finished rather than following the next step's clock
+                            val played = if (step == s && timed) fill.floatValue else 1f
+                            val beat = (played * 3).toInt().coerceAtMost(2)
+                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { MoneyTree(if (still) 1.0 else played.toDouble(), 190.dp) }
                             Text(stringResource(listOf(R.string.ob_build_1, R.string.ob_build_2, R.string.ob_build_3)[beat]), style = jade(24f, FontWeight.SemiBold), color = c.ink, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                             Text(stringResource(R.string.ob_build_note), style = jade(15f), color = c.ink3, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                         }
@@ -282,9 +278,10 @@ fun OnboardingScreen(app: JadeApp, onImport: () -> Unit, onDemo: () -> Unit) {
                                 val budget = jade.core.Budget.of(p).sharing(b)
                                 val left = max(b.end.serial - today.serial + 1, 1)
                                 Big(cur + Money.num(max(0.0, budget.viewBudget)), 72)
-                                Text(stringResource(R.string.ob_look_title), style = jade(22f, FontWeight.Medium), color = c.ink)
+                                Text(stringResource(if (b.share < 1) R.string.ob_look_first else R.string.ob_look_title), style = jade(22f, FontWeight.Medium), color = c.ink)
                                 Lede(stringResource(R.string.ob_look_day, cur + Money.num(max(0.0, budget.viewBudget) / left), left))
-                                if (b.share < 1) Lede(stringResource(R.string.ob_look_short, cur + Money.num(jade.core.Budget.of(p).viewBudget)))
+                                // D-engineering-5 #10: which figure is the short first cycle, which a full one
+                                if (b.share < 1) Lede(stringResource(R.string.ob_look_short, left, cur + Money.num(max(0.0, budget.viewBudget)), cur + Money.num(jade.core.Budget.of(p).viewBudget)))
                                 if (d.preset.invest > 0) Text(stringResource(R.string.ob_look_year, cur, Money.num(d.preset.invest), cur, Money.num(d.preset.invest * 12)), style = jade(15f, FontWeight.Medium), color = c.positive)
                             } else Lede(stringResource(R.string.ob_look_none))
                             Lede(stringResource(R.string.ob_look_honest))
@@ -302,7 +299,7 @@ fun OnboardingScreen(app: JadeApp, onImport: () -> Unit, onDemo: () -> Unit) {
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                val filled = when (step) { Step.goal -> d.goals.isNotEmpty(); Step.stability -> d.stability != null; Step.building -> beatDone; else -> true }
+                val filled = when (step) { Step.goal -> d.goals.isNotEmpty(); Step.stability -> d.stability != null; Step.building -> beatDone || paused; else -> true }
                 if (isBeat) TextButton({ advance() }, Modifier.fillMaxWidth().height(54.dp)) { Text(stringResource(R.string.ob_tap_on), style = jade(14f), color = c.ink3) }
                 else PrimaryButton(stringResource(when (step) { Step.welcome -> R.string.ob_start; Step.connect -> R.string.ob_later; Step.building -> R.string.ob_see; Step.nudges -> R.string.ob_nudge_on; else -> R.string.ob_next }), enabled = filled, onClick = {
                     sync()

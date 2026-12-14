@@ -206,8 +206,10 @@ class InsightsVectorTest {
             val p = JsonObject(s["profile"]!!.jsonObject + ("id" to JsonPrimitive("p")))
             val db = store("profiles" to JsonArray(listOf(p)), "transactions" to s["tx"], "incomes" to s["inc"], "debts" to s["debts"])
             val today = CalendarDay.ofIso(s["today"]!!.s!!)!!
-            val want = s["expect"]!!.jsonObject["insights"]!!.jsonArray
-            val got = Insights.generate(db, today)
+            val all0 = s["expect"]!!.jsonObject["insights"]!!.jsonArray
+            // package B: no straight pace line while the usual-pace card speaks; the freed fifth slot may fill
+            val want = if (NativeWording.usualPace(db, today)) all0.filter { !it.jsonObject["title"]!!.s!!.startsWith("ins.pace.") } else all0
+            val got = Insights.generate(db, today).let { if (want.size < all0.size) it.take(want.size) else it }
             assertEquals("$name: ${got.map { it.title }}", want.size, got.size)
             got.zip(want).forEach { (g, wr) ->
                 val w = wr.jsonObject
@@ -256,7 +258,9 @@ class InsightsVectorTest {
             val wr = e["rec"]!!.jsonObject
             assertEquals(name, wr["ts"]!!.jsonPrimitive.double, now, 0.0); assertEquals(name, wr["cap"]!!.jsonPrimitive.double, ask.cap, 0.0)
             assertEquals(name, wr["cycle_start"]!!.s, CycleBounds.offset(0, db.cycleRule, today).start.iso)
-            val after = e["after"]!!.jsonArray; val got = Insights.generate(db, today, treat = treat)
+            val after0 = e["after"]!!.jsonArray
+            val after = if (NativeWording.usualPace(db, today)) after0.filter { !it.jsonObject["title"]!!.s!!.startsWith("ins.pace.") } else after0
+            val got = Insights.generate(db, today, treat = treat).let { if (after.size < after0.size) it.take(after.size) else it }
             assertEquals(name, after.size, got.size)
             got.zip(after).forEach { (g, w) -> val o = w.jsonObject
                 assertEquals(name, english(o["title"]!!.s!!), g.title)

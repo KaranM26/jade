@@ -98,7 +98,8 @@ object BankRail {
     }
 
     /** A connect that left for the bank. Saved, so a return that relaunches the app can still finalize, and so a URL nobody asked for never reaches `finalize`. */
-    data class PendingConnect(val bankName: String, val startedAtMs: Long)
+    /** `renewing`: the consent session a Reconnect replaces; null for a new bank. */
+    data class PendingConnect(val bankName: String, val startedAtMs: Long, val renewing: String? = null)
     const val PENDING_WINDOW_MS = 30 * 60 * 1000L
 
     fun accepts(url: String, pending: PendingConnect?, nowMs: Long): Boolean {
@@ -133,6 +134,9 @@ object BankRail {
         val s = from.firstOrNull { it.id == removing }?.sessionId ?: return null
         return if (from.any { it.id != removing && it.sessionId == s }) null else s
     }
+
+    /** The server refused `connect` because the plan's bank cap is full. */
+    fun isCapDenial(e: Throwable): Boolean = e is CloudError.Gate && (e.denial.reason == "limit" || e.denial.feature == "bank_cap")
 
     /** One sentence for a failure. A gate is never an error, and never a price: the paywall is not built natively. */
     fun message(e: Throwable, app: String): String = when (e) {

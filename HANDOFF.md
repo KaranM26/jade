@@ -2,6 +2,14 @@
 
 _Last updated: 2026-12-14._
 
+> **▶ 2026-12-14 (midday): COMMITTED 2571e22** (iOS D-24..28 + company/docs/product/ask-finly; Android Package A/B files and `delete-account` left uncommitted).
+> - **Built after the commit, uncommitted, on Karan's phone:**
+>   - D-security-15: merchant-dict + iOS Crowd list. **Karan must redeploy `merchant-dict`.**
+>   - Recap tree coins from money moved to own accounts.
+> - D-founder-29: Refund + Paid back merged into one "Money back" choice (storage unchanged; a person is still stored as repaid so the name stays masked).
+> - 633/633 tests; oracle v2 10/10.
+> - Karan's ten answers are in decisions.md.
+
 > **▶ 2026-12-14 (late morning): SECONDARY SCREENS ON THE LEDGER (D-founder-28, Design's rule), iOS, UNCOMMITTED, ON KARAN'S PHONE.**
 > - **Pace:** everyday vs the usual by now.
 > - **Alert:** left over < €0 (or < savings goal), quiet before pay.

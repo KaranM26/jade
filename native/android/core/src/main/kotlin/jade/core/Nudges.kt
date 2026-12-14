@@ -40,7 +40,7 @@ object Nudges {
     }
 
     data class Input(
-        val now: Instant, val zone: ZoneId, val demo: Boolean = false, val rule: CycleRule, val viewBudget: Double, val perWeek: Double?, val days: CycleDays?,
+        val now: Instant, val zone: ZoneId, val demo: Boolean = false, val rule: CycleRule, val viewBudget: Double, val days: CycleDays?,
         val spent: Double, val transactionCount: Int, val setupDeferred: String?, val banks: List<BankConnection>, val upcoming: List<Upcoming>, val currency: String, val appName: String,
     )
 
@@ -83,12 +83,11 @@ object Nudges {
                         L10n.tr("{0} access runs out on {1}. Renewing takes about a minute.", soonest.bankName ?: L10n.tr("Bank"), Insights.fmtDate(soonest.validUntil!!)))
                 }
             }
-            "cycle_start" -> (1..2).map { k -> Item("cycle_start_$k", at(future(k).start, 9), L10n.tr("New cycle started"), L10n.tr("You’ve got about {0} to work with this cycle.", amt(max(0.0, i.viewBudget)))) }
+            "cycle_start" -> (1..2).map { k -> Item("cycle_start_$k", at(future(k).start, 9), L10n.tr("New cycle started"), L10n.tr("A new cycle started. See what’s safe to spend.")) }
             "weekly" -> {
-                val perWeek = max(0.0, i.perWeek ?: 0.0)
                 val dow = n.dayOfWeek.value % 7   // JS getDay: 0 is Sunday
                 val monday = today.serial + (if ((8 - dow) % 7 == 0) 7 else (8 - dow) % 7)
-                (0 until 4).map { k -> Item("weekly_$k", at(CalendarDay.ofSerial(monday + 7 * k), 9), L10n.tr("This week’s spending"), L10n.tr("{0} safe to spend this week.", amt(perWeek))) }
+                (0 until 4).map { k -> Item("weekly_$k", at(CalendarDay.ofSerial(monday + 7 * k), 9), L10n.tr("This week’s spending"), L10n.tr("See what’s safe to spend this week.")) }
             }
             "harvest" -> (0..1).map { k -> Item("harvest_$k", at(future(k).end, 19), L10n.tr("Your cycle just closed"), L10n.tr("Open {0} to see how you did — and harvest your tree.", i.appName)) }
             // Only while projected to overspend. Rescheduled on every open, so it fires only once the user has gone quiet WHILE tight.
@@ -100,7 +99,8 @@ object Nudges {
                 if (remaining >= 0 && proj <= i.viewBudget) return emptyList()
                 var t = at(CalendarDay.ofSerial(today.serial + 1), 18)
                 if (t <= now) t = now + 3_600_000
-                val body = if (remaining < 0) L10n.tr("You’re {0} over with {1} days left — ease off where you can.", amt(abs(remaining)), d.left) else L10n.tr("{0} left for {1} days — you’re close to the edge.", amt(max(0.0, remaining)), d.left)
+                // no amount or day count: it fires a day after it is worked out (D-engineering-5 #2)
+                val body = if (remaining < 0) L10n.tr("You’re over budget this cycle — ease off where you can.") else L10n.tr("You’re close to the edge this cycle. See what’s left.")
                 listOf(Item("edge", t, L10n.tr("Watch your pace"), body))
             }
             // A planned expense: a heads-up two days before at 09:00, within three weeks.

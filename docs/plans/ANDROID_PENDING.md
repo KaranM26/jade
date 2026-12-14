@@ -26,11 +26,13 @@ No Android work until Karan lifts the hold. Every iOS decision or change that An
 | 2026-12-14 | D-founder-24 | **Ask Jade per-category hints** (never ported), and the AI context on the ledger. | `AskContext.swift` hints + `build` |
 | 2026-12-14 | — | **Ask passes the literal "Jade"**: read the app name setting instead. | Brand.name pattern |
 | 2026-12-14 | D-founder-28 | **Secondary screens on the ledger:** pace = everyday vs the usual by now (no line without history); alert = `Ledger.isShort`, quiet before pay; Insights left over / short lines, no caution mode, no even-pace line; Treat surplus = projected left over; Recap = month statement (`CycleRecord.moneyIn/bills/everyday`); Plan from left over − planned − savings; History, widget and the Ask opener compare with money in. | `Insights.swift`, `Nudges.swift`, `Recap.swift`, `Plan.swift`, `AskActions.swift` (empty state), `LedgerSecondaryTests` |
+| 2026-12-14 | D-security-15 | **Shared merchant list:** `contributable` withholds only other, cash, household, bills, health, housing, debt_repayments, credit_card (utilities, phone_internet, insurance, fun, transport now shared). | `Crowd.swift`, `DebtsCrowdTests.sharedKeysMatchTheServer` |
+| 2026-12-14 | Karan (tree) | **Recap harvest from money moved to own accounts:** `CycleRecord.movedToSavings` (moved out, card bills excluded, minus moved back); coins per €50. | `Recap.swift` close + harvest |
+| 2026-12-14 | D-founder-29 | **Money back:** Refund and Paid back are one choice. The pickers use `CreditKind.choices` (Income, Money back, Own transfer, Loan); storage still writes refund for a known shop and repaid for anyone else, so names stay masked. The category is the shop's, else the payment the money was paid back for. | `Credits.swift` (label, choices, asChoice, category, settingCreditKind), `Categorize` sentence |
 | 2026-12-13 | D-founder-19/20 | **Voice input for Ask** and the Ask-box keyboard-suggestion fix. | `JadeUI/VoiceInput.swift`, `AskSheet` |
 
 ## Pending for Android only after Karan decides on iOS
 
 Add these as each one is decided and built on iOS:
 - **Credit card** under Bills or Everyday.
-- **Shared merchant list** new keys (D-security-15): Android must port the client exclusion list with the server change.
 - **Card-bill UI** from Flow 15 (card statement door, "which card", the bill-row note).

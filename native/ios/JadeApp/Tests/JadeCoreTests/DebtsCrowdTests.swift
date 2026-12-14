@@ -101,6 +101,15 @@ struct DebtsCrowdTests {
         #expect(try d.settingSharesMerchants(false).contributable(items).isEmpty)
     }
 
+    @Test("D-security-15: the phone shares exactly the keys merchant-dict accepts")
+    func sharedKeysMatchTheServer() throws {
+        let d = try Self.db(tx: #"{"id":"x","date":"2026-10-12","merchant":"X","amount":1,"category":"other"}"#, inc: #"{"id":"i","date":"2026-10-01","amount":1,"label":"A"}"#, profile: "")
+        let shared = Set(d.contributable(Categories.builtIn.map { (key: "shop \($0)", category: $0) }).map(\.category))
+        #expect(shared == ["eating_out", "groceries", "subscriptions", "shopping", "travel", "fitness", "gifting",
+                           "utilities", "phone_internet", "insurance", "fun", "transport"])
+        #expect(d.contributable([(key: "lotto", category: "gambling"), (key: "steam", category: "gaming")]).isEmpty)
+    }
+
     // MARK: C3 order
 
     struct FakeLocal: LocalCategorizer {

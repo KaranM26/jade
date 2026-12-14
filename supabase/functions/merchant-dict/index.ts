@@ -28,10 +28,13 @@ const corsHeaders = {
 const json = (payload: unknown, status = 200) =>
   new Response(JSON.stringify(payload), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
-// base categories only - custom categories are personal and never shared
+// base categories only - custom categories are personal and never shared.
+// D-security-15 (2026-12-14): + utilities, phone_internet, insurance, fun, transport (business payees);
+// gambling and gaming are no longer accepted. Housing, debt_repayments, credit_card, health, household,
+// cash and "bills" stay out: those payees are often people, or the category itself is sensitive.
 const CATEGORIES = new Set([
   "eating_out", "groceries", "subscriptions", "shopping", "travel",
-  "fitness", "gambling", "gaming", "gifting",
+  "fitness", "gifting", "utilities", "phone_internet", "insurance", "fun", "transport",
 ]);
 
 // words that suggest a transfer, salary, or personal payment rather than a business.

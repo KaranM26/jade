@@ -127,7 +127,7 @@ fun OverviewScreen(app: JadeApp, db: JadeDB, onImport: () -> Unit, onSeeAll: () 
         } else {
             // The slot above the hero holds exactly one occupant: consent before staleness, because a lapsed consent is why the data went stale.
             val consent = model.consent
-            if (consent != null) ConsentBanner(consent, if (app.isDemo) null else ({ app.bank?.begin() })) else if (model.freshness.state == Freshness.State.stale) StaleBanner(model.freshness, today, onImport)
+            if (consent != null) ConsentBanner(consent, if (app.isDemo || !consent.offersReconnect) null else ({ app.bank?.begin(consent) })) else if (model.freshness.state == Freshness.State.stale) StaleBanner(model.freshness, today, onImport)
             val proposal = model.reconcile
             if (consent == null && model.freshness.state != Freshness.State.stale) {
                 if (proposal != null) ReconcileCard(proposal, model.currency, today,
@@ -224,7 +224,7 @@ private fun ConsentBanner(k: Consent, onRenew: (() -> Unit)?) {
     Column(Modifier.fillMaxWidth().background(tint.copy(alpha = 0.10f), shape).border(1.dp, tint.copy(alpha = 0.35f), shape).padding(14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(if (k.state == Consent.State.expired) stringResource(R.string.consent_gone, bank) else stringResource(R.string.consent_soon, bank, k.date), style = jade(13.5f, FontWeight.SemiBold), color = c.ink)
         Text(when {
-            k.state == Consent.State.expired -> stringResource(R.string.consent_gone_body, stringResource(R.string.app_name), k.date)
+            k.state == Consent.State.expired -> stringResource(R.string.consent_gone_body, stringResource(R.string.app_name), k.date) + if (onRenew != null) " " + stringResource(R.string.consent_reconnect_hint) else ""
             k.days == 1 -> stringResource(R.string.consent_day)
             else -> stringResource(R.string.consent_days, k.days)
         }, style = jade(12.5f), color = c.ink2)

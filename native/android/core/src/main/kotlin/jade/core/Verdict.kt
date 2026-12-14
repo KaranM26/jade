@@ -51,8 +51,11 @@ data class Freshness(val state: State, val since: String?, val source: Source?, 
             val newest = transactions.maxOf { it.date }
             val txAge = CalendarDay.ofIso(newest)?.let { wholeDays(Instant.ofEpochSecond(it.serial * 86_400L), now) }
             // A connection that has NEVER synced is stale: no sync date is not evidence of a recent one.
-            if (everBank && (syncAge == null || syncAge > BANK_STALE_DAYS)) {
-                return Freshness(State.stale, oldest?.lastSynced?.take(10), Source.bank, oldest?.bankName)
+            // ...and that holds beside a bank that did sync (X8, 2026-11-24): the never-synced one names the banner
+            val never = banks.firstOrNull { it.lastSynced.isNullOrEmpty() }
+            if (everBank && (never != null || syncAge == null || syncAge > BANK_STALE_DAYS)) {
+                val byNever = never != null && syncAge != null && syncAge <= BANK_STALE_DAYS   // only the never-synced bank makes it stale
+                return Freshness(State.stale, if (byNever) null else oldest?.lastSynced?.take(10), Source.bank, if (byNever) never?.bankName else oldest?.bankName)
             }
             if (!everBank && txAge != null && txAge > FILE_STALE_DAYS) return Freshness(State.stale, newest, Source.file, null)
             return Freshness(State.fresh, newest.ifEmpty { null }, if (everBank) Source.bank else Source.file, oldest?.bankName)
@@ -95,11 +98,17 @@ object Lapse {
 }
 
 /** Bank consent runs out 90 days at a time. The EARLIEST expiry wins and names its own bank. */
-data class Consent(val state: State, val bank: String?, val date: String, val days: Int) {
+data class Consent(val state: State, val bank: String?, val date: String, val days: Int,
+                   /** The consent session being renewed, and its bank's country: what Reconnect needs (Security, 2026-11-24). */
+                   val sessionId: String? = null, val country: String? = null) {
     enum class State { warning, expired }
+
+    /** Reconnect only in the last week or once it has run out: the old session still fills a cap slot (Security's rule). */
+    val offersReconnect: Boolean get() = (state == State.expired || days <= RECONNECT_WITHIN_DAYS) && bank != null
 
     companion object {
         const val WARN_WITHIN_DAYS = 14
+        const val RECONNECT_WITHIN_DAYS = 7
 
         fun evaluate(banks: List<BankConnection>, now: Instant): Consent? {
             val soonest = banks.filter { !it.validUntil.isNullOrEmpty() }.minByOrNull { it.validUntil!! } ?: return null
@@ -108,9 +117,9 @@ data class Consent(val state: State, val bank: String?, val date: String, val da
             // `Math.round`: a half goes UP, not away from zero.
             val days = floor((at.toEpochMilli() - now.toEpochMilli()) / 86_400_000.0 + 0.5).toInt()
             val date = until.take(10)
-            if (days < 0) return Consent(State.expired, soonest.bankName, date, days)
+            if (days < 0) return Consent(State.expired, soonest.bankName, date, days, soonest.sessionId, soonest.bankCountry)
             if (days > WARN_WITHIN_DAYS) return null
-            return Consent(State.warning, soonest.bankName, date, days)
+            return Consent(State.warning, soonest.bankName, date, days, soonest.sessionId, soonest.bankCountry)
         }
     }
 }

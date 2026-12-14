@@ -72,8 +72,10 @@ object Cycle {
             spent += t
         }
         if (budget.chartsIncludeFixed && budget.fixed > 0) {
-            by[Categories.FIXED_COSTS] = cents(budget.fixed)
-            spent += budget.fixed   // unrounded, then rounded once: matches the JS
+            // a short first cycle carries only its share of the fixed costs, as the budget does (X6, 2026-11-24)
+            val fixed = budget.fixed * bounds.share
+            by[Categories.FIXED_COSTS] = cents(fixed)
+            spent += fixed   // unrounded, then rounded once: matches the JS
         }
         val inc = cents(income.filter { it.excluded != true && bounds.contains(it.date) }.fold(0.0) { a, r -> a + r.amount })
         return CycleTotals(cents(spent), by, inc)

@@ -33,14 +33,14 @@ class NudgesTest {
         val banks = s["banks"]?.jsonArray.orEmpty().map { b -> BankConnection(bankName = (b.jsonObject["bank_name"] as? JsonPrimitive)?.contentOrNull, validUntil = (b.jsonObject["valid_until"] as? JsonPrimitive)?.contentOrNull) }
         val up = s["upcoming"]?.jsonArray.orEmpty().map { u -> val o = u.jsonObject; Upcoming(o["id"]!!.jsonPrimitive.content, o["kind"]!!.jsonPrimitive.content, o["label"]!!.jsonPrimitive.content, o["amount"]!!.jsonPrimitive.double, o["date"]!!.jsonPrimitive.content, "") }
         val i = Nudges.Input(Instant.ofEpochMilli(s["now"]!!.jsonPrimitive.double.toLong()), vienna, (s["demo"] as? JsonPrimitive)?.boolean ?: false, CycleRule(s["cycleDay"]!!.jsonPrimitive.int),
-            s["viewBudget"]!!.jsonPrimitive.double, (s["perWeek"] as? JsonPrimitive)?.doubleOrNull, days, s["spent"]!!.jsonPrimitive.double, s["txCount"]!!.jsonPrimitive.int, (s["deferred"] as? JsonPrimitive)?.contentOrNull, banks, up, "€", "Jade")
+            s["viewBudget"]!!.jsonPrimitive.double, days, s["spent"]!!.jsonPrimitive.double, s["txCount"]!!.jsonPrimitive.int, (s["deferred"] as? JsonPrimitive)?.contentOrNull, banks, up, "€", "Jade")
         return Nudges.schedule(i, { rules[it] ?: true }, (s["quiet"] as? JsonObject)?.let(::quiet) ?: Nudges.Quiet())
     }
 
     @Test fun everyScenarioSchedulesWhatTheRealJsDoes() {
         for (sc in json["scenarios"]!!.jsonArray) {
             val o = sc.jsonObject; val s = o["input"]!!.jsonObject; val name = o["name"]!!.jsonPrimitive.content
-            var want = o["scheduled"]!!.jsonArray.map { val w = it.jsonObject; Triple(w["at"]!!.jsonPrimitive.double.toLong(), w["title"]!!.jsonPrimitive.content, w["body"]!!.jsonPrimitive.content) }
+            var want = o["scheduled"]!!.jsonArray.map { val w = it.jsonObject; Triple(w["at"]!!.jsonPrimitive.double.toLong(), w["title"]!!.jsonPrimitive.content, NativeWording.nudge(w["body"]!!.jsonPrimitive.content)) }
             // the web's fixed 7×24h step lands at 10:00 after the spring change; native keeps 09:00
             if ((s["nativeFix"] as? JsonPrimitive)?.contentOrNull == "weekly-dst") want = want.map { w ->
                 if (w.second != "This week’s spending") w else w.copy(first = Instant.ofEpochMilli(w.first).atZone(vienna).withHour(9).toInstant().toEpochMilli()) }.sortedBy { it.first }

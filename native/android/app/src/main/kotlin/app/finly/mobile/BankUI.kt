@@ -49,6 +49,7 @@ import jade.core.BankListing
 import jade.core.BankRail
 import jade.core.BankSync
 import jade.core.CalendarDay
+import jade.core.Consent
 import jade.core.JadeDB
 import jade.core.SupabaseConfig
 import jade.core.Savings
@@ -92,10 +93,16 @@ class BankModel(private val app: JadeApp, private val context: Context, private 
 
     val connections: List<BankConnection> get() = app.db?.bankConnections.orEmpty()
 
-    fun begin() { note = null; open = true; step = if (BankRail.needsTrustScreen(connections)) Step.Trust else afterTrust() }
+    /** The consent a Reconnect is renewing (the banner's), or null for a new bank: while set, Pick goes straight to that bank. */
+    var renewing by mutableStateOf<Consent?>(null)
+
+    fun begin(renewing: Consent? = null) { this.renewing = renewing; note = null; open = true; step = if (BankRail.needsTrustScreen(connections)) Step.Trust else afterTrust() }
+
+    /** Reconnect: a fresh consent for the SAME bank; the old connection is untouched unless the new one is approved (Security, 2026-11-24). */
+    fun renew() { val r = renewing; val name = r?.bank; if (r == null || name == null) { renewing = null; return }; connect(name, r.country ?: country, r.sessionId) }
     fun afterTrust(): Step = if (app.signedIn) Step.Pick else Step.SignIn
     fun close() { if (step is Step.Working && (step as Step.Working).waiting) savePending(null); open = false }
-    fun cancelWaiting() { savePending(null); step = Step.Pick }
+    fun cancelWaiting() { savePending(null); renewing = null; step = Step.Pick }
 
     suspend fun loadBanks() {
         loadingBanks = true; listError = null
@@ -104,13 +111,23 @@ class BankModel(private val app: JadeApp, private val context: Context, private 
         loadingBanks = false
     }
 
-    fun connect(bank: BankListing) = scope.launch {
-        step = Step.Working(context.getString(R.string.bk_opening, bank.name))
+    fun connect(bank: BankListing) { renewing = null; connect(bank.name, country, null) }
+
+    private fun connect(name: String, country: String, old: String?) = scope.launch {
+        step = Step.Working(context.getString(R.string.bk_opening, name))
         try {
-            val url = withContext(Dispatchers.IO) { api.connect(bank.name, country, config.bankCallbackUrl) }
-            savePending(BankRail.PendingConnect(bank.name, System.currentTimeMillis()))
+            val url = withContext(Dispatchers.IO) {
+                try { api.connect(name, country, config.bankCallbackUrl) }
+                catch (e: Exception) {
+                    // the old session still fills a cap slot: free THAT one only, only now the cap has refused, and try once more
+                    if (old == null || !BankRail.isCapDenial(e)) throw e
+                    try { api.forgetSession(old) } catch (_: Exception) {}
+                    api.connect(name, country, config.bankCallbackUrl)
+                }
+            }
+            savePending(BankRail.PendingConnect(name, System.currentTimeMillis(), old))
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            step = Step.Working(context.getString(R.string.bk_waiting, bank.name), waiting = true)
+            step = Step.Working(context.getString(R.string.bk_waiting, name), waiting = true)
         } catch (e: Exception) {
             savePending(null); step = Step.Failed(BankRail.message(e, appName))
         }
@@ -123,20 +140,22 @@ class BankModel(private val app: JadeApp, private val context: Context, private 
         savePending(null); open = true
         val bank = pending!!.bankName
         when (val c = BankRail.parse(url)) {
-            is BankRail.Callback.Code -> scope.launch { finalize(c.code, bank) }
+            is BankRail.Callback.Code -> scope.launch { finalize(c.code, bank, pending.renewing) }
             is BankRail.Callback.Denied -> step = Step.Failed(context.getString(R.string.bk_denied, bank) + (c.why?.let { " ($it)" } ?: "") + " " + context.getString(R.string.bk_nothing))
             BankRail.Callback.Invalid -> {}
         }
     }
 
-    private suspend fun finalize(code: String, bank: String) {
+    private suspend fun finalize(code: String, bank: String, old: String? = null) {
         step = Step.Working(context.getString(R.string.bk_getting, bank))
         try {
             val accounts = withContext(Dispatchers.IO) { api.finalize(code) }
             if (accounts.isEmpty()) { step = Step.Failed(context.getString(R.string.bk_no_accounts)); return }
             val db = app.db ?: return
-            val next = db.upserting(accounts, app.cloud.currentSession()?.userID)
-            app.commit(next)
+            val next = db.upserting(accounts, app.cloud.currentSession()?.userID, renewing = old)
+            app.commit(next); renewing = null
+            // the renewed session's last account moved to the new one: free its cap slot so the ledger is exact (idempotent)
+            if (old != null && next.bankConnections.none { it.sessionId == old }) try { withContext(Dispatchers.IO) { api.forgetSession(old) } } catch (_: Exception) {}
             val ids = next.bankConnections.filter { c -> accounts.any { it.accountUid == c.accountUid } }.mapNotNull { it.id }
             step = Step.Working(context.getString(R.string.bk_importing, bank))
             val o = runSync(ids)
@@ -195,10 +214,10 @@ class BankModel(private val app: JadeApp, private val context: Context, private 
 
     private fun loadPending(): BankRail.PendingConnect? {
         val name = prefs.getString("name", null) ?: return null
-        return BankRail.PendingConnect(name, prefs.getLong("at", 0))
+        return BankRail.PendingConnect(name, prefs.getLong("at", 0), prefs.getString("renewing", null))
     }
-    /** The bank's name and a time, nothing personal, so plain preferences. */
-    internal fun savePending(p: BankRail.PendingConnect?) = prefs.edit(commit = true) { if (p == null) clear() else { putString("name", p.bankName); putLong("at", p.startedAtMs) } }
+    /** The bank's name, a time and the old session id, nothing personal, so plain preferences. */
+    internal fun savePending(p: BankRail.PendingConnect?) = prefs.edit(commit = true) { if (p == null) clear() else { putString("name", p.bankName); putLong("at", p.startedAtMs); if (p.renewing != null) putString("renewing", p.renewing) else remove("renewing") } }
 }
 
 /** Flow 02, as one screen: trust (first bank only), sign in if needed, pick the bank, the bank's own pages, back here to finalize and import. */
@@ -215,7 +234,10 @@ fun ConnectBankFlow(app: JadeApp, m: BankModel, onImport: () -> Unit) {
             when (val s = m.step) {
                 BankModel.Step.Trust -> TrustStep(m, onImport)
                 BankModel.Step.SignIn -> SignInStep(app, m)
-                BankModel.Step.Pick -> PickStep(m)
+                BankModel.Step.Pick -> if (m.renewing != null) Centered {
+                    CircularProgressIndicator(color = c.accent)
+                    LaunchedEffect(m.renewing) { m.renew() }
+                } else PickStep(m)
                 is BankModel.Step.Working -> Centered {
                     CircularProgressIndicator(color = c.accent)
                     Text(s.text, style = jade(14f), color = c.ink2, textAlign = TextAlign.Center)

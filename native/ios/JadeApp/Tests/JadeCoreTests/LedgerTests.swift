@@ -244,5 +244,20 @@ struct LedgerSecondaryTests {
         #expect(r.verdict == "under" && r.moneyIn == 2000 && r.bills == 900 && r.everyday == 880)
         let card = Recap.cards(for: r, history: [r], transactions: db.transactions, currency: "€").first!
         #expect(card.line == "€220 left over." && card.sub.hasPrefix("In €2") && card.sub.hasSuffix("000, bills €900, everyday €880."))
+        #expect(r.movedToSavings == 0 && Recap.harvest(for: r, currency: "€") == nil)   // left over alone grows nothing
+    }
+
+    @Test func theTreeGrowsWithMoneyMovedToYourOwnAccounts() throws {
+        let rows: [[String: Any]] = [Self.t("r", "2026-10-01", 900, "housing"), Self.t("a", "2026-10-03", 300, "groceries"),
+                                     Self.t("b", "2026-10-09", 300, "eating_out"), Self.t("c", "2026-10-20", 80, "shopping"),
+                                     ["id": "s", "date": "2026-10-02", "merchant": "Sparkonto", "amount": 250, "category": "other", "excluded": true],
+                                     ["id": "k", "date": "2026-10-15", "merchant": "Kreditkartenabrechnung", "amount": 400, "category": "credit_card", "excluded": true]]
+        let db = try Self.db(rows, inc: [["id": "p", "date": "2026-10-01", "label": "Gehalt", "amount": 2000],
+                                         ["id": "m", "date": "2026-10-20", "label": "Sparkonto", "amount": 50, "excluded": true]])
+        let bounds = CycleBounds.offset(1, cycleDay: 1, today: CalendarDay(iso: "2026-11-05")!)
+        let r = try #require(Recap.close(bounds, transactions: db.transactions, income: db.incomes, budget: Budget(profile: db.profile!),
+                                         categoryKeys: db.categoryKeys, now: Date()))
+        #expect(r.movedToSavings == 200)   // 250 out − 50 back; the covered card bill is not savings
+        #expect(Recap.harvest(for: r, currency: "€") == .init(coins: 4, line: "€200 moved to your own accounts."))
     }
 }

@@ -31,6 +31,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import jade.core.TreeLayout
+import jade.core.SavingsTree
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -109,5 +115,24 @@ private fun DrawScope.leaf(l: TreeLayout.Leaf, sc: Float) = translate(l.dx.toFlo
             drawPath(path { moveTo(-rx * 0.7f, ry * 0.2f); quadraticTo(0f, ry, rx * 0.7f, ry * 0.2f); close() }, Color(8 / 255f, 40 / 255f, 26 / 255f, 0.18f))
             drawOval(Color.White.copy(alpha = 0.24f), Offset(-rx * 0.58f, -ry * 0.7f), Size(rx * 0.6f, ry * 0.6f))
         }
+    }
+}
+
+/**
+ * The Savings tree (journey `watch-my-safety-net-grow`, 2026-11-07): the login tree grown as far as the safety net is
+ * full (`SavingsTree.growth`), dressed for the season, on the season's warm paper in both themes. [from] grows it from
+ * last visit's health to today's, once — wrap in `key()` to replay. Still when animations are off. Port of SavingsTreeView.
+ * The potted [MoneyTree] above stays for onboarding only.
+ */
+@Composable
+fun SavingsTreeArt(h: Double, modifier: Modifier = Modifier, from: Double? = null, height: Dp = 200.dp) {
+    val ctx = LocalContext.current
+    val still = remember { Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
+    val scene = remember { LoginScenery.now }
+    var t by remember { mutableFloatStateOf(0f) }
+    if (!still) LaunchedEffect(Unit) { val born = withFrameMillis { it }; while (true) withFrameMillis { t = (it - born) / 1000f } }
+    val shown = if (from == null || still) h else from + (h - from) * Ease.inOut(((t - 0.4) / 2.4).coerceIn(0.0, 1.0))
+    Canvas(modifier.fillMaxWidth().height(height).background(Brush.verticalGradient(scene.paper), RoundedCornerShape(16.dp)).padding(top = height * 0.06f)) {
+        with(TreeArt) { draw(t.toDouble(), false, still, scene, SavingsTree.growth(shown)) }
     }
 }

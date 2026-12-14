@@ -171,7 +171,7 @@ struct StatementImportSheet: View {
                     HStack(spacing: 10) {
                         // what this money in IS — a guess the user can overrule, remembered for the sender
                         Menu {
-                            ForEach(CreditKind.allCases, id: \.self) { kind in
+                            ForEach(CreditKind.choices, id: \.self) { kind in
                                 Button(kind.label) { setKind(r, kind) }
                             }
                         } label: {

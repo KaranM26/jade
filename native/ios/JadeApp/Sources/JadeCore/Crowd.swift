@@ -109,10 +109,11 @@ extension JadeDB {
     /// The contribution filter. Everything here is checked again on the server.
     public func contributable(_ items: [(key: String, category: String)]) -> [(key: String, category: String)] {
         guard sharesMerchants else { return [] }
-        let base = Set(Categories.builtIn).subtracting(["other", "cash", "household", "bills", "health", "transport",
-                                                                   // 2026-12-14: payees here are often people (a landlord, family), and the
-                                                                   // merchant-dict function accepts none of these keys yet
-                                                                   "housing", "debt_repayments", "credit_card", "utilities", "phone_internet", "insurance", "fun"])   // ATM names can carry a location; the merchant-dict server has no household, bills, health or transport yet
+        // D-security-15 (2026-12-14): never shared: housing, debt_repayments and credit_card (payees are often people),
+        // health and household (sensitive), cash (ATM names carry a location), bills and other (too vague).
+        // Must match CATEGORIES in supabase/functions/merchant-dict/index.ts.
+        let base = Set(Categories.builtIn).subtracting(["other", "cash", "household", "bills", "health",
+                                                        "housing", "debt_repayments", "credit_card"])
         let nameTokens = (holderName ?? "").lowercased().split(whereSeparator: { !$0.isLetter }).map(String.init).filter { $0.count >= 3 }
         // every sender of money IN is a person or an employer, never a shop to share
         var people = Set(debtLinks.keys).union(creditRules.keys)

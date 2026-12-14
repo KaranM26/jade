@@ -316,7 +316,7 @@ struct FindEditScreen: View {
                 }
                 .disabled(pickedExpenses.isEmpty)
                 Menu("Money in is…") {
-                    ForEach(CreditKind.allCases, id: \.self) { k in Button(k.label) { onSetKind(pickedCredits, k); selection = [] } }
+                    ForEach(CreditKind.choices, id: \.self) { k in Button(k.label) { onSetKind(pickedCredits, k); selection = [] } }
                 }
                 .disabled(pickedCredits.isEmpty)
                 Spacer()

@@ -119,6 +119,8 @@ fun JadeDB.deletingCategory(key: String): JadeDB {
     return edit { o ->
         o["custom_categories"] = JsonArray((o["custom_categories"] as? JsonArray).orEmpty().filter { (it as? JsonObject)?.s("key") != key })
         o.editRows("transactions") { r -> if (r.str("category") == key) r["category"] = jstr("other") }
+        // a split receipt's lines too: moving one later re-plans from its category (X7, 2026-11-24)
+        if (o["receipt_lines"] != null) o.editRows("receipt_lines") { r -> if (r.str("category") == key) r["category"] = jstr("other") }
         o.editProfile { p -> (p["merchant_rules"] as? JsonObject)?.let { rules -> p["merchant_rules"] = JsonObject(rules.filterValues { (it as? JsonPrimitive)?.takeIf { x -> x.isString }?.content != key }) } }
     }
 }
