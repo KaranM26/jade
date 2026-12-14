@@ -67,4 +67,17 @@ struct PlanTests {
         #expect(p.baseRemaining == 1000 && p.upOut == 200 && p.safe == 500)   // 2000 − 900 − 100, then − 200 planned − 300 saved
         #expect(p.tone == .good)
     }
+
+    @Test("Design pilot walk M4: Plan's free to spend leaves out the bills still to come, as Overview's does")
+    func planCountsBillsStillToCome() throws {
+        let db = try JadeDB(plaintext: JSONSerialization.data(withJSONObject: [
+            "profiles": [["income": 2000, "invest_goal": 300, "cycle_day": 1, "currency": "EUR"]],
+            "transactions": [["id": "r0", "date": "2026-10-02", "merchant": "Miete", "amount": 900, "category": "housing"],
+                             ["id": "g", "date": "2026-11-03", "merchant": "Billa", "amount": 100, "category": "groceries"]],
+            "incomes": [["id": "p", "date": "2026-11-01", "label": "Gehalt", "amount": 2000]]]))
+        let p = try #require(Plan.calc(db: db, today: CalendarDay(iso: "2026-11-10")!))
+        let o = try #require(OverviewModel(db: db, today: CalendarDay(iso: "2026-11-10")!))
+        #expect(p.baseRemaining == 1900 && p.safe == 1900 - 900 - 300)   // rent from October is still to come
+        #expect(o.ledger.freeToSpend == p.safe)
+    }
 }

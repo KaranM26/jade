@@ -42,10 +42,8 @@ struct NativeDivergenceTests {
         let weeks = Double(CycleDays.of(bounds, isCurrent: true, today: Self.today).total) / 7
         #expect(page.week.budget == (b.ccBudget * 0.3 / weeks * 100).rounded() / 100)
         // 60 / 60: the weekly split is even
-        let ins = Insights.generate(db: db, today: Self.today)
-        let weekly = try #require(ins.first { $0.title == Insights.t("ins.weekly.title") })
-        let amounts = weekly.body.matches(of: /€(\d+)/).map { String($0.output.1) }
-        #expect(amounts.count >= 2 && amounts[0] == amounts[1])
+        // Design pilot walk M6 (2026-12-14): no suggested weekly allowance any more
+        #expect(!Insights.generate(db: db, today: Self.today).contains { $0.title == Insights.t("ins.weekly.title") })
     }
 
     // MARK: C
@@ -164,17 +162,11 @@ struct NativeDivergenceTests {
         #expect(h.net == 3000 && h.target == 5400 && abs(h.h - 0.5556) < 0.0001)
     }
 
-    @Test("the weekly allowance follows the user's food share")
+    @Test("no weekly allowance, with or without history (Design pilot walk M6)")
     func weeklyShare() throws {
-        func weekly(_ tx: [[String: Any]]) throws -> Int {
-            let ins = Insights.generate(db: try Self.db(tx), today: Self.today)
-            let w = try #require(ins.first { $0.title == Insights.t("ins.weekly.title") })
-            return w.body.matches(of: /€(\d+)/).map { Int($0.output.1)! }.reduce(0, +)
+        for tx in [[], [Self.tx("1", "2026-09-10", 300, "Billa")]] {
+            #expect(!Insights.generate(db: try Self.db(tx), today: Self.today).contains { $0.title == Insights.t("ins.weekly.title") })
         }
-        let mixed = [Self.tx("1", "2026-09-10", 300, "Billa"), Self.tx("2", "2026-09-11", 100, "Beisl", "eating_out"), Self.tx("3", "2026-09-12", 400, "Shop", "other")]
-        let none = try weekly([]), half = try weekly(mixed), food = try weekly([Self.tx("1", "2026-09-10", 300, "Billa")])
-        #expect(abs(none - half) <= 1, "\(none) \(half)")                          // share 0.5 both ways (no history; food 400 of 800)
-        #expect(abs(Double(food) / Double(half) - 1.6) < 0.05)   // food only: 0.8 cap vs 0.5
     }
 
     @Test("Verdict tint and category insight thresholds scale")

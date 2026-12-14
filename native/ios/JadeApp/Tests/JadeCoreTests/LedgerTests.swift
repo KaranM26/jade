@@ -294,3 +294,26 @@ struct PayDayAndGoalTests {
         #expect(below.isShort)                                   // −100: below €0 still alerts
     }
 }
+
+/// Design pilot walk 2026-12-14: M4 (one free-to-spend) and M5 (Undo restores, never flips).
+struct PilotWalkTests {
+    @Test func planFreeToSpendMatchesOverview() {
+        let l = Ledger(moneyIn: 3180, inIsExpected: false, bills: 0, everyday: 1744, stillToCome: [Ledger.Due(name: "Rent", amount: 942)], savingsGoal: 160)
+        // Overview: left over − bills still to come − goal
+        #expect(l.freeToSpend == 334)   // 3,180 − 1,744 − 942 − 160, Design's figure
+    }
+
+    @Test func settingExcludedIsIdempotent() throws {
+        let raw: [String: Any] = ["profiles": [["id": "p", "income": 2000, "invest_goal": 0, "cycle_day": 1, "currency": "EUR"]],
+            "transactions": [["id": "t1", "date": "2026-11-10", "amount": 300, "merchant": "Sparkonto", "category": "other", "excluded": true],
+                             ["id": "t2", "date": "2026-10-10", "amount": 300, "merchant": "Sparkonto", "category": "other", "excluded": true]]]
+        let db = try JadeDB(plaintext: JSONSerialization.data(withJSONObject: raw))
+        let key = Corrections.key("Sparkonto")
+        #expect(db.isMerchantExcluded(key))
+        let counted = try db.settingMerchantExcluded(key, false)
+        #expect(!counted.isMerchantExcluded(key))
+        // Undo twice: still moved, never flipped back to counted
+        let undone = try counted.settingMerchantExcluded(key, true).settingMerchantExcluded(key, true)
+        #expect(undone.isMerchantExcluded(key) && undone.transactions.allSatisfy { $0.excluded == true })
+    }
+}

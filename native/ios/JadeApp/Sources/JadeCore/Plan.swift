@@ -65,7 +65,10 @@ public enum Plan {
         }
         let upOut = window.filter { $0.kind == "out" && !settled.contains($0.id) }.reduce(0) { $0 + $1.amount }
         let weeks = max(1, Double(d.left) / 7)
-        let safe = base - upOut - ledger.savingsGoal   // the plan: what you set aside is not free to spend
+        // Design pilot walk M4 (2026-12-14): the same free-to-spend as Overview's: left over − bills still to come
+        // − planned items − the savings goal
+        let due = ledger.stillToCome.reduce(0) { $0 + $1.amount }
+        let safe = base - due - upOut - ledger.savingsGoal
         return Result(budget: ledger.moneyIn, spent: t.spent, baseRemaining: base, upIn: upIn, upOut: upOut, safe: safe,
                       daysLeft: d.left, weeksLeft: weeks, perWeek: safe / weeks, end: bounds.end.iso, inWindow: window.map(\.id),
                       settled: settled, currency: p.currency)

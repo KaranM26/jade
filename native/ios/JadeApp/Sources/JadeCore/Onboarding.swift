@@ -61,7 +61,10 @@ public enum Onboarding {
         let mods = Modules.all.map(\.id).filter { ids.contains($0) && $0 != "shop" && !Modules.locked($0, tier: tier) }
         var rate = goals.contains("investing") ? 0.10 : goals.contains("saving") ? 0.05 : 0
         if gap != "no" { rate = 0 } else if stability == "irregular" { rate /= 2 }
-        return Preset(mods: mods, invest: jsRound(income * rate / 10) * 10)
+        // Design pilot walk M3 (2026-12-14): a savings goal is only one the user sets (D-founder-24 M3); a reason
+        // picked in setup no longer sets one silently ("a €160 save target I was never asked for")
+        _ = rate
+        return Preset(mods: mods, invest: 0)
     }
 
     /// The income step's live line (`onbIncomePreview`): nil until income > 0, because

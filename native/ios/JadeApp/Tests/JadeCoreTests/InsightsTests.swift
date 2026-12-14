@@ -63,7 +63,7 @@ struct InsightsTests {
         if name == "blendedFixed" { return }
         if name == "aheadOfPace" {
             // as `check`: native's own pace card replaces the web's pace line, freeing a slot
-            let want = (e["insights"] as! [[String: Any]]).map { $0["title"] as! String }.filter { !Self.usualPace(db, today) || !$0.hasPrefix("ins.pace.") }
+            let want = (e["insights"] as! [[String: Any]]).map { $0["title"] as! String }.filter { !Self.usualPace(db, today) || !$0.hasPrefix("ins.pace.") }.filter { !$0.hasPrefix("ins.weekly.") }
             let got = Set(Insights.generate(db: db, today: today).prefix(want.count).map(\.title))
             #expect(got == Set(want.map(Self.english)))
             return

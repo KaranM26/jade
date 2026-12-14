@@ -1,4 +1,4 @@
-Build complete! (38,17 secs)
+Build complete! (23,16 secs)
 CASE 1  pay day 28, setup 2026-12-14, income 2678.57 (Karan's phone: expected €1,250 = 2678.57 × 14/30)
   no data   app shows: cycle 2026-11-28..2026-12-27 share 1.00 · Day 17/30 · in 2678.57 (EXPECTED, nothing came in) · out 0.00 · left 2678.57 · alert off · pace none
   1a PASS  D-31: 2026-11-28..2026-12-27, Day 17/30, expected in 2678.57 (expect 28.11–27.12, Day 17/30, expected 2678.57)
@@ -15,13 +15,12 @@ CASE 1  pay day 28, setup 2026-12-14, income 2678.57 (Karan's phone: expected �
     no data: as today (Day 1/14, expected 1250.00); after the statement: as A
   History offset 1: 2026-10-28..2026-11-26 in 0.00 out 1199.10
   History offset 2: 2026-09-28..2026-10-27 in 0.00 out 0.00
-  Recap record 2026-10-28..2026-11-26: in 0.00 out 1199.10 verdict over
-  1f FAIL  a cycle the file only half covers (28.10–26.11, file starts 1.11, salary 28.10 not in it) is not closed as a loss: in 0.00 out 1199.10 over
+  1f PASS  a cycle the file only half covers (28.10–26.11, file starts 1.11, salary 28.10 not in it) is not closed as a loss: not closed
 
 CASE 2  pay day 29/30/31 (the onboarding and Settings pickers offer 1…28 only; Ask can set salary_timing month_end)
-  2-29 PASS  stored day 29: 2027-01-15→2026-12-29..2027-01-28(31d) 2027-02-15→2027-01-29..2027-02-28(31d) 2027-02-28→2027-01-29..2027-02-28(31d) 2027-03-01→2027-03-01..2027-03-28(28d) 2027-03-15→2027-03-01..2027-03-28(28d) gaps [] overlaps []
-  2-30 PASS  stored day 30: 2027-01-15→2026-12-30..2027-01-29(31d) 2027-02-15→2027-01-30..2027-03-01(31d) 2027-02-28→2027-01-30..2027-03-01(31d) 2027-03-01→2027-03-02..2027-03-29(28d) 2027-03-15→2027-03-02..2027-03-29(28d) gaps [] overlaps []
-  2-31 PASS  stored day 31: 2027-01-15→2026-12-31..2027-01-30(31d) 2027-02-15→2027-01-31..2027-03-02(31d) 2027-02-28→2027-01-31..2027-03-02(31d) 2027-03-01→2027-03-03..2027-03-30(28d) 2027-03-15→2027-03-03..2027-03-30(28d) gaps [] overlaps []
+  2-29 PASS  stored day 29: 2027-01-15→2026-12-29..2027-01-28(31d) 2027-02-15→2027-01-29..2027-02-27(30d) 2027-02-28→2027-02-28..2027-03-28(29d) 2027-03-01→2027-02-28..2027-03-28(29d) 2027-03-15→2027-02-28..2027-03-28(29d) gaps [] overlaps []
+  2-30 PASS  stored day 30: 2027-01-15→2026-12-30..2027-01-29(31d) 2027-02-15→2027-01-30..2027-02-27(29d) 2027-02-28→2027-02-28..2027-03-29(30d) 2027-03-01→2027-02-28..2027-03-29(30d) 2027-03-15→2027-02-28..2027-03-29(30d) gaps [] overlaps []
+  2-31 PASS  stored day 31: 2027-01-15→2026-12-31..2027-01-30(31d) 2027-02-15→2027-01-31..2027-02-27(28d) 2027-02-28→2027-02-28..2027-03-30(31d) 2027-03-01→2027-02-28..2027-03-30(31d) 2027-03-15→2027-02-28..2027-03-30(31d) gaps [] overlaps []
   paid 30th, picked 28, on 29.11: app shows: cycle 2026-11-28..2026-12-27 share 1.00 · Day 2/30 · in 3000.00 (EXPECTED, nothing came in) · out 0.00 · left 3000.00 · alert off · pace none
   2p PASS  two days before pay the alert stays quiet (pay is still to come): alert off, in 3000.00 expected true
 
@@ -41,8 +40,8 @@ CASE 4  no income; income set but none in the file; two incomes
   4d PASS  November counts both pays: 3000.00
 
 CASE 5  savings goal larger than income
-  goal 2500 > income 2000: app shows: cycle 2026-12-01..2026-12-31 share 1.00 · Day 14/31 · in 2000.00 · out 1057.50 · left 942.50 · alert on · pace none
-  5a PASS  alert fires: left can never reach the goal (left 942.50 < goal 2500): on — by the rule; see README for whether that is wanted
+  goal 2500 > income 2000: app shows: cycle 2026-12-01..2026-12-31 share 1.00 · Day 14/31 · in 2000.00 · out 1057.50 · left 942.50 · alert off · pace none
+  5a PASS  D-32: goal above income, left 942.50 ≥ 0 → alert off (expect off)
   5b PASS  free to spend is negative, not hidden: -1557.50
 
 CASE 6  setup 2026-12-10 (pay day 1); statement that starts before setup; one that ends before it
@@ -56,15 +55,14 @@ CASE 7  pay day 28 → 1 after setup (2026-12-14), with a statement 1.11–14.12
   after the change: app shows: cycle 2026-11-27..2026-12-31 share 1.00 · Day 18/35 · in 3000.00 · out 1128.30 · left 1871.70 · alert off · pace none
   7a PASS  the new month runs from the 1st, pulled to 27.11 by the pay that landed 4 days early: 2026-11-27..2026-12-31 (expect 2026-11-27..2026-12-31)
   7b PASS  no day lost or doubled: gaps [] overlaps []
-  Recap records before the change: ["2026-10-28..2026-11-26"]; after: ["2026-10-28..2026-11-26", "2026-11-27..2026-12-31"]
+  Recap records before the change: []; after: ["2026-11-01..2026-11-26", "2026-11-27..2026-12-31"]
   7c PASS  Recap records never overlap after the change: 0 overlapping
 
 CASE 8  the same cycle in Overview, History and Recap (pilot-like store, pay day 28, setup 2026-09-01)
-  8-2026-08-28 PASS  Recap 2026-08-28..2026-09-27 in 0.00 out 1234.50 vs History 2026-08-28..2026-09-27 in 0.00 out 1234.5
   8-2026-09-28 PASS  Recap 2026-09-28..2026-10-27 in 3000.00 out 1269.90 vs History 2026-09-28..2026-10-27 in 3000.00 out 1269.9
   8-2026-10-28 PASS  Recap 2026-10-28..2026-11-26 in 3000.00 out 1269.90 vs History 2026-10-28..2026-11-26 in 3000.00 out 1269.9
   first cycle (setup 01.09 falls in 28.08–27.09): 2026-08-28..2026-09-27 share 1.00
-  8f FAIL  the setup cycle, whose pay came before the user's data starts, is not closed as a loss: in 0.00 out 1234.50 over
+  8f PASS  the setup cycle, whose pay came before the user's data starts, is not closed as a loss: not closed
 
 CASE 9  setup 2026-12-14 with no data, pay day 28, then a bank sync (Founder, D-founder-31)
   before sync         app shows: cycle 2026-11-28..2026-12-27 share 1.00 · Day 17/30 · in 2678.57 (EXPECTED, nothing came in) · out 0.00 · left 2678.57 · alert off · pace none
@@ -82,5 +80,5 @@ CASE 9  setup 2026-12-14 with no data, pay day 28, then a bank sync (Founder, D-
   9c-27 PASS  a second sync of the same rows adds nothing: incomes 1→1, rows 5→5
   9d-27 PASS  the month starts on the day the pay landed: 2026-11-27..2026-12-27
 
-2 FAIL
-scratch: /tmp/jade-setup.gwZMpF (delete when done)
+0 FAIL
+scratch: /tmp/jade-setup.NppOoO (delete when done)
