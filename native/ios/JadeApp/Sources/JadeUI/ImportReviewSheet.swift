@@ -17,6 +17,7 @@ struct ImportReviewSheet: View {
     /// Karan 2026-12-14: tick many, file them in one go.
     var onPickMany: ([ImportReview.Out], String) -> Void = { _, _ in }
     var onMoveMany: ([ImportReview.Out]) -> Void = { _ in }
+    var onKindMany: ([ImportReview.In], CreditKind) -> Void = { _, _ in }
     @State private var selecting = false
     @State private var picked: Set<String> = []
     @State private var model = ImportReview.Model(ins: [], groups: [])
@@ -43,7 +44,14 @@ struct ImportReviewSheet: View {
                 }
                 if !model.ins.isEmpty {
                     Section {
-                        ForEach(model.ins) { i in inRow(i) }
+                        if selecting && model.ins.count > 1 {
+                            let all = model.ins.allSatisfy { picked.contains($0.id) }
+                            Button(all ? String(localized: "Clear") : String(localized: "Select all")) {
+                                if all { picked.subtract(model.ins.map(\.id)) } else { picked.formUnion(model.ins.map(\.id)) }
+                            }
+                            .font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.accent)
+                        }
+                        ForEach(model.ins) { i in if selecting { pickInRow(i) } else { inRow(i) } }
                     } header: {
                         sideHeader(String(localized: "Money in"), String(localized: "Income, refunds, transfers to you"),
                                    icon: "arrow.down.left", total: model.inTotal, incoming: true)
@@ -90,7 +98,7 @@ struct ImportReviewSheet: View {
         #endif
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("Later") { onLater(model) } }
-            if !model.outs.isEmpty {
+            if !model.outs.isEmpty || !model.ins.isEmpty {
                 ToolbarItem(placement: .primaryAction) {
                     Button(selecting ? String(localized: "Cancel") : String(localized: "Select")) {
                         withAnimation(.snappy) { selecting.toggle(); picked = [] }
@@ -331,18 +339,61 @@ struct ImportReviewSheet: View {
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
+    private func pickInRow(_ i: ImportReview.In) -> some View {
+        let on = picked.contains(i.id)
+        return Button {
+            if on { picked.remove(i.id) } else { picked.insert(i.id) }
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Image(systemName: on ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 20)).foregroundStyle(on ? Jade.accent : Jade.ink3)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(name(i.label)).font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink).lineLimit(2)
+                    Text(amount(i.count, i.total, incoming: true)).font(.jade(size: 12.5).monospacedDigit()).foregroundStyle(Jade.ink3)
+                }
+                Spacer()
+                Text(i.kind?.label ?? String(localized: "Income?")).font(.jade(size: 13)).foregroundStyle(Jade.ink3)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
     private var pickedOuts: [ImportReview.Out] { model.outs.filter { picked.contains($0.id) } }
+    private var pickedIns: [ImportReview.In] { model.ins.filter { picked.contains($0.id) } }
+
+    /// Applies to one side; the other side's ticks stay so a mixed selection can be finished in two picks.
+    private func done(_ ids: [String]) {
+        picked.subtract(ids)
+        if picked.isEmpty { selecting = false }
+    }
 
     private var bulkBar: some View {
         let n = picked.count
+        let ins = pickedIns, outs = pickedOuts
         return Menu {
-            ForEach(keys.filter { !Corrections.isUnplaced($0) }, id: \.self) { k in
-                Button(Categories.label(k)) { onPickMany(pickedOuts, k); picked = []; selecting = false }
+            if !ins.isEmpty {
+                Section(ins.count == 1 ? String(localized: "Money in: 1") : String(localized: "Money in: \(ins.count)")) {
+                    ForEach(CreditKind.choices, id: \.self) { k in
+                        Button(k.label) { onKindMany(ins, k); done(ins.map(\.id)) }
+                    }
+                }
             }
-            Divider()
-            Button("Moved to my own account") { onMoveMany(pickedOuts); picked = []; selecting = false }
+            if !outs.isEmpty {
+                Section(outs.count == 1 ? String(localized: "Money out: 1") : String(localized: "Money out: \(outs.count)")) {
+                    ForEach(keys.filter { !Corrections.isUnplaced($0) }, id: \.self) { k in
+                        Button(Categories.label(k)) { onPickMany(outs, k); done(outs.map(\.id)) }
+                    }
+                    Divider()
+                    Button("Moved to my own account") { onMoveMany(outs); done(outs.map(\.id)) }
+                }
+            }
         } label: {
-            Text(n == 0 ? String(localized: "Tick the ones that belong together") : n == 1 ? String(localized: "Set category for 1") : String(localized: "Set category for \(n)"))
+            Text(n == 0 ? String(localized: "Tick the ones that belong together")
+                 : ins.isEmpty ? (n == 1 ? String(localized: "Set category for 1") : String(localized: "Set category for \(n)"))
+                 : outs.isEmpty ? (n == 1 ? String(localized: "Set what 1 is") : String(localized: "Set what \(n) are"))
+                 : String(localized: "Set for \(n)"))
                 .font(.jade(size: 16.5, weight: .semibold))
                 .frame(maxWidth: .infinity).frame(height: 52)
                 .background(n == 0 ? Jade.hairline : Jade.accent, in: RoundedRectangle(cornerRadius: 15, style: .continuous))

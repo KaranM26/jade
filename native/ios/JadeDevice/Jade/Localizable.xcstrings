@@ -17835,6 +17835,127 @@
           }
         }
       }
+    },
+    "Money in: 1": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einnahmen: 1"
+          }
+        }
+      }
+    },
+    "Money in: %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einnahmen: %lld"
+          }
+        }
+      }
+    },
+    "Money out: 1": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgaben: 1"
+          }
+        }
+      }
+    },
+    "Money out: %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgaben: %lld"
+          }
+        }
+      }
+    },
+    "Set what 1 is": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Festlegen, was 1 ist"
+          }
+        }
+      }
+    },
+    "Set what %lld are": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Festlegen, was %lld sind"
+          }
+        }
+      }
+    },
+    "Set for %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für %lld festlegen"
+          }
+        }
+      }
+    },
+    "1 sender: %@, moved. Remembered.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Absender: %@, verschoben. Gemerkt."
+          }
+        }
+      }
+    },
+    "%lld senders: %@, moved. Remembered.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Absender: %@, verschoben. Gemerkt."
+          }
+        }
+      }
+    },
+    "1 sender: %@. Remembered.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Absender: %@. Gemerkt."
+          }
+        }
+      }
+    },
+    "%lld senders: %@. Remembered.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Absender: %@. Gemerkt."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

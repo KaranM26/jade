@@ -168,6 +168,12 @@ extension JadeDB {
         return try db.unmarkingReviewed(ids)
     }
 
+    /// Bulk money in (Karan 2026-12-14): one kind for every ticked sender, remembered, off the review.
+    public func settingCreditKind(senders ins: [ImportReview.In], _ kind: CreditKind) throws -> JadeDB {
+        guard !ins.isEmpty else { return self }
+        return try settingCreditKind(ids: Set(ins.flatMap(\.ids)), kind, remember: true).markingReviewed(Set(ins.map(\.id)))
+    }
+
     /// Bulk "moved to my own account": every picked merchant, and their keys off the review.
     public func settingMoved(merchants outs: [ImportReview.Out], _ on: Bool) throws -> JadeDB {
         var db = self

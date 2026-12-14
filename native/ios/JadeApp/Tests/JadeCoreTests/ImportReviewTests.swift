@@ -104,4 +104,21 @@ struct ImportReviewTests {
         #expect(picked.allSatisfy { !off.isMerchantExcluded($0.key) })
         #expect(ImportReview.build(off).outs.filter { picked.map(\.id).contains($0.id) }.count == 2)
     }
+
+    @Test("bulk money in: every ticked sender gets the kind and a rule, off the review; others untouched")
+    func bulkKind() throws {
+        let d = try Self.db()
+        let m = ImportReview.build(d)
+        let picked = m.ins.filter { ["ARBEITGEBER GMBH", "Anna Huber"].contains($0.label) }
+        #expect(picked.count == 2)
+        let after = try d.settingCreditKind(senders: picked, .income)
+        #expect(after.incomes.first { $0.id == "i1" }?.kind == "income")
+        #expect(after.incomes.first { $0.id == "i1" }?.excluded != true)
+        #expect(after.incomes.first { $0.id == "i2" }?.kind == "income")
+        #expect(after.creditRules[Corrections.key("ARBEITGEBER GMBH")] == "income")
+        #expect(after.creditRules[Corrections.key("Anna Huber")] == "income")
+        let left = ImportReview.build(after)
+        #expect(left.ins.map(\.label) == ["ZARA"])
+        #expect(left.outs.map(\.id) == m.outs.map(\.id))
+    }
 }
