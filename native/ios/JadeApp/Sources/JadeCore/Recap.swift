@@ -26,10 +26,13 @@ public struct CycleRecord: Codable, Equatable, Sendable {
     public var moneyIn: Double? = nil
     public var bills: Double? = nil
     public var everyday: Double? = nil
+    /// Karan, 2026-12-14: the Recap tree grows with money moved to your own accounts (savings), net of money
+    /// moved back, card bills left out. Nil on records closed before this, which then get no harvest.
+    public var movedToSavings: Double? = nil
 
     public var isUnder: Bool { verdict == "under" }
     public var isStatement: Bool { moneyIn != nil }
-    enum CodingKeys: String, CodingKey { case start, end, budget, actual, verdict, top, bills, everyday; case closedAt = "closed_at"; case moneyIn = "money_in" }
+    enum CodingKeys: String, CodingKey { case start, end, budget, actual, verdict, top, bills, everyday; case closedAt = "closed_at"; case moneyIn = "money_in"; case movedToSavings = "moved_to_savings" }
 }
 
 public struct Streak: Equatable, Sendable { public let current: Int, best: Int, total: Int }
@@ -54,6 +57,9 @@ public enum Recap {
         let actual = t.spent, view = t.income
         var bills = 0.0
         for (k, v) in t.byCategory where Categories.group(k, overrides: groups) == .bills { bills += v }
+        let movedOut = transactions.filter { $0.excluded == true && $0.amount > 0 && $0.settledBy == nil && $0.category != "credit_card" && bounds.contains(iso: $0.date) }
+            .reduce(0) { $0 + $1.amount }
+        let movedBack = income.filter { $0.excluded == true && bounds.contains(iso: $0.date) }.reduce(0) { $0 + $1.amount }
         var order: [String] = [], byCat: [String: Double] = [:]
         for t in rows {
             let k = t.category.isEmpty ? "other" : t.category
@@ -68,7 +74,8 @@ public enum Recap {
                            verdict: (actual * 100).rounded() <= (view * 100).rounded() ? "under" : "over", top: top,   // in cents (X9)
                            closedAt: ISO8601DateFormatter().string(from: now),
                            moneyIn: (view * 100).rounded() / 100, bills: (bills * 100).rounded() / 100,
-                           everyday: ((actual - bills) * 100).rounded() / 100)
+                           everyday: ((actual - bills) * 100).rounded() / 100,
+                           movedToSavings: (max(0, movedOut - movedBack) * 100).rounded() / 100)
     }
 
     /// `streak`: the run in progress and the best ever — the best survives a reset.
@@ -165,6 +172,12 @@ public enum Recap {
     public struct Harvest: Equatable, Sendable { public let coins: Int; public let line: String }
 
     public static func harvest(for row: CycleRecord, currency: String, code: String? = nil) -> Harvest? {
+        // Karan, 2026-12-14: on statement records the coins are money moved to your own accounts, not left over
+        if row.isStatement {
+            guard let m = row.movedToSavings, m >= 1 else { return nil }
+            return Harvest(coins: min(5, max(1, Int((m / FX.threshold(50, currency: code)).rounded(.up)))),
+                           line: String(localized: "\(currency)\(Money.num(m, 0)) moved to your own accounts."))
+        }
         let diff = row.budget - row.actual
         guard row.isUnder, diff >= 1 else { return nil }
         return Harvest(coins: min(5, max(1, Int((diff / FX.threshold(50, currency: code)).rounded(.up)))),

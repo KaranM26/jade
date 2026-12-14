@@ -56,9 +56,9 @@ class RecapTest {
             val cards = p?.let { Recap.cards(it, history, s.tx, "€", "Jade") } ?: emptyList()
             assertEquals(s.name, s.expect.cards.size, cards.size)
             for ((a, w) in cards.zip(s.expect.cards)) {
-                assertEquals(s.name, listOf(w.label, w.big, w.tone, w.sub), listOf(a.label, a.big, a.tone.name, a.sub))
+                assertEquals(s.name, listOf(NativeWording.recap(w.label), w.big, w.tone, NativeWording.recapSub(w.sub, w.line)), listOf(a.label, a.big, a.tone.name, a.sub))
                 // native fix: the web pads a short top list with "—"
-                if (w.line.contains("—") && w.line.startsWith("Your three")) assertEquals(s.name, "Your biggest was Shopping.", a.line) else assertEquals(s.name, w.line, a.line)
+                if (w.line.contains("—") && w.line.startsWith("Your three")) assertEquals(s.name, "Your biggest was Shopping.", a.line) else assertEquals(s.name, NativeWording.recap(w.line), a.line)
             }
         }
     }
@@ -93,7 +93,7 @@ class RecapTest {
     }
 
     @Test fun harvestsOnlyWhatThereIsToBank() {
-        assertEquals(Harvest(1, "€10 under budget. Your tree banked it."), Recap.harvest(rec(1000.0, 990.0), "€"))
+        assertEquals(Harvest(1, "€10 under budget."), Recap.harvest(rec(1000.0, 990.0), "€"))
         assertEquals(2, Recap.harvest(rec(1000.0, 900.0), "€")?.coins)
         assertEquals(3, Recap.harvest(rec(1000.0, 899.0), "€")?.coins)
         assertEquals(5, Recap.harvest(rec(1485.0, 185.99), "€")?.coins)
@@ -111,7 +111,7 @@ class RecapTest {
             val text = Recap.cards(r, listOf(before, r), txs, "€", "Jade").flatMap { listOf(it.label, it.line, it.sub) } + Recap.harvest(r, "€")!!.line
             assertTrue(text.toString(), text.none { it.contains("{") })
             assertTrue(text.toString(), text.contains("Du hast €600 unter dem Plan abgeschlossen."))
-            assertTrue(text.toString(), text.contains("Zara kam 6-mal vor — insgesamt €54."))
+            assertTrue(text.toString(), text.contains("Zara hat dir 6-mal etwas abgebucht — insgesamt €54."))
         } finally { L10n.language = "en" }
     }
 }

@@ -79,7 +79,7 @@ object Insights {
         val budget = Budget.of(p).withExtra(db.extraBudget(bounds)).sharing(bounds)
         val d = CycleDays.of(bounds, true, today)
         val totals = Cycle.totals(db.transactions, db.incomes, bounds, budget, db.categoryKeys)
-        val cc = totals.spent; val vb = budget.viewBudget; val remaining = vb - cc
+        val cc = totals.spent; val vb = budget.viewBudget; val remaining = cents(vb - cc)   // in cents, as the hero (X9)
         val avg = catAverages(db, today)
         val weeksLeft = max(d.left / 7.0, 0.15)
         fun money(v: Double, n: Int) = c + Money.num(v, n)
@@ -98,8 +98,8 @@ object Insights {
         val share = if (all > 0 && food > 0) min(0.8, max(0.2, food / all)) else 0.5
         val gAvg = avg["groceries"]?.takeIf { it != 0.0 } ?: dflt
         val eAvg = avg["eating_out"]?.takeIf { it != 0.0 } ?: dflt
-        // Refunds can net the two to exactly zero. The iOS build divides here and traps on Int(NaN); an even split says something true.
-        val gShare = if (gAvg + eAvg == 0.0) 0.5 else gAvg / (gAvg + eAvg)
+        // refunds can net a category below zero, or the two to zero: an even split says something true (iOS traps on Int(-inf))
+        val gShare = if (gAvg <= 0 || gAvg + eAvg <= 0) 0.5 else min(1.0, gAvg / (gAvg + eAvg))
         if (remaining > 0) {
             val weekly = remaining * share / weeksLeft
             out.add(Insight(Insight.Level.info, "wallet", t("ins.weekly.title"), t("ins.weekly.body", mapOf("wG" to c + jsRound(weekly * gShare), "wE" to c + jsRound(weekly * (1 - gShare))))))
@@ -107,7 +107,9 @@ object Insights {
             out.add(Insight(Insight.Level.warn, "cart", t("ins.essentials.title"),
                 t("ins.essentials.body", mapOf("amt" to c + max(FX.thresholdInt(25.0, p.currency).toLong(), jsRound(gAvg / 4.4 * 0.8)), "date" to fmtDate(d.end.iso)))))
         }
-        if (remaining >= 0) {
+        // one pace message (X4, 2026-11-25): once Overview's usual-pace card has history, the straight even-pace line stays quiet
+        val usual = Pace.card(db.transactions, d, Pace.typicalCurve(db.transactions, db.cycleRule, today), p.currency)
+        if (remaining >= 0 && usual == null) {
             val fixAdj = if (budget.chartsIncludeFixed) budget.fixed else 0.0
             val pace = (cc - fixAdj) - (vb - fixAdj) * d.passed / d.total
             if (abs(pace) > FX.threshold(15.0, p.currency)) {

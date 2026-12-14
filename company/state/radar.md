@@ -1,6 +1,6 @@
 # radar — state
 
-Onboarded 2026-11-02 (Tech Lead, Sonnet). **Last sweep: 2026-12-14** (report `reports/radar/2026-12-14-sweep.md`; log `reports/radar/radar.md`). 11-30 to 12-10 sweeps did not run (company-wide schedule gap 11-28 to 12-12; cause not established, reported to Founder 12-14). Next: Thu 2026-12-17.
+Onboarded 2026-11-02 (Tech Lead, Sonnet). **Last sweep: 2026-12-14** (report `reports/radar/2026-12-14-sweep.md`; log `reports/radar/radar.md`). 11-30 to 12-10 sweeps did not run (Karan paused the runs for two weeks, not a fault; closed in `company/decisions.md` 12-14. D-radar-1 also closed: Karan handles Enable Banking; draft stays in the 12-14 report). Next: Thu 2026-12-17.
 
 ## Cadence (D-finance-1, approved by Karan, relayed by Founder 2026-11-02)
 Sweeps run **Mon + Thu 07:30** (not daily); first: **Thu 2026-11-05**. Each sweep covers everything since the previous one. Budget: **1 staff dispatch per cycle** (see `state/finance.md`), so one `co-tech-scout` brief covering the whole watch list; assessor only when a finding warrants a proposal and budget allows. No sweep now.

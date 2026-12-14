@@ -56,7 +56,7 @@ object Recap {
         for (t in rows) { val k = t.category.ifEmpty { "other" }; byCat[k] = (byCat[k] ?: 0.0) + t.amount }   // signed: a refund reduces its category
         // sortedByDescending is stable: ties keep first-seen order, as the JS sort does
         val top = byCat.entries.sortedByDescending { it.value }.take(3).map { CycleRecord.Top(it.key, it.value) }
-        return CycleRecord(bounds.start.iso, bounds.end.iso, cents(view), cents(actual), if (actual <= view) "under" else "over", top,
+        return CycleRecord(bounds.start.iso, bounds.end.iso, cents(view), cents(actual), if (cents(actual) <= cents(view)) "under" else "over", top,   // in cents (X9)
             DateTimeFormatter.ISO_INSTANT.format(now.truncatedTo(ChronoUnit.SECONDS)))
     }
 
@@ -117,28 +117,29 @@ object Recap {
             g.total += abs(t.amount)
         }
         groups.values.filter { it.n >= 6 }.sortedByDescending { it.total }.firstOrNull()?.let { g ->
-            cards.add(RecapCard(RecapCard.Kind.surprise, tr("You may have missed"), "${g.n}×", RecapCard.Tone.info,
-                tr("{0} appeared {1} times — {2} in total.", g.label, g.n, currency + Money.num(g.total, 0)), ""))
+            cards.add(RecapCard(RecapCard.Kind.surprise, tr("Worth a look"), "${g.n}×", RecapCard.Tone.info,
+                tr("{0} charged you {1} times — {2} in total.", g.label, g.n, currency + Money.num(g.total, 0)), ""))
         }
 
         val st = streak(history)
         val line = when {
             st.total <= 1 -> tr("Cycle one. {0} will keep count from here.", appName)
-            !row.isUnder -> tr("Streak reset. Best so far: {0}.", st.best)
-            st.current == 1 -> tr("One cycle at or under.")
-            else -> tr("{0} cycles in a row at or under.", st.current)
+            !row.isUnder -> if (st.best == 1) tr("New start. Your best is one cycle.") else tr("New start. Your best is {0} cycles.", st.best)
+            st.current == 1 -> tr("One cycle within budget.")
+            else -> tr("{0} cycles in a row within budget.", st.current)
         }
-        cards.add(RecapCard(RecapCard.Kind.streak, tr("The series"), st.current.toString(),
-            if (row.isUnder && st.current > 1) RecapCard.Tone.pop else RecapCard.Tone.neutral, line, if (st.best > 1) tr("Best run: {0}.", st.best) else ""))
+        // Research §4 (2026-11-25): one word, "streak"; a reset already names the best, so no second line
+        cards.add(RecapCard(RecapCard.Kind.streak, tr("Your streak"), st.current.toString(),
+            if (row.isUnder && st.current > 1) RecapCard.Tone.pop else RecapCard.Tone.neutral, line, if (row.isUnder && st.best > 1) tr("Best run: {0}.", st.best) else ""))
         cards.add(RecapCard(RecapCard.Kind.mood, tr("And you?"), "", RecapCard.Tone.info, tr("How do you feel about how this cycle went?"), ""))
         return cards
     }
 
-    /** D8, on the streak card. Visual only: NO money moves. One coin per €50 under, 1 to 5; under a whole unit of currency there is nothing to harvest. */
+    /** D8, on the streak card. Visual only: NO money moves and the tree does not change, so the line says only the amount. One coin per €50 under, 1 to 5; under a whole unit of currency there is nothing to harvest. */
     fun harvest(row: CycleRecord, currency: String, code: String? = null): Harvest? {
         val diff = row.budget - row.actual
         if (!row.isUnder || diff < 1) return null
-        return Harvest(min(5, max(1, ceil(diff / FX.threshold(50.0, code)).toInt())), tr("{0} under budget. Your tree banked it.", currency + Money.num(diff, 0)))
+        return Harvest(min(5, max(1, ceil(diff / FX.threshold(50.0, code)).toInt())), tr("{0} under budget.", currency + Money.num(diff, 0)))
     }
 
     /** The five faces of the reflection, with their spoken names. */

@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.runtime.key
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -54,6 +57,8 @@ import jade.core.Money
 import jade.core.Plan
 import jade.core.Portfolio
 import jade.core.Savings
+import jade.core.SavingsTree
+import jade.core.settingSavingsExtra
 import jade.core.Shop
 import jade.core.StatementImport
 import jade.core.Subscriptions
@@ -260,28 +265,42 @@ private fun SavingsPage(app: JadeApp, db: JadeDB) {
     val held = db.holdings.size
     var monthly by remember { mutableStateOf(Money.num(Savings.defaultMonthly(db)).filter(Char::isDigit)) }; var rate by remember { mutableStateOf("5") }; var years by remember { mutableStateOf(10) }
     H(stringResource(R.string.sav_title))
-    val grew = remember { app.treeGrew(t.total) }
+    val ch = remember(h) { app.treeChange(h, db.profile?.currency) }   // cash, not health or the total (X17)
+    var extraIn by remember { mutableStateOf<String?>(null) }
+    val treeLabel = stringResource(R.string.tree_savings_label, tier.title)
     HeroCard(stringResource(R.string.mh_net_label), whole(t.total), sub = stringResource(R.string.mh_net_sub),
         stats = listOf(Stat(stringResource(R.string.mh_bank), whole(t.bank))) + (if (held > 0) listOf(Stat(stringResource(R.string.mh_portfolio), whole(t.portfolio))) else emptyList()) +
-            (if (t.extra != 0.0) listOf(Stat(stringResource(R.string.mh_other), whole(t.extra))) else emptyList()) + Stat(stringResource(R.string.mh_total), whole(t.total))) {
-        Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.Center) { MoneyTree(h.h, grew = grew) }
+            (if (t.extra != 0.0) listOf(Stat(stringResource(R.string.mh_other), whole(t.extra))) else emptyList())) {
+        key(ch) { SavingsTreeArt(h.h, Modifier.padding(top = 10.dp).clearAndSetSemantics { contentDescription = treeLabel }, from = ch.second.takeIf { ch.first == SavingsTree.Change.grew }) }
+        when (ch.first) {
+            SavingsTree.Change.grew -> Text(stringResource(R.string.tree_grew), Modifier.fillMaxWidth(), style = jade(13.5f, FontWeight.SemiBold).copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center), color = c.positive)
+            SavingsTree.Change.shrank -> Text(stringResource(R.string.tree_shrank), Modifier.fillMaxWidth(), style = jade(13.5f).copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center), color = c.ink2)
+            else -> {}
+        }
         Text(androidx.compose.ui.text.buildAnnotatedString { withStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold)) { append(tier.title) }; append(" - " + tier.line) },
             Modifier.fillMaxWidth(), style = jade(13.5f).copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center), color = c.ink2)
         Meter(h.h)
-        Text(stringResource(R.string.mh_net_of, cur + Money.num(h.net), cur + Money.num(h.target)), Modifier.fillMaxWidth(), style = jade(12.5f).copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center), color = c.ink3)
+        // Research §3: the goal and the percent are visible
+        Text(stringResource(R.string.mh_net_of, cur + Money.num(h.net), cur + Money.num(h.target)), Modifier.fillMaxWidth(), style = jade(12.5f, FontWeight.Medium).copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center), color = c.ink2)
+        Text(stringResource(R.string.mh_goal_pct, h.percent), Modifier.fillMaxWidth(), style = jade(12f).copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center), color = c.ink3)
+        // the tree only counts what it can see: a well-saved person with an unconnected account gets a sapling
+        if (h.h < 0.3 && t.extra == 0.0) Text(stringResource(R.string.tree_hint), Modifier.fillMaxWidth().clickable { extraIn = "" }.padding(top = 2.dp), style = jade(12.5f, FontWeight.Medium).copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center), color = c.accent)
     }
     Section(stringResource(R.string.mh_where)) {
         for (a in accounts) ItemRow(a.accountName ?: a.bankName, icon = Icons.Filled.AccountBalance, sub = listOf(a.bankName.takeIf { a.accountName != null }, a.ibanMasked.ifEmpty { null }).filterNotNull().joinToString(" · ").ifEmpty { null },
             value = a.balance?.let { Money.text(a.effective, cur, 2) } ?: stringResource(R.string.sav_never), valueColor = if ((a.balance?.let { a.effective } ?: 0.0) < 0) c.negative else c.ink)
         if (held > 0) ItemRow(stringResource(R.string.mh_portfolio), icon = Icons.AutoMirrored.Filled.ShowChart, value = Money.text(t.portfolio, cur, 2))
-        ItemRow(stringResource(R.string.sav_extra), icon = Icons.Filled.MonetizationOn, value = Money.text(t.extra, cur, 2), divider = false)
+        ItemRow(stringResource(R.string.sav_extra), icon = Icons.Filled.MonetizationOn, value = Money.text(t.extra, cur, 2), divider = false, onClick = { extraIn = if (t.extra == 0.0) "" else jade.core.Typed.prefill(t.extra) })
     }
+    // iOS's "Other savings" editor (parity, 2026-11-07): one number, 0 clears it
+    extraIn?.let { v -> AddDialog(stringResource(R.string.sav_extra), v.isBlank() || StatementImport.amount(v) != null, { extraIn = null }, { app.commit(db.settingSavingsExtra(StatementImport.amount(v) ?: 0.0)); extraIn = null }) {
+        Sub(stringResource(R.string.sav_extra_help)); Field(v, stringResource(R.string.amount_label), true) { extraIn = it } } }
     Section(stringResource(R.string.sav_project)) {
         Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             JadeField(monthly, { monthly = it }, label = stringResource(R.string.sav_monthly), placeholder = "0", number = true, fill = c.bg)
             JadeField(rate, { rate = it }, label = stringResource(R.string.sav_rate), placeholder = "0", number = true, fill = c.bg)
             Segmented(listOf(5, 10, 20, 30), years, { "${it}Y" }) { years = it }
-            val p = Savings.project(t.total, StatementImport.amount(monthly) ?: 0.0, StatementImport.amount(rate) ?: 0.0, years)
+            val p = Savings.project(t.total, StatementImport.amount(monthly) ?: 0.0, rate.trim().replace(',', '.').toDoubleOrNull() ?: 0.0, years)   // a rate is not money: "7.125" is 7.125, as on iOS
             if (p.grow.size >= 2) LineChart(p.grow, true, Modifier.fillMaxWidth().height(150.dp))
             Sub(stringResource(R.string.sav_result, Money.text(p.end, cur), p.years, Money.text(p.growth, cur)))
         }

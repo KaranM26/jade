@@ -312,12 +312,13 @@ object Savings {
     }
 
     data class Tier(val key: String, val emoji: String, val title: String, val line: String)
+    /** Research §3 (2026-11-22): money words, one per band; every line true at both band edges. */
     fun tier(h: Double) = when {
-        h < 0.10 -> Tier("tree.t1", "🌱", L10n.tr("Just planted"), L10n.tr("Every euro you keep helps it take root."))
-        h < 0.30 -> Tier("tree.t2", "🌿", L10n.tr("Sprouting"), L10n.tr("It's finding its footing - keep going."))
-        h < 0.55 -> Tier("tree.t3", "🌳", L10n.tr("Growing"), L10n.tr("Nice roots. Your safety net is taking shape."))
-        h < 0.85 -> Tier("tree.t4", "🌳", L10n.tr("Leafing out"), L10n.tr("Looking healthy - most of your safety net is here."))
-        else -> Tier("tree.t5", "🌳✨", L10n.tr("Thriving"), L10n.tr("Full canopy - a solid safety net banked."))
+        h < 0.10 -> Tier("tree.t1", "🌱", L10n.tr("Just starting"), L10n.tr("Every euro you keep counts."))
+        h < 0.30 -> Tier("tree.t2", "🌿", L10n.tr("Building up"), L10n.tr("A small start. Keep going."))
+        h < 0.55 -> Tier("tree.t3", "🌳", L10n.tr("Under way"), L10n.tr("A good part of your goal is saved."))
+        h < 0.85 -> Tier("tree.t4", "🌳", L10n.tr("Over halfway"), L10n.tr("More than half of your goal is saved."))
+        else -> Tier("tree.t5", "🌳✨", L10n.tr("Well covered"), L10n.tr("At or close to your goal."))
     }
 
     data class Projection(val monthly: Double, val rate: Double, val years: Int, val grow: List<Double>, val flat: List<Double>) {

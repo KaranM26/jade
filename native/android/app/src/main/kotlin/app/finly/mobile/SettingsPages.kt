@@ -37,6 +37,7 @@ import jade.core.Nudges
 import jade.core.Onboarding
 import jade.core.SettingsEdit
 import jade.core.StatementImport
+import jade.core.Typed
 import jade.core.holderName
 import jade.core.settingProfileFields
 import kotlinx.serialization.json.Json
@@ -126,12 +127,12 @@ fun BudgetPage(app: JadeApp, db: JadeDB, onBack: () -> Unit) {
     val c = Jade.colors
     val p = db.profile ?: return
     val start = remember { SettingsEdit.BudgetDraft.of(p) }
-    var income by remember { mutableStateOf(JSNumber.string(start.income)) }; var invest by remember { mutableStateOf(JSNumber.string(start.invest)) }
-    val labels = remember { mutableStateListOf(*start.fixed.map { it.label }.toTypedArray()) }; val amounts = remember { mutableStateListOf(*start.fixed.map { JSNumber.string(it.amount) }.toTypedArray()) }
+    var income by remember { mutableStateOf(Typed.prefill(start.income)) }; var invest by remember { mutableStateOf(Typed.prefill(start.invest)) }
+    val labels = remember { mutableStateListOf(*start.fixed.map { it.label }.toTypedArray()) }; val amounts = remember { mutableStateListOf(*start.fixed.map { Typed.prefill(it.amount) }.toTypedArray()) }
     var day by remember { mutableStateOf(start.cycleDay) }; var monthEnd by remember { mutableStateOf(start.salaryMonthEnd) }; var charts by remember { mutableStateOf(start.chartsIncludeFixed) }; var learn by remember { mutableStateOf(start.paydayLearn) }
     var saved by remember { mutableStateOf(true) }
     val cur = Money.symbol(p.currency).trim()
-    fun n(s: String) = StatementImport.amount(s) ?: 0.0
+    fun n(s: String) = Typed.amount(s)   // never a negative income or cost
     val d = SettingsEdit.BudgetDraft(n(income), labels.indices.map { FixedExpense(labels[it], n(amounts[it])) }, n(invest), day, monthEnd, charts, learn)
     BackHandler(onBack = onBack)
     SettingsHead(stringResource(R.string.bd_title), onBack)

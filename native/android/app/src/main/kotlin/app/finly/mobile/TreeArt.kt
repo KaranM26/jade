@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import jade.core.LoginSeason
 import jade.core.LoginTree
+import jade.core.SavingsTree
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.floor
@@ -151,26 +152,35 @@ internal object TreeArt {
         }
     }
 
-    fun DrawScope.draw(t: Double, settled: Boolean, still: Boolean, scene: LoginScenery) {
+    /**
+     * [growth] = the Savings tree (`SavingsTreeArt`): growth stops at that point of the login animation and the whole
+     * tree is drawn smaller about its foot; [t] then only drives the sway. Its season dressing is lighter
+     * ([savingsDressing]) and never removes a leaf. null = the login tree, unchanged.
+     */
+    fun DrawScope.draw(t: Double, settled: Boolean, still: Boolean, scene: LoginScenery, growth: SavingsTree.Growth? = null) {
         val k = min(size.width / FIT_W, size.height / FIT_H)
         withTransform({ translate(size.width / 2 - (FIT_X + FIT_W / 2) * k, size.height - (FIT_Y + FIT_H) * k); scale(k, k, Offset.Zero) }) {
-            val sp = LoginTree.PACE; val grown = settled || still; val season = scene.season; val fade = sceneryFade(t, settled, still).toFloat(); val w = wind(season)
+            val sp = LoginTree.PACE; val grown = growth == null && (settled || still); val season = scene.season; val w = wind(season)
+            val gt = growth?.let { it.clock * sp } ?: t   // the growth clock; the sway keeps t
+            val fade = if (growth != null) 1f else sceneryFade(t, settled, still).toFloat()
+            val gs = growth?.scale?.toFloat() ?: 1f
+            withTransform({ scale(gs, gs, Offset(195.5f, 509f)) }) {   // younger is smaller, about the foot
             if (!scene.snow) { drawOval(stem.copy(alpha = 0.13f), Offset(119f, 498f), Size(152f, 16f)); drawOval(stem.copy(alpha = 0.14f), Offset(161f, 500.5f), Size(68f, 9f)) }
             val b = if (still) 0f else bend(t, w) * clamp((t - 2 * sp) / 2.5).toFloat()
             withTransform({ transform(Matrix().apply { values[Matrix.SkewX] = -b; values[Matrix.TranslateX] = b * FOOT }) }) {
-                val e = if (grown) 1f else Ease.trunk(clamp(t / (0.68 * sp))).toFloat()
+                val e = if (grown) 1f else Ease.trunk(clamp(gt / (0.68 * sp))).toFloat()
                 withTransform({ scale(0.7f + 0.3f * e, 0.02f + 0.98f * e, Offset(195.5f, 509f)) }) {
                     drawPath(trunk, bark, 0.4f + 0.6f * e)
                     drawPath(ridge, bark2.copy(alpha = 0.5f * (0.4f + 0.6f * e)), style = Stroke(3.6f, cap = StrokeCap.Round))
                 }
                 for (l in limbs) {
-                    val p = if (grown) 1f else Ease.limb(clamp((t - l.delay * sp) / (l.duration * sp))).toFloat()
+                    val p = if (grown) 1f else Ease.limb(clamp((gt - l.delay * sp) / (l.duration * sp))).toFloat()
                     if (p <= 0f) continue
                     if (p >= 1f) drawPath(l.ribbon, bark) else limb(l, p)
                 }
                 for (bl in crown) {
                     var op = 1f
-                    if (!grown) { val u = (t - bl.delay * sp) / (0.78 * sp); if (u <= 0) continue; if (u < 0.36) op = clamp(Ease.unfurl(u / 0.36)).toFloat() }
+                    if (!grown) { val u = (gt - bl.delay * sp) / (0.78 * sp); if (u <= 0) continue; if (u < 0.36) op = clamp(Ease.unfurl(u / 0.36)).toFloat() }
                     val swing = if (!still && t >= bl.swayDelay) sway(t - bl.swayDelay, bl.swayPeriod, bl.swayAngle * (0.6 + 0.4 * w)).toFloat() else 0f
                     val piv = pivots[bl.variant]
                     withTransform({
@@ -179,7 +189,8 @@ internal object TreeArt {
                         scale(bl.scale, bl.scale, Offset.Zero)
                     }) { val (f, wa) = leafPaint(bl, season); paintLeaf(bl.variant, f, wa, op) }
                 }
-                if (fade > 0) {
+                if (growth != null) savingsCrown(scene, t, still, growth.clock)
+                else if (fade > 0) {
                     if (season == LoginSeason.festive) {
                         bulbs.forEachIndexed { i, (at, c) -> val tw = if (still) 1f else (0.62 + 0.38 * sin(t * 2.3 + i * 1.9)).toFloat(); dot(c.copy(alpha = 0.38f * tw * fade), at, 9f); dot(c.copy(alpha = (0.6f + 0.4f * tw) * fade), at, 3.2f) }
                         val gold = hex(0xE2B54E)
@@ -188,28 +199,47 @@ internal object TreeArt {
                     if (season == LoginSeason.spring) for ((at, white) in blossom) flower(at, 2.2f, if (white) hex(0xFBF6EE) else hex(0xEFB1BF), fade)
                 }
             }
+            }
+            if (growth != null) {
+                if (season == LoginSeason.summer) butterflies(if (still) 3.83 else t, 1f, count = 1)   // still: wings open, beside the crown
+                ground(scene, t, still, 1f, savings = true); return@withTransform
+            }
             if (fade <= 0) return@withTransform
             ground(scene, t, still, fade)
             if (!still) { fallers(season, t, fade); if (season == LoginSeason.summer) butterflies(t, fade) }
         }
     }
 
-    private fun DrawScope.ground(scene: LoginScenery, t: Double, still: Boolean, a: Float) {
+    /** The Savings tree's season in the crown: lights and blossom only on leaves that have opened; the star tops a full crown only. */
+    private fun DrawScope.savingsCrown(scene: LoginScenery, t: Double, still: Boolean, clock: Double) {
+        fun open(i: Int) = i < leaves.size && leaves[i].delay + 0.28 <= clock
+        when (scene.season) {
+            LoginSeason.spring -> blossom.forEachIndexed { k, (at, white) -> if (open(4 * k + 1)) flower(at, 2.2f, if (white) hex(0xFBF6EE) else hex(0xEFB1BF), 1f) }
+            LoginSeason.festive -> {
+                bulbs.forEachIndexed { i, (at, c) -> if (open(3 * i)) { val tw = if (still) 1f else (0.62 + 0.38 * sin(t * 2.3 + i * 1.9)).toFloat(); dot(c.copy(alpha = 0.38f * tw), at, 9f); dot(c.copy(alpha = 0.6f + 0.4f * tw), at, 3.2f) } }
+                if (clock >= SavingsTree.CLOCK_FULL - 1e-9) { val gold = hex(0xE2B54E); dot(gold.copy(alpha = 0.14f), starAt, 13f); drawPath(star, gold); drawPath(star, hex(0xB0862E, 0.6f), style = Stroke(0.6f)) }
+            }
+            else -> {}
+        }
+    }
+
+    /** [savings]: the Savings tree's lighter ground — no grass, flowers or presents, fewer fallen leaves. */
+    private fun DrawScope.ground(scene: LoginScenery, t: Double, still: Boolean, a: Float, savings: Boolean = false) {
         val s = scene.season
-        if (s == LoginSeason.spring || s == LoginSeason.summer || s == LoginSeason.monsoon) {
+        if (!savings && (s == LoginSeason.spring || s == LoginSeason.summer || s == LoginSeason.monsoon)) {
             val blade = hex(if (s == LoginSeason.summer) 0x9AA35F else 0x7E9A5A, 0.85f * a)
             for (g in tufts) { val p = Path(); for (k in 0 until 3) { val dx = (k - 1) * 2.4f; val h = (6 + g.r[k] * 6).toFloat(); val lean = (k - 1) * 2.5f + ((g.r[3] - 0.5) * 3).toFloat(); p.moveTo(g.x + dx, g.y); p.quadraticTo(g.x + dx, g.y - h * 0.6f, g.x + dx + lean, g.y - h) }; drawPath(p, blade, style = Stroke(1.3f, cap = StrokeCap.Round)) }
         }
         if (scene.snow) { drawOval(hex(0xBFC9CE, 0.3f * a), Offset(70f, 516f), Size(250f, 10f)); drawPath(drift, hex(0xFCFCFA, a)); drawPath(drift, hex(0xC4CDD2, 0.7f * a), style = Stroke(0.8f)) }
         when (s) {
-            LoginSeason.autumn -> for (f in fallen) withTransform({ translate(f.x, f.y); scale(1f, 0.5f, Offset.Zero); rotate((f.r[0] * 360).toFloat(), Offset.Zero); val q = (0.2 + f.r[1] * 0.12).toFloat(); scale(q, q, Offset.Zero) }) { val c = (f.r[2] * 4).toInt(); paintLeaf((f.r[3] * 3).toInt(), autumnColors[c], autumnWash[c], a) }
-            LoginSeason.spring -> { val hues = listOf(hex(0xEFB1BF), hex(0xFBF6EE), hex(0xC4AEDB)); for (b in blooms) { val h = (5 + b.r[0] * 6).toFloat(); val head = Offset(b.x, b.y - h); drawLine(hex(0x7E9A5A, a), Offset(b.x, b.y), head, 1f); flower(head, (1.9 + b.r[1] * 0.7).toFloat(), hues[(b.r[2] * 3).toInt()], a) } }
+            LoginSeason.autumn -> for (f in fallen.take(if (savings) 10 else fallen.size)) withTransform({ translate(f.x, f.y); scale(1f, 0.5f, Offset.Zero); rotate((f.r[0] * 360).toFloat(), Offset.Zero); val q = (0.2 + f.r[1] * 0.12).toFloat(); scale(q, q, Offset.Zero) }) { val c = (f.r[2] * 4).toInt(); paintLeaf((f.r[3] * 3).toInt(), autumnColors[c], autumnWash[c], a) }
+            LoginSeason.spring -> if (!savings) { val hues = listOf(hex(0xEFB1BF), hex(0xFBF6EE), hex(0xC4AEDB)); for (b in blooms) { val h = (5 + b.r[0] * 6).toFloat(); val head = Offset(b.x, b.y - h); drawLine(hex(0x7E9A5A, a), Offset(b.x, b.y), head, 1f); flower(head, (1.9 + b.r[1] * 0.7).toFloat(), hues[(b.r[2] * 3).toInt()], a) } }
             LoginSeason.monsoon -> puddles.forEachIndexed { j, r ->
                 drawOval(hex(0x95A7AC, 0.38f * a), r.topLeft, r.size)
                 drawOval(Color.White.copy(alpha = 0.22f * a), Offset(r.left + r.width * 0.3f - r.width * 0.12f, r.top + r.height * 0.35f - 1), Size(r.width * 0.4f, r.height * 0.3f))
                 if (!still) for (q in 0 until 2) { val clock = t * 0.8 + j * 0.37 + q * 0.5; val n = floor(clock); val p = (clock - n).toFloat(); val ox = (sin(n * 12.9898 + (j * 7 + q)) * 0.3).toFloat() * r.width; val w = 2 + 16 * p; drawOval(hex(0x6F8287, 0.55f * (1 - p) * a), Offset(r.center.x + ox - w / 2, r.center.y - w * 0.14f), Size(w, w * 0.28f), style = Stroke(0.8f)) }
             }
-            LoginSeason.festive -> for (g in gifts) {
+            LoginSeason.festive -> if (!savings) for (g in gifts) {
                 val l = g.x; val top = g.bottom - g.h; val band = max(2.4f, g.w * 0.12f); val rib = hex(g.ribbon, a); val mid = l + g.w / 2
                 if (g.onGround) drawOval(stem.copy(alpha = 0.1f * a), Offset(l - 3, g.bottom - 2.5f), Size(g.w + 6, 5f))
                 drawRoundRect(hex(g.box, a), Offset(l, top), Size(g.w, g.h), CornerRadius(1.6f))
@@ -235,8 +265,8 @@ internal object TreeArt {
         }
     }
 
-    private fun DrawScope.butterflies(t: Double, a: Float) {
-        listOf(0xE0A64FL, 0xA9B9D6L).forEachIndexed { j, h ->
+    private fun DrawScope.butterflies(t: Double, a: Float, count: Int = 2) {
+        listOf(0xE0A64FL, 0xA9B9D6L).take(count).forEachIndexed { j, h ->
             val ph = j * 2.4; val x = (195 + 125 * sin(t * 0.21 + ph)).toFloat(); val y = (330 + 85 * sin(t * 0.34 + ph * 1.7) + 6 * sin(t * 2.1 + ph)).toFloat(); val flap = (0.25 + 0.75 * abs(sin(t * 11 + ph))).toFloat()
             withTransform({ translate(x, y); rotate((10 * sin(t * 0.8 + ph)).toFloat(), Offset.Zero); scale(1.7f, 1.7f, Offset.Zero) }) {
                 for (sd in listOf(-1f, 1f)) { drawOval(hex(h, a), Offset(sd * 4.2f * flap - 4.2f * flap, -5.5f), Size(8.4f * flap, 7f)); drawOval(hex(h, 0.8f * a), Offset(sd * 3.2f * flap - 3 * flap, 0.5f), Size(6 * flap, 5f)) }

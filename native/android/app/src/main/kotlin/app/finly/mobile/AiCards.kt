@@ -42,6 +42,10 @@ fun SummaryCard(app: JadeApp, db: JadeDB, today: CalendarDay) {
     val extra = db.extraBudget(bounds)
     var text by remember { mutableStateOf(CycleSummary.valid(db.cycleSummary, today, bounds.start.iso, spent, extra)?.text) }
     var busy by remember { mutableStateOf(false) }; var note by remember { mutableStateOf<String?>(null) }; var needs by remember { mutableStateOf(false) }
+    /** The same two lines as iOS: a free week's check used (with the day it comes back), or a paid day's. True to `entitlements.ts` (free 1 a week, Plus 1 a day). */
+    fun gateText(g: jade.core.GateDenial): String =
+        if (g.tier == "free" || g.reason == "upgrade") ctx.getString(R.string.cs_gate, g.resets?.take(10)?.let { jade.core.Insights.fmtDate(it) } ?: ctx.getString(R.string.cs_gate_monday))
+        else ctx.getString(R.string.cs_gate_day)
     fun run() {
         if (!app.isDemo && (!app.signedIn || names?.state != NameModel.State.ready)) { needs = true; return }
         needs = false; val context = AskContext.build(db, today) ?: return
@@ -54,7 +58,7 @@ fun SummaryCard(app: JadeApp, db: JadeDB, today: CalendarDay) {
                     text = out
                     app.db?.let { app.commit(it.settingCycleSummary(CycleSummary.Cached(today.iso, bounds.start.iso, Math.round(spent * 100) / 100.0, out, extra))) }
                 }
-            } catch (_: CloudError.Gate) { note = ctx.getString(R.string.cs_gate)
+            } catch (e: CloudError.Gate) { note = gateText(e.denial)
             } catch (_: CloudError.NotSignedIn) { needs = true
             } catch (e: kotlinx.coroutines.CancellationException) { throw e
             } catch (e: CloudError) { note = ctx.getString(R.string.cs_failed, appName, jade.core.BankRail.message(e, appName))

@@ -147,7 +147,9 @@ internal var showLoginFlag = false
 internal fun noLogin(c: android.content.Context) = noLoginFlag && debugBuild(c)
 
 private const val RECAP_SEEN = "finly_recap_seen"
-private const val TREE_NET = "jade.treeNet.v1"
+private const val TREE_NET = "jade.treeNet.v1"   // the last-total key TREE_HEALTH replaced (2026-11-07); only ever removed now
+private const val TREE_HEALTH = "jade.treeHealth.v1"   // last health (2026-11-07 to 2026-11-25); only ever removed now
+private const val TREE_CASH = "jade.treeCash.v1"
 
 private sealed interface Boot {
     data object Loading : Boot
@@ -191,15 +193,19 @@ class JadeApp(private val store: DeviceStore, private val scope: CoroutineScope,
     /** Onboarding's "by hand" door: the add sheet opens once the app is up. */
     var addOnArrival by mutableStateOf(false)
 
-    suspend fun clear() { withContext(Dispatchers.Default) { saving.withLock { store.clear() } }; prefs.edit { remove(RECAP_SEEN); remove(TREE_NET) }; onCleared(); recap = null; treat = null; treatAsked = false; db = null; isDemo = false }
+    suspend fun clear() { withContext(Dispatchers.Default) { saving.withLock { store.clear() } }; prefs.edit { remove(RECAP_SEEN); remove(TREE_NET); remove(TREE_HEALTH); remove(TREE_CASH) }; onCleared(); recap = null; treat = null; treatAsked = false; db = null; isDemo = false }
     fun leaveDemo() { recap = null; treat = null; demoSeen = null; db = null; isDemo = false; cloud.demo = null; market.discover = null; market.series.clear(); market.fund.clear(); market.quotes.clear(); market.reads.clear() }
 
-    /** Whether the net position rose since last seen, so a rise is celebrated once. One number, cleared with the store; the demo keeps none. */
-    fun treeGrew(total: Double): Boolean {
-        if (isDemo) return false
-        val last = prefs.getString(TREE_NET, null)?.toDoubleOrNull()
-        prefs.edit { putString(TREE_NET, jade.core.JSNumber.toFixed(total, 2)) }
-        return last != null && total > last + 0.5
+    /**
+     * Cash (bank + other savings) against last visit's, so the tree grows once (from the returned last health) or says a kind
+     * word when it shrank. Cash, not health or the total: a raise that lifts the goal is not shrinking, stocks alone are not
+     * saving (X17, 2026-11-25). A new key, so an upgrading user's first visit says nothing. Cleared with the store; the demo keeps none.
+     */
+    fun treeChange(h: jade.core.Savings.Health, currency: String?): Pair<jade.core.SavingsTree.Change, Double?> {
+        if (isDemo) return jade.core.SavingsTree.Change.first to null
+        val last = prefs.getString(TREE_CASH, null)?.toDoubleOrNull()
+        prefs.edit { putString(TREE_CASH, jade.core.JSNumber.toFixed(h.net, 2)); remove(TREE_NET); remove(TREE_HEALTH) }
+        return jade.core.SavingsTree.change(last, h.net, currency) to last?.let { if (h.target > 0) (it / h.target).coerceIn(0.0, 1.0) else 0.0 }
     }
 
     /** Flow 02. Held here so a return from the bank reaches it from anywhere, once the store is open. */
@@ -295,7 +301,7 @@ class JadeApp(private val store: DeviceStore, private val scope: CoroutineScope,
         val r = Recap.pending(history, recapSeen) ?: return
         val cur = Money.symbol(now.profile?.currency)
         recap = PendingRecap(r.start, Recap.cards(r, history, now.transactions, cur, appName) { CategoryLabels.label(it, now.customCategories) },
-            now.moodLog.firstOrNull { it.cycle == r.start }?.mood, now.recapCheckin(r.start), Recap.harvest(r, cur, now.profile?.currency))
+            now.moodLog.firstOrNull { it.cycle == r.start }?.mood, now.recapCheckin(r.start), Recap.harvest(r, cur, now.profile?.currency), jade.core.Savings.health(now).h)
         scope.launch { recapProse(r) }
     }
     /** D8: fetched while the recap already plays, signed in with the name model only, no prompt over a recap. A gate, an error or offline shows nothing. One a week free, shared with the cycle check. */

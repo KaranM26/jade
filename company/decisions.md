@@ -96,3 +96,10 @@ One line per decision Karan made in the Founder session. Newest last.
   - **Savings tree (Design c):** it grows with money MOVED to savings (transfers to your own savings), no longer with "under budget".
   - **Schedule gap 11-27 to 12-13:** Karan shut the runs off himself for two weeks. Not a fault; closed.
   - **D-radar-1:** closed. Karan handles Enable Banking himself; the draft stays in reports/radar/2026-12-14-sweep.md.
+
+- 2026-12-14 · D-founder-29 · Karan: "yes, merge them into Money back". Refund and Paid back become ONE choice, **Money back**: money that came back to you, put against what it was for.
+  - It nets the matching shop's category, or else the most recent payment at least as big in the 30 days before (a person paying back a share), or else Other.
+  - The review offers Income, Money back, Moved, Loan.
+  - Rows already stored as refund or repaid keep working and show as Money back.
+  - People's names are still never shared.
+  - Android is logged in ANDROID_PENDING.

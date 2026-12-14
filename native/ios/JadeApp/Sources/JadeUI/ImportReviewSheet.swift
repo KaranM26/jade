@@ -213,9 +213,9 @@ struct ImportReviewSheet: View {
             }
             Spacer()
             Menu {
-                ForEach(CreditKind.allCases, id: \.self) { k in
+                ForEach(CreditKind.choices, id: \.self) { k in
                     Button { onKind(i, k) } label: {
-                        if k == (i.kind ?? .income) { Label(k.label, systemImage: "checkmark") } else { Text(k.label) }
+                        if k == (i.kind ?? .income).asChoice { Label(k.label, systemImage: "checkmark") } else { Text(k.label) }
                     }
                 }
             } label: {

@@ -50,7 +50,9 @@ fun JadeDB.inserting(transactions: List<NewTransaction>, incomes: List<NewIncome
 }
 
 /** A matching `account_uid` replaces that row's fields but keeps its `id` and `created_at`. No match appends. */
-fun JadeDB.upserting(bankConnections: List<BankConnection>, userId: String?, now: Instant = Instant.now()): JadeDB {
+/** `renewing`: the old consent session a Reconnect replaces. A returned account that matches no `account_uid` then takes
+ *  over that session's row for the same bank and masked IBAN, so the id (and its transactions) stays (Security, 2026-11-24). */
+fun JadeDB.upserting(bankConnections: List<BankConnection>, userId: String?, now: Instant = Instant.now(), renewing: String? = null): JadeDB {
     val createdAt = jstr(isoMillis(now))
     return JadeDB.of(StoreWrite.apply(plaintext) { o ->
         val table = o.rows("bank_connections").toMutableList()
@@ -58,7 +60,17 @@ fun JadeDB.upserting(bankConnections: List<BankConnection>, userId: String?, now
             val d = dict(BankConnection.serializer(), row).toMutableMap()
             userId?.let { d["user_id"] = jstr(it) }
             val uid = row.accountUid
-            val i = if (uid == null) -1 else table.indexOfFirst { it.field("account_uid") == uid }
+            var i = if (uid == null) -1 else table.indexOfFirst { it.field("account_uid") == uid }
+            if (i < 0 && renewing != null) {
+                val mine = table.indices.filter { table[it].field("session_id") == renewing && table[it].field("bank_name").orEmpty() == row.bankName.orEmpty() }
+                i = if (!row.ibanMasked.isNullOrEmpty()) mine.firstOrNull { table[it].field("iban_masked") == row.ibanMasked } ?: -1
+                else {
+                    // a card or other IBAN-less account: name, currency and type, and only when exactly one row fits (Security, 2026-11-24)
+                    val fit = mine.filter { table[it].field("iban_masked").isNullOrEmpty() && table[it].field("account_name").orEmpty() == row.accountName.orEmpty()
+                        && table[it].field("currency").orEmpty() == row.currency.orEmpty() && table[it].field("account_type").orEmpty() == row.accountType.orEmpty() }
+                    if (fit.size == 1) fit[0] else -1
+                }
+            }
             if (i >= 0) {
                 val old = table[i].jsonObject
                 val merged = old + d

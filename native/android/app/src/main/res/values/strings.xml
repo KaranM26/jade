@@ -17,7 +17,7 @@
     <string name="hero_day">Day %1$d/%2$d</string>
     <string name="hero_as_of">· as of %1$s</string>
     <string name="import_heading">Bring your data over</string>
-    <string name="import_body">%1$s keeps everything on the device that holds it, so nothing syncs across on its own. Export a portable backup from the app you use now, then open it here.</string>
+    <string name="import_body">%1$s keeps everything on the device that holds it, so nothing syncs across on its own. On your old phone, open %1$s → Settings and save a backup with a passphrase, then open the file here. Only a backup saved with a passphrase opens here.</string>
     <string name="import_choose">Choose a backup file</string>
     <string name="import_choose_other">Choose another file</string>
     <string name="import_replace_note">The data already on this device is replaced by whatever this file holds. The two are not merged.</string>
@@ -65,8 +65,8 @@
     <string name="consent_gone">%1$s access has run out</string>
     <string name="consent_soon">%1$s access runs out on %2$s</string>
     <string name="consent_gone_body">%1$s stopped receiving transactions on %2$s, so anything since then is missing from the numbers below.</string>
-    <string name="consent_days">%1$d days left. Renewing takes about a minute.</string>
-    <string name="consent_day">1 day left. Renewing takes about a minute.</string>
+    <string name="consent_days">%1$d days left. Reconnecting takes about a minute.</string>
+    <string name="consent_day">1 day left. Reconnecting takes about a minute.</string>
     <string name="your_bank">Your bank</string>
     <string name="wb_title">Welcome back.</string>
     <string name="wb_one">Last updated %1$s. One cycle has closed since.</string>
@@ -172,7 +172,7 @@
     <string name="ob_mod_body">Based on your answers. Tap any to turn it on or off: it\'s your app.</string>
     <string name="ob_look_title">Your cycle budget</string>
     <string name="ob_look_day">≈ %1$s/day for the next %2$d days</string>
-    <string name="ob_look_short">Your first cycle is short, it runs to your next payday, so it gets that part. From then on it\'s %1$s.</string>
+    <string name="ob_look_short">This first cycle is %1$d days, to your next payday, so it gets %2$s. A full cycle is %3$s.</string>
     <string name="ob_look_none">Add your income in Settings to see your cycle budget.</string>
     <string name="ob_error">Could not save your budget.</string>
     <string name="setup_title">%1$s has nothing to work with yet</string>
@@ -336,6 +336,7 @@
     <string name="recap_start">Start the new cycle</string>
     <string name="recap_next">Next</string>
     <string name="recap_prev">Previous</string>
+    <string name="recap_card_of">Card %1$d of %2$d</string>
     <string name="recap_coin_one">The money tree with 1 coin harvested</string>
     <string name="recap_coins">The money tree with %1$d coins harvested</string>
     <string name="tree_label">Jade money tree reflecting your savings health</string>
@@ -450,10 +451,10 @@
     <string name="ob_g_debt_c">I keep the balance in view and count every repayment against it.</string>
     <string name="ob_g_investing">“There\'s money left over and I want it working.”</string>
     <string name="ob_g_investing_c">I show what\'s genuinely spare and track what you invest. Never advice.</string>
-    <string name="ob_perday_line">a day to spend, once your fixed costs come out.</string>
+    <string name="ob_perday_line">a day in a 30-day cycle, once your fixed costs come out.</string>
     <string name="ob_after_fixed">after fixed costs</string>
     <string name="ob_after_save">after fixed costs and a %1$s%2$s save target</string>
-    <string name="ob_mapped_line">a day is yours to spend, after fixed costs and saving.</string>
+    <string name="ob_mapped_line">a day in a 30-day cycle is yours to spend, after fixed costs and saving.</string>
     <string name="ob_mapped_none">Got it.</string>
     <string name="ob_mapped_none_line">That\'s the money side done.</string>
     <string name="ob_mapped_next">Next: where your spending comes from.</string>
@@ -557,7 +558,8 @@
     <string name="sc_bank">Connect a bank</string>
     <string name="sc_bank_d">Read-only, renewed every 90 days</string>
     <string name="sc_bank_n">%1$d linked</string>
-    <string name="consent_renew">Renew</string>
+    <string name="consent_renew">Reconnect</string>
+    <string name="consent_reconnect_hint">Reconnect to bring it up to date.</string>
     <plurals name="bk_added"><item quantity="one">1 new transaction imported.</item><item quantity="other">%1$d new transactions imported.</item></plurals>
     <string name="as_bar">Search or ask %1$s</string>
     <string name="as_demo">This is sample data, so nothing was sent. Ask works with your own budget.</string>
@@ -671,7 +673,7 @@
     <string name="mk_stats_later">Key stats aren’t available right now. The price chart above is live. Open this again later.</string>
     <string name="mk_stale">Company figures from %1$s. They update when our data provider allows.</string>
     <string name="ob_door_bank">Connect a bank</string>
-    <string name="ob_door_bank_d">Read-only and secure. Balances and up to a year of history fill in automatically. Part of Autopilot, the paid plan.</string>
+    <string name="ob_door_bank_d">Read-only and secure. Balances and up to a year of history fill in automatically. Part of Plus.</string>
     <string name="add_receipt">Scan a receipt</string>
     <string name="sc_receipt">Scan a receipt</string>
     <string name="sc_receipt_d">One purchase, read on this phone</string>
@@ -842,7 +844,7 @@
     <string name="cs_retry">Try again</string>
     <string name="cs_none">No answer came back.</string>
     <string name="cs_failed">Could not reach %1$s: %2$s</string>
-    <string name="cs_gate">This week’s cycle check is used. It comes back on your next plan period.</string>
+    <string name="cs_gate">This week’s check is used. The next one unlocks %1$s. Plus gives one a day.</string>
     <string name="cs_sign">Sign in to get a read of your cycle.</string>
     <string name="ob_con_title">Let’s make it yours</string>
     <string name="ob_con_body">Anything else about where you are? I’ll reflect it back in a sentence or two.</string>
@@ -902,13 +904,12 @@
     <string name="mh_you_owe">You owe</string>
     <string name="mh_of">%1$s of %2$s</string>
     <string name="mh_cleared">Cleared</string>
-    <string name="mh_net_label">Net position</string>
-    <string name="mh_net_sub">bank accounts + portfolio + other savings</string>
+    <string name="mh_net_label">All your money</string>
+    <string name="mh_net_sub">accounts + portfolio + other savings. Debts are not subtracted.</string>
     <string name="mh_bank">Bank</string>
     <string name="mh_portfolio">Portfolio</string>
     <string name="mh_other">Other</string>
-    <string name="mh_total">Total</string>
-    <string name="mh_net_of">%1$s of %2$s · 3-month safety net, cash only</string>
+    <string name="mh_net_of">Your safety net: %1$s of %2$s goal</string>
     <string name="mh_where">Where it sits</string>
     <string name="mh_shop_label">Weekly grocery budget</string>
     <string name="mh_used">%1$d%% used</string>
@@ -923,4 +924,16 @@
     <string name="mh_stocked">All stocked up, nothing due.</string>
     <string name="mh_pantry">Pantry tracker</string>
     <string name="mh_pantry_sub">Every %1$dd · last bought %2$s · ~%3$s</string>
+    <string name="tree_savings_label">Savings tree, %1$s</string>
+    <string name="tree_grew">Grew since last time</string>
+    <string name="tree_shrank">You used some of your safety net. That’s what it’s for.</string>
+    <string name="tree_hint">This counts only the accounts you connected. Savings somewhere else? Add them.</string>
+    <string name="sav_extra_help">Money outside your connected accounts and portfolio: a savings account elsewhere, cash, a deposit. One number, counted into all your money.</string>
+    <string name="story_pause">Pause the story</string>
+    <string name="story_resume">Resume the story</string>
+    <string name="mh_goal_pct">%1$d%% of your goal</string>
+    <string name="ob_full_cycle">In a full cycle</string>
+    <string name="ob_look_first">This first cycle</string>
+    <string name="cs_gate_day">Today’s check is done - a fresh one arrives tomorrow.</string>
+    <string name="cs_gate_monday">Monday</string>
 </resources>

@@ -25,20 +25,7 @@ Week of 2026-12-14, set 08:15 (weekly plan, checkpoint co/pre-20261214-0811-foun
 5. **Founder:** keep Karan's decision list short. Build only what he picks. Everything else stays paused (GTM, Finance, Board, Research beyond the pilot script).
 
 ## Waiting on Karan
-- **D-engineering-11** (2026-12-14, Engineering): replace the web test data that D-24/26/28 broke with `ledger-v1.json`, one shared file for iOS and Android.
-  - The expected values come from an independent Python reference written from the spec, not from the Swift.
-  - Tests only, about a day, on Engineering's branch.
-  - Recommendation: yes, after the launch-readiness fixes and before Android resumes.
-  - Report: reports/engineering/2026-12-14-weekly.md.
-- **Legal drafts** (2026-12-14, company/reports/legal/2026-12-14-setup-data-line-and-age-rating-drafts.md): (1) the "what leaves the phone" setup line, EN + DE, which Design can use. Its link must open the new draft policy. (2) Apple age rating: every answer is No, so likely 4+; due 2027-01-12 and Karan submits. His call: accept 4+ (store content) alongside 18+ in the terms, or use an override if one exists. Never inflate answers.
-- **Schedule gap** (Radar, 2026-12-14, read only): no Jade Co. scheduled task ran from 11-27 to 12-13. All departments were affected, not just Radar. The crons are correct. The likely cause is that the Claude app was closed (scheduled runs only fire while it is open), but this is unproven. The Mac was in use on 12-10. Question for Karan: was the app closed then?
-- **D-security-15** (Security, 2026-12-14): merchant-dict new keys. Proposal: SHARE utilities, phone_internet, insurance, fun, transport. KEEP OUT housing, debt_repayments, credit_card, health, household, cash. STOP accepting gambling and gaming. Recommend yes. Needs both the server list (Karan redeploys) and the iOS `Crowd` exclusion list, plus the Android port. Report: security-reports/2026-12-14-merchant-dict-new-keys.md
-- **D-radar-1** (Radar, 2026-12-14): send Enable Banking a question about their 13 Nov "personal-use applications" change? The draft is in reports/radar/2026-12-14-sweep.md; it has not been sent. Radar recommends yes. NOTE: Karan said on 2026-12-13 that he is taking care of Enable Banking himself, so this is his to send or drop. Also due 12 Jan 2027: Apple age-rating answers. Radar saw no sweeps from 11-30 to 12-10; the schedule needs checking.
-- **Overnight build (D-founder-25) done, on his phone.** Check it against MORNING-SUMMARY.md; then decide:
-  - (1) say commit;
-  - (2) the merchant-dict new keys (privacy sign-off);
-  - (3) ask-finly prompt cleanup (redeploy);
-  - (4) the secondary-surface rule: compare everyday spending to income − usual bills − savings.
+- **Answered 2026-12-14** (see decisions.md, "Karan's answers"): commit (2571e22), credit card = Everyday, D-security-15 yes (built; Karan redeploys merchant-dict), D-engineering-11 yes now, Legal setup line yes, age rating 4+ store / 18+ terms (Karan submits by 2027-01-12), Personal care = change doc, tree grows with moved savings (built), schedule gap = Karan paused it, D-radar-1 closed.
 - **Money model agreed (D-founder-24, 2026-12-14):** `product/journeys/all-flows/index.html` §1.5–1.7. Next: Karan says go → Design writes it into the flow docs (money model + F2/F5/F6/F7/F11/F12), Engineering specs the data change; then build. B14 (repeat payments dropped on import) added to FIX-LIST.
 - **D-founder-22 (launch-readiness pick, 2026-12-14):** combined list `reports/founder/2026-12-13-launch-readiness/FIX-LIST.md`. Q1 which batches before the pilot (rec: all three, 1 first); Q2 B8 sign-in gate (rec: keep, fix copy); Q3 E10 merchant sharing default (rec: off, Security/Legal confirm); Q4 B10 bank balance check (rec: after pilot); Q5 B13+E11 what-leaves-the-phone copy (rec: yes, Legal words it).
 

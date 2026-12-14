@@ -8,11 +8,12 @@ import Foundation
 /// - **repaid**: a friend paying back their share of something paid for them — it also
 ///   reduces the category it paid for (a €100 dinner, €75 repaid → Eating out €25);
 /// - **transfer**: between the user's own accounts — kept, not counted;
-/// - **debt**: a loan received, or a loan repaid to the user — kept, not counted, until
+/// - **debt**: a loan received, or a loan repaid to the user — money in (D-founder-26);
 ///   debt links (C8) attach it to the person.
+/// D-founder-29: the person sees refund and repaid as ONE choice, "Money back".
 ///
 /// Storage keeps every total a plain sum, with no special case anywhere:
-/// income/transfer/debt stay in `incomes` (the last two `excluded`); refund/repaid live
+/// income/transfer/debt stay in `incomes` (only transfer `excluded`); refund/repaid live
 /// in `transactions` as a NEGATIVE amount in the category they offset.
 public enum CreditKind: String, CaseIterable, Sendable, Codable {
     case income, refund, repaid, transfer, debt
@@ -20,12 +21,17 @@ public enum CreditKind: String, CaseIterable, Sendable, Codable {
     public var label: String {
         switch self {
         case .income: return String(localized: "Income")
-        case .refund: return String(localized: "Refund")
-        case .repaid: return String(localized: "Paid back")
+        // D-founder-29: one choice for the person; storage keeps refund (a shop) and repaid (a person) apart
+        // only so a person's name is always masked and never shared
+        case .refund, .repaid: return String(localized: "Money back")
         case .transfer: return String(localized: "Own transfer")
         case .debt: return String(localized: "Loan or debt")
         }
     }
+    /// D-founder-29: what the person chooses from: Income, Money back, Moved, Loan.
+    public static let choices: [CreditKind] = [.income, .refund, .transfer, .debt]
+    /// The choice this kind shows as.
+    public var asChoice: CreditKind { self == .repaid ? .refund : self }
     /// Money back: lives in `transactions`, negative, against a category.
     public var isMoneyBack: Bool { self == .refund || self == .repaid }
     /// Kept for the record, counted nowhere.
@@ -96,7 +102,8 @@ public enum Credits {
     /// payment in the 30 days before that was at least as big — a friend pays back a share
     /// of something the user paid in full. "other" when nothing fits; the user can change it.
     public static func category(for kind: CreditKind, name: String, amount: Double, date: String, db: JadeDB) -> String {
-        if kind == .refund { return shopCategory(Corrections.key(name), name: name, db: db) ?? "other" }
+        // D-founder-29: the shop's category first, else the payment a person paid back their share of
+        if let c = shopCategory(Corrections.key(name), name: name, db: db) { return c }
         guard let d = CalendarDay(iso: date) else { return "other" }
         let from = CalendarDay(serial: d.serial - 30).iso
         let candidates = db.transactions.filter { $0.amount >= amount && $0.excluded != true && $0.kind == nil && $0.date >= from && $0.date <= date }
@@ -150,6 +157,8 @@ extension JadeDB {
                 keys.insert(Corrections.key(name))
                 var out: [String: Any] = r
                 for f in ["merchant", "label", "category", "excluded", "kind", "amount"] { out[f] = nil }
+                // D-founder-29: Money back from a shop is a refund; from anyone else it is stored as repaid, so the name is masked
+                let kind = kind.isMoneyBack ? (Credits.shopCategory(Corrections.key(name), name: name, db: me) != nil ? CreditKind.refund : .repaid) : kind
                 out["kind"] = kind.rawValue
                 if kind.isMoneyBack {
                     out["merchant"] = name

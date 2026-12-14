@@ -121,6 +121,18 @@ struct CreditsTests {
         #expect(Credits.guess(name: "ANNA HUBER", amount: 20, date: "2026-10-20", db: back).kind == .repaid)
     }
 
+    @Test("D-founder-29: one Money back choice; a shop is stored as refund, a person as repaid, both net the right category")
+    func moneyBack() throws {
+        #expect(CreditKind.choices.map(\.label) == ["Income", "Money back", "Own transfer", "Loan or debt"])
+        #expect(CreditKind.refund.label == CreditKind.repaid.label && CreditKind.repaid.asChoice == .refund)
+        let d = try Self.db(tx: [Self.zara, Self.dinner].joined(separator: ","),
+                            inc: #"{"id":"s","date":"2026-10-14","amount":59.95,"label":"Zara Mariahilfer Str"},{"id":"a","date":"2026-10-12","amount":75,"label":"Anna Huber"}"#)
+        let m = try d.settingCreditKind(ids: ["s", "a"], .refund)
+        let shop = try #require(m.transactions.first { $0.id == "s" }), person = try #require(m.transactions.first { $0.id == "a" })
+        #expect(shop.kind == "refund" && shop.category == "shopping")       // the shop's category
+        #expect(person.kind == "repaid" && person.category == "eating_out") // a person: stored as repaid, so the name stays masked
+    }
+
     @Test("History's bars and the recap net money back too (the web sums abs())")
     func signedCharts() throws {
         let d = try Self.db(tx: [Self.zara, #"{"id":"r","date":"2026-10-03","merchant":"Zara","amount":-59.95,"category":"shopping","kind":"refund"}"#].joined(separator: ","))
@@ -180,7 +192,7 @@ struct CreditsTests {
         #expect(out.undecidedCredits.map(\.id) == ["i3"])
         #expect(out.creditRules.isEmpty)                                                       // the AI never writes a credit rule
         #expect(sum == .init(categorised: 1, excluded: 1, credits: [.repaid: 1, .refund: 1]))
-        #expect(sum.sentence() == "Jade sorted 1 categorised, 1 refund, 1 paid back, 1 moved (own transfers, covered card bills).")
+        #expect(sum.sentence() == "Jade sorted 1 categorised, 2 money back, 1 moved (own transfers, covered card bills).")   // D-founder-29
         #expect(Categorize.pending(out).map(\.name) == ["Paypal Payment", "Weird Shop"])
     }
 

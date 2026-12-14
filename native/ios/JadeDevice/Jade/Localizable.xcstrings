@@ -17274,6 +17274,28 @@
           }
         }
       }
+    },
+    "%@%@ moved to your own accounts.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@%2$@ auf deine eigenen Konten verschoben."
+          }
+        }
+      }
+    },
+    "Money back": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geld zurück"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
