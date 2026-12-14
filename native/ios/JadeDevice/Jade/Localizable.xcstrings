@@ -17956,6 +17956,149 @@
           }
         }
       }
+    },
+    "Add other savings": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiteres Erspartes hinzufügen"
+          }
+        }
+      }
+    },
+    "Add more": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiteres hinzufügen"
+          }
+        }
+      }
+    },
+    "Totals are in %@, at today’s ECB rate.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Summen in %@, zum heutigen EZB-Kurs."
+          }
+        }
+      }
+    },
+    "tap to edit": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zum Bearbeiten tippen"
+          }
+        }
+      }
+    },
+    "Rename": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umbenennen"
+          }
+        }
+      }
+    },
+    "Name this account": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konto benennen"
+          }
+        }
+      }
+    },
+    "Only the name %@ shows changes. Leave it empty to use the bank’s name again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur der Name in %@ ändert sich. Leer lassen, um wieder den Namen der Bank zu nutzen."
+          }
+        }
+      }
+    },
+    "Name, e.g. Cash or Savings at another bank": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name, z. B. Bargeld oder Sparkonto bei einer anderen Bank"
+          }
+        }
+      }
+    },
+    "Money outside your connected accounts and portfolio: cash, a savings account elsewhere, a deposit. Counted into all your money.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geld außerhalb deiner verbundenen Konten und deines Portfolios: Bargeld, ein Sparkonto woanders, eine Kaution. Zählt zu deinem ganzen Geld."
+          }
+        }
+      }
+    },
+    "Totals are in %@, at today’s ECB rate. %lld left out: no rate for its currency.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Summen in %1$@, zum heutigen EZB-Kurs. %2$lld nicht gezählt: kein Kurs für die Währung."
+          }
+        }
+      }
+    },
+    "Left over, with earlier months": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übrig, mit früheren Monaten"
+          }
+        }
+      }
+    },
+    "Short, with earlier months": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Minus, mit früheren Monaten"
+          }
+        }
+      }
+    },
+    "This month: %@ · Carried over: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Monat: %1$@ · Übertrag: %2$@"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

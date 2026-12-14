@@ -71,8 +71,10 @@ struct SavingsScreen: View {
     @State private var monthlyText = ""
     @State private var rateText = "5"
     @State private var years = 10
-    @State private var editingExtra = false
-    @State private var extraText = ""
+    /// Other savings being added or edited (Karan 2026-12-15: several, each in its own currency).
+    @State private var editingExtra: Savings.Extra?
+    @State private var extras: [Savings.Extra] = []
+    @State private var baseCode = "EUR"
     @State private var showingAccounts = false
     @State private var loaded = false
 
@@ -90,12 +92,12 @@ struct SavingsScreen: View {
             GroupHeaderRow()
             Group {
                 Section { hero }
-                Section("Where it sits") {
+                Section {
                     ForEach(accounts) { a in
                         Button { showingAccounts = true } label: {
-                            row(icon: "building.columns", label: a.bankName,
-                                sub: [a.ibanMasked, a.balanceAt.map { String(localized: "as of \(day($0))") }, a.adjustment != 0 ? "adjusted" : nil].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "),
-                                amount: a.balance == nil ? "–" : currency + Money.num(a.effective, 2))
+                            row(icon: "building.columns", label: a.name,
+                                sub: [a.ibanMasked, a.balanceAt.map { String(localized: "as of \(day($0))") }, a.adjustment != 0 ? "adjusted" : nil, converted(a.effective, a.currency)].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "),
+                                amount: a.balance == nil ? "–" : own(a.effective, a.currency))
                         }
                         .buttonStyle(.plain)
                     }
@@ -103,10 +105,26 @@ struct SavingsScreen: View {
                         row(icon: "chart.line.uptrend.xyaxis", label: String(localized: "Portfolio"), sub: "\(holdings) \(holdings == 1 ? "holding" : "holdings")",
                             amount: currency + Money.num(totals.portfolio, 2))
                     }
-                    Button { extraText = totals.extra == 0 ? "" : Typed.prefill(totals.extra); editingExtra = true } label: {
-                        row(icon: "dollarsign.circle", label: String(localized: "Other savings"), sub: String(localized: "tap to edit · cash, other accounts"), amount: currency + Money.num(totals.extra, 2))
+                    ForEach(extras) { e in
+                        Button { editingExtra = e } label: {
+                            row(icon: "dollarsign.circle", label: e.label.isEmpty ? String(localized: "Other savings") : e.label,
+                                sub: converted(e.amount, e.currency) ?? String(localized: "tap to edit"), amount: own(e.amount, e.currency))
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
+                    Button { editingExtra = Savings.Extra(label: "", amount: 0, currency: baseCode) } label: {
+                        Label(extras.isEmpty ? String(localized: "Add other savings") : String(localized: "Add more"), systemImage: "plus.circle")
+                            .font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.accent)
+                    }
+                    .buttonStyle(.borderless)
+                } header: {
+                    Text("Where it sits")
+                } footer: {
+                    if accounts.contains(where: { FX.base($0.currency ?? baseCode) != baseCode }) || extras.contains(where: { FX.base($0.currency ?? baseCode) != baseCode }) {
+                        Text(totals.skipped > 0
+                             ? String(localized: "Totals are in \(baseCode), at today’s ECB rate. \(totals.skipped) left out: no rate for its currency.")
+                             : String(localized: "Totals are in \(baseCode), at today’s ECB rate."))
+                    }
                 }
                 Section("If you keep saving") { projectionCard }
             }
@@ -120,15 +138,18 @@ struct SavingsScreen: View {
             // balances older than six hours (or never fetched) refresh quietly, as on the web
             if bank.session != nil, Savings.balancesStale(accounts, now: Date()) { await bank.refreshBalances() }
         }
-        .alert("Other savings", isPresented: $editingExtra) {
-            TextField("Amount (\(currency.trimmingCharacters(in: .whitespaces)))", text: $extraText)
-                #if os(iOS)
-                .keyboardType(.decimalPad)
-                #endif
-            Button("Cancel", role: .cancel) {}
-            Button("Save") { _ = write { try $0.settingSavingsExtra(OnboardingFlow.number(extraText)) }; load() }
-        } message: {
-            Text("Money outside your connected accounts and portfolio: a savings account elsewhere, cash, a deposit. One number, counted into all your money.")
+        .sheet(item: $editingExtra) { e in
+            NavigationStack {
+                ExtraEditor(extra: e, isNew: !extras.contains { $0.id == e.id }, base: baseCode) { saved in
+                    var list = extras
+                    if let saved {
+                        if let i = list.firstIndex(where: { $0.id == saved.id }) { list[i] = saved } else { list.append(saved) }
+                    } else { list.removeAll { $0.id == e.id } }
+                    _ = write { try $0.settingSavingsExtras(list, live: live) }
+                    editingExtra = nil; load()
+                } onCancel: { editingExtra = nil }
+            }
+            .presentationDetents([.medium, .large])
         }
         .sheet(isPresented: $showingAccounts) {
             NavigationStack { AccountsSheet(bank: bank, revision: revision, write: write) { showingAccounts = false } }
@@ -173,7 +194,7 @@ struct SavingsScreen: View {
                 .font(.jade(size: 12)).monospacedDigit().foregroundStyle(Jade.ink3).frame(maxWidth: .infinity)
             if health.h < 0.3, totals.extra == 0 {
                 // the tree only counts what it can see: a well-saved person with an unconnected account gets a sapling
-                Button { extraText = ""; editingExtra = true } label: {
+                Button { editingExtra = Savings.Extra(label: "", amount: 0, currency: baseCode) } label: {
                     Text("This counts only the accounts you connected. Savings somewhere else? Add them.")
                         .font(.jade(size: 12.5, weight: .medium)).multilineTextAlignment(.center).frame(maxWidth: .infinity)
                 }
@@ -251,14 +272,24 @@ struct SavingsScreen: View {
         .contentShape(Rectangle())
     }
 
+    /// An amount in its own currency.
+    func own(_ v: Double, _ code: String?) -> String { Money.text(v, AskContext.currencySymbol(code ?? baseCode), digits: 2) }
+    /// "≈ €40.00" when the amount is in another currency than the base; nil when it is the base (or has no rate).
+    func converted(_ v: Double, _ code: String?) -> String? {
+        guard let c = code, FX.base(c) != baseCode, let b = FX.convert(v, from: c, to: baseCode, live: live) else { return nil }
+        return "≈ " + Money.text(b, currency, digits: 2)
+    }
+
     func day(_ iso: String) -> String { CalendarDay(iso: String(iso.prefix(10))).map(shortDay) ?? String(iso.prefix(10)) }
 
     func load() {
         guard let db = (try? DeviceStore.load()) ?? nil else { return }
         currency = AskContext.currencySymbol(db.profile?.currency)
+        baseCode = FX.base(db.profile?.currency)
         totals = Savings.totals(db, fund: MarketCache.enabled ? MarketCache.shared.fund : [:], quotes: MarketCache.shared.quotes, live: live)
-        health = Savings.health(db)
+        health = Savings.health(db, live: live)
         accounts = Savings.accounts(db)
+        extras = Savings.extras(db)
         holdings = ((try? JSONSerialization.jsonObject(with: db.plaintext) as? [String: Any])?["holdings"] as? [Any])?.count ?? 0
         if !loaded {
             loaded = true
@@ -285,6 +316,10 @@ struct AccountsSheet: View {
     @State private var currency = "€"
     @State private var adjusting: Savings.Account?
     @State private var adjText = ""
+    @State private var renaming: Savings.Account?
+    @State private var nameText = ""
+    @State private var baseCode = "EUR"
+    @State private var live: [String: Double]?
 
     var body: some View {
         List {
@@ -293,10 +328,13 @@ struct AccountsSheet: View {
                 ForEach(accounts) { a in
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(alignment: .firstTextBaseline) {
-                            Text([a.bankName, a.accountName].compactMap { $0 }.joined(separator: " · ") + " " + a.ibanMasked + (a.isCard ? " · card" : ""))
-                                .font(.jade(size: 15)).foregroundStyle(Jade.ink)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(a.name).font(.jade(size: 15)).foregroundStyle(Jade.ink)
+                                let bankLine = ([a.bankName, a.accountName].compactMap { $0 }.joined(separator: " · ") + " " + a.ibanMasked + (a.isCard ? " · card" : "") + " · " + FX.base(a.currency ?? baseCode))
+                                Text(bankLine).font(.jade(size: 12)).foregroundStyle(Jade.ink3)
+                            }
                             Spacer()
-                            Text(a.balance == nil ? "-" : currency + Money.num(a.effective, 2))
+                            Text(a.balance == nil ? "-" : sym(a) + Money.num(a.effective, 2))
                                 .font(.jade(size: 15, weight: .semibold)).monospacedDigit()
                                 .foregroundStyle(a.effective < 0 ? Jade.negative : Jade.ink)
                         }
@@ -305,23 +343,26 @@ struct AccountsSheet: View {
                         if !a.reported.isEmpty {
                             a.reported.reduce(Text("bank reports: ")) { acc, r in
                                 let used = r.type == a.balanceType && abs(r.amount - (a.balance ?? .nan)) < 0.005
-                                let piece = Text("\(r.type) \(currency)\(Money.num(r.amount, 2))\(r.creditLimit ? " (incl. limit)" : "")")
+                                let piece = Text("\(r.type) \(sym(a))\(Money.num(r.amount, 2))\(r.creditLimit ? " (incl. limit)" : "")")
                                 return acc + (acc == Text("bank reports: ") ? Text("") : Text(" · ")) + (used ? piece.bold().foregroundColor(Jade.accent) : piece)
                             }
                             .font(.jade(size: 11.5)).foregroundStyle(Jade.ink3)
                         }
                         if a.adjustment != 0 {
-                            Text("−\(currency)\(Money.num(a.adjustment, 2)) your adjustment (drawing frame)").font(.jade(size: 11.5)).foregroundStyle(Jade.warn)
+                            Text("−\(sym(a))\(Money.num(a.adjustment, 2)) your adjustment (drawing frame)").font(.jade(size: 11.5)).foregroundStyle(Jade.warn)
                         }
-                        Button(a.adjustment != 0 ? String(localized: "Edit adjustment") : String(localized: "Add adjustment")) {
-                            adjText = a.adjustment == 0 ? "" : Typed.prefill(a.adjustment); adjusting = a
+                        HStack(spacing: 18) {
+                            Button(String(localized: "Rename")) { nameText = a.displayName ?? ""; renaming = a }
+                            Button(a.adjustment != 0 ? String(localized: "Edit adjustment") : String(localized: "Add adjustment")) {
+                                adjText = a.adjustment == 0 ? "" : Typed.prefill(a.adjustment); adjusting = a
+                            }
                         }
                         .font(.jade(size: 13, weight: .semibold)).buttonStyle(.borderless)
                     }
                     .padding(.vertical, 4)
                 }
                 if !accounts.isEmpty {
-                    LabeledContent("Total on the Overview", value: currency + Money.num(accounts.reduce(0) { $0 + $1.effective }, 2))
+                    LabeledContent("Total on the Overview", value: currency + Money.num(accounts.compactMap { $0.effective(in: baseCode, live: live) }.reduce(0, +), 2))
                         .font(.jade(size: 15, weight: .semibold))
                 }
             }
@@ -346,6 +387,16 @@ struct AccountsSheet: View {
             }
         }
         .task(id: revision) { load() }
+        .alert("Name this account", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+            TextField(renaming.map { [$0.bankName, $0.accountName].compactMap { $0 }.joined(separator: " · ") } ?? "", text: $nameText)
+            Button("Cancel", role: .cancel) { renaming = nil }
+            Button("Save") {
+                if let a = renaming { _ = write { try $0.settingAccountName(connectionID: a.id, nameText) }; load() }
+                renaming = nil
+            }
+        } message: {
+            Text("Only the name \(Brand.name) shows changes. Leave it empty to use the bank’s name again.")
+        }
         .alert("Adjustment", isPresented: Binding(get: { adjusting != nil }, set: { if !$0 { adjusting = nil } })) {
             TextField("0.00", text: $adjText)
                 #if os(iOS)
@@ -361,9 +412,72 @@ struct AccountsSheet: View {
         }
     }
 
+    func sym(_ a: Savings.Account) -> String { AskContext.currencySymbol(a.currency ?? baseCode) }
+
     func load() {
         guard let db = (try? DeviceStore.load()) ?? nil else { return }
         currency = AskContext.currencySymbol(db.profile?.currency)
+        baseCode = FX.base(db.profile?.currency)
+        live = FX.cachedLive
         accounts = Savings.accounts(db)
+    }
+}
+
+/// One "other savings" item: a name, an amount and its currency.
+struct ExtraEditor: View {
+    let extra: Savings.Extra
+    let isNew: Bool
+    let base: String
+    let onDone: (Savings.Extra?) -> Void
+    let onCancel: () -> Void
+    @State private var label = ""
+    @State private var amountText = ""
+    @State private var code = "EUR"
+
+    static let codes = ["EUR", "USD", "GBP", "CHF", "CZK", "RON", "PLN", "HUF", "DKK", "SEK", "NOK", "BGN"]
+
+    var body: some View {
+        Form {
+            Section {
+                TextField(String(localized: "Name, e.g. Cash or Savings at another bank"), text: $label)
+                TextField(String(localized: "Amount"), text: $amountText)
+                    #if os(iOS)
+                    .keyboardType(.decimalPad)
+                    #endif
+                Picker(String(localized: "Currency"), selection: $code) {
+                    ForEach([base] + Self.codes.filter { $0 != base }, id: \.self) { Text($0).tag($0) }
+                }
+            } footer: {
+                Text("Money outside your connected accounts and portfolio: cash, a savings account elsewhere, a deposit. Counted into all your money.")
+            }
+            .listRowBackground(Jade.surface)
+            if !isNew {
+                Section {
+                    Button(String(localized: "Remove"), role: .destructive) { onDone(nil) }
+                }
+                .listRowBackground(Jade.surface)
+            }
+        }
+        .jadeList()
+        .tint(Jade.accent)
+        .navigationTitle(isNew ? String(localized: "Add other savings") : String(localized: "Other savings"))
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onCancel) }
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Save") {
+                    var e = extra
+                    e.label = label; e.amount = OnboardingFlow.number(amountText); e.currency = code
+                    onDone(e)
+                }
+                .disabled(label.trimmingCharacters(in: .whitespaces).isEmpty && OnboardingFlow.number(amountText) == 0)
+            }
+        }
+        .onAppear {
+            label = extra.label; code = FX.base(extra.currency ?? base)
+            amountText = extra.amount == 0 ? "" : Typed.prefill(extra.amount)
+        }
     }
 }

@@ -25,34 +25,86 @@ public enum Savings {
         public let adjustment: Double
         /// `bankBal(c)`: reported minus the adjustment; a bank that never reported is 0.
         public var effective: Double { (balance ?? 0) - adjustment }
+        /// The account's own currency: the balance's as the bank reported it, else the account's
+        /// at connect time; nil = the profile's (Karan 2026-12-15: Flavia's RON/CZK/EUR Revolut accounts).
+        public let currency: String?
+        /// The user's own name for it ("Holiday pocket"); the bank's fields are left as they are.
+        public let displayName: String?
+        /// What the list shows: the user's name, else bank · account name.
+        public var name: String {
+            displayName ?? ([bankName, accountName].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
+        }
+        /// The balance in `base`; nil when either currency has no rate (then it is left out of totals, never added raw).
+        public func effective(in base: String?, live: [String: Double]?) -> Double? {
+            let b = FX.base(base)
+            return FX.convert(effective, from: FX.code(currency) ?? b, to: b, live: live)
+        }
 
         public init(id: String, accountUID: String?, bankName: String, accountName: String?, ibanMasked: String, isCard: Bool,
                     balance: Double?, balanceAt: String?, balanceType: String?,
-                    reported: [(type: String, amount: Double, creditLimit: Bool)], adjustment: Double) {
+                    reported: [(type: String, amount: Double, creditLimit: Bool)], adjustment: Double,
+                    currency: String? = nil, displayName: String? = nil) {
             self.id = id; self.accountUID = accountUID; self.bankName = bankName; self.accountName = accountName
             self.ibanMasked = ibanMasked; self.isCard = isCard; self.balance = balance; self.balanceAt = balanceAt
             self.balanceType = balanceType; self.reported = reported; self.adjustment = adjustment
+            self.currency = currency; self.displayName = displayName
         }
 
         public static func == (a: Account, b: Account) -> Bool {
             a.id == b.id && a.balance == b.balance && a.balanceAt == b.balanceAt && a.adjustment == b.adjustment && a.balanceType == b.balanceType
+                && a.currency == b.currency && a.displayName == b.displayName
+        }
+    }
+
+    /// One amount outside the connected accounts and the portfolio: cash, an account elsewhere.
+    public struct Extra: Sendable, Equatable, Identifiable, Codable {
+        public var id: String
+        public var label: String
+        public var amount: Double
+        public var currency: String?
+        public init(id: String = UUID().uuidString.lowercased(), label: String, amount: Double, currency: String? = nil) {
+            self.id = id; self.label = label; self.amount = amount; self.currency = currency
+        }
+        public func amount(in base: String?, live: [String: Double]?) -> Double? {
+            let b = FX.base(base)
+            return FX.convert(amount, from: FX.code(currency) ?? b, to: b, live: live)
         }
     }
 
     public struct Totals: Sendable, Equatable {
         public let bank, portfolio, extra: Double
+        /// Accounts and other savings left out because their currency has no rate.
+        public let skipped: Int
         public var total: Double { bank + portfolio + extra }
-        public init(bank: Double, portfolio: Double, extra: Double) { self.bank = bank; self.portfolio = portfolio; self.extra = extra }
+        public init(bank: Double, portfolio: Double, extra: Double, skipped: Int = 0) {
+            self.bank = bank; self.portfolio = portfolio; self.extra = extra; self.skipped = skipped
+        }
     }
 
     /// `savingsTotals()`.
     /// native since 2026-10-27: the portfolio is the holdings' value in the BASE currency (each in its
     /// listing's, converted with `live` or else the static table); one with no rate is left out.
+    /// Every account and other saving is converted into the base currency (2026-12-15: they were added raw).
     public static func totals(_ db: JadeDB, fund: [String: Portfolio.Fundamentals] = [:], quotes: [String: Quote] = [:], live: [String: Double]? = nil) -> Totals {
-        let o = db.rawObject
-        let pf = Invest.totals(db.holdings, Invest.Ctx(base: db.profile?.currency, live: live, fund: fund, quotes: quotes)).val
-        let extra = JadeDB.table(o, "profiles").first.map { num($0["savings_extra"]) } ?? 0
-        return Totals(bank: accounts(db).reduce(0) { $0 + $1.effective }, portfolio: pf, extra: extra)
+        let base = db.profile?.currency
+        let pf = Invest.totals(db.holdings, Invest.Ctx(base: base, live: live, fund: fund, quotes: quotes)).val
+        let banks = accounts(db).map { $0.effective(in: base, live: live) }
+        let others = extras(db).map { $0.amount(in: base, live: live) }
+        return Totals(bank: banks.compactMap { $0 }.reduce(0, +), portfolio: pf, extra: others.compactMap { $0 }.reduce(0, +),
+                      skipped: banks.filter { $0 == nil }.count + others.filter { $0 == nil }.count)
+    }
+
+    /// The other savings: the list, else the old single number as one item in the base currency.
+    public static func extras(_ db: JadeDB) -> [Extra] {
+        guard let p = JadeDB.table(db.rawObject, "profiles").first else { return [] }
+        if let list = p["savings_extras"] as? [[String: Any]] {
+            return list.compactMap { r in
+                guard let id = r["id"] as? String else { return nil }
+                return Extra(id: id, label: r["label"] as? String ?? "", amount: num(r["amount"]), currency: r["currency"] as? String)
+            }
+        }
+        let v = num(p["savings_extra"])
+        return v != 0 ? [Extra(id: "legacy", label: String(localized: "Other savings"), amount: v, currency: nil)] : []
     }
 
     public static func accounts(_ db: JadeDB) -> [Account] {
@@ -66,7 +118,9 @@ public enum Savings {
                            isCard: r["account_type"] as? String == "CARD",
                            balance: r["balance"].flatMap { $0 is NSNull ? nil : num($0) },
                            balanceAt: r["balance_at"] as? String, balanceType: r["balance_type"] as? String,
-                           reported: all, adjustment: num(r["balance_adj"]))
+                           reported: all, adjustment: num(r["balance_adj"]),
+                           currency: (r["balance_currency"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? (r["currency"] as? String).flatMap { $0.isEmpty ? nil : $0 },
+                           displayName: (r["display_name"] as? String).flatMap { $0.isEmpty ? nil : $0 })
         }
     }
 
@@ -84,8 +138,8 @@ public enum Savings {
         public init(net: Double, target: Double, h: Double) { self.net = net; self.target = target; self.h = h }
         public var percent: Int { Int((h * 100 + 0.5).rounded(.down)) }
     }
-    public static func health(_ db: JadeDB) -> Health {
-        let t = totals(db), net = t.bank + t.extra
+    public static func health(_ db: JadeDB, live: [String: Double]? = nil) -> Health {
+        let t = totals(db, live: live), net = t.bank + t.extra
         let b = db.profile.map { Budget(profile: $0) }
         let spare = max(0, (b?.income ?? 0) - (b?.investGoal ?? 0))
         let target = spare > 0 ? spare * 3 : FX.threshold(6000, currency: db.profile?.currency)
@@ -179,13 +233,14 @@ public enum Savings {
         public let accounts: Int
         public var asOfDate: Date? { ISO8601DateFormatter.flexible(asOf) }
     }
-    public static func bankSummary(_ accounts: [Account]) -> BankSummary? {
-        let have = accounts.filter { $0.balance != nil && $0.balanceAt != nil }
+    /// The total is in `base`; an account whose currency has no rate is left out (it would mix currencies).
+    public static func bankSummary(_ accounts: [Account], base: String? = nil, live: [String: Double]? = nil) -> BankSummary? {
+        let have = accounts.filter { $0.balance != nil && $0.balanceAt != nil && $0.effective(in: base, live: live) != nil }
         guard !have.isEmpty else { return nil }
         var banks: [String] = []
         for a in have where !banks.contains(a.bankName) { banks.append(a.bankName) }
         let oldest = have.compactMap(\.balanceAt).min { (ISO8601DateFormatter.flexible($0) ?? .distantPast) < (ISO8601DateFormatter.flexible($1) ?? .distantPast) }!
-        return BankSummary(total: (have.reduce(0) { $0 + $1.effective } * 100).rounded() / 100,
+        return BankSummary(total: (have.reduce(0) { $0 + ($1.effective(in: base, live: live) ?? 0) } * 100).rounded() / 100,
                            banks: banks, asOf: oldest, accounts: have.count)
     }
 
@@ -228,6 +283,33 @@ extension JadeDB {
         try settingProfileFields(["savings_extra": .number(max(0, (v * 100).rounded() / 100))])
     }
 
+    /// The list of other savings (2026-12-15). `savings_extra` keeps their total in the base
+    /// currency, so a reader that only knows the single number still sees the right amount.
+    public func settingSavingsExtras(_ list: [Savings.Extra], live: [String: Double]? = nil) throws -> JadeDB {
+        let base = profile?.currency
+        let clean = list.map { e -> Savings.Extra in
+            var e = e
+            e.label = String(e.label.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
+            e.amount = max(0, (e.amount * 100).rounded() / 100)
+            e.currency = FX.code(e.currency) ?? FX.base(base)
+            return e
+        }
+        let total = clean.compactMap { $0.amount(in: base, live: live) }.reduce(0, +)
+        let rows: [JSONValue] = clean.map { .object(["id": .string($0.id), "label": .string($0.label), "amount": .number($0.amount), "currency": .string($0.currency!)]) }
+        return try settingProfileFields(["savings_extras": .array(rows), "savings_extra": .number((total * 100).rounded() / 100)])
+    }
+
+    /// The user's own name for an account; empty removes it, and the bank's name shows again.
+    public func settingAccountName(connectionID id: String, _ name: String) throws -> JadeDB {
+        try JadeDB(plaintext: StoreWrite.apply(to: plaintext) { o in
+            var t = Self.table(o, "bank_connections")
+            guard let i = t.firstIndex(where: { $0["id"] as? String == id }) else { throw StoreWriteError.rowNotFound(id) }
+            let n = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
+            if n.isEmpty { t[i].removeValue(forKey: "display_name") } else { t[i]["display_name"] = n }
+            o["bank_connections"] = t
+        })
+    }
+
     /// `editBalanceAdj`: the amount subtracted from what this bank reports; 0 removes it.
     public func settingBalanceAdjustment(connectionID id: String, _ adj: Double) throws -> JadeDB {
         try JadeDB(plaintext: StoreWrite.apply(to: plaintext) { o in
@@ -247,6 +329,7 @@ extension JadeDB {
             for b in fetched {
                 guard let amount = b.amount, let i = t.firstIndex(where: { $0["account_uid"] as? String == b.accountUID }) else { continue }
                 t[i]["balance"] = amount
+                if let c = b.currency, !c.isEmpty { t[i]["balance_currency"] = c.uppercased() }
                 t[i]["balance_at"] = at
                 t[i]["balance_type"] = b.type ?? NSNull()
                 t[i]["balance_all"] = (b.all ?? []).prefix(8).map { r -> [String: Any] in

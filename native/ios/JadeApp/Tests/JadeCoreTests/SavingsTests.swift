@@ -108,3 +108,60 @@ struct BankSummaryTests {
         #expect(s?.banks == ["Bank Austria"] && s?.total == 50 && s?.accounts == 1)
     }
 }
+
+// Karan 2026-12-15 (Flavia's Revolut): each account in its own currency, totals converted, the user's names, several other savings.
+struct SavingsCurrencyTests {
+    static let live: [String: Double] = ["EUR": 1, "CZK": 0.04, "RON": 0.2]
+    static func db(profileCurrency: String = "EUR") throws -> JadeDB {
+        try JadeDB(plaintext: JSONSerialization.data(withJSONObject: [
+            "profiles": [["income": 2600, "invest_goal": 0, "cycle_day": 1, "currency": profileCurrency, "savings_extra": 300]], "transactions": [],
+            "bank_connections": [["id": "c1", "account_uid": "u1", "bank_name": "Revolut", "currency": "EUR", "balance": 100],
+                                 ["id": "c2", "account_uid": "u2", "bank_name": "Revolut", "currency": "EUR", "balance": 1000],
+                                 ["id": "c3", "account_uid": "u3", "bank_name": "Revolut", "currency": "EUR", "balance": 500]]]))
+    }
+
+    @Test("the balance's own currency is kept and wins over the account's; totals convert, never add raw")
+    func converts() throws {
+        let fetched = [FetchedBalance(accountUID: "u2", amount: 1000, currency: "czk", type: "CLBD", all: nil),
+                       FetchedBalance(accountUID: "u3", amount: 500, currency: "RON", type: "CLBD", all: nil)]
+        let db = try Self.db().settingBalances(fetched)
+        let a = Savings.accounts(db)
+        #expect(a.map(\.currency) == ["EUR", "CZK", "RON"])
+        let t = Savings.totals(db, live: Self.live)
+        #expect(abs(t.bank - (100 + 40 + 100)) < 0.001 && t.skipped == 0)
+        #expect(abs(Savings.health(db, live: Self.live).net - (240 + 300)) < 0.001)
+        let s = try #require(Savings.bankSummary(a.map { Savings.Account(id: $0.id, accountUID: $0.accountUID, bankName: $0.bankName, accountName: nil, ibanMasked: "", isCard: false, balance: $0.balance, balanceAt: "2026-12-15T10:00:00Z", balanceType: nil, reported: [], adjustment: 0, currency: $0.currency) }, base: "EUR", live: Self.live))
+        #expect(s.total == 240)
+    }
+
+    @Test("a currency with no rate is left out and counted, not added as if it were the base")
+    func unknownLeftOut() throws {
+        let db = try Self.db().settingBalances([FetchedBalance(accountUID: "u3", amount: 500, currency: "XYZ", type: nil, all: nil)])
+        let t = Savings.totals(db, live: Self.live)
+        #expect(t.bank == 1100 && t.skipped == 1)
+    }
+
+    @Test("an own name shows instead of the bank's, survives a re-sync, and clearing it brings the bank's back")
+    func names() throws {
+        let named = try Self.db().settingAccountName(connectionID: "c2", "  Holiday pocket  ")
+        #expect(Savings.accounts(named)[1].name == "Holiday pocket" && Savings.accounts(named)[0].name == "Revolut")
+        let synced = try named.upserting(bankConnections: [BankConnection(bankName: "Revolut", lastSynced: nil, accountUID: "u2", currency: "EUR")], userID: nil)
+        #expect(Savings.accounts(synced)[1].displayName == "Holiday pocket")
+        #expect(Savings.accounts(try synced.settingAccountName(connectionID: "c2", " ")).map(\.name)[1] == "Revolut")
+        #expect(throws: StoreWriteError.self) { try named.settingAccountName(connectionID: "nope", "x") }
+    }
+
+    @Test("the old single number reads as one item; a list replaces it and keeps the total in savings_extra")
+    func extras() throws {
+        let db = try Self.db()
+        #expect(Savings.extras(db).map(\.amount) == [300])
+        let list = try db.settingSavingsExtras([.init(label: " Cash ", amount: 200), .init(label: "Czech account", amount: 5000, currency: "CZK"),
+                                                 .init(label: "neg", amount: -5)], live: Self.live)
+        let e = Savings.extras(list)
+        #expect(e.map(\.label) == ["Cash", "Czech account", "neg"] && e.map(\.currency) == ["EUR", "CZK", "EUR"] && e[2].amount == 0)
+        #expect(abs(Savings.totals(list, live: Self.live).extra - 400) < 0.001)
+        #expect(list.profile.map { _ in (JadeDB.table(list.rawObject, "profiles")[0]["savings_extra"] as? Double) } == 400)
+        #expect(Savings.extras(try list.settingSavingsExtras([])).isEmpty)
+        #expect(Savings.extras(try list.resettingData()).isEmpty)
+    }
+}

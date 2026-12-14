@@ -10,22 +10,36 @@ public struct LedgerHero: View {
     public let days: CycleDays
     public let currency: String
     public let asOf: String?
+    /// D-founder-34: earlier cycles' left over; nil = none, and the hero shows this cycle alone.
+    public let carriedOver: Double?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(ledger: Ledger, days: CycleDays, currency: String, asOf: String? = nil) {
-        self.ledger = ledger; self.days = days; self.currency = currency; self.asOf = asOf
+    public init(ledger: Ledger, days: CycleDays, currency: String, asOf: String? = nil, carriedOver: Double? = nil) {
+        self.ledger = ledger; self.days = days; self.currency = currency; self.asOf = asOf; self.carriedOver = carriedOver
     }
+    /// The big number: carried over + this cycle's left over.
+    var total: Double { (carriedOver ?? 0) + ledger.leftOver }
 
     private var ink2: Color { Jade.darkHero ? Jade.heroInk2 : Jade.ink2 }
     private var ink3: Color { Jade.darkHero ? Jade.heroInk2 : Jade.ink3 }
     private var tint: Color {
         let d = Jade.darkHero
-        return ledger.leftOver >= 0 ? (d ? Jade.heroPos : Jade.positive) : (d ? Jade.heroInk : Jade.negative)
+        return total >= 0 ? (d ? Jade.heroPos : Jade.positive) : (d ? Jade.heroInk : Jade.negative)
     }
     func money(_ v: Double) -> String { Money.text(v, currency) }
     func whole(_ v: Double) -> String { (v < 0 ? "−" : "") + currency + Money.num(abs(v), 0) }
 
-    var label: String { ledger.leftOver >= 0 ? String(localized: "Left over so far") : String(localized: "Spent more than came in") }
+    var label: String {
+        if carriedOver != nil { return total >= 0 ? String(localized: "Left over, with earlier months") : String(localized: "Short, with earlier months") }
+        return ledger.leftOver >= 0 ? String(localized: "Left over so far") : String(localized: "Spent more than came in")
+    }
+
+    /// "This month: −€400 · carried over: +€1.200"
+    var carryLine: String? {
+        guard let c = carriedOver else { return nil }
+        let sign = { (v: Double) in v >= 0 ? "+" + self.whole(v) : self.whole(v) }
+        return String(localized: "This month: \(sign(ledger.leftOver)) · Carried over: \(sign(c))")
+    }
 
     var dueLine: String? {
         let due = ledger.stillToCome
@@ -78,14 +92,18 @@ public struct LedgerHero: View {
                     .padding(.horizontal, 8).padding(.vertical, 3)
                     .background(Jade.darkHero ? Jade.heroChip : Jade.hairline, in: Capsule())
             }
-            Text(whole(ledger.leftOver))
+            Text(whole(total))
                 .font(.jade(size: 44, weight: .bold))
                 .monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(0.4)
                 .foregroundStyle(tint)
-                .contentTransition(.numericText(value: ledger.leftOver))
-                .animation(reduceMotion ? nil : Motion.money, value: ledger.leftOver)
-                .deltaFlash(ledger.leftOver)
+                .contentTransition(.numericText(value: total))
+                .animation(reduceMotion ? nil : Motion.money, value: total)
+                .deltaFlash(total)
+            if let carryLine {
+                Text(carryLine).font(.jade(size: 13.5, weight: .semibold)).monospacedDigit()
+                    .foregroundStyle(ink2).fixedSize(horizontal: false, vertical: true)
+            }
             if let asOf {
                 Text("as of \(DayText.short(asOf))")
                     .font(.jade(size: 13, weight: .semibold))
@@ -120,7 +138,7 @@ public struct LedgerHero: View {
         .background(Jade.darkHero ? Jade.hero : Jade.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Jade.darkHero ? .clear : Jade.hairline))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel([label + ", " + whole(ledger.leftOver),
+        .accessibilityLabel([label + ", " + whole(total), carryLine,
                              (ledger.inIsExpected ? String(localized: "Expected in") : String(localized: "Money in")) + " " + money(ledger.moneyIn),
                              String(localized: "Bills") + " " + money(ledger.bills),
                              String(localized: "Everyday") + " " + money(ledger.everyday),

@@ -176,7 +176,7 @@ extension OverviewScreen {
     /// D-founder-24 (2026-12-14): the hero is the cycle as a statement (LedgerHero). The per-day VerdictHero
     /// and its "budget" strip are retired here: the setup plan is never subtracted from what happened.
     var hero: some View {
-        LedgerHero(ledger: model.ledger, days: model.days, currency: model.currency, asOf: model.heroAsOf)
+        LedgerHero(ledger: model.ledger, days: model.days, currency: model.currency, asOf: model.heroAsOf, carriedOver: model.carriedOver)
     }
 
     @ViewBuilder func card(_ k: OverviewCardKey) -> some View {

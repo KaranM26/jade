@@ -274,7 +274,7 @@ public struct JadeRootView: View {
                                onClose: { setupOpen = false })
             }
         }
-        .aiConsent(consent)
+        .aiConsent(consent, enabled: !(findEditing || checkingImport || reviewing || picking != nil))
         .sheet(isPresented: $importingStatement) {
             NavigationStack {
                 StatementImportSheet(bank: bank, preload: importFile,
@@ -312,6 +312,7 @@ public struct JadeRootView: View {
                                })
             }
             .modifier(ShareAsk(items: $askingToShare, onAnswer: answerShare))
+            .aiConsent(consent)
             .overlay(alignment: .bottom) { bannerLayer(bottom: 24) }
             .animation(.snappy, value: banner)
             .presentationDetents([.medium, .large])
@@ -350,6 +351,7 @@ public struct JadeRootView: View {
                                   onKindMany: { ins, k in kindMany(ins, k) })
             }
             .modifier(ShareAsk(items: $askingToShare, onAnswer: answerShare))
+            .aiConsent(consent)
             .overlay(alignment: .bottom) { bannerLayer(bottom: 140) }
             .animation(.snappy, value: banner)
         }
@@ -360,6 +362,7 @@ public struct JadeRootView: View {
                             onClose: { reviewing = false })
             }
             .modifier(ShareAsk(items: $askingToShare, onAnswer: answerShare))
+            .aiConsent(consent)
             // a sheet covers the root's banner, and this one is where "from now on" matters most
             .overlay(alignment: .bottom) { bannerLayer(bottom: 24) }
             .animation(.snappy, value: banner)
@@ -394,6 +397,7 @@ public struct JadeRootView: View {
                                onClose: { findEditing = false })
             }
             .modifier(ShareAsk(items: $askingToShare, onAnswer: answerShare))
+            .aiConsent(consent)
             .overlay(alignment: .bottom) { bannerLayer(bottom: 72) }
             .sheet(item: $debtKeys) { dk in
                 NavigationStack {

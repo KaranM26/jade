@@ -86,7 +86,7 @@ extension JadeDB {
             // Flow 12: a receipt's lines and the "not the same purchase" answers belong to rows that are gone
             o["chats"] = []; o["cycle_summary"] = []; o["receipt_lines"] = []; o["reconcile_declined"] = []
             var p = Self.table(o, "profiles")
-            if !p.isEmpty { p[0]["savings_extra"] = 0; o["profiles"] = p }
+            if !p.isEmpty { p[0]["savings_extra"] = 0; p[0].removeValue(forKey: "savings_extras"); o["profiles"] = p }
         })
     }
 

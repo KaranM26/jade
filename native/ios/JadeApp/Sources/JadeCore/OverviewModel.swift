@@ -55,6 +55,28 @@ public struct OverviewModel: Sendable {
     public let ledger: Ledger
     /// "Left over so far": money in − everything out. The plan is never subtracted (E1).
     public var remaining: Double { ledger.leftOver }
+    /// D-founder-34: what earlier cycles left over (in − out), added up; nil when no earlier cycle has data.
+    public let carriedOver: Double?
+    /// The hero's number since D-founder-34: carried over + this cycle's left over.
+    public var runningTotal: Double { (carriedOver ?? 0) + remaining }
+
+    /// Every complete cycle before `today`'s, back to the first payment Jade holds: in − out each, added up.
+    /// Cycles with nothing in them add nothing. Moved and excluded rows count as neither (same as the ledger).
+    public static func carriedOver(transactions: [Transaction], income: [IncomeEntry], rule: CycleRule, today: CalendarDay,
+                                   budget: Budget, categoryKeys: [String]) -> Double? {
+        let dates = transactions.filter { $0.excluded != true }.map(\.date) + income.filter { $0.excluded != true }.map(\.date)
+        guard let first = dates.min() else { return nil }
+        var sum = 0.0, any = false
+        for offset in 1...240 {
+            let b = CycleBounds.offset(offset, rule: rule, today: today)
+            if b.end.iso < String(first.prefix(10)) { break }
+            let has = transactions.contains { $0.excluded != true && b.contains(iso: $0.date) } || income.contains { $0.excluded != true && b.contains(iso: $0.date) }
+            guard has else { continue }
+            let t = Cycle.totals(transactions: transactions, income: income, bounds: b, budget: budget, categoryKeys: categoryKeys)
+            sum += t.income - t.spent; any = true
+        }
+        return any ? (sum * 100).rounded() / 100 : nil
+    }
     public var perDay: Double { remaining / Double(max(days.left, 1)) }
     public var mood: HeroMood { HeroMood.of(days: days, remaining: remaining, currency: currencyCode) }
     /// The per-day floor in the profile's currency.
@@ -84,6 +106,8 @@ public struct OverviewModel: Sendable {
                                    bounds: bounds, budget: budget, categoryKeys: categoryKeys)
         self.ledger = Ledger.of(profile: profile, transactions: transactions, income: income, bounds: bounds,
                                 previous: CycleBounds.offset(1, rule: rule, today: today), categoryKeys: categoryKeys, share: budget.share)
+        self.carriedOver = Self.carriedOver(transactions: transactions, income: income, rule: rule, today: today,
+                                            budget: Budget(profile: profile), categoryKeys: categoryKeys)
         self.freshness = Freshness.evaluate(transactions: transactions, banks: banks, now: now)
         self.consent = Consent.evaluate(banks: banks, now: now)
         self.emphasis = HeroEmphasis.of(days: self.days, hour: calendar.component(.hour, from: now))
@@ -121,6 +145,6 @@ public struct OverviewModel: Sendable {
         self.whereItGoes = History.whereItGoes(db: db, offset: 0, today: today)
         self.insights = Insights.generate(db: db, today: today, currency: AskContext.currencySymbol(profile.currency))
         self.cachedSummary = CycleSummary.valid(db.cycleSummary, today: today, cycleStart: days.start.iso, spent: totals.spent, extra: budget.extra)
-        self.bankSummary = Savings.bankSummary(Savings.accounts(db))
+        self.bankSummary = Savings.bankSummary(Savings.accounts(db), base: db.profile?.currency, live: FX.cachedLive)
     }
 }
