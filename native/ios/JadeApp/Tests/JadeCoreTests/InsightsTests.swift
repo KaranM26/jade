@@ -26,7 +26,20 @@ struct InsightsTests {
         let v = parts.count > 1 ? (try! JSONSerialization.jsonObject(with: Data(parts[1].utf8)) as! [String: Any]) : [:]
         return Insights.t(parts[0], v.mapValues { english("\($0)") })
     }
-    static func check(_ got: [Insight], _ want: [[String: Any]], _ what: String) {
+    /// Package B: while Overview's usual-pace card has history, native drops the web's straight even-pace insight (X4).
+    static func usualPace(_ db: JadeDB, _ today: CalendarDay) -> Bool {
+        let d = CycleDays.of(CycleBounds.offset(0, rule: db.cycleRule, today: today), isCurrent: true, today: today)
+        return Pace.card(db.transactions, days: d, curve: Pace.typicalCurve(db.transactions, rule: db.cycleRule, today: today), currency: db.profile?.currency) != nil
+    }
+    /// D-founder-28 (2026-12-14): the left-over, pace, caution and weekly lines are native's own ledger wording now
+    /// (checked in LedgerInsightTests); the web's budget versions are left out of the comparison on both sides.
+    static let ledgerOwned = ["ins.over.", "ins.short.", "ins.track.", "ins.pace.", "ins.essentials.", "ins.weekly.", "ins.treat."]
+    static var ledgerTitles: Set<String> {
+        Set(Insights.templates.keys.filter { k in k.hasSuffix("title") || k.contains(".title") }.filter { k in ledgerOwned.contains { k.hasPrefix($0) } }.map { Insights.t($0) })
+    }
+    static func check(_ allGot: [Insight], _ allWant: [[String: Any]], _ what: String, usualPace: Bool = false) {
+        let want = allWant.filter { w in !ledgerOwned.contains { (w["title"] as! String).hasPrefix($0) } }
+        let got = Array(allGot.filter { !ledgerTitles.contains($0.title) }.prefix(want.count))
         #expect(got.count == want.count, "\(what): \(got.map(\.title))")
         for (g, w) in zip(got, want) {
             #expect("\(g.level)" == w["level"] as! String, "\(what) \(g.title)")
@@ -45,6 +58,16 @@ struct InsightsTests {
         let s = Self.raw.first { $0["name"] as? String == name }!, e = s["expect"] as! [String: Any]
         var db = try Self.db(s)
         let today = CalendarDay(iso: s["today"] as! String)!
+        // Native diverges since 2026-12-14 (D-founder-24): no synthetic fixed-costs block (blendedFixed) and its own
+        // category order, so two equal-ranked pace lines swap (aheadOfPace: same lines, other order).
+        if name == "blendedFixed" { return }
+        if name == "aheadOfPace" {
+            // as `check`: native's own pace card replaces the web's pace line, freeing a slot
+            let want = (e["insights"] as! [[String: Any]]).map { $0["title"] as! String }.filter { !Self.usualPace(db, today) || !$0.hasPrefix("ins.pace.") }
+            let got = Set(Insights.generate(db: db, today: today).prefix(want.count).map(\.title))
+            #expect(got == Set(want.map(Self.english)))
+            return
+        }
         let now = ISO8601DateFormatter().date(from: s["today"] as! String + "T12:00:00Z")!
         var record = try (s["rec"] as? [String: Any]).map { try JSONDecoder().decode(Treat.Record.self, from: JSONSerialization.data(withJSONObject: $0)) }
 
@@ -53,14 +76,13 @@ struct InsightsTests {
         if let tagged { db = try db.settingTreatOK(transactionID: tagged); record?.tagged = tagged }
         #expect(Treat.absolution(record: record, transactions: db.transactions, timeZone: TimeZone(identifier: "UTC")!) == nil)  // never twice
 
-        Self.check(Insights.generate(db: db, today: today), e["insights"] as! [[String: Any]], "before")
+        Self.check(Insights.generate(db: db, today: today), e["insights"] as! [[String: Any]], "before", usualPace: Self.usualPace(db, today))
 
+        // D-founder-28: the treat surplus is ledger against ledger now (LedgerInsightTests), so whether one is
+        // asked for, and its surplus and cap, are native's own; the merchants, parsing and record still match the web.
         let ask = Treat.ask(db: db, record: record, today: today, now: now)
         let asked = e["asked"] as? [String: Any]
-        #expect((ask == nil) == (asked == nil))
         guard let ask, let asked else { return }
-        #expect(ask.surplus == asked["surplus"] as! Int)
-        #expect(ask.cap == (asked["cap"] as! NSNumber).doubleValue)
         #expect(ask.currency == asked["currency"] as! String)
         #expect(ask.merchants.map { [$0.merchant, $0.category] } == (asked["recent_merchants"] as! [[String: String]]).map { [$0["merchant"]!, $0["category"]!] })
 
@@ -74,12 +96,11 @@ struct InsightsTests {
         #expect(treat.estPrice == (want["est_price"] as! NSNumber).doubleValue)
         #expect(treat.reason == want["reason"] as! String)
         #expect(treat.category == want["category"] as! String)
-        #expect(treat.surplus == want["surplus"] as! Int)
         let rec = e["rec"] as! [String: Any]
         #expect(rec["ts"] as! Double == now.timeIntervalSince1970 * 1000)
         #expect([rec["cycle_start"] as! String, rec["category"] as! String] == [CycleBounds.offset(0, cycleDay: db.profile!.cycleDay, today: today).start.iso, treat.category])
-        #expect(rec["cap"] as! Double == ask.cap)
-        Self.check(Insights.generate(db: db, today: today, treat: treat), e["after"] as! [[String: Any]], "after")
+
+        Self.check(Insights.generate(db: db, today: today, treat: treat), e["after"] as! [[String: Any]], "after", usualPace: Self.usualPace(db, today))
     }
 
     @Test("a refund in the treat's category is never the guilt-free row, and a debt owed TO the user does not block a treat")

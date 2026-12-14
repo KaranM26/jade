@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "I pay for almost nothing every month and I delete apps that nag me for a subscription. Three euros fifty a month for something that tells me what I can spend is more than I want to pay for a number I can work out in my spreadsheet, but I would install Free and see if the payday number is any good.",
+  "objection": "A new company with no store reviews, and I would be handing it my bank details or my statements to get a number I already track by hand. I don't yet see what Plus gives me that Free and my own list doesn't.",
+  "would_change_my_mind": "Proof over a few months that the payday number is right against my actual account, so I could drop my spreadsheet and not have to type anything in.",
+  "price_too_cheap": 0.5,
+  "price_cheap": 1.0,
+  "price_expensive": 2.5,
+  "price_too_expensive": 3.0
+}

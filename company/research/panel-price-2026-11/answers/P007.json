@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I have never heard of Jade or the company behind it, and there are no reviews yet. I would have to give a money app access to my bank, and my bank app already does the balance for me for free.",
+  "objection": "Who is actually behind this, and why should I connect my George or ELBA account to a company I cannot look up?",
+  "would_change_my_mind": "A company I can recognise or verify, with a clear Austrian address and independent reviews, plus a way to try the bank connection without paying first.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 1.99,
+  "price_expensive": 3.49,
+  "price_too_expensive": 4.99
+}

@@ -153,8 +153,10 @@ struct HistoryScreen: View {
                         Text(o == 0 ? String(localized: "Current") : AskContext.periodLabel(CycleBounds.offset(o, rule: db.cycleRule, today: today))).tag(o)
                     }
                 }
-                LabeledContent("Spent", value: "\(currency)\(Money.num(s.spent, 0)) of \(currency)\(Money.num(s.budget, 0))")
-                LabeledContent("Income", value: "\(currency)\(Money.num(s.income, 0))")
+                // D-founder-24: the cycle as a statement; no budget to measure against
+                LabeledContent(String(localized: "Money in"), value: "\(currency)\(Money.num(s.income, 0))")
+                LabeledContent(String(localized: "Money out"), value: "\(currency)\(Money.num(s.spent, 0))")
+                LabeledContent(String(localized: "Left over"), value: (s.income - s.spent < 0 ? "−" : "") + "\(currency)\(Money.num(abs(s.income - s.spent), 0))")
                 LabeledContent(s.days.isCurrent ? String(localized: "Day") : String(localized: "Cycle"), value: s.days.isCurrent ? "\(s.days.passed) of \(s.days.total)" : "\(s.period), closed")
             }
         case .whereItGoes:
@@ -255,7 +257,7 @@ struct TxRow: View {
                             .background(Jade.positive.opacity(0.14), in: Capsule())
                     }
                 }
-                Text("\(DayText.short(tx.date)) · \(parts > 1 ? String(localized: "\(parts) categories") : Categories.label(tx.category))\(back.map { " · \($0.label.lowercased())" } ?? "")\(tx.excluded == true ? " · not counted" : "")")
+                Text("\(DayText.short(tx.date)) · \(parts > 1 ? String(localized: "\(parts) categories") : Categories.label(tx.category))\(back.map { " · \($0.label.lowercased())" } ?? "")\(tx.excluded == true ? (tx.settledBy != nil ? String(localized: " · same payment as your receipt") : String(localized: " · moved")) : "")")
                     .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
             }
             Spacer()

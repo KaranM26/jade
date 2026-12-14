@@ -1,0 +1,222 @@
+[
+ {
+  "id": "P001",
+  "name": "Sofia",
+  "age": 34,
+  "segment": "Austria, employee on 14 salaries, Vienna/Graz, uses George, ELBA or BAWAG app",
+  "income": 32000,
+  "behaviour": "loyal to the bank's own app",
+  "behaviour_how": "Thinks the bank app is good enough; tries third-party apps rarely.",
+  "objection": "AI that touches my money data makes me nervous.",
+  "habit": "Gets paid on the 1st, runs low by the 20th, and does not track why."
+ },
+ {
+  "id": "P002",
+  "name": "Emil",
+  "age": 46,
+  "segment": "Germany, employee on 12 salaries, uses Sparkasse/DKB/ING plus maybe Finanzguru or finanzblick",
+  "income": 61000,
+  "behaviour": "pays for what clearly saves hassle",
+  "behaviour_how": "Has 2-4 subscriptions (streaming, cloud storage) and cancels ones not used for a month.",
+  "objection": "I do not know this app or the company behind it; there are no reviews.",
+  "habit": "Checks the bank app a few times a week, mostly before paying something big."
+ },
+ {
+  "id": "P003",
+  "name": "Maeve",
+  "age": 48,
+  "segment": "Austria, employee on 14 salaries, Vienna/Graz, uses George, ELBA or BAWAG app",
+  "income": 29000,
+  "behaviour": "free-only",
+  "behaviour_how": "Installs free apps, pays for almost nothing recurring, deletes apps that nag for subscriptions.",
+  "objection": "I would have to connect my bank account to a third-party app and I do not trust that.",
+  "habit": "Checks the bank app a few times a week, mostly before paying something big."
+ },
+ {
+  "id": "P004",
+  "name": "Sara",
+  "age": 54,
+  "segment": "Austria, employee on 14 salaries, Vienna/Graz, uses George, ELBA or BAWAG app",
+  "income": 54000,
+  "behaviour": "loyal to the bank's own app",
+  "behaviour_how": "Thinks the bank app is good enough; tries third-party apps rarely.",
+  "objection": "My bank app already shows what I spent; why pay for another one?",
+  "habit": "Keeps a spreadsheet or notes list for fixed costs."
+ },
+ {
+  "id": "P005",
+  "name": "Tariq",
+  "age": 38,
+  "segment": "Germany, employee on 12 salaries, uses Sparkasse/DKB/ING plus maybe Finanzguru or finanzblick",
+  "income": 45000,
+  "behaviour": "free-only",
+  "behaviour_how": "Installs free apps, pays for almost nothing recurring, deletes apps that nag for subscriptions.",
+  "objection": "I do not know this app or the company behind it; there are no reviews.",
+  "habit": "Keeps a spreadsheet or notes list for fixed costs."
+ },
+ {
+  "id": "P006",
+  "name": "Ethan",
+  "age": 40,
+  "segment": "Germany, employee on 12 salaries, uses Sparkasse/DKB/ING plus maybe Finanzguru or finanzblick",
+  "income": 48000,
+  "behaviour": "loyal to the bank's own app",
+  "behaviour_how": "Thinks the bank app is good enough; tries third-party apps rarely.",
+  "objection": "AI that touches my money data makes me nervous.",
+  "habit": "Checks the bank app a few times a week, mostly before paying something big."
+ },
+ {
+  "id": "P007",
+  "name": "Wes",
+  "age": 30,
+  "segment": "Austria, employee on 14 salaries, Vienna/Graz, uses George, ELBA or BAWAG app",
+  "income": 34000,
+  "behaviour": "pays for what clearly saves hassle",
+  "behaviour_how": "Has 2-4 subscriptions (streaming, cloud storage) and cancels ones not used for a month.",
+  "objection": "I do not know this app or the company behind it; there are no reviews.",
+  "habit": "Checks the bank app a few times a week, mostly before paying something big."
+ },
+ {
+  "id": "P008",
+  "name": "Fatima",
+  "age": 39,
+  "segment": "Austria, employee on 14 salaries, Vienna/Graz, uses George, ELBA or BAWAG app",
+  "income": 34000,
+  "behaviour": "pays for what clearly saves hassle",
+  "behaviour_how": "Has 2-4 subscriptions (streaming, cloud storage) and cancels ones not used for a month.",
+  "objection": "My bank app already shows what I spent; why pay for another one?",
+  "habit": "Checks the bank app a few times a week, mostly before paying something big."
+ },
+ {
+  "id": "P009",
+  "name": "Kai",
+  "age": 26,
+  "segment": "Germany or Austria, freelancer with irregular income, already tried an app like Outbank or YNAB",
+  "income": 31000,
+  "behaviour": "pays for what clearly saves hassle",
+  "behaviour_how": "Has 2-4 subscriptions (streaming, cloud storage) and cancels ones not used for a month.",
+  "objection": "Subscriptions add up; I already pay for too many.",
+  "habit": "Gets paid on the 1st, runs low by the 20th, and does not track why."
+ },
+ {
+  "id": "P010",
+  "name": "Arjun",
+  "age": 25,
+  "segment": "Austria, young starter or student with part-time job, bank app only",
+  "income": 10000,
+  "behaviour": "free-only",
+  "behaviour_how": "Installs free apps, pays for almost nothing recurring, deletes apps that nag for subscriptions.",
+  "objection": "Finanzguru and finanzblick are free, why pay?",
+  "habit": "Reads App Store reviews and privacy labels before installing."
+ },
+ {
+  "id": "P011",
+  "name": "Mason",
+  "age": 55,
+  "segment": "Germany, employee on 12 salaries, uses Sparkasse/DKB/ING plus maybe Finanzguru or finanzblick",
+  "income": 50000,
+  "behaviour": "pays for what clearly saves hassle",
+  "behaviour_how": "Has 2-4 subscriptions (streaming, cloud storage) and cancels ones not used for a month.",
+  "objection": "My bank app already shows what I spent; why pay for another one?",
+  "habit": "Checks the bank app a few times a week, mostly before paying something big."
+ },
+ {
+  "id": "P012",
+  "name": "Emma",
+  "age": 45,
+  "segment": "Austria, young starter or student with part-time job, bank app only",
+  "income": 11000,
+  "behaviour": "values privacy and will pay a bit for it",
+  "behaviour_how": "Reads privacy labels, distrusts apps that earn from commissions or data.",
+  "objection": "Subscriptions add up; I already pay for too many.",
+  "habit": "Reads App Store reviews and privacy labels before installing."
+ },
+ {
+  "id": "P013",
+  "name": "Caleb",
+  "age": 55,
+  "segment": "Austria, young starter or student with part-time job, bank app only",
+  "income": 17000,
+  "behaviour": "free-only",
+  "behaviour_how": "Installs free apps, pays for almost nothing recurring, deletes apps that nag for subscriptions.",
+  "objection": "My bank app already shows what I spent; why pay for another one?",
+  "habit": "Checks the bank app a few times a week, mostly before paying something big."
+ },
+ {
+  "id": "P014",
+  "name": "Sienna",
+  "age": 23,
+  "segment": "Germany, employee on 12 salaries, uses Sparkasse/DKB/ING plus maybe Finanzguru or finanzblick",
+  "income": 47000,
+  "behaviour": "pays for what clearly saves hassle",
+  "behaviour_how": "Has 2-4 subscriptions (streaming, cloud storage) and cancels ones not used for a month.",
+  "objection": "Finanzguru and finanzblick are free, why pay?",
+  "habit": "Reads App Store reviews and privacy labels before installing."
+ },
+ {
+  "id": "P015",
+  "name": "Kira",
+  "age": 24,
+  "segment": "Austria, employee on 14 salaries, Vienna/Graz, uses George, ELBA or BAWAG app",
+  "income": 29000,
+  "behaviour": "values privacy and will pay a bit for it",
+  "behaviour_how": "Reads privacy labels, distrusts apps that earn from commissions or data.",
+  "objection": "AI that touches my money data makes me nervous.",
+  "habit": "Checks the bank app a few times a week, mostly before paying something big."
+ },
+ {
+  "id": "P016",
+  "name": "Zoe",
+  "age": 52,
+  "segment": "Austria, employee on 14 salaries, Vienna/Graz, uses George, ELBA or BAWAG app",
+  "income": 30000,
+  "behaviour": "free-only",
+  "behaviour_how": "Installs free apps, pays for almost nothing recurring, deletes apps that nag for subscriptions.",
+  "objection": "Finanzguru and finanzblick are free, why pay?",
+  "habit": "Reads App Store reviews and privacy labels before installing."
+ },
+ {
+  "id": "P017",
+  "name": "June",
+  "age": 30,
+  "segment": "Germany or Austria, freelancer with irregular income, already tried an app like Outbank or YNAB",
+  "income": 60000,
+  "behaviour": "free-only",
+  "behaviour_how": "Installs free apps, pays for almost nothing recurring, deletes apps that nag for subscriptions.",
+  "objection": "I would have to connect my bank account to a third-party app and I do not trust that.",
+  "habit": "Keeps a spreadsheet or notes list for fixed costs."
+ },
+ {
+  "id": "P018",
+  "name": "Alma",
+  "age": 45,
+  "segment": "Germany or Austria, privacy-minded power user (MoneyMoney/Outbank/Actual Budget type)",
+  "income": 69000,
+  "behaviour": "values privacy and will pay a bit for it",
+  "behaviour_how": "Reads privacy labels, distrusts apps that earn from commissions or data.",
+  "objection": "AI that touches my money data makes me nervous.",
+  "habit": "Gets paid on the 1st, runs low by the 20th, and does not track why."
+ },
+ {
+  "id": "P019",
+  "name": "Hugo",
+  "age": 43,
+  "segment": "Germany or Austria, freelancer with irregular income, already tried an app like Outbank or YNAB",
+  "income": 34000,
+  "behaviour": "pays for what clearly saves hassle",
+  "behaviour_how": "Has 2-4 subscriptions (streaming, cloud storage) and cancels ones not used for a month.",
+  "objection": "AI that touches my money data makes me nervous.",
+  "habit": "Keeps a spreadsheet or notes list for fixed costs."
+ },
+ {
+  "id": "P020",
+  "name": "Hana",
+  "age": 26,
+  "segment": "Germany, employee on 12 salaries, uses Sparkasse/DKB/ING plus maybe Finanzguru or finanzblick",
+  "income": 60000,
+  "behaviour": "loyal to the bank's own app",
+  "behaviour_how": "Thinks the bank app is good enough; tries third-party apps rarely.",
+  "objection": "Subscriptions add up; I already pay for too many.",
+  "habit": "Checks the bank app a few times a week, mostly before paying something big."
+ }
+]

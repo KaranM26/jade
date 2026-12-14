@@ -13,15 +13,9 @@ import Foundation
 /// | money in, theirs  | borrowed more: up      | they paid back: down     |
 /// | money out, to them| I repaid: down*        | I lent more: up          |
 /// (*only while `link_repay` is on, as on the web)
-/// Native diverges since 2026-10-27: money OUT used to be excluded outright, so a repayment or a
-/// loan never reduced "left this cycle" though the cash really left. Now it is `excluded` ONLY when
-/// it is budgeted: some profile fixed cost whose label name-matches (`Plan.keyMatch` over
-/// `Corrections.key`) the row's merchant OR the debt's label. The amount is not compared, so a
-/// "Sister" €200 paid as 2×€100 or one €250 is never counted on top of the fixed cost. Accepted
-/// trade-off: a payment above the fixed amount under-counts by the excess, rather than
-/// double-counting the fixed amount. An empty-label fixed cost never matches. Otherwise `excluded` is left
-/// alone (a user's own exclusion stays). Money IN is unchanged. No migration (no users): rows
-/// linked before this change keep `excluded = true`.
+/// D-founder-26 (2026-12-14): a linked row is never hidden. Money out to them is money out, money in from them
+/// is money in; the debt's balance moves either way. (The 2026-10-27 "skip a repayment that matches a planned
+/// fixed cost" rule is gone: the plan is never subtracted, so there is nothing to double count.)
 /// Rows are replayed in date order (a native fix: see `applyingDebtLinksCounted`).
 ///
 /// Every consumed row gets `debt_linked` = the debt id: the idempotency marker. A marked
@@ -149,16 +143,6 @@ extension JadeDB {
     func applyingDebtLinksCounted() throws -> (db: JadeDB, consumed: Int) {
         let links = debtLinks
         guard !links.isEmpty else { return (self, 0) }
-        let fixed = profile.map { Budget(profile: $0).fixedExpenses } ?? []
-        /// budgeted = a fixed cost whose name matches the merchant or the debt (amount ignored)
-        func budgeted(_ merchant: String?, _ d: Debt) -> Bool {
-            let m = Corrections.key(merchant), dl = Corrections.key(d.label)
-            return fixed.contains { f in
-                guard !f.label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
-                let k = Corrections.key(f.label)
-                return k != "unknown" && (Plan.keyMatch(k, m) || Plan.keyMatch(k, dl))
-            }
-        }
         // money back from a linked person is really their side of the debt: file it as debt first
         let back = Set(transactions.filter { $0.amount < 0 && $0.debtLinked == nil && links[Corrections.key($0.merchant)] != nil }.map(\.id))
         let start = back.isEmpty ? self : try settingCreditKind(ids: back, .debt)
@@ -187,15 +171,14 @@ extension JadeDB {
                     if !d.isOwed && d.linkRepay == false { continue }
                     let amt = abs(tx[s.i]["amount"] as? Double ?? 0)
                     move(d.id, amt, grows: d.isOwed)
-                    // counts against the cycle unless budgeted; never clears the user's own exclusion
                     tx[s.i]["debt_linked"] = d.id
-                    if budgeted(tx[s.i]["merchant"] as? String, d) { tx[s.i]["excluded"] = true }
+                    // D-founder-26: a repayment is always money out; the old "budgeted, so skip it" rule is gone
                     consumed += 1
                 } else {
                     guard let d = links[Corrections.key(inc[s.i]["label"] as? String)] else { continue }
                     // money in from them: owe → borrowed more; owed → they paid back
                     move(d.id, abs(inc[s.i]["amount"] as? Double ?? 0), grows: !d.isOwed)
-                    inc[s.i]["debt_linked"] = d.id; inc[s.i]["excluded"] = true; inc[s.i]["kind"] = CreditKind.debt.rawValue; consumed += 1
+                    inc[s.i]["debt_linked"] = d.id; inc[s.i]["kind"] = CreditKind.debt.rawValue; consumed += 1
                 }
             }
             o["debts"] = debts; o["transactions"] = tx; o["incomes"] = inc
@@ -205,7 +188,7 @@ extension JadeDB {
 
     /// Exclude rules, card bills, then debt links: what every insert path runs before saving.
     /// Then Flow 12: a scanned receipt and its bank/statement row are one purchase, counted once.
-    public func afterInsert(today: CalendarDay = .today()) throws -> JadeDB { try applyingExcludeRules().applyingCardBills().applyingDebtLinks().applyingReconciliation(today: today) }
+    public func afterInsert(today: CalendarDay = .today()) throws -> JadeDB { try applyingExcludeRules().applyingMoved().applyingCardBills().applyingDebtLinks().applyingReconciliation(today: today) }
 
     private func editDebt(_ id: String, _ f: (inout [String: Any]) -> Void) throws -> JadeDB {
         try JadeDB(plaintext: StoreWrite.apply(to: plaintext) { o in

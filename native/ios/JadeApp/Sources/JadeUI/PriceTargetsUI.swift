@@ -121,7 +121,7 @@ private final class FreshQuotes: @unchecked Sendable {
 /// It opens the store the way the app does: the device secret is `AfterFirstUnlock`, so no Face ID
 /// is needed (the wall that kept this off the web). Nothing but public tickers leaves the phone.
 public enum PriceAlertsBackground {
-    public static let taskID = "app.finly.mobile.preview.price-sweep"
+    public static let taskID = "app.jade.mobile.price-sweep"
 
     public static func schedule() {
         #if os(iOS)

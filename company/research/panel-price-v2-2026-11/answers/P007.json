@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I'd install the free version and poke at it for a week, but I wouldn't pay EUR 3.49 a month for an app from a company with no reviews and no track record. I've already dropped Outbank and YNAB after a few months, so I want it to prove itself on free before I pay for anything.",
+  "objection": "A brand-new company with zero store reviews asking for money before it has shown anything, and I'm not sure the 'stays on your phone' promise holds up once a bank connection is switched on.",
+  "would_change_my_mind": "Several months of solid reviews from people with irregular income, plus a month where the payday verdict was right when I checked it against my own account.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 1.99,
+  "price_expensive": 4.99,
+  "price_too_expensive": 7.99
+}

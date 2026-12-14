@@ -62,9 +62,9 @@ public enum BankSync {
     ///    transactions (`existingTxKeys()`, `web/app.html:9214`, not just bank
     ///    ones) for DBIT/card-credit rows, or against existing incomes' keys
     ///    built from (date, amount, label) for income rows.
-    /// Rows accepted earlier in this same call count as seen for the rows that
-    /// follow — the web mutates the same `Set`s as it goes — so two identical
-    /// fetched rows yield exactly one insert. Order is preserved as fetched.
+    /// Native departs from the web here (B14, Karan 2026-12-14): a row without an id is a repeat
+    /// only while a STORED copy is left to cover it, so two identical fetched rows insert twice
+    /// on a first sync and not at all on a re-sync. Order is preserved as fetched.
     public static func plan(fetched: [FetchedTransaction], connection: BankConnection,
                              db: JadeDB, classifier: Classifier) -> Plan {
         var seenTx = Set(db.transactions.compactMap { t -> String? in
@@ -72,8 +72,10 @@ public enum BankSync {
             return ext
         })
         var seenInc = Set(db.incomes.compactMap(\.externalID))
-        var dupTx = Set(db.transactions.map { Classifier.dupKey(date: $0.date, amount: $0.amount, merchant: $0.merchant) })
-        var dupInc = Set(db.incomes.map { Classifier.dupKey(date: $0.date, amount: $0.amount, merchant: $0.label ?? "") })
+        // B14 (2026-12-14): rows without a bank id are matched one for one, not by "seen before" — two identical
+        // payments in one fetch are two coffees. The store's copies cover re-fetched rows; nothing else does.
+        var dupTx = RepeatMatcher(db.transactions.map { Classifier.dupKey(date: $0.date, amount: $0.amount, merchant: $0.merchant) })
+        var dupInc = RepeatMatcher(db.incomes.map { Classifier.dupKey(date: $0.date, amount: $0.amount, merchant: $0.label ?? "") })
         let isCard = connection.accountType == "CARD"
 
         var txRows: [NewTransaction] = []
@@ -82,9 +84,8 @@ public enum BankSync {
             let dupKey = Classifier.dupKey(date: t.date, amount: t.amount, merchant: t.merchant)
             if t.side == "DBIT" {
                 if let ext = t.externalID { if seenTx.contains(ext) { continue } }
-                else if dupTx.contains(dupKey) { continue }
+                else if dupTx.known(dupKey) { continue }
                 if let ext = t.externalID { seenTx.insert(ext) }
-                dupTx.insert(dupKey)
                 let category = Classifier.mccCategory(t.mcc) ?? classifier.classify(t.merchant)
                 txRows.append(NewTransaction(date: t.date, merchant: t.merchant, amount: t.amount, category: category,
                                               source: "bank", currency: t.currency, externalID: t.externalID,
@@ -94,17 +95,15 @@ public enum BankSync {
                 // the bill payment already left the current account, counting it here
                 // would double-count. Keep it visible but excluded from all totals.
                 if let ext = t.externalID { if seenTx.contains(ext) { continue } }
-                else if dupTx.contains(dupKey) { continue }
+                else if dupTx.known(dupKey) { continue }
                 if let ext = t.externalID { seenTx.insert(ext) }
-                dupTx.insert(dupKey)
                 txRows.append(NewTransaction(date: t.date, merchant: t.merchant, amount: t.amount, category: "other",
                                               source: "bank", currency: t.currency, externalID: t.externalID, excluded: true,
                                               txDate: t.txDate, bookedDate: t.bookingDate ?? t.valueDate))
             } else {
                 if let ext = t.externalID { if seenInc.contains(ext) { continue } }
-                else if dupInc.contains(dupKey) { continue }
+                else if dupInc.known(dupKey) { continue }
                 if let ext = t.externalID { seenInc.insert(ext) }
-                dupInc.insert(dupKey)
                 incRows.append(NewIncome(date: t.date, label: t.merchant, amount: t.amount,
                                           currency: t.currency, externalID: t.externalID))
             }
@@ -228,6 +227,7 @@ public enum BankSync {
         case .server(let message): return message
         case .decoding(let message): return message
         case .network(let message): return message
+        case .consent(let p): return "consent: \(p.rawValue)"
         }
     }
 }

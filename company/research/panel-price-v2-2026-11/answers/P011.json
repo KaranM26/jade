@@ -1,0 +1,13 @@
+{
+  "id": "P011",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "New company, no store reviews, and I'd have to connect a bank account to get the good part. I'd install Free to see whether the payday number matches my own maths, but I'm not paying 3.49 a month to a company I've never heard of when George already shows me my balance.",
+  "objection": "Who actually runs this and what happens to my bank data if the company goes under or gets sold? Without reviews I can't tell.",
+  "would_change_my_mind": "A few months of App Store reviews from people in Austria saying the payday number was right and the bank connection never caused trouble.",
+  "price_too_cheap": 1.00,
+  "price_cheap": 2.00,
+  "price_expensive": 5.00,
+  "price_too_expensive": 8.00
+}

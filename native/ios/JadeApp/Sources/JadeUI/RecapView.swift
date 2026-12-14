@@ -2,7 +2,8 @@ import SwiftUI
 import JadeCore
 
 /// Flow 06 — the recap: one fact per card, full screen, the dots filling on a timer so it
-/// plays rather than waits. Tap right for next, left for back. Skip or the last card's
+/// plays rather than waits. Each card gets time to be read (`StoryPace`) and the whole can be
+/// paused; a pause holds across cards. Tap right for next, left for back. Skip or the last card's
 /// button both count as seen. NO share button — the numbers stay on the device.
 struct RecapView: View {
     let cards: [RecapCard]
@@ -11,16 +12,27 @@ struct RecapView: View {
     var prose: String? = nil
     /// D8: the harvest on the streak card, nil when there is nothing to bank.
     var harvest: Recap.Harvest? = nil
+    /// The person's own savings health, so the harvest falls on their tree.
+    var treeH = 0.85
     let onMood: (Int) -> Void
     let onDone: () -> Void
 
-    static let seconds = 5.2
     @State private var i = 0
-    @State private var fill: CGFloat = 0
+    @State private var fill = 0.0
+    @State private var paused = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
 
     private var card: RecapCard { cards[min(i, cards.count - 1)] }
     private var last: Bool { i >= cards.count - 1 }
+    /// Never past the last card; Reduce Motion and VoiceOver get no timer at all.
+    private var timed: Bool { !last && !reduceMotion && !voiceOver }
+    private var seconds: Double {
+        var t = [card.big, card.line, card.sub]
+        if card.kind == .verdict, let prose { t.append(prose) }
+        if card.kind == .streak, let harvest { t.append(harvest.line) }
+        return StoryPace.card(t)
+    }
 
     var body: some View {
         if cards.isEmpty { Color.clear.onAppear(perform: onDone) } else { content }
@@ -44,19 +56,22 @@ struct RecapView: View {
                         Capsule().fill(Jade.ink.opacity(0.15)).frame(height: 3)
                             .overlay(alignment: .leading) {
                                 GeometryReader { g in
-                                    Capsule().fill(Jade.ink).frame(width: g.size.width * (k < i ? 1 : k == i ? fill : 0))
+                                    Capsule().fill(Jade.ink).frame(width: g.size.width * (k < i ? 1 : k == i ? (timed ? fill : 1) : 0))
                                 }
                             }
                     }
                 }
-                .accessibilityHidden(true)
+                .accessibilityElement()
+                .accessibilityLabel(String(localized: "Card \(i + 1) of \(cards.count)"))
                 HStack {
+                    if timed { StoryPauseButton(paused: $paused) }
                     Spacer()
                     Button("Skip", action: onDone).font(.jade(size: 15, weight: .medium)).foregroundStyle(Jade.ink2)
                         .padding(.vertical, 10)
                 }
+                .frame(minHeight: 44)
                 Spacer()
-                if card.kind == .streak, let harvest { HarvestHead(harvest: harvest).padding(.bottom, 12) }
+                if card.kind == .streak, let harvest { HarvestHead(harvest: harvest, h: treeH).padding(.bottom, 12) }
                 Text(card.label.uppercased()).font(.jade(size: 13, weight: .semibold)).tracking(1).foregroundStyle(Jade.ink2)
                 if card.kind == .mood {
                     HStack(spacing: 10) {
@@ -109,22 +124,12 @@ struct RecapView: View {
         }
         .animation(.easeOut(duration: 0.2), value: i)
         .animation(.easeOut(duration: 0.4), value: prose)
-        // auto-advance, never past the last card; reduced motion gets no timer at all
-        .task(id: i) {
-            // reset without animation, then start the fill a frame later: done in one frame the
-            // two changes coalesce and the dot jumps straight to full
-            var reset = Transaction(); reset.disablesAnimations = true
-            withTransaction(reset) { fill = 0 }
-            guard !last, !reduceMotion else { fill = 1; return }
-            try? await Task.sleep(for: .milliseconds(30))
-            withAnimation(.linear(duration: Self.seconds)) { fill = 1 }
-            try? await Task.sleep(for: .seconds(Self.seconds))
-            if !Task.isCancelled && !last { i += 1 }
-        }
+        .storyTimer(i, fill: $fill, seconds: seconds, running: timed && !paused) { next() }
     }
 
-    private func next() { if !last { i += 1 } }
-    private func back() { if i > 0 { i -= 1 } }
+    // the bar empties in the same update that changes the card, or the next card would start full
+    private func next() { if !last { fill = 0; i += 1 } }
+    private func back() { if i > 0 { fill = 0; i -= 1 } }
 
     private var tint: Color {
         switch card.tone {
@@ -139,12 +144,13 @@ struct RecapView: View {
 /// D8 — `harvestHtml`: the money tree with its coins dropping in. Visual only — no money moves.
 private struct HarvestHead: View {
     let harvest: Recap.Harvest
+    let h: Double
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var landed = false
 
     var body: some View {
         ZStack(alignment: .top) {
-            MoneyTree(h: 0.85, size: 104)
+            SavingsTreeView(h: h, height: 128).frame(width: 150)
             HStack(spacing: 6) {
                 ForEach(0..<harvest.coins, id: \.self) { k in
                     Circle().fill(Color(hex: 0xE2B33C)).frame(width: 16, height: 16)
@@ -180,6 +186,7 @@ struct PendingRecap: Identifiable {
     var mood: Int?
     var prose: String? = nil
     var harvest: Recap.Harvest? = nil
+    var treeH = 0.85
 }
 
 extension View {

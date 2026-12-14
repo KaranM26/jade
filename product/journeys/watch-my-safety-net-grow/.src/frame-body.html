@@ -1,0 +1,64 @@
+<h1>Frame — “Watch my safety net grow”</h1>
+<p class="lede">Six things to pin down before drawing any map. This is a <strong>draft for you to correct</strong>: every item is pre-filled from the code. The five design choices at the bottom were decided on 2026-11-07.</p>
+<p class="meta">Reverse mode (both trees exist, on both platforms) &middot; drafted 2026-11-07 &middot; sources: native/ios JadeUI/SavingsUI.swift (MoneyTree), JadeUI/TreeArt.swift (TreeArt, LoginScenery), JadeCore/Savings.swift (health, tier, leavesShown) &middot; native/android MoneyTree.kt, TreeArt.kt, core LoginTree.kt</p>
+
+<h2>What exists today</h2>
+<div class="tw"><table>
+<tr><th></th><th>Login tree (<code>TreeArt</code>)</th><th>Savings tree (<code>MoneyTree</code>)</th></tr>
+<tr><td>Look</td><td>A tall tree in the ground on warm paper. The trunk pushes up, the limbs wipe in, the leaves fade in and sway, and the whole tree bends in a breeze</td><td>A small potted jade plant, 148&nbsp;pt wide. Five branch tips with eight leaves each, in green shades</td></tr>
+<tr><td>Season</td><td><span class="b b-built">built</span> spring, summer, monsoon, autumn, winter and festive, picked from the phone's date and region. Turned leaves and a leaf fall, lights and a star, blossom, butterflies, puddles, snow</td><td><span class="b b-missing">missing</span> the same green all year</td></tr>
+<tr><td>What it says</td><td>Nothing, it's decoration</td><td>Savings health <code>h</code> = net savings ÷ target, from 0 to 1. Leaves appear in order as <code>h</code> rises (<code>leavesShown</code>), across five tiers from “Just planted” to “Thriving”</td></tr>
+<tr><td>Where</td><td>The login and splash screen</td><td>The Savings tab (live <code>h</code>) and the Recap (fixed at <code>h = 0.85</code>)</td></tr>
+<tr><td>Motion</td><td>Grows once, then sways for ever. Drawn finished and still under Reduce Motion</td><td>Sways. <code>grew</code> pops in the newest leaf once your net savings rise. Still under Reduce Motion</td></tr>
+<tr><td>Parity</td><td colspan="2"><span class="b b-built">built</span> both trees exist on iOS and on Android</td></tr>
+</table></div>
+
+<h2>The six</h2>
+<div class="grid">
+
+  <div class="card"><h3><span class="n">01</span> Actor</h3>
+    <p>The salaried AT/DE person from the primary journey. They have some savings set aside and are building the cushion that lets them stop worrying about one bad month. They open the Savings tab now and then, not every day.</p>
+    <p class="quote">“I don't want to do the maths. I want to see whether it's getting better.”</p>
+    <p><span class="assumption">ASSUMPTION: the visit rhythm (around payday, not daily) is inferred from the cycle-anchored design. No research covers it.</span></p></div>
+
+  <div class="card"><h3><span class="n">02</span> Job</h3>
+    <p>Tell me at a glance how my safety net is doing, and make keeping it feel worth it.</p>
+    <p>There are two parts. <strong>Read it:</strong> the state is legible without a number. <strong>Feel it:</strong> growth feels like something you're tending, not a progress bar.</p>
+    <p class="quote">“Is it bigger than last time?”</p></div>
+
+  <div class="card"><h3><span class="n">03</span> Trigger</h3>
+    <p>Money moves toward savings: payday lands, they move money into a savings account, or a month ends with something left over. They then look at Savings to see whether it counted.</p>
+    <p>Second trigger: the season changes and the tree looks different, which is a small reason to look again.</p>
+    <p><span class="assumption">ASSUMPTION: the second trigger is a hypothesis. Nothing shows that a seasonal change brings people back.</span></p></div>
+
+  <div class="card"><h3><span class="n">04</span> Done</h3>
+    <p>In a second, without reading a figure, they can tell roughly where they stand: sapling, growing, or full. When it grew, they notice. The tree feels like the same Jade they saw at login, not a second illustration.</p>
+    <p class="quote">“Oh, it's filled out since summer.”</p></div>
+
+  <div class="card"><h3><span class="n">05</span> Scope line</h3>
+    <p><strong>In:</strong> redrawing the Savings tree in the login tree's style on iOS and Android; mapping health to growth; season dressing; the growth moment; Reduce Motion, dark mode and the VoiceOver/TalkBack label; the Recap's small tree; a still frame that a future widget can reuse.</p>
+    <p><strong>Out:</strong> the health formula itself (see the note below); the tier copy; the widget (it needs the paid Apple account); any change to the login tree; notifications.</p></div>
+
+  <div class="card"><h3><span class="n">06</span> Success signal</h3>
+    <p><strong>From the tree alone, without the caption, you can name the tier on a contact sheet of 5 health levels × 6 seasons, on both platforms.</strong> And at the same <code>h</code>, no season ever looks less healthy than another.</p>
+    <p>Jade has no analytics, so nothing in the field can measure this. The contact sheet is the observable test, and it doubles as the parity check.</p></div>
+
+</div>
+
+<div class="callout c-warn"><span class="ct">The rule this design hangs on</span>
+  <p><strong>Health sets how much tree there is. Season only sets its colours and surroundings.</strong> The login tree goes bare-ish in winter, and on the Savings tab bare means “struggling”. So the season may recolour leaves, put snow on them or add blossom, but it must never remove one. Otherwise a healthy saver gets a sick tree every December.</p></div>
+
+<div class="callout c-note"><span class="ct">A number to look at (out of scope here)</span>
+  <p>The target is <code>3 × (income − invest goal)</code>, with a 6,000 fallback (<code>Savings.health</code>, ported from the web). That's three months of what's left <em>after investing</em>, not three months of <em>spending</em>, which is the usual safety-net measure. Someone who invests a lot gets a small target and a full tree early. I'm not changing it in this pass. Flagging it because the tree is about to make it far more visible.</p></div>
+
+<h2>Five design choices &middot; <span class="b b-built">decided</span> 2026-11-07, Karan took every lean</h2>
+<div class="tw"><table>
+<tr><th>#</th><th>Choice</th><th>Options</th><th>Decided</th></tr>
+<tr><td>A</td><td>Pot or ground?</td><td>Keep the pot (it stays a houseplant, a jade plant) · plant it in the ground like the login tree</td><td><strong>Ground.</strong> It makes this the same tree, and the season scenery needs ground to stand on</td></tr>
+<tr><td>B</td><td>How health becomes growth</td><td>(1) <strong>Pause the login tree's growth animation at <code>h</code></strong>: a low <code>h</code> is a short trunk with few limbs, <code>h = 1</code> is the full crown. (2) The full tree always, with leaves filling in by <code>h</code> as now</td><td><strong>(1)</strong>. Reuses existing art and motion. A sapling reads as “early” far better than a bare grown tree, which reads as “dying”</td></tr>
+<tr><td>C</td><td>How much season scenery</td><td>All of it (snow on the ground, puddles, butterflies, leaf fall) · leaf colours plus one small accent · colours only</td><td><strong>Colours plus one accent.</strong> At 148&nbsp;pt the full scenery is noise, and the number below the tree must stay the hero</td></tr>
+<tr><td>D</td><td>Dark mode</td><td>Keep the login tree's warm paper card in both appearances · draw it on the dark surface</td><td><strong>Paper card in both</strong>, as the login tree does. The palette was tuned for light</td></tr>
+<tr><td>E</td><td>Growth moment</td><td>Keep today's (the newest leaf pops in) · the tree grows from last time's <code>h</code> to the new one</td><td><strong>Grows from last time's <code>h</code></strong>, once per rise. It falls out of B(1) for free, since it's the same animation run from a later start</td></tr>
+</table></div>
+
+FOOTER: product/journeys/watch-my-safety-net-grow/01-frame.html &middot; /journey skill &middot; Phase 0, approved 2026-11-07

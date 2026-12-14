@@ -5,11 +5,11 @@
 #
 # Needs: the iPhone plugged in (or on the same Wi-Fi after one wired run), unlocked,
 # Developer Mode on (Settings → Privacy & Security → Developer Mode).
-# It installs BESIDE the Capacitor build (bundle id app.finly.mobile.preview).
+# It installs BESIDE the Capacitor build (bundle id app.jade.mobile).
 set -euo pipefail
 
 TEAM="${JADE_TEAM:-6Q27455MMV}"            # the team in ios/App's project; override with JADE_TEAM=…
-BUNDLE="app.finly.mobile.preview"
+BUNDLE="app.jade.mobile"
 HERE="${0:A:h}"
 # Outside ~/Documents on purpose: files there carry Finder metadata that codesign rejects.
 DD="${TMPDIR:-/tmp}/jade-device-build"

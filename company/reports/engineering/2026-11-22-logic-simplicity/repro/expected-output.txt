@@ -1,0 +1,170 @@
+Build complete! (20,76 secs)
+R|D1.parser|input | expected | iOS onbNumber (today) | proposed StatementImport.amount ?? 0 | Android amount (Kotlin, from parser_droid.txt where run)
+R|D1.parser|"2600" | 2600 | 2600 | 2600
+R|D1.parser|"2.600" | 2600 | 2.6 | 2600
+R|D1.parser|"2,600" | 2600 | 2.6 | 2600
+R|D1.parser|"1.200,50" | 1200.5 | 0 | 1200.5
+R|D1.parser|"1,200.50" | 1200.5 | 0 | 1200.5
+R|D1.parser|"-240" | -240 | 240 | -240
+R|D1.parser|"−240" | -240 | 240 | -240
+R|D1.parser|"12,50" | 12.5 | 12.5 | 12.5
+R|D1.parser|"12.50" | 12.5 | 12.5 | 12.5
+R|D1.parser|"2 600" | 2600 | 2600 | 2600
+R|D1.parser|"€2.600" | 2600 | 2.6 | 2600
+R|D1.parser|"1'200" | 1200 | 1200 | 1200
+R|D1.parser|"0,5" | 0.5 | 0.5 | 0.5
+R|D1.parser|".5" | 0.5 | 0.5 | 0.5
+R|D1.parser|"12,5" | 12.5 | 12.5 | 12.5
+R|D1.parser|"(240)" | -240 | 240 | -240
+R|D1.parser|"" | 0 | 0 | 0
+R|D1.parser|"abc" | 0 | 0 | 0
+R|D1.parser|"1.125" | 1.125 | 1.125 | 1125
+R|D1.parser|"0.125" | 0.125 | 0.125 | 125
+R|D1.roundtrip|stored 2600.5 -> field "2600.5" -> today 2600.5 | proposed 2600.5
+R|D1.roundtrip|stored 2.6 -> field "2.6" -> today 2.6 | proposed 2.6
+R|D1.roundtrip|stored 1234567.89 -> field "1234567.89" -> today 1234567.89 | proposed 1234567.89
+R|D1.roundtrip|stored 0.5 -> field "0.5" -> today 0.5 | proposed 0.5
+R|D1.roundtrip|stored 250.5 -> field "250.5" -> today 250.5 | proposed 250.5
+R|D1.roundtrip|stored 1.125 -> field "1.125" -> today 1.125 | proposed 1125
+R|D1.roundtrip|stored 12.345 -> field "12.345" -> today 12.345 | proposed 12345
+R|D1.roundtrip|stored 999.999 -> field "999.999" -> today 999.999 | proposed 999999
+R|D1.roundtrip|stored 2600.125 -> field "2600.125" -> today 2600.125 | proposed 2600.125
+R|D1.roundtrip|stored -240 -> field "-240" -> today 240 | proposed -240
+R|D1.roundtrip|stored 1200 -> field "1200" -> today 1200 | proposed 1200
+R|D1.roundtrip2|toFixed2 "2600.50" -> proposed 2600.5
+R|D1.roundtrip2|toFixed2 "1.50" -> proposed 1.5
+R|D1.roundtrip2|toFixed2 "999.99" -> proposed 999.99
+R|D1.roundtrip2|toFixed2 "1000.00" -> proposed 1000
+R|D1.misuse|"7.125" as a rate/days/qty: plain decimal 7.125 | amount() 7125
+R|D1.misuse|"0.125" as a rate/days/qty: plain decimal 0.125 | amount() 125
+R|D1.misuse|"7,5" as a rate/days/qty: plain decimal 7.5 | amount() 7.5
+R|D1.misuse|"14" as a rate/days/qty: plain decimal 14 | amount() 14
+R|D1.misuse|"1.500" as a rate/days/qty: plain decimal 1.5 | amount() 1500
+R|D1.misuse|"2.500" as a rate/days/qty: plain decimal 2.5 | amount() 2500
+R|D1.adjust|stored adjustment -240.0 -> prefill "-240" -> re-save unedited: today 240.0; proposed -240.0
+R|D1.adjust|user types "-240" today 240.0 | proposed -240.0
+R|D1.adjust|UI path (typed -240 -> number() -> settingBalanceAdjustment): stored adjustment 240.0, effective 760.0
+R|D1.adjust|with fix: stored adjustment -240.0, effective 1240.0
+R|D1.clamps|settingSavingsExtra(-5) -> 0.0 (clamped >= 0)
+R|D1.clamps|Savings.project monthly -50 -> monthly used 0.0
+R|D3|blend=false: share=0.3000 viewBudget=360.0000 spent=0.0000 remaining=360.0000 mood=shape daysLeft=9
+R|D3|blend=true: share=0.3000 viewBudget=810.0000 spent=1500.0000 remaining=-690.0000 mood=over daysLeft=9
+R|D3|C04 input: income 2000 fixed 800 blend on joined Jan 29: share=0.0968 viewBudget=193.5484 spent=800.0000 remaining=-606.4500 mood=over
+R|D3|same profile, not a joining month: viewBudget=2000.0000 spent=800.0000 remaining=1200.0000
+R|D4|A synced 1 day ago only: state=fresh since=2026-11-20 source=Optional(JadeCore.Freshness.Source.bank) bank=A
+R|D4|B never synced only: state=stale since=nil source=Optional(JadeCore.Freshness.Source.bank) bank=nil
+R|D4|A synced 1 day ago + B never synced: state=fresh since=2026-11-20 source=Optional(JadeCore.Freshness.Source.bank) bank=A
+R|D4|A synced 1 day ago + B synced 30 days ago: state=stale since=2026-10-23 source=Optional(JadeCore.Freshness.Source.bank) bank=B
+R|D17|file import newest 2026-10-10: state=stale since=2026-10-10
+R|D17|same + one manual coffee today: state=fresh since=2026-11-22
+R|D13|viewBudget=116.1290 spent=116.1300 remaining(hero)=-0.0 mood=shape
+R|D13|first Overview insight: [Over budget: caution mode] You're **€0 over** the €116 budget with **1 days left**. Essentials only from here: groceries, transport, existing commitments.
+R|D13|Recap record: verdict=over budget=116.13 actual=116.13
+R|D12|History column (offset 1): income=2000 spent=2000.0 saved=-800.0 -> You were €800 short across your last 1 complete cycles.
+R|D12|Recap record: verdict=under budget=2200.0 actual=2000.0 (under by 200.0)
+R|D14|blend=false: Overview Budget(viewBudget)=1200.0000 Subscriptions/Ask 'discretionary' (ccBudget)=1200.0000; 100/month subs reads 8% there, 8% of the Overview number
+R|D14|blend=true: Overview Budget(viewBudget)=2000.0000 Subscriptions/Ask 'discretionary' (ccBudget)=1200.0000; 100/month subs reads 8% there, 5% of the Overview number
+R|D6|extra 300 counted this cycle: next-cycle reminder at 2026-12-01 09:00:00 +0000 says: You’ve got about €1500 to work with this cycle. ; next cycle's own budget = 1200.0
+R|D6|joined 22 Nov (share 0.3000): reminder says: You’ve got about €360 to work with this cycle. ; the next cycle's budget = 1200.0
+R|D7|cash 3000 unchanged, goal 300. income 2300 -> h=0.5000; income 3300 -> h=0.3333; income 1800 -> h=0.6667
+R|D7|change(last: h@2300, now: h@3300) = shrank; change(last: h@2300, now: h@1800) = grew
+R|D8|income 2600, invest goal 300, fixed 780, cash 3450: target=6900.0 h=0.5000 percent=50; spending a cycle at the budget (2600-780-300=1520 discretionary + 780 fixed = 2300) x3 = 6900; 
+R|D8|spare<=0 (income = goal): target=6000.0
+R|D9|bank=1000.0 portfolio=4000.0 extra=0.0 total(net position)=5000.0; tree net=1000.0 target=6900.0 h=0.1449
+R|D10|left=60 daysLeft=2: Plan weeksLeft=1.0000 perWeek=60.0000; Overview per day=30.0000 (x7 = 210.0000)
+R|D10|Insight: [Suggested weekly allowance] Based on your habits: **~€53/week groceries** and **~€53/week eating out**, keeping a buffer for subscriptions and surprises.
+R|D10|Overview hero on the same day: remaining=600.0 per day=30.0000 (ignores the planned 100 bill)
+R|D10|20 days left, base 600, upcoming 100: safe=500.0 weeksLeft=2.8571 perWeek=175.0000; per day of safe = 25.0000  x7 = 175.0000
+R|A5|per day 2.5: HeroMood=shape (shape below 3); Insights tight (<8)=true; hero tint warn (<9, VerdictHero.swift:87 read)=true
+R|A5|per day 3.0: HeroMood=verdict (shape below 3); Insights tight (<8)=true; hero tint warn (<9, VerdictHero.swift:87 read)=true
+R|A5|per day 5.0: HeroMood=verdict (shape below 3); Insights tight (<8)=true; hero tint warn (<9, VerdictHero.swift:87 read)=true
+R|A5|per day 8.0: HeroMood=verdict (shape below 3); Insights tight (<8)=false; hero tint warn (<9, VerdictHero.swift:87 read)=true
+R|A5|per day 8.9: HeroMood=verdict (shape below 3); Insights tight (<8)=false; hero tint warn (<9, VerdictHero.swift:87 read)=true
+R|A5|per day 9.0: HeroMood=verdict (shape below 3); Insights tight (<8)=false; hero tint warn (<9, VerdictHero.swift:87 read)=false
+R|D5.near|groceries net -59.99/cycle, eating out 60.0: Based on your habits: **~€-8585236/week groceries** and **~€8586667/week eating out**, keeping a buffer for subscriptions and surprises.
+R|D5.near|groceries net -50.0/cycle, eating out 60.0: Based on your habits: **~€-7156/week groceries** and **~€8587/week eating out**, keeping a buffer for subscriptions and surprises.
+R|C01|bank rail row: Zara amount=120.0 category=shopping excluded=nil
+R|C01|bank rail row: Zara refund amount=30.0 category=other excluded=Optional(true)
+R|C01|cycle spent via bank rail = 120.0
+R|C01|same refund as the statement path stores it (-30 in the shop's category) = 90.0
+R|C02|classify("Umbuchung auf Sparkonto") = other  (not excluded: the statement path writes no `excluded` for a debit)
+R|C02|Credits.guess("Umbuchung von Girokonto", 500) kind=transfer sure=true excluded=true
+R|C02|one EUR500 own transfer moved: spent=500.0 earned=0.0
+R|C03|unknown category 'gym_old' 30 + groceries 100, blend on fixed 800: hero spent=900.0 (800 + 100); Pace 'This' total=130.0
+R|C13|blend off: spent=100.0 byCategory[gym_old]=nil; Pace total=130.0  -> the 30 is in Pace/Subscriptions/Corrections, in no spent total
+R|C07|profile income 2000 cycleDay 1; undecided credit 1200 on 27 Jan: current cycle (today 2 Feb) starts 2026-01-27 instead of 2026-02-01
+R|C07|friend pays 75 for a dinner (undecided): Earned=75.0
+R|C07|Credits.guess -> kind=income sure=false
+R|C08|dinner 100 eating_out on 1 Oct, friend repays 75 on 15 Nov (45 days later): category chosen = other
+R|C08|that row nets: other=-75.0 spent=-75.0
+R|C09|other +20 and -30: category Other nets -10.0, spent -10.0; Unplaced amount=50.0 count=2 share=0.0
+R|C10|toBase(100 HRK, base EUR): static table 13.3; live map without HRK 100.0; ARS (in neither) 100.0; convert() HRK with live map Optional(13.3)
+R|F1|account A reported 1000; B never reported, adjustment 200: Savings bank=800.0 ; Overview card total=1000.0
+R|F3|two SPOTIFY 9.99 charges, 2 days apart: monthly=19.98 cadence=nil count=2; (the doc comment at Subscriptions.swift:51-53 promises 9.99)
+R|F6|h=0.0996: label 10% tier "Just planted" ; growth clock=1.3046 (star needs >= 2.25 - 1e-9: false)
+R|F6|h=0.2996: label 30% tier "Sprouting" ; growth clock=1.5146 (star needs >= 2.25 - 1e-9: false)
+R|F6|h=0.85: label 85% tier "Thriving" ; growth clock=2.0925 (star needs >= 2.25 - 1e-9: false)
+R|F6|h=0.995: label 100% tier "Thriving" ; growth clock=2.2447 (star needs >= 2.25 - 1e-9: false)
+R|F9|threshold 0.005 of HEALTH with the default target 6000 = 30.0 of cash (the comment says 'a cent of interest')
+R|F14|groceries avg 300.0, all categories 2000.0 -> share 0.15; excluding bills+transport: 1.0
+R|F16|start 10000, 100/month, 10y: contributions-only end=22000.0 (10000 + 12000); with growth end=31998.0
+R|F4|rate -5: end=15517.0 contributed=22000.0 growth=-6483.0  (Android prints the sentence with a negative 'of it growth')
+R|A13|Money.num(-24, 0) = "-24" -> iOS History header builds "€" + that = "€-24"  (HistoryScreen.swift:156 read)
+R|D7n|cycle ends 2026-11-30; first 'Your cycle just closed' at 2026-11-30 19:00:00 +0000 (UTC); title=Your cycle just closed
+R|A17|User profile: income €3000/mo, fixed costs: Rent €800 (total €800), invest goal €0. Discretionary cycle budget: €2200.00 (billing cycle starts day 1).
+R|A17|CURRENT cycle (Nov 22 – Nov 30): spent €0 of €660 budget, income €0. Breakdown: none.
+R|A8|History usual for groceries (by day 22)=300.0; Insights average (skips the empty cycle)=450.0
+R|A8|where-it-goes note: €200 more than usual on Groceries
+R|A8|Insights cat-high fired: true
+R|A10|learn=false: cycle 2026-11-01..2026-11-30; income insights: [Salary not due yet] Salary usually lands on the **last working day** (30 Nov this month), so income showing low right now is expected.
+R|A10|learn=true: cycle 2026-10-30..2026-11-30; income insights: 
+R|A9|insights: [Spending ahead of pace] You've spent **€67 more** than the even-pace line for day 10. Slow down slightly to land on budget.
+R|A9|pace card: mood=slow now=400.0 usual=500.0 band=30.0  -> You're spending slower than usual by now. / €100 less than usual by day 10.
+R|C12|after delete: tx categories ["other=10.0", "groceries=5.0"] ; receipt line categories ["gym_x", "groceries"] ; Cycle spent=15.0 Pace total=15.0
+R|C12|after moving the Bread line to shopping: tx categories ["gym_x=10.0", "shopping=5.0"] ; receipt line categories ["gym_x", "shopping"] ; Cycle spent=5.0 Pace total=15.0
+R|D19|slices ["Groceries=300.0"] sum=300.0 ; centre total=276.0 ; shareBase=300.0
+R|A16|lapse=Optional("days 81 missed 1"); insights still built: [Income below normal] Only **€0** in this cycle vs your usual €2000. Fine if salary is pending; otherwise tighten discretionary spend. | [Suggested weekly allowance] Based on your habits: **~€178/week groceries** and **~€1067/week eating out**, keeping a buffer for subscriptions and surprises.
+R|D11|preview per day = 73.3333 (/30); First look on 1 Jan (31 days) = 70.9677 ; budget 2200.0 days left 31 preset invest 0.0
+R|D11|joined 22 Nov (30-day cycle): preview 73.3333 vs first look per day 73.3333 with budget 660.0000 over 9 days (preview budget 2200.0)
+R|P7|A no planned items, 20 days left: Plan budget=1000.0000 spent=400.0000 upOut=0.0 safe=600.0000 weeks=2.8571 perWeek=210.0000 perWeek/7=30.0000 | Overview remaining=600.0 perDay=30.0000 | equal=true diff=0.0000
+R|P7|B planned out 100, 20 days left: Plan budget=1000.0000 spent=400.0000 upOut=100.0 safe=500.0000 weeks=2.8571 perWeek=175.0000 perWeek/7=25.0000 | Overview remaining=600.0 perDay=30.0000 | equal=false diff=-5.0000
+R|P7|C 2 days left, 60 remaining, no planned: Plan budget=1060.0000 spent=1000.0000 upOut=0.0 safe=60.0000 weeks=1.0000 perWeek=60.0000 perWeek/7=8.5714 | Overview remaining=60.0 perDay=30.0000 | equal=false diff=-21.4286
+R|P7|C2 5 days left, 100 remaining: Plan budget=1100.0000 spent=1000.0000 upOut=0.0 safe=100.0000 weeks=1.0000 perWeek=100.0000 perWeek/7=14.2857 | Overview remaining=100.0 perDay=20.0000 | equal=false diff=-5.7143
+R|P7|D joined 22 Nov (share 0.3), fixed blend OFF: Plan budget=360.0000 spent=0.0000 upOut=0.0 safe=360.0000 weeks=1.2857 perWeek=280.0000 perWeek/7=40.0000 | Overview remaining=360.0 perDay=40.0000 | equal=true diff=0.0000
+R|P7|E joined 22 Nov, fixed blend ON: Plan budget=810.0000 spent=1500.0000 upOut=0.0 safe=-690.0000 weeks=1.2857 perWeek=-536.6667 perWeek/7=-76.6667 | Overview remaining=-690.0 perDay=-76.6667 | equal=true diff=0.0000
+R|P7|F blend ON, whole cycle, day 11: Plan budget=2700.0000 spent=1700.0000 upOut=0.0 safe=1000.0000 weeks=2.8571 perWeek=350.0000 perWeek/7=50.0000 | Overview remaining=1000.0 perDay=50.0000 | equal=true diff=0.0000
+R|crash.d20|exit status=5 reason=signal
+R|crash.d5|exit status=5 reason=signal
+R|crash.shop_freq|exit status=5 reason=signal
+R|D1.android|"2600" -> StatementImport.amount = 2600.0
+R|D1.android|"2.600" -> StatementImport.amount = 2600.0
+R|D1.android|"2,600" -> StatementImport.amount = 2600.0
+R|D1.android|"1.200,50" -> StatementImport.amount = 1200.5
+R|D1.android|"1,200.50" -> StatementImport.amount = 1200.5
+R|D1.android|"-240" -> StatementImport.amount = -240.0
+R|D1.android|"−240" -> StatementImport.amount = -240.0
+R|D1.android|"12,50" -> StatementImport.amount = 12.5
+R|D1.android|"12.50" -> StatementImport.amount = 12.5
+R|D1.android|"2 600" -> StatementImport.amount = 2600.0
+R|D1.android|"€2.600" -> StatementImport.amount = 2600.0
+R|D1.android|"1'200" -> StatementImport.amount = 1200.0
+R|D1.android|"0,5" -> StatementImport.amount = 0.5
+R|D1.android|".5" -> StatementImport.amount = 0.5
+R|D1.android|"(240)" -> StatementImport.amount = -240.0
+R|D1.android|"" -> StatementImport.amount = null
+R|D1.android|"abc" -> StatementImport.amount = null
+R|D1.android|"1.125" -> StatementImport.amount = 1125.0
+R|D1.android|"0.125" -> StatementImport.amount = 125.0
+R|D1.android|"7.125" -> StatementImport.amount = 7125.0
+R|D1.android|"7,5" -> StatementImport.amount = 7.5
+R|D1.android|"1.500" -> StatementImport.amount = 1500.0
+R|D1.android|"2.500" -> StatementImport.amount = 2500.0
+R|D2|rate field "5" -> 5.0 -> clamped 5.0 ; 10y end 31998.0
+R|D2|rate field "7.5" -> 7.5 -> clamped 7.5 ; 10y end 38914.0
+R|D2|rate field "7,5" -> 7.5 -> clamped 7.5 ; 10y end 38914.0
+R|D2|rate field "7.125" -> 7125.0 -> clamped 20.0 ; 10y end 110292.0
+R|D2|rate field "0.125" -> 125.0 -> clamped 20.0 ; 10y end 110292.0
+R|D2|rate field "-5" -> -5.0 -> clamped -5.0 ; 10y end 15517.0
+R|F12|Money.num(250.5, 0) = "251" (Android Savings default monthly field, ModulesScreens.kt:266)
+R|A13|Android Money.text(-24, "€", 0) = "−€24"; Money.num(-24,0) = "-24"
+scratch: /tmp/jade-repro.a15zw9 (delete when done)

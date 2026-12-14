@@ -34,7 +34,7 @@ investing. **Country of incorporation is undecided** — never assume one; flag 
    function receives without Karan's sign-off.
 2. **Never "pays for itself" / return promises.** Nothing that reads as investment advice.
 3. **Parity:** every feature ships on iOS AND Android (`docs/plans/PARITY_web_to_native.md`).
-4. **Bank sync is paid** (Enable Banking €500 Y1 minimum + €0.50/account/year).
+4. **Bank sync is paid** (Enable Banking Y1: €500/month incl. 1,000 accounts = €6,000/yr; €0.50/account/month; quote PDF slide 13).
 5. Identifiers that still say `finly` stay (see CLAUDE.md).
 6. Non-trivial features go through `/journey` first.
 

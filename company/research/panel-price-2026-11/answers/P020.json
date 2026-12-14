@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My Sparkasse app already shows me my balance and what has gone out, and I only open it a few times a week before a big payment. I don't need a second money app to tell me what I can spend.",
+  "objection": "Subscriptions add up and I already pay for too many. Another monthly fee for something my bank app roughly does for free is the first thing I would say no to.",
+  "would_change_my_mind": "If it showed me something my bank app does not, like my real spending left until payday across all my accounts, and it was clearly not going to keep charging me once I stopped using it.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 1.99,
+  "price_expensive": 4.99,
+  "price_too_expensive": 7.99
+}

@@ -44,7 +44,10 @@ public enum Plan {
         let d = CycleDays.of(bounds, isCurrent: true, today: today)
         let t = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds,
                              budget: b, categoryKeys: db.categoryKeys)
-        let base = b.viewBudget - t.spent
+        // D-founder-28: start from the hero's left over (never the plan budget minus real spending: that counted rent twice)
+        let ledger = Ledger.of(profile: p, transactions: db.transactions, income: db.incomes, bounds: bounds,
+                               previous: CycleBounds.offset(1, rule: db.cycleRule, today: today), categoryKeys: db.categoryKeys, share: b.share)
+        let base = ledger.leftOver
         let window = db.upcoming.filter { $0.date >= today.iso && $0.date <= bounds.end.iso }
         let upIn = window.filter(\.isIn).reduce(0) { $0 + $1.amount }
         // Native-owned since 2026-10-27: a planned bill that already posted this cycle is not
@@ -62,8 +65,8 @@ public enum Plan {
         }
         let upOut = window.filter { $0.kind == "out" && !settled.contains($0.id) }.reduce(0) { $0 + $1.amount }
         let weeks = max(1, Double(d.left) / 7)
-        let safe = base - upOut
-        return Result(budget: b.viewBudget, spent: t.spent, baseRemaining: base, upIn: upIn, upOut: upOut, safe: safe,
+        let safe = base - upOut - ledger.savingsGoal   // the plan: what you set aside is not free to spend
+        return Result(budget: ledger.moneyIn, spent: t.spent, baseRemaining: base, upIn: upIn, upOut: upOut, safe: safe,
                       daysLeft: d.left, weeksLeft: weeks, perWeek: safe / weeks, end: bounds.end.iso, inWindow: window.map(\.id),
                       settled: settled, currency: p.currency)
     }

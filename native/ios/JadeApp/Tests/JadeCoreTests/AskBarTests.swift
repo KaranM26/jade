@@ -93,7 +93,7 @@ struct AskBarTests {
         let idx = AskBar.SearchIndex(db: db)
         #expect(AskBar.route("hofer", index: idx) == .search)
         #expect(AskBar.route("kids", index: idx) == .search)
-        #expect(AskBar.route("gaming", index: idx) == .search)
+        #expect(AskBar.route("insurance", index: idx) == .search)
     }
 }
 

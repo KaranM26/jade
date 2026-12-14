@@ -324,22 +324,6 @@
         }
       }
     },
-    "%@ answers through your %@ account. It receives a summary of your numbers with each question, never your transactions, and nothing is stored.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ antwortet über dein %2$@-Konto. Mit jeder Frage geht eine Zusammenfassung deiner Zahlen mit, nie deine Umsätze, und nichts wird gespeichert."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@ answers through your %2$@ account. It receives a summary of your numbers with each question, never your transactions, and nothing is stored."
-          }
-        }
-      }
-    },
     "%@ app icon": {
       "extractionState": "stale",
       "localizations": {
@@ -351,18 +335,12 @@
         }
       }
     },
-    "%@ appeared %lld times — %@%@ in total.": {
+    "%@ charged you %lld times — %@%@ in total.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ kam %2$lld-mal vor — insgesamt %3$@%4$@."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@ appeared %2$lld times — %3$@%4$@ in total."
+            "value": "%1$@ hat dir %2$lld-mal etwas abgebucht — insgesamt %3$@%4$@."
           }
         }
       }
@@ -770,18 +748,12 @@
         }
       }
     },
-    "%@ left for %lld days — you’re close to the edge.": {
+    "You’re close to the edge this cycle. See what’s left.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ für %2$lld Tage übrig — es wird eng."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@ left for %2$lld days — you’re close to the edge."
+            "value": "In diesem Zyklus wird es knapp. Sieh nach, was übrig ist."
           }
         }
       }
@@ -887,12 +859,12 @@
         }
       }
     },
-    "%@ of %@ · 3-month safety net, cash only": {
+    "Your safety net: %@ of %@ goal": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ von %2$@ · 3-Monats-Polster, nur Bargeld"
+            "value": "Dein Notgroschen: %1$@ von %2$@ Ziel"
           }
         }
       }
@@ -973,12 +945,12 @@
         }
       }
     },
-    "%@ safe to spend this week.": {
+    "See what’s safe to spend this week.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ diese Woche sicher verfügbar."
+            "value": "Sieh nach, was diese Woche sicher verfügbar ist."
           }
         }
       }
@@ -1218,18 +1190,12 @@
         }
       }
     },
-    "%@%@ under budget. Your tree banked it.": {
+    "%@%@ under budget.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@%2$@ unter Budget. Dein Baum hat es eingelagert."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@%2$@ under budget. Your tree banked it."
+            "value": "%1$@%2$@ unter Budget."
           }
         }
       }
@@ -1356,12 +1322,12 @@
         }
       }
     },
-    "%lld cycles in a row at or under.": {
+    "%lld cycles in a row within budget.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld Zyklen in Folge auf oder unter Plan."
+            "value": "%lld Zyklen in Folge im Budget."
           }
         }
       }
@@ -1599,12 +1565,12 @@
     "%lld · %@%@": {
       "shouldTranslate": false
     },
-    "%lld%% of a 3-month safety net": {
+    "%lld%% of your goal": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld %% eines Sicherheitspolsters für 3 Monate"
+            "value": "%lld %% deines Ziels"
           }
         }
       }
@@ -2940,12 +2906,12 @@
         }
       }
     },
-    "Autopilot": {
+    "Plus": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Autopilot"
+            "value": "Plus"
           }
         }
       }
@@ -3491,16 +3457,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Auswählen"
-          }
-        }
-      }
-    },
-    "Choose Portable backup → Export, and pick a passphrase.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wähle Übertragbares Backup → Exportieren und lege eine Passphrase fest."
           }
         }
       }
@@ -4973,12 +4929,12 @@
         }
       }
     },
-    "Every euro you keep helps it take root.": {
+    "Every euro you keep counts.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jeder Euro, den du behältst, hilft ihm Wurzeln zu schlagen."
+            "value": "Jeder Euro, den du behältst, zählt."
           }
         }
       }
@@ -5243,16 +5199,6 @@
         }
       }
     },
-    "Find related to research": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verwandtes zum Recherchieren finden"
-          }
-        }
-      }
-    },
     "Find the items for Smart Shop": {
       "localizations": {
         "de": {
@@ -5454,12 +5400,12 @@
         }
       }
     },
-    "Full canopy - a solid safety net banked.": {
+    "At or close to your goal.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Volle Krone – ein solides Polster ist angelegt."
+            "value": "Dein Ziel ist erreicht oder fast erreicht."
           }
         }
       }
@@ -6388,12 +6334,12 @@
         }
       }
     },
-    "It’s finding its footing - keep going.": {
+    "A small start. Keep going.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Es fasst Fuß – bleib dran."
+            "value": "Ein kleiner Anfang. Bleib dran."
           }
         }
       }
@@ -6490,12 +6436,12 @@
         }
       }
     },
-    "Just planted": {
+    "Just starting": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Frisch gepflanzt"
+            "value": "Gerade begonnen"
           }
         }
       }
@@ -6670,12 +6616,12 @@
         }
       }
     },
-    "Leafing out": {
+    "Over halfway": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Treibt Blätter"
+            "value": "Über die Hälfte"
           }
         }
       }
@@ -7106,12 +7052,12 @@
         }
       }
     },
-    "Looking healthy - most of your safety net is here.": {
+    "More than half of your goal is saved.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sieht gesund aus – der Großteil deines Polsters ist da."
+            "value": "Mehr als die Hälfte deines Ziels ist gespart."
           }
         }
       }
@@ -7313,12 +7259,12 @@
         }
       }
     },
-    "Money outside your connected accounts and portfolio: a savings account elsewhere, cash, a deposit. One number, counted into your net position.": {
+    "Money outside your connected accounts and portfolio: a savings account elsewhere, cash, a deposit. One number, counted into all your money.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geld außerhalb deiner verbundenen Konten und deines Portfolios: ein Sparkonto woanders, Bargeld, eine Einlage. Eine Zahl, die in deine Nettoposition zählt."
+            "value": "Geld außerhalb deiner verbundenen Konten und deines Portfolios: ein Sparkonto woanders, Bargeld, eine Einlage. Eine Zahl, die in dein Geld insgesamt zählt."
           }
         }
       }
@@ -7419,12 +7365,12 @@
         }
       }
     },
-    "NET POSITION": {
+    "All your money": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "NETTOVERMÖGEN"
+            "value": "Dein Geld insgesamt"
           }
         }
       }
@@ -7559,12 +7505,12 @@
         }
       }
     },
-    "Nice roots. Your safety net is taking shape.": {
+    "A good part of your goal is saved.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schöne Wurzeln. Dein Polster nimmt Form an."
+            "value": "Ein guter Teil deines Ziels ist gespart."
           }
         }
       }
@@ -8412,12 +8358,12 @@
         }
       }
     },
-    "One cycle at or under.": {
+    "One cycle within budget.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Zyklus auf oder unter Plan."
+            "value": "Ein Zyklus im Budget."
           }
         }
       }
@@ -8513,12 +8459,12 @@
         }
       }
     },
-    "Open %@ in your browser, and go to Settings → Backup.": {
+    "On your old phone, open %@ → Settings and save a backup with a passphrase.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne %@ im Browser und geh zu Einstellungen → Backup."
+            "value": "Öffne auf deinem alten Telefon %@ → Einstellungen und speichere ein Backup mit einer Passphrase."
           }
         }
       }
@@ -9027,16 +8973,6 @@
         }
       }
     },
-    "Plus": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plus"
-          }
-        }
-      }
-    },
     "Poland": {
       "localizations": {
         "de": {
@@ -9403,12 +9339,12 @@
         }
       }
     },
-    "Read-only and secure. Balances and up to a year of history fill in automatically. Part of Autopilot, the paid plan.": {
+    "Read-only and secure. Balances and up to a year of history fill in automatically. Part of Plus.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nur Lesezugriff, sicher. Salden und bis zu ein Jahr Verlauf füllen sich automatisch. Teil von Autopilot, dem kostenpflichtigen Plan."
+            "value": "Nur Lesezugriff, sicher. Salden und bis zu ein Jahr Verlauf füllen sich automatisch. Teil von Plus."
           }
         }
       }
@@ -9419,16 +9355,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nur Lesezugriff. %@ kann kein Geld bewegen und sieht deine Bank-Zugangsdaten nie."
-          }
-        }
-      }
-    },
-    "Reading a PDF or photo uses %@’s statement reader. Names, IBANs, card and account numbers are removed on this phone first; only dates, amounts and shop names are sent, and nothing is kept.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zum Lesen eines PDFs oder Fotos nutzt %@ seinen Kontoauszug-Leser. Namen, IBANs, Karten- und Kontonummern werden zuerst auf diesem Handy entfernt; nur Daten, Beträge und Geschäftsnamen werden gesendet, und nichts wird aufbewahrt."
           }
         }
       }
@@ -11084,12 +11010,12 @@
         }
       }
     },
-    "Sprouting": {
+    "Building up": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Treibt aus"
+            "value": "Es wird mehr"
           }
         }
       }
@@ -11297,12 +11223,12 @@
         }
       }
     },
-    "Streak reset. Best so far: %lld.": {
+    "New start. Your best is %lld cycles.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Serie zurückgesetzt. Bisher am besten: %lld."
+            "value": "Neuer Anfang. Dein Rekord: %lld Zyklen."
           }
         }
       }
@@ -11510,6 +11436,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tippe auf ein Segment oder eine Zeile, um die Transaktionen zu sehen."
+          }
+        }
+      }
+    },
+    "Card %lld of %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karte %1$lld von %2$lld"
+          }
+        }
+      }
+    },
+    "Opening %@…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wird geöffnet …"
+          }
+        }
+      }
+    },
+    "1 day left. Reconnecting takes about a minute.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch 1 Tag. Neu verbinden dauert etwa eine Minute."
+          }
+        }
+      }
+    },
+    "%lld days left. Reconnecting takes about a minute.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch %lld Tage. Neu verbinden dauert etwa eine Minute."
+          }
+        }
+      }
+    },
+    "%@ stopped receiving transactions on %@, so anything since then is missing from the numbers below. Reconnect to bring it up to date.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ bekommt seit %2$@ keine Umsätze mehr, alles danach fehlt also in den Zahlen unten. Verbinde neu, um aktuell zu sein."
+          }
+        }
+      }
+    },
+    "Pause the story": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Story anhalten"
+          }
+        }
+      }
+    },
+    "Resume the story": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Story fortsetzen"
           }
         }
       }
@@ -12008,12 +12004,12 @@
         }
       }
     },
-    "The plain \"Encrypted backup\" export will not open here. It is sealed with a key that never leaves the device that made it — which is the point of it.": {
+    "Only a backup saved with a passphrase opens here. A plain \"Encrypted backup\" from the web stays tied to the device that made it.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der einfache Export „Verschlüsseltes Backup“ lässt sich hier nicht öffnen. Er ist mit einem Schlüssel versiegelt, der das Gerät, auf dem er entstand, nie verlässt — genau darum geht es dabei."
+            "value": "Hier öffnet sich nur ein Backup mit Passphrase. Ein einfaches „Verschlüsseltes Backup“ aus dem Web bleibt an das Gerät gebunden, das es erstellt hat."
           }
         }
       }
@@ -12048,12 +12044,12 @@
         }
       }
     },
-    "The series": {
+    "Your streak": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Serie"
+            "value": "Deine Serie"
           }
         }
       }
@@ -12359,12 +12355,12 @@
         }
       }
     },
-    "This week's check is used - the next one unlocks %@. Autopilot checks in daily.": {
+    "This week's check is used. The next one unlocks %@. Plus gives one a day.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Einschätzung dieser Woche ist verbraucht – die nächste gibt es %@. Autopilot schaut täglich vorbei."
+            "value": "Der Check dieser Woche ist verbraucht. Der nächste ist am %@ dran. Mit Plus gibt es einen pro Tag."
           }
         }
       }
@@ -12389,12 +12385,12 @@
         }
       }
     },
-    "Thriving": {
+    "Well covered": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gedeiht"
+            "value": "Gut abgesichert"
           }
         }
       }
@@ -13666,12 +13662,12 @@
         }
       }
     },
-    "You may have missed": {
+    "Worth a look": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vielleicht übersehen"
+            "value": "Schau mal hin"
           }
         }
       }
@@ -13900,12 +13896,12 @@
         }
       }
     },
-    "Your first cycle is short — it runs to your next payday — so it gets that part. From then on it’s the full %@%@.": {
+    "This first cycle is %lld days, to your next payday, so it gets %@%@. A full cycle is %@%@.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dein erster Zyklus ist kurz — er läuft bis zu deinem nächsten Zahltag — und bekommt deshalb nur diesen Teil. Danach ist es das volle %1$@%2$@."
+            "value": "Dieser erste Zyklus dauert %1$lld Tage, bis zu deinem nächsten Zahltag, also bekommt er %2$@%3$@. Ein voller Zyklus hat %4$@%5$@."
           }
         }
       }
@@ -14188,18 +14184,12 @@
         }
       }
     },
-    "You’re %@ over with %lld days left — ease off where you can.": {
+    "You’re over budget this cycle — ease off where you can.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Du bist %1$@ drüber, noch %2$lld Tage — geh es wo möglich ruhiger an."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "You’re %1$@ over with %2$lld days left — ease off where you can."
+            "value": "Du bist in diesem Zyklus über dem Budget — geh es wo möglich ruhiger an."
           }
         }
       }
@@ -14214,12 +14204,12 @@
         }
       }
     },
-    "You’ve got about %@ to work with this cycle.": {
+    "A new cycle started. See what’s safe to spend.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Du hast etwa %@ für diesen Zyklus zur Verfügung."
+            "value": "Ein neuer Zyklus hat begonnen. Sieh nach, was du sicher ausgeben kannst."
           }
         }
       }
@@ -14286,22 +14276,22 @@
         }
       }
     },
-    "a day is yours to spend, after fixed costs and saving.": {
+    "a day in a 30-day cycle is yours to spend, after fixed costs and saving.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "pro Tag kannst du ausgeben, nach Fixkosten und Sparen."
+            "value": "pro Tag in einem 30-Tage-Zyklus kannst du ausgeben, nach Fixkosten und Sparen."
           }
         }
       }
     },
-    "a day to spend, once your fixed costs come out.": {
+    "a day in a 30-day cycle, once your fixed costs come out.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "pro Tag zum Ausgeben, sobald deine Fixkosten abgezogen sind."
+            "value": "pro Tag in einem 30-Tage-Zyklus, sobald deine Fixkosten abgezogen sind."
           }
         }
       }
@@ -14426,12 +14416,12 @@
         }
       }
     },
-    "bank accounts + portfolio + other savings": {
+    "accounts + portfolio + other savings. Debts are not subtracted.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bankkonten + Portfolio + andere Ersparnisse"
+            "value": "Konten + Depot + sonstiges Erspartes. Schulden sind nicht abgezogen."
           }
         }
       }
@@ -15363,6 +15353,1927 @@
     },
     "🛒": {
       "shouldTranslate": false
+    },
+    "Savings tree": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sparbaum"
+          }
+        }
+      }
+    },
+    "Grew since last time": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seit dem letzten Mal gewachsen"
+          }
+        }
+      }
+    },
+    "You used some of your safety net. That’s what it’s for.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du hast etwas von deinem Notgroschen genutzt. Dafür ist er da."
+          }
+        }
+      }
+    },
+    "This counts only the accounts you connected. Savings somewhere else? Add them.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zählt nur deine verbundenen Konten. Ersparnisse woanders? Hier hinzufügen."
+          }
+        }
+      }
+    },
+    "Under way": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gut unterwegs"
+          }
+        }
+      }
+    },
+    "New start. Your best is one cycle.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuer Anfang. Dein Rekord: ein Zyklus."
+          }
+        }
+      }
+    },
+    "This first cycle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser erste Zyklus"
+          }
+        }
+      }
+    },
+    "In a full cycle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In einem vollen Zyklus"
+          }
+        }
+      }
+    },
+    "Let %@ answer with AI?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soll %@ mit KI antworten?"
+          }
+        }
+      }
+    },
+    "Let %@ read this statement with AI?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soll %@ diesen Kontoauszug mit KI lesen?"
+          }
+        }
+      }
+    },
+    "Let %@ read this receipt with AI?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soll %@ diesen Beleg mit KI lesen?"
+          }
+        }
+      }
+    },
+    "Let %@ sort the rest with AI?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soll %@ den Rest mit KI sortieren?"
+          }
+        }
+      }
+    },
+    "Let %@ suggest treats with AI?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soll %@ Belohnungen mit KI vorschlagen?"
+          }
+        }
+      }
+    },
+    "The text of the statement, read on this phone, and your country. Not the file itself.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Text des Kontoauszugs, auf diesem Handy gelesen, und dein Land. Nicht die Datei selbst."
+          }
+        }
+      }
+    },
+    "The text this phone read from the receipt, your category names and your currency. Not the photo.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Text, den dieses Handy vom Beleg gelesen hat, deine Kategorienamen und deine Währung. Nicht das Foto."
+          }
+        }
+      }
+    },
+    "Shop or sender names and amounts of the transactions %@ couldn’t sort itself, your category names, your fixed costs, a few examples of how you filed shops before, and your country.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschäfts- oder Absendernamen und Beträge der Umsätze, die %@ nicht selbst einordnen konnte, deine Kategorienamen, deine Fixkosten, ein paar Beispiele, wie du Geschäfte bisher eingeordnet hast, und dein Land."
+          }
+        }
+      }
+    },
+    "How much you could spare this cycle, your currency, and the names and categories of your recent shops.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie viel du in diesem Zyklus übrig hast, deine Währung sowie Namen und Kategorien deiner letzten Geschäfte."
+          }
+        }
+      }
+    },
+    "Names of people are masked first. Masking can miss a name, so leave out anything you don’t want sent.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Namen von Personen werden vorher maskiert. Die Maskierung kann einen Namen übersehen, lass also weg, was nicht gesendet werden soll."
+          }
+        }
+      }
+    },
+    "%@ won’t answer questions. Your numbers, charts and the rest of the app work as before.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ beantwortet dann keine Fragen. Deine Zahlen, Diagramme und der Rest der App funktionieren wie bisher."
+          }
+        }
+      }
+    },
+    "You can still import a CSV or Excel file from your bank.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kannst weiterhin eine CSV- oder Excel-Datei deiner Bank importieren."
+          }
+        }
+      }
+    },
+    "%@ uses what the phone already read, and you add the rest by hand.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ nutzt, was das Handy schon gelesen hat, den Rest trägst du von Hand ein."
+          }
+        }
+      }
+    },
+    "%@ sorts with its own shop list and, on iPhone, Apple’s on-device model. The rest you set by hand in Find & edit.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sortiert mit der eigenen Händlerliste und auf dem iPhone mit Apples Modell auf dem Gerät. Den Rest legst du in „Suchen & bearbeiten“ von Hand fest."
+          }
+        }
+      }
+    },
+    "%@ won’t suggest treats from the cloud.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ schlägt keine Belohnungen aus der Cloud vor."
+          }
+        }
+      }
+    },
+    "PDF statements": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF-Kontoauszüge"
+          }
+        }
+      }
+    },
+    "AI sorting": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KI-Sortierung"
+          }
+        }
+      }
+    },
+    "Treat ideas": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belohnungsideen"
+          }
+        }
+      }
+    },
+    "You’re offline. Nothing was sent. Try again when you’re connected.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du bist offline. Es wurde nichts gesendet. Versuche es erneut, wenn du verbunden bist."
+          }
+        }
+      }
+    },
+    "Allow": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erlauben"
+          }
+        }
+      }
+    },
+    "What is sent": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was gesendet wird"
+          }
+        }
+      }
+    },
+    "Done first, on your phone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorher auf deinem Handy"
+          }
+        }
+      }
+    },
+    "If you say not now": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn du „Nicht jetzt“ wählst"
+          }
+        }
+      }
+    },
+    "How this is handled": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So gehen wir damit um"
+          }
+        }
+      }
+    },
+    "Permission to share data": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erlaubnis zum Teilen von Daten"
+          }
+        }
+      }
+    },
+    "%@, %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %@"
+          }
+        }
+      }
+    },
+    "Each feature asks the first time you use it. Turning one off stops anything new from being sent. It can’t take back what was already sent.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jede Funktion fragt beim ersten Mal. Wenn du eine ausschaltest, wird nichts Neues mehr gesendet. Was schon gesendet wurde, lässt sich dadurch nicht zurückholen."
+          }
+        }
+      }
+    },
+    "AI and your data": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KI und deine Daten"
+          }
+        }
+      }
+    },
+    "Allowed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erlaubt"
+          }
+        }
+      }
+    },
+    "Off": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus"
+          }
+        }
+      }
+    },
+    "Stop sharing": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht mehr teilen"
+          }
+        }
+      }
+    },
+    "Asking %@ is off.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fragen an %@ sind ausgeschaltet."
+          }
+        }
+      }
+    },
+    "Turn on": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einschalten"
+          }
+        }
+      }
+    },
+    "Sort with AI": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit KI sortieren"
+          }
+        }
+      }
+    },
+    "%@ %lld still unsorted.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %lld noch nicht sortiert."
+          }
+        }
+      }
+    },
+    "Nothing was sent. You can allow this in Settings → AI and your data.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es wurde nichts gesendet. Du kannst das unter Einstellungen → KI und deine Daten erlauben."
+          }
+        }
+      }
+    },
+    "%@ answers through your %@ account. Before anything is sent, %@ asks you first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ antwortet über dein %@-Konto. Bevor etwas gesendet wird, fragt %@ dich zuerst."
+          }
+        }
+      }
+    },
+    "Receipts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belege"
+          }
+        }
+      }
+    },
+    "ai.notnow": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht jetzt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        }
+      }
+    },
+    "To do this, %@ sends the data below, through %@’s server, to Anthropic, an AI provider in the US.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dafür schickt %@ die folgenden Daten über den Server von %@ an Anthropic, einen KI-Anbieter in den USA."
+          }
+        }
+      }
+    },
+    "Your question and the last few messages of this chat, plus a summary of your budget: income, fixed costs, what you spent by category over the last four cycles, and your ten latest grocery purchases with shop, amount and date, plus your country, age range and money goal if you set them, and your savings and investing goal. The cycle check, the cycle recap and the first question in setup use the same summary.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Frage und die letzten Nachrichten dieses Chats, dazu eine Zusammenfassung deines Budgets: Einkommen, Fixkosten, deine Ausgaben nach Kategorie der letzten vier Zyklen und deine zehn letzten Lebensmitteleinkäufe mit Geschäft, Betrag und Datum, außerdem dein Land, deine Altersgruppe und dein Geldziel, falls du sie angegeben hast, sowie dein Spar- und Anlageziel. Der Zyklus-Check, der Zyklus-Rückblick und die erste Frage beim Einrichten nutzen dieselbe Zusammenfassung."
+          }
+        }
+      }
+    },
+    "%@ removes your name, email, phone number, and account and card numbers wherever it finds them.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ entfernt deinen Namen, deine E-Mail-Adresse, Telefonnummer sowie Konto- und Kartennummern, wo es sie findet."
+          }
+        }
+      }
+    },
+    "%@ removes your name, card numbers and similar details wherever it finds them.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ entfernt deinen Namen, Kartennummern und ähnliche Angaben, wo es sie findet."
+          }
+        }
+      }
+    },
+    "Reading a PDF or photo uses %@’s statement reader. %@ removes names, IBANs, card and account numbers on this phone first, wherever it finds them, and asks you before anything is sent.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für PDFs oder Fotos nutzt %@ den Kontoauszugsleser. %@ entfernt Namen, IBANs, Karten- und Kontonummern zuerst auf diesem Handy, wo es sie findet, und fragt dich, bevor etwas gesendet wird."
+          }
+        }
+      }
+    },
+    "Let %@ read stocks with AI?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soll %@ Aktien mit KI einschätzen?"
+          }
+        }
+      }
+    },
+    "For a stock’s read: its name and symbol, price, three-month move, key figures and up to eight recent headlines, and for a stock you hold, the month you bought it, what you paid and how it has moved since. For Discover: the names and symbols on your watchlist.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für die Einschätzung einer Aktie: Name und Kürzel, Kurs, Entwicklung der letzten drei Monate, Kennzahlen und bis zu acht aktuelle Schlagzeilen, und bei einer Aktie, die du hältst, der Kaufmonat, dein Kaufkurs und die Entwicklung seitdem. Für „Entdecken“: Namen und Kürzel auf deiner Beobachtungsliste."
+          }
+        }
+      }
+    },
+    "How many shares you hold, your amounts and your notes are not sent.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie viele Anteile du hältst, deine Beträge und deine Notizen werden nicht gesendet."
+          }
+        }
+      }
+    },
+    "Your portfolio, prices and charts work as before, without %@’s read or Discover.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Depot, Kurse und Diagramme funktionieren wie bisher, ohne die Einschätzung von %@ und ohne „Entdecken“."
+          }
+        }
+      }
+    },
+    "Stock reads and Discover": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktien-Einschätzungen und Entdecken"
+          }
+        }
+      }
+    },
+    "On Plus and Max, a question about stocks or markets may also start a web search and a lookup at Alpha Vantage, a market-data service in the US.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei Plus und Max kann eine Frage zu Aktien oder Märkten zusätzlich eine Websuche und eine Abfrage bei Alpha Vantage auslösen, einem Marktdaten-Dienst in den USA."
+          }
+        }
+      }
+    },
+    "Delete account": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konto löschen"
+          }
+        }
+      }
+    },
+    "Delete your account": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konto löschen"
+          }
+        }
+      }
+    },
+    "Your money data lives on this phone, not with us. Deleting your account removes what %@ keeps on its server, and you choose what happens to this phone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Finanzdaten liegen auf diesem Handy, nicht bei uns. Wenn du dein Konto löschst, entfernen wir, was %@ auf dem Server speichert. Was mit diesem Handy passiert, entscheidest du."
+          }
+        }
+      }
+    },
+    "What we delete": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was wir löschen"
+          }
+        }
+      }
+    },
+    "Your sign-in and email address": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Anmeldung und E-Mail-Adresse"
+          }
+        }
+      }
+    },
+    "Your plan record and how often you used the AI features": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deinen Tarif-Eintrag und wie oft du die KI-Funktionen genutzt hast"
+          }
+        }
+      }
+    },
+    "Your bank connections on our server": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Bankverbindungen auf unserem Server"
+          }
+        }
+      }
+    },
+    "Your contributions to the shared merchant list": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Beiträge zur gemeinsamen Händlerliste"
+          }
+        }
+      }
+    },
+    "What this doesn’t touch": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was davon unberührt bleibt"
+          }
+        }
+      }
+    },
+    "Merchant names already in the shared list, as anonymous counts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Händlernamen, die schon als anonyme Zählung in der gemeinsamen Liste sind"
+          }
+        }
+      }
+    },
+    "%@ may still list %@’s access until it runs out. To end it now, remove it in your bank’s app or online banking.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ zeigt den Zugriff von %2$@ eventuell weiter an, bis er abläuft. Um ihn sofort zu beenden, entferne ihn in der App oder im Online-Banking deiner Bank."
+          }
+        }
+      }
+    },
+    "Other phones signed in to this account are signed out. Their numbers stay on them.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere Handys mit diesem Konto werden abgemeldet. Die Zahlen darauf bleiben erhalten."
+          }
+        }
+      }
+    },
+    "This phone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Handy"
+          }
+        }
+      }
+    },
+    "Erase everything on this phone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles auf diesem Handy löschen"
+          }
+        }
+      }
+    },
+    "Transactions, budget, chats and settings. Save a backup first if you might come back.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umsätze, Budget, Chats und Einstellungen. Sichere vorher ein Backup, falls du zurückkommen möchtest."
+          }
+        }
+      }
+    },
+    "Keep my numbers on this phone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meine Zahlen auf diesem Handy behalten"
+          }
+        }
+      }
+    },
+    "They stay on this phone. %@ needs an account to open, so you’ll see them again if you sign up.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie bleiben auf diesem Handy. %@ braucht zum Öffnen ein Konto, du siehst sie also wieder, wenn du dich neu registrierst."
+          }
+        }
+      }
+    },
+    "Deleting needs an internet connection.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Löschen brauchst du eine Internetverbindung."
+          }
+        }
+      }
+    },
+    "Delete your %@ account?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein %@-Konto löschen?"
+          }
+        }
+      }
+    },
+    "Your account and everything on this phone will be deleted. This can’t be undone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Konto und alles auf diesem Handy werden gelöscht. Das lässt sich nicht rückgängig machen."
+          }
+        }
+      }
+    },
+    "Your account will be deleted. Your numbers stay on this phone. This can’t be undone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Konto wird gelöscht. Deine Zahlen bleiben auf diesem Handy. Das lässt sich nicht rückgängig machen."
+          }
+        }
+      }
+    },
+    "Deleting your account…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Konto wird gelöscht …"
+          }
+        }
+      }
+    },
+    "Your account is deleted.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Konto ist gelöscht."
+          }
+        }
+      }
+    },
+    "Your numbers are gone from this phone too.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Zahlen sind auch von diesem Handy entfernt."
+          }
+        }
+      }
+    },
+    "Your numbers are still on this phone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Zahlen sind noch auf diesem Handy."
+          }
+        }
+      }
+    },
+    "Confirm it’s you to delete your account.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestätige, dass du es bist, um dein Konto zu löschen."
+          }
+        }
+      }
+    },
+    "We couldn’t confirm that your account was deleted. Nothing on this phone was changed. Try again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wir konnten nicht bestätigen, dass dein Konto gelöscht wurde. Auf diesem Handy wurde nichts geändert. Versuch es noch einmal."
+          }
+        }
+      }
+    },
+    "Check what came in": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Buchungen prüfen"
+          }
+        }
+      }
+    },
+    "Everything is checked. %@ will ask again when something new comes in.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles geprüft. %@ fragt wieder, wenn etwas Neues reinkommt."
+          }
+        }
+      }
+    },
+    "Getting voice ready…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spracheingabe wird vorbereitet …"
+          }
+        }
+      }
+    },
+    "Income?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einkommen?"
+          }
+        }
+      }
+    },
+    "Listening. Your voice stays on this phone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich höre zu. Deine Stimme bleibt auf diesem Handy."
+          }
+        }
+      }
+    },
+    "Looks right": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passt so"
+          }
+        }
+      }
+    },
+    "Merchants and senders you haven’t confirmed yet, grouped, with %@’s suggestions.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Händler und Absender, die du noch nicht bestätigt hast, gruppiert und mit Vorschlägen von %@."
+          }
+        }
+      }
+    },
+    "Microphone access is off. Turn it on in Settings to speak to %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Mikrofonzugriff ist aus. Schalte ihn in den Einstellungen ein, um mit %@ zu sprechen."
+          }
+        }
+      }
+    },
+    "Needs a category": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Braucht eine Kategorie"
+          }
+        }
+      }
+    },
+    "No money in found from %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Eingänge von %@ gefunden."
+          }
+        }
+      }
+    },
+    "Not counted": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht gezählt"
+          }
+        }
+      }
+    },
+    "Nothing could tell what these are. Pick a category, or ask %@ below.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier war nicht klar, was es ist. Wähl eine Kategorie oder frag unten %@."
+          }
+        }
+      }
+    },
+    "Own transfers and loans are kept but not counted. Your salary should say Income.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigene Überweisungen und Kredite bleiben gespeichert, werden aber nicht gezählt. Bei deinem Gehalt sollte Einkommen stehen."
+          }
+        }
+      }
+    },
+    "Saved. %@ will file these the same way from now on.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gespeichert. %@ ordnet diese ab jetzt genauso ein."
+          }
+        }
+      }
+    },
+    "Speak to %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit %@ sprechen"
+          }
+        }
+      }
+    },
+    "Speaking isn’t available in this language on this phone yet.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprechen gibt es in dieser Sprache auf diesem Handy noch nicht."
+          }
+        }
+      }
+    },
+    "Stop listening": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuhören beenden"
+          }
+        }
+      }
+    },
+    "Tell %@ what these are": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sag %@, was das ist"
+          }
+        }
+      }
+    },
+    "What %@ is": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was %@ ist"
+          }
+        }
+      }
+    },
+    "%@ couldn’t listen just now. Try again, or type your question.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ konnte gerade nicht zuhören. Versuch es noch mal oder tipp deine Frage."
+          }
+        }
+      }
+    },
+    "%@ is already filed as %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist schon als %@ eingeordnet."
+          }
+        }
+      }
+    },
+    "✓ Filed %lld payments from %@ as %@. Future ones land the same way.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✓ %lld Zahlungen von %@ als %@ eingeordnet. Künftige landen genauso."
+          }
+        }
+      }
+    },
+    "✓ Filed 1 payment from %@ as %@. Future ones land the same way.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✓ 1 Zahlung von %@ als %@ eingeordnet. Künftige landen genauso."
+          }
+        }
+      }
+    },
+    "%@, not counted": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, nicht gezählt"
+          }
+        }
+      }
+    },
+    "%@: %@, not counted. Remembered.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: %@, nicht gezählt. Gemerkt."
+          }
+        }
+      }
+    },
+    "%@: %@. Remembered.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: %@. Gemerkt."
+          }
+        }
+      }
+    },
+    "Income, refunds, transfers to you": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einkommen, Rückzahlungen, Überweisungen an dich"
+          }
+        }
+      }
+    },
+    "What you spent, by category": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was du ausgegeben hast, nach Kategorie"
+          }
+        }
+      }
+    },
+    "1 to check": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 zu prüfen"
+          }
+        }
+      }
+    },
+    "%lld to check": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld zu prüfen"
+          }
+        }
+      }
+    },
+    "1 payment · %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Zahlung · %@"
+          }
+        }
+      }
+    },
+    "%lld payments · %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Zahlungen · %@"
+          }
+        }
+      }
+    },
+    "Hides the payments": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blendet die Zahlungen aus"
+          }
+        }
+      }
+    },
+    "Shows each payment": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt jede Zahlung"
+          }
+        }
+      }
+    },
+    "All checked": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles geprüft"
+          }
+        }
+      }
+    },
+    "Find ideas like my watchlist": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ideen wie auf meiner Watchlist finden"
+          }
+        }
+      }
+    },
+    "%@ short of your %@ savings goal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ fehlen zu deinem Sparziel von %2$@"
+          }
+        }
+      }
+    },
+    "Credit card": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kreditkarte"
+          }
+        }
+      }
+    },
+    "Everyday": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alltag"
+          }
+        }
+      }
+    },
+    "Expected in": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erwartet"
+          }
+        }
+      }
+    },
+    "Free to spend: %@ after your %@ savings goal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frei verfügbar: %1$@ nach deinem Sparziel von %2$@"
+          }
+        }
+      }
+    },
+    "Gifts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschenke"
+          }
+        }
+      }
+    },
+    "Going out & fun": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgehen & Freizeit"
+          }
+        }
+      }
+    },
+    "Gym & memberships": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fitness & Mitgliedschaften"
+          }
+        }
+      }
+    },
+    "Health & pharmacy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesundheit & Apotheke"
+          }
+        }
+      }
+    },
+    "Household & personal care": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haushalt & Pflege"
+          }
+        }
+      }
+    },
+    "Insurance": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versicherungen"
+          }
+        }
+      }
+    },
+    "Left over so far": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bisher übrig"
+          }
+        }
+      }
+    },
+    "Loans & debts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kredite & Schulden"
+          }
+        }
+      }
+    },
+    "Nothing has come in yet this cycle, so this uses the pay you expect.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In diesem Zyklus ist noch nichts eingegangen, deshalb zählt hier dein erwartetes Gehalt."
+          }
+        }
+      }
+    },
+    "Other bills": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonstige Rechnungen"
+          }
+        }
+      }
+    },
+    "Phone & internet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Handy & Internet"
+          }
+        }
+      }
+    },
+    "Rent & housing": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miete & Wohnen"
+          }
+        }
+      }
+    },
+    "Spent more than came in": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr ausgegeben als eingenommen"
+          }
+        }
+      }
+    },
+    "Still to come: %@ and %lld more, about %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kommt noch: %1$@ und %2$lld weitere, etwa %3$@"
+          }
+        }
+      }
+    },
+    "Still to come: %@, about %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kommt noch: %1$@, etwa %2$@"
+          }
+        }
+      }
+    },
+    "Utilities": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Energie & Nebenkosten"
+          }
+        }
+      }
+    },
+    "Money in and out": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geld rein und raus"
+          }
+        }
+      }
+    },
+    "Every payment counts here, rent and bills included. Left over = money in − bills − everyday.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier zählt jede Zahlung, Miete und Rechnungen inklusive. Übrig = Einnahmen − Rechnungen − Alltag."
+          }
+        }
+      }
+    },
+    "in %@ · out %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rein %1$@ · raus %2$@"
+          }
+        }
+      }
+    },
+    "Left over": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übrig"
+          }
+        }
+      }
+    },
+    "Bills or everyday": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechnung oder Alltag"
+          }
+        }
+      }
+    },
+    "Bills are the regular payments you commit to, even when the amount changes (energy, a loan to family). Everyday is the rest. It only changes how your month is split, never the total.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechnungen sind regelmäßige Zahlungen, zu denen du dich verpflichtet hast, auch wenn der Betrag schwankt (Energie, ein Darlehen von der Familie). Alltag ist der Rest. Das ändert nur, wie dein Monat aufgeteilt wird, nie die Summe."
+          }
+        }
+      }
+    },
+    "Usual bills (for your plan)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übliche Rechnungen (für deinen Plan)"
+          }
+        }
+      }
+    },
+    "Your plan only. %@ never subtracts these from what happened: your real rent and bills count when they are paid.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur für deinen Plan. %@ zieht sie nie von dem ab, was passiert ist: Deine echte Miete und deine Rechnungen zählen, wenn sie bezahlt werden."
+          }
+        }
+      }
+    },
+    "Savings goal (%@/month)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sparziel (%@/Monat)"
+          }
+        }
+      }
+    },
+    "Plan: %@ in − %@ usual bills − %@ savings = **about %@ free a month**": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan: %1$@ rein − %2$@ übliche Rechnungen − %3$@ Sparen = **etwa %4$@ frei im Monat**"
+          }
+        }
+      }
+    },
+    "Nothing to change: %@ now always counts every payment, rent and bills included, and never subtracts your plan from what happened.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts zu ändern: %@ zählt jetzt immer jede Zahlung, Miete und Rechnungen inklusive, und zieht deinen Plan nie von dem ab, was passiert ist."
+          }
+        }
+      }
+    },
+    "Own transfers are moved: shown, but neither money in nor money out. Your salary should say Income.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigene Überweisungen sind verschoben: sichtbar, aber weder Einnahme noch Ausgabe. Bei deinem Gehalt sollte Einkommen stehen."
+          }
+        }
+      }
+    },
+    "Moved to your own accounts": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf eigene Konten verschoben"
+          }
+        }
+      }
+    },
+    "Moved, not money in": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verschoben, keine Einnahme"
+          }
+        }
+      }
+    },
+    "Moved to my own account": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf mein eigenes Konto verschoben"
+          }
+        }
+      }
+    },
+    "Count as money out": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Ausgabe zählen"
+          }
+        }
+      }
+    },
+    " · moved": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · verschoben"
+          }
+        }
+      }
+    },
+    "Moved": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verschoben"
+          }
+        }
+      }
+    },
+    "%@: %@, moved. Remembered.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@, verschoben. Gemerkt."
+          }
+        }
+      }
+    },
+    "Filed %lld as %@, moved. %@ will do the same for these senders from now on.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld als %2$@ abgelegt, verschoben. %3$@ macht das ab jetzt bei diesen Absendern genauso."
+          }
+        }
+      }
+    },
+    "Calendar months. Money moved between your own accounts is left out; refunds come off the shop.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalendermonate. Geld, das zwischen deinen eigenen Konten verschoben wurde, fehlt hier; Rückerstattungen werden beim Geschäft abgezogen."
+          }
+        }
+      }
+    },
+    " · same payment as your receipt": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · dieselbe Zahlung wie dein Beleg"
+          }
+        }
+      }
+    },
+    "Moved between your own accounts: %@ out, %@ in. Not counted in or out.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwischen deinen eigenen Konten verschoben: %1$@ hinaus, %2$@ herein. Weder Einnahme noch Ausgabe."
+          }
+        }
+      }
+    },
+    "Moved to your own accounts: %@. Not counted as money out.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf deine eigenen Konten verschoben: %@. Keine Ausgabe."
+          }
+        }
+      }
+    },
+    "Moved in from your own accounts: %@. Not counted as money in.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von deinen eigenen Konten hereingekommen: %@. Keine Einnahme."
+          }
+        }
+      }
+    },
+    "%lld moved (own transfers, covered card bills)": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld verschoben (eigene Überweisungen, gedeckte Kartenabrechnungen)"
+          }
+        }
+      }
+    },
+    "%@, moved": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, verschoben"
+          }
+        }
+      }
+    },
+    "More has gone out than came in this cycle. See where it went.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In diesem Zyklus ist mehr hinausgegangen als hereingekommen. Sieh nach, wohin."
+          }
+        }
+      }
+    },
+    "Left over is below your savings goal this cycle. See where it went.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was übrig ist, liegt in diesem Zyklus unter deinem Sparziel. Sieh nach, wohin."
+          }
+        }
+      }
+    },
+    "Check your left over": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schau, was übrig ist"
+          }
+        }
+      }
+    },
+    "Your month": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Monat"
+          }
+        }
+      }
+    },
+    "%@ left over.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ übrig."
+          }
+        }
+      }
+    },
+    "%@ more went out than came in.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ mehr hinaus als herein."
+          }
+        }
+      }
+    },
+    "In %@, bills %@, everyday %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einnahmen %1$@, Rechnungen %2$@, Alltag %3$@."
+          }
+        }
+      }
+    },
+    "One cycle with money left over.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Zyklus mit Geld übrig."
+          }
+        }
+      }
+    },
+    "%lld cycles in a row with money left over.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Zyklen in Folge mit Geld übrig."
+          }
+        }
+      }
+    },
+    "%@%@ left over.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@%2$@ übrig."
+          }
+        }
+      }
+    },
+    "Everyday spending is about as usual by now, with %lld days left.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Alltagsausgaben sind bisher wie üblich, noch %lld Tage."
+          }
+        }
+      }
+    },
+    "Everyday spending is %@ above your usual by now, with %lld days left.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Alltagsausgaben liegen bisher %1$@ über dem Üblichen, noch %2$lld Tage."
+          }
+        }
+      }
+    },
+    "Everyday spending is %@ below your usual by now, with %lld days left.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Alltagsausgaben liegen bisher %1$@ unter dem Üblichen, noch %2$lld Tage."
+          }
+        }
+      }
+    },
+    "%@ left over so far, with %lld days left.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bisher %1$@ übrig, noch %2$lld Tage."
+          }
+        }
+      }
+    },
+    "%@ more has gone out than came in, with %lld days left.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ mehr hinaus als herein, noch %2$lld Tage."
+          }
+        }
+      }
+    },
+    "YOUR PLAN: FREE TO SPEND / WEEK": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DEIN PLAN: FREI VERFÜGBAR / WOCHE"
+          }
+        }
+      }
+    },
+    "nothing free": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nichts frei"
+          }
+        }
+      }
+    },
+    "EVERYDAY SO FAR": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ALLTAG BISHER"
+          }
+        }
+      }
+    },
+    "Free to spend": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frei verfügbar"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -225,15 +225,78 @@ extension JadeDB {
         return cardBillPhrases.contains { l.contains($0) }
     }
 
-    /// Card bills from a bank or a statement are not counted. Only rows nobody has decided on (`excluded` absent): "Count"
-    /// writes `false`, and that choice is never overridden.
+    /// The card rule (D-founder-24 M4, Karan 2026-12-14): most banks in Europe don't share card statements over the API,
+    /// so a card bill paid from the current account COUNTS as money out ("Credit card") until the card's own statement
+    /// is imported. Then its purchases replace it and the bill becomes moved (excluded). A statement "covers" a bill when
+    /// one import batch (rows sharing `created_at`) holds purchases from the two months before the bill that add up to
+    /// it within 1%. Only rows nobody decided on (`excluded` absent) are touched: "Count" writes `false` and wins.
     public func applyingCardBills() throws -> JadeDB {
         guard transactions.contains(where: { $0.excluded == nil && Self.isCardBill($0.merchant) }) else { return self }
         return try edit { o in
             var rows = Self.table(o, "transactions")
+            // Each import batch (rows sharing `created_at`), as (date, signed amount), date order. Purchases count plus,
+            // refunds on the card (money back, stored negative) count minus (Design C2).
+            var batches: [String: [(d: String, a: Double)]] = [:]
+            for r in rows {
+                guard let c = r["created_at"] as? String, let a = r["amount"] as? Double, a != 0, let d = r["date"] as? String,
+                      r["excluded"] as? Bool != true, r["debt_linked"] == nil, !Self.isCardBill(r["merchant"] as? String ?? "") else { continue }
+                if a > 0 && r["kind"] != nil { continue }
+                batches[c, default: []].append((d, a))
+            }
+            // A batch that holds a card bill or any money in is a BANK statement, never the card statement: a run of its
+            // ordinary payments can add up to the bill by chance (oracle V4a, 2026-12-14).
+            for r in rows where Self.isCardBill(r["merchant"] as? String ?? "") { if let c = r["created_at"] as? String { batches[c] = nil } }
+            for r in Self.table(o, "incomes") { if let c = r["created_at"] as? String { batches[c] = nil } }
+            for k in batches.keys { batches[k]!.sort { $0.d < $1.d } }
             for i in rows.indices where rows[i]["excluded"] == nil && rows[i]["kind"] == nil && rows[i]["receipt_id"] == nil
                 && ["bank", "import"].contains(rows[i]["source"] as? String ?? "") && (rows[i]["amount"] as? Double ?? 0) > 0
                 && Self.isCardBill(rows[i]["merchant"] as? String ?? "") {
+                let a = rows[i]["amount"] as? Double ?? 0, d = rows[i]["date"] as? String ?? ""
+                guard let day = CalendarDay(iso: d) else { continue }
+                let from = CalendarDay.rolled(year: day.year, month: day.month - 2, day: day.day).iso
+                if batches.values.contains(where: { Self.coversBill(a, $0.filter { $0.d >= from && $0.d <= d }) }) {
+                    rows[i]["excluded"] = true
+                } else if ["other", "bills", ""].contains(rows[i]["category"] as? String ?? "") {
+                    rows[i]["category"] = "credit_card"
+                }
+            }
+            o["transactions"] = rows
+        }
+    }
+
+    /// Do some consecutive days of one batch add up to the bill? A run of days, not the whole batch, so two monthly
+    /// statements imported together each still match their own bill (Design C3). The bill may be up to 5% (+€2) MORE than
+    /// the purchases, for fees and interest the statement charges without a row (C1); never more than 1% less.
+    static func coversBill(_ bill: Double, _ rows: [(d: String, a: Double)]) -> Bool {
+        guard !rows.isEmpty else { return false }
+        let fits = { (net: Double) in net > 0 && bill >= net - max(1, net * 0.01) && bill <= net * 1.05 + 2 }
+        for i in rows.indices {
+            if i > 0 && rows[i - 1].d == rows[i].d { continue }   // start a run at the first row of a day
+            var net = 0.0
+            for j in i..<rows.count {
+                net += rows[j].a
+                if (j + 1 == rows.count || rows[j + 1].d != rows[j].d) && fits(net) { return true }   // end a run at the last row of a day
+            }
+        }
+        return false
+    }
+
+    /// Money moved to your own account (savings, a pocket, a top-up) is not spending (D-founder-24 M4, oracle L2b).
+    /// Same words as a credit's transfer guess; only undecided bank and statement rows.
+    public static func isOwnTransfer(_ merchant: String) -> Bool {
+        let low = merchant.lowercased()
+        return ownTransferWords.contains { Classifier.keywordMatch(low, $0) }
+    }
+    /// The credit list minus words that on a DEBIT are usually spending: "Aufladung"/"top-up" (phone credit), "pocket", "vault".
+    static let ownTransferWords = ["umbuchung", "eigenübertrag", "eigenuebertrag", "übertrag", "uebertrag", "sparkonto", "savings",
+                                   "own account", "eigenes konto", "kontoübertrag", "kontouebertrag"]
+    public func applyingMoved() throws -> JadeDB {
+        guard transactions.contains(where: { $0.excluded == nil && $0.amount > 0 && Self.isOwnTransfer($0.merchant) }) else { return self }
+        return try edit { o in
+            var rows = Self.table(o, "transactions")
+            for i in rows.indices where rows[i]["excluded"] == nil && rows[i]["kind"] == nil && rows[i]["receipt_id"] == nil
+                && ["bank", "import"].contains(rows[i]["source"] as? String ?? "") && (rows[i]["amount"] as? Double ?? 0) > 0
+                && Self.isOwnTransfer(rows[i]["merchant"] as? String ?? "") {
                 rows[i]["excluded"] = true
             }
             o["transactions"] = rows
@@ -278,5 +341,22 @@ extension JadeDB {
         var ex = (p[0]["excluded_merchants"] as? [String]) ?? []
         if on && !ex.contains(key) { ex.append(key) } else if !on { ex.removeAll { $0 == key } }
         p[0]["excluded_merchants"] = ex; o["profiles"] = p
+    }
+}
+
+extension JadeDB {
+    /// D-founder-26 repair: borrowed money filed as a loan was hidden (it is money in now), and a repayment to a linked
+    /// person that matched a planned bill was hidden (it is money out now). Only those two; own transfers stay moved.
+    public func unhidingLoansAndRepayments() throws -> JadeDB {
+        let hit = incomes.contains { $0.kind == CreditKind.debt.rawValue && $0.excluded == true }
+            || transactions.contains { $0.debtLinked != nil && $0.amount > 0 && $0.excluded == true && $0.settledBy == nil }
+        guard hit else { return self }
+        return try edit { o in
+            var inc = Self.table(o, "incomes"), tx = Self.table(o, "transactions")
+            for i in inc.indices where inc[i]["kind"] as? String == CreditKind.debt.rawValue && inc[i]["excluded"] as? Bool == true { inc[i]["excluded"] = nil }
+            for i in tx.indices where tx[i]["debt_linked"] != nil && (tx[i]["amount"] as? Double ?? 0) > 0
+                && tx[i]["excluded"] as? Bool == true && tx[i]["settled_by"] == nil { tx[i]["excluded"] = nil }
+            o["incomes"] = inc; o["transactions"] = tx
+        }
     }
 }

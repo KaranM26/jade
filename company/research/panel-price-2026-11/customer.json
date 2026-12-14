@@ -1,0 +1,33 @@
+{
+ "business": "Jade, a privacy-first personal-finance app for iPhone and Android",
+ "target": "a salaried or self-employed adult in Austria or Germany who uses a bank app today and has seen budgeting apps",
+ "age": [22, 55],
+ "segments": [
+  {"name": "Austria, employee on 14 salaries, Vienna/Graz, uses George, ELBA or BAWAG app", "income": [28000, 55000], "share": 5},
+  {"name": "Austria, young starter or student with part-time job, bank app only", "income": [9000, 22000], "share": 2},
+  {"name": "Germany, employee on 12 salaries, uses Sparkasse/DKB/ING plus maybe Finanzguru or finanzblick", "income": [30000, 65000], "share": 4},
+  {"name": "Germany or Austria, freelancer with irregular income, already tried an app like Outbank or YNAB", "income": [20000, 60000], "share": 2},
+  {"name": "Germany or Austria, privacy-minded power user (MoneyMoney/Outbank/Actual Budget type)", "income": [40000, 80000], "share": 1}
+ ],
+ "behaviours": [
+  {"name": "free-only", "how": "Installs free apps, pays for almost nothing recurring, deletes apps that nag for subscriptions.", "share": 4},
+  {"name": "pays for what clearly saves hassle", "how": "Has 2-4 subscriptions (streaming, cloud storage) and cancels ones not used for a month.", "share": 5},
+  {"name": "values privacy and will pay a bit for it", "how": "Reads privacy labels, distrusts apps that earn from commissions or data.", "share": 2},
+  {"name": "loyal to the bank's own app", "how": "Thinks the bank app is good enough; tries third-party apps rarely.", "share": 3}
+ ],
+ "objections": [
+  "I would have to connect my bank account to a third-party app and I do not trust that.",
+  "My bank app already shows what I spent; why pay for another one?",
+  "Finanzguru and finanzblick are free, why pay?",
+  "Subscriptions add up; I already pay for too many.",
+  "I do not know this app or the company behind it; there are no reviews.",
+  "AI that touches my money data makes me nervous.",
+  "Does it even work with my Austrian bank?"
+ ],
+ "habits": [
+  "Checks the bank app a few times a week, mostly before paying something big.",
+  "Gets paid on the 1st, runs low by the 20th, and does not track why.",
+  "Reads App Store reviews and privacy labels before installing.",
+  "Keeps a spreadsheet or notes list for fixed costs."
+ ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P015",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "A new app from a new company with zero store reviews, asking me to hand it my bank data for money. I would install Free to look at the payday verdict, but I would not pay EUR 3.49 a month for Plus before I have seen it survive a few months of real use.",
+  "objection": "Who is behind it and what happens to my data if they run out of money. 'Nothing sold, no tracking' is a promise from a company I cannot check, and the AI chat still sends text out of the phone.",
+  "would_change_my_mind": "An independent security or privacy review of the app and the AI text path, plus a month on Free where the payday number matches what my own bank statements show.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 1.99,
+  "price_expensive": 4.99,
+  "price_too_expensive": 7.99
+}

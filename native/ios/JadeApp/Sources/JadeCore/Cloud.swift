@@ -122,6 +122,8 @@ public enum CloudError: Error, Equatable {
     case server(String)
     case decoding(String)
     case network(String)
+    /// D-legal-5: this AI path is not allowed on this device; nothing was sent.
+    case consent(AiConsent.Path)
 }
 
 public actor CloudClient {
@@ -133,9 +135,13 @@ public actor CloudClient {
     private var cachedSession: CloudSession?
     private var loadedFromStore = false
 
+    /// D-legal-5: whether an AI path is allowed on this device. Tests pass their own.
+    public nonisolated let consent: @Sendable (AiConsent.Path) -> Bool
+
     public init(config: SupabaseConfig, store: SessionStore, session: URLSession = .shared,
-                now: @escaping @Sendable () -> Date = Date.init) {
-        self.config = config; self.store = store; self.session = session; self.now = now
+                now: @escaping @Sendable () -> Date = Date.init,
+                consent: @escaping @Sendable (AiConsent.Path) -> Bool = { AiConsent.isAllowed($0) }) {
+        self.config = config; self.store = store; self.session = session; self.now = now; self.consent = consent
     }
 
     /// Loads from `store` on first call, then answers from the actor's own
@@ -187,9 +193,11 @@ public actor CloudClient {
     /// returns to `login-callback` (already allowed in Supabase Auth for the Capacitor app).
     /// PKCE, so the code that comes back is useless without the verifier kept on this phone.
     public enum OAuthProvider: String, Sendable { case google, apple }
-    /// The one switch for "Continue with Apple". Off: the Apple provider is not enabled in
-    /// Supabase Auth (it needs an Apple Services ID + key, i.e. paid enrolment). Turn on with it.
-    public static let appleEnabled = false
+    /// The one switch for the Apple and Google buttons (App Review 4.8: Apple wherever Google is).
+    /// On since 2026-12-13 (Karan: "add the login via google and apple id"). Apple signs in
+    /// natively (`signInWithApple`), not through the web sheet: Supabase's Apple provider needs
+    /// only this app's bundle id as a client id for that, no Services ID or rotating secret.
+    public static let appleEnabled = true
     public static let loginCallback = URL(string: "com.karan.finly://login-callback")!
 
     public nonisolated func oauthURL(_ provider: OAuthProvider, challenge: String) -> URL {
@@ -217,6 +225,21 @@ public actor CloudClient {
         } else if let r = f["refresh_token"], !r.isEmpty {
             req = try tokenRequest(grantType: "refresh_token", body: ["refresh_token": r])
         } else { throw CloudError.auth(String(localized: "Sign-in returned no session.")) }
+        let (data, http) = try await send(req)
+        let s = try decodeSession(data: data, http: http)
+        cachedSession = s
+        loadedFromStore = true
+        try store.save(s)
+        return s
+    }
+
+    /// Sign in with Apple, native: Apple's sheet hands back a signed identity token, and GoTrue
+    /// trades it for a session (`signInWithIdToken`). `nonce` is the raw value; Apple was given
+    /// its SHA-256 (`AppleNonce.hashed`), and GoTrue checks the token carries that hash, so a
+    /// token lifted from elsewhere cannot be replayed here.
+    public func signInWithApple(idToken: String, nonce: String) async throws -> CloudSession {
+        if Demo.isOn { throw CloudError.auth(Self.demoNote) }
+        let req = try tokenRequest(grantType: "id_token", body: ["provider": "apple", "id_token": idToken, "nonce": nonce])
         let (data, http) = try await send(req)
         let s = try decodeSession(data: data, http: http)
         cachedSession = s
@@ -255,6 +278,8 @@ public actor CloudClient {
     /// broken cannot spin the client in a refresh loop.
     public func invoke(_ function: String, body: [String: Any]) async throws -> Data {
         if Demo.isOn { return Demo.respond(function, body: body) }   // A4: canned, never sent
+        // D-legal-5: the one gate. Refused before any request is built, for every caller.
+        if let p = AiConsent.path(for: function), !consent(p) { throw CloudError.consent(p) }
         let token = try await validAccessToken()
         let (data, http) = try await send(try functionRequest(function: function, body: body, token: token))
         if http.statusCode == 401 {
@@ -384,6 +409,14 @@ public enum PasswordRules {
 }
 
 /// RFC 7636 with S256, as supabase-js does it: 32 random bytes as base64url, hashed for the challenge.
+/// The nonce for Sign in with Apple: a fresh random value per attempt, sent hashed to Apple.
+public enum AppleNonce {
+    public static func make() -> String { PKCE.verifier() }
+    public static func hashed(_ raw: String) -> String {
+        SHA256.hash(data: Data(raw.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+}
+
 public enum PKCE {
     public static func verifier() -> String {
         var b = [UInt8](repeating: 0, count: 32)

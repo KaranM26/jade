@@ -90,7 +90,7 @@ struct PaceCard: View {
                 Text(copy.sub).font(.jade(size: 12)).foregroundStyle(Jade.ink3)
             }
             HStack(spacing: 24) {
-                figure(String(localized: "THIS CYCLE"), card.now, tint)
+                figure(String(localized: "EVERYDAY SO FAR"), card.now, tint)
                 figure(String(localized: "USUAL BY NOW"), card.usual, Jade.ink2)
             }
             chart.frame(height: 84).drawOn()
@@ -387,7 +387,7 @@ struct SummaryCard: View {
     static func gateText(_ g: GateDenial) -> String {
         let when = g.resets.flatMap { CalendarDay(iso: String($0.prefix(10))) }.map { Insights.fmtDate($0.iso) }
         return (g.tier == "free" || g.reason == "upgrade")
-            ? String(localized: "This week's check is used - the next one unlocks \(when ?? String(localized: "Monday")). Autopilot checks in daily.")
+            ? String(localized: "This week's check is used. The next one unlocks \(when ?? String(localized: "Monday")). Plus gives one a day.")
             : String(localized: "Today's check is done - a fresh one arrives tomorrow.")
     }
 

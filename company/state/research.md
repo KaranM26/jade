@@ -1,32 +1,20 @@
-# research — state (onboarded 2026-11-02)
+# research — state (2026-11-25, Wed; weekly % at start 28%)
 
-**Mandate:** the outside view: competitors, customers, prices, per market (AT, DE; tests SI, DK).
-Staff: `co-competitor-analyst`, `co-persona`, `co-research-synth`. Panels via `.claude/skills/company/tools/panel.py`
-(`--dir company/research/panel-<slug>`), price answers via `van_westendorp.py`. All panel output is synthetic = hypothesis only.
+**Mandate:** outside view: competitors, customers, prices; AT, DE; tests SI, DK; now also screen-simplicity review (D-founder-8). All panel output synthetic = hypothesis.
 
-## What I know (sources read: competitors-2026-10.md, offering-2026-10.md, charter, org, departments)
+## Done
+- Price panels v1 (11-11, n=20) and v2 (11-18, n=24): 0 buy Plus in month one; trust is the gate; VW ≈ €1.01–€4.98. Reports in `reports/research/`.
+- D-founder-8 screen review, second pass 11-22: `reports/research/2026-11-22-screen-simplicity.md` (+ coverage tsv/scripts, `2026-11-22-android-missing-de.txt`). iOS 105 units: 84 reviewed, 8 partial, 12 Max-held line-only, 1 not (StoryPauseButton); Android structural + string diff only. n=1 real evidence (Karan's sister, tree). Five Founder errors fixed. Top fixes: 48 Android strings missing in German, tree stage copy, consent banner says renew on the web, NET POSITION, Autopilot.
 
-- Competitor file (2026-10-27) covers ~22 apps. Main finding: "safe to spend until payday" is not unique
-  (Finanzguru, PocketGuard, Revolut Pockets, finanzblick forecast). Strongest USP candidate: AI that acts on a
-  local-first base; closest rival on privacy+region is Outbank (€3.99/mo, €39.99/yr, DE/AT/CH).
-- Offering draft: Free / Plus / Max; bank sync paid (Enable Banking €500 Y1 + €0.50/account/yr). Proposed Plus
-  €3.49/mo or €34.99/yr, Max €6.99/mo or €59.99/yr, lifetime fork (a/b/c) — all **[Karan sets]**.
+## Open
+- Engineering answered 11-22 (target is 3 × (income − set-aside), Karan's call; Debts not netted, cards are). Still open with Engineering: same-bank reconnect duplicates transactions?; does the recap harvest change the tree; live language switch.
+- D-research-1 ANSWERED yes 11-24 (package B: harvest line "€40 under budget." alone; item 3 is now a Reconnect button, Design review 11-24). D-research-2 (items 7, 8, 10 first?) still unanswered; Design says 7 is drift from Flow 03 and 8 is Design's (after StoryPace, revised Flow 01).
+- Android screens not read one by one; LegalScreen policy text, HistoryChartsUI period/drill sheets not read.
+- `product/research/competitors-2026-10.md` still carries wrong figures (George 4.9/3.8k, Outbank, Wallet, Lunch Money).
 
-## Gaps in the record (my open questions)
+## Next step
+After Founder's answer: test the Savings card with the sister (5 tasks in §7 of the report), then Android parity review. Monthly competitor refresh early December.
 
-- UNVERIFIED in the competitor file: Finanzguru AT bank coverage and its privacy label; finanzblick rating;
-  bunq/Emma/Toshl/Wallet/Lunch Money EU pricing and coverage; Banking4 AT; Revolut OB launch date.
-- Finanzguru "Budget is Plus-only" (V1) unconfirmed; V1–V7 are for Karan to check by hand.
-- No demand evidence at all for SI or DK; no segment/persona cards exist yet; the 14-salary AT gap (opp. #13) is unverified.
-- Competitor data is 6 days old; prices (MoneyMoney doubled Sept 2026, Finanzguru A/B-tests) move.
-
-## Open threads (waiting on whom)
-
-- None dispatched. No panel run (onboarding only). Pricing/tier changes need Finance + a research panel before Karan.
-
-## Next step (first real cycle, Wed)
-
-1. Monthly competitor refresh: `co-competitor-analyst` per UNVERIFIED competitor (Finanzguru AT, Outbank, finanzblick, George first), output `company/reports/research/`.
-2. Persona panel `--n 20` on the Plus/Max price points and lifetime fork (AT first, DE second), then `van_westendorp.py`;
-   label synthetic; propose the cheapest real test (Vienna TestFlight cohort interviews, per offering §5).
-3. Hand price findings to Finance (cost) — nothing is sent outside the company.
+## 2026-12-13 — launch readiness (D-founder-21)
+Done: `reports/research/2026-12-13-launch-readiness-jobs.md` (J0-J14) and `-task-script.md`; jobs sent to Design. Open: cross-review Design's ranked gap list (`reports/design/2026-12-13-launch-readiness-walk.md`) when it lands. Risk flagged: friends on sandbox banks, so only a statement file gives real-data results. Weekly % 21 at start.
+Cross-review of Design walk done 12-13: APPROVE IF (`reports/research/2026-12-13-launch-readiness-review-of-design.md`). J0 condition narrowed to "can say no to bank and AI". Bank rail still unwalked.

@@ -21,9 +21,15 @@ public struct CycleRecord: Codable, Equatable, Sendable {
     public let verdict: String
     public let top: [Top]
     public let closedAt: String?
+    /// D-founder-28: records closed since 2026-12-14 are the month statement. `budget` then holds money in and
+    /// `actual` money out, so "under" means money was left over. Older records keep their budget meaning and lack these.
+    public var moneyIn: Double? = nil
+    public var bills: Double? = nil
+    public var everyday: Double? = nil
 
     public var isUnder: Bool { verdict == "under" }
-    enum CodingKeys: String, CodingKey { case start, end, budget, actual, verdict, top; case closedAt = "closed_at" }
+    public var isStatement: Bool { moneyIn != nil }
+    enum CodingKeys: String, CodingKey { case start, end, budget, actual, verdict, top, bills, everyday; case closedAt = "closed_at"; case moneyIn = "money_in" }
 }
 
 public struct Streak: Equatable, Sendable { public let current: Int, best: Int, total: Int }
@@ -40,12 +46,14 @@ public enum Recap {
 
     /// `closeCycle`: the record for one ended cycle, or nil when it is too thin to judge.
     public static func close(_ bounds: CycleBounds, transactions: [Transaction], income: [IncomeEntry],
-                             budget: Budget, categoryKeys: [String], now: Date) -> CycleRecord? {
+                             budget: Budget, categoryKeys: [String], now: Date, groups: [String: String]? = nil) -> CycleRecord? {
         let rows = transactions.filter { $0.excluded != true && bounds.contains(iso: $0.date) }
         guard rows.count >= minTransactions else { return nil }
-        let actual = Cycle.totals(transactions: transactions, income: income, bounds: bounds,
-                                  budget: budget, categoryKeys: categoryKeys).spent
-        let view = budget.viewBudget
+        let t = Cycle.totals(transactions: transactions, income: income, bounds: bounds, budget: budget, categoryKeys: categoryKeys)
+        // D-founder-28: the month statement. Money in is what arrived (a closed cycle expects nothing).
+        let actual = t.spent, view = t.income
+        var bills = 0.0
+        for (k, v) in t.byCategory where Categories.group(k, overrides: groups) == .bills { bills += v }
         var order: [String] = [], byCat: [String: Double] = [:]
         for t in rows {
             let k = t.category.isEmpty ? "other" : t.category
@@ -57,8 +65,10 @@ public enum Recap {
             .prefix(3).map { CycleRecord.Top(category: $0.1, amount: byCat[$0.1]!) }
         return CycleRecord(start: bounds.start.iso, end: bounds.end.iso,
                            budget: (view * 100).rounded() / 100, actual: (actual * 100).rounded() / 100,
-                           verdict: actual <= view ? "under" : "over", top: top,
-                           closedAt: ISO8601DateFormatter().string(from: now))
+                           verdict: (actual * 100).rounded() <= (view * 100).rounded() ? "under" : "over", top: top,   // in cents (X9)
+                           closedAt: ISO8601DateFormatter().string(from: now),
+                           moneyIn: (view * 100).rounded() / 100, bills: (bills * 100).rounded() / 100,
+                           everyday: ((actual - bills) * 100).rounded() / 100)
     }
 
     /// `streak`: the run in progress and the best ever — the best survives a reset.
@@ -81,8 +91,16 @@ public enum Recap {
                              currency: String, label: (String) -> String = Categories.label) -> [RecapCard] {
         var cards: [RecapCard] = []
         let amt = currency + Money.num(abs(row.actual - row.budget), 0)
-        cards.append(RecapCard(kind: .verdict, label: String(localized: "The verdict"), big: amt, tone: row.isUnder ? .pop : .bad,
-                               line: row.isUnder ? String(localized: "You closed \(amt) under.") : String(localized: "You closed \(amt) over."), sub: ""))
+        if let inn = row.moneyIn, let b = row.bills, let e = row.everyday {
+            // D-founder-28: the month statement, no under/over
+            let m = { (v: Double) in currency + Money.num(v, 0) }
+            cards.append(RecapCard(kind: .verdict, label: String(localized: "Your month"), big: amt, tone: row.isUnder ? .pop : .bad,
+                                   line: row.isUnder ? String(localized: "\(amt) left over.") : String(localized: "\(amt) more went out than came in."),
+                                   sub: String(localized: "In \(m(inn)), bills \(m(b)), everyday \(m(e)).")))
+        } else {
+            cards.append(RecapCard(kind: .verdict, label: String(localized: "The verdict"), big: amt, tone: row.isUnder ? .pop : .bad,
+                                   line: row.isUnder ? String(localized: "You closed \(amt) under.") : String(localized: "You closed \(amt) over."), sub: ""))
+        }
 
         if let first = row.top.first {
             let names = row.top.map { label($0.category) }
@@ -121,24 +139,26 @@ public enum Recap {
         if let k = order.filter({ groups[$0]!.n >= 6 }).enumerated()
             .sorted(by: { groups[$0.1]!.total != groups[$1.1]!.total ? groups[$0.1]!.total > groups[$1.1]!.total : $0.0 < $1.0 }).first?.1,
            let g = groups[k] {
-            cards.append(RecapCard(kind: .surprise, label: String(localized: "You may have missed"), big: "\(g.n)×", tone: .info,
-                                   line: String(localized: "\(g.label) appeared \(g.n) times — \(currency)\(Money.num(g.total, 0)) in total."), sub: ""))
+            cards.append(RecapCard(kind: .surprise, label: String(localized: "Worth a look"), big: "\(g.n)×", tone: .info,
+                                   line: String(localized: "\(g.label) charged you \(g.n) times — \(currency)\(Money.num(g.total, 0)) in total."), sub: ""))
         }
 
         let st = streak(history)
         let line = st.total <= 1 ? String(localized: "Cycle one. \(Brand.name) will keep count from here.")
-            : !row.isUnder ? String(localized: "Streak reset. Best so far: \(st.best).")
-            : st.current == 1 ? String(localized: "One cycle at or under.") : String(localized: "\(st.current) cycles in a row at or under.")
-        cards.append(RecapCard(kind: .streak, label: String(localized: "The series"), big: String(st.current),
+            : !row.isUnder ? (st.best == 1 ? String(localized: "New start. Your best is one cycle.") : String(localized: "New start. Your best is \(st.best) cycles."))
+            : st.current == 1 ? String(localized: "One cycle with money left over.") : String(localized: "\(st.current) cycles in a row with money left over.")
+        // Research §4 (2026-11-25): one word, "streak"; a reset already names the best, so no second line
+        cards.append(RecapCard(kind: .streak, label: String(localized: "Your streak"), big: String(st.current),
                                tone: row.isUnder && st.current > 1 ? .pop : .neutral,
-                               line: line, sub: st.best > 1 ? String(localized: "Best run: \(st.best).") : ""))
+                               line: line, sub: row.isUnder && st.best > 1 ? String(localized: "Best run: \(st.best).") : ""))
         cards.append(RecapCard(kind: .mood, label: String(localized: "And you?"), big: "", tone: .info,
                                line: String(localized: "How do you feel about how this cycle went?"), sub: ""))
         return cards
     }
 
     /// D8 — the web's monthly check-in harvest (`harvestHtml` + its line), attached to the
-    /// streak card. Visual only, as on the web: NO money moves; the tree "banks" nothing.
+    /// streak card. Visual only, as on the web: NO money moves and the tree does not change, so the
+    /// line says only the amount (Founder, 2026-11-22: no "banked", no "coin").
     /// Coins as the web: one per €50 under, at least 1, at most 5. Native fix: the web shows a
     /// harvest for a cycle closed exactly on budget ("€0 under"); Flow 06 says nothing to
     /// harvest drops the offer, so under a whole unit of currency there is none.
@@ -148,14 +168,14 @@ public enum Recap {
         let diff = row.budget - row.actual
         guard row.isUnder, diff >= 1 else { return nil }
         return Harvest(coins: min(5, max(1, Int((diff / FX.threshold(50, currency: code)).rounded(.up)))),
-                       line: String(localized: "\(currency)\(Money.num(diff, 0)) under budget. Your tree banked it."))
+                       line: row.isStatement ? String(localized: "\(currency)\(Money.num(diff, 0)) left over.") : String(localized: "\(currency)\(Money.num(diff, 0)) under budget."))
     }
 
     /// D8 — `monthlyReviewWithAI`'s question, now card 1's optional prose for the cycle that
     /// closed. Same `ask-finly` call and gate as D7 (`kind: "cycle_check"`); the recap never
     /// waits for it and shows nothing when it is gated, offline or signed out.
     public static func checkinQuestion(for row: CycleRecord) -> String {
-        String(localized: "My cycle from \(row.start) to \(row.end) just closed. Give me a short, encouraging check-in on it in at most 70 words: how it went versus my budget, my biggest movable cost, how I am doing on debt if I have any, and one concrete thing to try this cycle. Plain text only.")
+        String(localized: "My cycle from \(row.start) to \(row.end) just closed. Give me a short, encouraging check-in on it in at most 70 words: how much was left over (money in minus bills and everyday), my biggest movable cost, how I am doing on debt if I have any, and one concrete thing to try this cycle. Plain text only.")
     }
 
     /// The five faces of the reflection, with their spoken names.
@@ -184,7 +204,7 @@ extension JadeDB {
         let rule = cycleRule
         let rows = [3, 2, 1].map { CycleBounds.offset($0, rule: rule, today: today) }
             .filter { c in !have.contains { abs($0 - c.start.serial) <= 6 } }
-            .compactMap { Recap.close($0, transactions: transactions, income: incomes, budget: budget.with(extra: extraBudget(for: $0)).sharing($0), categoryKeys: categoryKeys, now: now) }
+            .compactMap { Recap.close($0, transactions: transactions, income: incomes, budget: budget.with(extra: extraBudget(for: $0)).sharing($0), categoryKeys: categoryKeys, now: now, groups: profile.categoryGroups) }
         guard !rows.isEmpty else { return self }
         let dicts = try rows.map { try Self.asDict($0) }
         return try JadeDB(plaintext: StoreWrite.apply(to: plaintext) { o in

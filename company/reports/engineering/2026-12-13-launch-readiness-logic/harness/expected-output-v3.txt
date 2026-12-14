@@ -1,0 +1,6 @@
+V5a PASS  pace with 15 bill rows = pace without them: slow now 724.55 usual 899.07 vs slow now 724.55 usual 899.07
+V5b PASS  first cycle, no history: pace absent (expect absent)
+V5c1 PASS  pilot today: left 3977.56, goal 160.00, alert off (expect off)
+V5c2 PASS  spend €4027.56 more: left -50.00 (expect -50.00), alert on (expect on)
+V5c3 PASS  same, salary not in yet: pay expected yes, alert off (expect quiet)
+V5d PASS  2026-10-28..2026-11-26: in 3180.84 − out 2176.26 = 1004.58; raw file 1004.58; verdict under (expect under); bills+everyday = out

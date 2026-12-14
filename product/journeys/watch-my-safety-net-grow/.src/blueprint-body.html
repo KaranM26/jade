@@ -1,0 +1,149 @@
+<h1>Service blueprint — “Watch my safety net grow”</h1>
+<p class="lede">All eight stages, as Karan chose on 2026-11-07. Stages 1–2 happen outside Jade, so their service cells are thin on purpose: they set up what the tree must answer.</p>
+<p class="meta">Reverse mode &middot; drafted 2026-11-07 &middot; iOS names first, Android in brackets where it differs &middot; nothing in this blueprint leaves the device</p>
+
+<div class="callout c-note"><span class="ct">The two numbers the tree reads</span>
+  <p><code>h</code> = <code>Savings.health(db).h</code> (bank + other savings ÷ target, 0–1; the portfolio is not in it). <code>lastH</code> = the <code>h</code> seen on the previous visit, a new one-number device preference that replaces today's “last total” (<code>TreeNetStore</code> / <code>treeGrew</code>). Season = <code>LoginScenery.now</code>, the login tree's own rule.</p></div>
+
+<h2>Stage 1 · puts money aside</h2>
+<p>Trying to: make the cushion bigger.</p>
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(2,minmax(210px,1fr))">
+  <div class="bl hd"></div><div class="hd">1a · Payday lands / moves money</div><div class="hd">1b · Bank syncs</div>
+  <div class="bl">Evidence</div><div class="evi">New balance in the bank app</div><div class="evi">The account row's “as of” date on Savings</div>
+  <div class="bl">Actor action</div><div>Transfers to savings, or simply spends less</div><div>Nothing; it happens on open or on Refresh</div>
+  <div class="sep">line of interaction</div>
+  <div class="bl">Frontstage</div><div>—</div><div>“Updating…” on the Refresh button</div>
+  <div class="sep">line of visibility</div>
+  <div class="bl">Backstage</div><div>—</div><div>Trigger: Savings opens with balances older than 6 h → <code>bank.refreshBalances()</code></div>
+  <div class="sep">line of internal interaction</div>
+  <div class="bl">Support</div><div>The person's bank</div><div><code>bank</code> edge function via Enable Banking (exists, unchanged)</div>
+  <div class="bl">Fails when</div><div class="fail">—</div><div class="fail">Consent expired: the tree shows the old <code>h</code></div>
+  <div class="bl">Edge states</div><div class="edge">—</div><div class="edge">Stale: the tree draws from what is stored, never a guess</div>
+</div></div>
+
+<h2>Stage 2 · checks it the old way</h2>
+<p>Trying to: judge whether the balance is “enough”.</p>
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(1,minmax(210px,1fr))">
+  <div class="bl hd"></div><div class="hd">2a · Looks at a bare number</div>
+  <div class="bl">Evidence</div><div class="evi">A balance with no yardstick</div>
+  <div class="bl">Actor action</div><div>Opens the bank app</div>
+  <div class="sep">line of interaction</div>
+  <div class="bl">Frontstage</div><div>Outside Jade. What Jade adds is the yardstick: the tree's size <em>is</em> “how much of 3 months”, and the line under it says the figure</div>
+  <div class="sep">line of visibility</div>
+  <div class="bl">Backstage</div><div>—</div>
+  <div class="sep">line of internal interaction</div>
+  <div class="bl">Support</div><div><code>Savings.health</code> target (unchanged; formula flagged in the frame)</div>
+  <div class="bl">Fails when</div><div class="fail">—</div>
+  <div class="bl">Edge states</div><div class="edge">—</div>
+</div></div>
+
+<h2>Stage 3 · meets the tree</h2>
+<p>Trying to: understand what the tree is counting.</p>
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(2,minmax(210px,1fr))">
+  <div class="bl hd"></div><div class="hd">3a · Opens Savings</div><div class="hd">3b · Has savings Jade can't see</div>
+  <div class="bl">Evidence</div><div class="evi">A tree on a warm paper card, dressed for today's season</div><div class="evi">“Other savings” counted in the tree after saving</div>
+  <div class="bl">Actor action</div><div>Taps the Savings tab</div><div>Taps the line under the tree</div>
+  <div class="sep">line of interaction</div>
+  <div class="bl">Frontstage</div><div><code>SavingsTree</code>, a new view in the hero replacing <code>MoneyTree</code>: the login tree's art, grown to <code>h</code>, on the season's paper</div><div>When <code>h &lt; 0.30</code> and other savings is 0: “Only counts what Jade can see. Savings elsewhere? Add them”, which opens the existing “Other savings” editor</div>
+  <div class="sep">line of visibility</div>
+  <div class="bl">Backstage</div><div>Trigger: screen load → <code>Savings.health</code>, <code>LoginScenery.now</code></div><div>Trigger: Save → <code>settingSavingsExtra</code>, reload</div>
+  <div class="sep">line of internal interaction</div>
+  <div class="bl">Support</div><div><code>LoginTree</code> geometry (JadeCore / jade.core), <code>TreeArt</code> painting, new <code>SavingsTree.growth(h)</code> in core</div><div>Encrypted store, <code>savings_extra</code> (exists)</div>
+  <div class="bl">Fails when</div><div class="fail">The tree reads as dead at low <code>h</code>. Guard: a sapling always has leaves</div><div class="fail">—</div>
+  <div class="bl">Edge states</div><div class="edge">First run / empty: no profile → 6,000 fallback target, a small sapling with leaves. Demo: the demo DB's <code>h</code>, season as today</div><div class="edge">—</div>
+</div></div>
+
+<h2>Stage 4 · reads where they stand · moment of truth</h2>
+<p>Trying to: know in a second whether they are okay.</p>
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(3,minmax(210px,1fr))">
+  <div class="bl hd"></div><div class="hd">4a · Reads the size</div><div class="hd">4b · Reads the dressing</div><div class="hd">4c · Confirms with words</div>
+  <div class="bl">Evidence</div><div class="evi">Sapling → young tree → full crown</div><div class="evi">Turned leaves, blossom, snow… on the same amount of tree</div><div class="evi">Tier line, meter, “€X of €Y”</div>
+  <div class="bl">Actor action</div><div>Glances</div><div>Notices the season</div><div>Reads the line under it</div>
+  <div class="sep">line of interaction</div>
+  <div class="bl">Frontstage</div><div>Growth = the whole tree scaled 62%→100% about its foot, and the login growth animation stopped part-way: at <code>h = 0</code> four short limbs and a few leaves; at <code>h = 1</code> the full crown</div><div>One accent per season: spring blossom, summer one butterfly, monsoon puddles, autumn turned leaves + a few on the ground, winter snow on the ground, festive lights (+ the star once the crown is complete). No leaf ever removed by the season</div><div>Unchanged tier copy and meter. VoiceOver/TalkBack: “Savings tree, &lt;tier&gt;, &lt;n&gt;% of a 3-month safety net”</div>
+  <div class="sep">line of visibility</div>
+  <div class="bl">Backstage</div><div>Trigger: render → <code>SavingsTree.growth(h)</code> → (scale, growth clock)</div><div>Trigger: render → <code>LoginScenery.now</code></div><div>—</div>
+  <div class="sep">line of internal interaction</div>
+  <div class="bl">Support</div><div>Pure function in core, tested; same numbers on iOS and Android</div><div><code>LoginSeason</code> (exists, tested)</div><div><code>Savings.tier</code> (exists)</div>
+  <div class="bl">Fails when</div><div class="fail">Two tiers look alike. Guard: the contact sheet</div><div class="fail">The accent hides the tree at 150&nbsp;pt. Guard: one accent only</div><div class="fail">—</div>
+  <div class="bl">Edge states</div><div class="edge">Reduce Motion: drawn still at <code>h</code>. Dark mode: the paper card stays light</div><div class="edge">Region without snow: festive without snow (existing rule)</div><div class="edge">Large text: tier line wraps, tree size fixed</div>
+</div></div>
+
+<h2>Stage 5 · sees it grow</h2>
+<p>Trying to: see that saving counted.</p>
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(2,minmax(210px,1fr))">
+  <div class="bl hd"></div><div class="hd">5a · Health rose</div><div class="hd">5b · Only stocks rose</div>
+  <div class="bl">Evidence</div><div class="evi">The tree grows on screen; “Grew since last time” under it</div><div class="evi">Nothing moves</div>
+  <div class="bl">Actor action</div><div>Watches</div><div>—</div>
+  <div class="sep">line of interaction</div>
+  <div class="bl">Frontstage</div><div>Growth from <code>lastH</code> to <code>h</code> over about 2.5 s, once per rise. The still line shows with or without motion, so Reduce Motion users get it too</div><div>No moment: the tree measures cash, and the hero number still shows the portfolio</div>
+  <div class="sep">line of visibility</div>
+  <div class="bl">Backstage</div><div>Trigger: first load of the screen → compare <code>h</code> with <code>lastH</code> (rise &gt; 0.005), then save <code>h</code></div><div>Same compare; the total is no longer looked at</div>
+  <div class="sep">line of internal interaction</div>
+  <div class="bl">Support</div><div><code>TreeHealthStore</code> (UserDefaults <code>jade.treeHealth.v1</code>) [<code>prefs</code> <code>tree_health</code>]: one number, cleared with the store. Replaces <code>TreeNetStore</code> / <code>treeGrew</code></div><div>—</div>
+  <div class="bl">Fails when</div><div class="fail">First visit ever: no <code>lastH</code>, so no moment (correct)</div><div class="fail">—</div>
+  <div class="bl">Edge states</div><div class="edge">Demo: never celebrates (Android already skips the demo; iOS made to match)</div><div class="edge">—</div>
+</div></div>
+
+<h2>Stage 6 · comes back next payday or season</h2>
+<p>Trying to: check in.</p>
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(1,minmax(210px,1fr))">
+  <div class="bl hd"></div><div class="hd">6a · Opens Savings weeks later</div>
+  <div class="bl">Evidence</div><div class="evi">Same amount of tree, new season's dressing</div>
+  <div class="bl">Actor action</div><div>Opens Savings</div>
+  <div class="sep">line of interaction</div>
+  <div class="bl">Frontstage</div><div>Stage 4's tree; the season changes on its own</div>
+  <div class="sep">line of visibility</div>
+  <div class="bl">Backstage</div><div>Trigger: render → today's date and region</div>
+  <div class="sep">line of internal interaction</div>
+  <div class="bl">Support</div><div>The still frame is a pure function of (<code>h</code>, season), ready for the widget later <span class="assumption">ASSUMPTION: the widget can draw a SwiftUI Canvas still; WidgetKit allows it, not tried</span></div>
+  <div class="bl">Fails when</div><div class="fail">—</div>
+  <div class="bl">Edge states</div><div class="edge">Debug: <code>-JadeSeason autumn</code> [<code>--es jade_season autumn</code>] forces a season, as on login</div>
+</div></div>
+
+<h2>Stage 7 · dips into the cushion</h2>
+<p>Trying to: use the cushion without feeling punished.</p>
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(1,minmax(210px,1fr))">
+  <div class="bl hd"></div><div class="hd">7a · Health fell</div>
+  <div class="bl">Evidence</div><div class="evi">A smaller tree, and a reason</div>
+  <div class="bl">Actor action</div><div>Opens Savings after a withdrawal</div>
+  <div class="sep">line of interaction</div>
+  <div class="bl">Frontstage</div><div>No shrink animation; the tree simply draws at the new <code>h</code>. Line under it: “You used some of your cushion. That's what it's for.”</div>
+  <div class="sep">line of visibility</div>
+  <div class="bl">Backstage</div><div>Trigger: first load → <code>h &lt; lastH − 0.005</code></div>
+  <div class="sep">line of internal interaction</div>
+  <div class="bl">Support</div><div><code>TreeHealthStore</code></div>
+  <div class="bl">Fails when</div><div class="fail">A bank glitch reads as a dip. Accepted: the line is kind either way</div>
+  <div class="bl">Edge states</div><div class="edge">The line stays for that visit only</div>
+</div></div>
+
+<h2>Stage 8 · builds it back</h2>
+<p>Trying to: see the recovery.</p>
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(2,minmax(210px,1fr))">
+  <div class="bl hd"></div><div class="hd">8a · Health rises again</div><div class="hd">8b · Monthly Recap</div>
+  <div class="bl">Evidence</div><div class="evi">Stage 5's growth</div><div class="evi">Coins drop onto <em>their</em> tree</div>
+  <div class="bl">Actor action</div><div>Opens Savings</div><div>Reads the recap card</div>
+  <div class="sep">line of interaction</div>
+  <div class="bl">Frontstage</div><div>Same as 5a</div><div>The harvest head draws <code>SavingsTree</code> at the person's own <code>h</code> and season instead of a fixed 0.85</div>
+  <div class="sep">line of visibility</div>
+  <div class="bl">Backstage</div><div>Same as 5a</div><div>Trigger: recap opens → <code>Savings.health</code></div>
+  <div class="sep">line of internal interaction</div>
+  <div class="bl">Support</div><div>—</div><div>Encrypted store (read only)</div>
+  <div class="bl">Fails when</div><div class="fail">—</div><div class="fail">—</div>
+  <div class="bl">Edge states</div><div class="edge">—</div><div class="edge">No store (demo): the demo's <code>h</code></div>
+</div></div>
+
+<h2>Friction ledger</h2>
+<div class="tw"><table>
+<tr><th>#</th><th>Friction</th><th>Addressed by</th><th>Status</th></tr>
+<tr><td>1</td><td>The tree reads as health when the season changes</td><td>4a growth from <code>h</code> only; 4b one accent, never removes a leaf; the contact-sheet check</td><td><span class="b b-built">addressed</span></td></tr>
+<tr><td>2</td><td>The tree shrinks with no reason</td><td>7a: no shrink animation, one kind line</td><td><span class="b b-built">addressed</span></td></tr>
+<tr><td>3</td><td>Stocks rising alone set off “it grew”</td><td>5a/5b: compare <code>h</code>, not the total; <code>TreeHealthStore</code></td><td><span class="b b-built">addressed</span></td></tr>
+<tr><td>4</td><td>Savings Jade can't see make the tree too small</td><td>3b: the line pointing to “Other savings”</td><td><span class="b b-built">addressed</span></td></tr>
+<tr><td>5</td><td>The growth moment is invisible under Reduce Motion</td><td>5a: the still “Grew since last time” line</td><td><span class="b b-built">addressed</span></td></tr>
+<tr><td>6</td><td>The tree is too busy to read at 148&nbsp;pt</td><td>4b: one accent; the paper card</td><td><span class="b b-built">addressed</span></td></tr>
+<tr><td>7</td><td>The Recap's tree is not your tree</td><td>8b: the person's own <code>h</code></td><td><span class="b b-built">addressed</span></td></tr>
+<tr><td>8</td><td>High investors get a full tree early</td><td>—</td><td><span class="b b-neutral">accepted</span> the target formula is out of scope; flagged in the frame</td></tr>
+</table></div>
+
+FOOTER: product/journeys/watch-my-safety-net-grow/03-blueprint.html &middot; /journey skill &middot; Phase 2, all eight stages (Karan, 2026-11-07)

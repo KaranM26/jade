@@ -27,6 +27,8 @@ struct StatementImportSheet: View {
     @State private var leftOut = 0
     @State private var preview: StatementImport.Preview?
     @State private var db: JadeDB?
+    /// D-legal-5: Allow / Not now before a PDF or photo's text leaves the phone.
+    @StateObject private var consent = ConsentAsker()
 
     private var cur: String { AskContext.currencySymbol(db?.profile?.currency) }
 
@@ -36,7 +38,7 @@ struct StatementImportSheet: View {
             case .pick: pick
             case .reading(let msg): status(msg, spinner: true)
             case .signIn:
-                SignInForm(footer: String(localized: "Reading a PDF or photo uses \(Brand.name)’s statement reader. Names, IBANs, card and account numbers are removed on this phone first; only dates, amounts and shop names are sent, and nothing is kept.")) { e, p in
+                SignInForm(footer: String(localized: "Reading a PDF or photo uses \(Brand.name)’s statement reader. \(Brand.name) removes names, IBANs, card and account numbers on this phone first, wherever it finds them, and asks you before anything is sent.")) { e, p in
                     do { bank.session = try await bank.client.signIn(email: e.trimmingCharacters(in: .whitespaces), password: p); await read(pending) }
                     catch { phase = .failed(BankRail.message(for: error)) }
                 }
@@ -45,6 +47,7 @@ struct StatementImportSheet: View {
             }
         }
         .background(Jade.bg)
+        .aiConsent(consent)
         .navigationTitle("Import a statement")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
@@ -178,7 +181,7 @@ struct StatementImportSheet: View {
                         if k.isMoneyBack { categoryMenu(r, prefix: "against ") }
                     }
                 } else { Menu {
-                    ForEach(db?.categoryKeys ?? Categories.builtIn, id: \.self) { k in
+                    ForEach(db?.pickerKeys ?? Categories.builtIn, id: \.self) { k in
                         Button(Categories.label(k)) { preview?.rows[r.id].category = k }
                     }
                 } label: {
@@ -193,7 +196,7 @@ struct StatementImportSheet: View {
 
     private func categoryMenu(_ r: StatementImport.Row, prefix: String) -> some View {
         Menu {
-            ForEach(db?.categoryKeys ?? Categories.builtIn, id: \.self) { k in
+            ForEach(db?.pickerKeys ?? Categories.builtIn, id: \.self) { k in
                 Button(Categories.label(k)) { preview?.rows[r.id].category = k }
             }
         } label: {
@@ -253,6 +256,7 @@ struct StatementImportSheet: View {
                 return
             }
             guard bank.session != nil else { phase = .signIn; return }
+            guard await consent.ensure(.stmt) else { phase = .failed(AiConsent.Path.stmt.notNow); return }   // S3: the CSV way stays
             var texts: [String] = [], removed = 0
             let holder = db?.profileValues(["display_name"])["display_name"].flatMap { if case .string(let s) = $0 { s } else { nil } } ?? ""
             for (i, url) in docs.enumerated() {
@@ -274,6 +278,8 @@ struct StatementImportSheet: View {
                 : String(localized: "The statement reader’s limit for this month is reached. A CSV from your bank stays free, always."))
         } catch CloudError.notSignedIn {
             phase = .signIn
+        } catch CloudError.consent {
+            phase = .failed(AiConsent.Path.stmt.notNow)
         } catch {
             phase = .failed(String(localized: "Could not read that: \(BankRail.message(for: error))"))
         }

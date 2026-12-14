@@ -32,8 +32,9 @@ sync (Enable Banking) do leave it. The data-flow page (§4) lists each one.
 
 ## 3. Tiers
 
-Bank sync stays paid (decided 2026-10-27: Enable Banking has a €500 year-one minimum plus
-€0.50/account/year; free connections are not affordable).
+Bank sync stays paid (decided 2026-10-27: Enable Banking's year-one ramp is €500 per month
+including 1,000 accounts (€6,000/yr), i.e. €0.50/account/month; free connections are not affordable;
+corrected 2026-11-05 from "€0.50/account/year", quote PDF slide 13).
 
 | | Free | Plus | Max |
 |---|---|---|---|
@@ -51,7 +52,7 @@ Limits above are what `supabase/functions/_shared/entitlements.ts` enforces toda
 
 **Price anchors** (DACH, 2026, from the research)
 - Outbank €3.99/mo · €39.99/yr (local-first, sync, no AI)
-- Finanzguru Plus ~€2.99/mo (cloud, commissions) · finanzblick free
+- Finanzguru Plus €0.99/week ≈ €4.29/mo (cloud, commissions; finanzguru.de FAQ, checked 2026-11-04) · finanzblick free
 - MoneyMoney €79.99 one-off (Mac) · PocketGuard $149.99 lifetime
 - YNAB $109/yr · Copilot $95/yr (US)
 

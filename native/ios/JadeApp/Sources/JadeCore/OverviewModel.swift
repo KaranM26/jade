@@ -51,7 +51,10 @@ public struct OverviewModel: Sendable {
     /// "In your accounts": the connected banks' latest balances, added up. Store init only.
     public internal(set) var bankSummary: Savings.BankSummary?
 
-    public var remaining: Double { ((budget.viewBudget - totals.spent) * 100).rounded() / 100 }
+    /// The cycle as a statement (D-founder-24): money in, bills, everyday, left over, still to come, plan.
+    public let ledger: Ledger
+    /// "Left over so far": money in − everything out. The plan is never subtracted (E1).
+    public var remaining: Double { ledger.leftOver }
     public var perDay: Double { remaining / Double(max(days.left, 1)) }
     public var mood: HeroMood { HeroMood.of(days: days, remaining: remaining, currency: currencyCode) }
     /// The per-day floor in the profile's currency.
@@ -69,15 +72,18 @@ public struct OverviewModel: Sendable {
     /// machine it runs on.
     public init(profile: Profile, transactions: [Transaction], income: [IncomeEntry],
                 banks: [BankConnection], today: CalendarDay, now: Date, currency: String = "€",
-                categoryKeys: [String] = Categories.builtIn, extras: [CycleExtra] = [], calendar: Calendar = .current) {
+                categoryKeys: [String] = Categories.counted, extras: [CycleExtra] = [], calendar: Calendar = .current) {
         let rule = Payday.rule(profile: profile, incomes: income)
         let bounds = CycleBounds.offset(0, rule: rule, today: today)
         let budget = Budget(profile: profile).with(extra: ExtraPay.budget(rows: extras, income: income, bounds: bounds, profile: profile)).sharing(bounds)
-        self.extraCard = ExtraPay.card(rows: extras, income: income, bounds: bounds, profile: profile)
+        // every payment in counts in the ledger, so the "count this extra?" card has nothing left to decide
+        self.extraCard = nil
         self.budget = budget
         self.days = CycleDays.of(bounds, isCurrent: true, today: today)
         self.totals = Cycle.totals(transactions: transactions, income: income,
                                    bounds: bounds, budget: budget, categoryKeys: categoryKeys)
+        self.ledger = Ledger.of(profile: profile, transactions: transactions, income: income, bounds: bounds,
+                                previous: CycleBounds.offset(1, rule: rule, today: today), categoryKeys: categoryKeys, share: budget.share)
         self.freshness = Freshness.evaluate(transactions: transactions, banks: banks, now: now)
         self.consent = Consent.evaluate(banks: banks, now: now)
         self.emphasis = HeroEmphasis.of(days: self.days, hour: calendar.component(.hour, from: now))
@@ -88,10 +94,12 @@ public struct OverviewModel: Sendable {
         self.currencyCode = profile.currency
         self.transactionCount = transactions.count
         self.unplaced = Corrections.unplaced(transactions, bounds: bounds, cycleSpend: totals.spent)
-        let curve = Pace.typicalCurve(transactions, rule: rule, today: today)
+        // D-founder-28: everyday spending against the usual by this day; bills never move pace
+        let everyday = Categories.everydayRows(transactions, overrides: profile.categoryGroups)
+        let curve = Pace.typicalCurve(everyday, rule: rule, today: today)
         self.usualByNow = Pace.usualByNow(curve, days: days)
-        self.rail = Pace.rail(transactions, days: days, today: today)
-        self.pace = Pace.card(transactions, days: days, curve: curve, currency: profile.currency)
+        self.rail = Pace.rail(everyday, days: days, today: today)
+        self.pace = Pace.card(everyday, days: days, curve: curve, currency: profile.currency)
         // Flow 12: a split receipt is one row; `recent` holds its head (total amount), `recentParts` how many categories
         let recentRows = Array(Purchases.collapse(AskContext.loadOrder(transactions).filter { bounds.contains(iso: $0.date) }).prefix(4))
         self.recent = recentRows.map(\.tx)

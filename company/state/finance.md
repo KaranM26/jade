@@ -44,24 +44,25 @@ lever that actually moves the weekly %. Re-set after week 1 from the Mon→Fri %
 Founder records; per-department attribution is not measurable from one session, so the
 dispatch count is the proxy.
 
-## Live model (`tools/unit_economics.py`)
+## Live model (last run 2026-12-13, December pack `reports/finance/2026-12-pack.md`)
 
-Not built yet. Inputs and where they come from:
-- Bank sync: Enable Banking ramp €500/mo for 1,000 accounts Y1 (PDF, 2026-08-12); list €0.50/acct.
-- AI: Sonnet 5 $2/$10 per MTok, Haiku $1/$5, web search $10/1,000 (memory, dated 2026-08-16 —
-  **re-check live page before the model is used**). Contribution per paid user −€0.91 on the
-  August model — stale, predates caching and the native apps.
-- Prices: proposed Plus €3.49/mo · €34.99/yr, Max €6.99/mo · €59.99/yr (`product/offering-2026-10.md`) — **not decided**.
-- Store commission 15% (small-business programmes) — to verify with source.
-- Missing, owner = finance: Supabase plan cost, market-data vendor cost, users/conversion assumptions.
+- Inputs: `reports/finance/numbers-plus-yearly.json` (typical use), `numbers-plus-caps.json` (at the caps), and Founder's `reports/founder/2026-11-07-price-floor.py` (audited 11-12).
+- **Plus €34.99/yr, Ask on SONNET as deployed (prompt.ts:8): €1.45 per subscriber-month, break-even 367** on €533/mo fixed. With D-security-9 (Haiku first) it would be €1.79 and 298. Ask ≈ $0.012/q on Sonnet; my earlier $0.0007 wrongly assumed the Haiku routing was live (corrected 11-19). Plus at today's caps costs €6.45/mo, so D-finance-5 is needed before launch.
+- **The free tier runs on Haiku 5.5** (parse and categorize): ≈ €0.011 per free user a month. Free AI is affordable. **Free bank sync is not** (≈ €15/payer/mo at 2% conversion).
+- Store commission verified 11-12: Google 15% on subscriptions; **Apple EU IAP 26%, or 15% only with Small Business Program enrolment**. Without SBP, Ask on Sonnet: **€1.19 contribution, break-even 450** (Board, confirmed 12-13; the old ~353 assumed Haiku Ask). The paid Apple account exists since 12-13, so SBP can be applied for now.
+- AI prices verified live 11-05. Enable Banking €500/mo Y1, €0.50/acct/mo (D-finance-4: wording corrected).
 
 ## Open threads
 
-- Entity country (AT vs DE vs other) — undecided; `co-tax-advisor` when asked.
-- Plus/Max prices and lifetime fork (a/b/c) — Karan decides; needs a research panel first.
-- Caps are about 2.5× the 25% set, scaled by judgment, not measured. Re-set them from the week-1 Mon→Fri % delta.
+- Thinking tokens: unmeasured. D-finance-6 approved 11-15: Karan reads console output tokens per request for one week; re-cost when he does.
+- D-finance-5 approved 11-15 (PDF-only Plus cap of 5; Engineering builds).
+- D-legal-2 costed 11-19: no public plan covers display to app users. The commercial price is a sales quote (Karan's contact). Floor: $49.99 (AV) or $99 (TD Pro) a month. Max break-even 232/306/379/562 at €100/300/500/1,000 a month. No launch exposure from quotes/market (Max-only in entitlements.ts). **BUT** Plus research mode (ask-finly/index.ts:64-75) attaches web search and the Alpha Vantage MCP (free non-commercial key, per Legal). Depends on D-legal-6: if MCP is off at launch the conclusion holds; if not, Plus carries an AV commercial licence.
+- **Unmodelled Plus cost: research questions.** wantsResearch is a broad regex ("share", "market", "index", "fund", "price of"...). It runs on Sonnet (D-security-7) + $10/1,000 searches, worst case ≈$0.06/question (3 searches max via max_uses + result tokens) vs $0.012 for a plain Sonnet Ask. Measure the research share with D-finance-6; consider a research sub-cap.
+- Founder's price-floor.py, section 2: exact one-line fix sent 11-15 (`var(u, sync=False)`, label "before sync"); break-evens unchanged.
+- Usage per subscriber: no data. The Vienna TestFlight cohort is the real source.
+- Supabase plan (€25 assumed); Max model (web-search volume); entity country; the lifetime fork.
+- Budget caps: unchanged (Founder now logs the weekly %). Readings so far: 39% → 59% (week 1), 8% (11-12), 22% at Fri 11-13 (end of week 2), 30% at 11-19, 34% at Fri 11-20 (end of week 3), 31% at 11-26. The company is far under 75%.
 
 ## Next step
 
-First weekly cycle: write `company/reports/finance/numbers.json` from the inputs above, verify
-the AI prices against the live page, run `unit_economics.py`, report contribution per paid user.
+Burn and runway are still blocked on Karan's three bill figures (asked 11-26). Next: re-cost the AI lines from the friends-trial usage and D-finance-6. Re-run §2 of the December pack when SBP or D-security-9 lands. January pack due 1 Jan.

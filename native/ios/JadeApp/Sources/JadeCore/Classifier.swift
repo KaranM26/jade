@@ -71,6 +71,13 @@ public struct Classifier: Sendable {
         if let crowd, let hit = crowd(lc) { return hit }
         // 3) the user's custom categories, then the built-in keyword map
         for cat in customC where cat.kws.contains(where: { Classifier.hit(hl, $0) }) { return cat.key }
+        // D-founder-24 (2026-12-14): the keyword maps still say `bills` for rent, energy, phone and insurance (shared
+        // with Android, pinned by the web vectors); the standard set splits that here, and only here.
+        return Categories.refined(Self.keywords(l, hl), merchant: l)
+    }
+
+    /// The built-in keyword map: steps 4 onward of `classify`, before the bills split.
+    static func keywords(_ l: String, _ hl: Hay) -> String {
         // native since 2026-10-30: everything native compares on the FOLDED form (Ä->ae, é->e, ß->ss) of both text and keyword (the web map stays on the
         // unfolded text: folding made "Mueller GmbH" hit the web's "müller"). Words starting "tier" (Tierarzt, Tierklinik) are vets, not health: hidden from the native maps.
         let lf = Classifier.fold(l)
@@ -507,3 +514,25 @@ public struct Classifier: Sendable {
         return "\(date)|\(String(format: "%.2f", a))|\(normalised)"
     }
 }
+
+/// One-for-one repeat matching (B14, Karan 2026-12-14). Two identical rows (same day, amount and
+/// name) are two real payments, two coffees, so a repeat is never dropped because it repeats.
+/// A row is "already known" only while an existing copy is left to cover it: the store holds
+/// one, the file holds two → one is known, one is new. Keyed by `Classifier.dupKey`.
+public struct RepeatMatcher: Sendable {
+    private var covered: [String: Int]
+    private var used: [String: Int] = [:]
+    public init(_ keys: [String]) { covered = keys.reduce(into: [:]) { $0[$1, default: 0] += 1 } }
+    /// True (and uses up one copy) when an existing copy still covers `key`.
+    public mutating func known(_ key: String) -> Bool {
+        guard used[key, default: 0] < covered[key, default: 0] else { return false }
+        used[key, default: 0] += 1; return true
+    }
+    /// Starts a new batch (the next file of the same import): `accepted` keys are now covered too,
+    /// and the copies used up so far are free again, since each file is matched against everything before it.
+    public mutating func nextBatch(adding accepted: [String]) {
+        for k in accepted { covered[k, default: 0] += 1 }
+        used = [:]
+    }
+}
+

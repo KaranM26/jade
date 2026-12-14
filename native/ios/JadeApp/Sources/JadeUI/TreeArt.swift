@@ -47,6 +47,10 @@ struct TreeArt: View {
     let settled: Bool
     let still: Bool
     var scene = LoginScenery(season: .summer, snow: false)
+    /// The Savings tree (`SavingsTreeView`): growth stops at this point of the login animation and
+    /// the whole tree is drawn smaller about its foot; `t` then only drives the sway. Its season
+    /// dressing is lighter (`drawSavingsDressing`) and never removes a leaf. nil = the login tree.
+    var growth: SavingsTree.Growth? = nil
 
     // the illustration's own palette (index.html `.splash`): warmer than the UI's, and light
     // in both appearances, as on the web
@@ -69,25 +73,33 @@ struct TreeArt: View {
             let k = min(size.width / f.width, size.height / f.height)   // xMidYMax meet
             ctx.translateBy(x: size.width / 2 - f.midX * k, y: size.height - f.maxY * k)
             ctx.scaleBy(x: k, y: k)
-            let sp = LoginTree.pace, grown = settled || still, season = scene.season
-            let fade = Self.sceneryFade(t: t, settled: settled, still: still)
+            let sp = LoginTree.pace, grown = growth == nil && (settled || still), season = scene.season
+            let gt = growth.map { $0.clock * sp } ?? t   // the growth clock; the sway keeps `t`
+            let fade = growth == nil ? Self.sceneryFade(t: t, settled: settled, still: still) : 1
             let wind = Self.wind(season)
+
+            // the Savings tree: younger is smaller, about the foot (the ground scenery keeps its size)
+            var plant = ctx
+            if let g = growth {
+                let o = LoginTree.trunkOrigin
+                plant.translateBy(x: o.x, y: o.y); plant.scaleBy(x: g.scale, y: g.scale); plant.translateBy(x: -o.x, y: -o.y)
+            }
 
             // ground: a soft cast shadow, not a line (under snow, the drift is the ground)
             if !scene.snow {
-                ctx.fill(Path(ellipseIn: CGRect(x: 195 - 76, y: 506 - 8, width: 152, height: 16)), with: .color(Self.stem.opacity(0.13)))
-                ctx.fill(Path(ellipseIn: CGRect(x: 195 - 34, y: 505 - 4.5, width: 68, height: 9)), with: .color(Self.stem.opacity(0.14)))
+                plant.fill(Path(ellipseIn: CGRect(x: 195 - 76, y: 506 - 8, width: 152, height: 16)), with: .color(Self.stem.opacity(0.13)))
+                plant.fill(Path(ellipseIn: CGRect(x: 195 - 34, y: 505 - 4.5, width: 68, height: 9)), with: .color(Self.stem.opacity(0.14)))
             }
 
             // the breeze: a shear about the foot, so the crown travels and the roots stay put
-            var tree = ctx
+            var tree = plant
             if !still {
                 let b = Self.bend(t, wind: wind) * clamp((t - 2 * sp) / 2.5)
                 tree.concatenate(CGAffineTransform(a: 1, b: 0, c: -b, d: 1, tx: b * Self.foot, ty: 0))
             }
 
             // trunk: `push` — scaleY .02→1, scaleX .7→1, opacity .4→1 from its foot
-            let e = grown ? 1 : Ease.trunk(clamp(t / (0.68 * sp)))
+            let e = grown ? 1 : Ease.trunk(clamp(gt / (0.68 * sp)))
             var tr = tree
             tr.opacity = 0.4 + 0.6 * e
             let o = LoginTree.trunkOrigin
@@ -97,7 +109,7 @@ struct TreeArt: View {
 
             // limbs: the ribbon, masked by its centreline stroked to the grown length
             for limb in LoginTree.drawing.limbs {
-                let p = grown ? 1 : Ease.limb(clamp((t - limb.delay * sp) / (limb.duration * sp)))
+                let p = grown ? 1 : Ease.limb(clamp((gt - limb.delay * sp) / (limb.duration * sp)))
                 guard p > 0 else { continue }   // a zero-length round cap would draw a dot
                 if p >= 1 { tree.fill(Path(limb.ribbon), with: .color(Self.bark)); continue }
                 tree.drawLayer { l in
@@ -112,7 +124,7 @@ struct TreeArt: View {
             for b in Self.crown {
                 var op = 1.0
                 if !grown {
-                    let u = (t - b.delay * sp) / (0.78 * sp)
+                    let u = (gt - b.delay * sp) / (0.78 * sp)
                     guard u > 0 else { continue }
                     if u < 0.36 { op = min(1, max(0, Ease.unfurl(u / 0.36))) }
                 }
@@ -131,6 +143,7 @@ struct TreeArt: View {
                 else { Self.paintLeaf(b.variant, fill: fill, wash: wash, into: &c) }
             }
 
+            if let g = growth { Self.drawSavingsDressing(&tree, &ctx, scene, t: t, still: still, clock: g.clock); return }
             guard fade > 0 else { return }
             if season == .festive { Self.drawLights(&tree, t: t, still: still, fade: fade) }
             if season == .spring { Self.drawBlossom(&tree, fade: fade) }
@@ -253,12 +266,13 @@ struct TreeArt: View {
         return p
     }()
 
-    static func drawLights(_ ctx: inout GraphicsContext, t: Double, still: Bool, fade: Double) {
-        for (i, b) in bulbs.enumerated() {
+    static func drawLights(_ ctx: inout GraphicsContext, t: Double, still: Bool, fade: Double, open: (Int) -> Bool = { _ in true }, withStar: Bool = true) {
+        for (i, b) in bulbs.enumerated() where open(3 * i) {   // bulb i hangs in leaf 3i
             let tw = still ? 1 : 0.62 + 0.38 * sin(t * 2.3 + Double(i) * 1.9)
             ctx.fill(dot(b.at, 9), with: .color(b.c.opacity(0.38 * tw * fade)))
             ctx.fill(dot(b.at, 3.2), with: .color(b.c.opacity((0.6 + 0.4 * tw) * fade)))
         }
+        guard withStar else { return }
         let gold = Color(hex: 0xE2B54E)
         ctx.fill(dot(starAt, 13), with: .color(gold.opacity(0.14 * fade)))
         ctx.fill(star, with: .color(gold.opacity(fade)))
@@ -270,10 +284,11 @@ struct TreeArt: View {
         i % 4 == 1 ? (inLeaf(l, 0.8), i % 8 == 1) : nil
     }
 
-    static func drawBlossom(_ ctx: inout GraphicsContext, fade: Double) {
+    static func drawBlossom(_ ctx: inout GraphicsContext, fade: Double, open: (Int) -> Bool = { _ in true }) {
         var c = ctx
         c.opacity = fade
-        for b in blossomAt { flower(&c, at: b.at, r: 2.2, petal: b.white ? Color(hex: 0xFBF6EE) : Color(hex: 0xEFB1BF)) }
+        for (k, b) in blossomAt.enumerated() where open(4 * k + 1) {   // blossom k sits in leaf 4k+1
+            flower(&c, at: b.at, r: 2.2, petal: b.white ? Color(hex: 0xFBF6EE) : Color(hex: 0xEFB1BF)) }
     }
 
     /// Scattered about the foot, denser near the trunk (two draws averaged).
@@ -300,11 +315,12 @@ struct TreeArt: View {
         return p
     }()
 
-    static func drawGround(_ base: inout GraphicsContext, _ scene: LoginScenery, t: Double, still: Bool, fade: Double) {
+    /// `savings`: the Savings tree's lighter ground: no grass, flowers or presents, fewer fallen leaves.
+    static func drawGround(_ base: inout GraphicsContext, _ scene: LoginScenery, t: Double, still: Bool, fade: Double, savings: Bool = false) {
         var ctx = base
         ctx.opacity = fade
         let s = scene.season
-        if s == .spring || s == .summer || s == .monsoon {
+        if !savings, s == .spring || s == .summer || s == .monsoon {
             let blade = Color(hex: s == .summer ? 0x9AA35F : 0x7E9A5A)
             for g in tufts {
                 var p = Path()
@@ -323,7 +339,7 @@ struct TreeArt: View {
         }
         switch s {
         case .autumn:
-            for f in fallen {
+            for f in fallen.prefix(savings ? 10 : fallen.count) {
                 var c = ctx
                 c.translateBy(x: f.x, y: f.y)
                 c.scaleBy(x: 1, y: 0.5)                       // lying flat: seen edge-on
@@ -332,7 +348,7 @@ struct TreeArt: View {
                 let a = Int(f.r[2] * 4)
                 paintLeaf(Int(f.r[3] * 3), fill: autumnColors[a], wash: autumnWash[a], into: &c)
             }
-        case .spring:
+        case .spring where !savings:
             let hues = [Color(hex: 0xEFB1BF), Color(hex: 0xFBF6EE), Color(hex: 0xC4AEDB)]
             for b in blooms {
                 let h = CGFloat(5 + b.r[0] * 6), head = CGPoint(x: b.x, y: b.y - h)
@@ -353,7 +369,7 @@ struct TreeArt: View {
                                with: .color(Color(hex: 0x6F8287).opacity(0.55 * (1 - p))), lineWidth: 0.8)
                 }
             }
-        case .festive:
+        case .festive where !savings:
             for g in gifts {
                 let r = CGRect(x: g.x, y: g.bottom - g.h, width: g.w, height: g.h)
                 let box = Color(hex: g.box), ribbon = Color(hex: g.ribbon), band = max(2.4, g.w * 0.12)
@@ -383,6 +399,22 @@ struct TreeArt: View {
         (115, 513, 28, 21, 0xB5523F, 0xEED9A0, true),
         (271, 515, 17, 14, 0xB5523F, 0xF2EBDD, true),
     ]
+
+    /// The Savings tree's season: one accent, and only on the tree that has grown — a sapling
+    /// carries the lights and blossom of its own few leaves, and the star tops a full crown only.
+    /// The autumn colours come from `leafPaint`; nothing here removes a leaf.
+    static func drawSavingsDressing(_ tree: inout GraphicsContext, _ ground: inout GraphicsContext, _ scene: LoginScenery,
+                                    t: Double, still: Bool, clock: Double) {
+        let leaves = LoginTree.drawing.leaves
+        let open: (Int) -> Bool = { i in i < leaves.count && leaves[i].delay + 0.28 <= clock }
+        switch scene.season {
+        case .spring: drawBlossom(&tree, fade: 1, open: open)
+        case .festive: drawLights(&tree, t: t, still: still, fade: 1, open: open, withStar: clock >= SavingsTree.clockFull - 1e-9)
+        case .summer: drawButterflies(&ground, t: still ? 3.83 : t, fade: 1, count: 1)   // still: wings open, beside the crown
+        default: break
+        }
+        drawGround(&ground, scene, t: t, still: still, fade: 1, savings: true)
+    }
 
     /// Leaves (or petals) that let go of the canopy, drift down, lie a moment and fade.
     static let fallers: [(leaf: Int, period: Double, phase: Double, spin: Double, drift: Double, c: Int, v: Int)] = {
@@ -420,8 +452,8 @@ struct TreeArt: View {
     }
 
     /// Summer: two butterflies wandering the canopy.
-    static func drawButterflies(_ ctx: inout GraphicsContext, t: Double, fade: Double) {
-        for (j, hex) in [0xE0A64F, 0xA9B9D6].enumerated() {
+    static func drawButterflies(_ ctx: inout GraphicsContext, t: Double, fade: Double, count: Int = 2) {
+        for (j, hex) in [0xE0A64F, 0xA9B9D6].prefix(count).enumerated() {
             let ph = Double(j) * 2.4
             let x = 195 + 125 * sin(t * 0.21 + ph), y = 330 + 85 * sin(t * 0.34 + ph * 1.7) + 6 * sin(t * 2.1 + ph)
             let flap = CGFloat(0.25 + 0.75 * abs(sin(t * 11 + ph)))

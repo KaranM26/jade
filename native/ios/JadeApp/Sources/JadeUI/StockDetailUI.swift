@@ -28,6 +28,8 @@ struct StockDetailSheet: View {
     @State private var loading = true
     @State private var reading = false
     @State private var readNote: String?
+    /// D-legal-5: Allow / Not now before the stock's read leaves the phone.
+    @StateObject private var consent = ConsentAsker()
     @State private var targetEdit: TargetEdit?
     @State private var ladder = false
     private var market: MarketCache { MarketCache.shared }
@@ -64,6 +66,7 @@ struct StockDetailSheet: View {
             .listRowBackground(Jade.surface)
         }
         .jadeList()
+        .aiConsent(consent)
         .tint(Jade.accent)
         .navigationTitle(sym)
         #if os(iOS)
@@ -179,6 +182,7 @@ struct StockDetailSheet: View {
         #if DEBUG
         if MarketDemo.on { try? await Task.sleep(for: .seconds(1)); market.reads[sym] = MarketDemo.read(sym); return }
         #endif
+        guard await consent.ensure(.invest) else { readNote = AiConsent.Path.invest.notNow; return }   // D-legal-5
         if market.news[sym] == nil, let n = try? await api.news(sym) { market.news[sym] = n }
         let f = market.fund[sym]
         let body = StockDetail.readPayload(symbol: sym, name: StockDetail.displayName(sym, fund: f, holdings: holdings, watch: watch),
@@ -373,6 +377,8 @@ struct DiscoverSection: View {
     let bank: BankModel
     let onOpen: (String) -> Void
     let onAdd: (DiscoverItem) -> Void
+    /// D-legal-5: owned by the screen (a Section cannot present a sheet itself).
+    let consent: ConsentAsker
     @State private var running = false
     @State private var note: String?
     private var market: MarketCache { MarketCache.shared }
@@ -384,10 +390,10 @@ struct DiscoverSection: View {
                     .font(.jade(size: 12.5)).foregroundStyle(Jade.ink3).frame(maxWidth: .infinity)
             } else if let list = market.discover, !list.isEmpty {
                 ForEach(list) { d in card(d) }
-                Button { Task { await run() } } label: { Label("Refresh ideas", systemImage: "arrow.clockwise").frame(maxWidth: .infinity) }
+                Button { Task { await run() } } label: { HStack(spacing: 6) { Image(systemName: "arrow.clockwise"); Text("Refresh ideas") }.frame(maxWidth: .infinity) }
                     .buttonStyle(.bordered).font(.jade(size: 14, weight: .semibold))
             } else {
-                Button { Task { await run() } } label: { Label("Find related to research", systemImage: "sparkles").frame(maxWidth: .infinity) }
+                Button { Task { await run() } } label: { HStack(spacing: 6) { Image(systemName: "sparkles"); Text("Find ideas like my watchlist") }.frame(maxWidth: .infinity) }
                     .buttonStyle(.borderedProminent).font(.jade(size: 14, weight: .semibold))
             }
         } header: { Text("Discover") } footer: {
@@ -445,6 +451,7 @@ struct DiscoverSection: View {
             #if DEBUG
             if MarketDemo.on { try? await Task.sleep(for: .seconds(1)); market.discover = MarketDemo.discover(items); return }
             #endif
+            guard await consent.ensure(.invest) else { note = AiConsent.Path.invest.notNow; return }   // D-legal-5
             market.discover = try await MarketAPI(client: bank.client).discover(items)
         } catch CloudError.gate(let g) {
             note = g.reason == "upgrade" ? String(localized: "Discover is part of Max.")

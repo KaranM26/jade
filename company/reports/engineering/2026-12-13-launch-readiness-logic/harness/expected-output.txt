@@ -1,0 +1,28 @@
+L1 FAIL  re-import of the same file: 5 of 87 rows would import again; names over 80 chars: 5
+L1b INFO  after a careless second import: transactions 80 -> 85, incomes 7 -> 7
+L2a PASS  card bill rows excluded after import: 4/4
+L2b FAIL  transfer OUT to own savings excluded: 0/4, category ["other"]
+L2c PASS  transfer IN from own savings excluded: 1/1 kind ["transfer"]
+L2d PASS  salary rows counted as decided income: 4/4
+L2e INFO  money back row: -89.90 kind=refund category=other PayPal Europe S.a.r.l. et Cie S.C.A 1040098345223/
+L2f INFO  friend's share: in incomes=1 kind=["undecided"] counted as income=1
+L3[3] PASS  2026-08-28..2026-09-27 share 1.00: spent 1918.50 parts 1918.50 rows 1918.50 uncategorised-dropped 0 | income 3204.00 | of which savings transfer counted as spend 300.00 | budget 2053.10
+L3[2] PASS  2026-09-28..2026-10-27 share 1.00: spent 1799.91 parts 1799.91 rows 1799.91 uncategorised-dropped 0 | income 3180.00 | of which savings transfer counted as spend 300.00 | budget 2053.10
+L3[1] PASS  2026-10-28..2026-11-26 share 1.00: spent 1973.16 parts 1973.16 rows 1973.16 uncategorised-dropped 0 | income 3180.84 | of which savings transfer counted as spend 300.00 | budget 2053.10
+L3[0] PASS  2026-11-27..2026-12-27 share 1.00: spent 1754.04 parts 1754.04 rows 1754.04 uncategorised-dropped 0 | income 5630.00 | of which savings transfer counted as spend 300.00 | budget 2053.10
+L4a PASS  current cycle 2026-11-27..2026-12-27 (salary landed Fri 27.11, nominal day 28)
+L4b PASS  previous cycle 2026-10-28..2026-11-26 meets the current one with no gap or overlap
+L4c INFO  Overview budget 2053.10 spent 1754.04 income this cycle 5630.00 (profile income 3180; November paid 5630)
+L5a PASS  two Billa till texts group as one merchant: 'billa dankt wien k'
+L5b INFO  Billa vs Billa Plus keys: 'billa plus dankt wien' — separate merchants in Sorting
+L5c PASS  PayPal/Zalando re-filed as clothing by the user; next month's identical text lands in 'clothing' (rule key from a name cut at 80 chars: 'paypal europe s a r l et cie s c a pp pp zalando se ihr e')
+L5d PASS  Billa moved to eating_out (test); a new till text 'K2 12:10' lands in 'eating_out'
+L6a FAIL  friend paid back their share of Pizzeria Riva (68.40 on 11.09); marked Paid back it nets: ["-24.00 groceries"]
+L6b FAIL  next payments from the same friend: ["\'Jakob Steiner Kino Anteil\' -> income?", "\'Jakob Steiner Pizza Freitag Anteil\' -> repaid"]
+L7 PASS  custom category with 4 rows deleted: spend over 4 cycles 7445.61 -> 7445.61; rows 80 -> 80; they now sit in '["other"]'
+L8a PASS  excluding a 39.50 pizza lowers this cycle by 39.50
+L8b PASS  excluding ONE Pizzeria row wrote a merchant-wide 'never count' rule: []
+L9 PASS  portable backup reopens byte-identical (80 tx, 7 incomes)
+L9b INFO  the 'spreadsheet' export read back by the importer: 87 rows, 86 read as money IN (export writes expenses as positive numbers)
+L10 FAIL  fixed costs ["Miete 890.00", "Handy (A1) 25.90", "Monatskarte 51.00"] are taken out of the budget AND their imported payments count as spending: 966.90 this cycle (["Dauerauftrag Miete Top 1", "A1 Telekom Austria AG Re", "Wiener Linien GmbH Monat"]). Keys the app could match by name: 2/3
+L10b INFO  Overview today: left 299.06, per day 19.94 for 15 days. Without the double count: left 1265.96, per day 84.40

@@ -1,0 +1,114 @@
+import SwiftUI
+import JadeCore
+
+/// The Overview hero since 2026-12-14 (D-founder-24): the cycle as a plain statement.
+/// Left over so far = money in − bills − everyday. Nothing from the setup plan is subtracted;
+/// the plan only adds the optional "free to spend" line when the user set a savings goal.
+/// The look follows VerdictHero (same card, same type), so the screen does not jump.
+public struct LedgerHero: View {
+    public let ledger: Ledger
+    public let days: CycleDays
+    public let currency: String
+    public let asOf: String?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    public init(ledger: Ledger, days: CycleDays, currency: String, asOf: String? = nil) {
+        self.ledger = ledger; self.days = days; self.currency = currency; self.asOf = asOf
+    }
+
+    private var ink2: Color { Jade.darkHero ? Jade.heroInk2 : Jade.ink2 }
+    private var ink3: Color { Jade.darkHero ? Jade.heroInk2 : Jade.ink3 }
+    private var tint: Color {
+        let d = Jade.darkHero
+        return ledger.leftOver >= 0 ? (d ? Jade.heroPos : Jade.positive) : (d ? Jade.heroInk : Jade.negative)
+    }
+    func money(_ v: Double) -> String { Money.text(v, currency) }
+    func whole(_ v: Double) -> String { (v < 0 ? "−" : "") + currency + Money.num(abs(v), 0) }
+
+    var label: String { ledger.leftOver >= 0 ? String(localized: "Left over so far") : String(localized: "Spent more than came in") }
+
+    var dueLine: String? {
+        let due = ledger.stillToCome
+        guard !due.isEmpty, days.left > 0 else { return nil }
+        let total = due.reduce(0) { $0 + $1.amount }
+        let names = due.prefix(2).map(\.name).joined(separator: ", ")
+        return due.count > 2
+            ? String(localized: "Still to come: \(names) and \(due.count - 2) more, about \(whole(total))")
+            : String(localized: "Still to come: \(names), about \(whole(total))")
+    }
+
+    /// D-founder-26: moved money is shown, never hidden. Neither in nor out, so it does not change left over.
+    var movedLine: String? {
+        let o = ledger.movedOut, i = ledger.movedIn
+        switch (o > 0, i > 0) {
+        case (true, true): return String(localized: "Moved between your own accounts: \(whole(o)) out, \(whole(i)) in. Not counted in or out.")
+        case (true, false): return String(localized: "Moved to your own accounts: \(whole(o)). Not counted as money out.")
+        case (false, true): return String(localized: "Moved in from your own accounts: \(whole(i)). Not counted as money in.")
+        default: return nil
+        }
+    }
+
+    var planLine: String? {
+        guard let free = ledger.freeToSpend else { return nil }
+        return free >= 0
+            ? String(localized: "Free to spend: \(whole(free)) after your \(whole(ledger.savingsGoal)) savings goal")
+            : String(localized: "\(whole(-free)) short of your \(whole(ledger.savingsGoal)) savings goal")
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(label.uppercased())
+                    .font(.jade(size: 12, weight: .semibold)).kerning(0.8)
+                    .foregroundStyle(ink3)
+                Spacer()
+                Text("Day \(days.passed)/\(days.total)")
+                    .font(.jade(size: 12, weight: .medium))
+                    .foregroundStyle(Jade.darkHero ? Jade.heroInk : Jade.ink3)
+                    .padding(.horizontal, 8).padding(.vertical, 3)
+                    .background(Jade.darkHero ? Jade.heroChip : Jade.hairline, in: Capsule())
+            }
+            Text(whole(ledger.leftOver))
+                .font(.jade(size: 44, weight: .bold))
+                .monospacedDigit()
+                .foregroundStyle(tint)
+                .contentTransition(.numericText(value: ledger.leftOver))
+                .animation(reduceMotion ? nil : Motion.money, value: ledger.leftOver)
+                .deltaFlash(ledger.leftOver)
+            if let asOf {
+                Text("as of \(DayText.short(asOf))")
+                    .font(.jade(size: 13, weight: .semibold))
+                    .foregroundStyle(Jade.darkHero ? Jade.heroWarn : Jade.warn)
+            }
+            StatStrip(cells: [
+                StatCell(label: ledger.inIsExpected ? String(localized: "Expected in") : String(localized: "Money in"), value: "+" + money(ledger.moneyIn)),
+                StatCell(label: String(localized: "Bills"), value: "−" + money(ledger.bills)),
+                StatCell(label: String(localized: "Everyday"), value: "−" + money(ledger.everyday)),
+            ], onHero: Jade.darkHero).padding(.top, 8)
+            if ledger.inIsExpected {
+                Text("Nothing has come in yet this cycle, so this uses the pay you expect.")
+                    .font(.jade(size: 12.5)).foregroundStyle(ink3).fixedSize(horizontal: false, vertical: true)
+            }
+            if let dueLine {
+                Text(dueLine).font(.jade(size: 13)).foregroundStyle(ink2).fixedSize(horizontal: false, vertical: true).padding(.top, 4)
+            }
+            if let movedLine {
+                Label(movedLine, systemImage: "arrow.left.arrow.right")
+                    .font(.jade(size: 12.5)).foregroundStyle(ink3).fixedSize(horizontal: false, vertical: true)
+            }
+            if let planLine {
+                Text(planLine).font(.jade(size: 13, weight: .semibold)).foregroundStyle(ink2).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(18)
+        .background(Jade.darkHero ? Jade.hero : Jade.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Jade.darkHero ? .clear : Jade.hairline))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel([label + ", " + whole(ledger.leftOver),
+                             (ledger.inIsExpected ? String(localized: "Expected in") : String(localized: "Money in")) + " " + money(ledger.moneyIn),
+                             String(localized: "Bills") + " " + money(ledger.bills),
+                             String(localized: "Everyday") + " " + money(ledger.everyday),
+                             dueLine, movedLine, planLine].compactMap { $0 }.joined(separator: ", "))
+    }
+}

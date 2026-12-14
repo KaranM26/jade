@@ -52,14 +52,15 @@ struct PaceTests {
         let cv = Pace.typicalCurve(db.transactions, rule: CycleRule(day: m.budget.cycleDay), today: today)
         #expect(cv?.count == e.typical?.count)
         for (g, x) in zip(cv ?? [], e.typical ?? []) { #expect(abs(g - x) < 1e-9) }
-        #expect(m.usualByNow.map { JSNumber.toFixed($0, 6) } == e.usual.map { JSNumber.toFixed($0, 6) })
+        // D-founder-28: the Overview model feeds Pace everyday rows only (LedgerPaceTests); the engine is checked on every row here
+        #expect(Pace.usualByNow(cv, days: m.days).map { JSNumber.toFixed($0, 6) } == e.usual.map { JSNumber.toFixed($0, 6) })
 
         let rail = Pace.rail(db.transactions, days: m.days, today: today)
         #expect(rail?.bars.map(\.kind.rawValue) == e.rail?.bars.map(\.cls))
         #expect(rail?.bars.map(\.height) == e.rail?.bars.map(\.h))
         #expect(rail?.todayAt.map { JSNumber.toFixed($0, 1) } == e.rail?.todayLeft)
 
-        let card = m.pace
+        let card = Pace.card(db.transactions, days: m.days, curve: cv, currency: db.profile?.currency)
         #expect((card == nil) == (e.pace == nil))
         if let c = card, let x = e.pace {
             let copy = PaceCopy(card: c, days: m.days, currency: "€")

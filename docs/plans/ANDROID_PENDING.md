@@ -1,0 +1,36 @@
+# Android — on hold, and what it owes iOS
+
+**Status: ON HOLD since 2026-12-14 (D-founder-27).** Karan: "Let's hold on for android for the time being. Keep the decision log so we know what is pending for android."
+
+No Android work until Karan lifts the hold. Every iOS decision or change that Android will need goes on this list the same day it lands on iOS. Keep it to: the date, the decision id, what Android needs, and where the iOS reference is.
+
+## Where Android stands when the hold starts
+
+- **Branch:** `claude/co-engineering-android-money`, in `~/Library/Caches/jade-eng-android`. Not merged, not pushed.
+  - `5411dad`: money-model core (D-founder-24/25).
+  - `4f68dce`: no hidden money (D-founder-26).
+- **Core logic matches iOS:** 0 differences in the Swift-vs-Kotlin comparison; 275 core tests pass.
+  - Harness: `company/reports/engineering/2026-12-14-android-money-differential/run.sh`
+- **The older parity gate** (web → native) is still `docs/plans/PARITY_web_to_native.md`.
+
+## Pending for Android (oldest first)
+
+| Date | Decision | What Android needs | iOS reference |
+|---|---|---|---|
+| 2026-12-14 | D-founder-24/25 | **Ledger hero on Overview:** left over = in − bills − everyday; Money in / Bills / Everyday; still to come; free to spend. Android still shows the old budget card. | `JadeUI/LedgerHero.swift`, `OverviewScreen.hero` |
+| 2026-12-14 | D-founder-26 | **"Moved" line on the hero** (moved out / moved in). Android's core already has `movedOut`/`movedIn`. | `LedgerHero.movedLine` |
+| 2026-12-14 | D-founder-24 | **History "Money in and out":** in bar + stacked bills/everyday bar, one statement line per cycle; cycle detail in / out / left over. | `HistoryChartsUI.IncomeVsSpendingSection`, `HistoryScreen` |
+| 2026-12-14 | D-founder-24 | **Settings:** remove the "Include fixed costs in charts" switch; usual bills relabelled as the plan; the Bills / Everyday picker per category. | `SettingsPagesUI`, `CategoriesUI` |
+| 2026-12-14 | D-founder-24 | **New category colours** (light + dark, as Design tuned them). | `JadeUI/JadePalette.swift` categoryColors |
+| 2026-12-13 | D-founder-19/20 | **"Check what came in" import review**, with Ask on it and the `set_credit_kind` action; labels use Moved / Money out. Android has no such screen. | `JadeUI/ImportReviewSheet.swift` |
+| 2026-12-14 | D-founder-24 | **Ask Jade per-category hints** (never ported), and the AI context on the ledger. | `AskContext.swift` hints + `build` |
+| 2026-12-14 | — | **Ask passes the literal "Jade"**: read the app name setting instead. | Brand.name pattern |
+| 2026-12-14 | D-founder-28 | **Secondary screens on the ledger:** pace = everyday vs the usual by now (no line without history); alert = `Ledger.isShort`, quiet before pay; Insights left over / short lines, no caution mode, no even-pace line; Treat surplus = projected left over; Recap = month statement (`CycleRecord.moneyIn/bills/everyday`); Plan from left over − planned − savings; History, widget and the Ask opener compare with money in. | `Insights.swift`, `Nudges.swift`, `Recap.swift`, `Plan.swift`, `AskActions.swift` (empty state), `LedgerSecondaryTests` |
+| 2026-12-13 | D-founder-19/20 | **Voice input for Ask** and the Ask-box keyboard-suggestion fix. | `JadeUI/VoiceInput.swift`, `AskSheet` |
+
+## Pending for Android only after Karan decides on iOS
+
+Add these as each one is decided and built on iOS:
+- **Credit card** under Bills or Everyday.
+- **Shared merchant list** new keys (D-security-15): Android must port the client exclusion list with the server change.
+- **Card-bill UI** from Flow 15 (card statement door, "which card", the bill-row note).

@@ -1,0 +1,13 @@
+{
+  "id": "P021",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I would install the free version to see the payday number, since it costs nothing and I can enter my own statements. I would not pay EUR 3.49 a month for bank access from a company with no reviews and no track record yet; I already have a bank app, and I cancel anything I have not used in a month.",
+  "objection": "Who is behind this company, and why would a new firm I have never heard of get automatic access to my Sparkasse or DKB account for a small monthly fee?",
+  "would_change_my_mind": "Several months of store reviews from people with my bank, plus a clear statement of who runs the company and how it makes money if I am not paying for it.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 1.99,
+  "price_expensive": 4.99,
+  "price_too_expensive": 7.99
+}

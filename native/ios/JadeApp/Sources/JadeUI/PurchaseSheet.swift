@@ -80,7 +80,7 @@ struct PurchaseSheet: View {
                                 }
                                 Spacer()
                                 Menu {
-                                    ForEach(db?.categoryKeys ?? Categories.builtIn, id: \.self) { k in
+                                    ForEach(db?.pickerKeys ?? Categories.builtIn, id: \.self) { k in
                                         Button { onMove(l.id, k) } label: {
                                             if k == l.category { Label(Categories.label(k), systemImage: "checkmark") } else { Text(Categories.label(k)) }
                                         }

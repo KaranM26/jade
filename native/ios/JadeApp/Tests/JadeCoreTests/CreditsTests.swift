@@ -23,7 +23,7 @@ struct CreditsTests {
         let d = try Self.db(tx: Self.zara)
         func g(_ n: String, _ a: Double = 50) -> Credits.Guess { Credits.guess(name: n, amount: a, date: "2026-10-15", db: d, holder: d.holderName) }
         #expect(g("GEHALT ARBEITGEBER GMBH") == .init(kind: .income, category: nil, sure: true))
-        #expect(g("MODY KARAN") == .init(kind: .transfer, category: nil, sure: true))           // own name, either order
+        #expect(g("MODY KARAN") == .init(kind: .transfer, category: nil, sure: false))          // own name, either order: a SUGGESTION (D-founder-19)
         #expect(g("Umbuchung Sparkonto") == .init(kind: .transfer, category: nil, sure: true))
         #expect(g("Darlehen Auszahlung") == .init(kind: .debt, category: nil, sure: true))
         #expect(g("ZARA MARIAHILFER STR", 59.95) == .init(kind: .refund, category: "shopping", sure: true))   // a shop paying back
@@ -31,6 +31,42 @@ struct CreditsTests {
         #expect(g("Anna Huber") == .init(kind: .income, category: nil, sure: false))           // unknown: the AI decides
         #expect(!Credits.isHolder("karan", "Karan Mody"))                                      // one shared name is not "me"
         #expect(!Credits.isHolder("karan sharma", "Karan"))                                    // nor is a one-word display name
+    }
+
+    @Test("D-founder-19: a salary carrying the holder's name is income; Gutschrift is not a refund word")
+    func salaryWithOwnName() throws {
+        let d = try Self.db(tx: Self.zara)
+        func g(_ n: String) -> Credits.Guess { Credits.guess(name: n, amount: 3200, date: "2026-10-28", db: d, holder: d.holderName) }
+        #expect(g("GEHALT 10/2026 KARAN MODY") == .init(kind: .income, category: nil, sure: true))
+        #expect(g("Lohn/Gehalt Mody Karan Arbeitgeber GmbH") == .init(kind: .income, category: nil, sure: true))
+        #expect(g("Gutschrift Gehalt Oktober") == .init(kind: .income, category: nil, sure: true))
+        #expect(g("Gutschrift Muster GmbH").kind == .income && !g("Gutschrift Muster GmbH").sure)   // a stranger: the AI decides
+        #expect(g("Umbuchung Karan Mody") == .init(kind: .transfer, category: nil, sure: true))     // a transfer word is still certain
+        // the user's own rule beats every word
+        let ruled = try Self.db(profile: #","credit_rules":{"\#(Corrections.key("GEHALT 10/2026 KARAN MODY"))":"transfer"}"#)
+        #expect(Credits.guess(name: "GEHALT 10/2026 KARAN MODY", amount: 3200, date: "2026-10-28", db: ruled, holder: ruled.holderName).kind == .transfer)
+    }
+
+    @Test("D-founder-19 repair: phone-filed transfers go back to undecided; the user's and transfer-word rows stay")
+    func repairGuessedTransfers() throws {
+        let rows = [
+            #"{"id":"s","date":"2026-10-28","label":"ARBEITGEBER GMBH KARAN MODY","amount":3200,"kind":"transfer","excluded":true}"#,
+            #"{"id":"u","date":"2026-10-12","label":"Umbuchung Sparkonto","amount":500,"kind":"transfer","excluded":true}"#,
+            #"{"id":"r","date":"2026-10-14","label":"Mody Karan Revolut","amount":200,"kind":"transfer","excluded":true}"#,
+            #"{"id":"l","date":"2026-10-15","label":"Anna Huber","amount":40,"kind":"transfer","excluded":true,"debt_linked":"x"}"#,
+            #"{"id":"i","date":"2026-10-01","label":"Zinsen","amount":3,"kind":"income"}"#,
+        ].joined(separator: ",")
+        let d = try Self.db(inc: rows, profile: #","credit_rules":{"\#(Corrections.key("Mody Karan Revolut"))":"transfer"}"#)
+        let before = d.incomes.filter { $0.excluded != true }.reduce(0) { $0 + $1.amount }
+        let (fixed, n) = try d.undecidingGuessedTransfers()
+        #expect(n == 1)
+        let s = fixed.incomes.first { $0.id == "s" }!
+        #expect(s.kind == nil && s.excluded != true)                  // counted again, and undecided: the review will ask
+        #expect(fixed.incomes.first { $0.id == "u" }!.kind == "transfer")
+        #expect(fixed.incomes.first { $0.id == "r" }!.kind == "transfer")
+        #expect(fixed.incomes.first { $0.id == "l" }!.kind == "transfer")
+        #expect(fixed.incomes.filter { $0.excluded != true }.reduce(0) { $0 + $1.amount } == before + 3200)
+        #expect(try fixed.undecidingGuessedTransfers().count == 0)     // nothing left to repair
     }
 
     @Test("money back nets out: a refund and a friend's share reduce their categories, a transfer counts nowhere")
@@ -144,7 +180,7 @@ struct CreditsTests {
         #expect(out.undecidedCredits.map(\.id) == ["i3"])
         #expect(out.creditRules.isEmpty)                                                       // the AI never writes a credit rule
         #expect(sum == .init(categorised: 1, excluded: 1, credits: [.repaid: 1, .refund: 1]))
-        #expect(sum.sentence() == "Jade sorted 1 categorised, 1 refund, 1 paid back, 1 not counted (transfers, card bills, fixed costs).")
+        #expect(sum.sentence() == "Jade sorted 1 categorised, 1 refund, 1 paid back, 1 moved (own transfers, covered card bills).")
         #expect(Categorize.pending(out).map(\.name) == ["Paypal Payment", "Weird Shop"])
     }
 

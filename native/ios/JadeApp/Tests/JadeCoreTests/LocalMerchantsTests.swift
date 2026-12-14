@@ -44,7 +44,7 @@ struct LocalMerchantsTests {
 
     @Test func everyLineLandsWhereAPersonWouldPutIt() {
         let c = Classifier(merchantRules: [], customCategories: [])
-        for (m, want) in Self.lines { #expect(c.classify(m) == want, "\(m)") }
+        for (m, want) in Self.lines { #expect(c.classify(m) == Categories.refined(want, merchant: m), "\(m)") }   // D-founder-24 bills split
     }
 
     @Test func theLookAlikesDoNotMatch() {

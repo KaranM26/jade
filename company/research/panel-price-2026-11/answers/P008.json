@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "My bank app already shows me what I spent, and I check it a few times a week before anything big. I don't see what a second app adds that would be worth another monthly payment.",
+  "objection": "Why would I give a new app access to my bank account when my bank app already tells me my balance and spending? That's the one thing I'd be paying for, and it's the one thing I'm not sure I want to hand over.",
+  "would_change_my_mind": "If it told me something my bank app can't, like whether I can afford a specific purchase before I make it, and I could check that for a month without connecting my bank.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 1.99,
+  "price_expensive": 3.49,
+  "price_too_expensive": 5.99
+}

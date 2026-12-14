@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "I already pay for too many apps and subscriptions, and a new company with no reviews yet is not a reason to add another monthly charge. The privacy promise sounds good, but I cannot check it before I pay.",
+  "objection": "Subscriptions add up; I already pay for too many. And nobody has tried this yet, so I have no idea if it is any good.",
+  "would_change_my_mind": "Reviews from people like me who have used it for a few months, plus a free version that really tells me my spend-until-payday without paying.",
+  "price_too_cheap": 1,
+  "price_cheap": 2,
+  "price_expensive": 4,
+  "price_too_expensive": 6
+}

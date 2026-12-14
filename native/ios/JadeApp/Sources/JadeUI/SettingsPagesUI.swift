@@ -101,13 +101,15 @@ struct BudgetSettingsScreen: View {
                         }
                         .onDelete { idx in d?.fixed.remove(atOffsets: idx); amounts.remove(atOffsets: idx); saved = false }
                         Button { d?.fixed.append(FixedExpense(label: "", amount: 0)); amounts.append("") } label: { Label("Add fixed cost", systemImage: "plus") }
-                    } header: { Text("Fixed monthly costs") }
+                    } header: { Text("Usual bills (for your plan)") } footer: {
+                        Text("Your plan only. \(Brand.name) never subtracts these from what happened: your real rent and bills count when they are paid.")
+                    }
                     Section {
                         TextField("0", text: $investText).decimalPad()
                             .onChange(of: investText) { _, v in d?.invest = OnboardingFlow.number(v); saved = false }
-                    } header: { Text("Investment goal (\(currency.trimmingCharacters(in: .whitespaces))/month)") } footer: {
-                        // the web's preview line, live
-                        Text("\(money(draft.income)) income − \(money(draft.fixedTotal)) fixed − \(money(draft.invest)) invest = **\(money(draft.cycleBudget)) cycle budget**")
+                    } header: { Text("Savings goal (\(currency.trimmingCharacters(in: .whitespaces))/month)") } footer: {
+                        // the plan, live: what a usual month leaves free after bills and saving
+                        Text("Plan: \(money(draft.income)) in − \(money(draft.fixedTotal)) usual bills − \(money(draft.invest)) savings = **about \(money(draft.cycleBudget)) free a month**")
                             .foregroundStyle(draft.cycleBudget > 0 ? Jade.ink2 : Jade.negative)
                     }
                     Section {
@@ -131,9 +133,6 @@ struct BudgetSettingsScreen: View {
                             Text("Last working day of the month").tag(true)
                         }
                     } footer: { Text("If your salary lands at month end, the app won't flag low income before it's due.") }
-                    Section {
-                        Toggle("Include fixed costs in charts", isOn: Binding(get: { draft.chartsIncludeFixed }, set: { d?.chartsIncludeFixed = $0; saved = false }))
-                    } footer: { Text("Blend rent & other fixed costs into cycle totals and charts. Budget then compares against income minus invest goal.") }
                 }
                 .listRowBackground(Jade.surface)
             }
@@ -154,8 +153,8 @@ struct BudgetSettingsScreen: View {
             let draft = SettingsEdit.BudgetDraft(p)
             incomes = db.incomes
             currency = AskContext.currencySymbol(p.currency)
-            incomeText = JSNumber.string(draft.income); investText = JSNumber.string(draft.invest)
-            amounts = draft.fixed.map { JSNumber.string($0.amount) }
+            incomeText = Typed.prefill(draft.income); investText = Typed.prefill(draft.invest)
+            amounts = draft.fixed.map { Typed.prefill($0.amount) }
             d = draft
             saved = true   // nothing changed yet
         }

@@ -119,9 +119,10 @@ func classifyVectors() throws {
         let drugstore = ["dmDrogerie", "adamMueller", "muellerAndSohn"].contains(c.name)
         // native diverges since 2026-10-29: the local map files what the web left in other — Betriebskosten (still
         // not gambling: the scenario's point) are housing bills, Café Zentral is a café
-        let local = ["wordBoundaryBetriebskosten": "bills", "cafeZentral": "eating_out", "lotto": "gambling"][c.name]
+        let local = ["wordBoundaryBetriebskosten": "housing",   // 2026-12-14: the bills split (D-founder-24)
+                      "cafeZentral": "eating_out", "lotto": "gambling"][c.name]
         let category = classifier.classify(c.input.merchant)
-        #expect(category == (drugstore ? "household" : local ?? c.expected.category), "\(label): category")
+        #expect(category == (drugstore ? "household" : local ?? Categories.refined(c.expected.category, merchant: c.input.merchant)), "\(label): category")
 
         let mccCategory: String?
         switch c.input.mcc {
@@ -132,7 +133,7 @@ func classifyVectors() throws {
         #expect(mccCategory == c.expected.mccCategory, "\(label): mccCategory")
 
         let combined = mccCategory ?? category
-        #expect(combined == (drugstore ? "household" : local ?? c.expected.combined), "\(label): combined")
+        #expect(combined == (drugstore ? "household" : local ?? (mccCategory == nil ? Categories.refined(c.expected.combined, merchant: c.input.merchant) : c.expected.combined)), "\(label): combined")
 
         let dupKey = Classifier.dupKey(date: c.input.date, amount: c.input.amount, merchant: c.input.merchant)
         #expect(dupKey == c.expected.dupKey, "\(label): dupKey")

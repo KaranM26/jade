@@ -1,0 +1,48 @@
+{
+  "business": "Jade Plus at the CAPS (300 Ask, 30 PDF parses, 30 categorize per month): worst-case heavy user",
+  "unit": "Plus subscriber",
+  "days_per_month": 1,
+  "price": 2.43,
+  "_price": "EUR 34.99/yr / 12 = 2.916 incl. 20% AT VAT -> 2.43 ex-VAT",
+  "variable": [
+    {
+      "label": "Store commission 15% of ex-VAT (small-business rate; verify)",
+      "cost": 0.364
+    },
+    {
+      "label": "Ask Jade, 300 q/mo on SONNET 5.5 as deployed (prompt.ts:8): system 3.2K cached @$0.10/M + 1.7K uncached @$2/M + ~800 out incl. ASSUMED ~500 thinking @$10/M = $0.012/q",
+      "cost": 3.6
+    },
+    {
+      "label": "PDF statement parse, 30/mo on Sonnet 5.5",
+      "cost": 3.0
+    },
+    {
+      "label": "categorize, 30 calls/mo on Sonnet 5.5",
+      "cost": 0.78
+    }
+  ],
+  "fixed_monthly": [
+    {
+      "label": "Enable Banking Y1 ramp (incl. 1,000 accounts)",
+      "cost": 500
+    },
+    {
+      "label": "Supabase Pro list price (ASSUMPTION: plan unverified)",
+      "cost": 25
+    },
+    {
+      "label": "Apple Developer EUR 99/yr",
+      "cost": 8.25
+    }
+  ],
+  "startup": [
+    {
+      "label": "Google Play registration ($25)",
+      "cost": 25
+    }
+  ],
+  "plan_per_day": 500,
+  "_plan": "scenario: 500 paying Plus subscribers, not a forecast",
+  "_ask_note": "2026-11-19 correction: was Haiku $0.0007/q, which assumed D-security-7 routing that is not deployed"
+}

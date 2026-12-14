@@ -1,0 +1,63 @@
+import Testing
+import Foundation
+@testable import JadeCore
+
+// D-founder-19: what the import review shows, and what "looks right" writes.
+struct ImportReviewTests {
+    static func db(_ profileExtra: String = "") throws -> JadeDB {
+        let tx = [
+            #"{"id":"b1","date":"2026-12-02","merchant":"BILLA DANKT","amount":30,"category":"groceries"}"#,
+            #"{"id":"b2","date":"2026-12-09","merchant":"BILLA DANKT","amount":20,"category":"groceries"}"#,
+            #"{"id":"s1","date":"2026-12-03","merchant":"SPAR 4711","amount":12,"category":"groceries"}"#,
+            #"{"id":"x1","date":"2026-12-04","merchant":"XYZ*9981","amount":44,"category":"other"}"#,
+            #"{"id":"c1","date":"2026-12-05","merchant":"Kreditkarte Abrechnung","amount":400,"category":"other","excluded":true}"#,
+            #"{"id":"r1","date":"2026-12-06","merchant":"ZARA","amount":-20,"category":"shopping","kind":"refund"}"#,
+        ].joined(separator: ",")
+        let inc = [
+            #"{"id":"i1","date":"2026-11-28","label":"ARBEITGEBER GMBH","amount":3200,"kind":"transfer","excluded":true}"#,
+            #"{"id":"i2","date":"2026-12-01","label":"Anna Huber","amount":40}"#,
+        ].joined(separator: ",")
+        return try JadeDB(plaintext: Data(#"{"profiles":[{"id":"p","income":2600,"invest_goal":0,"cycle_day":1,"currency":"EUR"\#(profileExtra)}],"transactions":[\#(tx)],"incomes":[\#(inc)]}"#.utf8))
+    }
+
+    @Test("money in first, not-counted on top; money out grouped: unsure, not counted, then by category")
+    func shape() throws {
+        let m = ImportReview.build(try Self.db())
+        #expect(m.ins.map(\.label) == ["ARBEITGEBER GMBH", "Anna Huber", "ZARA"])
+        #expect(m.ins[0].notCounted && m.ins[0].kind == .transfer)
+        #expect(m.ins[1].kind == nil && m.ins[2].kind == .refund)
+        #expect(m.groups.map(\.id) == ["unsure", "excluded", "groceries"])
+        #expect(m.groups[2].items.map(\.label) == ["BILLA DANKT", "SPAR 4711"])
+        #expect(m.groups[2].items[0].count == 2 && m.groups[2].total == 62)
+    }
+
+    @Test("confirmed keys never show again; 'looks right' files undecided money in as income and remembers kinds")
+    func confirm() throws {
+        let d = try Self.db()
+        let m = ImportReview.build(d)
+        let after = try d.confirmingReview(m.keys, model: m)
+        #expect(ImportReview.build(after).isEmpty)
+        #expect(after.incomes.first { $0.id == "i2" }?.kind == "income")
+        #expect(after.creditRules[Corrections.key("ARBEITGEBER GMBH")] == "transfer")
+        #expect(after.creditRules[Corrections.key("Anna Huber")] == "income")
+        // confirming one leaves the rest
+        let one = try d.markingReviewed(["out|" + Corrections.key("SPAR 4711")])
+        #expect(!ImportReview.build(one).outs.contains { $0.label == "SPAR 4711" })
+        #expect(ImportReview.build(one).outs.count == m.outs.count - 1)
+    }
+
+    @Test("expanding a row lists exactly the payments it counted, newest first, amounts positive; totals add up")
+    func payments() throws {
+        let d = try Self.db()
+        let m = ImportReview.build(d)
+        let billa = m.outs.first { $0.label == "BILLA DANKT" }!
+        let p = ImportReview.payments(d, out: billa)
+        #expect(p.map(\.id) == ["b2", "b1"] && p.map(\.amount) == [20, 30])
+        #expect(p.reduce(0) { $0 + $1.amount } == billa.total)
+        let zara = m.ins.first { $0.label == "ZARA" }!
+        #expect(ImportReview.payments(d, in: zara).map(\.amount) == [20])
+        let pay = m.ins.first { $0.label == "ARBEITGEBER GMBH" }!
+        #expect(ImportReview.payments(d, in: pay).map(\.id) == ["i1"])
+        #expect(m.outTotal == 506 && m.inTotal == 3260)
+    }
+}

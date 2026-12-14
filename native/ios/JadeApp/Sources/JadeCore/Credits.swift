@@ -29,7 +29,8 @@ public enum CreditKind: String, CaseIterable, Sendable, Codable {
     /// Money back: lives in `transactions`, negative, against a category.
     public var isMoneyBack: Bool { self == .refund || self == .repaid }
     /// Kept for the record, counted nowhere.
-    public var isExcluded: Bool { self == .transfer || self == .debt }
+    /// D-founder-26: only an own transfer is moved. Borrowed money is money in (its repayments are money out); Debts tracks what is owed.
+    public var isExcluded: Bool { self == .transfer }
 }
 
 public enum Credits {
@@ -44,14 +45,20 @@ public enum Credits {
     // whole-word or phrase matches (Classifier.keywordMatch), lowercased
     static let transferWords = ["umbuchung", "eigenübertrag", "eigenuebertrag", "übertrag", "uebertrag", "top-up", "topup",
                                 "aufladung", "sparkonto", "savings", "own account", "eigenes konto", "exchanged to", "vault", "pocket"]
-    static let refundWords = ["refund", "erstattung", "rückerstattung", "rueckerstattung", "retoure", "storno", "gutschrift",
+    // not "gutschrift": in German and Austrian bank text it means ANY money in ("Gutschrift Gehalt")
+    static let refundWords = ["refund", "erstattung", "rückerstattung", "rueckerstattung", "retoure", "storno",
                               "chargeback", "return"]
     static let incomeWords = ["gehalt", "lohn", "salary", "payroll", "wages", "bezüge", "bezuege", "pension", "rente",
                               "zinsen", "interest", "dividend", "dividende", "honorar", "kindergeld", "familienbeihilfe", "ams"]
     static let debtWords = ["darlehen", "loan", "kreditauszahlung", "kredit auszahlung"]
 
-    /// The phone's own reading of a credit, strongest signal first: the user's own rule,
-    /// their own name (a transfer), the bank's words, then whether the sender is a shop.
+    /// The phone's own reading of a credit, strongest signal first: the user's own rule, the
+    /// bank's words (salary words FIRST), then the user's own name, then whether the sender is a shop.
+    ///
+    /// D-founder-19 (2026-12-13): the own-name check used to come first and be certain, so a salary
+    /// whose payment text carried the holder's name ("GEHALT 11/2026 KARAN MODY") was filed as an
+    /// own transfer and never counted, unseen. Now salary words win, and a name match alone is a
+    /// suggestion (`sure: false`): it stays undecided and the import review asks.
     public static func guess(name: String, amount: Double, date: String, db: JadeDB, holder: String? = nil) -> Guess {
         let key = Corrections.key(name)
         let low = name.lowercased()
@@ -60,11 +67,11 @@ public enum Credits {
             return Guess(kind: k, category: k.isMoneyBack ? category(for: k, name: name, amount: amount, date: date, db: db) : nil, sure: true)
         }
         if db.debtLinks[key] != nil { return Guess(kind: .debt, category: nil, sure: true) }     // a sender linked to a debt
-        if let h = holder, isHolder(low, h) { return Guess(kind: .transfer, category: nil, sure: true) }
+        if hits(incomeWords) { return Guess(kind: .income, category: nil, sure: true) }
         if hits(transferWords) { return Guess(kind: .transfer, category: nil, sure: true) }
         if hits(debtWords) { return Guess(kind: .debt, category: nil, sure: true) }
         if hits(refundWords) { return Guess(kind: .refund, category: category(for: .refund, name: name, amount: amount, date: date, db: db), sure: true) }
-        if hits(incomeWords) { return Guess(kind: .income, category: nil, sure: true) }
+        if let h = holder, isHolder(low, h) { return Guess(kind: .transfer, category: nil, sure: false) }
         // money in from somewhere the user BUYS from is a refund
         if let c = shopCategory(key, name: name, db: db) { return Guess(kind: .refund, category: c, sure: true) }
         return Guess(kind: .income, category: nil, sure: false)
@@ -165,6 +172,52 @@ extension JadeDB {
                     p[0]["credit_rules"] = rules; o["profiles"] = p
                 }
             }
+        })
+    }
+
+    /// D-founder-19 repair: money in that the PHONE filed as an own transfer (no rule from the
+    /// user, no transfer word such as "Umbuchung" in the name) goes back to undecided, so the
+    /// import review shows it. Rows the user decided, and debt-linked rows, are left alone.
+    /// Returns the new store and how many rows moved.
+    public func undecidingGuessedTransfers() throws -> (db: JadeDB, count: Int) {
+        let rules = creditRules
+        let ids = Set(incomes.filter { e in
+            guard e.kind == CreditKind.transfer.rawValue, e.debtLinked == nil else { return false }
+            let name = e.label ?? ""
+            if rules[Corrections.key(name)] != nil { return false }
+            let low = name.lowercased()
+            return !Credits.transferWords.contains { Classifier.keywordMatch(low, $0) }
+        }.map(\.id))
+        guard !ids.isEmpty else { return (self, 0) }
+        let db = try JadeDB(plaintext: StoreWrite.apply(to: plaintext) { o in
+            var inc = Self.table(o, "incomes")
+            for i in inc.indices {
+                guard let id = inc[i]["id"] as? String, ids.contains(id) else { continue }
+                inc[i]["kind"] = nil; inc[i]["excluded"] = nil
+            }
+            o["incomes"] = inc
+        })
+        return (db, ids.count)
+    }
+
+    /// Income rows back to undecided (no kind, counted). For Undo of an AI re-filing.
+    public func undecidingCredits(_ ids: Set<String>) throws -> JadeDB {
+        try JadeDB(plaintext: StoreWrite.apply(to: plaintext) { o in
+            var inc = Self.table(o, "incomes")
+            for i in inc.indices where ids.contains(inc[i]["id"] as? String ?? "") && inc[i]["debt_linked"] == nil {
+                inc[i]["kind"] = nil; inc[i]["excluded"] = nil
+            }
+            o["incomes"] = inc
+        })
+    }
+
+    /// One sender's rule set to `raw`, or removed when nil.
+    public func settingCreditRule(_ key: String, _ raw: String?) throws -> JadeDB {
+        try JadeDB(plaintext: StoreWrite.apply(to: plaintext) { o in
+            var p = Self.table(o, "profiles"); guard !p.isEmpty else { return }
+            var all = (p[0]["credit_rules"] as? [String: Any]) ?? [:]
+            all[key] = raw
+            p[0]["credit_rules"] = all; o["profiles"] = p
         })
     }
 

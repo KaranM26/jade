@@ -4,19 +4,21 @@
 <dict>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
-		<string>app.finly.mobile.preview.price-sweep</string>
+		<string>app.jade.mobile.price-sweep</string>
 	</array>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>app.finly.mobile.preview.bank</string>
+			<string>app.jade.mobile.bank</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>com.karan.finly</string>
 			</array>
 		</dict>
 	</array>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>

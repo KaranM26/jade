@@ -167,7 +167,7 @@ struct DeviceKeychainTests {
 ///   TEST_RUNNER_JADE_SEED_STORE=1 xcodebuild test -scheme Jade \
 ///     -only-testing:JadeTests/StoreSeeding \
 ///     -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
-///   xcrun simctl launch booted app.finly.mobile.preview
+///   xcrun simctl launch booted app.jade.mobile
 ///
 /// Disabled unless that variable is set, because it deliberately leaves state
 /// behind — the one thing every test above is careful not to do.

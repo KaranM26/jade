@@ -137,6 +137,8 @@ public enum AIAction: Equatable, Sendable {
     case salaryTiming(String?)
     /// Action 5: every row from one merchant into one category (validated at apply time).
     case recategorize(merchant: String, category: String)
+    /// Action 10 (D-founder-19): what one sender's money in is — income, an own transfer, a refund…
+    case creditKind(sender: String, kind: CreditKind)
     /// Action 2: a module switched on (a profile field, so it undoes like one).
     case enableModule(String)
     /// Action 4: merchants taken off the Subscriptions list (the names as the model sent them).
@@ -172,6 +174,13 @@ public enum AIAction: Equatable, Sendable {
             let m = jsString(a["merchant"]).trimmingCharacters(in: .whitespacesAndNewlines)
             let c = jsString(a["category"]).trimmingCharacters(in: .whitespacesAndNewlines)
             return m.isEmpty || c.isEmpty ? nil : .recategorize(merchant: String(m.prefix(80)), category: String(c.prefix(40)))
+        case "set_credit_kind":
+            let m = jsString(a["sender"]).trimmingCharacters(in: .whitespacesAndNewlines)
+            let raw = jsString(a["kind"]).trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            let k: CreditKind? = ["income": .income, "transfer": .transfer, "refund": .refund, "reimbursement": .repaid,
+                                  "repaid": .repaid, "paid_back": .repaid, "debt": .debt, "loan": .debt][raw]
+            guard !m.isEmpty, let k else { return nil }
+            return .creditKind(sender: String(m.prefix(80)), kind: k)
         case "add_pantry_items":
             // the web's guardrails: 15 items, a name, an emoji or 🛒, price 0…500, every 1…120 days
             guard case .array(let list)? = a["items"] else { return nil }
@@ -180,7 +189,8 @@ public enum AIAction: Equatable, Sendable {
                 let name = String(decoding: Array(jsString(o["name"]).utf16.prefix(60)), as: UTF16.self)
                 guard !name.isEmpty else { return nil }
                 let em = o["emoji"]?.stringValue?.trimmingCharacters(in: .whitespaces) ?? ""
-                let freqRaw = Int(o["freq_days"]?.parseFloat ?? 0)
+                let f = o["freq_days"]?.parseFloat ?? 0
+                let freqRaw = f.isFinite ? Int(max(-1e9, min(1e9, f))) : 0   // Int(1e30) or Int(NaN) traps
                 return PantryDraft(emoji: em.isEmpty ? "🛒" : String(em.prefix(1)), name: name,
                                    price: max(0, min(FX.threshold(500, currency: code), o["price"]?.parseFloat ?? 0)),
                                    freqDays: max(1, min(120, freqRaw == 0 ? 14 : freqRaw)))
@@ -291,10 +301,14 @@ public enum AskActions {
         case .notYetOnPhone:
             return Outcome(db: db, entry: nil, note: String(localized: "That change can only be made in the web app for now. Nothing was changed here."))
         case .salaryTiming(let t): fields = ["salary_timing": t.map(JSONValue.string) ?? .null]
-        case .chartsIncludeFixed(let on): fields = ["charts_include_fixed": .bool(on)]
+        case .chartsIncludeFixed:
+            // D-founder-24 (2026-12-14): every payment always counts, bills included; there is no switch any more
+            return Outcome(db: db, entry: nil, note: String(localized: "Nothing to change: \(Brand.name) now always counts every payment, rent and bills included, and never subtracts your plan from what happened."))
         case .updateProfile(let f, _): fields = f
         case .recategorize(let merchant, let category):
             return try recategorize(merchant: merchant, category: category, question: question, db: db, now: now)
+        case .creditKind(let sender, let kind):
+            return try creditKind(sender: sender, kind: kind, question: question, db: db, now: now)
         case .cleanSubscriptions(let names):
             return try cleanSubscriptions(names, question: question, db: db, now: now, today: today)
         case .addPantry(let items):
@@ -362,6 +376,33 @@ public enum AskActions {
         return Outcome(db: try written.appendingAILog(row), entry: row,
                        note: n == 1 ? String(localized: "✓ Moved 1 transaction from \(merchant) to \(Categories.label(category)). Future imports from it land there too.")
                                    : String(localized: "✓ Moved \(n) transactions from \(merchant) to \(Categories.label(category)). Future imports from it land there too."))
+    }
+
+    static let creditField = "credit_kind:"
+
+    /// Action 10. Every row from the sender is re-filed and the sender's rule written, exactly as
+    /// the user's own menu does; the log keeps each row's old kind and the old rule for Undo.
+    /// Only money that already came in can be re-filed: a name the context never showed finds nothing.
+    static func creditKind(sender: String, kind: CreditKind, question: String, db: JadeDB, now: Date) throws -> Outcome {
+        let key = Corrections.key(sender)
+        var kinds: [String: JSONValue] = [:]
+        for e in db.incomes where e.debtLinked == nil && Corrections.key(e.label) == key { kinds[e.id] = e.kind.map(JSONValue.string) ?? .null }
+        for t in db.transactions where t.amount < 0 && t.debtLinked == nil && t.receiptID == nil && Corrections.key(t.merchant) == key {
+            kinds[t.id] = t.kind.map(JSONValue.string) ?? .null
+        }
+        guard !kinds.isEmpty else { return Outcome(db: db, entry: nil, note: String(localized: "No money in found from \(sender).")) }
+        if kinds.values.allSatisfy({ $0.stringValue == kind.rawValue }) && db.creditRules[key] == kind.rawValue {
+            return Outcome(db: db, entry: nil, note: String(localized: "\(sender) is already filed as \(kind.label)."))
+        }
+        let written = try db.settingCreditKind(ids: Set(kinds.keys), kind, remember: true).markingReviewed(["in|" + key])
+        let before: JSONValue = .object(["label": .string(sender), "rule": db.creditRules[key].map(JSONValue.string) ?? .null, "kinds": .object(kinds)])
+        let row = AILogEntry(id: UUID().uuidString.lowercased(), createdAt: JadeDB.isoNow(now), question: String(question.prefix(300)),
+                             changes: [FieldChange(field: creditField + key, before: before, after: .string(kind.rawValue))], status: "applied")
+        let n = kinds.count
+        let what = kind.isExcluded ? String(localized: "\(kind.label), moved") : kind.label
+        return Outcome(db: try written.appendingAILog(row), entry: row,
+                       note: n == 1 ? String(localized: "✓ Filed 1 payment from \(sender) as \(what). Future ones land the same way.")
+                                   : String(localized: "✓ Filed \(n) payments from \(sender) as \(what). Future ones land the same way."))
     }
 
     /// The field that marks Smart Shop items added by Jade (its `after` is their ids).
@@ -529,6 +570,20 @@ public enum AskActions {
             }
             return (try next.settingAILogStatus(id: entryID, to: "reverted"), String(localized: "Reverted. They are back on your Subscriptions list."))
         }
+        // money in re-filed: each row back to its old kind (undecided where it had none), and the old rule
+        if let c = entry.changes.first, c.field.hasPrefix(creditField), case .object(let b) = c.before {
+            let key = String(c.field.dropFirst(creditField.count))
+            var next = db, undecided = Set<String>()
+            if case .object(let o)? = b["kinds"] {
+                var byKind: [String: Set<String>] = [:]
+                for (id, v) in o { if let k = v.stringValue { byKind[k, default: []].insert(id) } else { undecided.insert(id) } }
+                for (k, ids) in byKind.sorted(by: { $0.key < $1.key }) { if let ck = CreditKind(rawValue: k) { next = try next.settingCreditKind(ids: ids, ck) } }
+                if !undecided.isEmpty { next = try next.settingCreditKind(ids: undecided, .income).undecidingCredits(undecided) }
+            }
+            next = try next.settingCreditRule(key, b["rule"]?.stringValue)
+            let label = b["label"]?.stringValue ?? key
+            return (try next.settingAILogStatus(id: entryID, to: "reverted"), String(localized: "Reverted. \(label) is back where it was."))
+        }
         // a merchant move restores its rows and rule; anything else is profile fields
         if let c = entry.changes.first, c.field.hasPrefix(merchantField), case .object(let b) = c.before {
             let key = String(c.field.dropFirst(merchantField.count))
@@ -571,7 +626,7 @@ public enum AskActions {
                 if case .group(let g, let present) = n, present.contains("mod_" + m) { return g.label }; return nil
             }.first
             return (group.map { String(localized: "✓ \(label) tab enabled. Find it under \($0).") } ?? String(localized: "✓ \(label) tab enabled. Find it in the tab bar."))
-        case .notYetOnPhone, .recategorize, .cleanSubscriptions, .addPantry, .addHoldings, .addWatchlist:
+        case .notYetOnPhone, .recategorize, .creditKind, .cleanSubscriptions, .addPantry, .addHoldings, .addWatchlist:
             return ""
         }
     }
@@ -590,6 +645,10 @@ public enum AskActions {
         if c.field == subsField, case .object(let b) = c.before {
             let labels = b.values.compactMap { v -> String? in if case .object(let o) = v { return o["label"]?.stringValue }; return nil }.sorted()
             return "Subscriptions: removed \(labels.joined(separator: ", "))"
+        }
+        if c.field.hasPrefix(creditField), case .object(let b) = c.before {
+            let label = b["label"]?.stringValue ?? String(c.field.dropFirst(creditField.count))
+            return "\(label): → \(CreditKind(rawValue: c.after.stringValue ?? "")?.label ?? "")"
         }
         if c.field.hasPrefix(merchantField), case .object(let b) = c.before {
             let label = b["label"]?.stringValue ?? String(c.field.dropFirst(merchantField.count))
@@ -664,13 +723,21 @@ public struct AskEmptyState: Sendable, Equatable {
         let hasData = !db.transactions.isEmpty
         var opener = String(localized: "Nothing has landed yet this cycle, so there’s nothing to read into.")
         if hasData {
+            // D-founder-28: everyday spending against the usual by now; without history, the hero's left over
             let d = CycleDays.of(bounds, isCurrent: true, today: today)
-            let fixAdj = b.chartsIncludeFixed ? b.fixed : 0
-            let raw = (t.spent - fixAdj) - (b.viewBudget - fixAdj) * Double(d.passed) / Double(d.total)
-            let pacer = (raw + 0.5).rounded(.down)                     // Math.round
-            let amt = cur + Money.num(abs(pacer), 0)
-            opener = pacer > 0 ? String(localized: "You’re \(amt) behind pace with \(d.left) days left.")
-                               : String(localized: "You’re \(amt) ahead of pace with \(d.left) days left.")
+            let everyday = Categories.everydayRows(db.transactions, overrides: p.categoryGroups)
+            if let pc = Pace.card(everyday, days: d, curve: Pace.typicalCurve(everyday, rule: db.cycleRule, today: today), currency: p.currency) {
+                let amt = cur + Money.num(abs((pc.diff + 0.5).rounded(.down)), 0)
+                opener = pc.mood == .same ? String(localized: "Everyday spending is about as usual by now, with \(d.left) days left.")
+                    : pc.mood == .fast ? String(localized: "Everyday spending is \(amt) above your usual by now, with \(d.left) days left.")
+                    : String(localized: "Everyday spending is \(amt) below your usual by now, with \(d.left) days left.")
+            } else {
+                let l = Ledger.of(profile: p, transactions: db.transactions, income: db.incomes, bounds: bounds,
+                                  previous: CycleBounds.offset(1, rule: db.cycleRule, today: today), categoryKeys: db.categoryKeys, share: b.share)
+                let amt = cur + Money.num(abs(l.leftOver), 0)
+                opener = l.leftOver >= 0 ? String(localized: "\(amt) left over so far, with \(d.left) days left.")
+                                         : String(localized: "\(amt) more has gone out than came in, with \(d.left) days left.")
+            }
         }
         let cats = AskContext.chartCategories(db: db, budget: b)
         let top = cats.enumerated()
@@ -686,7 +753,6 @@ public struct AskEmptyState: Sendable, Equatable {
         qs.append(String(localized: "Am I on track for the rest of this cycle?"))
 
         var tasks: [String] = []
-        tasks.append(b.chartsIncludeFixed ? String(localized: "Show my spending without fixed costs") : String(localized: "Include my fixed costs in the totals"))
         if p.salaryTiming != "month_end" { tasks.append(String(localized: "My salary arrives at the end of the month")) }
         tasks.append(String(localized: "Update my income or fixed costs"))
         return AskEmptyState(opener: opener, questions: Array(qs.prefix(3)), tasks: Array(tasks.prefix(2)), hasData: hasData)

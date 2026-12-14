@@ -139,15 +139,20 @@ struct BankSyncTests {
         #expect(plan.incomes.isEmpty)
     }
 
-    // ── 6. two identical fetched rows collapse into one insert ───────────
+    // ── 6. two identical fetched rows are two payments (B14, Karan 2026-12-14) ───────────
 
-    @Test("two identical fetched rows in the same batch yield one insert")
-    func identicalFetchedRowsCollapse() throws {
+    @Test("two identical fetched rows without an id are two payments; a re-sync adds none")
+    func identicalFetchedRowsAreTwoPayments() throws {
         let cacc = BankConnection(bankName: "Test Bank", lastSynced: nil, accountType: "CACC")
         let row = FetchedTransaction(externalID: nil, date: "2026-09-01", merchant: "Same Merchant",
                                       amount: -20, currency: "EUR", side: "DBIT", mcc: nil)
         let plan = BankSync.plan(fetched: [row, row], connection: cacc, db: JadeDB.empty(), classifier: Classifier())
-        #expect(plan.transactions.count == 1)
+        #expect(plan.transactions.count == 2)
+        let stored = try JadeDB.empty().inserting(transactions: plan.transactions, incomes: [], userID: nil)
+        let again = BankSync.plan(fetched: [row, row], connection: cacc, db: stored, classifier: Classifier())
+        #expect(again.transactions.isEmpty)
+        let oneMore = BankSync.plan(fetched: [row, row, row], connection: cacc, db: stored, classifier: Classifier())
+        #expect(oneMore.transactions.count == 1)
     }
 
     // ── 7. a taught merchant rule beats the built-in keyword map ─────────

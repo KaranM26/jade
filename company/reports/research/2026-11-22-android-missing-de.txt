@@ -1,0 +1,53 @@
+# Android strings present in values/strings.xml but missing from values-de/strings.xml (shown to German users in English). Reproduce: comm -23 of the sorted <string name> lists. Generated 2026-11-22.
+app_name |  Jade Over budget Yours today Yours per day 
+bd_preview |  %1$s income − %2$s fixed − %3$s invest = %4$s cycle budget Cycle starts on Start the cycle when my salary lands When your salary arrives up to 5 days early, before a weekend or a holiday, the cyc
+bk_continue |  Continue to your bank How can the data stay on my phone? Import a statement instead — free, and nothing connects. Not now 
+bk_denied |  %1$s did not grant access Nothing was connected. Your bank didn\'t return any accounts. Nothing was connected — try again. The store on this device could not be opened. 
+bk_h12 |  1 year 2 years Max available Loading banks… 
+bk_h24 |  2 years Max available Loading banks… No banks match. 
+bk_h3 |  3 months 1 year 2 years Max available 
+bk_nothing |  Nothing was connected. Your bank didn\'t return any accounts. Nothing was connected — try again. The store on this device could not be opened. Already up to date. 
+bk_opening |  Opening %1$s… Finish at %1$s in your browser. You will come back here. Getting your accounts from %1$s… Connected. Importing from %1$s… 
+bk_synced |  synced %1$s consent %1$dd left consent expired Disconnect 
+bk_waiting |  Finish at %1$s in your browser. You will come back here. Getting your accounts from %1$s… Connected. Importing from %1$s… %1$s is connected. %2$s 
+consent_renew |  Renew 1 new transaction imported.%1$d new transactions imported. Search or ask %1$s This is sample data, so nothing was sent. Ask works with your own budget. 
+crowd_note |  When you file a shop yourself, its name and category may be shared, never a person, an amount or a date. A name is published only once several devices agree. Price alerts Watching for Watching is pau
+crowd_toggle |  Help others sort shop names When you file a shop yourself, its name and category may be shared, never a person, an amount or a date. A name is published only once several devices agree. Price alerts 
+cs_gate |  This week’s cycle check is used. It comes back on your next plan period. Sign in to get a read of your cycle. Let’s make it yours Anything else about where you are? I’ll reflect it back in a se
+cs_sign |  Sign in to get a read of your cycle. Let’s make it yours Anything else about where you are? I’ll reflect it back in a sentence or two. Anything else on your mind? (optional) 
+dc_failed |  Discover could not answer right now. Dismiss The basics Short explanations of the words this screen uses. No jargon, no advice — just what they mean. 
+dc_foot |  Discovery is information, not a recommendation. These relate to what you already track; any decision is your own, at your own risk. Tap one to chart it. Discover is part of Max on %1$s. This month’
+dc_limit |  This month’s Discover is used on %1$s. Sign in to use Discover. Discover could not answer right now. Dismiss 
+dc_max |  Discover is part of Max on %1$s. This month’s Discover is used on %1$s. Sign in to use Discover. Discover could not answer right now. 
+dc_sign |  Sign in to use Discover. Discover could not answer right now. Dismiss The basics 
+fe_counting |  Now counting %1$d items. %1$d linked to a debt left as they were. Everything from %1$s, what is here and what comes later, moves the debt instead of counting. %2$d rows so far, %3$s. Categories 
+fe_not_counted |  not counted Set category Money in is… More 
+fe_not_counting |  Not counting %1$d items. Now counting %1$d items. %1$d linked to a debt left as they were. Everything from %1$s, what is here and what comes later, moves the debt instead of counting. %2$d rows so fa
+fe_send_note |  Everything from %1$s, what is here and what comes later, moves the debt instead of counting. %2$d rows so far, %3$s. Categories No custom categories yet. Add one for spending the built-in list doesn\
+fe_skipped |  %1$d linked to a debt left as they were. Everything from %1$s, what is here and what comes later, moves the debt instead of counting. %2$d rows so far, %3$s. Categories No custom categories yet. Add 
+le_etf_3 |  ETFs charge a small ongoing fee, usually written as a percentage per year — the \"ongoing charge\" or \"TER\". It comes out of the value quietly rather than as a bill, which is exactly why it is wo
+lg_have |  Already have an account? Sign in Appearance System 
+lg_line |  See where your money goes.
+Keep it on your phone. Encrypted on your device. Only you hold the key. Get started Try it first, no account 
+pf_name |  Name How concentrated All of it is in %1$s. %1$s is %2$s of your portfolio. 
+pf_pl |  P / L Holdings tracking %1$d holdingtracking %1$d holdings 
+pt_block_bg |  Background use is restricted for %1$s. Allow it in Android Settings → Apps → %1$s → Battery to use this. Not available yet. Not built, and never switched on for you. If it ever ships it will be
+pt_block_push |  Not available yet. Not built, and never switched on for you. If it ever ships it will be its own separate question. How alerts reach you Faster costs you privacy. Pick the rung you are comfortable wi
+pt_ladder |  How alerts reach you Faster costs you privacy. Pick the rung you are comfortable with — the first one gives nothing away. Whichever you pick, a crossing is also waiting for you as a card the next t
+pt_rung_d |  The server watches for you Your targets are checked each time you open the app. Slowest, and the only one that needs nothing from anyone. Your phone checks in the background a few times a day, so a c
+pu_rest |  The rest Your top three are %1$s. %1$s is a fund, so that share is itself spread across many companies. It is one company, so its own news moves the whole number. 
+rc_camera |  Take a photo Choose a photo Choose a file The receipt is read on this phone; the photo never leaves it. You check the date, the total and the shop before anything is saved. 
+rc_moved |  %1$s moved to %2$s. Bought again: log it in the pantry Add to pantry %1$s added to the pantry. 
+rc_not_saved |  Not saved. Nothing was changed. Here’s what was read. Check and adjust. Main category Lines the phone could not place go in the main category. 
+rc_offer_body |  To list what you bought, the scanned text is sent to %1$s’s receipt reader, after card numbers, IBANs, phone, customer and tax numbers, email addresses and names are removed on this phone. The phot
+rc_pantry_added |  %1$s added to the pantry. %1$s logged in the pantry. Paid by card, booked %1$s · counted once Unlink 
+rc_pantry_logged |  %1$s logged in the pantry. Paid by card, booked %1$s · counted once Unlink Link to a bank payment 
+rc_split_foot |  This is saved as one purchase. Each category counts its share in your budget; tap a line to move it. Every line is in one category. The lines are kept with the purchase. This phone could not pick out
+rc_srv_body |  This phone could not pick out the lines. To split the receipt by category, the scanned text can be sent to %1$s’s receipt reader, after card numbers, IBANs, phone, customer and tax numbers, email a
+rc_ticks_foot |  Tick the ones to add to your Smart Shop list. It learns how often you rebuy them. already tracked Add nothing Add %1$d to Smart Shop 
+sc_bank_d |  Read-only, renewed every 90 days %1$d linked Renew 1 new transaction imported.%1$d new transactions imported. 
+sc_bank_n |  %1$d linked Renew 1 new transaction imported.%1$d new transactions imported. Search or ask %1$s 
+sc_receipt_d |  One purchase, read on this phone %1$d scanned Take a photo Choose a photo 
+so_sorting |  Sorting… Continue with Google Google sign-in did not finish: %1$s This phone has no browser to open the sign-in page. 
+st_line |  %1$s · Private, local-first budgeting. Customise this screen Customise this screen Customise Overview 
+widget_desc |  What is left for this cycle. Step %1$d of %2$d About you Your money 

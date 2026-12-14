@@ -33,7 +33,7 @@ struct AskSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             if model.needsSignIn {
-                SignInForm(footer: String(localized: "\(Brand.name) answers through your \(Brand.name) account. It receives a summary of your numbers with each question, never your transactions, and nothing is stored.")) { e, p in
+                SignInForm(footer: String(localized: "\(Brand.name) answers through your \(Brand.name) account. Before anything is sent, \(Brand.name) asks you first.")) { e, p in
                     await model.signIn(email: e, password: p)
                 }
             } else {
@@ -44,7 +44,7 @@ struct AskSheet: View {
                     }
                     .onChange(of: model.messages.count) { withAnimation { proxy.scrollTo("end") } }
                 }
-                composer
+                AskComposer(model: model, focused: $focused)
             }
         }
         .background(Jade.bg)
@@ -64,6 +64,7 @@ struct AskSheet: View {
             }
         }
         .onAppear { model.reload(); focused = model.messages.isEmpty }
+        .aiConsent(model.consent)
     }
 
     @ViewBuilder var content: some View {
@@ -87,29 +88,69 @@ struct AskSheet: View {
             }
         }
     }
+}
 
-    var composer: some View {
+/// The text field and its button, as their own view holding the draft. Typing redraws only this,
+/// never the sheet above it, so the field keeps up with the keyboard (suggestions, autocorrect and
+/// dictation all edit the text in place). The model hears the text on submit, and the draft
+/// follows the model when something else sets it (cleared after a question, voice).
+private struct AskComposer: View {
+    @Bindable var model: AskModel
+    var focused: FocusState<Bool>.Binding
+    @State private var draft = ""
+    /// D-founder-20: speech lands in the box; the person sends it.
+    @State private var voice = VoiceInput()
+    @State private var voiceBase = ""
+
+    private var route: AskBar.Route { model.route(for: draft) }
+
+    private func submit() {
+        voice.stop()
+        model.input = draft.replacingOccurrences(of: "\n", with: "")
+        model.submit()
+    }
+
+    var body: some View {
         VStack(spacing: 6) {
+            if model.askOff {
+                // S4: Ask is off; search still answers on the phone
+                HStack {
+                    Text("Asking \(Brand.name) is off.").font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+                    Spacer()
+                    Button(String(localized: "Turn on")) { Task { await model.turnOn() } }
+                        .font(.jade(size: 13, weight: .semibold)).tint(Jade.accent)
+                }
+            }
+            if case .failed(let why) = voice.phase {
+                Text(why).font(.jade(size: 12.5)).foregroundStyle(Jade.warn)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else if voice.phase == .preparing {
+                Text("Getting voice ready…").font(.jade(size: 12.5)).foregroundStyle(Jade.ink3)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else if voice.phase == .listening {
+                Text("Listening. Your voice stays on this phone.").font(.jade(size: 12.5)).foregroundStyle(Jade.ink3)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
             HStack(spacing: 8) {
-                TextField("Search or ask \(Brand.name)", text: $model.input, axis: .vertical)
+                VoiceButton(voice: voice)
+                    .disabled(model.inflight)
+                TextField("Search or ask \(Brand.name)", text: $draft, axis: .vertical)
                     .lineLimit(1...4)
-                    .focused($focused)
-                    .submitLabel(model.route == .ask ? .send : .search)
-                    .onSubmit(model.submit)
-                    // A vertical field takes Return as a newline; here Return
-                    // means submit, so a newline is never kept in the input.
-                    .onChange(of: model.input) { _, new in
+                    .focused(focused)
+                    .submitLabel(route == .ask ? .send : .search)
+                    .onSubmit(submit)
+                    // A vertical field takes Return as a newline; here Return means submit.
+                    .onChange(of: draft) { _, new in
                         guard new.contains("\n") else { return }
-                        model.input = new.replacingOccurrences(of: "\n", with: "")
-                        model.submit()
+                        submit()
                     }
                     .padding(.horizontal, 12).padding(.vertical, 9)
                     .background(Jade.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 // The button names the route BEFORE anything is spent (§3).
-                Button(model.route == .ask ? String(localized: "Ask \(Brand.name)") : String(localized: "Search"), action: model.submit)
+                Button(route == .ask ? String(localized: "Ask \(Brand.name)") : String(localized: "Search"), action: submit)
                     .font(.jade(size: 14, weight: .semibold))
-                    .foregroundStyle(model.route == .empty ? Jade.ink3 : Jade.accent)
-                    .disabled(model.route == .empty || model.inflight)
+                    .foregroundStyle(route == .empty ? Jade.ink3 : Jade.accent)
+                    .disabled(route == .empty || model.inflight)
             }
             Text("\(Brand.name) works from your own numbers and can make mistakes. It will always show you what it changes.")
                 .font(.jade(size: 11)).foregroundStyle(Jade.ink3)
@@ -117,6 +158,17 @@ struct AskSheet: View {
         }
         .padding(.horizontal, 16).padding(.vertical, 10)
         .background(Jade.bg)
+        .onAppear { draft = model.input }
+        .onDisappear { voice.stop() }
+        .onChange(of: voice.phase) { old, new in
+            if new == .preparing { voiceBase = draft.trimmingCharacters(in: .whitespaces); focused.wrappedValue = false }
+            if new == .idle, old == .listening { focused.wrappedValue = true }   // ready to check, edit and send
+        }
+        .onChange(of: voice.text) { _, heard in
+            guard !heard.isEmpty else { return }
+            draft = voiceBase.isEmpty ? heard : voiceBase + " " + heard
+        }
+        .onChange(of: model.input) { _, new in if new != draft { draft = new } }
     }
 }
 

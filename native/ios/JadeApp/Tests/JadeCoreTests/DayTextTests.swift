@@ -35,9 +35,9 @@ import Testing
     @Test("templates ported from the web take the web's German") func webTemplates() {
         L10n.$override.withValue("de") {
             #expect(Insights.t("ins.track.titleTight") == WebDE.strings["ins.track.titleTight"])
-            #expect(!Insights.t("ins.over.body").contains("<strong>"))
+            #expect(!Insights.t("ins.short.body").contains("<strong>"))
         }
-        #expect(Insights.t("ins.track.titleTight") == "Running tight")
+        #expect(Insights.t("ins.track.titleTight") == "Getting tight")   // D-founder-28 wording
     }
 }
 

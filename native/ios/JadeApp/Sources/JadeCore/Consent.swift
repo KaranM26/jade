@@ -26,6 +26,18 @@ public struct Consent: Sendable, Equatable {
     public let date: String
     /// Whole days from now, negative once it has expired.
     public let days: Int
+    /// The consent session being renewed, and its bank's country: what Reconnect needs (Security, 2026-11-24).
+    public let sessionID: String?
+    public let country: String?
+
+    public init(state: State, bank: String?, date: String, days: Int, sessionID: String? = nil, country: String? = nil) {
+        self.state = state; self.bank = bank; self.date = date; self.days = days; self.sessionID = sessionID; self.country = country
+    }
+
+    /// Reconnect is offered only in the last week or once it has run out: the old session still counts
+    /// toward the bank cap, and a slot freed early would sit unused (Security's rule, 2026-11-24).
+    public static let reconnectWithinDays = 7
+    public var offersReconnect: Bool { (state == .expired || days <= Self.reconnectWithinDays) && bank != nil }
 
     /// T-14. Long enough that renewing never becomes urgent, short enough that
     /// the banner is not permanent furniture — a warning that is always on
@@ -49,9 +61,9 @@ public struct Consent: Sendable, Equatable {
         // and a port that disagrees anywhere is a port nobody can trust.
         let days = Int(floor(at.timeIntervalSince(now) / 86_400 + 0.5))
         let date = String(until.prefix(10))
-        if days < 0 { return Consent(state: .expired, bank: soonest.bankName, date: date, days: days) }
+        if days < 0 { return Consent(state: .expired, bank: soonest.bankName, date: date, days: days, sessionID: soonest.sessionID, country: soonest.bankCountry) }
         if days > warnWithinDays { return nil }
-        return Consent(state: .warning, bank: soonest.bankName, date: date, days: days)
+        return Consent(state: .warning, bank: soonest.bankName, date: date, days: days, sessionID: soonest.sessionID, country: soonest.bankCountry)
     }
 }
 

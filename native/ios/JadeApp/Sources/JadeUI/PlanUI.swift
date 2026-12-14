@@ -71,9 +71,9 @@ struct PlanScreen: View {
         let tone: Color = switch p.tone { case .good: Jade.positive; case .warn: Jade.warn; case .bad: Jade.negative }
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text("SAFE TO SPEND / WEEK").font(.jade(size: 12, weight: .semibold)).kerning(0.8).foregroundStyle(Jade.ink3)
+                Text("YOUR PLAN: FREE TO SPEND / WEEK").font(.jade(size: 12, weight: .semibold)).kerning(0.8).foregroundStyle(Jade.ink3)
                 Spacer()
-                Text(p.perWeek > 0 ? String(localized: "\(p.daysLeft) days left") : String(localized: "over budget"))
+                Text(p.perWeek > 0 ? String(localized: "\(p.daysLeft) days left") : String(localized: "nothing free"))
                     .font(.jade(size: 12, weight: .semibold)).foregroundStyle(Jade.onAccent)
                     .padding(.horizontal, 8).padding(.vertical, 3)
                     .background(tone, in: Capsule())
@@ -82,10 +82,11 @@ struct PlanScreen: View {
             Text("spread across ~\(Money.num(p.weeksLeft, 1)) weeks left in this cycle")
                 .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
             StatStrip(cells: [
-                StatCell(label: String(localized: "Budget"), value: m(p.baseRemaining)),
+                // D-founder-28: starts from the Overview's left over; the plan takes off what is planned and saved
+                StatCell(label: String(localized: "Left over"), value: m(p.baseRemaining)),
                 StatCell(label: String(localized: "Planned"), value: "−" + currency + Money.num(p.upOut, 0), tint: p.upOut > 0 ? Jade.negative : nil),
-                StatCell(label: String(localized: "Safe"), value: m(max(0, p.safe))),
-                StatCell(label: String(localized: "Days left"), value: String(p.daysLeft)),
+                StatCell(label: String(localized: "Savings"), value: "−" + currency + Money.num(max(0, p.baseRemaining - p.upOut - p.safe), 0)),
+                StatCell(label: String(localized: "Free to spend"), value: m(max(0, p.safe))),
             ]).padding(.top, 8)
         }
         .padding(.vertical, 6)

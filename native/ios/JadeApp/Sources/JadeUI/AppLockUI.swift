@@ -126,12 +126,13 @@ final class AppLock {
     func set(enabled: Bool) async -> Bool {
         guard await Biometrics.authenticate(enabled ? String(localized: "Lock \(Brand.name) with \(Biometrics.name)") : String(localized: "Turn off the lock")) else { return false }
         settings.enabled = enabled; settings.asked = true; LockStore.save(settings)
+        WidgetPublisher.lockChanged(enabled)
         return true
     }
 
     func declineOffer() { settings.asked = true; LockStore.save(settings) }
 
-    func reset() { LockStore.clear(); settings = LockSettings(); relocked = false; everUnlocked = true }
+    func reset() { LockStore.clear(); settings = LockSettings(); relocked = false; everUnlocked = true; WidgetPublisher.lockChanged(false) }
 }
 
 /// Wraps the whole app. Builds nothing behind it until the owner is confirmed; after that,

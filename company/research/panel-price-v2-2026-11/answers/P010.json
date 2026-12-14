@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I'd install the free version to see if it beats my spreadsheet, since it costs nothing. I would not pay for Plus in the first month because it wants my bank connection from a company with no store reviews yet, and I've already dropped one budgeting app that wanted the same access.",
+  "objection": "A brand-new company with no reviews asking to connect to my bank accounts. I don't know who is behind it or what happens to the data if they close or sell up, and the free import already covers my fixed-cost list.",
+  "would_change_my_mind": "A few months of store reviews from people with irregular income, and seeing the free version keep my payday number accurate for a full cycle before I spend anything.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 1.99,
+  "price_expensive": 4.99,
+  "price_too_expensive": 7.99
+}

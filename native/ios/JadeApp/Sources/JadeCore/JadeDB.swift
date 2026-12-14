@@ -35,8 +35,11 @@ public struct JadeDB: Sendable {
     /// same concatenation.
     public var categoryKeys: [String] {
         var seen = Set<String>()   // a legacy custom "cash" must not be summed twice
-        return (Categories.builtIn + customCategories.map(\.key)).filter { seen.insert($0).inserted }
+        // the legacy keys (gambling, gaming) always count, so old rows and receipt lines never vanish from a total
+        return (Categories.counted + customCategories.map(\.key)).filter { seen.insert($0).inserted }
     }
+    /// What a category picker offers: everything counted except the legacy keys, which left the standard set.
+    public var pickerKeys: [String] { categoryKeys.filter { !Categories.legacy.contains($0) } }
 }
 
 public struct CustomCategory: Codable, Sendable, Equatable {

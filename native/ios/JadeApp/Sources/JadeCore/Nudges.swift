@@ -60,8 +60,6 @@ public enum Nudges {
         public var demo = false
         public var rule: CycleRule
         public var viewBudget: Double
-        /// `planCalc().perWeek`; nil when there is no plan, which the web treats as 0.
-        public var perWeek: Double?
         /// The current cycle's days and spend, for the edge rule.
         public var days: CycleDays?
         public var spent: Double
@@ -71,11 +69,13 @@ public enum Nudges {
         public var banks: [BankConnection]
         public var upcoming: [Upcoming]
         public var currency: String
-        public init(now: Date, calendar: Calendar, demo: Bool = false, rule: CycleRule, viewBudget: Double, perWeek: Double?,
+        /// D-founder-28: the hero's ledger, for the one alert. Nil = no alert.
+        public var ledger: Ledger? = nil
+        public init(now: Date, calendar: Calendar, demo: Bool = false, rule: CycleRule, viewBudget: Double,
                     days: CycleDays?, spent: Double, transactionCount: Int, setupDeferred: String?,
                     banks: [BankConnection], upcoming: [Upcoming], currency: String) {
             self.now = now; self.calendar = calendar; self.demo = demo; self.rule = rule; self.viewBudget = viewBudget
-            self.perWeek = perWeek; self.days = days; self.spent = spent; self.transactionCount = transactionCount
+            self.days = days; self.spent = spent; self.transactionCount = transactionCount
             self.setupDeferred = setupDeferred; self.banks = banks; self.upcoming = upcoming; self.currency = currency
         }
     }
@@ -123,28 +123,27 @@ public enum Nudges {
             }
         case "cycle_start":
             return (1...2).map { n in Item(id: "cycle_start_\(n)", at: at(future(n).start, 9), title: String(localized: "New cycle started"),
-                                          body: String(localized: "You’ve got about \(amt(max(0, i.viewBudget))) to work with this cycle.")) }
+                                          body: String(localized: "A new cycle started. See what’s safe to spend.")) }
         case "weekly":
-            let perWeek = max(0, i.perWeek ?? 0)
             let dow = cal.component(.weekday, from: i.now) - 1            // JS getDay: 0 is Sunday
             let monday = CalendarDay(serial: today.serial + (((8 - dow) % 7) == 0 ? 7 : (8 - dow) % 7))
             return (0..<4).map { k in Item(id: "weekly_\(k)", at: at(CalendarDay(serial: monday.serial + 7 * k), 9),
-                                          title: String(localized: "This week’s spending"), body: String(localized: "\(amt(perWeek)) safe to spend this week.")) }
+                                          title: String(localized: "This week’s spending"), body: String(localized: "See what’s safe to spend this week.")) }
         case "harvest":
             return (0...1).map { n in Item(id: "harvest_\(n)", at: at(future(n).end, 19), title: String(localized: "Your cycle just closed"),
                                           body: String(localized: "Open \(Brand.name) to see how you did — and harvest your tree.")) }
         case "edge":
             // Only while projected to overspend. Rescheduled on every open, so it fires only once the
             // user has gone quiet WHILE tight.
-            guard let d = i.days, d.isCurrent, d.left > 1 else { return [] }
-            let remaining = i.viewBudget - i.spent
-            let proj = d.passed > 0 ? i.spent / Double(d.passed) * Double(d.total) : i.spent
-            guard remaining < 0 || proj > i.viewBudget else { return [] }
+            // D-founder-28: left over (the hero's number) below €0, or below the savings goal when one is set;
+            // quiet while pay is still expected. No projection against a budget.
+            guard let d = i.days, d.isCurrent, d.left > 1, let l = i.ledger, l.isShort else { return [] }
             var t = at(CalendarDay(serial: today.serial + 1), 18)
             if t <= now { t = now + 3_600_000 }
-            let body = remaining < 0 ? String(localized: "You’re \(amt(abs(remaining))) over with \(d.left) days left — ease off where you can.")
-                                     : String(localized: "\(amt(max(0, remaining))) left for \(d.left) days — you’re close to the edge.")
-            return [Item(id: "edge", at: t, title: String(localized: "Watch your pace"), body: body)]
+            // no amount or day count: it fires a day after it is worked out (D-engineering-5 #2)
+            let body = l.leftOver < 0 ? String(localized: "More has gone out than came in this cycle. See where it went.")
+                                      : String(localized: "Left over is below your savings goal this cycle. See where it went.")
+            return [Item(id: "edge", at: t, title: String(localized: "Check your left over"), body: body)]
         case "upcoming":
             // A planned expense: a heads-up two days before at 09:00, within three weeks.
             return i.upcoming.compactMap { u in

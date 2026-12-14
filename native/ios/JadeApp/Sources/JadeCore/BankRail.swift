@@ -55,7 +55,9 @@ public enum BankRail {
     public struct PendingConnect: Codable, Equatable, Sendable {
         public var bankName: String
         public var startedAt: Date
-        public init(bankName: String, startedAt: Date) { self.bankName = bankName; self.startedAt = startedAt }
+        /// The consent session a Reconnect replaces; nil for a new bank. Optional, so an older saved value still decodes.
+        public var renewing: String?
+        public init(bankName: String, startedAt: Date, renewing: String? = nil) { self.bankName = bankName; self.startedAt = startedAt; self.renewing = renewing }
     }
 
     /// How long a consent may take. Enable Banking's own auth link expires
@@ -113,6 +115,12 @@ public enum BankRail {
     /// One sentence for a failure, in the voice of the screen. A gate is never
     /// an error: `upgrade` is the paid feature (no price — the paywall is not
     /// built natively, G11), `limit` is the bank cap.
+    /// The server refused `connect` because the plan's bank cap is full.
+    public static func isCapDenial(_ error: Error) -> Bool {
+        if case .gate(let d)? = error as? CloudError { return d.reason == "limit" || d.feature == "bank_cap" }
+        return false
+    }
+
     public static func message(for error: Error) -> String {
         guard let cloud = error as? CloudError else { return error.localizedDescription }
         switch cloud {
@@ -127,6 +135,7 @@ public enum BankRail {
         case .server(let message): return message
         case .http(let code, _): return String(localized: "The bank service answered with an error (\(code)). Nothing was changed.")
         case .decoding: return String(localized: "The bank service sent something unexpected. Nothing was changed.")
+        case .consent: return String(localized: "Nothing was sent. You can allow this in Settings → AI and your data.")
         }
     }
 }

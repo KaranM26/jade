@@ -105,6 +105,8 @@ public enum HistoryCharts {
         /// Whole euros, as charted.
         public let income: Int, outflow: Int
         public let saved: Double
+        /// D-founder-24: the out side split by group (the month chart's stacked bar).
+        public var bills: Double = 0, everyday: Double = 0
         /// Anything imported in this cycle, either side. A cycle with none is unknown, not a loss.
         public let hasData: Bool
         public var id: Int { offset }
@@ -149,13 +151,17 @@ public enum HistoryCharts {
         for offset in stride(from: History.cyclesShown - 1, through: 0, by: -1) {
             let bounds = CycleBounds.offset(offset, rule: rule, today: today)
             let t = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds, budget: b, categoryKeys: db.categoryKeys)
-            let fixedOut = b.chartsIncludeFixed ? 0 : b.fixed
-            let saved = ((t.income - fixedOut - t.spent - b.investGoal) * 100 + 0.5).rounded(.down) / 100
+            let fixedOut = 0.0   // ledger (D-founder-24): left over = in − out; the plan is never subtracted
+            let saved = ((t.income - fixedOut - t.spent) * 100 + 0.5).rounded(.down) / 100
             let label = offset == 0 ? String(localized: "Current") : AskContext.periodLabel(bounds).components(separatedBy: "–")[0].trimmingCharacters(in: .whitespaces)
             columns.append(CycleColumn(offset: offset, label: label, spent: t.spent, income: jsRound(t.income),
                                        outflow: jsRound(t.spent + fixedOut), saved: saved,
                                        hasData: db.incomes.contains { $0.excluded != true && bounds.contains(iso: $0.date) }
                                            || db.transactions.contains { $0.excluded != true && bounds.contains(iso: $0.date) }))
+            var bills = 0.0, everyday = 0.0
+            for (k, v) in t.byCategory { if Categories.group(k, overrides: p.categoryGroups) == .bills { bills += v } else { everyday += v } }
+            columns[columns.count - 1].bills = (bills * 100).rounded() / 100
+            columns[columns.count - 1].everyday = (everyday * 100).rounded() / 100
             perCycle.append(t.byCategory)
         }
         // biggest categories across all four cycles; JS sort is stable, so ties keep category order

@@ -185,7 +185,7 @@ struct PantryForm: View {
                 Button("Add") {
                     let c = Calendar.current.dateComponents([.year, .month, .day], from: last)
                     onSave(emoji, name.trimmingCharacters(in: .whitespaces), max(0, OnboardingFlow.number(price)),
-                           Int(OnboardingFlow.number(freq)), CalendarDay(year: c.year!, month: c.month!, day: c.day!).iso)
+                           Typed.days(freq) ?? 14, CalendarDay(year: c.year!, month: c.month!, day: c.day!).iso)
                 }
                 .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
             }

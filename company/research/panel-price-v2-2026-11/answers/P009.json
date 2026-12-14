@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "I would not pay EUR 3.49 a month for this in the first month. I would at least install Free and try a payday with my own statements, since I already keep a fixed-costs list and want to see if the number matches it, but I pay for almost nothing recurring and I delete apps that nag for money.",
+  "objection": "It is a new company with no store reviews, and it wants to sit next to my bank accounts. I do not know who is behind it or what happens if they go under, and the paid bit is exactly the part I would not trust yet.",
+  "would_change_my_mind": "If the free import of my Sparkasse and DKB statements gave me a correct payday number in a few minutes with no account to create, and I could see it was right against my own list.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 1.99,
+  "price_expensive": 3.49,
+  "price_too_expensive": 4.99
+}

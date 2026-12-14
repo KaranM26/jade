@@ -32,7 +32,7 @@ public enum History {
         let b = Budget(profile: p).with(extra: db.extraBudget(for: bounds)).sharing(bounds)
         let t = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds, budget: b, categoryKeys: db.categoryKeys)
         return Summary(offset: offset, bounds: bounds, days: CycleDays.of(bounds, isCurrent: offset == 0, today: today),
-                       spent: t.spent, budget: b.viewBudget, income: t.income)
+                       spent: t.spent, budget: t.income, income: t.income)   // D-founder-28: compared with what came in
     }
 
     /// Every row in the cycle's window, newest first — excluded rows included,

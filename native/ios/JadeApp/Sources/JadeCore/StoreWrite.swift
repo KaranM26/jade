@@ -80,7 +80,10 @@ extension JadeDB {
     /// fields with the new row's fields while keeping the existing `id` and
     /// `created_at`; a row with no match, or no `account_uid` at all, is
     /// appended with a fresh `id`/`created_at`.
-    public func upserting(bankConnections rows: [BankConnection], userID: String?,
+    /// `renewing`: the old consent session a Reconnect replaces. A returned account that matches no
+    /// `account_uid` then takes over that session's row for the same bank and masked IBAN, so the
+    /// id (and every transaction linked to it) stays and no second row appears (Security, 2026-11-24).
+    public func upserting(bankConnections rows: [BankConnection], userID: String?, renewing: String? = nil,
                           now: Date = Date()) throws -> JadeDB {
         let createdAt = Self.isoNow(now)
         let edited = try StoreWrite.apply(to: plaintext) { object in
@@ -89,8 +92,15 @@ extension JadeDB {
                 var dict = try Self.asDict(row)
                 if let userID { dict["user_id"] = userID }
                 let accountUID = dict["account_uid"] as? String
-                if let accountUID,
-                   let index = table.firstIndex(where: { ($0["account_uid"] as? String) == accountUID }) {
+                let renewed = renewing.flatMap { old -> Int? in
+                    let same = { (r: [String: Any], k: String) in (r[k] as? String ?? "") == (dict[k] as? String ?? "") }
+                    let mine = table.indices.filter { (table[$0]["session_id"] as? String) == old && same(table[$0], "bank_name") }
+                    if let iban = dict["iban_masked"] as? String, !iban.isEmpty { return mine.first { same(table[$0], "iban_masked") } }
+                    // a card or other IBAN-less account: name, currency and type, and only when exactly one row fits (Security, 2026-11-24)
+                    let fit = mine.filter { (table[$0]["iban_masked"] as? String ?? "").isEmpty && same(table[$0], "account_name") && same(table[$0], "currency") && same(table[$0], "account_type") }
+                    return fit.count == 1 ? fit[0] : nil
+                }
+                if let index = accountUID.flatMap({ uid in table.firstIndex(where: { ($0["account_uid"] as? String) == uid }) }) ?? renewed {
                     let existingID = table[index]["id"]
                     let existingCreatedAt = table[index]["created_at"]
                     for (key, value) in dict { table[index][key] = value }

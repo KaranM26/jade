@@ -43,6 +43,8 @@ struct ReceiptScanSheet: View {
     @State private var savedISO = ""
     @State private var items: [ReceiptItems.Item] = []
     @State private var ticked = Set<Int>()
+    /// D-legal-5: Allow / Not now before the receipt's text leaves the phone.
+    @StateObject private var consent = ConsentAsker()
     @State private var tracked = Set<String>()
     // Flow 12
     @State private var lines: [ReceiptLines.Line] = []
@@ -72,6 +74,7 @@ struct ReceiptScanSheet: View {
             }
         }
         .background(Jade.bg)
+        .aiConsent(consent)
         // the expense is saved by then: leave through Done, which reloads the screens behind
         .interactiveDismissDisabled({ if case .shop = phase { true } else { false } }())
         .navigationTitle("Scan a receipt")
@@ -161,7 +164,7 @@ struct ReceiptScanSheet: View {
                     Picker(selection: Binding(get: { category }, set: { v in
                         if v == NewCategorySheet.tag { creatingCategory = true } else { category = v }
                     })) {
-                        ForEach(db?.categoryKeys ?? Categories.builtIn, id: \.self) { Text(Categories.label($0)).tag($0) }
+                        ForEach(db?.pickerKeys ?? Categories.builtIn, id: \.self) { Text(Categories.label($0)).tag($0) }
                         Text("＋ New category…").tag(NewCategorySheet.tag)
                     } label: { lines.isEmpty ? Text("Category") : Text("Main category") }
                     .sheet(isPresented: $creatingCategory) {
@@ -211,7 +214,7 @@ struct ReceiptScanSheet: View {
                             Text(l.name).font(.jade(size: 14)).foregroundStyle(Jade.ink).lineLimit(2)
                             Spacer(minLength: 4)
                             Menu {
-                                ForEach(db?.categoryKeys ?? Categories.builtIn, id: \.self) { k in
+                                ForEach(db?.pickerKeys ?? Categories.builtIn, id: \.self) { k in
                                     Button { move(i, in: plan, to: k) } label: {
                                         if k == g.category { Label(Categories.label(k), systemImage: "checkmark") } else { Text(Categories.label(k)) }
                                     }
@@ -249,12 +252,13 @@ struct ReceiptScanSheet: View {
     /// The one call, on the user's tap, only when the phone read no lines. A failure leaves the form as it was.
     private func readWithServer() async {
         guard let bank else { return }
+        guard await consent.ensure(.rcpt) else { serverNote = AiConsent.Path.rcpt.notNow; return }   // S3
         serverReading = true; defer { serverReading = false }
         let fresh = (try? DeviceStore.load()) ?? db
         let holder = fresh?.profileValues(["display_name"])["display_name"].flatMap { if case .string(let s) = $0 { s } else { nil } } ?? ""
         do {
             let found = try await ReceiptItems.fetch(raw: raw, holder: holder, currency: fresh?.profile?.currency,
-                                                     categories: fresh?.categoryKeys ?? Categories.builtIn, client: bank.client, db: fresh)
+                                                     categories: fresh?.pickerKeys ?? Categories.builtIn, client: bank.client, db: fresh)
             let got = found.filter { $0.price > 0 }.map { ReceiptLines.Line(name: $0.name, amount: $0.price, category: $0.category) }
             if got.isEmpty { serverNote = String(localized: "No lines could be picked out of this receipt. You can still save it as one purchase."); return }
             lines = got; serverNote = nil
@@ -336,12 +340,13 @@ struct ReceiptScanSheet: View {
     /// The one call, on the user's tap. A failure never touches the saved expense.
     private func findItems() async {
         guard let bank else { onSaved(); return }
+        guard await consent.ensure(.rcpt) else { phase = .shop(.note(AiConsent.Path.rcpt.notNow)); return }   // S3
         phase = .shop(.finding)
         let fresh = (try? DeviceStore.load()) ?? db
         let holder = fresh?.profileValues(["display_name"])["display_name"].flatMap { if case .string(let s) = $0 { s } else { nil } } ?? ""
         do {
             let found = try await ReceiptItems.fetch(raw: raw, holder: holder, currency: fresh?.profile?.currency,
-                                                     categories: fresh?.categoryKeys ?? Categories.builtIn, client: bank.client, db: fresh)
+                                                     categories: fresh?.pickerKeys ?? Categories.builtIn, client: bank.client, db: fresh)
             guard !found.isEmpty else { phase = .shop(.note(String(localized: "No items could be picked out of this receipt. The expense is saved."))); return }
             tracked = Set((fresh?.pantry ?? []).map { $0.name.lowercased().trimmingCharacters(in: .whitespaces) })
             items = found
@@ -389,7 +394,7 @@ struct ReceiptScanSheet: View {
                 // Flow 12: the lines, read on the phone; the on-device model files the ones the till does not name
                 serverNote = nil
                 let parsed = ReceiptLines.parse(text).lines
-                lines = parsed.isEmpty ? [] : await ReceiptLines.filing(parsed, keys: Self.modelKeys(db?.categoryKeys ?? Categories.builtIn), with: OnDeviceReceiptCategoriser())
+                lines = parsed.isEmpty ? [] : await ReceiptLines.filing(parsed, keys: Self.modelKeys(db?.pickerKeys ?? Categories.builtIn), with: OnDeviceReceiptCategoriser())
                 phase = .form
             } catch {
                 phase = .failed(String(localized: "Could not read this (\(error.localizedDescription)). Try a clearer photo, or add the expense by hand."))

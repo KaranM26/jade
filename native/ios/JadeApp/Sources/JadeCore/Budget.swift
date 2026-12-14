@@ -27,6 +27,9 @@ public struct Budget: Sendable, Equatable {
     /// The figure the UI compares against. When fixed costs are blended INTO the
     /// cycle totals they must not also be subtracted from the budget, or they are
     /// counted twice and the hero reads low by exactly the rent.
+    /// D-founder-24 (2026-12-14): the Overview hero and charts no longer read this (they are the Ledger). It still feeds
+    /// pace, insights, nudges, Plan, Recap and Treat: OPEN — those must compare EVERYDAY spending against
+    /// (income − usual bills − savings goal); see the overnight PROGRESS.md "Left for Design + Engineering".
     public var viewBudget: Double { chartsIncludeFixed ? (income - investGoal) * share + extra : ccBudget }
 
     public init(profile: Profile) {

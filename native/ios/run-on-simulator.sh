@@ -9,7 +9,7 @@
 set -euo pipefail
 
 HERE="${0:A:h}"
-BUNDLE="app.finly.mobile.preview"
+BUNDLE="app.jade.mobile"
 SIM_NAME="${JADE_SIM:-iPhone 17 Pro}"
 DD="${TMPDIR:-/tmp}/jade-sim-build"   # outside ~/Documents: codesign rejects Finder metadata there
 

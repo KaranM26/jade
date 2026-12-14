@@ -1,0 +1,13 @@
+{
+  "id": "P024",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "I'd install the free version and try importing a statement, because the no-tracking promise is what I like. Paying EUR 3.49 a month for bank connection and more AI questions is not something I'd do in the first month on my income, so the price is what decides it.",
+  "objection": "It's a new company with no reviews, and I'd be giving a bank connection to an app I've never heard of before I know it's safe, even if the data stays on the phone.",
+  "would_change_my_mind": "Using the free version for a few pay cycles and seeing that the payday number is accurate against my real statements.",
+  "price_too_cheap": 1,
+  "price_cheap": 2,
+  "price_expensive": 5,
+  "price_too_expensive": 8
+}

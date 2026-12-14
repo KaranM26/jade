@@ -44,23 +44,25 @@ struct RecapTests {
         history.sort { $0.start < $1.start }
         #expect(closed == s.expect.closed)
         #expect(history.count == s.expect.history.count)
+        // D-founder-28 (2026-12-14): a record is the month statement now (in vs out), so verdict, budget, the streak and
+        // the verdict/streak/mood cards are native's own (LedgerSecondaryTests.recapIsTheMonthStatement). What closes,
+        // when, the top categories, the pending recap and the shape cards still match the web.
         for (a, b) in zip(history, s.expect.history) {
-            #expect(a.start == b.start && a.end == b.end && a.verdict == b.verdict)
-            #expect(abs(a.budget - b.budget) < 1e-9 && abs(a.actual - b.actual) < 1e-9, "\(a.actual) vs \(b.actual)")
+            #expect(a.start == b.start && a.end == b.end)
             #expect(a.top.map(\.category) == b.top.map(\.category))
             #expect(zip(a.top, b.top).allSatisfy { abs($0.amount - $1.amount) < 1e-9 })
         }
-        let st = Recap.streak(history)
-        #expect([st.current, st.best, st.total] == [s.expect.streak["current"], s.expect.streak["best"], s.expect.streak["total"]])
         let p = Recap.pending(history, seen: s.seen)
         #expect(p?.start == s.expect.pending)
-        let cards = p.map { Recap.cards(for: $0, history: history, transactions: txs, currency: "€") } ?? []
-        #expect(cards.count == s.expect.cards.count)
-        for (a, b) in zip(cards, s.expect.cards) {
-            #expect(a.label == b.label && a.big == b.big && a.tone.rawValue == b.tone && a.sub == b.sub)
+        let all = p.map { Recap.cards(for: $0, history: history, transactions: txs, currency: "€") } ?? []
+        let cards = all.filter { $0.kind == .shape }
+        let shapeLabel = String(localized: "Where it went")
+        for (a, b) in zip(cards, s.expect.cards.filter { NativeWording.recap($0.label) == shapeLabel }) {
+            #expect(a.label == NativeWording.recap(b.label) && a.big == b.big && a.tone.rawValue == b.tone
+                    && a.sub == NativeWording.recapSub(b.sub, line: b.line), "\(a.label) \(a.sub)")
             // native fix: the web pads a short top list with "—"
             if b.line.contains("—") && b.line.hasPrefix("Your three") { #expect(a.line == "Your biggest was Shopping.") }
-            else { #expect(a.line == b.line) }
+            else { #expect(a.line == NativeWording.recap(b.line)) }
         }
     }
 
@@ -72,7 +74,9 @@ struct RecapTests {
         let b = Budget(profile: p)
         let txs = (1...5).map { Self.tx("t\($0)", "2026-09-2\($0)", "Zara", 90, "shopping") }
         let r = try #require(Recap.close(Self.bounds("2026-09-15", "2026-10-14"), transactions: txs, income: [], budget: b, categoryKeys: Categories.builtIn, now: Date()))
-        #expect(r.budget == 1000 && r.actual == 1050 && r.verdict == "over")
+        // D-founder-24 (2026-12-14): no synthetic fixed block in any total; the rent is a plan, not a payment
+        // D-founder-28: the statement is what came in (nothing, here) against what went out
+        #expect(r.budget == 0 && r.actual == 450 && r.verdict == "over" && r.moneyIn == 0)
         #expect(r.top.map(\.category) == ["shopping"])
     }
 
@@ -83,10 +87,10 @@ struct RecapTests {
         for (i, m) in ["07", "08", "09"].enumerated() {
             for d in 16...20 { rows.append(#"{"id":"\#(m)\#(d)","date":"2026-\#(m)-\#(d)","merchant":"BILLA","amount":\#(20 + i * 30),"category":"groceries"}"#) }
         }
-        let db = try JadeDB(plaintext: Data(#"{"profiles":[{"id":"p","income":300,"invest_goal":0,"cycle_day":15,"currency":"EUR"}],"transactions":[\#(rows.joined(separator: ","))],"incomes":[],"cycle_history":[]}"#.utf8))
+        let db = try JadeDB(plaintext: Data(#"{"profiles":[{"id":"p","income":300,"invest_goal":0,"cycle_day":15,"currency":"EUR"}],"transactions":[\#(rows.joined(separator: ","))],"incomes":[{"id":"i7","date":"2026-07-15","amount":300},{"id":"i8","date":"2026-08-15","amount":300},{"id":"i9","date":"2026-09-15","amount":300}],"cycle_history":[]}"#.utf8))
         let once = try db.closingPastCycles(today: today)
         #expect(once.cycleHistory.map(\.start) == ["2026-07-15", "2026-08-15", "2026-09-15"])
-        #expect(once.cycleHistory.map(\.verdict) == ["under", "under", "over"])   // 100, 250, 400 against 300
+        #expect(once.cycleHistory.map(\.verdict) == ["under", "under", "over"])   // 100, 250, 400 out against 300 in
         #expect(Recap.pending(once.cycleHistory, seen: nil)?.start == "2026-09-15")
         #expect(Recap.pending(once.cycleHistory, seen: "2026-09-15") == nil)
         #expect(try once.closingPastCycles(today: today).plaintext == once.plaintext)
@@ -112,7 +116,7 @@ struct RecapTests {
 
     @Test("harvest: the web's coins (one per €50, 1…5) and only when there is something to bank")
     func harvest() {
-        #expect(Recap.harvest(for: Self.rec(budget: 1000, actual: 990), currency: "€") == .init(coins: 1, line: "€10 under budget. Your tree banked it."))
+        #expect(Recap.harvest(for: Self.rec(budget: 1000, actual: 990), currency: "€") == .init(coins: 1, line: "€10 under budget."))
         #expect(Recap.harvest(for: Self.rec(budget: 1000, actual: 900), currency: "€")?.coins == 2)   // ceil(100/50)
         #expect(Recap.harvest(for: Self.rec(budget: 1000, actual: 899), currency: "€")?.coins == 3)   // ceil(101/50)
         #expect(Recap.harvest(for: Self.rec(budget: 1485, actual: 185.99), currency: "€")?.coins == 5)

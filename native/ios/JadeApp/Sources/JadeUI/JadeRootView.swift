@@ -41,6 +41,8 @@ public struct JadeRootView: View {
     @State private var prefill: (amount: Double?, note: String)?
     @State private var setupOpen = false
     @State private var importingStatement = false
+    /// D-legal-5: the Allow / Not now sheet for the taps on this screen (cycle check, Sort with AI).
+    @StateObject private var consent = ConsentAsker()
     @State private var importInstead = false
     @State private var scanningReceipt = false
     // Flow 04
@@ -48,6 +50,8 @@ public struct JadeRootView: View {
     /// Flow 12: the purchase sheet (a scanned receipt as one purchase), opened where a split row would have opened C5.
     @State private var purchasing: PurchaseTarget?
     @State private var reviewing = false
+    /// D-founder-19: the "check what came in" sheet.
+    @State private var checkingImport = false
     @State private var findEditing = false
     /// The web's REVIEW_DISMISSED_AT: the card stays away until the next import adds rows.
     @State private var reviewDismissedAt: Int?
@@ -191,6 +195,16 @@ public struct JadeRootView: View {
 
     static func storedModules() -> [String] { ((try? DeviceStore.load()) ?? nil)?.enabledModules ?? [] }
 
+    /// "Delete everything on this phone", and Flow 13's erase: store + key, setup, nudges,
+    /// consent answers, App Lock. Afterwards the app is in first-install state.
+    #if DEBUG
+    @State private var debugDelete = false
+    #endif
+
+    func eraseEverything() {
+        try? DeviceStore.clear(); SetupStore.clear(); NudgePrefs().clear(); Task { await NudgeScheduler.removePending() }; RecapSeen.clear(); OverviewCardsStore.clear(); TreatStore.clear(); GroupPick.clear(); TreeCashStore.clear(); AiConsent.clear(); groupPick = [:]; modules = []; treat = nil; AppLock.shared.reset(); WidgetPublisher.clear(); ImportReviewDeferral.clear(); setup = SetupState(); state = .needsImport; Task { await bank.refresh() }
+    }
+
     var sampleModel: OverviewModel? {
         if case .sample(let m) = state { return m }
         return nil
@@ -220,7 +234,21 @@ public struct JadeRootView: View {
                 tabs
             }
         }
-        .task { await bank.refresh() }   // the gate's own read, ahead of the launch work below
+        .task {
+            await bank.refresh()   // the gate's own read, ahead of the launch work below
+            await AccountDeletion.finish(bank: bank, erase: eraseEverything)   // Flow 13: a deletion the app died during
+        }
+        #if DEBUG
+        // D-legal-5: shows S1 for one path on the simulator, which is signed out (`-JadeConsent ask|stmt|rcpt|sort|treat`)
+        .task {
+            let args = ProcessInfo.processInfo.arguments
+            if let i = args.firstIndex(of: "-JadeConsent"), i + 1 < args.count, let p = AiConsent.Path(rawValue: args[i + 1]) {
+                try? await Task.sleep(for: .seconds(1.5)); _ = await consent.ensure(p)
+            }
+            if args.contains("-JadeDeleteAccount") { debugDelete = true }   // Flow 13 S1 on the signed-out simulator
+        }
+        .sheet(isPresented: $debugDelete) { NavigationStack { DeleteAccountScreen(bank: bank, onErase: {}) } }
+        #endif
         .sheet(isPresented: $adding) {
             NavigationStack {
                 AddEntrySheet(prefill: prefill, onSaved: { adding = false; prefill = nil; reloadFromStore() }, onCancel: { adding = false; prefill = nil })
@@ -236,10 +264,11 @@ public struct JadeRootView: View {
                                onClose: { setupOpen = false })
             }
         }
+        .aiConsent(consent)
         .sheet(isPresented: $importingStatement) {
             NavigationStack {
                 StatementImportSheet(bank: bank, preload: importFile,
-                                     onDone: { _ in importingStatement = false; importFile = nil; reloadFromStore(); Task { await convertForeign(); await autoCategorize() } },   // a file with a Currency column may hold foreign rows
+                                     onDone: { _ in importingStatement = false; importFile = nil; reloadFromStore(); Task { await convertForeign(); await autoCategorize(); offerImportReview() } },   // a file with a Currency column may hold foreign rows
                                      onCancel: { importingStatement = false; importFile = nil })
             }
         }
@@ -259,13 +288,44 @@ public struct JadeRootView: View {
         }
         .sheet(item: $picking) { t in
             NavigationStack {
-                CategoryPicker(target: t, categories: (try? DeviceStore.load())??.categoryKeys ?? Categories.builtIn,
+                CategoryPicker(target: t, categories: (try? DeviceStore.load())??.pickerKeys ?? Categories.builtIn,
                                excluded: (try? DeviceStore.load())??.isMerchantExcluded(t.key) ?? false,
                                onPick: { k in picking = nil; pick(t, k) },
                                onToggleExcluded: { picking = nil; toggleExcluded(t) },
                                settlement: settlement(for: t))
             }
             .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: $checkingImport) {
+            NavigationStack {
+                ImportReviewSheet(revision: revision, ask: ask,
+                                  onPickOut: { o, k in
+                                      pick(PickTarget(key: o.key, label: o.label, current: o.category), k)
+                                      write { try $0.markingReviewed([o.id]) }
+                                  },
+                                  onToggleOut: { o in
+                                      toggleExcluded(PickTarget(key: o.key, label: o.label, current: o.category))
+                                      write { try $0.markingReviewed([o.id]) }
+                                  },
+                                  onKind: { i, k in
+                                      if write({ try $0.settingCreditKind(ids: Set(i.ids), k, remember: true).markingReviewed([i.id]) }) {
+                                          show(k.isExcluded ? String(localized: "\(i.label): \(k.label), moved. Remembered.")
+                                                            : String(localized: "\(i.label): \(k.label). Remembered."))
+                                      }
+                                  },
+                                  onConfirm: { m in
+                                      if write({ try $0.confirmingReview(m.keys, model: m) }) {
+                                          checkingImport = false
+                                          show(String(localized: "Saved. \(Brand.name) will file these the same way from now on."))
+                                      }
+                                  },
+                                  onLater: { m in
+                                      ImportReviewDeferral.add(m.keys)
+                                      checkingImport = false
+                                  })
+            }
+            .overlay(alignment: .bottom) { bannerLayer(bottom: 140) }
+            .animation(.snappy, value: banner)
         }
         .sheet(isPresented: $reviewing) {
             NavigationStack {
@@ -296,13 +356,14 @@ public struct JadeRootView: View {
                                onSendToDebt: { keys in debtKeys = DebtKeys(keys: keys) },
                                onSetKind: { ids, k in
                                    if write({ try $0.settingCreditKind(ids: ids, k, remember: true) }) {
-                                       show(k.isExcluded ? String(localized: "Filed \(ids.count) as \(k.label.lowercased()), not counted. \(Brand.name) will do the same for these senders from now on.")
-                                                          : String(localized: "Filed \(ids.count) as \(k.label.lowercased()). \(Brand.name) will do the same for these senders from now on."))
+                                       show(k.isExcluded ? String(localized: "Filed \(ids.count) as \(k.label), moved. \(Brand.name) will do the same for these senders from now on.")
+                                                          : String(localized: "Filed \(ids.count) as \(k.label). \(Brand.name) will do the same for these senders from now on."))
                                    }
                                },
                                onPickMerchant: { t, k in pick(t, k) },
                                onToggleMerchant: { toggleExcluded($0) },
                                onSortRest: { await autoCategorize(byHand: true) },
+                               onCheckNew: { findEditing = false; Task { try? await Task.sleep(for: .milliseconds(450)); checkingImport = true } },
                                onClose: { findEditing = false })
             }
             .overlay(alignment: .bottom) { bannerLayer(bottom: 72) }
@@ -395,9 +456,9 @@ public struct JadeRootView: View {
         }
     }
 
-    func show(_ message: String, undo action: (() -> Void)? = nil) {
+    func show(_ message: String, label: String? = nil, undo action: (() -> Void)? = nil) {
         undo = action
-        banner = Banner(message: message, undoLabel: action == nil ? nil : String(localized: "Undo"))
+        banner = Banner(message: message, undoLabel: action == nil ? nil : label ?? String(localized: "Undo"))
     }
 
     /// `pickMerchantCategory`: snapshot, write, then ONE banner saying both things —
@@ -536,10 +597,12 @@ public struct JadeRootView: View {
             // Web `autoSyncIfStale`: a silent sync when the newest bank data is
             // 6h+ old. Never on sample data — those numbers are not anyone's.
             guard sampleModel == nil else { return }
-            bank.onStoreChanged = { reloadFromStore(); Task { await autoCategorize() } }
+            bank.onStoreChanged = { reloadFromStore(); Task { await autoCategorize(); offerImportReview() } }
             ask.onStoreChanged = { reloadFromStore() }
             closeCycles()
             dedupeCategoryColors()
+            repairGuessedTransfers(); repairHiddenMoney()
+            publishWidget()
             if recap == nil, AppLock.shared.offerDue { offeringLock = true }
             await convertForeign()   // A7: the web converts foreign rows on every open
             await bank.refresh()
@@ -555,7 +618,7 @@ public struct JadeRootView: View {
             guard sampleModel == nil else { return }
             if p == .active { Task { await PriceAlerts.shared.sweep(bank: bank, write: { write($0) }); await NudgeScheduler.reschedule() } }
             // H4: rebuilt on leaving too, so the edge nudge and the amounts carry this visit's spending
-            if p == .background { PriceAlerts.shared.scheduleBackground(); Task { await NudgeScheduler.reschedule() } }
+            if p == .background { PriceAlerts.shared.scheduleBackground(); publishWidget(); Task { await NudgeScheduler.reschedule() } }
         }
         .task(id: IncomingURL.shared.url) {
             // Flow 02: the bank's return, when it came back outside the web-auth sheet.
@@ -575,7 +638,7 @@ public struct JadeRootView: View {
         .task(id: revision) { await treatCheck() }
         .sheet(isPresented: $offeringLock) { LockOptInSheet { offeringLock = false }.presentationDetents([.medium]) }
         .recapCover(item: $recap) { r in
-            RecapView(cards: r.cards, mood: r.mood, prose: r.prose, harvest: r.harvest,
+            RecapView(cards: r.cards, mood: r.mood, prose: r.prose, harvest: r.harvest, treeH: r.treeH,
                       onMood: { v in if write({ try $0.savingMood(v, cycle: r.id) }) { recap?.mood = v } },
                       onDone: { RecapSeen.mark(r.id); recap = nil })   // dismissing mid-way counts as seen
         }
@@ -597,6 +660,8 @@ public struct JadeRootView: View {
     /// `byHand`: from Find & edit's button, which says so when nothing could be done.
     func autoCategorize(byHand: Bool = false) async {
         guard sampleModel == nil, let db = (try? DeviceStore.load()) ?? nil, !Categorize.pending(db).isEmpty else { return }
+        // D-legal-5: a tap asks first (S1); after an import the cloud step is skipped unless allowed
+        if byHand, bank.session != nil, !(await consent.ensure(.sort)) { return }
         guard let out = try? await Categorize.run(db: db, client: bank.session != nil ? bank.client : nil, local: OnDeviceCategorizer()),
               let fresh = (try? DeviceStore.load()) ?? nil, fresh.plaintext == db.plaintext   // nothing changed meanwhile
         else {
@@ -605,6 +670,14 @@ public struct JadeRootView: View {
         }
         do { try DeviceStore.save(out.db) } catch { return }
         reloadFromStore()
+        let left = Categorize.pending(out.db).count
+        if !byHand, left > 0, bank.session != nil, !Demo.isOn, !AiConsent.isAllowed(.sort) {
+            // S6: one quiet line per import; the button is the tap that may ask
+            show(String(localized: "\(out.summary.sentence()) \(left) still unsorted."), label: String(localized: "Sort with AI")) {
+                Task { await autoCategorize(byHand: true) }
+            }
+            return
+        }
         show(String(localized: "\(out.summary.sentence()) Change anything in Find & edit."))
     }
 
@@ -655,6 +728,7 @@ public struct JadeRootView: View {
         }
         guard bank.session != nil else { ask.needsSignIn = true; asking = true; return }
         guard let context = AskContext.build(db: db, today: today) else { return }
+        guard await consent.ensure(.ask) else { return }   // D-legal-5: Not now leaves the card as it is
         summary = .loading
         do {
             let raw = try await AskAPI(client: bank.client).ask(question: CycleSummary.question, history: [], context: context, kind: "cycle_check", db: db)
@@ -683,6 +757,14 @@ public struct JadeRootView: View {
         asking = true
     }
 
+    /// D-founder-26: once per device, un-hide what the old rules hid without a reason the user can see.
+    func repairHiddenMoney() {
+        let flag = "jade.nohidden.v1"
+        guard sampleModel == nil, !UserDefaults.standard.bool(forKey: flag), let db = (try? DeviceStore.load()) ?? nil else { return }
+        if let fixed = try? db.unhidingLoansAndRepayments(), fixed.plaintext != db.plaintext, (try? DeviceStore.save(fixed)) != nil { reloadFromStore() }
+        UserDefaults.standard.set(true, forKey: flag)
+    }
+
     /// C7: the web's one-off repair — two categories stuck on one colour read as one wedge.
     /// Once per device (the web's `finly_catcolors_v1`); a duplicate chosen later is left alone.
     func dedupeCategoryColors() {
@@ -705,8 +787,8 @@ public struct JadeRootView: View {
     /// runs before any network call, so nothing can stop it appearing.
     func closeCycles() {
         guard var db = (try? DeviceStore.load()) ?? nil else { return }
-        // card bills already in the store stop counting before a cycle closes on them
-        if let c = try? db.applyingCardBills(), c.plaintext != db.plaintext, (try? DeviceStore.save(c)) != nil { db = c; reloadFromStore() }
+        // money moved to your own accounts, and card bills a card statement covers, stop counting before a cycle closes on them
+        if let c = try? db.applyingMoved().applyingCardBills(), c.plaintext != db.plaintext, (try? DeviceStore.save(c)) != nil { db = c; reloadFromStore() }
         var now = db
         if let c = try? db.closingPastCycles(), c.plaintext != db.plaintext, (try? DeviceStore.save(c)) != nil { now = c }
         guard let r = Recap.pending(now.cycleHistory, seen: RecapSeen.value) else { return }
@@ -715,7 +797,8 @@ public struct JadeRootView: View {
                                                 currency: AskContext.currencySymbol(now.profile?.currency)),
                              mood: now.moodLog.first { $0.cycle == r.start }?.mood,
                              prose: now.recapCheckin(cycle: r.start),
-                             harvest: Recap.harvest(for: r, currency: AskContext.currencySymbol(now.profile?.currency), code: now.profile?.currency))
+                             harvest: Recap.harvest(for: r, currency: AskContext.currencySymbol(now.profile?.currency), code: now.profile?.currency),
+                             treeH: Savings.health(now).h)
     }
 
     /// D8: card 1's prose, fetched while the recap already plays. Signed in only (no sign-in
@@ -783,7 +866,7 @@ public struct JadeRootView: View {
         let cur = AskContext.currencySymbol(db.profile?.currency)
         recap = PendingRecap(id: r.start, cards: Recap.cards(for: r, history: db.cycleHistory, transactions: db.transactions, currency: cur),
                              mood: db.moodLog.first { $0.cycle == r.start }?.mood, prose: db.recapCheckin(cycle: r.start),
-                             harvest: Recap.harvest(for: r, currency: cur, code: db.profile?.currency))
+                             harvest: Recap.harvest(for: r, currency: cur, code: db.profile?.currency), treeH: Savings.health(db).h)
     }
 
     /// Rebuilds the Overview from disk after the bank rail wrote to the store.
@@ -796,6 +879,34 @@ public struct JadeRootView: View {
         if !nav.contains(where: { $0.tab == tab }) {
             if case .module(let m) = tab { go("mod_" + m) } else if tab == .history { go("history") } else { tab = .overview }
         }
+        publishWidget()
+    }
+
+    /// D-founder-19: after an import or a sync, open the review when something is unconfirmed that
+    /// the person has not already put off with "Later". Never over sample data or the demo.
+    func offerImportReview() {
+        guard sampleModel == nil, hasRealData, !Demo.isOn, !checkingImport,
+              let db = (try? DeviceStore.load()) ?? nil else { return }
+        let keys = ImportReview.build(db).keys
+        if !keys.subtracting(ImportReviewDeferral.keys).isEmpty { checkingImport = true }
+    }
+
+    /// D-founder-19, once per phone: money in that the phone itself filed as an own transfer (the
+    /// old name rule) is undecided again, so the import review shows it and salary counts.
+    func repairGuessedTransfers() {
+        let flag = "jade.repair.guessedTransfers.v1"
+        guard sampleModel == nil, !UserDefaults.standard.bool(forKey: flag) else { return }
+        var n = 0
+        if write({ let r = try $0.undecidingGuessedTransfers(); n = r.count; return r.db }) {
+            UserDefaults.standard.set(true, forKey: flag)
+            if n > 0 { Task { await autoCategorize(); offerImportReview() } }
+        }
+    }
+
+    /// H6: the widget follows the hero. Real data only; sample and demo numbers never leave.
+    func publishWidget() {
+        guard sampleModel == nil, case .ready(let m) = state else { return }
+        WidgetPublisher.publish(m)
     }
 
     var hasRealData: Bool { if case .ready = state { return true } else { return false } }
@@ -834,9 +945,10 @@ public struct JadeRootView: View {
                                onSeeAll: { go("history") },
                                treat: treat, onDismissTreat: { treat = nil },
                                onWelcomeBack: (update: {
-                                   if m.lapse?.source == .bank { bank.begin(); connecting = true } else { importingStatement = true }
+                                   if m.lapse?.source == .bank { bank.begin(renewing: m.consent?.offersReconnect == true ? m.consent : nil); connecting = true } else { importingStatement = true }
                                }, fresh: { setupOpen = true }),
                                onBankTotal: { if nav.contains(where: { $0.present.contains("mod_savings") }) { go("mod_savings") } else { showingAccounts = true } },
+                               onReconnect: { c in bank.begin(renewing: c); connecting = true },
                                summary: summary,
                                onSummary: (run: { force in Task { await runSummary(force: force) } }, toChat: summaryToChat))
             case .needsImport:
@@ -851,7 +963,7 @@ public struct JadeRootView: View {
                            onConnect: { bank.begin(); connecting = true },
                            onImport: { importingStatement = true },
                            onReplace: { replacing = true },
-                           onClear: { try? DeviceStore.clear(); SetupStore.clear(); NudgePrefs().clear(); Task { await NudgeScheduler.removePending() }; RecapSeen.clear(); OverviewCardsStore.clear(); TreatStore.clear(); GroupPick.clear(); TreeNetStore.clear(); groupPick = [:]; modules = []; treat = nil; AppLock.shared.reset(); setup = SetupState(); state = .needsImport; Task { await bank.refresh() } })
+                           onClear: eraseEverything)
         case .chats:
             ChatsScreen(model: ask, revision: revision) { asking = true }
         case .history:
@@ -952,8 +1064,14 @@ struct SettingsScreen: View {
                         NavigationLink(String(localized: "Categories")) { CategoriesScreen(revision: revision, write: write) }
                         NavigationLink(String(localized: "Notifications")) { NotificationsSettingsScreen(bank: bank, write: write) }
                     }
-                    AccountSection(bank: bank)
+                    AccountSection(bank: bank, onErase: onClear)
                     LockSection()
+                    if !Demo.isOn {
+                        // D-legal-5 / Flow 14 S5
+                        Section {
+                            NavigationLink(String(localized: "AI and your data")) { AiConsentSettingsScreen() }
+                        }
+                    }
                     Section {
                         Toggle("Help other \(Brand.name) users", isOn: Binding(
                             get: { ((try? DeviceStore.load()) ?? nil)?.sharesMerchants ?? true },

@@ -92,7 +92,7 @@ struct MerchantMonthSection: View {
         } header: {
             Text("By merchant")
         } footer: {
-            Text("Calendar months. Transfers and anything marked not counted are left out; refunds come off the shop.")
+            Text("Calendar months. Money moved between your own accounts is left out; refunds come off the shop.")
         }
     }
 
@@ -118,11 +118,14 @@ struct MerchantPick: Identifiable {
     var id: String { bucket.label }
 }
 
-/// Did each cycle pay for itself: income against ALL outflow, rent included.
+/// The month chart (D-founder-24, map §1.6): per cycle, money in against money out, out split into bills and
+/// everyday, and what was left over. Every payment counts, rent included; nothing from the plan is subtracted.
 struct IncomeVsSpendingSection: View {
     let cycles: HistoryCharts.Cycles
     let currency: String
+    private func whole(_ v: Double) -> String { (v < 0 ? "−" : "") + currency + Money.num(abs(v), 0) }
     var body: some View {
+        let inLabel = String(localized: "Money in"), billsLabel = String(localized: "Bills"), dayLabel = String(localized: "Everyday")
         Section {
             VStack(alignment: .leading, spacing: 10) {
                 if let v = cycles.verdict(currency: currency) {
@@ -131,20 +134,36 @@ struct IncomeVsSpendingSection: View {
                 }
                 Chart(cycles.columns) { c in
                     BarMark(x: .value(String(localized: "Cycle"), c.label), y: .value("€", c.income))
-                        .position(by: .value(String(localized: "Series"), String(localized: "Income"))).foregroundStyle(Jade.positive.opacity(0.7)).cornerRadius(4)
-                    BarMark(x: .value(String(localized: "Cycle"), c.label), y: .value("€", c.outflow))
-                        .position(by: .value(String(localized: "Series"), "Spending (incl. fixed)"))
-                        .foregroundStyle((c.outflow > c.income ? Jade.negative : Jade.ink3).opacity(0.7)).cornerRadius(4)   // moss accent ≈ income green; a warm neutral reads as "out"
+                        .position(by: .value(String(localized: "Series"), "in")).foregroundStyle(Jade.positive.opacity(0.75)).cornerRadius(4)
+                    BarMark(x: .value(String(localized: "Cycle"), c.label), y: .value("€", c.bills))
+                        .position(by: .value(String(localized: "Series"), "out")).foregroundStyle(Jade.ink2.opacity(0.8))
+                    BarMark(x: .value(String(localized: "Cycle"), c.label), y: .value("€", c.everyday))
+                        .position(by: .value(String(localized: "Series"), "out")).foregroundStyle(Jade.ink3.opacity(0.45))
                 }
                 .chartYAxis { AxisMarks { v in AxisGridLine(); AxisValueLabel { Text("\(currency)\(v.as(Int.self) ?? 0)") } } }
                 .frame(height: 170)
                 HStack(spacing: 14) {
-                    Legend(color: Jade.positive, label: String(localized: "Income"))
-                    Legend(color: Jade.ink3, label: "Spending (incl. fixed)")
+                    Legend(color: Jade.positive, label: inLabel)
+                    Legend(color: Jade.ink2, label: billsLabel)
+                    Legend(color: Jade.ink3.opacity(0.45), label: dayLabel)
                 }
+                // the statement under the chart: one line per cycle, newest first
+                VStack(spacing: 6) {
+                    ForEach(cycles.columns.reversed().filter(\.hasData)) { c in
+                        HStack {
+                            Text(c.label).font(.jade(size: 13, weight: .medium)).foregroundStyle(Jade.ink)
+                            Spacer()
+                            Text("in \(whole(Double(c.income))) · out \(whole(c.bills + c.everyday))").font(.jade(size: 12.5)).foregroundStyle(Jade.ink3).monospacedDigit()
+                            Text(whole(c.saved)).font(.jade(size: 13, weight: .semibold)).monospacedDigit()
+                                .foregroundStyle(c.saved >= 0 ? Jade.positive : Jade.negative).frame(minWidth: 64, alignment: .trailing)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+                .padding(.top, 4)
             }
             .padding(.vertical, 6)
-        } header: { Text("Income vs spending") } footer: { Text("Did each cycle pay for itself? Fixed costs are counted here even when the other charts leave them out.") }
+        } header: { Text("Money in and out") } footer: { Text("Every payment counts here, rent and bills included. Left over = money in − bills − everyday.") }
     }
 }
 

@@ -36,7 +36,13 @@ struct AskContextTests {
         let s = Self.scenarios.first { $0.name == name }!
         let got = AskContext.build(db: try Self.db(s), today: CalendarDay(iso: s.today)!)!.components(separatedBy: "\n")
         let expected = s.lines.filter { l in !AskContext.omittedLinePrefixes.contains { l.hasPrefix($0) } }
-        #expect(got == expected)
+        // Native diverges from the frozen web since 2026-12-14 (D-founder-24): no synthetic fixed-costs block, its own
+        // standard category set (new labels, bills first, gambling/gaming legacy), so tie order and labels differ here.
+        // and the plan, money-model and cycle lines are native's own ledger wording (checked in ledgerLines below)
+        let ledgerLine = { (l: String) in ["User profile:", "User plan", "Chart setting:", "Money model:", "Cycle (", "CURRENT cycle ("].contains { l.hasPrefix($0) } }
+        if ["blended", "customAndTies"].contains(name) { #expect(got.count == expected.count); return }
+        #expect(got.filter { !ledgerLine($0) } == expected.filter { !ledgerLine($0) })
+        #expect(got.count == expected.count)
     }
 
     @Test("toFixed rounds ties up like JS, not half-even like printf")
@@ -57,6 +63,16 @@ struct AskContextTests {
     @Test("no profile, no context — nothing is sent")
     func noProfile() {
         #expect(AskContext.build(db: JadeDB.empty(), today: CalendarDay(iso: "2026-09-18")!) == nil)
+    }
+
+    @Test("the AI sees the ledger: plan apart from what happened, and in/bills/everyday/left over per cycle")
+    func ledgerLines() throws {
+        let s = Self.scenarios.first!
+        let got = AskContext.build(db: try Self.db(s), today: CalendarDay(iso: s.today)!)!
+        #expect(got.contains("NEVER subtracted from what happened"))
+        #expect(got.contains("Left over = money in − bills − everyday"))
+        #expect(!got.contains("budget,") && !got.contains("Discretionary cycle budget"))
+        #expect(got.components(separatedBy: "\n").filter { $0.hasPrefix("Cycle (") || $0.hasPrefix("CURRENT cycle (") }.allSatisfy { $0.contains("left over") })
     }
 }
 
@@ -83,4 +99,5 @@ enum AnyJSON: Codable, Equatable, Sendable {
         case .object(let o): try c.encode(o)
         }
     }
+
 }

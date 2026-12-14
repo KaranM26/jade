@@ -96,7 +96,7 @@ struct ImportPipelineTests {
     func customCategoriesAreSummed() throws {
         let db = try DeviceStore.decode(portableFile: try Self.portableFileBytes(),
                                         passphrase: Self.fixture.portable.passphrase).db
-        #expect(db.categoryKeys.count == Categories.builtIn.count + db.customCategories.count)
+        #expect(db.categoryKeys.count == Categories.counted.count + db.customCategories.count)
         for k in Categories.builtIn { #expect(db.categoryKeys.contains(k)) }
         // 'residence permit' left the built-in set on 2026-09-05 and comes back
         // here as what it always was: one person's custom category.
