@@ -16,7 +16,8 @@ public enum Payday {
     public static func rule(profile: Profile?, incomes: [IncomeEntry]) -> CycleRule {
         guard let p = profile else { return CycleRule(day: 1) }
         var r = rule(day: p.cycleDay, learn: p.paydayLearn != false, income: p.income, incomes: incomes)
-        r.firstFrom = p.firstCycleFrom.flatMap(CalendarDay.init(iso:))
+        // D-founder-31 (2026-12-14): the first cycle starts on the last pay day, not the day of setup.
+        // `first_cycle_from` is still written and kept, but no longer shortens the first cycle or cuts its pay.
         return r
     }
 

@@ -29,6 +29,8 @@ No Android work until Karan lifts the hold. Every iOS decision or change that An
 | 2026-12-14 | D-security-15 | **Shared merchant list:** `contributable` withholds only other, cash, household, bills, health, housing, debt_repayments, credit_card (utilities, phone_internet, insurance, fun, transport now shared). | `Crowd.swift`, `DebtsCrowdTests.sharedKeysMatchTheServer` |
 | 2026-12-14 | Karan (tree) | **Recap harvest from money moved to own accounts:** `CycleRecord.movedToSavings` (moved out, card bills excluded, minus moved back); coins per €50. | `Recap.swift` close + harvest |
 | 2026-12-14 | D-founder-29 | **Money back:** Refund and Paid back are one choice. The pickers use `CreditKind.choices` (Income, Money back, Own transfer, Loan); storage still writes refund for a known shop and repaid for anyone else, so names stay masked. The category is the shop's, else the payment the money was paid back for. | `Credits.swift` (label, choices, asChoice, category, settingCreditKind), `Categorize` sentence |
+| 2026-12-14 | B7 | **"Import again" on the stale banner** opens the statement importer (bank: Sync now), never Restore backup. | `OverviewScreen` StaleBanner, `JadeRootView` onImportAgain |
+| 2026-12-14 | D-founder-31 | **First cycle from the last pay day**, not setup day: `Payday.rule(profile:)` no longer sets `firstFrom`; the income-low insight skips the cycle containing `first_cycle_from`. | `Payday.swift`, `Insights.swift` |
 | 2026-12-13 | D-founder-19/20 | **Voice input for Ask** and the Ask-box keyboard-suggestion fix. | `JadeUI/VoiceInput.swift`, `AskSheet` |
 
 ## Pending for Android only after Karan decides on iOS

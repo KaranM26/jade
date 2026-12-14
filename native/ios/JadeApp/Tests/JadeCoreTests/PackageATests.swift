@@ -41,7 +41,7 @@ struct PackageATests {
         let today = CalendarDay(iso: "2026-11-22")!, bounds = CycleBounds.offset(0, rule: db.cycleRule, today: today)
         let b = Budget(profile: db.profile!).sharing(bounds)
         let t = Cycle.totals(transactions: [], income: [], bounds: bounds, budget: b, categoryKeys: db.categoryKeys)
-        #expect(bounds.share < 1)
+        #expect(bounds.share == 1 && bounds.start.iso == "2026-11-01")   // D-founder-31: the whole pay cycle
         #expect(t.spent == 0)   // D-founder-24: planned rent is never a payment, blended or not
         #expect(b.viewBudget - t.spent >= 0)
     }
