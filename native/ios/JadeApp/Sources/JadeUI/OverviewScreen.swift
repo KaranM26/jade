@@ -224,19 +224,39 @@ struct StatStrip: View {
     let cells: [StatCell]
     /// On the dark hero card (trial): light label and value, a faint divider.
     var onHero = false
+    @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(cells, id: \.self) { c in
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(c.label).font(.jade(size: 11)).foregroundStyle(onHero ? Jade.heroInk2 : Jade.ink3)
-                    Text(c.value).font(.jade(size: 14, weight: .semibold)).monospacedDigit()
-                        .foregroundStyle(c.tint ?? (onHero ? Jade.heroInk : Jade.ink))
+        Group {
+            // E7/M8: at the largest text sizes one cell per line, label left and amount right, so an amount never breaks
+            if typeSize.isAccessibilitySize {
+                VStack(spacing: 6) {
+                    ForEach(cells, id: \.self) { c in
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(c.label).font(.jade(size: 11)).foregroundStyle(onHero ? Jade.heroInk2 : Jade.ink3)
+                            Spacer(minLength: 8)
+                            value(c)
+                        }
+                    }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                HStack(spacing: 0) {
+                    ForEach(cells, id: \.self) { c in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(c.label).font(.jade(size: 11)).foregroundStyle(onHero ? Jade.heroInk2 : Jade.ink3)
+                            value(c)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
             }
         }
         .padding(.top, 10)
         .overlay(alignment: .top) { Rectangle().fill(onHero ? Jade.heroInk.opacity(0.18) : Jade.hairline).frame(height: 1) }
+    }
+    private func value(_ c: StatCell) -> some View {
+        Text(c.value).font(.jade(size: 14, weight: .semibold)).monospacedDigit()
+            .foregroundStyle(c.tint ?? (onHero ? Jade.heroInk : Jade.ink))
+            .lineLimit(1).minimumScaleFactor(0.6)
     }
 }
 

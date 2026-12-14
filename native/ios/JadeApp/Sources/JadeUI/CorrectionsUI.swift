@@ -38,7 +38,18 @@ struct PickTarget: Identifiable {
     let key: String, label: String, current: String
     /// The tapped row, when there is one: the purchase sheet's reconciliation line reads it.
     var txID: String? = nil
+    /// B5/B6: the tapped payment itself, when the sheet should offer "just this one" and Delete.
+    var tx: JadeCore.Transaction? = nil
     var id: String { key }
+}
+
+/// B5/B6: what the payment sheet can do to the one tapped row, beside the merchant-wide picks.
+struct PaymentActions {
+    let currency: String
+    let onPickOne: (String) -> Void
+    let onMoveOne: (Bool) -> Void
+    /// nil when this row may not be deleted (feeds a debt, counted once with a receipt).
+    let onDelete: (() -> Void)?
 }
 
 /// C5 — the inline category control, opened from the row where the mistake is noticed.
@@ -50,28 +61,55 @@ struct CategoryPicker: View {
     let onToggleExcluded: () -> Void
     /// Flow 12: this row is one purchase counted once (receipt <-> bank row), with the way back.
     var settlement: (line: String, onUnlink: () -> Void)? = nil
+    var payment: PaymentActions? = nil
     @State private var creating = false
+    /// B5/B6: false = every payment from this merchant (and future imports), true = only the tapped one.
+    @State private var justThis = false
+
+    private var one: Bool { payment != nil && target.tx != nil && justThis }
+    private var current: String { one ? target.tx!.category : target.current }
 
     var body: some View {
         List {
             Group {
+                if let tx = target.tx, let p = payment {
+                    Section {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(tx.merchant.split(whereSeparator: \.isWhitespace).joined(separator: " "))
+                                .font(.jade(size: 16, weight: .semibold)).foregroundStyle(Jade.ink).fixedSize(horizontal: false, vertical: true)
+                            Text(DayText.short(tx.date)).font(.jade(size: 13)).foregroundStyle(Jade.ink3)
+                            Text("\(tx.amount < 0 ? "+" : "−")\(p.currency)\(Money.num(abs(tx.amount), 2))")
+                                .font(.jade(size: 26, weight: .semibold).monospacedDigit())
+                                .foregroundStyle(tx.excluded == true ? Jade.ink3 : tx.amount < 0 ? Jade.positive : Jade.ink)
+                                .lineLimit(1).minimumScaleFactor(0.5)
+                        }
+                        .padding(.vertical, 4)
+                        .accessibilityElement(children: .combine)
+                        Picker("Change", selection: $justThis) {
+                            Text("All from here").tag(false)
+                            Text("Just this one").tag(true)
+                        }
+                        .pickerStyle(.segmented)
+                    }
+                }
                 Section {
                     ForEach(categories, id: \.self) { k in
-                        Button { onPick(k) } label: {
+                        Button { if one { payment!.onPickOne(k) } else { onPick(k) } } label: {
                             HStack {
                                 Text(Categories.label(k)).font(.jade(size: 16)).foregroundStyle(Jade.ink)
                                 Spacer()
-                                if k == target.current { Image(systemName: "checkmark").foregroundStyle(Jade.accent) }
+                                if k == current { Image(systemName: "checkmark").foregroundStyle(Jade.accent) }
                             }
                         }
-                        .accessibilityAddTraits(k == target.current ? .isSelected : [])
+                        .accessibilityAddTraits(k == current ? .isSelected : [])
                     }
                     // C7: a category that does not exist yet, made and picked in one move
                     Button { creating = true } label: {
                         Label("New category…", systemImage: "plus").font(.jade(size: 16)).foregroundStyle(Jade.accent)
                     }
                 } footer: {
-                    Text("Applies to every transaction from this merchant, now and in future imports.")
+                    Text(one ? String(localized: "Only this payment changes. Others from here stay as they are.")
+                             : String(localized: "Applies to every transaction from this merchant, now and in future imports."))
                 }
                 if let settlement {
                     Section {
@@ -80,18 +118,35 @@ struct CategoryPicker: View {
                     }
                 }
                 Section {
-                    Button(excluded ? String(localized: "Count as money out") : String(localized: "Moved to my own account"), action: onToggleExcluded)
-                        .font(.jade(size: 16, weight: .medium)).foregroundStyle(excluded ? Jade.accent : Jade.warn)
+                    if one, let tx = target.tx {
+                        if tx.settledBy == nil {
+                            let moved = tx.excluded == true
+                            Button(moved ? String(localized: "Count this one as money out") : String(localized: "This one was moved to my own account")) { payment!.onMoveOne(!moved) }
+                                .font(.jade(size: 16, weight: .medium)).foregroundStyle(moved ? Jade.accent : Jade.warn)
+                        }
+                    } else {
+                        Button(excluded ? String(localized: "Count as money out") : String(localized: "Moved to my own account"), action: onToggleExcluded)
+                            .font(.jade(size: 16, weight: .medium)).foregroundStyle(excluded ? Jade.accent : Jade.warn)
+                    }
+                }
+                if let del = payment?.onDelete {
+                    Section {
+                        Button(role: .destructive, action: del) {
+                            Label("Delete this payment", systemImage: "trash").font(.jade(size: 16, weight: .medium)).foregroundStyle(Jade.negative)
+                        }
+                    } footer: {
+                        Text("For a payment that is wrong or in twice. You can undo it right after.")
+                    }
                 }
             }
             .listRowBackground(Jade.surface)
         }
         .jadeList()
-        .navigationTitle("Category for \(target.label)")
+        .navigationTitle(payment != nil && target.tx != nil ? String(localized: "Payment") : String(localized: "Category for \(target.label)"))
         .sheet(isPresented: $creating) {
             NewCategorySheet { key in
                 creating = false
-                if let key { onPick(key) }
+                if let key { if one { payment!.onPickOne(key) } else { onPick(key) } }
             }
         }
         #if os(iOS)
@@ -271,13 +326,13 @@ struct FindEditScreen: View {
                     ForEach(shown) { it in
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(it.name).font(.jade(size: 15)).foregroundStyle(Jade.ink).lineLimit(1)
+                                Text(it.name).font(.jade(size: 15)).foregroundStyle(Jade.ink).lineLimit(2)
                                 Text("\(DayText.short(it.date)) · \(detail(it))\(it.excluded ? String(localized: " · moved") : "")")
                                     .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
                             }
                             Spacer()
                             Text("\(it.credit != nil ? "+" : "−")\(currency)\(Money.num(it.amount, 2))")
-                                .font(.jade(size: 15).monospacedDigit())
+                                .font(.jade(size: 15).monospacedDigit()).lineLimit(1).fixedSize()
                                 .foregroundStyle(it.excluded ? Jade.ink3 : it.credit != nil ? Jade.positive : Jade.ink)
                         }
                     }
@@ -373,7 +428,7 @@ struct MerchantsReview: View {
                     ForEach(shown) { m in
                         HStack {
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(m.label).font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink).lineLimit(1)
+                                Text(m.label).font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink).lineLimit(2)
                                 Text("\(m.count)× · \(currency)\(Money.num(m.total, 0))\(m.excluded ? String(localized: " · moved") : "")")
                                     .font(.jade(size: 12.5).monospacedDigit()).foregroundStyle(Jade.ink3)
                             }

@@ -57,7 +57,7 @@ private struct TrustStep: View {
                     Fact(icon: "calendar", String(localized: "Banks grant access 90 days at a time. \(Brand.name) reminds you before it runs out — renewing takes about a minute."))
                     Fact(icon: "xmark.circle", String(localized: "You can disconnect at any time, here or at your bank."))
                 }
-                PrimaryButton("Continue to your bank", action: onContinue)
+                PrimaryButton(String(localized: "Continue to your bank"), action: onContinue)
                 // The sceptic's door: privacy-motivated people tap it, and they are this product's users
                 Button { how = true } label: { Label("How can the data stay on my phone?", systemImage: "info.circle") }
                     .font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.accent)

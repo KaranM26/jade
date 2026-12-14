@@ -224,14 +224,17 @@ struct LockOptInSheet: View {
     @State private var busy = false
 
     var body: some View {
+        // M8: scrolls, and every line wraps, so the largest text sizes never cut the question
+        ScrollView {
         VStack(spacing: 14) {
             Image(systemName: "lock.shield")
                 .font(.system(size: 26, weight: .medium)).foregroundStyle(Jade.accent)
                 .frame(width: 52, height: 52)
                 .background(Jade.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             Text("Lock this with \(Biometrics.name)?").font(.jade(size: 19, weight: .bold)).foregroundStyle(Jade.ink)
+                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             Text("The key to your data is stored on this device. \(Biometrics.name) can guard it, so only you can open \(Brand.name) — even if someone else picks up your phone.")
-                .font(.jade(size: 14)).foregroundStyle(Jade.ink2).multilineTextAlignment(.center)
+                .font(.jade(size: 14)).foregroundStyle(Jade.ink2).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             Button {
                 busy = true
                 Task { if await AppLock.shared.set(enabled: true) { onDone() }; busy = false }
@@ -248,6 +251,7 @@ struct LockOptInSheet: View {
             }
         }
         .padding(24)
+        }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Jade.bg)
         .interactiveDismissDisabled()

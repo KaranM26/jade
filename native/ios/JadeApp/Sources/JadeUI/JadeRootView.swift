@@ -302,7 +302,13 @@ public struct JadeRootView: View {
                                excluded: (try? DeviceStore.load())??.isMerchantExcluded(t.key) ?? false,
                                onPick: { k in picking = nil; pick(t, k) },
                                onToggleExcluded: { picking = nil; toggleExcluded(t) },
-                               settlement: settlement(for: t))
+                               settlement: settlement(for: t),
+                               payment: t.tx.map { tx in
+                                   PaymentActions(currency: AskContext.currencySymbol((try? DeviceStore.load())??.profile?.currency),
+                                                  onPickOne: { k in picking = nil; pickOne(tx, k) },
+                                                  onMoveOne: { on in picking = nil; moveOne(tx, on) },
+                                                  onDelete: JadeDB.canDelete(tx) ? { picking = nil; deleteOne(tx) } : nil)
+                               })
             }
             .modifier(ShareAsk(items: $askingToShare, onAnswer: answerShare))
             .presentationDetents([.medium, .large])
@@ -492,7 +498,37 @@ public struct JadeRootView: View {
     /// A row was tapped (Overview Recent, History, search): a split purchase opens its sheet, anything else the C5 control.
     func correct(_ tx: JadeCore.Transaction) {
         if let r = tx.receiptID { purchasing = PurchaseTarget(id: r); return }
-        picking = PickTarget(key: Corrections.key(tx.merchant), label: tx.merchant.isEmpty ? String(localized: "Unknown") : tx.merchant, current: tx.category, txID: tx.id)
+        picking = PickTarget(key: Corrections.key(tx.merchant), label: tx.merchant.isEmpty ? String(localized: "Unknown") : tx.merchant, current: tx.category, txID: tx.id, tx: tx)
+    }
+
+    /// B5/B6: one payment's category, no merchant rule. Undo puts its old category back.
+    func pickOne(_ tx: JadeCore.Transaction, _ category: String) {
+        guard category != tx.category else { return }
+        if write({ try $0.settingCategory(transactionIDs: [tx.id], to: category) }) {
+            show(String(localized: "Changed this payment to \(Categories.label(category)).")) {
+                if write({ try $0.settingCategory(transactionIDs: [tx.id], to: tx.category) }) { show(String(localized: "Put it back.")) }
+            }
+        }
+    }
+
+    /// B5/B6: one payment moved or counted again, no merchant rule.
+    func moveOne(_ tx: JadeCore.Transaction, _ on: Bool) {
+        let was = tx.excluded == true
+        if write({ try $0.settingPaymentExcluded(id: tx.id, on) }) {
+            show(on ? String(localized: "This payment is moved, not counted.") : String(localized: "This payment counts as money out again.")) {
+                write { try $0.settingPaymentExcluded(id: tx.id, was) }
+            }
+        }
+    }
+
+    /// B5/B6: one payment deleted, with Undo. A deleted payment is not brought back by a re-sync or re-import.
+    func deleteOne(_ tx: JadeCore.Transaction) {
+        var removed: RemovedPayment?
+        if write({ db in let r = try db.deletingPayment(id: tx.id); removed = r.removed; return r.db }), let removed {
+            show(String(localized: "Payment deleted.")) {
+                if write({ try $0.restoringPayment(removed) }) { show(String(localized: "Payment restored.")) }
+            }
+        }
     }
 
     /// Flow 12: one line to another category. The purchase's category rows are rewritten in the same write; Undo puts the
@@ -651,7 +687,7 @@ public struct JadeRootView: View {
             await bank.receive(url)
         }
         .task(id: revision) { await treatCheck() }
-        .sheet(isPresented: $offeringLock) { LockOptInSheet { offeringLock = false }.presentationDetents([.medium]) }
+        .sheet(isPresented: $offeringLock) { LockOptInSheet { offeringLock = false }.presentationDetents([.medium, .large]) }
         .recapCover(item: $recap) { r in
             RecapView(cards: r.cards, mood: r.mood, prose: r.prose, harvest: r.harvest, treeH: r.treeH,
                       onMood: { v in if write({ try $0.savingMood(v, cycle: r.id) }) { recap?.mood = v } },

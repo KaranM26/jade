@@ -46,8 +46,14 @@ public enum ImportReview {
         public var outs: [Out] { groups.flatMap(\.items) }
         public var isEmpty: Bool { ins.isEmpty && groups.isEmpty }
         public var keys: Set<String> { Set(ins.map(\.id) + outs.map(\.id)) }
-        public var inTotal: Double { ins.reduce(0) { $0 + $1.total } }
-        public var outTotal: Double { outs.reduce(0) { $0 + $1.total } }
+        /// E2 (Design pilot walk c14): only what counts. Moved money is neither money in nor money out.
+        public var inTotal: Double { ins.filter { !$0.notCounted }.reduce(0) { $0 + $1.total } }
+        public var outTotal: Double { outs.filter { !$0.excluded }.reduce(0) { $0 + $1.total } }
+        /// Moved money on screen, in either direction, left out of both totals.
+        public var movedTotal: Double { ins.filter(\.notCounted).reduce(0) { $0 + $1.total } + outs.filter(\.excluded).reduce(0) { $0 + $1.total } }
+        /// B9: how many payments this check covers, how many came in, and their first and last day.
+        public var paymentCount = 0, inPaymentCount = 0
+        public var firstDate: String?, lastDate: String?
         public init(ins: [In], groups: [Group]) { self.ins = ins; self.groups = groups }
     }
 
@@ -111,7 +117,14 @@ public enum ImportReview {
             return In(key: k, label: x.label, count: x.count, total: x.total, kind: CreditKind(rawValue: top), ids: x.ids)
         }.sorted { a, b in a.notCounted != b.notCounted ? a.notCounted : a.total > b.total }   // not counted first: those are the ones to catch
 
-        return Model(ins: ins, groups: groups)
+        var m = Model(ins: ins, groups: groups)
+        // B9: the payments on screen, by the same rules the rows were built with
+        let outKeys = Set(outs.map(\.key)), inIDs = Set(ins.flatMap(\.ids))
+        let dates = outRows.filter { outKeys.contains(Corrections.key($0.merchant)) }.map(\.date)
+        let inDates = db.incomes.filter { inIDs.contains($0.id) }.map(\.date) + db.transactions.filter { inIDs.contains($0.id) }.map(\.date)
+        m.paymentCount = dates.count + inDates.count; m.inPaymentCount = inDates.count
+        m.firstDate = (dates + inDates).min(); m.lastDate = (dates + inDates).max()
+        return m
     }
 }
 

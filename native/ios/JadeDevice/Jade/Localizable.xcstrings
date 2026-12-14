@@ -17494,6 +17494,215 @@
           }
         }
       }
+    },
+    "All from here": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle von hier"
+          }
+        }
+      }
+    },
+    "Just this one": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur diese"
+          }
+        }
+      }
+    },
+    "Only this payment changes. Others from here stay as they are.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur diese Zahlung ändert sich. Die anderen von hier bleiben, wie sie sind."
+          }
+        }
+      }
+    },
+    "Count this one as money out": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese als Ausgabe zählen"
+          }
+        }
+      }
+    },
+    "This one was moved to my own account": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese ging auf mein eigenes Konto"
+          }
+        }
+      }
+    },
+    "Delete this payment": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Zahlung löschen"
+          }
+        }
+      }
+    },
+    "For a payment that is wrong or in twice. You can undo it right after.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für eine Zahlung, die falsch oder doppelt ist. Du kannst es gleich danach rückgängig machen."
+          }
+        }
+      }
+    },
+    "Payment": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahlung"
+          }
+        }
+      }
+    },
+    "Changed this payment to %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Zahlung ist jetzt %@."
+          }
+        }
+      }
+    },
+    "Put it back.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurückgesetzt."
+          }
+        }
+      }
+    },
+    "This payment is moved, not counted.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Zahlung ist verschoben und zählt nicht."
+          }
+        }
+      }
+    },
+    "This payment counts as money out again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Zahlung zählt wieder als Ausgabe."
+          }
+        }
+      }
+    },
+    "Payment deleted.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahlung gelöscht."
+          }
+        }
+      }
+    },
+    "Payment restored.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahlung wiederhergestellt."
+          }
+        }
+      }
+    },
+    "%lld payments · %@ · %lld money in": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld Zahlungen · %2$@ · %3$lld Eingänge"
+          }
+        }
+      }
+    },
+    "%@%@ moved between your own accounts is in neither total.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@%2$@ zwischen deinen eigenen Konten verschoben – in keiner Summe enthalten."
+          }
+        }
+      }
+    },
+    "USUAL BY DAY %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ÜBLICH BIS TAG %lld"
+          }
+        }
+      }
+    },
+    "Continue to your bank": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter zu deiner Bank"
+          }
+        }
+      }
+    },
+    "Do": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erledigen"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
