@@ -19,7 +19,14 @@ public struct JadeRootView: View {
     /// so on the login screen (which reads nothing else that `enterDemo` changes) "Try it first"
     /// started the demo and nothing redrew — the screen stayed put until something else did.
     @State private var inDemo = Demo.isOn
-    @State private var tab: Tab = .overview
+    /// Karan's recording, 2026-12-14: reading the open tab in this body redrew EVERY tab on each tap, so the
+    /// Liquid Glass bubble froze mid-morph and the page switched ~1 s late. The selection lives in its own
+    /// observable; only the tab bar and the Ask-bar modifier read it while drawing.
+    @State private var selection = TabSelection()
+    private var tab: Tab {
+        get { selection.current }
+        nonmutating set { selection.current = newValue }
+    }
     /// A10: the profile's `enabled_modules`, re-read with the store; they decide the tabs.
     @State private var modules: [String] = Self.storedModules()
     /// A10: which member each group last showed (the web's `finly_group_<id>`).
@@ -548,7 +555,7 @@ public struct JadeRootView: View {
     }
 
     var tabs: some View {
-        TabView(selection: $tab) {
+        TabView(selection: Binding(get: { selection.current }, set: { selection.current = $0 })) {
             ForEach(nav, id: \.tab) { item in
                 let t = item.tab, present = item.present
                 NavigationStack {
@@ -576,7 +583,7 @@ public struct JadeRootView: View {
         // Flow 05 §3: the bar sits on the screens where people ask, not on
         // History (it gets its own field), Settings or the Log. Never on
         // sample data, whose numbers are nobody's to ask about.
-        .askAccessory(enabled: tab == .overview && hasRealData) { asking = true }
+        .modifier(AskOnOverview(selection: selection, hasRealData: hasRealData) { asking = true })
         .sheet(isPresented: $asking) {
             NavigationStack {
                 AskSheet(model: ask) { asking = false }
@@ -1191,6 +1198,17 @@ struct NotBuiltYet: View {
         income: [], banks: [],
         today: CalendarDay(iso: "2026-09-18")!,
         now: Date(timeIntervalSince1970: 1_789_000_000)))
+}
+
+/// The open tab, kept out of `JadeRootView`'s own state (see `selection`).
+@Observable final class TabSelection { var current: JadeRootView.Tab = .overview }
+
+/// Reads the open tab in its own body, so a tab change redraws this modifier and not every tab's content.
+private struct AskOnOverview: ViewModifier {
+    let selection: TabSelection, hasRealData: Bool, action: () -> Void
+    func body(content: Content) -> some View {
+        content.askAccessory(enabled: selection.current == .overview && hasRealData, action: action)
+    }
 }
 
 private extension View {
