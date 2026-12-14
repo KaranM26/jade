@@ -32,7 +32,9 @@ struct ImportReviewSheet: View {
     @State private var db: JadeDB?
 
     var body: some View {
-        List {
+        // Karan 2026-12-14: the system's own list selection, so a finger dragged down the circles (or two fingers
+        // anywhere) ticks every row it passes, as in Mail and Files
+        List(selection: $picked) {
             Group {
                 if loaded && model.isEmpty {
                     Text("Everything is checked. \(Brand.name) will ask again when something new comes in.")
@@ -51,7 +53,7 @@ struct ImportReviewSheet: View {
                             }
                             .font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.accent)
                         }
-                        ForEach(model.ins) { i in if selecting { pickInRow(i) } else { inRow(i) } }
+                        ForEach(model.ins) { i in Group { if selecting { pickInRow(i) } else { inRow(i) } }.tag(i.id).selectionDisabled(!selecting) }
                     } header: {
                         sideHeader(String(localized: "Money in"), String(localized: "Income, refunds, transfers to you"),
                                    icon: "arrow.down.left", total: model.inTotal, incoming: true)
@@ -69,7 +71,7 @@ struct ImportReviewSheet: View {
                 }
                 ForEach(model.groups) { g in
                     Section {
-                        ForEach(g.items) { o in if selecting { pickRow(o) } else { outRow(o) } }
+                        ForEach(g.items) { o in Group { if selecting { pickRow(o) } else { outRow(o) } }.tag(o.id).selectionDisabled(!selecting) }
                     } header: {
                         HStack {
                             Text(title(g.id))
@@ -91,6 +93,10 @@ struct ImportReviewSheet: View {
             .listRowBackground(Jade.surface)
         }
         .jadeList()
+        #if os(iOS)
+        .environment(\.editMode, .constant(selecting ? .active : .inactive))
+        #endif
+        .tint(Jade.accent)
         .safeAreaInset(edge: .bottom) { bottomBar }
         .navigationTitle("Check what came in")
         #if os(iOS)
@@ -316,48 +322,28 @@ struct ImportReviewSheet: View {
         }
     }
 
-    /// Select mode's row: the whole row ticks it.
+    /// Select mode's row: content only; the list draws the circle and handles taps and swipes.
     private func pickRow(_ o: ImportReview.Out) -> some View {
-        let on = picked.contains(o.id)
-        return Button {
-            if on { picked.remove(o.id) } else { picked.insert(o.id) }
-        } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Image(systemName: on ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 20)).foregroundStyle(on ? Jade.accent : Jade.ink3)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(name(o.label)).font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink).lineLimit(2)
-                    Text(amount(o.count, o.total, incoming: false)).font(.jade(size: 12.5).monospacedDigit()).foregroundStyle(Jade.ink3)
-                }
-                Spacer()
-                Text(o.excluded ? String(localized: "Moved") : o.unsure ? String(localized: "Choose") : Categories.label(o.category))
-                    .font(.jade(size: 13)).foregroundStyle(Jade.ink3)
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(name(o.label)).font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink).lineLimit(2)
+                Text(amount(o.count, o.total, incoming: false)).font(.jade(size: 12.5).monospacedDigit()).foregroundStyle(Jade.ink3)
             }
-            .contentShape(Rectangle())
+            Spacer()
+            Text(o.excluded ? String(localized: "Moved") : o.unsure ? String(localized: "Choose") : Categories.label(o.category))
+                .font(.jade(size: 13)).foregroundStyle(Jade.ink3)
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     private func pickInRow(_ i: ImportReview.In) -> some View {
-        let on = picked.contains(i.id)
-        return Button {
-            if on { picked.remove(i.id) } else { picked.insert(i.id) }
-        } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Image(systemName: on ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 20)).foregroundStyle(on ? Jade.accent : Jade.ink3)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(name(i.label)).font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink).lineLimit(2)
-                    Text(amount(i.count, i.total, incoming: true)).font(.jade(size: 12.5).monospacedDigit()).foregroundStyle(Jade.ink3)
-                }
-                Spacer()
-                Text(i.kind?.label ?? String(localized: "Income?")).font(.jade(size: 13)).foregroundStyle(Jade.ink3)
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(name(i.label)).font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink).lineLimit(2)
+                Text(amount(i.count, i.total, incoming: true)).font(.jade(size: 12.5).monospacedDigit()).foregroundStyle(Jade.ink3)
             }
-            .contentShape(Rectangle())
+            Spacer()
+            Text(i.kind?.label ?? String(localized: "Income?")).font(.jade(size: 13)).foregroundStyle(Jade.ink3)
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     private var pickedOuts: [ImportReview.Out] { model.outs.filter { picked.contains($0.id) } }

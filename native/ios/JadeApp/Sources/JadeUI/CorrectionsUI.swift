@@ -353,6 +353,7 @@ struct FindEditScreen: View {
         .jadeList()
         #if os(iOS)
         .environment(\.editMode, .constant(.active))
+        .tint(Jade.accent)
         #endif
         .searchable(text: $query, prompt: String(localized: "Search merchant or category"))
         .navigationTitle("Find & edit")
