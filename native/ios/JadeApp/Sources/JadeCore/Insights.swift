@@ -24,13 +24,13 @@ public enum Insights {
     // MARK: - Copy
 
     static let templates: [String: String] = [
-        "ins.over.title": "Over budget: caution mode",
-        "ins.over.body": "You're **{over} over** the {budget} budget with **{n} days left**. Essentials only from here: groceries, transport, existing commitments.",
-        "ins.track.titleTight": "Running tight",
-        "ins.track.titleOk": "On track",
-        "ins.track.body": "**{amt}** left over {n} days - **{daily}/day**. {tail}",
-        "ins.track.tailTight": "Skip non-essentials this week.",
-        "ins.track.tailOk": "Comfortable headroom at this rhythm.",
+        "ins.short.title": "Spent more than came in",
+        "ins.short.body": "**{amt}** more has gone out than came in so far, with **{n} days** to go.",
+        "ins.track.titleTight": "Getting tight",
+        "ins.track.titleOk": "Left over so far",
+        "ins.track.body": "**{amt}** left over with {n} days to go, about **{daily}/day**. {tail}",
+        "ins.track.tailTight": "Check what is still to come before spending more.",
+        "ins.track.tailOk": "Comfortable at this rhythm.",
         "ins.weekly.title": "Suggested weekly allowance",
         "ins.weekly.body": "Based on your habits: **~{wG}/week groceries** and **~{wE}/week eating out**, keeping a buffer for subscriptions and surprises.",
         "ins.essentials.title": "Essentials-only plan",
@@ -50,7 +50,7 @@ public enum Insights {
         "ins.salaryPending.title": "Salary not due yet",
         "ins.salaryPending.body": "Salary usually lands on the **last working day** ({date} this month), so income showing low right now is expected.",
         "ins.treat.title": "Treat unlocked",
-        "ins.treat.body": "You're **{amt}** under pace. {treat} ({price}) is on the house. {why}",
+        "ins.treat.body": "You're on course for **{amt}** left over at the end of the cycle. {treat} ({price}) is on the house. {why}",
     ]
 
     static func t(_ key: String, _ vars: [String: String] = [:]) -> String {
@@ -98,15 +98,18 @@ public enum Insights {
         let budget = Budget(profile: p).with(extra: db.extraBudget(for: bounds)).sharing(bounds)
         let d = CycleDays.of(bounds, isCurrent: true, today: today)
         let totals = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds, budget: budget, categoryKeys: db.categoryKeys)
-        let cc = totals.spent, vb = budget.viewBudget, remaining = vb - cc
+        // D-founder-28: the hero's own number, never a budget built from the plan
+        let ledger = Ledger.of(profile: p, transactions: db.transactions, income: db.incomes, bounds: bounds,
+                               previous: CycleBounds.offset(1, rule: db.cycleRule, today: today), categoryKeys: db.categoryKeys, share: budget.share)
+        let remaining = ledger.leftOver
         let avg = catAverages(db, budget: budget, today: today)
         let weeksLeft = max(Double(d.left) / 7, 0.15)
         let money = { (v: Double, n: Int) in c + Money.num(v, n) }
         var out: [Insight] = []
 
         if remaining < 0 {
-            out.append(Insight(level: .bad, icon: "alert", title: t("ins.over.title"),
-                               body: t("ins.over.body", ["over": money(abs(remaining), 0), "budget": money(vb, 0), "n": "\(d.left)"])))
+            out.append(Insight(level: .bad, icon: "alert", title: t("ins.short.title"),
+                               body: t("ins.short.body", ["amt": money(abs(remaining), 0), "n": "\(d.left)"])))
         } else {
             let daily = remaining / Double(max(d.left, 1)), tight = daily < FX.threshold(8, currency: p.currency)
             out.append(Insight(level: tight ? .warn : .good, icon: tight ? "alert" : "check",
@@ -121,25 +124,14 @@ public enum Insights {
         let share = all > 0 && food > 0 ? min(0.8, max(0.2, food / all)) : 0.5
         let gAvg = (avg["groceries"] ?? 0) != 0 ? avg["groceries"]! : dflt
         let eAvg = (avg["eating_out"] ?? 0) != 0 ? avg["eating_out"]! : dflt
-        let gShare = gAvg / (gAvg + eAvg)
+        // refunds can net a category below zero, or the two to zero: an even split says something true (Int(-inf) traps)
+        let gShare = gAvg <= 0 || gAvg + eAvg <= 0 ? 0.5 : min(1, gAvg / (gAvg + eAvg))
         if remaining > 0 {
             let weekly = remaining * share / weeksLeft
             out.append(Insight(level: .info, icon: "wallet", title: t("ins.weekly.title"),
                                body: t("ins.weekly.body", ["wG": c + "\(jsRound(weekly * gShare))", "wE": c + "\(jsRound(weekly * (1 - gShare)))"])))
-        } else {
-            out.append(Insight(level: .warn, icon: "cart", title: t("ins.essentials.title"),
-                               body: t("ins.essentials.body", ["amt": c + "\(max(Int(FX.threshold(25, currency: p.currency).rounded()), jsRound(gAvg / 4.4 * 0.8)))", "date": fmtDate(d.end.iso)])))
-        }
-        if remaining >= 0 {
-            let fixAdj = budget.chartsIncludeFixed ? budget.fixed : 0
-            let pace = (cc - fixAdj) - (vb - fixAdj) * Double(d.passed) / Double(d.total)
-            if abs(pace) > FX.threshold(15, currency: p.currency) {
-                out.append(Insight(level: pace > 0 ? .warn : .good, icon: "trend",
-                                   title: t(pace > 0 ? "ins.pace.titleAhead" : "ins.pace.titleUnder"),
-                                   body: pace > 0 ? t("ins.pace.bodyAhead", ["amt": money(pace, 0), "n": "\(d.passed)"])
-                                                  : t("ins.pace.bodyUnder", ["amt": money(abs(pace), 0)])))
-            }
-        }
+        }   // D-founder-28: no "essentials only" caution mode
+        // D-founder-28: no even-pace line against a plan budget. Overview's pace card (everyday vs usual) is the one pace message.
         let labels = Dictionary(AskContext.chartCategories(db: db, budget: budget).map { ($0.key, $0.label) }, uniquingKeysWith: { a, _ in a })
         for k in db.categoryKeys {
             let cur = totals.byCategory[k] ?? 0, a = avg[k] ?? 0
@@ -239,11 +231,17 @@ public enum Treat {
         let budget = Budget(profile: p).with(extra: db.extraBudget(for: bounds)).sharing(bounds)
         let d = CycleDays.of(bounds, isCurrent: true, today: today)
         guard d.passed >= 8 else { return nil }   // a week in, or it is noise
-        let spent = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds, budget: budget, categoryKeys: db.categoryKeys).spent
-        let fixAdj = budget.chartsIncludeFixed ? budget.fixed : 0
-        let surplus = Insights.jsRound((budget.viewBudget - fixAdj) * Double(d.passed) / Double(d.total) - (spent - fixAdj))
+        // D-founder-28, ledger against ledger: what is projected to be left at the cycle's end — left over now, minus the
+        // bills still to come, minus the everyday spending a usual cycle still does from today, minus the savings goal.
+        // No usual history, or pay still expected: no treat (never a guess).
+        let ledger = Ledger.of(profile: p, transactions: db.transactions, income: db.incomes, bounds: bounds,
+                               previous: CycleBounds.offset(1, rule: db.cycleRule, today: today), categoryKeys: db.categoryKeys, share: budget.share)
+        guard !ledger.inIsExpected,
+              let curve = Pace.typicalCurve(Categories.everydayRows(db.transactions, overrides: p.categoryGroups), rule: db.cycleRule, today: today),
+              let usualNow = Pace.usualByNow(curve, days: d) else { return nil }
+        let usualRest = max(0, curve[min(d.total - 1, curve.count - 1)] - usualNow)
+        let surplus = Insights.jsRound(ledger.leftOver - ledger.stillToCome.reduce(0) { $0 + $1.amount } - usualRest - ledger.savingsGoal)
         guard Double(surplus) >= FX.threshold(15, currency: p.currency) else { return nil }
-        guard (spent - fixAdj) / Double(d.passed) * Double(d.total) + fixAdj <= budget.viewBudget else { return nil }
         // debt first, always — a debt the user is OWED is not one
         guard !db.debts.contains(where: { !$0.isOwed && $0.balance > 0 && $0.balance > 3 * Double(surplus) }) else { return nil }
         if let r = record, now.timeIntervalSince1970 * 1000 - r.ts < 7 * 864e5 || r.cycleStart == bounds.start.iso { return nil }

@@ -35,6 +35,8 @@ public struct Profile: Codable, Sendable, Equatable {
     /// The day onboarding finished (ISO). The cycle it falls in starts THAT day, with its budget cut
     /// to the days left (Karan, 2026-10-29). Native only; absent in older and imported stores.
     public var firstCycleFrom: String?
+    /// Category key → "bills" or "everyday", where the user moved a category from its default (D-founder-24).
+    public var categoryGroups: [String: String]?
 
     enum CodingKeys: String, CodingKey {
         case income
@@ -49,6 +51,7 @@ public struct Profile: Codable, Sendable, Equatable {
         case salaryTiming = "salary_timing"
         case paydayLearn = "payday_learn"
         case firstCycleFrom = "first_cycle_from"
+        case categoryGroups = "category_groups"
     }
 
     public init(income: Double, investGoal: Double, cycleDay: Int,
@@ -254,9 +257,12 @@ public enum Categories {
     // household is native-only (2026-10-29, Flow 12: a receipt's toiletries and cleaning are not food)
     // bills, health and transport are native-only (Karan, 2026-10-29): energy, phone, insurance and rent;
     // pharmacy and doctor; fuel, public transport and taxis had no home and landed in Other
+    // 2026-12-14 (D-founder-24): the standard set Karan agreed: bills first, then everyday. Gambling and
+    // gaming left the standard list (`legacy`, MoneyModel.swift) but still count where rows carry them.
+    // `bills` stays as "Other bills" for what the split in `refineBills` does not place.
     public static let builtIn: [String] = [
-        "eating_out", "groceries", "subscriptions", "shopping", "travel",
-        "fitness", "gambling", "gaming", "gifting", "bills", "health", "transport", "household", "cash", "other",
+        "housing", "utilities", "phone_internet", "insurance", "subscriptions", "fitness", "debt_repayments", "bills",
+        "groceries", "eating_out", "transport", "shopping", "health", "fun", "travel", "gifting", "household", "cash", "credit_card", "other",
     ]
     public static let fixedCostsKey = "fixed_costs"
 }

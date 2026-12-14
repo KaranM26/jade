@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I would not pay for Plus in the first month: it's a new company with no reviews, and I'd be giving a brand-new app access to my bank. I would install Free and look at it for a few weeks, since the payday number is the only part that sounds useful to me.",
+  "objection": "Who is behind this company, and why should I trust a new app with my bank logins when there are no reviews to check?",
+  "would_change_my_mind": "A few months of store reviews from people in Austria, and a clear way to cancel Plus that I can find in two taps.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 2.49,
+  "price_expensive": 4.99,
+  "price_too_expensive": 7.99
+}

@@ -396,10 +396,12 @@ public enum StatementImport {
 
     /// Several files, one preview: each file read with its own mapping, repeats caught across them and against the store.
     public static func preview(_ sources: [Source], existing db: JadeDB) -> Preview {
-        let known = Set(db.transactions.filter { $0.amount > 0 }.map { Classifier.dupKey(date: $0.date, amount: $0.amount, merchant: $0.merchant) })
-        // a credit already in: an income row, or money back filed as a negative transaction
-        let knownCredit = Set(db.incomes.map { Classifier.dupKey(date: $0.date, amount: $0.amount, merchant: $0.label ?? "") }
-                              + db.transactions.filter { $0.amount < 0 }.map { Classifier.dupKey(date: $0.date, amount: $0.amount, merchant: $0.merchant) })
+        // B14: matched one for one, never by "seen before": two identical rows are two payments.
+        // Expenses and credits share one matcher with an "in|" prefix on credits.
+        var known = RepeatMatcher(db.transactions.filter { $0.amount > 0 }.map { Classifier.dupKey(date: $0.date, amount: $0.amount, merchant: $0.merchant) }
+            // a credit already in: an income row, or money back filed as a negative transaction
+            + db.incomes.map { "in|" + Classifier.dupKey(date: $0.date, amount: $0.amount, merchant: $0.label ?? "") }
+            + db.transactions.filter { $0.amount < 0 }.map { "in|" + Classifier.dupKey(date: $0.date, amount: $0.amount, merchant: $0.merchant) })
         let twins = Reconcile.TwinIndex(db)   // Flow 12: a payment bank sync already brought in under its own wording
         let holder = db.holderName
         let classifier = BankSync.classifier(for: db)
@@ -418,9 +420,11 @@ public enum StatementImport {
             if let o = u.orig { convertedTx.insert((t.amount < 0 ? "in|" : "") + Classifier.dupKey(date: t.date, amount: 0, merchant: u.name) + "|" + o) }
         }
         for i in db.incomes { convertedInc[Classifier.dupKey(date: i.date, amount: 0, merchant: i.label ?? ""), default: []].append(abs(i.amount)) }
-        var seen = Set<String>(), out: [Row] = [], bad = 0, skipped = 0
+        var out: [Row] = [], bad = 0, skipped = 0, accepted: [String] = []
         func cell(_ r: [String], _ i: Int?) -> String { i.map { $0 < r.count ? r[$0] : "" } ?? "" }
-        for src in sources {
+        var earlier = RepeatMatcher([])   // rows accepted from earlier FILES of this import
+        for (n, src) in sources.enumerated() {
+            if n > 0 { earlier.nextBatch(adding: accepted); accepted = [] }   // a later file is matched against the earlier files too
             let c = src.columns
             let body = Array(src.rows.dropFirst(c.header + 1))
             let hasIO = c.moneyOut != nil || c.moneyIn != nil
@@ -445,11 +449,12 @@ public enum StatementImport {
                 let merchant = cell(r, c.merchant).trimmingCharacters(in: .whitespaces)
                 guard !merchant.isEmpty, let d = date(cell(r, c.date)), let v = value(r), v != 0 else { bad += 1; continue }
                 let income = mixedSigns && v > 0
-                let plain = Classifier.dupKey(date: d, amount: abs(v), merchant: merchant)
+                // B12: key on the same 80-character name `commit` stores, or a long name never matches its stored copy
+                let plain = Classifier.dupKey(date: d, amount: abs(v), merchant: String(merchant.prefix(80)))
                 let key = (income ? "in|" : "") + plain
-                var inStore = income ? knownCredit.contains(plain) : known.contains(key)
-                let rep = seen.contains(key)
-                seen.insert(key)
+                var inStore = known.known(key)
+                // "Already in this import": an earlier file of this import has it. A repeat inside ONE file is always new.
+                let rep = !inStore && earlier.known(key)
                 let cc = c.amountCurrency ?? cell(r, c.currency).trimmingCharacters(in: .whitespaces).uppercased()
                 let cur = cc.range(of: "^[A-Z]{3}$", options: .regularExpression) != nil && cc != base ? cc : nil
                 if !income, !inStore, twins.contains(date: d, amount: abs(v), merchant: merchant, currency: cur ?? base) { inStore = true }
@@ -463,6 +468,7 @@ public enum StatementImport {
                         inStore = (convertedInc[nk] ?? []).contains { abs($0 - want) <= want * 0.03 }
                     }
                 }
+                if !inStore && !rep { accepted.append(key) }
                 let own = c.category == nil ? nil : cats[headerName(cell(r, c.category!))]
                 if income {
                     let g = Credits.guess(name: merchant, amount: abs(v), date: d, db: db, holder: holder)

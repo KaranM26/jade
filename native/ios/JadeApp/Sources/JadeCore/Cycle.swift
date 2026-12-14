@@ -115,7 +115,7 @@ public enum Cycle {
     /// JS is the same concatenation.
     public static func totals(transactions: [Transaction], income: [IncomeEntry],
                               bounds: CycleBounds, budget: Budget,
-                              categoryKeys: [String] = Categories.builtIn) -> CycleTotals {
+                              categoryKeys: [String] = Categories.counted) -> CycleTotals {
         // Excluded rows are self-transfers and card bills: real money movements,
         // but not spending, and not income either.
         let inWindow = transactions.filter { $0.excluded != true && bounds.contains(iso: $0.date) }
@@ -127,13 +127,8 @@ public enum Cycle {
             byCategory[key] = total
             spent += total
         }
-        if budget.chartsIncludeFixed && budget.fixed > 0 {
-            // The blend adds fixed costs as a synthetic category. Note it adds the
-            // UNROUNDED figure to the running total, then rounds once — matching
-            // the JS rather than tidying it.
-            byCategory[Categories.fixedCostsKey] = round(budget.fixed * 100) / 100
-            spent += budget.fixed
-        }
+        // 2026-12-14 (D-founder-24): no synthetic "fixed costs" block any more. Bills are real payments in
+        // their own categories; the setup's fixed costs are a plan and never enter a total (that was E1).
         let incomeTotal = round(income.filter { $0.excluded != true && bounds.contains(iso: $0.date) }
                                       .reduce(0) { $0 + $1.amount } * 100) / 100
         return CycleTotals(spent: round(spent * 100) / 100, byCategory: byCategory, income: incomeTotal)

@@ -126,10 +126,10 @@ struct AskActionsTests {
     func emptyState() throws {
         let db = try JadeDB(plaintext: Data(#"{"profiles":[{"income":2600,"invest_goal":300,"cycle_day":1,"currency":"EUR","fixed_expenses":[{"label":"Rent","amount":780}]}],"transactions":[{"id":"1","date":"2026-09-03","amount":400,"category":"eating_out","merchant":"X"},{"id":"2","date":"2026-09-04","amount":120,"category":"groceries","merchant":"Y"}]}"#.utf8))
         let e = AskEmptyState.make(db: db, today: CalendarDay(iso: "2026-09-10")!)
-        // budget 1520; expected by day 10 of 30 = 506.67; spent 520 → 13.33 behind → €13
-        #expect(e.opener == "You’re €13 behind pace with 21 days left.")
+        // D-founder-28: no usual history, so the hero's left over: 2,600 expected − 520 = 2,080
+        #expect(e.opener.hasPrefix("€2") && e.opener.contains("080 left over so far, with 21 days left."))
         #expect(e.questions.first == "Why is Eating out so high this cycle?")
-        #expect(e.tasks == ["Include my fixed costs in the totals", "My salary arrives at the end of the month"])
+        #expect(e.tasks == ["My salary arrives at the end of the month", "Update my income or fixed costs"])   // D-founder-24: no fixed-costs switch
         #expect(AskEmptyState.make(db: JadeDB.empty(), today: CalendarDay(iso: "2026-09-10")!).hasData == false)
     }
 }
@@ -151,10 +151,10 @@ struct RecategorizeActionTests {
         let a = try #require(AIAction.parse(Self.reply("PlayPadel Wien", "fitness"), currency: "€"))
         #expect(a == .recategorize(merchant: "PlayPadel Wien", category: "fitness"))
         let out = try AskActions.apply(a, question: "padel is fitness", to: db)
-        #expect(out.note == "✓ Moved 2 transactions from PlayPadel Wien to Fitness. Future imports from it land there too.")
+        #expect(out.note == "✓ Moved 2 transactions from PlayPadel Wien to Gym & memberships. Future imports from it land there too.")
         #expect(out.db.transactions.map(\.category) == ["fitness", "fitness", "groceries"])
         let entry = try #require(out.entry)
-        #expect(AskActions.diffLine(entry.changes[0], cur: "€") == "PlayPadel Wien: Other, Shopping → Fitness")
+        #expect(AskActions.diffLine(entry.changes[0], cur: "€") == "PlayPadel Wien: Other, Shopping → Gym & memberships")
 
         let (back, note) = try AskActions.revert(entryID: entry.id, in: out.db)
         #expect(back.transactions.map(\.category) == ["other", "shopping", "groceries"])

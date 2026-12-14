@@ -33,30 +33,35 @@ struct OnboardingFlow: View {
     @State private var error: String?
     /// The concierge's reflection (or its fallback), and whether the call is out.
     @State private var aiNote: String?
+    /// D-legal-5: the concierge is a tap, so it may ask for the Ask path like any other (Flow 14 §6).
+    @StateObject private var consent = ConsentAsker()
     @State private var thinking = false
-    /// The building beat's line, 0…2; the beat is done when `beatDone`.
-    @State private var beat = 0
+    /// The building beat has said its three lines.
     @State private var beatDone = false
-    /// A story beat's bar, 0…1, filling while it plays.
-    @State private var storyFill: CGFloat = 0
+    /// A timed step's clock, 0…1: the two story beats and the building beat.
+    @State private var storyFill = 0.0
+    /// Holds for one step only: a question sits between any two timed steps.
+    @State private var paused = false
+    @State private var pausedAt = Date()
     /// Which way the cards slide: forward pushes in from the right, Back from the left.
     @State private var forward = true
     /// The building step's tree grows from here.
     @State private var treeStart = Date()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     /// The whole box focuses its field, not just the text: the box is what looks tappable.
     @FocusState private var focus: Field?
     enum Field { case name, income }
 
     enum Step: Int, CaseIterable { case welcome, namePlace, meet, goal, income, stability, fixed, gap, mapped, connect, concierge, modules, building, firstLook, nudges }
 
-    static let beatSeconds = 3.6
-
     /// `onbVisible()`: the concierge shows only with an account.
     private var steps: [Step] { Step.allCases.filter { $0 != .concierge || cloud != nil } }
     private var index: Int { steps.firstIndex(of: step) ?? 0 }
     /// The two story beats: no question, they play and move on.
     private var isBeat: Bool { step == .meet || step == .mapped }
+    /// The beats wait for a tap under Reduce Motion and VoiceOver; building's lines always play.
+    private var timed: Bool { (isBeat && !reduceMotion && !voiceOver) || (step == .building && !beatDone) }
     /// The web's `canBack:false` steps: no way back past the profile write.
     private var canBack: Bool { ![.building, .firstLook, .nudges].contains(step) }
 
@@ -73,8 +78,15 @@ struct OnboardingFlow: View {
             footer
         }
         .background { ZStack { Jade.bg; tint.opacity(0.13) }.ignoresSafeArea() }
+        .aiConsent(consent)
         .animation(reduceMotion ? .easeInOut(duration: 0.2) : .snappy(duration: 0.42), value: step)
-        .task(id: step) { await playBeat() }
+        .storyTimer(step, fill: $storyFill, seconds: step == .building ? StoryPace.build : StoryPace.beat, running: timed && !paused) {
+            if isBeat { advance() } else { beatDone = true }
+        }
+        .onChange(of: paused) { _, on in
+            // the tree stands still while paused and grows on from there
+            if on { pausedAt = Date() } else { treeStart += Date().timeIntervalSince(pausedAt) }
+        }
     }
 
     // MARK: chrome
@@ -124,15 +136,16 @@ struct OnboardingFlow: View {
                     Capsule().fill(Jade.ink.opacity(0.15)).frame(height: 3)
                         .overlay(alignment: .leading) {
                             GeometryReader { g in
-                                Capsule().fill(Jade.ink).frame(width: g.size.width * (k < index ? 1 : k == index ? (isBeat ? storyFill : 1) : 0))
+                                Capsule().fill(Jade.ink).frame(width: g.size.width * (k < index ? 1 : k == index ? (timed ? storyFill : 1) : 0))
                             }
                         }
                 }
             }
             .accessibilityElement()
             .accessibilityLabel(String(localized: "Step \(index) of \(steps.count - 1)"))
+            if timed { StoryPauseButton(paused: $paused) }
         }
-        .padding(.horizontal, 24).padding(.top, 10).frame(height: 40)
+        .padding(.horizontal, 24).padding(.top, 10).frame(height: 54)
     }
 
     /// The card: centred when it is short, scrolling from the top when it is not.
@@ -200,7 +213,7 @@ struct OnboardingFlow: View {
         switch step {
         case .goal: return !d.goals.isEmpty
         case .stability: return d.stability != nil
-        case .building: return beatDone              // the beat has to finish
+        case .building: return beatDone || paused    // the beat has to finish, but a pause never traps
         default: return true
         }
     }
@@ -218,6 +231,7 @@ struct OnboardingFlow: View {
         let i = index + 1
         guard i < steps.count else { return }
         forward = true
+        restartClock()
         step = steps[i]
     }
 
@@ -225,22 +239,15 @@ struct OnboardingFlow: View {
     private func back() {
         guard let to = steps[..<index].last(where: { $0 != .meet && $0 != .mapped }) else { return }
         forward = false
+        restartClock()
         step = to
     }
 
-    /// A beat plays like a recap card: the bar fills over `beatSeconds`, then the next card.
-    /// Reduce Motion gets no timer: the bar shows full and the tap moves on.
-    private func playBeat() async {
-        var reset = Transaction(); reset.disablesAnimations = true
-        withTransaction(reset) { storyFill = 0 }
-        guard isBeat else { return }
-        guard !reduceMotion else { storyFill = 1; return }
-        let here = step
-        try? await Task.sleep(for: .milliseconds(30))
-        withAnimation(.linear(duration: Self.beatSeconds)) { storyFill = 1 }
-        try? await Task.sleep(for: .seconds(Self.beatSeconds))
-        if !Task.isCancelled, step == here { advance() }
-    }
+    /// Each step starts unpaused at the beginning, set in the same update that changes the step.
+    /// With VoiceOver or Reduce Motion the building beat does not hold Continue: it starts done.
+    private func restartClock() { storyFill = 0; paused = false; beatDone = reduceMotion || voiceOver }
+    /// The building beat's line, 0…2, read off the clock.
+    private var beat: Int { timed ? min(2, Int(storyFill * 3)) : 2 }
 
     /// `onbConnectPick`: a door is remembered and onboarding carries on underneath; the chosen
     /// rail opens once it ends (it needs the profile, which is written after the modules step).
@@ -280,6 +287,7 @@ struct OnboardingFlow: View {
     /// goal's canned message. A gate, an error or an empty reply all fall back the same way.
     private func askJade() async {
         guard let cloud, !thinking else { return }
+        guard await consent.ensure(.ask) else { aiNote = Concierge.fallback(d); return }   // Not now: the canned goal message
         thinking = true
         defer { thinking = false }
         let ctx = Concierge.context(d, cur: cur), fallback = Concierge.fallback(d), said = Concierge.said(d)
@@ -292,17 +300,6 @@ struct OnboardingFlow: View {
         }
         let prose = reply.map(AskReply.prose) ?? ""
         aiNote = prose.isEmpty ? fallback : prose
-    }
-
-    /// The building beat: three true lines, 1.5s apart (0.45s with Reduce Motion), then the CTA.
-    private func runBeat() async {
-        beat = 0; beatDone = false
-        let gap = reduceMotion ? 0.45 : 1.5
-        for i in 1...3 {
-            try? await Task.sleep(for: .seconds(gap))
-            if Task.isCancelled { return }
-            if i < 3 { withAnimation(.easeInOut(duration: 0.3)) { beat = i } } else { beatDone = true }
-        }
     }
 
     // MARK: steps
@@ -362,7 +359,7 @@ struct OnboardingFlow: View {
             if let perDay = Onboarding.perDay(d) {
                 VStack(alignment: .leading, spacing: 0) {
                     big("≈ \(cur)\(Money.num(perDay, 0))", size: 44)
-                    Text("a day to spend, once your fixed costs come out.").font(.jade(size: 15)).foregroundStyle(Jade.ink2)
+                    Text("a day in a 30-day cycle, once your fixed costs come out.").font(.jade(size: 15)).foregroundStyle(Jade.ink2)
                 }
                 .transition(.opacity)
             }
@@ -424,7 +421,7 @@ struct OnboardingFlow: View {
         case .mapped:
             if let perDay = Onboarding.perDay(d) {
                 big("≈ \(cur)\(Money.num(perDay, 0))", size: 64)
-                storyLine(String(localized: "a day is yours to spend, after fixed costs and saving."))
+                storyLine(String(localized: "a day in a 30-day cycle is yours to spend, after fixed costs and saving."))
             } else {
                 storyBig(String(localized: "Got it."))
                 storyLine(String(localized: "That’s the money side done."))
@@ -434,8 +431,8 @@ struct OnboardingFlow: View {
         case .connect:
             title(String(localized: "Where should I find your spending?"))
             lede(String(localized: "Pick how I get your transactions — you can always add more later."))
-            door(icon: "building.columns", name: String(localized: "Connect a bank"), tag: String(localized: "Autopilot"),
-                 desc: String(localized: "Read-only and secure. Balances and up to a year of history fill in automatically. Part of Autopilot, the paid plan.")) { pick(.bank) }
+            door(icon: "building.columns", name: String(localized: "Connect a bank"), tag: String(localized: "Plus"),
+                 desc: String(localized: "Read-only and secure. Balances and up to a year of history fill in automatically. Part of Plus.")) { pick(.bank) }
             door(icon: "square.and.pencil", name: String(localized: "Add spending by hand"), tag: String(localized: "Free"),
                  desc: String(localized: "About thirty seconds an entry. Good for cash, and for trying \(Brand.name) out.")) { pick(.manual) }
 
@@ -491,8 +488,8 @@ struct OnboardingFlow: View {
 
         case .building:
             // the login tree grows while the beat runs: the cycle is planted
-            TimelineView(.animation(paused: reduceMotion)) { tl in
-                TreeArt(t: tl.date.timeIntervalSince(treeStart), settled: false, still: reduceMotion, scene: LoginScenery.now)
+            TimelineView(.animation(paused: reduceMotion || paused)) { tl in
+                TreeArt(t: (paused ? pausedAt : tl.date).timeIntervalSince(treeStart), settled: false, still: reduceMotion, scene: LoginScenery.now)
             }
             .frame(maxWidth: .infinity).frame(height: 250)
             .onAppear { treeStart = Date() }
@@ -500,9 +497,9 @@ struct OnboardingFlow: View {
                 .font(.jade(size: 24, weight: .semibold)).foregroundStyle(Jade.ink)
                 .frame(maxWidth: .infinity)
                 .id(beat).transition(.opacity)
+                .animation(.easeInOut(duration: 0.3), value: beat)
             Text("All of this happens on your device. Nothing is being sent anywhere.")
                 .font(.jade(size: 15)).foregroundStyle(Jade.ink3).multilineTextAlignment(.center).frame(maxWidth: .infinity)
-                .task { await runBeat() }
 
         case .firstLook:
             title(String(localized: "You’re all set\(firstName.isEmpty ? "" : ", \(firstName)")"))
@@ -510,12 +507,13 @@ struct OnboardingFlow: View {
                 if d.income > 0 {
                     VStack(alignment: .leading, spacing: 4) {
                         big("\(cur)\(Money.num(max(0, b.amount), 0))", size: 72)
-                        Text("Your cycle budget").font(.jade(size: 22, weight: .medium)).foregroundStyle(Jade.ink)
+                        Text(b.full == nil ? String(localized: "Your cycle budget") : String(localized: "This first cycle")).font(.jade(size: 22, weight: .medium)).foregroundStyle(Jade.ink)
                         Text("≈ \(cur)\(Money.num(max(0, b.perDay), 0))/day for the next \(b.daysLeft) days")
                             .font(.jade(size: 16)).foregroundStyle(Jade.ink2).padding(.top, 4)
                         // the first cycle runs from today to payday, so it gets that part of a cycle
                         if let full = b.full {
-                            Text("Your first cycle is short — it runs to your next payday — so it gets that part. From then on it’s the full \(cur)\(Money.num(full, 0)).")
+                            // D-engineering-5 #10: which figure is the short first cycle, which a full one
+                            Text("This first cycle is \(b.daysLeft) days, to your next payday, so it gets \(cur)\(Money.num(max(0, b.amount), 0)). A full cycle is \(cur)\(Money.num(full, 0)).")
                                 .font(.jade(size: 15)).foregroundStyle(Jade.ink2).padding(.top, 8)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -552,7 +550,7 @@ struct OnboardingFlow: View {
         if d.income > 0 {
             let cc = Onboarding.cycleBudget(d)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Your cycle budget").font(.jade(size: 13, weight: .semibold)).foregroundStyle(Jade.ink3)
+                Text("In a full cycle").font(.jade(size: 13, weight: .semibold)).foregroundStyle(Jade.ink3)
                 big("\(cur)\(Money.num(cc, 0))", size: 44, color: cc > 0 ? Jade.positive : Jade.negative)
                 Text(d.preset.invest > 0 ? String(localized: "after fixed costs and a \(cur)\(Money.num(d.preset.invest, 0)) save target") : String(localized: "after fixed costs"))
                     .font(.jade(size: 14)).foregroundStyle(Jade.ink2)
@@ -648,7 +646,6 @@ struct OnboardingFlow: View {
     static func dayOfMonth(_ d: Int) -> String { L10n.isGerman ? "\(d). des Monats" : "\(d)\(suffix(d)) of the month" }
 
     /// Accepts "2600", "2600.50" and the German "2600,50".
-    static func number(_ s: String) -> Double {
-        Double(s.replacingOccurrences(of: ",", with: ".").filter { $0.isNumber || $0 == "." }) ?? 0
-    }
+    /// A typed amount, never below zero; see `Typed` (the adjustment editor uses `Typed.signed`).
+    static func number(_ s: String) -> Double { Typed.amount(s) }
 }

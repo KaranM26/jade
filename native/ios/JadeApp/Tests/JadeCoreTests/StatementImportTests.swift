@@ -80,12 +80,12 @@ struct StatementImportTests {
                     ["15.03.2026", "Cafe Central", "-12,40"], ["18.03.2026", "GEHALT", "+2.600,00"], ["bad", "x", "1"]]
         let p = StatementImport.preview(rows, columns: .init(date: 0, merchant: 1, amount: 2), existing: db)
         #expect(p.unreadable == 1)
-        #expect(p.rows.map(\.included) == [false, true, false, true])           // known · new · repeat in file · income
-        #expect(p.rows.map(\.duplicate) == [true, false, true, false])
+        #expect(p.rows.map(\.included) == [false, true, true, true])            // known · new · a second real payment (B14) · income
+        #expect(p.rows.map(\.duplicate) == [true, false, false, false])
         #expect(p.rows[3].credit == .income && p.rows[3].creditSure && p.rows[3].amount == 2600 && p.creditCount == 1)
         #expect(p.rows[1].category == "eating_out")
         let (out, n) = try StatementImport.commit(p, into: db)
-        #expect(n == 2 && out.transactions.count == 2)
+        #expect(n == 3 && out.transactions.count == 3)
         // the salary is income, not a €2,600 expense
         #expect(out.incomes.map(\.label) == ["GEHALT"] && out.incomes.first?.amount == 2600)
         #expect(!out.transactions.contains { $0.merchant == "GEHALT" })

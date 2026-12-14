@@ -1,49 +1,43 @@
 # legal — state
 
-_Onboarded 2026-11-02 (General Counsel, Opus). Everything here is **issue-spotting, not legal
-advice**. Statements about the code are from a repo read on 2026-11-02; statements about law
-are from general knowledge, unsourced until a staff pass verifies them (marked "verify")._
+_Last cycle 2026-11-26 (weekly); last review 2026-12-14. Everything here is **issue-spotting and drafts, not legal advice**.
+No company for now: Karan is controller as an individual developer (D-founder-14); entity deferred. Launch scope = Free + Plus (D-gtm-1)._
 
-## Mandate (departments.md)
-Keep Jade lawful in AT/DE/SI/DK and its promises true: RoPA + DPIA (bank, AI, ML Kit); privacy
-policy and terms in sync with the code; partner-terms register; review every public claim and
-investing feature on request; keep the LAWYER-before-launch list below.
+## Mandate
+Keep Jade lawful in AT/DE/SI/DK and its promises true: RoPA + DPIA, policy/terms in sync with
+code, partner-terms register, review public claims + investing features, LAWYER list.
 
-## Gap between the published policy and the code (found on onboarding)
-`web/privacy.html` (5 Sep 2026) and `web/terms.html` (13 Jun 2026) predate native, paid tiers,
-investing and Android. Concretely, the policy says or omits:
-1. "The only thing held on our servers is your login account" — **false**. Server tables also
-   hold `bank_sessions` (user_id, session_id, account_uids: `supabase/functions/bank/index.ts:139`),
-   `entitlements` (user_id, tier, expiry, from `revenuecat-webhook`), `merchant_votes`
-   (merchant key + category + `device_hash`), `market_cache` (not personal).
-2. Processors not named: **RevenueCat**, **Twelve Data**, **Alpaca**, **Alpha Vantage** (incl.
-   `mcp.alphavantage.co` in `analyze-portfolio`), **Google ML Kit** (Android OCR, telemetry
-   accepted 2026-11-02 on condition the policy discloses it), Apple/Google stores.
-3. Off-device AI paths not described: `categorize`, `discover`, `suggest-treat`,
-   `analyze-portfolio`, `parse-receipt` (policy says receipts are "processed entirely on your
-   device").
-4. The merchant-dictionary contribution (k-anonymous, but it *is* a data flow) is not mentioned.
-5. "Your own name" redaction — Android has no name detector yet (name-mask replacement undecided).
-6. Terms call Jade "a free beta"; paid Plus/Max via IAP are built. No subscription, renewal,
-   cancellation or withdrawal-right clauses; no AI-assistant clause beyond "not advice".
+## Done (company/reports/legal/)
+- 11-12: RoPA + policy redline · fin-regulation (PSD2, advice line, AI Act) · partner-terms register.
+- 11-13: GTM claims review (C1–C25, gates). 11-16: Apple 5.1.2(i) + age rating (date fixed 11-19; addendum 11-26 = AI calls that fire without a tap).
+- 11-19: EN privacy policy (revised 11-26), EN tester notice, EN Plus terms.
+- **11-26:** DE-AT + DE-DE privacy policy, DE tester notice, DE-AT + DE-DE terms;
+  `2026-11-26-lawyer-package-cover.md` — cover memo for Karan to send (NOT sent).
+- 12-14: drafts for Karan: Flow 15 setup data line (EN/DE) + age-rating answers (likely 4+; 18+ via override only, D-founder-6) → `2026-12-14-setup-data-line-and-age-rating-drafts.md`.
+- 12-14: friends pilot full app (APPROVE IF: notice `2026-12-14-friends-pilot-notice-en.md`, deletion by hand incl. all tables, sandbox banks only, not-advice line).
+- 12-14: D-legal-5 iOS copy as claims (gate meets 5.1.2(i); 4 APPROVE IF fixes; BLOCK for Plus until D-legal-6).
+- 12-13: TestFlight friends review (no sign-in round: APPROVE IF 3 message fixes; export compliance = exempt, plist NO).
+- 11-27: GTM listings v2 + Vienna cohort kit review (R1–R30 verdicts; G1/G3 fixes; EN notice now names recap check-in).
 
-## LAWYER before launch (for Karan — each needs a real lawyer/Steuerberater)
-| # | Issue | Why it matters | Blocks |
-|---|---|---|---|
-| L1 | **Entity + country of incorporation** (undecided) | Controller is "Karan Mody" personally; liability, Impressum, VAT, contracts all hang off it | everything |
-| L2 | **PSD2 / AISP coverage**: Jade under Enable Banking's licence as agent, or as its customer with no licence needed? | Wrong answer = unlicensed AIS in AT/DE (FMA/BaFin). Verify Enable Banking's FIN-FSA status + their contract wording | bank sync |
-| L3 | **Investment-advice boundary**: Jade's read, Discover, Pulse, price alerts, Ask Jade on holdings | Personal recommendation on a specific instrument may be advice under MiFID II / WAG 2018 / KWG | Max tier |
-| L4 | **Privacy policy rewrite + RoPA + DPIA** (bank data + AI = likely DPIA-mandatory) | Policy is materially inaccurate today (gap list above) | store submission |
-| L5 | **Consumer terms for paid tiers**: auto-renewal, withdrawal right for digital content (AT FAGG / DE §356(5) BGB — verify), liability cap validity under KSchG/AGB law | Current cap ("intent or gross negligence") may be void against consumers | paid launch |
-| L6 | **AI Act duties for Ask Jade** (chatbot transparency; verify application date/any delay) + AI output liability | Assistant acts on data; must disclose it is AI | Ask Jade |
-| L7 | **Impressum / provider disclosures** (AT §5 ECG, §25 MedienG; DE §5 DDG — verify) | Missing on web and in app | store listing |
-| L8 | **International transfers**: Anthropic, RevenueCat, Alpaca, Alpha Vantage, Twelve Data are non-EU — DPAs + transfer basis | "Not used to train" and "not stored" claims need the vendor terms behind them | launch |
-| L9 | **Accessibility Act** applies to consumer banking-adjacent services? (verify scope for a PFM app) | EAA in force since June 2025 | launch |
+## LAWYER before launch (launch scope)
+L1 entity + country (store-blocking) · L2 Enable Banking AIS cover (only if bank sync in launch) ·
+L4 policy + RoPA + DPIA (required) · L5 consumer terms (withdrawal: § 356 Abs. 5 BGB = services,
+Abs. 6 = digital content; FAGG § 18; KSchG § 6 liability) · L6 AI Act 50(1)/(2) · L7 Impressum +
+DSA trader declaration · L8 US transfers · L9 EAA scope · L11 trademark "Jade" ·
+L12 export control (BIS self-classification report?; France/ANSSI before store launch).
+Max release (later): L3 advice line (Discover held, D-legal-3), L10 market-data licences (D-legal-2).
 
-## Open threads (waiting on whom)
-- None dispatched yet. Founder: confirm priority order L1→L4 before the first cycle.
+## Waiting on whom
+- **Karan:** D-legal-5 BUILT on iOS 12-13 (Android pending, G13 needs both); D-legal-6 (Alpha Vantage MCP off for Plus at launch);
+  sending the lawyer package; choosing the lawyer. Two lookups: Enable Banking in FIN-FSA/EBA
+  registers; Supabase project region.
+- **Engineering:** iOS suggest-treat fallback when Apple's model is unavailable; Android treat card
+  hidden on "Not now"; one verdict formula for R5/R30 (listing vs Budget page); PDF parse free or metered; iOS parse-statement `.task` preload; `§ 312k BGB` cancel button (DE annex
+  recommends one, BGH 21.10.2026 I ZR 243/25 via secondary source — unverified).
+- **Security/Engineering:** RevenueCat refund branch (terms 6.6(e)); `account_holder` removal deployed;
+  delete-account flow (D-legal-4 / D-security-13).
+- Publish-blockers in every draft: the items above + D-legal-5. No draft is publishable yet.
 
 ## Next step
-First cycle (Thu): dispatch `co-gdpr-dpo` (RoPA + processor list + policy redline from the gap
-list), `co-fin-regulation` (L2 + L3 with sources), `co-contracts-counsel` (partner-terms register:
-Enable Banking, Anthropic, RevenueCat, Twelve Data, Alpaca, Alpha Vantage, Supabase, Apple, Google).
+When Karan sends the package and a lawyer answers: fold answers into the drafts. Meanwhile (next
+Thu): DPIA draft (L4) from the RoPA, and the DSA trader-declaration / Impressum text (L7) with placeholders.

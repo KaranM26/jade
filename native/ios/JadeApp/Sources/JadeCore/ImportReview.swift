@@ -1,0 +1,148 @@
+import Foundation
+
+/// D-founder-19 — "check what came in": after an import, every merchant (money out) and sender
+/// (money in) the user has not confirmed yet, grouped so one look covers many. The AI's answers are
+/// suggestions here; the user's look is what makes them final.
+///
+/// "Confirmed" is its own list (`profile.reviewed_merchants`), not the merchant rules: the AI and
+/// the crowd write rules too (`fillingMerchantCategory`), so a rule says nothing about whether
+/// the person ever saw it. Keys are "out|<merchant key>" and "in|<sender key>".
+public enum ImportReview {
+    public struct Out: Identifiable, Equatable, Sendable {
+        public let key, label: String
+        public let count: Int
+        public let total: Double
+        /// The category most of its rows carry; "other"/unplaced when nothing knew.
+        public let category: String
+        /// Every row is "don't count" (a card bill, a transfer between own accounts).
+        public let excluded: Bool
+        public var id: String { "out|" + key }
+        public var unsure: Bool { Corrections.isUnplaced(category) }
+    }
+
+    public struct In: Identifiable, Equatable, Sendable {
+        public let key, label: String
+        public let count: Int
+        public let total: Double
+        /// nil: undecided (counted as income until someone decides).
+        public let kind: CreditKind?
+        /// Every row of this sender, in either table, for re-filing them together.
+        public let ids: [String]
+        public var id: String { "in|" + key }
+        /// Not counted anywhere: the thing a salary must never silently be.
+        public var notCounted: Bool { kind?.isExcluded ?? false }
+    }
+
+    public struct Group: Identifiable, Equatable, Sendable {
+        /// "unsure", "excluded", or a category key.
+        public let id: String
+        public let items: [Out]
+        public var total: Double { items.reduce(0) { $0 + $1.total } }
+    }
+
+    public struct Model: Equatable, Sendable {
+        public let ins: [In]
+        public let groups: [Group]
+        public var outs: [Out] { groups.flatMap(\.items) }
+        public var isEmpty: Bool { ins.isEmpty && groups.isEmpty }
+        public var keys: Set<String> { Set(ins.map(\.id) + outs.map(\.id)) }
+        public var inTotal: Double { ins.reduce(0) { $0 + $1.total } }
+        public var outTotal: Double { outs.reduce(0) { $0 + $1.total } }
+        public init(ins: [In], groups: [Group]) { self.ins = ins; self.groups = groups }
+    }
+
+    /// One payment under a merchant or sender, for the expanded row (Karan 2026-12-13: "know what the payments are").
+    public struct Payment: Identifiable, Equatable, Sendable {
+        public let id, date, text: String
+        /// Always positive; the side (in or out) says which way it went.
+        public let amount: Double
+    }
+
+    /// A merchant's spending rows (the same rows `build` counted), newest first.
+    public static func payments(_ db: JadeDB, out o: Out) -> [Payment] {
+        db.transactions.filter { $0.amount > 0 && $0.receiptID == nil && $0.debtLinked == nil && Corrections.key($0.merchant) == o.key }
+            .map { Payment(id: $0.id, date: $0.date, text: $0.merchant, amount: $0.amount) }
+            .sorted { $0.date != $1.date ? $0.date > $1.date : $0.id < $1.id }
+    }
+
+    /// A sender's money in, from either table, newest first.
+    public static func payments(_ db: JadeDB, in i: In) -> [Payment] {
+        let ids = Set(i.ids)
+        let a = db.incomes.filter { ids.contains($0.id) }.map { Payment(id: $0.id, date: $0.date, text: $0.label ?? i.label, amount: abs($0.amount)) }
+        let b = db.transactions.filter { ids.contains($0.id) }.map { Payment(id: $0.id, date: $0.date, text: $0.merchant, amount: abs($0.amount)) }
+        return (a + b).sorted { $0.date != $1.date ? $0.date > $1.date : $0.id < $1.id }
+    }
+
+    /// Everything not yet confirmed. Money in first (biggest first); money out grouped: the ones
+    /// nothing could place, then the ones not counted, then by category, biggest group first.
+    public static func build(_ db: JadeDB) -> Model {
+        let done = db.reviewedMerchants
+
+        // money out: real spending rows, one per merchant (split purchases and money back are not the shop's call)
+        let outRows = db.transactions.filter { $0.amount > 0 && $0.receiptID == nil && $0.debtLinked == nil }
+        let outs = Corrections.merchants(outRows)
+            .filter { !done.contains("out|" + $0.key) }
+            .map { Out(key: $0.key, label: $0.label, count: $0.count, total: $0.total, category: $0.category, excluded: $0.excluded) }
+        var buckets: [String: [Out]] = [:]
+        for o in outs { buckets[o.excluded ? "excluded" : o.unsure ? "unsure" : o.category, default: []].append(o) }
+        let groups = buckets.map { Group(id: $0.key, items: $0.value.sorted { $0.total > $1.total }) }
+            .sorted { a, b in
+                let rank = { (g: Group) in g.id == "unsure" ? 0 : g.id == "excluded" ? 1 : 2 }
+                return rank(a) != rank(b) ? rank(a) < rank(b) : (a.total != b.total ? a.total > b.total : a.id < b.id)
+            }
+
+        // money in: incomes (any kind) and money back (negative rows), per sender; debt-linked rows are their link's
+        var order: [String] = []
+        var g: [String: (label: String, count: Int, total: Double, kinds: [String?], ids: [String])] = [:]
+        func add(_ name: String, _ amount: Double, _ kind: String?, _ id: String) {
+            let k = Corrections.key(name)
+            guard !done.contains("in|" + k) else { return }
+            if g[k] == nil { order.append(k); g[k] = (name.isEmpty ? String(localized: "Unknown") : name, 0, 0, [], []) }
+            g[k]!.count += 1; g[k]!.total += abs(amount); g[k]!.kinds.append(kind); g[k]!.ids.append(id)
+        }
+        for e in db.incomes where e.debtLinked == nil { add(e.label ?? "", e.amount, e.kind, e.id) }
+        for t in db.transactions where t.amount < 0 && t.debtLinked == nil && t.receiptID == nil { add(t.merchant, t.amount, t.kind, t.id) }
+        let ins = order.map { k -> In in
+            let x = g[k]!
+            // the kind most of its rows carry; undecided (nil) when that is what most are
+            var tally: [String: Int] = [:]
+            for kind in x.kinds { tally[kind ?? "", default: 0] += 1 }
+            let top = tally.max { a, b in a.value != b.value ? a.value < b.value : a.key > b.key }?.key ?? ""
+            return In(key: k, label: x.label, count: x.count, total: x.total, kind: CreditKind(rawValue: top), ids: x.ids)
+        }.sorted { a, b in a.notCounted != b.notCounted ? a.notCounted : a.total > b.total }   // not counted first: those are the ones to catch
+
+        return Model(ins: ins, groups: groups)
+    }
+}
+
+extension JadeDB {
+    /// `profile.reviewed_merchants`: "out|key" / "in|key" the user has looked at and confirmed.
+    public var reviewedMerchants: Set<String> {
+        guard let o = try? JSONSerialization.jsonObject(with: plaintext) as? [String: Any] else { return [] }
+        return Set((Self.table(o, "profiles").first?["reviewed_merchants"] as? [String]) ?? [])
+    }
+
+    /// Marks keys confirmed. Money in that is still undecided is filed as income and remembered,
+    /// and every confirmed sender's current kind becomes its rule — "looks right" means exactly
+    /// what is on screen, from now on.
+    public func confirmingReview(_ keys: Set<String>, model: ImportReview.Model) throws -> JadeDB {
+        var db = self
+        var rules: [String: CreditKind] = [:]
+        for i in model.ins where keys.contains(i.id) {
+            if let k = i.kind { rules[i.key] = k }
+            else { db = try db.settingCreditKind(ids: Set(i.ids), .income, remember: true) }
+        }
+        if !rules.isEmpty { db = try db.rememberingCredits(rules) }
+        return try db.markingReviewed(keys)
+    }
+
+    public func markingReviewed(_ keys: Set<String>) throws -> JadeDB {
+        guard !keys.isEmpty else { return self }
+        return try JadeDB(plaintext: StoreWrite.apply(to: plaintext) { o in
+            var p = Self.table(o, "profiles"); guard !p.isEmpty else { return }
+            let had = (p[0]["reviewed_merchants"] as? [String]) ?? []
+            p[0]["reviewed_merchants"] = Array(Set(had).union(keys)).sorted()
+            o["profiles"] = p
+        })
+    }
+}

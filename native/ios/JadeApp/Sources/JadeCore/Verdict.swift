@@ -72,9 +72,12 @@ public struct Freshness: Sendable, Equatable {
 
         // A connection that has NEVER synced is stale, not fresh — the absence of
         // a sync date is not evidence of a recent one.
-        if everBank && (syncAge == nil || syncAge! > bankStaleDays) {
-            return Freshness(state: .stale, since: oldest?.lastSynced.map { String($0.prefix(10)) },
-                             source: .bank, bank: oldest?.bankName)
+        // ...and that holds beside a bank that did sync (X8, 2026-11-24): the never-synced one names the banner.
+        let never = banks.first { ($0.lastSynced ?? "").isEmpty }
+        if everBank && (never != nil || syncAge == nil || syncAge! > bankStaleDays) {
+            let byNever = never != nil && syncAge != nil && syncAge! <= bankStaleDays   // only the never-synced bank makes it stale
+            return Freshness(state: .stale, since: byNever ? nil : oldest?.lastSynced.map { String($0.prefix(10)) },
+                             source: .bank, bank: byNever ? never?.bankName : oldest?.bankName)
         }
         if !everBank, let age = txAge, age > fileStaleDays {
             return Freshness(state: .stale, since: newestTx, source: .file, bank: nil)

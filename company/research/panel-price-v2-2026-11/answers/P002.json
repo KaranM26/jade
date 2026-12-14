@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "The privacy pitch is what I'd want, but it's a new company from Austria with no store reviews, and the bank connection is exactly the kind of thing I don't hand to a stranger in month one. I'd install Free to look at it, but I wouldn't pay for Plus yet.",
+  "objection": "Who is behind this, and what happens to my bank data if they get bought or go under? A new app with no reviews asking for bank access on Plus is a hard sell for me.",
+  "would_change_my_mind": "Independent proof of how bank data is handled, a named company behind it, and a few months of other people using it without problems.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 2.49,
+  "price_expensive": 4.99,
+  "price_too_expensive": 7.99
+}

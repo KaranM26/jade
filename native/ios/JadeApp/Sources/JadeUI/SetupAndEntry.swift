@@ -166,7 +166,7 @@ struct AddEntrySheet: View {
                     Picker("Category", selection: Binding(get: { category }, set: { v in
                         if v == NewCategorySheet.tag { creatingCategory = true } else { category = v; pickedCategory = true }
                     })) {
-                        ForEach(db?.categoryKeys ?? Categories.builtIn, id: \.self) { Text(Categories.label($0)).tag($0) }
+                        ForEach(db?.pickerKeys ?? Categories.builtIn, id: \.self) { Text(Categories.label($0)).tag($0) }
                         Text("＋ New category…").tag(NewCategorySheet.tag)
                     }
                     .sheet(isPresented: $creatingCategory) {

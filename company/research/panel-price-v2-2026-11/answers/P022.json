@@ -1,0 +1,13 @@
+{
+  "id": "P022",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I would not pay for Plus in the first month: a new company with no store reviews yet, and I would not give it my bank login before I have seen it work for a few weeks. I would probably install Free to look at it, since it costs nothing and needs no bank connection, but I would not count on using it after the first week.",
+  "objection": "Who is this company, and who sees my money data? It says no ads and nothing sold, but a brand new firm with no reviews is exactly the type I skip after reading the privacy label.",
+  "would_change_my_mind": "A few weeks of store reviews from people like me, and a check that its payday number matches what my bank app shows, including the 13th and 14th salary months.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 2.00,
+  "price_expensive": 5.00,
+  "price_too_expensive": 8.00
+}

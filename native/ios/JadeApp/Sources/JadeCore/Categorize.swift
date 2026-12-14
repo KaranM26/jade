@@ -198,7 +198,8 @@ public enum Categorize {
         }
         let answered = Set(results.map(\.i))
         let rest = items.filter { !answered.contains($0.i) }
-        if let client, !rest.isEmpty {
+        // D-legal-5: the cloud step only when AI sorting is allowed (the demo answers canned)
+        if let client, !rest.isEmpty, Demo.isOn || client.consent(.sort) {
             do {
                 for s in stride(from: 0, to: rest.count, by: 120) {
                     let chunk = Array(rest[s..<min(s + 120, rest.count)])
@@ -221,7 +222,7 @@ extension Categorize.Summary {
         var parts: [String] = []
         if categorised > 0 { parts.append("\(categorised) categorised") }
         for k in CreditKind.allCases { if let n = credits[k], n > 0 { parts.append("\(n) \(k.label.lowercased())") } }
-        if excluded > 0 { parts.append(String(localized: "\(excluded) not counted (transfers, card bills, fixed costs)")) }
+        if excluded > 0 { parts.append(String(localized: "\(excluded) moved (own transfers, covered card bills)")) }
         if fromRules > 0 { parts.append(String(localized: "\(fromRules) by shop names it knows")) }
         if fromCrowd > 0 { parts.append(String(localized: "\(fromCrowd) from other \(Brand.name) users' shop names")) }
         var out = "\(Brand.name) sorted \(parts.joined(separator: ", "))."

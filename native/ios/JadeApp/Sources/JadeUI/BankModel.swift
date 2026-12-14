@@ -55,9 +55,21 @@ public final class BankModel {
 
     /// Where the connect sheet opens: trust before the first bank, then
     /// sign-in if needed, then the bank list.
-    func begin() {
+    func begin(renewing consent: Consent? = nil) {
+        renewing = consent
         if BankRail.needsTrustScreen(existing: connections) { step = .trust }
         else { afterTrust() }
+    }
+
+    /// The consent a Reconnect is renewing (the banner's), or nil for a new bank. While it is set the
+    /// flow skips the bank list and goes straight to that bank.
+    var renewing: Consent?
+
+    /// Reconnect: a fresh consent for the SAME bank. Nothing about the old connection changes unless
+    /// the new one is approved (Security's rule, 2026-11-24).
+    func renew(auth: WebAuthenticationSession) async {
+        guard let r = renewing, let name = r.bank else { renewing = nil; step = .pick; return }
+        await connect(name: name, country: r.country ?? country, renewing: r.sessionID, auth: auth)
     }
 
     func afterTrust() { step = session == nil ? .signIn : .pick }
@@ -103,9 +115,26 @@ public final class BankModel {
         } catch { return BankRail.message(for: error) }
     }
 
+    /// Sign in with Apple: Apple's own sheet has already run; this trades its token for a session.
+    /// Nil on success or when the person backs out; otherwise what to say.
+    func signInWithApple(_ result: Result<ASAuthorization, Error>, nonce: String) async -> String? {
+        switch result {
+        case .failure(let e):
+            if let e = e as? ASAuthorizationError, e.code == .canceled { return nil }
+            return BankRail.message(for: e)
+        case .success(let auth):
+            guard let cred = auth.credential as? ASAuthorizationAppleIDCredential,
+                  let tokenData = cred.identityToken, let token = String(data: tokenData, encoding: .utf8)
+            else { return String(localized: "Sign-in returned no session.") }
+            do { session = try await client.signInWithApple(idToken: token, nonce: nonce); return nil }
+            catch { return BankRail.message(for: error) }
+        }
+    }
+
     func signOut() async {
         await client.signOut()
         session = nil
+        WidgetPublisher.clear()   // H6: a signed-out phone shows no numbers on its home screen
     }
 
     func loadBanks() async {
@@ -121,11 +150,23 @@ public final class BankModel {
     /// or — when the bank hands off to its own app — through `onOpenURL`
     /// (`receive(_:)`), which then closes the abandoned session.
     func connect(_ bank: BankListing, auth: WebAuthenticationSession) async {
-        step = .working("Opening \(bank.name)…")
+        renewing = nil
+        await connect(name: bank.name, country: country, renewing: nil, auth: auth)
+    }
+
+    private func connect(name: String, country: String, renewing old: String?, auth: WebAuthenticationSession) async {
+        step = .working(String(localized: "Opening \(name)…"))
         let callback: URL
         do {
-            let consent = try await api.connect(bankName: bank.name, country: country, redirectURL: config.bankCallbackURL)
-            Self.savePending(BankRail.PendingConnect(bankName: bank.name, startedAt: Date()))
+            let consent: URL
+            do { consent = try await api.connect(bankName: name, country: country, redirectURL: config.bankCallbackURL) }
+            catch let e where old != nil && BankRail.isCapDenial(e) {
+                // The old session still fills a cap slot. Free THAT one only, only now that the cap has
+                // refused, and try once more; a second refusal shows the normal limit message.
+                try? await api.forgetSession(old!)
+                consent = try await api.connect(bankName: name, country: country, redirectURL: config.bankCallbackURL)
+            }
+            Self.savePending(BankRail.PendingConnect(bankName: name, startedAt: Date(), renewing: old))
             callback = try await withCheckedThrowingContinuation { c in
                 waiting = c
                 // `.shared`: the user's Safari session, so a bank that remembers
@@ -140,14 +181,15 @@ public final class BankModel {
             }
         } catch let e as ASWebAuthenticationSessionError where e.code == .canceledLogin {
             Self.savePending(nil)
-            step = .pick   // backing out is not a failure
+            renewing = nil
+            step = .pick   // backing out is not a failure; a renewal backed out of leaves the old connection as it was
             return
         } catch {
             Self.savePending(nil)
             step = .failed(BankRail.message(for: error))
             return
         }
-        await finish(callback, bankName: bank.name)
+        await finish(callback, bankName: name, renewing: old)
     }
 
     /// The web-auth session's answer and `receive(_:)` race; the first wins.
@@ -175,13 +217,13 @@ public final class BankModel {
         // A cold return: the app was relaunched while the bank's app was in front.
         step = .working(String(localized: "Getting your accounts from \(pending.bankName)…"))
         if session == nil { await refresh() }
-        await finish(url, bankName: pending.bankName)
+        await finish(url, bankName: pending.bankName, renewing: pending.renewing)
     }
 
-    private func finish(_ callback: URL, bankName: String) async {
+    private func finish(_ callback: URL, bankName: String, renewing old: String? = nil) async {
         Self.savePending(nil)
         switch BankRail.parse(callback: callback) {
-        case .code(let code): await finalize(code: code, bankName: bankName)
+        case .code(let code): await finalize(code: code, bankName: bankName, renewing: old)
         case .denied(let why): step = .failed(String(localized: "\(bankName) did not grant access\(why.map { " (\($0))" } ?? ""). Nothing was connected."))
         case .invalid: step = .failed(String(localized: "The bank sent back something \(Brand.name) can't read. Nothing was connected."))
         }
@@ -196,7 +238,7 @@ public final class BankModel {
         else { UserDefaults.standard.removeObject(forKey: pendingKey) }
     }
 
-    private func finalize(code: String, bankName: String) async {
+    private func finalize(code: String, bankName: String, renewing old: String? = nil) async {
         step = .working(String(localized: "Getting your accounts from \(bankName)…"))
         do {
             let accounts = try await api.finalize(code: code)
@@ -205,11 +247,14 @@ public final class BankModel {
                 return
             }
             let db = try (DeviceStore.load() ?? DeviceStore.createEmpty())
-                .upserting(bankConnections: accounts, userID: session?.userID)
+                .upserting(bankConnections: accounts, userID: session?.userID, renewing: old)
             try DeviceStore.save(db)
             let newIDs = db.bankConnections.filter { c in accounts.contains { $0.accountUID == c.accountUID } }.compactMap(\.id)
             connections = db.bankConnections
+            renewing = nil
             onStoreChanged()
+            // the renewed session's last account moved to the new one: free its cap slot so the ledger is exact (idempotent)
+            if let old, !db.bankConnections.contains(where: { $0.sessionID == old }) { try? await api.forgetSession(old) }
             step = .working(String(localized: "Connected. Importing from \(bankName)…"))
             let outcome = await runSync(only: newIDs)
             step = outcome.failures.isEmpty

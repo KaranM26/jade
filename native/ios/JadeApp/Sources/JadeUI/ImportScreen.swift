@@ -103,8 +103,9 @@ public struct ImportScreen: View {
 
 private struct Steps: View {
     let steps = [
-        String(localized: "Open \(Brand.name) in your browser, and go to Settings → Backup."),
-        String(localized: "Choose Portable backup → Export, and pick a passphrase."),
+        // Research §6 item 9: start from the old phone. The buttons differ ("Save a backup…" on
+        // iOS, "Export a backup" on Android), so the step names neither.
+        String(localized: "On your old phone, open \(Brand.name) → Settings and save a backup with a passphrase."),
         String(localized: "Save the file somewhere this phone can reach it — Files, iCloud Drive, AirDrop."),
     ]
 
@@ -122,7 +123,7 @@ private struct Steps: View {
             }
             HStack(alignment: .top, spacing: 8) {
                 Image(systemName: "info.circle").font(.jade(size: 12)).foregroundStyle(Jade.warn)
-                Text("The plain \"Encrypted backup\" export will not open here. It is sealed with a key that never leaves the device that made it — which is the point of it.")
+                Text("Only a backup saved with a passphrase opens here. A plain \"Encrypted backup\" from the web stays tied to the device that made it.")
                     .font(.jade(size: 12.5)).foregroundStyle(Jade.ink2)
             }
             .padding(.top, 2)

@@ -5,115 +5,48 @@ import JadeCore
 /// G10 — the Savings tab (`renderSavings`), the money tree (`moneyTree`), the accounts sheet
 /// (`openBalancesModal`) and the projection (`updateProjection`). Figures from `JadeCore/Savings.swift`.
 
-/// Remembers the last net position seen, so a rise can be celebrated once (`finly_treenet_*`).
-/// One number, nothing personal beyond the store itself; cleared with the store.
-enum TreeNetStore {
-    static let key = "jade.treeNet.v1"
+/// Remembers the cash seen last visit (bank + other savings), so the tree can grow from it once,
+/// or say a kind word when it shrank. Cash, not health or the total: a raise that lifts the goal
+/// is not shrinking, a stock rally alone is not growth (X17, 2026-11-25). A new key, so an
+/// upgrading user's first visit says nothing. One number; cleared with the store.
+enum TreeCashStore {
+    static let key = "jade.treeCash.v1"
     static func load() -> Double? { UserDefaults.standard.object(forKey: key) as? Double }
-    static func save(_ v: Double) { UserDefaults.standard.set((v * 100).rounded() / 100, forKey: key) }
-    static func clear() { UserDefaults.standard.removeObject(forKey: key) }
+    static func save(_ cash: Double) { UserDefaults.standard.set((cash * 100).rounded() / 100, forKey: key) }
+    static func clear() {
+        UserDefaults.standard.removeObject(forKey: key)
+        // the keys it replaced: last health (2026-11-07 to 2026-11-25), last total (before that)
+        for old in ["jade.treeHealth.v1", "jade.treeNet.v1"] { UserDefaults.standard.removeObject(forKey: old) }
+    }
 }
 
-/// The jade plant in its pot, drawn from the web's SVG geometry (a 140 × 152 box). Leaves fill
-/// the branch tips in order as the safety net fills; the canopy and each cluster sway on their
-/// own phase. `grew` sprouts the newest leaf and brightens the canopy once. Still under Reduce Motion.
-struct MoneyTree: View {
+/// The Savings tree (journey `watch-my-safety-net-grow`): the login tree grown as far as the
+/// safety net is full (`SavingsTree.growth`), dressed for the season, on the season's warm paper
+/// in both appearances. `from` grows it from last visit's health to today's, once. Still under
+/// Reduce Motion. The old potted `MoneyTree` it replaced was the web's.
+struct SavingsTreeView: View {
     let h: Double
-    var size: CGFloat = 148
-    var grew = false
+    var from: Double? = nil
+    var height: CGFloat = 200
+    var scene = LoginScenery.now
     @Environment(\.accessibilityReduceMotion) private var reduced
     @State private var born = Date()
 
-    // per cluster: sway amplitude (deg), period (s), phase delay (s) — TREE_CLUSTERS
-    private static let sway: [(a: Double, d: Double, dl: Double)] = [(2.9, 5.2, -1.1), (3.3, 6.1, -0.3), (3.1, 5.6, -2.0), (3.6, 4.8, -0.8), (4.0, 5.9, -1.6)]
-    private static let shades: [[Color]] = [
-        [Color(hex: 0x529A76), Color(hex: 0x2C6E52), Color(hex: 0x154533)],
-        [Color(hex: 0x6FBF93), Color(hex: 0x3E9370), Color(hex: 0x1E5943)],
-        [Color(hex: 0x93D2AE), Color(hex: 0x5FB588), Color(hex: 0x2F7357)],
-    ]
-
     var body: some View {
         TimelineView(.animation(paused: reduced)) { tl in
-            Canvas { ctx, sz in draw(&ctx, sz, t: reduced ? 0 : tl.date.timeIntervalSince(born)) }
+            let t = reduced ? 0 : tl.date.timeIntervalSince(born)
+            TreeArt(t: t, settled: false, still: reduced, scene: scene, growth: SavingsTree.growth(shown(t)))
         }
-        .frame(width: size, height: size * 152 / 140)
-        .accessibilityElement()
-        .accessibilityLabel("Jade money tree reflecting your savings health")
+        .padding(.top, height * 0.06)
+        .frame(maxWidth: .infinity).frame(height: height)
+        .background(LinearGradient(colors: scene.paper, startPoint: .top, endPoint: .bottom),
+                    in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
-    func draw(_ ctx: inout GraphicsContext, _ sz: CGSize, t: Double) {
-        ctx.scaleBy(x: sz.width / 140, y: sz.height / 152)
-        let wood = Gradient(colors: [Color(hex: 0x5E4230), Color(hex: 0x8A6448), Color(hex: 0x5E4230)])
-        // shadow, pot, highlight, shade, rim, soil, trunk
-        ctx.fill(Path(ellipseIn: CGRect(x: 39, y: 143, width: 62, height: 8)), with: .color(Color(red: 20/255, green: 30/255, blue: 20/255, opacity: 0.14)))
-        var pot = Path()
-        pot.move(to: .init(x: 50, y: 118)); pot.addLine(to: .init(x: 54, y: 143)); pot.addQuadCurve(to: .init(x: 58, y: 146), control: .init(x: 54.5, y: 146))
-        pot.addLine(to: .init(x: 82, y: 146)); pot.addQuadCurve(to: .init(x: 86, y: 143), control: .init(x: 85.5, y: 146)); pot.addLine(to: .init(x: 90, y: 118)); pot.closeSubpath()
-        ctx.fill(pot, with: .linearGradient(Gradient(stops: [.init(color: Color(hex: 0x8A5230), location: 0), .init(color: Color(hex: 0xC08658), location: 0.35),
-                                                             .init(color: Color(hex: 0xC08658), location: 0.62), .init(color: Color(hex: 0x8A5230), location: 1)]),
-                                            startPoint: .init(x: 50, y: 0), endPoint: .init(x: 90, y: 0)))
-        ctx.fill(Path(roundedRect: CGRect(x: 56, y: 119, width: 4.5, height: 23), cornerRadius: 2.2), with: .color(.white.opacity(0.2)))
-        var potShade = Path()
-        potShade.move(to: .init(x: 83, y: 120)); potShade.addLine(to: .init(x: 87, y: 141)); potShade.addQuadCurve(to: .init(x: 85, y: 143.5), control: .init(x: 87, y: 143))
-        potShade.addQuadCurve(to: .init(x: 86, y: 120), control: .init(x: 88, y: 132)); potShade.closeSubpath()
-        ctx.fill(potShade, with: .color(Color(red: 60/255, green: 30/255, blue: 15/255, opacity: 0.18)))
-        ctx.fill(Path(roundedRect: CGRect(x: 47, y: 113, width: 46, height: 7.5), cornerRadius: 3.6),
-                 with: .linearGradient(Gradient(colors: [Color(hex: 0xD6A176), Color(hex: 0xB07445)]), startPoint: .init(x: 0, y: 113), endPoint: .init(x: 0, y: 120.5)))
-        ctx.fill(Path(ellipseIn: CGRect(x: 51, y: 113.9, width: 38, height: 5.2)), with: .color(Color(hex: 0x4A3527)))
-        var trunk = Path()
-        trunk.move(to: .init(x: 67, y: 116)); trunk.addQuadCurve(to: .init(x: 70, y: 102), control: .init(x: 68.5, y: 108))
-        trunk.addQuadCurve(to: .init(x: 73, y: 116), control: .init(x: 71.5, y: 108)); trunk.closeSubpath()
-        ctx.fill(trunk, with: .linearGradient(wood, startPoint: .init(x: 67, y: 0), endPoint: .init(x: 73, y: 0)))
-
-        // the canopy sways from its foot: -2° … +2.1° over 7 s
-        var canopy = ctx
-        rotate(&canopy, by: 0.05 - 2.05 * cos(2 * .pi * t / 7), around: .init(x: 70, y: 102))
-        if grew, t < 1.4 { canopy.addFilter(.brightness(0.13 * sin(.pi * min(1, t / 1.4)))) }
-        for c in Savings.layout {
-            var b = Path()
-            b.move(to: .init(x: 70, y: 102)); b.addQuadCurve(to: .init(x: c.bx, y: c.by), control: .init(x: ((70 + c.bx) / 2).rounded(), y: (c.by + 14).rounded()))
-            canopy.stroke(b, with: .linearGradient(wood, startPoint: .init(x: min(70, c.bx), y: 0), endPoint: .init(x: max(70, c.bx) + 0.1, y: 0)),
-                          style: StrokeStyle(lineWidth: 2.8, lineCap: .round))
-        }
-        var left = Savings.leavesShown(h)
-        for (i, c) in Savings.layout.enumerated() where left > 0 {
-            let take = min(c.leaves.count, left), isLast = left - take <= 0
-            left -= take
-            var cl = canopy
-            cl.translateBy(x: c.bx, y: c.by)
-            let s = Self.sway[i]
-            rotate(&cl, by: -s.a * cos(2 * .pi * (t - s.dl) / s.d), around: .zero)
-            for (k, l) in c.leaves.prefix(take).enumerated() {
-                // the newest leaf pops in (scale 0 → 1.16 → 1) after a growth
-                var scale = 1.0
-                if grew, isLast, k == take - 1 {
-                    let p = max(0, min(1, (t - 0.1) / 0.8))
-                    scale = p < 0.62 ? 1.16 * p / 0.62 : 1.16 - 0.16 * (p - 0.62) / 0.38
-                }
-                leaf(&cl, l, scale: scale)
-            }
-        }
-    }
-
-    func rotate(_ ctx: inout GraphicsContext, by deg: Double, around p: CGPoint) {
-        ctx.translateBy(x: p.x, y: p.y); ctx.rotate(by: .degrees(deg)); ctx.translateBy(x: -p.x, y: -p.y)
-    }
-
-    /// `jadeLeaf(l)`: a fleshy ellipse with a radial sheen, a shaded underside and a soft highlight.
-    func leaf(_ parent: inout GraphicsContext, _ l: Savings.Leaf, scale: Double) {
-        guard scale > 0 else { return }
-        var ctx = parent
-        ctx.translateBy(x: l.dx, y: l.dy); ctx.rotate(by: .degrees(l.rot)); ctx.scaleBy(x: scale, y: scale)
-        let rx = 5.4 + l.sc * 1.4, ry = 8.2 + l.sc * 2.2
-        let box = CGRect(x: -rx, y: -ry, width: rx * 2, height: ry * 2)
-        let c = Self.shades[l.shade]
-        ctx.fill(Path(ellipseIn: box), with: .radialGradient(Gradient(stops: [.init(color: c[0], location: 0), .init(color: c[1], location: 0.52), .init(color: c[2], location: 1)]),
-                                                         center: .init(x: box.minX + box.width * 0.34, y: box.minY + box.height * 0.26), startRadius: 0,
-                                                         endRadius: 0.82 * hypot(box.width, box.height) / sqrt(2)))
-        var under = Path()
-        under.move(to: .init(x: -rx * 0.7, y: ry * 0.2)); under.addQuadCurve(to: .init(x: rx * 0.7, y: ry * 0.2), control: .init(x: 0, y: ry))
-        ctx.fill(under, with: .color(Color(red: 8/255, green: 40/255, blue: 26/255, opacity: 0.18)))
-        ctx.fill(Path(ellipseIn: CGRect(x: -rx * 0.28 - rx * 0.3, y: -ry * 0.4 - ry * 0.3, width: rx * 0.6, height: ry * 0.6)), with: .color(.white.opacity(0.24)))
+    /// Today's health, or on the way to it from last visit's: a beat, then about 2.4 s.
+    func shown(_ t: Double) -> Double {
+        guard let from, !reduced else { return h }
+        return from + (h - from) * Ease.inOut(min(1, max(0, (t - 0.4) / 2.4)))
     }
 }
 
@@ -132,7 +65,9 @@ struct SavingsScreen: View {
     @State private var accounts: [Savings.Account] = []
     @State private var holdings = 0
     @State private var currency = "€"
-    @State private var grew = false
+    @State private var change = SavingsTree.Change.first
+    @State private var growFrom: Double?
+    @State private var growKey = 0
     @State private var monthlyText = ""
     @State private var rateText = "5"
     @State private var years = 10
@@ -168,7 +103,7 @@ struct SavingsScreen: View {
                         row(icon: "chart.line.uptrend.xyaxis", label: String(localized: "Portfolio"), sub: "\(holdings) \(holdings == 1 ? "holding" : "holdings")",
                             amount: currency + Money.num(totals.portfolio, 2))
                     }
-                    Button { extraText = totals.extra == 0 ? "" : JSNumber.string(totals.extra); editingExtra = true } label: {
+                    Button { extraText = totals.extra == 0 ? "" : Typed.prefill(totals.extra); editingExtra = true } label: {
                         row(icon: "dollarsign.circle", label: String(localized: "Other savings"), sub: String(localized: "tap to edit · cash, other accounts"), amount: currency + Money.num(totals.extra, 2))
                     }
                     .buttonStyle(.plain)
@@ -193,7 +128,7 @@ struct SavingsScreen: View {
             Button("Cancel", role: .cancel) {}
             Button("Save") { _ = write { try $0.settingSavingsExtra(OnboardingFlow.number(extraText)) }; load() }
         } message: {
-            Text("Money outside your connected accounts and portfolio: a savings account elsewhere, cash, a deposit. One number, counted into your net position.")
+            Text("Money outside your connected accounts and portfolio: a savings account elsewhere, cash, a deposit. One number, counted into all your money.")
         }
         .sheet(isPresented: $showingAccounts) {
             NavigationStack { AccountsSheet(bank: bank, revision: revision, write: write) { showingAccounts = false } }
@@ -204,7 +139,7 @@ struct SavingsScreen: View {
         let tier = Savings.tier(health.h)
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text("NET POSITION").font(.jade(size: 12, weight: .semibold)).kerning(0.8).foregroundStyle(Jade.ink3)
+                Text("All your money").font(.jade(size: 12, weight: .semibold)).kerning(0.8).foregroundStyle(Jade.ink3)
                 Spacer()
                 if !accounts.isEmpty, bank.session != nil {
                     Button(bank.refreshingBalances ? String(localized: "Updating…") : String(localized: "Refresh")) { Task { await bank.refreshBalances() } }
@@ -214,18 +149,36 @@ struct SavingsScreen: View {
             }
             Text(m(totals.total)).font(.jade(size: 44, weight: .bold)).monospacedDigit().foregroundStyle(Jade.ink)
                 .contentTransition(.numericText())
-            Text("bank accounts + portfolio + other savings").font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+            Text("accounts + portfolio + other savings. Debts are not subtracted.").font(.jade(size: 13)).foregroundStyle(Jade.ink2)
             StatStrip(cells: [StatCell(label: String(localized: "Bank"), value: m(totals.bank))]
                       + (holdings > 0 ? [StatCell(label: String(localized: "Portfolio"), value: m(totals.portfolio))] : [])
-                      + (totals.extra != 0 ? [StatCell(label: String(localized: "Other"), value: m(totals.extra))] : [])
-                      + [StatCell(label: String(localized: "Total"), value: m(totals.total))]).padding(.top, 8)
-            MoneyTree(h: health.h, grew: grew).frame(maxWidth: .infinity).padding(.top, 10)
+                      + (totals.extra != 0 ? [StatCell(label: String(localized: "Other"), value: m(totals.extra))] : [])).padding(.top, 8)
+            SavingsTreeView(h: health.h, from: growFrom).id(growKey).padding(.top, 10)
+                .accessibilityElement().accessibilityLabel(String(localized: "Savings tree") + ", " + tier.title)
+            if change == .grew {
+                Text("Grew since last time").font(.jade(size: 13, weight: .semibold)).foregroundStyle(Jade.positive)
+                    .frame(maxWidth: .infinity)
+            } else if change == .shrank {
+                Text("You used some of your safety net. That’s what it’s for.").font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+                    .frame(maxWidth: .infinity).multilineTextAlignment(.center)
+            }
             (Text(tier.title).bold() + Text(" - " + tier.line)).font(.jade(size: 13)).foregroundStyle(Jade.ink2)
                 .frame(maxWidth: .infinity).multilineTextAlignment(.center)
             ProgressView(value: health.h).tint(Jade.positive)
-                .accessibilityLabel("\(health.percent)% of a 3-month safety net")
-            Text("\(grouped(health.net)) of \(grouped(health.target)) · 3-month safety net, cash only")
-                .font(.jade(size: 12)).foregroundStyle(Jade.ink3).frame(maxWidth: .infinity)
+                .accessibilityHidden(true)
+            // Research §3: the goal and the percent are visible, not VoiceOver-only
+            Text("Your safety net: \(grouped(health.net)) of \(grouped(health.target)) goal")
+                .font(.jade(size: 12.5, weight: .medium)).foregroundStyle(Jade.ink2).frame(maxWidth: .infinity)
+            Text("\(health.percent)% of your goal")
+                .font(.jade(size: 12)).monospacedDigit().foregroundStyle(Jade.ink3).frame(maxWidth: .infinity)
+            if health.h < 0.3, totals.extra == 0 {
+                // the tree only counts what it can see: a well-saved person with an unconnected account gets a sapling
+                Button { extraText = ""; editingExtra = true } label: {
+                    Text("This counts only the accounts you connected. Savings somewhere else? Add them.")
+                        .font(.jade(size: 12.5, weight: .medium)).multilineTextAlignment(.center).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderless).padding(.top, 2)
+            }
         }
         .padding(.vertical, 6)
     }
@@ -309,11 +262,15 @@ struct SavingsScreen: View {
         holdings = ((try? JSONSerialization.jsonObject(with: db.plaintext) as? [String: Any])?["holdings"] as? [Any])?.count ?? 0
         if !loaded {
             loaded = true
-            monthlyText = JSNumber.string(Savings.defaultMonthly(db))
-            // the growth moment: only ever when the net position went UP since last seen
-            if let last = TreeNetStore.load(), totals.total > last + 0.5 { grew = true }
-        } else if let last = TreeNetStore.load(), totals.total > last + 0.5 { grew = true }
-        TreeNetStore.save(totals.total)
+            monthlyText = Typed.prefill(Savings.defaultMonthly(db))
+        }
+        // the growth moment: cash against last visit's (never health or the total, X17).
+        // A reload that changes nothing keeps the line already shown; the demo never celebrates.
+        let last = TreeCashStore.load()
+        let c = Demo.isOn ? .first : SavingsTree.change(lastCash: last, nowCash: health.net, currency: db.profile?.currency)
+        if c == .grew, let last { growFrom = health.target > 0 ? max(0, min(1, last / health.target)) : 0; growKey += 1 }
+        if c != .same { change = c }
+        if !Demo.isOn { TreeCashStore.save(health.net) }
     }
 }
 
@@ -357,7 +314,7 @@ struct AccountsSheet: View {
                             Text("−\(currency)\(Money.num(a.adjustment, 2)) your adjustment (drawing frame)").font(.jade(size: 11.5)).foregroundStyle(Jade.warn)
                         }
                         Button(a.adjustment != 0 ? String(localized: "Edit adjustment") : String(localized: "Add adjustment")) {
-                            adjText = a.adjustment == 0 ? "" : JSNumber.string(a.adjustment); adjusting = a
+                            adjText = a.adjustment == 0 ? "" : Typed.prefill(a.adjustment); adjusting = a
                         }
                         .font(.jade(size: 13, weight: .semibold)).buttonStyle(.borderless)
                     }
@@ -396,7 +353,7 @@ struct AccountsSheet: View {
                 #endif
             Button("Cancel", role: .cancel) { adjusting = nil }
             Button("Save") {
-                if let a = adjusting { _ = write { try $0.settingBalanceAdjustment(connectionID: a.id, OnboardingFlow.number(adjText)) }; load() }
+                if let a = adjusting { _ = write { try $0.settingBalanceAdjustment(connectionID: a.id, Typed.signed(adjText)) }; load() }
                 adjusting = nil
             }
         } message: {

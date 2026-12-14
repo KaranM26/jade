@@ -1,0 +1,146 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ a day": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pro Tag"
+          }
+        }
+      }
+    },
+    "%@ a day · %lld days": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ pro Tag · %2$lld Tage"
+          }
+        }
+      }
+    },
+    "%@ left · %lld days": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ übrig · %2$lld Tage"
+          }
+        }
+      }
+    },
+    "%@ over budget": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ über Budget"
+          }
+        }
+      }
+    },
+    "%lld days left": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch %lld Tage"
+          }
+        }
+      }
+    },
+    "As of %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stand %@"
+          }
+        }
+      }
+    },
+    "Last day of the cycle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzter Tag des Zyklus"
+          }
+        }
+      }
+    },
+    "Left this cycle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übrig in diesem Zyklus"
+          }
+        }
+      }
+    },
+    "Locked. Open %@ to see your numbers.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesperrt. Öffne %@, um deine Zahlen zu sehen."
+          }
+        }
+      }
+    },
+    "Open %@ to see what is left.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne %@, um zu sehen, was übrig ist."
+          }
+        }
+      }
+    },
+    "Over budget": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Über Budget"
+          }
+        }
+      }
+    },
+    "Spent %@ of %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ von %2$@ ausgegeben"
+          }
+        }
+      }
+    },
+    "This cycle has ended. Open %@ to start the next.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Zyklus ist vorbei. Öffne %@, um den nächsten zu beginnen."
+          }
+        }
+      }
+    },
+    "What is left to spend this cycle, and about how much a day.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was in diesem Zyklus noch übrig ist, und ungefähr wie viel pro Tag."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

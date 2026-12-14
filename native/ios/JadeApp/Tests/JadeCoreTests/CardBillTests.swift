@@ -2,7 +2,8 @@ import Testing
 import Foundation
 @testable import JadeCore
 
-// A credit-card bill paid from the bank account is not spending: the card's purchases already count one by one.
+// A credit-card bill paid from the bank account: since 2026-12-14 (D-founder-24 M4) it COUNTS, as "Credit card",
+// until the card's own statement is imported (LedgerTests.MovedMoneyTests). Here: which rows the rule touches at all.
 
 struct CardBillTests {
     static func db(_ rows: [[String: Any]]) throws -> JadeDB {
@@ -24,7 +25,10 @@ struct CardBillTests {
             Self.row("r", "Kartenabrechnung Gutschrift", extra: ["kind": "refund"]), Self.row("s", "BILLA DANKT 1234"),
             Self.row("k", "Kreditkartenabrechnung Bank Austria", extra: ["excluded": false])]).afterInsert()
         let ex = Dictionary(uniqueKeysWithValues: d.transactions.map { ($0.id, $0.excluded) })
-        #expect(ex["a"] == true && ex["b"] == true && ex["c"] == true)
+        let cat = Dictionary(uniqueKeysWithValues: d.transactions.map { ($0.id, $0.category) })
+        #expect(ex["a"]! == nil && ex["b"]! == nil && ex["c"]! == nil)   // no card statement in the store: they count
+        #expect(cat["a"] == "credit_card" && cat["b"] == "credit_card" && cat["c"] == "credit_card")
+        #expect(cat["m"] == "other" && cat["s"] == "other")
         #expect(ex["m"]! == nil && ex["r"]! == nil && ex["s"]! == nil)
         #expect(ex["k"]! == false)                                    // "Count" was chosen: never overridden
         #expect(try d.applyingCardBills().plaintext == d.plaintext)  // a second run changes nothing

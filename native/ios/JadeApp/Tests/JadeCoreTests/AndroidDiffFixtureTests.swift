@@ -46,7 +46,8 @@ struct AndroidDiffFixtureTests {
             let avg = db.profile.map { Insights.catAverages(db, budget: Budget(profile: $0), today: today) } ?? [:]
             let dflt = FX.threshold(60, currency: db.profile?.currency)
             let g = (avg["groceries"] ?? 0) != 0 ? avg["groceries"]! : dflt, e = (avg["eating_out"] ?? 0) != 0 ? avg["eating_out"]! : dflt
-            if g + e == 0 { r["overview"] = "TRAP" } else
+            // g + e == 0 used to trap in Insights (Int(-inf)); fixed 2026-11-24 (package A), so every store is compared now
+            _ = (g, e)
             if let m = OverviewModel(db: db, today: today, now: Date(timeIntervalSince1970: 1_792_152_000)) {
                 r["overview"] = [JSNumber.toFixed(m.remaining, 2), JSNumber.toFixed(m.perDay, 6), m.mood.rawValue, m.freshness.state.rawValue, "\(m.recent.count)", m.pace?.mood.rawValue ?? "-", m.unplaced.count.description, m.reconcile?.bank.id ?? "-", m.insights.map { $0.title + " :: " + $0.body }.joined(separator: " || "),
                                  m.whereItGoes?.slices.map { "\($0.key ?? "*")=\(JSNumber.toFixed($0.total, 2))" }.joined(separator: ",") ?? "-"]

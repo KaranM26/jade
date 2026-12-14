@@ -95,7 +95,7 @@ public struct Mask: @unchecked Sendable {
             if w.count >= 2 { multi.insert(w.joined(separator: " ")) }
         }
         for (key, words) in Classifier.keywordMap { protect(key); for w in words { protect(w) } }
-        for key in Categories.builtIn + [Categories.fixedCostsKey] { protect(key); protect(Categories.label(key)) }
+        for key in Categories.counted + [Categories.fixedCostsKey] { protect(key); protect(Categories.label(key)) }
         var txKeys = Set<String>()
         let transferLead = ["uberweisung", "überweisung", "zahlung", "sepa", "dauerauftrag", "transfer", "payment", "rent", "miete", "gutschrift", "lastschrift"]
         if let db {

@@ -131,6 +131,12 @@ extension Jade {
         // 4.85 / 4.48 / 8.01:1; nearest other category ≥ 11.5 ΔE76 (scratchpad/catcol.py)
         "bills": dyn(light: 0x6B4E3D, dark: 0xC09A82), "health": dyn(light: 0xB0384F, dark: 0xE8798F),
         "transport": dyn(light: 0x608789, dark: 0xA9D8DB),
+        // the standard set (D-founder-24, 2026-12-14). Light hues ≥ 11 ΔE76 from every colour above and ≥ 4.5:1 on surface;
+        // Dark steps checked by Design 2026-12-14 (≥ 3:1 on the dark card, ≥ 11 ΔE76 apart). utilities dark sits near the warn colour: chart use only, never a chip beside a warning.
+        "housing": dyn(light: 0x50606E, dark: 0xA2B8D8), "utilities": dyn(light: 0x8C6623, dark: 0xE0C89D),
+        "phone_internet": dyn(light: 0x1A6166, dark: 0x5AD7E0), "insurance": dyn(light: 0x995C8A, dark: 0xD49AC4),
+        "debt_repayments": dyn(light: 0x8C3A2A, dark: 0xD98A78), "fun": dyn(light: 0xC2306A, dark: 0xF27FB8),
+        "credit_card": dyn(light: 0x46505A, dark: 0x8E959C),
     ]
     /// A custom category, or the merged "Smaller categories" slice (nil).
     static let otherCategory = dyn(light: 0x7D8A6E, dark: 0x9AA68A)

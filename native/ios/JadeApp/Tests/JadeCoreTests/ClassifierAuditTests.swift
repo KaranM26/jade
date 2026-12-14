@@ -46,7 +46,8 @@ struct ClassifierAuditTests {
     @Test func audit() {
         let c = Classifier()
         var bad: [String] = []
-        for (m, want) in Self.cases { let got = c.classify(m); if got != want { bad.append("\(m): want \(want), got \(got)") } }
+        // D-founder-24: a keyword `bills` is split into the standard bill categories
+        for (m, w) in Self.cases { let want = Categories.refined(w, merchant: m); let got = c.classify(m); if got != want { bad.append("\(m): want \(want), got \(got)") } }
         #expect(bad.isEmpty, "\(bad.joined(separator: "\n"))")
     }
 }

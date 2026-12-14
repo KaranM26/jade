@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My Sparkasse app already shows my balance and I stick with it, so I would not pay EUR 3.49 a month for Plus in the first month. I would maybe install Free and look at it once, but I have tried Finanzguru and went back to my bank app after a few weeks.",
+  "objection": "I don't want a third app with access to my bank, and I don't see why I should pay every month for something I would check now and then. My bank app is good enough.",
+  "would_change_my_mind": "If Free showed me in the first week why I run out of money around the 20th, using only my own statements and without connecting my bank.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 1.99,
+  "price_expensive": 3.49,
+  "price_too_expensive": 5.00
+}

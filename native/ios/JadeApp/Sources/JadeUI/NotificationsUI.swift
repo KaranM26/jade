@@ -20,12 +20,14 @@ enum NudgeScheduler {
         let b = Budget(profile: profile).with(extra: db.extraBudget(for: bounds)).sharing(bounds)
         let t = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds, budget: b, categoryKeys: db.categoryKeys)
         let input = Nudges.Input(now: now, calendar: .current, rule: rule, viewBudget: b.viewBudget,
-                                 perWeek: Plan.calc(db: db, today: today)?.perWeek,
                                  days: CycleDays.of(bounds, isCurrent: true, today: today), spent: t.spent,
                                  transactionCount: db.transactions.count, setupDeferred: SetupStore.load().deferred,
                                  banks: db.bankConnections, upcoming: db.upcoming,
                                  currency: AskContext.currencySymbol(profile.currency))
-        for n in Nudges.schedule(input, ruleOn: prefs.ruleOn, quiet: prefs.quiet) {
+        var withLedger = input
+        withLedger.ledger = Ledger.of(profile: profile, transactions: db.transactions, income: db.incomes, bounds: bounds,
+                                      previous: CycleBounds.offset(1, rule: rule, today: today), categoryKeys: db.categoryKeys, share: b.share)
+        for n in Nudges.schedule(withLedger, ruleOn: prefs.ruleOn, quiet: prefs.quiet) {
             let content = UNMutableNotificationContent()
             content.title = n.title; content.body = n.body; content.sound = .default; content.threadIdentifier = "jade-nudges"
             let when = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: Date(timeIntervalSince1970: n.at / 1000))

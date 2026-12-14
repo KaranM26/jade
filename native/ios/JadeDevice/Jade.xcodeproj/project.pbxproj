@@ -6,6 +6,20 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXCopyFilesBuildPhase section */
+		JD0000000000000000005B /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				JD0000000000000000005C /* JadeWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		JD0000000000000000000A /* Jade */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
@@ -15,6 +29,11 @@
 		JD00000000000000000040 /* JadeTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = JadeTests;
+			sourceTree = "<group>";
+		};
+		JD00000000000000000050 /* JadeWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = JadeWidget;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -37,12 +56,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		JD00000000000000000054 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				JD0000000000000000005A /* JadeCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXBuildFile section */
 		JD0000000000000000001A /* JadeCore in Frameworks */ = {isa = PBXBuildFile; productRef = JD0000000000000000002A /* JadeCore */; };
 		JD0000000000000000001B /* JadeUI in Frameworks */ = {isa = PBXBuildFile; productRef = JD0000000000000000002B /* JadeUI */; };
 		JD0000000000000000004B /* JadeCore in Frameworks */ = {isa = PBXBuildFile; productRef = JD0000000000000000004C /* JadeCore */; };
+		JD0000000000000000005A /* JadeCore in Frameworks */ = {isa = PBXBuildFile; productRef = JD00000000000000000059 /* JadeCore */; };
+		JD0000000000000000005C /* JadeWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = JD00000000000000000051 /* JadeWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXGroup section */
@@ -51,6 +80,7 @@
 			children = (
 				JD0000000000000000000A /* Jade */,
 				JD00000000000000000040 /* JadeTests */,
+				JD00000000000000000050 /* JadeWidget */,
 				JD0000000000000000000D /* Products */,
 			);
 			sourceTree = "<group>";
@@ -60,6 +90,7 @@
 			children = (
 				JD0000000000000000000E /* Jade.app */,
 				JD00000000000000000041 /* JadeTests.xctest */,
+				JD00000000000000000051 /* JadeWidgetExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -69,6 +100,7 @@
 /* Begin PBXFileReference section */
 		JD0000000000000000000E /* Jade.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Jade.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		JD00000000000000000041 /* JadeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = JadeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		JD00000000000000000051 /* JadeWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = JadeWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXNativeTarget section */
@@ -79,10 +111,12 @@
 				JD00000000000000000011 /* Sources */,
 				JD0000000000000000000B /* Frameworks */,
 				JD00000000000000000012 /* Resources */,
+				JD0000000000000000005B /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				JD0000000000000000005D /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				JD0000000000000000000A /* Jade */,
@@ -120,6 +154,29 @@
 			productReference = JD00000000000000000041 /* JadeTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		JD00000000000000000052 /* JadeWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = JD00000000000000000056 /* Build configuration list for PBXNativeTarget "JadeWidgetExtension" */;
+			buildPhases = (
+				JD00000000000000000053 /* Sources */,
+				JD00000000000000000054 /* Frameworks */,
+				JD00000000000000000055 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				JD00000000000000000050 /* JadeWidget */,
+			);
+			name = JadeWidgetExtension;
+			packageProductDependencies = (
+				JD00000000000000000059 /* JadeCore */,
+			);
+			productName = JadeWidgetExtension;
+			productReference = JD00000000000000000051 /* JadeWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -136,6 +193,9 @@
 					JD00000000000000000042 = {
 						CreatedOnToolsVersion = 26.6;
 						TestTargetID = JD0000000000000000000F;
+					};
+					JD00000000000000000052 = {
+						CreatedOnToolsVersion = 26.6;
 					};
 				};
 			};
@@ -159,6 +219,7 @@
 			targets = (
 				JD0000000000000000000F /* Jade */,
 				JD00000000000000000042 /* JadeTests */,
+				JD00000000000000000052 /* JadeWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -172,6 +233,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		JD00000000000000000045 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		JD00000000000000000055 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -195,6 +263,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		JD00000000000000000053 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -202,6 +277,11 @@
 			isa = PBXTargetDependency;
 			target = JD0000000000000000000F /* Jade */;
 			targetProxy = JD0000000000000000004A /* PBXContainerItemProxy */;
+		};
+		JD0000000000000000005D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = JD00000000000000000052 /* JadeWidgetExtension */;
+			targetProxy = JD0000000000000000005E /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -212,6 +292,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = JD0000000000000000000F;
 			remoteInfo = Jade;
+		};
+		JD0000000000000000005E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = JD00000000000000000013 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = JD00000000000000000052;
+			remoteInfo = JadeWidgetExtension;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -255,15 +342,18 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOL_FRAMEWORKS = SwiftUI;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
+				CODE_SIGN_ENTITLEMENTS = Jade.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = 6Q27455MMV;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Jade-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Jade;
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Face ID keeps your money data private: only you can open Jade.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "The camera scans receipts. The photo is read on this phone and never leaves it.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "You can speak a question to Jade. Your voice is turned into text on this phone and never leaves it.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Speech is turned into text on this phone, so you can check a question before it is sent.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -272,7 +362,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.1;
-				PRODUCT_BUNDLE_IDENTIFIER = app.finly.mobile.preview;
+				PRODUCT_BUNDLE_IDENTIFIER = app.jade.mobile;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -285,15 +375,18 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOL_FRAMEWORKS = SwiftUI;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
+				CODE_SIGN_ENTITLEMENTS = Jade.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = 6Q27455MMV;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Jade-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Jade;
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Face ID keeps your money data private: only you can open Jade.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "The camera scans receipts. The photo is read on this phone and never leaves it.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "You can speak a question to Jade. Your voice is turned into text on this phone and never leaves it.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Speech is turned into text on this phone, so you can check a question before it is sent.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -302,7 +395,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.1;
-				PRODUCT_BUNDLE_IDENTIFIER = app.finly.mobile.preview;
+				PRODUCT_BUNDLE_IDENTIFIER = app.jade.mobile;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -315,10 +408,10 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = 6Q27455MMV;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 0.1;
-				PRODUCT_BUNDLE_IDENTIFIER = app.finly.mobile.preview.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = app.jade.mobile.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -332,14 +425,62 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = 6Q27455MMV;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 0.1;
-				PRODUCT_BUNDLE_IDENTIFIER = app.finly.mobile.preview.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = app.jade.mobile.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				TARGETED_DEVICE_FAMILY = 1;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Jade.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Jade";
+			};
+			name = Release;
+		};
+		JD00000000000000000057 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = JadeWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 6Q27455MMV;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "JadeWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Jade;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = app.jade.mobile.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		JD00000000000000000058 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = JadeWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 6Q27455MMV;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "JadeWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Jade;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = app.jade.mobile.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
@@ -373,6 +514,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		JD00000000000000000056 /* Build configuration list for PBXNativeTarget "JadeWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				JD00000000000000000057 /* Debug */,
+				JD00000000000000000058 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -392,6 +542,10 @@
 			productName = JadeUI;
 		};
 		JD0000000000000000004C /* JadeCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = JadeCore;
+		};
+		JD00000000000000000059 /* JadeCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = JadeCore;
 		};

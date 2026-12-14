@@ -89,10 +89,10 @@ struct NativeDivergenceTests {
         let paid = try Self.db([Self.tx("1", "2026-10-27", 800, "Rent", "other")], upcoming: rent)
         let p = try #require(Plan.calc(db: paid, today: today))
         #expect(p.settled == ["u1"] && p.upOut == 0 && p.inWindow == ["u1"])
-        #expect(p.safe == p.baseRemaining)
+        #expect(p.safe == p.baseRemaining - paid.profile!.investGoal)   // D-founder-28: the savings goal is set aside
         let off = try Self.db([Self.tx("1", "2026-10-27", 640, "Rent", "other")], upcoming: rent)   // 20% under
         let q = try #require(Plan.calc(db: off, today: today))
-        #expect(q.settled.isEmpty && q.upOut == 800 && q.safe == q.baseRemaining - 800)
+        #expect(q.settled.isEmpty && q.upOut == 800 && q.safe == q.baseRemaining - 800 - off.profile!.investGoal)
         let near = try Self.db([Self.tx("1", "2026-10-27", 725, "Rent", "other")], upcoming: rent)  // within 10%
         #expect(try #require(Plan.calc(db: near, today: today)).settled == ["u1"])
         // one transaction settles one item
@@ -129,13 +129,14 @@ struct NativeDivergenceTests {
         #expect(plain.transactions[0].debtLinked == "d1" && plain.transactions[0].excluded != true)
         #expect(Self.spent(plain) == 200 && plain.debts[0].balance == 300)   // native diverges since 2026-10-27: the cash really left
         let budgeted = try Self.debtDB(fixed: [["label": "Sister", "amount": 200]], tx: t).applyingDebtLinks()
-        #expect(budgeted.transactions[0].excluded == true && Self.spent(budgeted) == 0 && budgeted.debts[0].balance == 300)
+        // D-founder-26: a planned bill never hides a repayment any more; it is money out like any other
+        #expect(budgeted.transactions[0].excluded != true && Self.spent(budgeted) == 200 && budgeted.debts[0].balance == 300)
         let off = try Self.debtDB(fixed: [["label": "Sister", "amount": 160]], tx: t).applyingDebtLinks()   // 25% off: names match, so budgeted
-        #expect(off.transactions[0].excluded == true && Self.spent(off) == 0)
+        #expect(off.transactions[0].excluded != true && Self.spent(off) == 200)
         let lent = try Self.debtDB(owed: true, tx: [Self.tx("1", "2026-10-05", 50, "Sister", "other")]).applyingDebtLinks()
         #expect(Self.spent(lent) == 50 && lent.debts[0].balance == 550)
         let back = try Self.debtDB(inc: [["id": "i1", "date": "2026-10-06", "amount": 80, "label": "Sister"]]).applyingDebtLinks()
-        #expect(back.incomes[0].excluded == true && back.incomes[0].debtLinked == "d1" && back.debts[0].balance == 580)
+        #expect(back.incomes[0].excluded != true && back.incomes[0].debtLinked == "d1" && back.debts[0].balance == 580)   // D-founder-26: money in
     }
 
     @Test("keyMatch: a prefix must end at a word edge")
@@ -146,23 +147,11 @@ struct NativeDivergenceTests {
         #expect(!Plan.keyMatch("spotify", "spotifyab"))
     }
 
-    @Test("debt budgeted is a name match, whatever the amount")
-    func debtBudgetedByName() throws {
+    @Test("D-founder-26: a planned bill with the same name never hides a debt repayment")
+    func debtNeverHiddenByPlan() throws {
         let fx: [[String: Any]] = [["label": "Sister", "amount": 200]]
-        let one = try Self.debtDB(fixed: fx, tx: [Self.tx("1", "2026-10-05", 200, "Sister", "other")]).applyingDebtLinks()
         let two = try Self.debtDB(fixed: fx, tx: [Self.tx("1", "2026-10-05", 100, "Sister", "other"), Self.tx("2", "2026-10-06", 100, "Sister", "other")]).applyingDebtLinks()
-        #expect(two.transactions.allSatisfy { $0.excluded == true } && Self.spent(two) == Self.spent(one) && Self.spent(two) == 0)
-        let hero = { (db: JadeDB) in Budget(profile: db.profile!).viewBudget - Self.spent(db) }
-        #expect(hero(two) == hero(one))
-        let big = try Self.debtDB(fixed: fx, tx: [Self.tx("1", "2026-10-05", 250, "Sister", "other")]).applyingDebtLinks()
-        #expect(big.transactions[0].excluded == true && Self.spent(big) == 0)
-        let t = [Self.tx("1", "2026-10-05", 200, "Sister", "other")]
-        let word = try Self.debtDB(fixed: [["label": "Sister rent", "amount": 200]], tx: t).applyingDebtLinks()
-        #expect(word.transactions[0].excluded == true)
-        let rent = try Self.debtDB(fixed: [["label": "Rent", "amount": 200]], tx: [Self.tx("1", "2026-10-05", 200, "Rentokil", "other")], debtLabel: "Rentokil").applyingDebtLinks()
-        #expect(rent.transactions[0].excluded != true && Self.spent(rent) == 200)
-        let empty = try Self.debtDB(fixed: [["label": "", "amount": 200]], tx: t).applyingDebtLinks()
-        #expect(empty.transactions[0].excluded != true && Self.spent(empty) == 200)
+        #expect(two.transactions.allSatisfy { $0.excluded != true } && Self.spent(two) == 200)
     }
 
     @Test("the money tree counts cash only")
@@ -299,7 +288,7 @@ extension NativeDivergenceTests {
         // money in: a linked income row cannot be toggled
         let inc = try Self.debtDB(inc: [["id": "i1", "date": "2026-10-06", "amount": 80, "label": "Sister"]]).applyingDebtLinks()
         let r = try inc.settingExcluded(rows: ["i1"], false)
-        #expect(r.skipped == 1 && r.db.incomes[0].excluded == true && r.db.debts[0].balance == 580)
+        #expect(r.skipped == 1 && r.db.incomes[0].excluded != true && r.db.debts[0].balance == 580)   // D-founder-26: linked money in is counted and stays so
     }
 
     @Test("money literals follow the currency; EUR is unchanged")
@@ -987,22 +976,23 @@ struct CashTests {
     func added() throws {
         let base = try Self.db(Self.two), with = try Self.db(Self.two, extras: [Self.row("2026-10-01", 1000, "added")])
         let m0 = try #require(OverviewModel(db: base, today: Self.today)), m1 = try #require(OverviewModel(db: with, today: Self.today))
-        #expect(abs(m1.remaining - m0.remaining - 1000) < 0.005)
-        #expect(abs(m1.perDay - m0.perDay - 1000 / Double(m0.days.left)) < 0.005)
-        #expect(m1.extraCard == .added(amount: 1000, extra: 2600))
+        // D-founder-24 (2026-12-14): the hero is a ledger and already counts both salaries, so "adding"
+        // the extra moves nothing there and the card is gone; Plan and Recap still read it (below)
+        #expect(m1.remaining == m0.remaining && m0.ledger.moneyIn == 5200)
+        #expect(m1.extraCard == nil)
         let p0 = try #require(Plan.calc(db: base, today: Self.today)), p1 = try #require(Plan.calc(db: with, today: Self.today))
-        #expect(abs(p1.safe - p0.safe - 1000) < 0.005)
+        #expect(p1.safe == p0.safe)   // D-founder-28: Plan starts from left over, which already counts the salary
         let h0 = try #require(History.summary(db: base, offset: 0, today: Self.today)), h1 = try #require(History.summary(db: with, offset: 0, today: Self.today))
-        #expect(h1.budget - h0.budget == 1000)
+        #expect(h1.budget == h0.budget)   // D-founder-28: a cycle is compared with what came in
         let prev0 = try #require(History.summary(db: base, offset: 1, today: Self.today)), prev1 = try #require(History.summary(db: with, offset: 1, today: Self.today))
         #expect(prev1.budget == prev0.budget)
         // Recap close for THAT cycle: the budget it is judged against grows by the extra
         let b = Budget(profile: base.profile!)
         let r0 = try #require(Recap.close(Self.bounds, transactions: base.transactions, income: base.incomes, budget: b, categoryKeys: base.categoryKeys, now: Date()))
         let r1 = try #require(Recap.close(Self.bounds, transactions: with.transactions, income: with.incomes, budget: b.with(extra: with.extraBudget(for: Self.bounds)), categoryKeys: with.categoryKeys, now: Date()))
-        #expect(r1.budget == r0.budget + 1000)
+        #expect(r1.budget == r0.budget && r1.moneyIn == r0.moneyIn)   // D-founder-28: the statement is what came in
         #expect(with.extraBudget(for: CycleBounds.offset(1, cycleDay: 1, today: Self.today)) == 0)
-        #expect(AskContext.build(db: with, today: Self.today) != AskContext.build(db: base, today: Self.today))
+        #expect(AskContext.build(db: with, today: Self.today) == AskContext.build(db: base, today: Self.today))   // D-founder-24: the ledger already counts the salary
     }
 
     @Test("kept changes nothing")

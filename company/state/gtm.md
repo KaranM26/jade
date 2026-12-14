@@ -30,3 +30,40 @@ Finance (model, token budget, prices), Legal (claim list), Research (verify V1�
 Friday cycle: dispatch the three staff briefs above; send claims register to Legal.
 
 Tokens: no budget set yet (Finance unbooted); default cap 10 staff dispatches per cycle.
+
+## Weekly run 2026-11-06 (Fri): DEFERRED, over the skip rule
+Weekly usage 62% at start (get_usage) = at or above 60%: only founder/engineering/security run (state/finance.md). No staff dispatched. Week resets 2026-11-06 21:00; re-run `/company run gtm weekly` after that.
+New since onboarding (read, to use next run): Enable Banking now €500/MONTH Y1 incl. 1,000 accounts, €0.50/account/month (D-finance-4, corrected in offering). Research: Finanzguru DOES list AT banks and its store label declares tracking (confirmed AT/DE); Outbank AT 4.0★/207, DE 4.1★/17.5k, no tracking; George AT 4.8★/431k; Finanzguru Plus €0.99/week on web. Jade must not publish AT bank-coverage copy until its own Enable Banking AT list is verified. Legal: web/privacy.html inaccurate, Terms say free beta; no store text before L4 (policy) is fixed. Finance: Plus yearly break-even 298 subs; no prices decided.
+Cycle-1 plan unchanged (copywriter listings DRAFT, launch-planner AT→DE + ASO, investor-relations target list); keep claims register for Legal first.
+
+## Weekly run 2026-11-13 (Fri): DONE, 3 of 4 dispatches (usage 16% at start)
+All DRAFT, nothing sent. Reports in reports/gtm/:
+- `2026-11-13-store-listings.md`: iOS + Play x de-AT/de-DE/en, 25-row claims register (C1-C25). Not legal cleared. No banned phrases found; fixed C14/C15 pointer and C11 wording. Char counts by hand: recount in consoles. Android copy omits "no tracking" (ML Kit telemetry, C11).
+- `2026-11-13-launch-plan.md`: 12 gates G1-G12 with owners; Vienna cohort first; proposes Free+Plus only at launch (no Max/Discover/Pulse), Founder's call. Reach figures for iphone-ticker/iFun/t3n are modelled or stale, labelled so.
+- `2026-11-13-funding-pipeline.md`: 19 targets, ALL low confidence (page fetch blocked on aws/ffg/foerderdatenbank; search summaries only); open each by hand before relying. aws Preseed (company <=6 months old) vs EXIST (no company yet) conflict: founding order matters; EXIST needs a German host university.
+Flags: George rating 4.9/3.8k in competitors file should read 4.8/431k; Pulse tier mismatch (offering Plus+Max, code Max); Plus costs ~EUR 6.45/mo at caps vs 1.78 typical (Finance).
+Sent to Legal for review 2026-11-13 (claims C1-C25, gates G1-G12).
+Waiting on: Legal verdicts, Karan (entity, prices, de-AT localisation, cohort thresholds), Finance (round ask), Apple enrollment.
+Next: revise listings after Legal; Design for screenshot plan; re-verify funding rows by hand.
+
+Legal verdicts 2026-11-13 applied to listings (see Revision section in store-listings.md): bank-sync lines and data-page pointer removed until L2/page ship; L11 trademark + DSA trader/Impressum + Play Data safety added as gates. Next: Engineering to verify parity/entitlements/AI label; Design for screenshots.
+
+2026-11-15: D-gtm-1/2 approved (Free+Plus only; separate de-AT). Launch plan + listings annotated. Open, Karan's: entity, prices, Apple enrollment. Nothing sent.
+
+## Weekly run 2026-11-27 (Fri): DONE, 3 dispatches (usage 36%)
+All DRAFT, nothing sent. reports/gtm/:
+- `2026-11-27-store-listings-v2.md`: plain-voice rewrite (lead: check the number on your own statements, free, no bank link). 30-row claims register (R1-R30; NEW = needs Legal: R3, R5, R25-R30 captions; Plus named for the first time). I verified every stated char count by script (36 fields/captions, 0 wrong, all within limits). Open: per-day vs "one number" (simplify item 7); Android has 48 English-only strings, so Play de listings wait for translation; "one or two months" in lead is the agent's reading of the panel's 1-3 cycles (Karan to confirm).
+- `2026-11-27-vienna-cohort-kit.md`: recruiting, 3 interviews/tester, proposed go/no-go thresholds (proposals only, Karan sets before first invite), 8-scene shot list. Blockers: automatic AI paths (categorize, suggest-treat, recap check-in) need D-legal-5 consent sheet or switched off; English tester notice lacks the auto-AI line; invitation must not precede a lawyer-read notice; iPhone-only, email invites only, no perks (Apple 2.2).
+- `2026-11-27-funding-verified.md`: 6 routes read on official pages. DEADLINES: FFG Basisprogramm window to 2026-12-30; INVEST acquisition grant complete by 2026-12-31 (company applies first; needs EEA HQ + German establishment). aws Preseed EUR 89k (100k with bonus), accepts pre-founding natural persons (softens clash with EXIST). EXIST: German university files, company founded after funding starts; Karan's degree/university link not on file. Corrections to 11-13: Seedfinancing non-repayable up to EUR 356k; EXIST side work <20 h/month. Rows 8-19 not re-checked.
+Waiting on: Legal (R-register), Karan (entity country decides every funding route; thresholds; D-legal-5; prices; Apple enrollment), Engineering (build scope, 48 Android strings).
+Next: after Legal verdicts revise listings; hand shot list to Design; re-check pipeline rows 8-19 only if entity choice makes them live.
+
+2026-11-27 later: Legal v2 review applied (no BLOCKs): copy fixes in listings v2 + cohort kit corrections; open for Engineering: one budget formula (R5/R30), PDF parse free or counted (R26); R29 if Ask locked drop caption 5.
+
+## 2026-12-13 (Founder objective 4 + board note)
+Done: `reports/gtm/2026-12-13-ffg-by-when.md` (ask FFG by 15 Dec; 30 Dec likely not fatal, programme continues 2027) and `2026-12-13-invest-by-when.md` (no-go for 2026: company AND investor applications due 31 Dec, no entity, no investor). Cohort kit untouched (D-founder-12 friends trial is separate).
+Not done: offering l.55 Finanzguru price is outside company/ — exact line sent to Founder.
+Next: after Karan's FFG answer; January re-check of INVEST successor and FFG 2027 guidelines.
+
+2026-12-13 Finance relay: break-even 450 without SBP (367 with), no runway figure until Karan's bills. Pipeline + launch plan corrected; cohort kit still says 300/353 (kept untouched per Founder).
+2026-12-13: cohort kit break-even line corrected (367/450), per Founder.

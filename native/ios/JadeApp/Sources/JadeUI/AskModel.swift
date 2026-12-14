@@ -24,8 +24,16 @@ final class AskModel {
     var searchQuery: String?
     var needsSignIn = false
     private var pendingQuestion: String?
+    /// D-legal-5: asks Allow / Not now before the first question leaves the phone.
+    let consent = ConsentAsker()
+    /// S4: the person said Not now to Ask; search still works, questions wait for "Turn on".
+    var askOff = false
 
-    private(set) var db: JadeDB?
+    /// The opening state is worked out once per store read, never per keystroke: it walks every
+    /// transaction, and doing that on each character made the text field fall behind the keyboard
+    /// (words dropped, suggestions stuck; Karan, 2026-12-13).
+    private(set) var db: JadeDB? { didSet { emptyState = db.map { AskEmptyState.make(db: $0, today: .today()) } } }
+    private(set) var emptyState: AskEmptyState?
     private var index = AskBar.SearchIndex(merchants: [], categoryNames: [])
     /// One deep, session-lived (Flow 05 §5): only the latest change made in
     /// this session can be undone, and only until the app closes.
@@ -37,12 +45,14 @@ final class AskModel {
     var threads: [ChatThread] { db?.chats ?? [] }
 
     var onStoreChanged: () -> Void = {}
+    /// D-founder-19: extra context while Ask is open over "Check what came in" (the merchants on that screen).
+    var extraContext: String?
 
     init(bank: BankModel) { self.bank = bank }
 
     var route: AskBar.Route { AskBar.route(input, index: index, inThread: !messages.isEmpty) }
+    func route(for text: String) -> AskBar.Route { AskBar.route(text, index: index, inThread: !messages.isEmpty) }
     var currency: String { AskContext.currencySymbol(db?.profile?.currency) }
-    var emptyState: AskEmptyState? { db.map { AskEmptyState.make(db: $0, today: .today()) } }
     /// Flow 12: one row per purchase.
     var results: [PurchaseRow] { searchQuery.flatMap { q in db.map { Purchases.collapse(AskBar.results(q, in: $0)) } } ?? [] }
 
@@ -96,11 +106,15 @@ final class AskModel {
         guard !q.isEmpty, !inflight else { return }
         defer { persist() }
         guard bank.session != nil else { pendingQuestion = q; needsSignIn = true; return }
+        // S0/S1: the typed question stays typed while the sheet is up
+        guard await consent.ensure(.ask) else { askOff = !AiConsent.isAllowed(.ask); return }
+        askOff = false
         reload()
-        guard let db, let context = AskContext.build(db: db, today: .today()) else {
+        guard let db, let base = AskContext.build(db: db, today: .today()) else {
             messages.append(Message(role: "ai", text: String(localized: "There is no budget on this phone yet, so there is nothing for \(Brand.name) to read."), isError: true))
             return
         }
+        let context = extraContext.map { base + "\n" + $0 } ?? base
         let history = AskAPI.history(messages.filter { !$0.isError }.map { AskAPI.Turn(role: $0.role, text: $0.text) })
         messages.append(Message(role: "user", text: q))
         input = ""; searchQuery = nil; inflight = true
@@ -116,6 +130,8 @@ final class AskModel {
             messages.append(Message(role: "ai", text: Self.gateNote(denial)))
         } catch CloudError.notSignedIn {
             pendingQuestion = q; needsSignIn = true
+        } catch CloudError.consent {
+            askOff = true
         } catch CloudError.decoding {
             // not the bank's wording (2026-10-28): this is Ask's own reply that came back unreadable
             messages.append(Message(role: "ai", text: String(localized: "\(Brand.name)'s reply came back unreadable. Nothing was changed. Try asking again."), isError: true))
@@ -169,6 +185,13 @@ final class AskModel {
     }
 
     func cancelSignIn() { needsSignIn = false; pendingQuestion = nil }
+
+    /// S4's "Turn on": the same sheet, then the question still in the field.
+    func turnOn() async {
+        guard await consent.ensure(.ask) else { return }
+        askOff = false
+        if !input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { await ask(input) }
+    }
 
     /// Flow 05 copy: `upgrade` is the free monthly allowance, `limit` the paid
     /// soft cap. Neither carries a price, ever.

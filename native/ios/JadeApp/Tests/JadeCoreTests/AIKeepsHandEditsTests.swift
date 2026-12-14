@@ -42,7 +42,7 @@ extension AIKeepsHandEditsTests {
                          profile: #""merchant_rules":{}"#)
         let r = try d.applyingClassifier()
         #expect(r.count == 1)
-        #expect(r.db.transactions.first { $0.id == "old" }?.category == "bills")
+        #expect(r.db.transactions.first { $0.id == "old" }?.category == "utilities")   // D-founder-24 bills split
         #expect(r.db.transactions.first { $0.id == "mine" }?.category == "household")   // filed by the user: untouched
         #expect(r.db.transactions.first { $0.id == "odd" }?.category == "other")
         #expect(r.db.profile?.merchantRules?.isEmpty ?? true)                             // no rule written

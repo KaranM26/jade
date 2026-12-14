@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "I already pay for too many subscriptions and I cancel anything I haven't used in a month. Another monthly fee for an app I'd have to keep opening is the kind of thing I'd drop after the first few weeks, like the budgeting app I already gave up on.",
+  "objection": "Another subscription I'll forget about. Subscriptions add up, and I already have more than I need.",
+  "would_change_my_mind": "If the free version told me my payday number and it was right for a full cycle, so I could see it stops me running out by the 20th before I pay anything.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 1.99,
+  "price_expensive": 3.49,
+  "price_too_expensive": 5.99
+}

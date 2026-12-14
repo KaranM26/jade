@@ -17,7 +17,7 @@ struct CloudClientTests {
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [StubURLProtocol.self]
         let session = URLSession(configuration: config)
-        return CloudClient(config: SupabaseConfig(url: base, anonKey: anonKey), store: store, session: session, now: now)
+        return CloudClient(config: SupabaseConfig(url: base, anonKey: anonKey), store: store, session: session, now: now, consent: { _ in true })
     }
 
     static func jsonResponse(_ status: Int, _ object: Any) -> (Int, [String: String], Data) {

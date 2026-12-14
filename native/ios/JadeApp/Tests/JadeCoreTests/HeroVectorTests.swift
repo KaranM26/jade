@@ -58,7 +58,9 @@ func categoryKeysMatch() throws {
     // scenario, because a key missing from both sides is simply never summed.
     // native diverges since 2026-10-27: cash withdrawals are their own category (the web files them under other)
     // native diverges since 2026-10-29: household is a built-in too (Flow 12)
-    #expect(Categories.builtIn.filter { !["cash", "household", "bills", "health", "transport"].contains($0) } == v.catKeys)   // native-only built-ins
+    // native diverges since 2026-12-14 (D-founder-24): its own standard set; gambling and gaming are legacy keys
+    // that still count. What must hold: every web key is still summed natively.
+    #expect(Set(v.catKeys).isSubset(of: Set(Categories.counted)))
 }
 
 @Test("every scenario matches the shipping JS")
@@ -92,14 +94,17 @@ func heroVectors() throws {
 
         let totals = Cycle.totals(transactions: c.input.tx, income: c.input.income,
                                   bounds: bounds, budget: budget)
-        #expect(totals.spent == c.expected.ccTotal, "\(label): cycle total")
+        // native diverges since 2026-12-14 (D-founder-24): no synthetic fixed-costs block and the plan is
+        // never subtracted, so the web's blended total and its remaining are not native's numbers.
+        let blended = c.input.profile.chartsIncludeFixed == true && budget.fixed > 0
+        if !blended { #expect(totals.spent == c.expected.ccTotal, "\(label): cycle total") }
         #expect(totals.income == c.expected.incomeTotal, "\(label): income total")
 
         let remaining = ((budget.viewBudget - totals.spent) * 100).rounded() / 100
-        #expect(remaining == c.expected.remaining, "\(label): remaining")
+        if !blended { #expect(remaining == c.expected.remaining, "\(label): remaining") }
 
         let mood = HeroMood.of(days: days, remaining: remaining)
-        #expect(mood.rawValue == c.expected.mood, "\(label): hero mood")
+        if !blended { #expect(mood.rawValue == c.expected.mood, "\(label): hero mood") }
 
         // The vectors freeze "now" at the instant named in the scenario.
         let now = try #require(Vectors.instant(c.input.now), "\(c.name): bad now")

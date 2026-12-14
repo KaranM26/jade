@@ -18,6 +18,11 @@ public enum CustomCategories {
     static let builtInColors = ["eating_out": "#BB6546", "groceries": "#749742", "subscriptions": "#9862A4", "shopping": "#C66B89",
                                 "travel": "#01785B", "fitness": "#3275B4", "gambling": "#C5953B", "gaming": "#35AFC9",
                                 "gifting": "#8F5F7E", "other": "#8494A8"]
+    /// The order colours are measured in: the web's CATS first (the vectors pin it), then native's own keys.
+    static let colorOrder: [String] = {
+        let web = ["eating_out", "groceries", "subscriptions", "shopping", "travel", "fitness", "gambling", "gaming", "gifting", "other"]
+        return web + Categories.counted.filter { !web.contains($0) }
+    }()
 
     /// Weighted-RGB distance (`colDist`): enough to keep two slices from reading as one wedge.
     public static func distance(_ a: String, _ b: String) -> Double {
@@ -35,7 +40,7 @@ public enum CustomCategories {
     /// built-ins that carry spend (`liveCatColors`).
     public static func liveColors(_ db: JadeDB, skipKey: String? = nil) -> [String] {
         let live = Set(db.transactions.map(\.category)), custom = Set(db.customCategories.map(\.key))
-        let all = Categories.builtIn.map { ($0, builtInColors[$0] ?? "") } + db.customCategories.map { ($0.key, $0.color ?? fallbackColor) }
+        let all = colorOrder.map { ($0, builtInColors[$0] ?? "") } + db.customCategories.map { ($0.key, $0.color ?? fallbackColor) }
         return all.filter { $0.0 != skipKey && (custom.contains($0.0) || live.contains($0.0)) }
             .map { $0.1.uppercased() }.filter(isHex)
     }
@@ -76,7 +81,7 @@ public enum CustomCategories {
     /// Returns the moves, in order; the caller writes them.
     public static func dedupe(_ db: JadeDB) -> [(key: String, color: String)] {
         let custom = Set(db.customCategories.map(\.key))
-        var seen = Set(Categories.builtIn.filter { k in !custom.contains(k) && db.transactions.contains { $0.category == k } }
+        var seen = Set(colorOrder.filter { k in !custom.contains(k) && db.transactions.contains { $0.category == k } }
             .compactMap { builtInColors[$0]?.uppercased() })
         var cats = db.customCategories, moves: [(key: String, color: String)] = []
         for i in cats.indices {
@@ -84,7 +89,7 @@ public enum CustomCategories {
             if isHex(col) && !seen.contains(col) { seen.insert(col); continue }
             // as the web: measured with this category skipped, and earlier moves already applied
             let live = Set(db.transactions.map(\.category))
-            let used = (Categories.builtIn.map { ($0, builtInColors[$0] ?? "") } + cats.map { ($0.key, $0.color ?? fallbackColor) })
+            let used = (colorOrder.map { ($0, builtInColors[$0] ?? "") } + cats.map { ($0.key, $0.color ?? fallbackColor) })
                 .filter { $0.0 != cats[i].key && (custom.contains($0.0) || live.contains($0.0)) }
                 .map { $0.1.uppercased() }.filter(isHex)
             let next = nextColor(used: used)
@@ -149,6 +154,12 @@ extension JadeDB {
             var tx = Self.table(o, "transactions")
             for i in tx.indices where tx[i]["category"] as? String == key { tx[i]["category"] = "other" }
             o["transactions"] = tx
+            // a split receipt's lines too: moving one later re-plans from its category (X7, 2026-11-24)
+            if o["receipt_lines"] != nil {
+                var lines = Self.table(o, "receipt_lines")
+                for i in lines.indices where lines[i]["category"] as? String == key { lines[i]["category"] = "other" }
+                o["receipt_lines"] = lines
+            }
             var p = Self.table(o, "profiles")
             if !p.isEmpty, var rules = p[0]["merchant_rules"] as? [String: Any] {
                 rules = rules.filter { $0.value as? String != key }

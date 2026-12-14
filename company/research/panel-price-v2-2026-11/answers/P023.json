@@ -1,0 +1,13 @@
+{
+  "id": "P023",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "My bank app already shows me what is left before payday, and I am not going to connect my account to a company I have never heard of for EUR 3.49 a month. I might install Free once to have a look, but I would not keep importing statements by hand every month.",
+  "objection": "It is a brand new company with no reviews, and it wants to be next to my bank account. Why would I trust them over George, and what do I actually get that my bank app does not already give me?",
+  "would_change_my_mind": "If it got my 13th and 14th salary months right on my own statements for a couple of months, and I could check that before paying anything.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 1.99,
+  "price_expensive": 3.49,
+  "price_too_expensive": 4.99
+}

@@ -396,7 +396,7 @@ struct ReceiptLinesTests {
         }
         for m in ["Billa Plus", "Spar", "Hofer", "Interspar"] { #expect(c.classify(m) == "groceries", "\(m)") }
         #expect(Categories.builtIn.firstIndex(of: "household")! == Categories.builtIn.firstIndex(of: "cash")! - 1)
-        #expect(Categories.label("household") == "Household")
+        #expect(Categories.label("household") == "Household & personal care")
     }
 
     @Test("the demo carries one BILLA receipt split groceries / household / other, in the current cycle, on or before today")

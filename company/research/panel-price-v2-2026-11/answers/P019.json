@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "I pay for almost nothing monthly and I delete apps that nag for money. A new app from a new company with no reviews asking for EUR 3.49 a month is not something I would pay for in the first month. I would at least install the free version to see whether the payday number matches what my bank app shows, because I already check that a few times a week before big payments.",
+  "objection": "It is a new company with no store reviews, and it wants to see my bank accounts. I do not yet know who stands behind it or what happens to my data if they stop.",
+  "would_change_my_mind": "A few months of track record and clear proof that the free version stays free and that the bank connection can be switched off and the data deleted.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 1.99,
+  "price_expensive": 2.99,
+  "price_too_expensive": 4.99
+}

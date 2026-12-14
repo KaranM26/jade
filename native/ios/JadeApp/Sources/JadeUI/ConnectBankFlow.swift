@@ -16,10 +16,10 @@ struct ConnectBankFlow: View {
             switch model.step {
             case .trust: TrustStep(onContinue: model.afterTrust, onImport: onImport, onClose: onClose)
             case .signIn: SignInStep(model: model)
-            case .pick: PickBankStep(model: model)
+            case .pick: if model.renewing != nil { RenewStep(model: model) } else { PickBankStep(model: model) }
             case .working(let what): Working(text: what)
             case .done(let what): Outcome(ok: true, text: what, action: (String(localized: "Done"), onClose))
-            case .failed(let why): Outcome(ok: false, text: why, action: (String(localized: "Try again"), { model.begin() }))
+            case .failed(let why): Outcome(ok: false, text: why, action: (String(localized: "Try again"), { model.begin(renewing: model.renewing) }))
             }
         }
         .background(Jade.bg)
@@ -157,6 +157,18 @@ struct SignInForm: View {
             .listRowBackground(Jade.surface)
         }
         .jadeList()
+    }
+}
+
+// MARK: - Reconnect: straight to the bank being renewed
+
+private struct RenewStep: View {
+    @Bindable var model: BankModel
+    @Environment(\.webAuthenticationSession) private var auth
+
+    var body: some View {
+        Working(text: String(localized: "Opening \(model.renewing?.bank ?? "")…"))
+            .task { await model.renew(auth: auth) }
     }
 }
 

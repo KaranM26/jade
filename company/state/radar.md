@@ -1,6 +1,6 @@
 # radar — state
 
-Onboarded 2026-11-02 (Tech Lead, Sonnet). **Last sweep: never.** Log: `company/reports/radar/radar.md` (not yet created; first sweep creates it).
+Onboarded 2026-11-02 (Tech Lead, Sonnet). **Last sweep: 2026-12-14** (report `reports/radar/2026-12-14-sweep.md`; log `reports/radar/radar.md`). 11-30 to 12-10 sweeps did not run (company-wide schedule gap 11-28 to 12-12; cause not established, reported to Founder 12-14). Next: Thu 2026-12-17.
 
 ## Cadence (D-finance-1, approved by Karan, relayed by Founder 2026-11-02)
 Sweeps run **Mon + Thu 07:30** (not daily); first: **Thu 2026-11-05**. Each sweep covers everything since the previous one. Budget: **1 staff dispatch per cycle** (see `state/finance.md`), so one `co-tech-scout` brief covering the whole watch list; assessor only when a finding warrants a proposal and budget allows. No sweep now.
@@ -15,16 +15,22 @@ Baseline from repo/HANDOFF read 2026-11-02; not yet checked against the outside 
 3. **Supabase**: edge functions (Deno) are the whole backend; Auth requires a symbol in passwords. Watch: Deno/runtime changes, Auth changes, pricing, deprecations.
 4. **Anthropic models & prices**: live use `claude-sonnet-5-5` ($2/$10 per MTok), `claude-haiku-5-5` ($0.10/$0.50) per HANDOFF 2026-11-02; check the live pricing page, never cached tables. Watch: new models, deprecations, price moves, MCP/web-search tool changes (`ask-finly`, `analyze-portfolio` use Alpha Vantage MCP).
 5. **App Store & Play policy**: review guidelines, privacy labels, Data safety form, finance-app rules, subscription/IAP rules, Play Billing (A9 pending).
-6. **Enable Banking**: bank sync rail (€500 Y1 minimum + €0.50/account/yr). Watch: pricing, consent length (89 days seen), ASPSP coverage AT/DE/SI/DK, API changes.
+6. **Enable Banking**: bank sync rail (Y1 ramp: €500/**month** incl. 1,000 accounts, i.e. €0.50/account/month; quote PDF slide 13 only, not publicly verified). Watch: pricing, consent length (89 days seen), ASPSP coverage AT/DE/SI/DK, API changes.
 7. **Twelve Data / Alpha Vantage / Alpaca (market data)**: AV free tier is 25 req/day; free tiers probably can't ship commercially (Twelve Data terms). Provider decision parked (`docs/plans/MARKET_data_providers.md`; Marketstack, EODHD candidates). Watch: terms, price, limit changes.
 8. **PSD3 / PSR**: AISP status, SCA/consent changes. 9. **AI Act**: timelines for assistant obligations (transparency). 10. **EU Accessibility Act**: in force since June 2025; enforcement news by country.
 Also: Google/Apple privacy-manifest and required-reason API rules; Apple/Google commission changes (Finance).
 
 ## Open threads
-- None yet. Candidates for the first sweep: PDFBox-Android staleness; Play FGS data-sync declaration; AV vs paid market-data terms; Haiku 5.5/Sonnet 5.5 price still current?
-- Registry (`company/registry.json`) has no session ids yet; founder id given in my brief: `local_83f98f1b-eef6-4e3f-bb91-d0e8725c63c2`.
+- Apple 5.1.2(i) third-party-AI disclosure/permission → Legal then Karan (privacy promise = approval list).
+- Apple age-rating declarations due 12 Jan 2027 → Karan.
+- CLOSED 11-16 (Founder, D-finance-4): prompt.ts:13 now says $0.10 (verified). AI Act question answered by Legal 11-12 (`reports/legal/2026-11-12-fin-regulation.md`): don't re-scout unless EUR-Lex text turns up. Haiku >100K = 5x price confirmed; statement-import prompt size still unmeasured (Finance/Engineering).
+- Legal verdicts 11-16 (`reports/legal/2026-11-16-apple-512-ai-consent-and-age-rating.md`): Apple 5.1.2(i): Jade does NOT meet it (no AI permission prompt on either platform); fix = just-in-time Allow/Not now sheet, new launch gate G13; privacy promise unchanged. Age rating: both answers "no" (no dating, no location API); Karan submits. 5.1.2(i) date resolved 11-19: published 13 Nov 2025 (TechCrunch, secondary); Apple news hx9s63c5 is a 2020 ATT item, not this rule (11-16 report miscited it).
+- Enable Banking: Jade asks 89d consent, default 180d; HSBC/Eihbank/Werhahn DE removed; €500/mo still quote-PDF only.
+- Market data (Twelve Data, Alpha Vantage, Alpaca): display terms → Legal+Finance; provider decision parked.
+- iOS 27 Foundation Models protocol (assess); Siri AI not in EU.
+- Unreached: EUR-Lex text, Alpaca agreement, PSD3 plenary/Council after 29 Apr, Google Play news.
 
 ## Next step
-First sweep (Thu 2026-11-05): dispatch ONE `co-tech-scout` brief on watch items 1–10, keep only what touches Jade, create `company/reports/radar/radar.md`, send urgent items to Founder.
+Thu 2026-12-17: ONE narrow scout brief (<=12 calls): PSD3/PSR plenary 14 Dec outcome, Apple news 4-17 Dec, anything further on Enable Banking's personal-use change, Anthropic/Supabase/Play since 12-14. For others: Enable Banking question awaits Karan; merged Android manifest check (Engineering); age-rating answers by 12 Jan 2027 (Karan).
 
-Tokens/cost: onboarding only, no staff dispatched.
+Tokens: 1 scout dispatch per sweep (~72K on 12-14).

@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Finanzguru and finanzblick are free and already show me where my money goes, so I don't see why I'd pay 3.49 a month for a similar overview. The payday number sounds neat, but I'd have to see it work for a few months before I'd pay anything.",
+  "objection": "Why pay when the free apps do most of the same thing? If the paid part is just the bank connection, I'm not convinced I'd use it enough to justify a monthly charge.",
+  "would_change_my_mind": "If the free version could connect my bank, or I could try the paid plan for free first and check the payday number against my real account.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 1.5,
+  "price_expensive": 2.5,
+  "price_too_expensive": 3.0
+}

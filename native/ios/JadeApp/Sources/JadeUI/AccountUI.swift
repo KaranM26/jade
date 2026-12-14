@@ -6,6 +6,9 @@ import JadeCore
 /// key to the bank connection and Ask: signing out leaves every number on this phone.
 struct AccountSection: View {
     @Bindable var bank: BankModel
+    /// Flow 13: the full phone erase, handed in by Settings. Only Settings passes it, so
+    /// "Delete account" appears nowhere else.
+    var onErase: (() -> Void)? = nil
     @State private var mode: AccountAuthSheet.Mode?
     @State private var confirmingSignOut = false
 
@@ -19,6 +22,11 @@ struct AccountSection: View {
                     } message: {
                         Text("Your numbers stay on this phone. You’ll need to sign in again to open \(Brand.name).")
                     }
+                if let onErase, !Demo.isOn {
+                    NavigationLink { DeleteAccountScreen(bank: bank, onErase: onErase) } label: {
+                        Text("Delete account").foregroundStyle(Jade.negative)
+                    }
+                }
             } else {
                 Button("Sign in") { mode = .signIn }
                 Button("Create an account") { mode = .signUp }
@@ -45,6 +53,8 @@ struct AccountAuthSheet: View {
     @State private var busy = false
     @State private var note: String?
     @Environment(\.webAuthenticationSession) private var auth
+    @Environment(\.colorScheme) private var scheme
+    @State private var appleNonce = ""
 
     init(bank: BankModel, mode: Mode, onDone: @escaping () -> Void) {
         self.bank = bank; self._mode = State(initialValue: mode); self.onDone = onDone
@@ -55,13 +65,25 @@ struct AccountAuthSheet: View {
             Form {
                 Group {
                     // index.html's Apple and Google buttons; one tap signs in or creates the account.
-                    // Both wait on `CloudClient.appleEnabled` (Karan, 2026-10-26: email only until launch):
-                    // App Review 4.8 requires Sign in with Apple wherever Google is offered, and the Apple
-                    // provider is off in Supabase until paid enrolment. Google itself is wired and works.
+                    // App Review 4.8: Apple wherever Google is, so one switch shows both. Apple is
+                    // Apple's own button and sheet (HIG); Google is the web-auth sheet via Supabase.
                     if CloudClient.appleEnabled {
                         Section {
-                            Button { Task { await oauth(.apple) } } label: { Label("Continue with Apple", systemImage: "apple.logo") }
-                            Button { Task { await oauth(.google) } } label: { Label("Continue with Google", systemImage: "globe") }
+                            SignInWithAppleButton(mode == .signUp ? .signUp : .signIn) { req in
+                                let n = AppleNonce.make(); appleNonce = n
+                                req.requestedScopes = [.email]
+                                req.nonce = AppleNonce.hashed(n)
+                            } onCompletion: { r in
+                                Task { await apple(r) }
+                            }
+                            .signInWithAppleButtonStyle(scheme == .dark ? .white : .black)
+                            .frame(height: 48)
+                            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 4, trailing: 16))
+                            Button { Task { await oauth(.google) } } label: {
+                                Label("Continue with Google", systemImage: "g.circle.fill")
+                                    .font(.jade(size: 16, weight: .semibold)).frame(maxWidth: .infinity).frame(height: 44)
+                            }
+                            .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 8, trailing: 16))
                         } footer: { Text("Or use your email:") }
                         .disabled(busy)
                     }
@@ -107,6 +129,12 @@ struct AccountAuthSheet: View {
             #endif
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onDone) } }
         }
+    }
+
+    private func apple(_ r: Result<ASAuthorization, Error>) async {
+        busy = true; defer { busy = false }
+        note = await bank.signInWithApple(r, nonce: appleNonce)
+        if bank.session != nil { onDone() }
     }
 
     private func oauth(_ p: CloudClient.OAuthProvider) async {

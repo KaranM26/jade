@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>03 · Service blueprint — Watch my safety net grow · Jade</title>
+<style>
+/* journey skill — self-contained document styles. No external deps.
+   Inline this whole file into a style element in every generated page.
+   Never write an angle-bracket tag name in a comment here: the string that
+   closes a style element would terminate the stylesheet and break the page. */
+
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --r:10px; --r-sm:6px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}}
+:root[data-theme="dark"]{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}
+:root[data-theme="light"]{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 80px}
+
+/* ── header ── */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-bottom:26px}
+.top-in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.crumb{font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.top nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.top nav a{font:600 12.5px/1 var(--sans);color:var(--ink-2);text-decoration:none;
+  padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
+.top nav a:hover{border-color:var(--accent);color:var(--accent)}
+.top nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.top nav a[aria-current]{color:#0E1512}}
+:root[data-theme="dark"] .top nav a[aria-current]{color:#0E1512}
+
+h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:26px 0 6px;font-weight:680}
+h2{font-size:19px;letter-spacing:-.01em;margin:38px 0 12px;font-weight:660;
+  padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:14.5px;margin:22px 0 8px;font-weight:640}
+.lede{color:var(--ink-2);font-size:16px;max-width:70ch;margin:0 0 4px}
+.meta{color:var(--ink-3);font-size:12.5px;font-family:var(--mono);margin:8px 0 0}
+p{max-width:78ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:var(--surface-2);
+  border:1px solid var(--line-2);border-radius:var(--r-sm);padding:1px 5px}
+
+/* ── cards ── */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:16px 17px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 7px;display:flex;align-items:baseline;gap:8px}
+.card .n{font:700 11px/1 var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:99px;padding:4px 7px;letter-spacing:.04em}
+.card p{margin:0;font-size:14px;color:var(--ink-2)}
+.card p+p{margin-top:9px}
+.quote{border-left:3px solid var(--accent);padding:2px 0 2px 13px;margin:10px 0 0;
+  font-size:15px;color:var(--ink);font-style:italic}
+
+/* ── badges ── */
+.b{display:inline-block;font:600 10.5px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;
+  padding:4px 7px;border-radius:5px;white-space:nowrap;vertical-align:middle}
+.b-built{background:var(--built-bg);color:var(--built)}
+.b-partial{background:var(--partial-bg);color:var(--partial)}
+.b-missing{background:var(--missing-bg);color:var(--missing)}
+.b-drift{background:var(--drift-bg);color:var(--drift)}
+.b-neutral{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.assumption{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--ink);
+  border-radius:var(--r-sm);padding:2px 6px;font-size:13px}
+
+/* ── callouts ── */
+.callout{border-radius:var(--r);padding:13px 15px;margin:16px 0;font-size:14px;border:1px solid}
+.callout p{margin:0;max-width:none}.callout p+p{margin-top:8px}
+.callout .ct{font-weight:660;display:block;margin-bottom:4px}
+.c-warn{background:var(--warn-bg);border-color:var(--warn-line)}
+.c-note{background:var(--note-bg);border-color:var(--note-line)}
+
+/* ── tables ── */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
+th{background:var(--surface-2);font:640 11.5px/1.3 var(--sans);letter-spacing:.03em;
+  text-transform:uppercase;color:var(--ink-3);white-space:nowrap;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface-2)}
+td.num{font-family:var(--mono);color:var(--ink-3);white-space:nowrap}
+
+/* ── journey map: sticky row labels, stages scroll ── */
+.map{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.map-in{display:grid;min-width:max-content}
+.map-in>div{border-bottom:1px solid var(--line-2);padding:11px 13px;font-size:13px;
+  min-width:220px;background:var(--surface)}
+.map-in>.rl{position:sticky;left:0;z-index:2;min-width:132px;width:132px;
+  background:var(--surface-2);border-right:1px solid var(--line);
+  font:640 11px/1.3 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.map-in>.st{background:var(--surface-2);border-bottom:1px solid var(--line);padding:13px}
+.st .sn{font:700 10.5px/1 var(--mono);color:var(--ink-3);display:block;margin-bottom:5px}
+.st .sl{font-weight:660;font-size:14px;display:block;line-height:1.3}
+.st.mot{background:var(--accent-soft);box-shadow:inset 0 -2px 0 var(--accent)}
+.st.mot .sl{color:var(--accent)}
+.map-in>.feels{color:var(--ink-2);font-style:italic}
+.map-in>.fail{color:var(--missing)}
+.map-in>.opp{color:var(--accent)}
+
+/* ── blueprint: bands + the three lines ── */
+.bp{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.bp-in{display:grid;min-width:max-content}
+.bp-in>div{padding:11px 13px;font-size:13px;min-width:210px;border-bottom:1px solid var(--line-2)}
+.bp-in>.bl{position:sticky;left:0;z-index:2;min-width:124px;width:124px;background:var(--surface-2);
+  border-right:1px solid var(--line);font:640 11px/1.3 var(--sans);letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-3)}
+.bp-in>.hd{background:var(--surface-2);border-bottom:1px solid var(--line);font-weight:660;font-size:13.5px}
+.bp-in>.sep{grid-column:1/-1;min-width:0;padding:5px 13px;background:var(--bg);
+  border-top:1px dashed var(--accent);border-bottom:1px dashed var(--accent);
+  font:600 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  position:sticky;left:0}
+.bp-in>.evi{background:var(--surface-2)}
+.bp-in>.fail{color:var(--missing)}
+.bp-in>.edge{color:var(--ink-3);font-size:12.5px}
+
+/* ── flow diagram (pure CSS boxes + SVG connectors) ── */
+.flow{margin:18px 0;overflow-x:auto;padding:4px}
+.flow svg{display:block;min-width:min-content;max-width:100%;height:auto}
+.flow .nd{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.flow .nd-acc{fill:var(--accent-soft);stroke:var(--accent)}
+.flow .nd-bad{fill:var(--missing-bg);stroke:var(--missing)}
+.flow text{font:13px var(--sans);fill:var(--ink)}
+.flow text.sm{font-size:11px;fill:var(--ink-3);font-family:var(--mono)}
+.flow .ln{stroke:var(--ink-3);stroke-width:1.4;fill:none}
+.flow .ln-bad{stroke:var(--missing);stroke-dasharray:4 3}
+.flow .ar{fill:var(--ink-3)}
+
+/* ── ranked list ── */
+.rank{list-style:none;counter-reset:r;padding:0;margin:14px 0}
+.rank li{counter-increment:r;position:relative;padding:12px 14px 12px 46px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px}
+.rank li::before{content:counter(r);position:absolute;left:13px;top:12px;width:22px;height:22px;
+  border-radius:50%;background:var(--accent);color:#fff;font:700 12px/22px var(--mono);text-align:center}
+@media (prefers-color-scheme:dark){.rank li::before{color:#0E1512}}
+:root[data-theme="dark"] .rank li::before{color:#0E1512}
+.rank .rt{font-weight:640;display:block;margin-bottom:3px}
+.rank .rw{color:var(--ink-2);font-size:13.5px}
+
+/* ── checklist ── */
+.chk{list-style:none;padding:0;margin:14px 0}
+.chk li{padding:9px 0 9px 28px;border-bottom:1px solid var(--line-2);position:relative;font-size:14px}
+.chk li::before{content:"";position:absolute;left:2px;top:12px;width:13px;height:13px;
+  border:1.5px solid var(--ink-3);border-radius:3px}
+
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
+  color:var(--ink-3);font-size:12.5px;font-family:var(--mono)}
+
+@media (max-width:640px){
+  h1{font-size:24px}.wrap{padding:0 14px 60px}.top-in{padding:10px 14px}
+}
+@media print{
+  .top{position:static;backdrop-filter:none}.map,.bp,.tw,.flow{overflow:visible}
+  body{background:#fff}.card{break-inside:avoid}
+}
+
+</style>
+</head><body>
+<header class="top"><div class="top-in">
+  <span class="crumb">Jade &middot; watch my safety net grow</span>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="01-frame.html">1 · Frame</a>
+    <a href="02-journey-map.html">2 · Map</a>
+    <a href="03-blueprint.html" aria-current="page">3 · Blueprint</a>
+    <a href="04-build-plan.html">4 · Build plan</a>
+  </nav>
+</div></header>
+<div class="wrap">
+<h1>Service blueprint — “Watch my safety net grow”</h1>
+<p class="lede">All eight stages, as Karan chose on 2026-11-07. Stages 1–2 happen outside Jade, so their service cells are thin on purpose: they set up what the tree must answer.</p>
+<p class="meta">Reverse mode &middot; drafted 2026-11-07 &middot; iOS names first, Android in brackets where it differs &middot; nothing in this blueprint leaves the device</p>
+
+<div class="callout c-note"><span class="ct">The two numbers the tree reads</span>
+  <p><code>h</code> = <code>Savings.health(db).h</code> (bank + other savings ÷ target, 0–1; the portfolio is not in it). <code>lastH</code> = the <code>h</code> seen on the previous visit, a new one-number device preference that replaces today's “last total” (<code>TreeNetStore</code> / <code>treeGrew</code>). Season = <code>LoginScenery.now</code>, the login tree's own rule.</p></div>
+
+<h2>Stage 1 · puts money aside</h2>
+<p>Trying to: make the cushion bigger.</p>
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(2,minmax(210px,1fr))">
+  <div class="bl hd"></div><div class="hd">1a · Payday lands / moves money</div><div class="hd">1b · Bank syncs</div>
+  <div class="bl">Evidence</div><div class="evi">New balance in the bank app</div><div class="evi">The account row's “as of” date on Savings</div>
+  <div class="bl">Actor action</div><div>Transfers to savings, or simply spends less</div><div>Nothing; it happens on open or on Refresh</div>
+  <div class="sep">line of interaction</div>
+  <div class="bl">Frontstage</div><div>—</div><div>“Updating…” on the Refresh button</div>
+  <div class="sep">line of visibility</div>
+  <div class="bl">Backstage</div><div>—</div><div>Trigger: Savings opens with balances older than 6 h → <code>bank.refreshBalances()</code></div>
+  <div class="sep">line of internal interaction</div>
+  <div class="bl">Support</div><div>The person's bank</div><div><code>bank</code> edge function via Enable Banking (exists, unchanged)</div>
+  <div class="bl">Fails when</div><div class="fail">—</div><div class="fail">Consent expired: the tree shows the old <code>h</code></div>
+  <div class="bl">Edge states</div><div class="edge">—</div><div class="edge">Stale: the tree draws from what is stored, never a guess</div>
+</div></div>
+
+<h2>Stage 2 · checks it the old way</h2>
+<p>Trying to: judge whether the balance is “enough”.</p>
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(1,minmax(210px,1fr))">
+  <div class="bl hd"></div><div class="hd">2a · Looks at a bare number</div>
+  <div class="bl">Evidence</div><div class="evi">A balance with no yardstick</div>
+  <div class="bl">Actor action</div><div>Opens the bank app</div>
+  <div class="sep">line of interaction</div>
+  <div class="bl">Frontstage</div><div>Outside Jade. What Jade adds is the yardstick: the tree's size <em>is</em> “how much of 3 months”, and the line under it says the figure</div>
+  <div class="sep">line of visibility</div>
+  <div class="bl">Backstage</div><div>—</div>
+  <div class="sep">line of internal interaction</div>
+  <div class="bl">Support</div><div><code>Savings.health</code> target (unchanged; formula flagged in the frame)</div>
+  <div class="bl">Fails when</div><div class="fail">—</div>
+  <div class="bl">Edge states</div><div class="edge">—</div>
+</div></div>
+
+<h2>Stage 3 · meets the tree</h2>
+<p>Trying to: understand what the tree is counting.</p>
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(2,minmax(210px,1fr))">
+  <div class="bl hd"></div><div class="hd">3a · Opens Savings</div><div class="hd">3b · Has savings Jade can't see</div>
+  <div class="bl">Evidence</div><div class="evi">A tree on a warm paper card, dressed for today's season</div><div class="evi">“Other savings” counted in the tree after saving</div>
+  <div class="bl">Actor action</div><div>Taps the Savings tab</div><div>Taps the line under the tree</div>
+  <div class="sep">line of interaction</div>
+  <div class="bl">Frontstage</div><div><code>SavingsTree</code>, a new view in the hero replacing <code>MoneyTree</code>: the login tree's art, grown to <code>h</code>, on the season's paper</div><div>When <code>h &lt; 0.30</code> and other savings is 0: “Only counts what Jade can see. Savings elsewhere? Add them”, which opens the existing “Other savings” editor</div>
+  <div class="sep">line of visibility</div>
+  <div class="bl">Backstage</div><div>Trigger: screen load → <code>Savings.health</code>, <code>LoginScenery.now</code></div><div>Trigger: Save → <code>settingSavingsExtra</code>, reload</div>
+  <div class="sep">line of internal interaction</div>
+  <div class="bl">Support</div><div><code>LoginTree</code> geometry (JadeCore / jade.core), <code>TreeArt</code> painting, new <code>SavingsTree.growth(h)</code> in core</div><div>Encrypted store, <code>savings_extra</code> (exists)</div>
+  <div class="bl">Fails when</div><div class="fail">The tree reads as dead at low <code>h</code>. Guard: a sapling always has leaves</div><div class="fail">—</div>
+  <div class="bl">Edge states</div><div class="edge">First run / empty: no profile → 6,000 fallback target, a small sapling with leaves. Demo: the demo DB's <code>h</code>, season as today</div><div class="edge">—</div>
+</div></div>
+
+<h2>Stage 4 · reads where they stand · moment of truth</h2>
+<p>Trying to: know in a second whether they are okay.</p>
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(3,minmax(210px,1fr))">
+  <div class="bl hd"></div><div class="hd">4a · Reads the size</div><div class="hd">4b · Reads the dressing</div><div class="hd">4c · Confirms with words</div>
+  <div class="bl">Evidence</div><div class="evi">Sapling → young tree → full crown</div><div class="evi">Turned leaves, blossom, snow… on the same amount of tree</div><div class="evi">Tier line, meter, “€X of €Y”</div>
+  <div class="bl">Actor action</div><div>Glances</div><div>Notices the season</div><div>Reads the line under it</div>
+  <div class="sep">line of interaction</div>
+  <div class="bl">Frontstage</div><div>Growth = the whole tree scaled 62%→100% about its foot, and the login growth animation stopped part-way: at <code>h = 0</code> four short limbs and a few leaves; at <code>h = 1</code> the full crown</div><div>One accent per season: spring blossom, summer one butterfly, monsoon puddles, autumn turned leaves + a few on the ground, winter snow on the ground, festive lights (+ the star once the crown is complete). No leaf ever removed by the season</div><div>Unchanged tier copy and meter. VoiceOver/TalkBack: “Savings tree, &lt;tier&gt;, &lt;n&gt;% of a 3-month safety net”</div>
+  <div class="sep">line of visibility</div>
+  <div class="bl">Backstage</div><div>Trigger: render → <code>SavingsTree.growth(h)</code> → (scale, growth clock)</div><div>Trigger: render → <code>LoginScenery.now</code></div><div>—</div>
+  <div class="sep">line of internal interaction</div>
+  <div class="bl">Support</div><div>Pure function in core, tested; same numbers on iOS and Android</div><div><code>LoginSeason</code> (exists, tested)</div><div><code>Savings.tier</code> (exists)</div>
+  <div class="bl">Fails when</div><div class="fail">Two tiers look alike. Guard: the contact sheet</div><div class="fail">The accent hides the tree at 150&nbsp;pt. Guard: one accent only</div><div class="fail">—</div>
+  <div class="bl">Edge states</div><div class="edge">Reduce Motion: drawn still at <code>h</code>. Dark mode: the paper card stays light</div><div class="edge">Region without snow: festive without snow (existing rule)</div><div class="edge">Large text: tier line wraps, tree size fixed</div>
+</div></div>
+
+<h2>Stage 5 · sees it grow</h2>
+<p>Trying to: see that saving counted.</p>
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(2,minmax(210px,1fr))">
+  <div class="bl hd"></div><div class="hd">5a · Health rose</div><div class="hd">5b · Only stocks rose</div>
+  <div class="bl">Evidence</div><div class="evi">The tree grows on screen; “Grew since last time” under it</div><div class="evi">Nothing moves</div>
+  <div class="bl">Actor action</div><div>Watches</div><div>—</div>
+  <div class="sep">line of interaction</div>
+  <div class="bl">Frontstage</div><div>Growth from <code>lastH</code> to <code>h</code> over about 2.5 s, once per rise. The still line shows with or without motion, so Reduce Motion users get it too</div><div>No moment: the tree measures cash, and the hero number still shows the portfolio</div>
+  <div class="sep">line of visibility</div>
+  <div class="bl">Backstage</div><div>Trigger: first load of the screen → compare <code>h</code> with <code>lastH</code> (rise &gt; 0.005), then save <code>h</code></div><div>Same compare; the total is no longer looked at</div>
+  <div class="sep">line of internal interaction</div>
+  <div class="bl">Support</div><div><code>TreeHealthStore</code> (UserDefaults <code>jade.treeHealth.v1</code>) [<code>prefs</code> <code>tree_health</code>]: one number, cleared with the store. Replaces <code>TreeNetStore</code> / <code>treeGrew</code></div><div>—</div>
+  <div class="bl">Fails when</div><div class="fail">First visit ever: no <code>lastH</code>, so no moment (correct)</div><div class="fail">—</div>
+  <div class="bl">Edge states</div><div class="edge">Demo: never celebrates (Android already skips the demo; iOS made to match)</div><div class="edge">—</div>
+</div></div>
+
+<h2>Stage 6 · comes back next payday or season</h2>
+<p>Trying to: check in.</p>
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(1,minmax(210px,1fr))">
+  <div class="bl hd"></div><div class="hd">6a · Opens Savings weeks later</div>
+  <div class="bl">Evidence</div><div class="evi">Same amount of tree, new season's dressing</div>
+  <div class="bl">Actor action</div><div>Opens Savings</div>
+  <div class="sep">line of interaction</div>
+  <div class="bl">Frontstage</div><div>Stage 4's tree; the season changes on its own</div>
+  <div class="sep">line of visibility</div>
+  <div class="bl">Backstage</div><div>Trigger: render → today's date and region</div>
+  <div class="sep">line of internal interaction</div>
+  <div class="bl">Support</div><div>The still frame is a pure function of (<code>h</code>, season), ready for the widget later <span class="assumption">ASSUMPTION: the widget can draw a SwiftUI Canvas still; WidgetKit allows it, not tried</span></div>
+  <div class="bl">Fails when</div><div class="fail">—</div>
+  <div class="bl">Edge states</div><div class="edge">Debug: <code>-JadeSeason autumn</code> [<code>--es jade_season autumn</code>] forces a season, as on login</div>
+</div></div>
+
+<h2>Stage 7 · dips into the cushion</h2>
+<p>Trying to: use the cushion without feeling punished.</p>
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(1,minmax(210px,1fr))">
+  <div class="bl hd"></div><div class="hd">7a · Health fell</div>
+  <div class="bl">Evidence</div><div class="evi">A smaller tree, and a reason</div>
+  <div class="bl">Actor action</div><div>Opens Savings after a withdrawal</div>
+  <div class="sep">line of interaction</div>
+  <div class="bl">Frontstage</div><div>No shrink animation; the tree simply draws at the new <code>h</code>. Line under it: “You used some of your cushion. That's what it's for.”</div>
+  <div class="sep">line of visibility</div>
+  <div class="bl">Backstage</div><div>Trigger: first load → <code>h &lt; lastH − 0.005</code></div>
+  <div class="sep">line of internal interaction</div>
+  <div class="bl">Support</div><div><code>TreeHealthStore</code></div>
+  <div class="bl">Fails when</div><div class="fail">A bank glitch reads as a dip. Accepted: the line is kind either way</div>
+  <div class="bl">Edge states</div><div class="edge">The line stays for that visit only</div>
+</div></div>
+
+<h2>Stage 8 · builds it back</h2>
+<p>Trying to: see the recovery.</p>
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(2,minmax(210px,1fr))">
+  <div class="bl hd"></div><div class="hd">8a · Health rises again</div><div class="hd">8b · Monthly Recap</div>
+  <div class="bl">Evidence</div><div class="evi">Stage 5's growth</div><div class="evi">Coins drop onto <em>their</em> tree</div>
+  <div class="bl">Actor action</div><div>Opens Savings</div><div>Reads the recap card</div>
+  <div class="sep">line of interaction</div>
+  <div class="bl">Frontstage</div><div>Same as 5a</div><div>The harvest head draws <code>SavingsTree</code> at the person's own <code>h</code> and season instead of a fixed 0.85</div>
+  <div class="sep">line of visibility</div>
+  <div class="bl">Backstage</div><div>Same as 5a</div><div>Trigger: recap opens → <code>Savings.health</code></div>
+  <div class="sep">line of internal interaction</div>
+  <div class="bl">Support</div><div>—</div><div>Encrypted store (read only)</div>
+  <div class="bl">Fails when</div><div class="fail">—</div><div class="fail">—</div>
+  <div class="bl">Edge states</div><div class="edge">—</div><div class="edge">No store (demo): the demo's <code>h</code></div>
+</div></div>
+
+<h2>Friction ledger</h2>
+<div class="tw"><table>
+<tr><th>#</th><th>Friction</th><th>Addressed by</th><th>Status</th></tr>
+<tr><td>1</td><td>The tree reads as health when the season changes</td><td>4a growth from <code>h</code> only; 4b one accent, never removes a leaf; the contact-sheet check</td><td><span class="b b-built">addressed</span></td></tr>
+<tr><td>2</td><td>The tree shrinks with no reason</td><td>7a: no shrink animation, one kind line</td><td><span class="b b-built">addressed</span></td></tr>
+<tr><td>3</td><td>Stocks rising alone set off “it grew”</td><td>5a/5b: compare <code>h</code>, not the total; <code>TreeHealthStore</code></td><td><span class="b b-built">addressed</span></td></tr>
+<tr><td>4</td><td>Savings Jade can't see make the tree too small</td><td>3b: the line pointing to “Other savings”</td><td><span class="b b-built">addressed</span></td></tr>
+<tr><td>5</td><td>The growth moment is invisible under Reduce Motion</td><td>5a: the still “Grew since last time” line</td><td><span class="b b-built">addressed</span></td></tr>
+<tr><td>6</td><td>The tree is too busy to read at 148&nbsp;pt</td><td>4b: one accent; the paper card</td><td><span class="b b-built">addressed</span></td></tr>
+<tr><td>7</td><td>The Recap's tree is not your tree</td><td>8b: the person's own <code>h</code></td><td><span class="b b-built">addressed</span></td></tr>
+<tr><td>8</td><td>High investors get a full tree early</td><td>—</td><td><span class="b b-neutral">accepted</span> the target formula is out of scope; flagged in the frame</td></tr>
+</table></div>
+</div>
+<footer>product/journeys/watch-my-safety-net-grow/03-blueprint.html &middot; /journey skill &middot; Phase 2, all eight stages (Karan, 2026-11-07)</footer>
+</body></html>

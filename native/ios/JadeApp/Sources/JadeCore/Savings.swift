@@ -95,11 +95,12 @@ public enum Savings {
     /// `treeTier(h)`.
     public struct Tier: Sendable, Equatable { public let key, emoji, title, line: String }
     public static func tier(_ h: Double) -> Tier {
-        if h < 0.10 { return Tier(key: "tree.t1", emoji: "🌱", title: String(localized: "Just planted"), line: String(localized: "Every euro you keep helps it take root.")) }
-        if h < 0.30 { return Tier(key: "tree.t2", emoji: "🌿", title: String(localized: "Sprouting"), line: String(localized: "It’s finding its footing - keep going.")) }
-        if h < 0.55 { return Tier(key: "tree.t3", emoji: "🌳", title: String(localized: "Growing"), line: String(localized: "Nice roots. Your safety net is taking shape.")) }
-        if h < 0.85 { return Tier(key: "tree.t4", emoji: "🌳", title: String(localized: "Leafing out"), line: String(localized: "Looking healthy - most of your safety net is here.")) }
-        return Tier(key: "tree.t5", emoji: "🌳✨", title: String(localized: "Thriving"), line: String(localized: "Full canopy - a solid safety net banked."))
+        // Research §3 (2026-11-22): money words, one per band; every line true at both band edges
+        if h < 0.10 { return Tier(key: "tree.t1", emoji: "🌱", title: String(localized: "Just starting"), line: String(localized: "Every euro you keep counts.")) }
+        if h < 0.30 { return Tier(key: "tree.t2", emoji: "🌿", title: String(localized: "Building up"), line: String(localized: "A small start. Keep going.")) }
+        if h < 0.55 { return Tier(key: "tree.t3", emoji: "🌳", title: String(localized: "Under way"), line: String(localized: "A good part of your goal is saved.")) }
+        if h < 0.85 { return Tier(key: "tree.t4", emoji: "🌳", title: String(localized: "Over halfway"), line: String(localized: "More than half of your goal is saved.")) }
+        return Tier(key: "tree.t5", emoji: "🌳✨", title: String(localized: "Well covered"), line: String(localized: "At or close to your goal."))
     }
 
     public struct Leaf: Sendable, Equatable { public let dx, dy, rot: Double; public let shade: Int; public let sc: Double }

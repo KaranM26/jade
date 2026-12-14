@@ -28,6 +28,25 @@ struct CategoriesScreen: View {
                     Text("The built-in categories (Groceries, Eating out, …) are always available. Here you add your own.")
                 }
                 Section { Button { editing = Editing(category: nil) } label: { Label("Add category", systemImage: "plus") } }
+                // D-founder-24: every category is a bill or everyday spending; the default is a suggestion
+                if let db {
+                    Section {
+                        ForEach(db.pickerKeys, id: \.self) { k in
+                            Picker(selection: Binding(get: { Categories.group(k, overrides: db.profile?.categoryGroups) },
+                                                      set: { g in _ = write { try $0.settingCategoryGroup(k, to: g) }; self.db = (try? DeviceStore.load()) ?? nil })) {
+                                Text("Bills").tag(Categories.Group.bills)
+                                Text("Everyday").tag(Categories.Group.everyday)
+                            } label: {
+                                HStack(spacing: 10) {
+                                    Circle().fill(Jade.category(k)).frame(width: 10, height: 10)
+                                    Text(Categories.label(k)).font(.jade(size: 15)).foregroundStyle(Jade.ink)
+                                }
+                            }
+                        }
+                    } header: { Text("Bills or everyday") } footer: {
+                        Text("Bills are the regular payments you commit to, even when the amount changes (energy, a loan to family). Everyday is the rest. It only changes how your month is split, never the total.")
+                    }
+                }
             }
             .listRowBackground(Jade.surface)
         }

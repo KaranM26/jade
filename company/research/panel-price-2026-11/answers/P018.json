@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I already use a bank app and MoneyMoney for my books, and the pitch of AI that acts on my money data is exactly what makes me nervous. A brand-new company with no reviews and no track record asking me to hand it a bank connection is a hard no for now.",
+  "objection": "Who is behind this, where is the company registered, and what exactly does the AI send off my phone? The page says only a few things leave, but I have no way to check that from the outside.",
+  "would_change_my_mind": "An independent audit or a known security certification plus a few months of real user reviews, and a clear way to use it without connecting my bank.",
+  "price_too_cheap": 1,
+  "price_cheap": 2,
+  "price_expensive": 5,
+  "price_too_expensive": 7
+}

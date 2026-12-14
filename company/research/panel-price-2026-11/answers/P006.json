@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "My bank app already shows me my balance and what is coming out, and it is good enough for me. I am not going to hand an AI my account data just so it can tell me what I can spend.",
+  "objection": "Why does a new AI app need a connection to my bank at all, and who else can see that data even if it says it stays on my phone?",
+  "would_change_my_mind": "If I could use it fully with statements I import myself, with no bank connection, and I could check for myself what leaves the phone.",
+  "price_too_cheap": 1,
+  "price_cheap": 2,
+  "price_expensive": 4,
+  "price_too_expensive": 6
+}

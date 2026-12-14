@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I already run my fixed costs in a spreadsheet and my bank app shows me the balance, so I would only pay if an app clearly saves me time. An AI reading my account data is a lot to hand over for a freelancer's income, so I would install the free version at most and not connect my bank.",
+  "objection": "I do not know what the AI reads, what it sends to a server, and who checks that the 'stays on your phone' promise is true. The line about which few things leave the phone helps, but it is the company's own word and the company is new.",
+  "would_change_my_mind": "An independent security review of exactly what leaves the phone, plus a free trial of the bank connection that I can cancel without losing my data.",
+  "price_too_cheap": 1.00,
+  "price_cheap": 2.00,
+  "price_expensive": 5.00,
+  "price_too_expensive": 7.00
+}

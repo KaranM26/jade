@@ -1,0 +1,92 @@
+{
+ "n": 20,
+ "seed": 11,
+ "customer": {
+  "business": "Jade, a privacy-first personal-finance app for iPhone and Android",
+  "target": "a salaried or self-employed adult in Austria or Germany who uses a bank app today and has seen budgeting apps",
+  "age": [
+   22,
+   55
+  ],
+  "segments": [
+   {
+    "name": "Austria, employee on 14 salaries, Vienna/Graz, uses George, ELBA or BAWAG app",
+    "income": [
+     28000,
+     55000
+    ],
+    "share": 5
+   },
+   {
+    "name": "Austria, young starter or student with part-time job, bank app only",
+    "income": [
+     9000,
+     22000
+    ],
+    "share": 2
+   },
+   {
+    "name": "Germany, employee on 12 salaries, uses Sparkasse/DKB/ING plus maybe Finanzguru or finanzblick",
+    "income": [
+     30000,
+     65000
+    ],
+    "share": 4
+   },
+   {
+    "name": "Germany or Austria, freelancer with irregular income, already tried an app like Outbank or YNAB",
+    "income": [
+     20000,
+     60000
+    ],
+    "share": 2
+   },
+   {
+    "name": "Germany or Austria, privacy-minded power user (MoneyMoney/Outbank/Actual Budget type)",
+    "income": [
+     40000,
+     80000
+    ],
+    "share": 1
+   }
+  ],
+  "behaviours": [
+   {
+    "name": "free-only",
+    "how": "Installs free apps, pays for almost nothing recurring, deletes apps that nag for subscriptions.",
+    "share": 4
+   },
+   {
+    "name": "pays for what clearly saves hassle",
+    "how": "Has 2-4 subscriptions (streaming, cloud storage) and cancels ones not used for a month.",
+    "share": 5
+   },
+   {
+    "name": "values privacy and will pay a bit for it",
+    "how": "Reads privacy labels, distrusts apps that earn from commissions or data.",
+    "share": 2
+   },
+   {
+    "name": "loyal to the bank's own app",
+    "how": "Thinks the bank app is good enough; tries third-party apps rarely.",
+    "share": 3
+   }
+  ],
+  "objections": [
+   "I would have to connect my bank account to a third-party app and I do not trust that.",
+   "My bank app already shows what I spent; why pay for another one?",
+   "Finanzguru and finanzblick are free, why pay?",
+   "Subscriptions add up; I already pay for too many.",
+   "I do not know this app or the company behind it; there are no reviews.",
+   "AI that touches my money data makes me nervous.",
+   "Does it even work with my Austrian bank?"
+  ],
+  "habits": [
+   "Checks the bank app a few times a week, mostly before paying something big.",
+   "Gets paid on the 1st, runs low by the 20th, and does not track why.",
+   "Reads App Store reviews and privacy labels before installing.",
+   "Keeps a spreadsheet or notes list for fixed costs."
+  ]
+ },
+ "pitch": "Jade is a money app for iPhone and Android. Every pay cycle it tells you one thing: what you can safely spend until your next payday. It works payday to payday (including Austrian 13th/14th salaries), not by calendar month.\n\nYour data stays on your phone: no ads, no tracking, no commissions, nothing sold to you. You can chat with Jade and it does things for you (adds an expense, moves a budget), always with an undo. A short page in the app lists exactly which few things leave your phone (the bank connection, and text sent to the AI with personal details removed).\n\nLaunching in Austria first, then Germany. The company is new, so there are no store reviews yet.\n\nThree plans:\n- Free: the payday verdict, pace and cycle recap; import bank statements from CSV/Excel (one AI-read PDF a month); 5 questions to Jade a month; manual entry; no bank connection.\n- Plus: EUR 3.49 a month or EUR 34.99 a year. Adds connecting up to 3 banks automatically, 300 questions to Jade a month, and more statement imports.\n- Max: EUR 6.99 a month or EUR 59.99 a year. Adds live prices and Jade's read of your investments (education, not advice).\n\nPossible lifetime option (not decided): EUR 89 once for Plus without automatic bank connection.\n\nFor the price questions give prices in EUR per MONTH for a Plus-style plan (bank connection plus AI chat)."
+}

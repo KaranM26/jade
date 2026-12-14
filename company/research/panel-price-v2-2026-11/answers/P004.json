@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "It sounds useful, because I do run out before the 20th, but it is a new company with no reviews and I would be giving it my account data. I would install the free version to see if the payday number is right, and pay only after it has been right for a couple of cycles.",
+  "objection": "Who is this new company, and what do they actually do with my data if it lives on the phone but the bank connection is paid? I have no reviews to check it against.",
+  "would_change_my_mind": "Two or three payday numbers from the free version that match what I actually had left, plus a clear statement of who runs the company.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 1.99,
+  "price_expensive": 4.99,
+  "price_too_expensive": 7.99
+}

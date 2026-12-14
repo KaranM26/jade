@@ -1,0 +1,96 @@
+PREVIEW rows=87 new=87 unreadable=0 skipped=0
+  2026-08-28   3180.00 income  Lohn/Gehalt 08/2026 Lena Huber ALPENTECH SOFTWARE GMBH
+  2026-08-29     42.37 out groceries BILLA DANKT 6113 WIEN 1100 K1 18:02
+  2026-08-29    300.00 out other Umbuchung auf Sparkonto AT61 2011 1822 3344 5566 Lena Huber
+  2026-08-31     19.45 out household dm drogerie markt DANKT 1128 WIEN
+  2026-09-01    890.00 out bills Dauerauftrag Miete Top 12 Hausverwaltung Gruber GmbH
+  2026-09-02     18.60 out groceries SPAR DANKT 5521 WIEN 1070
+  2026-09-03     11.99 out subscriptions Spotify AB Stockholm SE P2A1B3C4D5
+  2026-09-04     59.95 out shopping PayPal Europe S.a.r.l. et Cie S.C.A 1040098345223/PP.8213.PP/. ZALANDO SE, Ihr Einkauf bei ZALANDO SE
+  2026-09-05     25.90 out bills A1 Telekom Austria AG Rechnung 7712093381
+  2026-09-06     60.54 out groceries HOFER DANKT 0423 WIEN 1100
+  2026-09-07     51.00 out transport Wiener Linien GmbH Monatskarte Online
+  2026-09-08    100.00 out cash Bargeldbehebung Automat 8821 Wien Mariahilfer Str. 85 Karte 1
+  2026-09-09     26.90 out groceries BILLA DANKT 6113 WIEN 1100 K3 09:47
+  2026-09-10    412.30 out other Kreditkartenabrechnung Mastercard 08/2026 Karte ****4417
+  2026-09-11     68.40 out eating_out Pizzeria Riva Wien 1070 Karte 1
+  2026-09-12     34.99 out shopping AMAZON EU S.A R.L., NIEDERLASSUNG DEUTSCHLAND 305-4417321-8890712 AMZN Mktp DE
+  2026-09-13     31.85 out groceries SPAR DANKT 5521 WIEN 1070
+  2026-09-14     13.99 out subscriptions NETFLIX.COM 866-579-7172 NL
+  2026-09-16     14.80 out eating_out Cafe Sperl Wien 1060
+  2026-09-16     24.00 income?  Jakob Steiner Pizza Freitag Anteil
+  2026-09-17     53.16 out groceries HOFER DANKT 0423 WIEN 1100
+  2026-09-18     58.20 out transport OMV 2134 WIEN TANKSTELLE
+  2026-09-21     36.41 out groceries BILLA PLUS DANKT 7740 WIEN 1060
+  2026-09-28   3180.00 income  Lohn/Gehalt 09/2026 Lena Huber ALPENTECH SOFTWARE GMBH
+  2026-09-29     43.52 out groceries BILLA DANKT 6113 WIEN 1100 K1 18:02
+  2026-09-29    300.00 out other Umbuchung auf Sparkonto AT61 2011 1822 3344 5566 Lena Huber
+  2026-10-01     22.45 out household dm drogerie markt DANKT 1128 WIEN
+  2026-10-02    890.00 out bills Dauerauftrag Miete Top 12 Hausverwaltung Gruber GmbH
+  2026-10-03     19.75 out groceries SPAR DANKT 5521 WIEN 1070
+  2026-10-04     11.99 out subscriptions Spotify AB Stockholm SE P2A1B3C4D5
+  2026-10-05     89.90 out shopping PayPal Europe S.a.r.l. et Cie S.C.A 1040098345223/PP.8213.PP/. ZALANDO SE, Ihr Einkauf bei ZALANDO SE
+  2026-10-06     25.90 out bills A1 Telekom Austria AG Rechnung 7712093381
+  2026-10-07     61.69 out groceries HOFER DANKT 0423 WIEN 1100
+  2026-10-08     51.00 out transport Wiener Linien GmbH Monatskarte Online
+  2026-10-09    100.00 out cash Bargeldbehebung Automat 8821 Wien Mariahilfer Str. 85 Karte 1
+  2026-10-09     89.90 refund other PayPal Europe S.a.r.l. et Cie S.C.A 1040098345223/PP.8213.PP/. Rueckzahlung ZALANDO SE Retoure
+  2026-10-10     28.05 out groceries BILLA DANKT 6113 WIEN 1100 K3 09:47
+  2026-10-11    287.65 out other Kreditkartenabrechnung Mastercard 09/2026 Karte ****4417
+  2026-10-12     46.20 out eating_out Pizzeria Riva Wien 1070 Karte 1
+  2026-10-13     21.49 out shopping AMAZON EU S.A R.L., NIEDERLASSUNG DEUTSCHLAND 305-4417321-8890713 AMZN Mktp DE
+  2026-10-14     33.00 out groceries SPAR DANKT 5521 WIEN 1070
+  2026-10-15     13.99 out subscriptions NETFLIX.COM 866-579-7172 NL
+  2026-10-17      9.60 out eating_out Cafe Sperl Wien 1060
+  2026-10-18     54.31 out groceries HOFER DANKT 0423 WIEN 1100
+  2026-10-20     10.00 out eating_out PRET A MANGER LONDON GB GBP 8,45 Kurs 0,845 Karte 1
+  2026-10-21     19.41 out other TFL TRAVEL CH LONDON GB GBP 16,40 Kurs 0,845 Karte 1
+  2026-10-22     37.56 out groceries BILLA PLUS DANKT 7740 WIEN 1060
+  2026-10-24    200.00 transfer  Umbuchung von Sparkonto AT61 2011 1822 3344 5566 Lena Huber
+  2026-10-28   3180.00 income  Lohn/Gehalt 10/2026 Lena Huber ALPENTECH SOFTWARE GMBH
+  2026-10-29     44.67 out groceries BILLA DANKT 6113 WIEN 1100 K1 18:02
+  2026-10-29    300.00 out other Umbuchung auf Sparkonto AT61 2011 1822 3344 5566 Lena Huber
+  2026-10-31     25.45 out household dm drogerie markt DANKT 1128 WIEN
+  2026-11-01    890.00 out bills Dauerauftrag Miete Top 12 Hausverwaltung Gruber GmbH
+  2026-11-02     20.90 out groceries SPAR DANKT 5521 WIEN 1070
+  2026-11-03     11.99 out subscriptions Spotify AB Stockholm SE P2A1B3C4D5
+  2026-11-04     44.95 out shopping PayPal Europe S.a.r.l. et Cie S.C.A 1040098345223/PP.8213.PP/. ZALANDO SE, Ihr Einkauf bei ZALANDO SE
+  2026-11-05     25.90 out bills A1 Telekom Austria AG Rechnung 7712093381
+  2026-11-06     62.84 out groceries HOFER DANKT 0423 WIEN 1100
+  2026-11-07     51.00 out transport Wiener Linien GmbH Monatskarte Online
+  2026-11-08    100.00 out cash Bargeldbehebung Automat 8821 Wien Mariahilfer Str. 85 Karte 1
+  2026-11-09     29.20 out groceries BILLA DANKT 6113 WIEN 1100 K3 09:47
+  2026-11-10    503.10 out other Kreditkartenabrechnung Mastercard 10/2026 Karte ****4417
+  2026-11-11     72.00 out eating_out Pizzeria Riva Wien 1070 Karte 1
+  2026-11-12     67.80 out shopping AMAZON EU S.A R.L., NIEDERLASSUNG DEUTSCHLAND 305-4417321-8890714 AMZN Mktp DE
+  2026-11-12      0.84 income  Habenzinsen 01.07.-30.09.2026
+  2026-11-13     34.15 out groceries SPAR DANKT 5521 WIEN 1070
+  2026-11-14     13.99 out subscriptions NETFLIX.COM 866-579-7172 NL
+  2026-11-16     22.40 out eating_out Cafe Sperl Wien 1060
+  2026-11-17     55.46 out groceries HOFER DANKT 0423 WIEN 1100
+  2026-11-18     61.75 out transport OMV 2134 WIEN TANKSTELLE
+  2026-11-21     38.71 out groceries BILLA PLUS DANKT 7740 WIEN 1060
+  2026-11-27   5630.00 income  Lohn/Gehalt 11/2026 Lena Huber ALPENTECH SOFTWARE GMBH
+  2026-11-28     45.82 out groceries BILLA DANKT 6113 WIEN 1100 K1 18:02
+  2026-11-28    300.00 out other Umbuchung auf Sparkonto AT61 2011 1822 3344 5566 Lena Huber
+  2026-11-30     28.45 out household dm drogerie markt DANKT 1128 WIEN
+  2026-12-01    890.00 out bills Dauerauftrag Miete Top 12 Hausverwaltung Gruber GmbH
+  2026-12-02     22.05 out groceries SPAR DANKT 5521 WIEN 1070
+  2026-12-03     11.99 out subscriptions Spotify AB Stockholm SE P2A1B3C4D5
+  2026-12-04    129.00 out shopping PayPal Europe S.a.r.l. et Cie S.C.A 1040098345223/PP.8213.PP/. ZALANDO SE, Ihr Einkauf bei ZALANDO SE
+  2026-12-05     25.90 out bills A1 Telekom Austria AG Rechnung 7712093381
+  2026-12-06     63.99 out groceries HOFER DANKT 0423 WIEN 1100
+  2026-12-07     51.00 out transport Wiener Linien GmbH Monatskarte Online
+  2026-12-08    100.00 out cash Bargeldbehebung Automat 8821 Wien Mariahilfer Str. 85 Karte 1
+  2026-12-09     30.35 out groceries BILLA DANKT 6113 WIEN 1100 K3 09:47
+  2026-12-10    198.40 out other Kreditkartenabrechnung Mastercard 11/2026 Karte ****4417
+  2026-12-11     39.50 out eating_out Pizzeria Riva Wien 1070 Karte 1
+  2026-12-12     15.99 out shopping AMAZON EU S.A R.L., NIEDERLASSUNG DEUTSCHLAND 305-4417321-8890715 AMZN Mktp DE
+COMMIT imported=87 transactions=80 incomes=7 stored-name-max=80
+REIMPORT new=5 of 87 (0 = nothing doubled)
+  WOULD DOUBLE: 2026-09-04 59.95 PayPal Europe S.a.r.l. et Cie S.C.A 1040098345223/PP.8213.PP/. ZALANDO SE, Ihr Einkauf bei ZALANDO SE
+  WOULD DOUBLE: 2026-10-05 89.9 PayPal Europe S.a.r.l. et Cie S.C.A 1040098345223/PP.8213.PP/. ZALANDO SE, Ihr Einkauf bei ZALANDO SE
+  WOULD DOUBLE: 2026-10-09 89.9 PayPal Europe S.a.r.l. et Cie S.C.A 1040098345223/PP.8213.PP/. Rueckzahlung ZALANDO SE Retoure
+  WOULD DOUBLE: 2026-11-04 44.95 PayPal Europe S.a.r.l. et Cie S.C.A 1040098345223/PP.8213.PP/. ZALANDO SE, Ihr Einkauf bei ZALANDO SE
+  WOULD DOUBLE: 2026-12-04 129.0 PayPal Europe S.a.r.l. et Cie S.C.A 1040098345223/PP.8213.PP/. ZALANDO SE, Ihr Einkauf bei ZALANDO SE
+BACKUP x.finlybackup reopens: transactions=80 incomes=7 holder=Lena Huber cycleDay=28

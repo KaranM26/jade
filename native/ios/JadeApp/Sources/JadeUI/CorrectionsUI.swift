@@ -80,7 +80,7 @@ struct CategoryPicker: View {
                     }
                 }
                 Section {
-                    Button(excluded ? String(localized: "Count these again") : String(localized: "Don’t count these"), action: onToggleExcluded)
+                    Button(excluded ? String(localized: "Count as money out") : String(localized: "Moved to my own account"), action: onToggleExcluded)
                         .font(.jade(size: 16, weight: .medium)).foregroundStyle(excluded ? Jade.accent : Jade.warn)
                 }
             }
@@ -135,7 +135,7 @@ struct ReviewSheet: View {
                                         Button(Categories.label(k)) { onPick(t, k) }
                                     }
                                     Divider()
-                                    Button("Don’t count these") { onExclude(t) }
+                                    Button("Moved to my own account") { onExclude(t) }
                                 } label: {
                                     Text("Choose").font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.accent)
                                 }
@@ -177,7 +177,7 @@ struct ReviewSheet: View {
         .task(id: revision) {
             let db = try? DeviceStore.load()
             model = db.flatMap { OverviewModel(db: $0) }
-            keys = db?.categoryKeys ?? Categories.builtIn
+            keys = db?.pickerKeys ?? Categories.builtIn
             foreign = db.map(FX.hasForeign) ?? false
         }
     }
@@ -199,6 +199,8 @@ struct FindEditScreen: View {
     /// C3 by hand (Karan, 2026-10-29: "where is the option to auto re-categorise?"): the same pass
     /// that runs after an import or a sync, on whatever still has no category.
     var onSortRest: (() async -> Void)? = nil
+    /// D-founder-19: the import review, on demand (after "Later", or to look again).
+    var onCheckNew: (() -> Void)? = nil
     let onClose: () -> Void
 
     /// `category` nil: an income row. `credit`: what a row of money IN is (incomes and money back).
@@ -233,6 +235,16 @@ struct FindEditScreen: View {
     var body: some View {
         List(selection: $selection) {
             Group {
+                if let onCheckNew {
+                    Section {
+                        Button(action: onCheckNew) {
+                            Label("Check what came in", systemImage: "checklist")
+                                .font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.accent)
+                        }
+                    } footer: {
+                        Text("Merchants and senders you haven’t confirmed yet, grouped, with \(Brand.name)’s suggestions.")
+                    }
+                }
                 if let onSortRest {
                     Section {
                         Button {
@@ -260,7 +272,7 @@ struct FindEditScreen: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(it.name).font(.jade(size: 15)).foregroundStyle(Jade.ink).lineLimit(1)
-                                Text("\(DayText.short(it.date)) · \(detail(it))\(it.excluded ? " · not counted" : "")")
+                                Text("\(DayText.short(it.date)) · \(detail(it))\(it.excluded ? String(localized: " · moved") : "")")
                                     .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
                             }
                             Spacer()
@@ -310,8 +322,8 @@ struct FindEditScreen: View {
                 Spacer()
                 // counting and debts together: five buttons do not fit a phone's bottom bar
                 Menu {
-                    Button("Don’t count") { onExclude(selection, true); selection = [] }
-                    Button("Count again") { onExclude(selection, false); selection = [] }
+                    Button("Moved") { onExclude(selection, true); selection = [] }
+                    Button("Money out") { onExclude(selection, false); selection = [] }
                     Divider()
                     Button("Send to a debt…") { onSendToDebt(Set(items.filter { selection.contains($0.id) }.map { Corrections.key($0.name) })); selection = [] }
                 } label: { Label("More", systemImage: "ellipsis.circle") }
@@ -321,7 +333,7 @@ struct FindEditScreen: View {
         }
         .task(id: revision) {
             guard let db = try? DeviceStore.load() else { return }
-            keys = db.categoryKeys
+            keys = db.pickerKeys
             currency = AskContext.currencySymbol(db.profile?.currency)
             unsorted = Categorize.pending(db, billChecks: false).count
             items = (Purchases.collapse(db.transactions).map { r in
@@ -362,20 +374,20 @@ struct MerchantsReview: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(m.label).font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink).lineLimit(1)
-                                Text("\(m.count)× · \(currency)\(Money.num(m.total, 0))\(m.excluded ? " · not counted" : "")")
+                                Text("\(m.count)× · \(currency)\(Money.num(m.total, 0))\(m.excluded ? String(localized: " · moved") : "")")
                                     .font(.jade(size: 12.5).monospacedDigit()).foregroundStyle(Jade.ink3)
                             }
                             Spacer()
                             let t = PickTarget(key: m.key, label: m.label, current: m.category)
                             if m.excluded {
-                                Button("Count it") { onToggle(t) }.font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.accent)
+                                Button("Money out") { onToggle(t) }.font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.accent)
                             } else {
                                 Menu {
                                     ForEach(keys, id: \.self) { k in
                                         Button { onPick(t, k) } label: { k == m.category ? Label(Categories.label(k), systemImage: "checkmark") : Label(Categories.label(k), systemImage: "") }
                                     }
                                     Divider()
-                                    Button("Don’t count these") { onToggle(t) }
+                                    Button("Moved to my own account") { onToggle(t) }
                                 } label: {
                                     Text(Categories.label(m.category)).font(.jade(size: 14, weight: .semibold))
                                         .foregroundStyle(Corrections.isUnplaced(m.category) ? Jade.warn : Jade.accent)
@@ -397,7 +409,7 @@ struct MerchantsReview: View {
         #endif
         .task(id: revision) {
             guard let db = try? DeviceStore.load() else { return }
-            keys = db.categoryKeys
+            keys = db.pickerKeys
             currency = AskContext.currencySymbol(db.profile?.currency)
             merchants = Corrections.merchants(db.transactions)
         }

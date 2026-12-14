@@ -1,0 +1,11 @@
+V1 PASS  re-import of the same file adds 0 rows (expect 0)
+V2a PASS  a file with two identical €2.40 tickets imports 2 (expect 2)
+V2b PASS  re-importing that file adds 0 tickets (expect 0)
+V2c PASS  store holds 1 ticket, the two-ticket file adds 1 (expect 1 and 1)
+V3 PASS  own-savings debits excluded 4/4, credits 1/1 (expect 4/4, 1/1)
+V4a PASS  left over on 2026-12-13: app 3977.56, ledger 5630.00 in − 1652.44 out = 3977.56 (card bill 198.40 counted, savings moved)
+V4b PASS  this cycle's out: app 1652.44, ledger 1652.44
+V4c PASS  this cycle's in: app 5630.00, ledger 5630.00
+V4d PASS  no synthetic fixed-cost category in the totals: [] (expect [])
+V4e PASS  categories add up to the out total: 1652.44 vs 1652.44
+cycle 2026-11-27..2026-12-27, today 2026-12-13

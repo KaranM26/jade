@@ -37,7 +37,7 @@ struct PseudonymiseTests {
     static func client() -> CloudClient {
         let c = URLSessionConfiguration.ephemeral; c.protocolClasses = [PseudoStub.self]
         let s = CloudSession(accessToken: "t", refreshToken: "r", expiresAt: Date().addingTimeInterval(3600), userID: "u", email: nil)
-        return CloudClient(config: SupabaseConfig(url: URL(string: "https://x.supabase.co")!, anonKey: "k"), store: InMemorySessionStore(s), session: URLSession(configuration: c))
+        return CloudClient(config: SupabaseConfig(url: URL(string: "https://x.supabase.co")!, anonKey: "k"), store: InMemorySessionStore(s), session: URLSession(configuration: c), consent: { _ in true })
     }
 
     static func db(rules: String = #"{"billa":"groceries"}"#) throws -> JadeDB {

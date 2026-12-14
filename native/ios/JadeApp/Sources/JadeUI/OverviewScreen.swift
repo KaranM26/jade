@@ -39,6 +39,8 @@ public struct OverviewScreen: View {
     var onSummary: (run: (Bool) -> Void, toChat: (String) -> Void)? = nil
     /// Flow 07: bring the data up to date (reconnect the bank, or import), or start fresh.
     var onWelcomeBack: (update: () -> Void, fresh: () -> Void)? = nil
+    /// The consent banner's Reconnect (nil on sample data, where there is no bank rail).
+    var onReconnect: ((Consent) -> Void)? = nil
     /// "In your accounts" opens where the per-account balances live.
     var onBankTotal: (() -> Void)? = nil
     /// "Show the old numbers anyway" — for this visit only, as the web's WB_OVERRIDE.
@@ -59,11 +61,11 @@ public struct OverviewScreen: View {
          onCorrect: ((JadeCore.Transaction) -> Void)? = nil, onSeeAll: (() -> Void)? = nil,
          treat: Treat.Suggestion? = nil, onDismissTreat: (() -> Void)? = nil,
          onWelcomeBack: (update: () -> Void, fresh: () -> Void)? = nil,
-         onBankTotal: (() -> Void)? = nil,
+         onBankTotal: (() -> Void)? = nil, onReconnect: ((Consent) -> Void)? = nil,
          summary: SummaryState = .idle, onSummary: (run: (Bool) -> Void, toChat: (String) -> Void)? = nil) {
         self.model = model; self.onImportAgain = onImportAgain; self.setup = setup; self.onAdd = onAdd; self.review = review; self.onReconcile = onReconcile; self.extra = extra
         self.onCorrect = onCorrect; self.onSeeAll = onSeeAll; self.treat = treat; self.onDismissTreat = onDismissTreat
-        self.onWelcomeBack = onWelcomeBack; self.onBankTotal = onBankTotal
+        self.onWelcomeBack = onWelcomeBack; self.onBankTotal = onBankTotal; self.onReconnect = onReconnect
         self.summary = summary; self.onSummary = onSummary
     }
 
@@ -102,7 +104,7 @@ public struct OverviewScreen: View {
                     // that has run out is why the data went stale, so saying both
                     // is saying the same thing twice and burying the cause.
                     if let consent = model.consent {
-                        ConsentBanner(consent: consent)
+                        ConsentBanner(consent: consent, onReconnect: onReconnect.map { f in { f(consent) } })
                     } else {
                         StaleBanner(freshness: model.freshness,
                                     actionTitle: String(localized: "Import again"), onRefresh: onImportAgain)
@@ -169,20 +171,10 @@ public struct OverviewScreen: View {
 }
 
 extension OverviewScreen {
+    /// D-founder-24 (2026-12-14): the hero is the cycle as a statement (LedgerHero). The per-day VerdictHero
+    /// and its "budget" strip are retired here: the setup plan is never subtracted from what happened.
     var hero: some View {
-        var h = VerdictHero(mood: model.mood, remaining: model.remaining, perDay: model.perDay,
-                            budget: model.budget.viewBudget, days: model.days,
-                            emphasis: model.emphasis,
-                            currency: model.currency, asOf: model.heroAsOf)
-        h.perDayFloor = model.perDayFloor
-        h.shapeFloor = FX.threshold(60, currency: model.currencyCode)
-        let m = { (v: Double) in Money.text(v, model.currency) }
-        h.strip = [StatCell(label: String(localized: "Earned"), value: m(model.totals.income)),
-                   StatCell(label: String(localized: "Spent"), value: m(model.totals.spent)),
-                   StatCell(label: String(localized: "Budget"), value: m(model.budget.viewBudget))]
-            // "usual by now" only exists with two past cycles to compare against
-            + (model.usualByNow.map { [StatCell(label: String(localized: "Usual"), value: m($0))] } ?? [])
-        return h
+        LedgerHero(ledger: model.ledger, days: model.days, currency: model.currency, asOf: model.heroAsOf)
     }
 
     @ViewBuilder func card(_ k: OverviewCardKey) -> some View {

@@ -1,0 +1,179 @@
+<h1>Journey map — “Watch my safety net grow”</h1>
+<p class="lede">Tell me at a glance how my safety net is doing, and make keeping it feel worth it.</p>
+<p class="meta">Reverse mode &middot; drafted 2026-11-07 &middot; badges describe today's iOS and Android code; file:line points at iOS, and Android is the same unless noted</p>
+
+<div class="grid">
+  <div class="card"><h3><span class="n">01</span> Actor</h3><p>The salaried AT/DE person building a cushion</p></div>
+  <div class="card"><h3><span class="n">03</span> Trigger</h3><p>Money moves toward savings: payday, a transfer, a month with something left</p></div>
+  <div class="card"><h3><span class="n">04</span> Done</h3><p>They read where they stand from the tree in a second, and notice when it grew</p></div>
+  <div class="card"><h3><span class="n">05</span> Scope</h3><p>The Savings and Recap trees on both platforms. Health sets how much tree there is; the season only dresses it</p></div>
+</div>
+
+<h2>The map</h2>
+<div class="map"><div class="map-in" style="grid-template-columns:132px repeat(8,minmax(220px,1fr))">
+  <div class="rl st"></div>
+  <div class="st"><span class="sn">STAGE 1</span><span class="sl">puts money aside</span></div>
+  <div class="st"><span class="sn">STAGE 2</span><span class="sl">checks it the old way</span></div>
+  <div class="st"><span class="sn">STAGE 3</span><span class="sl">meets the tree</span></div>
+  <div class="st mot"><span class="sn">STAGE 4 · MOMENT OF TRUTH</span><span class="sl">reads where they stand</span></div>
+  <div class="st"><span class="sn">STAGE 5</span><span class="sl">sees it grow</span></div>
+  <div class="st"><span class="sn">STAGE 6</span><span class="sl">comes back next payday or season</span></div>
+  <div class="st"><span class="sn">STAGE 7</span><span class="sl">dips into the cushion</span></div>
+  <div class="st"><span class="sn">STAGE 8</span><span class="sl">builds it back</span></div>
+
+  <div class="rl">Does</div>
+  <div><span class="b b-neutral">outside</span> Payday lands, or they move money into a savings account, or a month ends with something left</div>
+  <div><span class="b b-neutral">outside</span> Opens the bank app and looks at the savings account balance, then tries to judge whether it's “enough”</div>
+  <div><span class="b b-partial">partial</span> Opens Savings for the first time. The tree is a potted plant with at least 3 leaves, even at zero savings (<code>Savings.swift:134</code>). Net savings counts connected accounts plus a manual “extra” figure</div>
+  <div><span class="b b-partial">partial</span> Looks at the tree, then the tier line (“Growing”, a short sentence). Leaf count follows <code>h</code> (<code>SavingsUI.swift:77</code>). Same green in every season <span class="b b-missing">missing</span></div>
+  <div><span class="b b-drift">drift</span> A new leaf pops in when the <em>total</em> went up since last visit (<code>SavingsUI.swift:314</code>, Android <code>ModulesScreens.kt:263</code>). The total includes the portfolio, but <code>h</code> doesn't, so a stock rally alone sets off “it grew”</div>
+  <div><span class="b b-missing">missing</span> Opens Savings again weeks later. The tree looks exactly as it did unless <code>h</code> changed; nothing marks the season</div>
+  <div><span class="b b-missing">missing</span> Takes money out for a car repair or a holiday. Next visit there are fewer leaves and no word about why</div>
+  <div><span class="b b-partial">partial</span> Saves again. Leaves come back one by one; the growth moment fires each time the total rises</div>
+
+  <div class="rl">Needs to know</div>
+  <div>“Did that actually count?”</div>
+  <div>“Is this a lot or a little for me?”</div>
+  <div>“What is this tree measuring, and is it all my savings?”</div>
+  <div>“Am I okay? Better or worse than before?”</div>
+  <div>“Was that me, or just the market?”</div>
+  <div>“Anything new since last time?”</div>
+  <div>“Did I break something?”</div>
+  <div>“How far back am I?”</div>
+
+  <div class="rl">Feels</div>
+  <div class="feels">Responsible. A small virtuous act</div>
+  <div class="feels">Unsure. A balance with no yardstick <span class="assumption">ASSUMPTION</span></div>
+  <div class="feels">Curious, or judged if the tree is tiny <span class="assumption">ASSUMPTION</span></div>
+  <div class="feels">Reassured, or quietly ashamed <span class="assumption">ASSUMPTION</span></div>
+  <div class="feels">Proud, or puzzled if they didn't save anything</div>
+  <div class="feels">Indifferent if nothing changed <span class="assumption">ASSUMPTION</span></div>
+  <div class="feels">Guilty, even though using a cushion is its job <span class="assumption">ASSUMPTION</span></div>
+  <div class="feels">Motivated</div>
+
+  <div class="rl">Touchpoint</div>
+  <div>Bank app, payslip</div>
+  <div>Bank app, maybe a spreadsheet</div>
+  <div>Savings tab; the Recap's small tree</div>
+  <div>Savings tab: tree, tier line, health %</div>
+  <div>Savings tab</div>
+  <div>Savings tab; later a widget (blocked on the paid Apple account)</div>
+  <div>Bank app, then the Savings tab</div>
+  <div>Savings tab; the monthly Recap</div>
+
+  <div class="rl">Evidence</div>
+  <div>New balance in the bank app</div>
+  <div>A number with no context</div>
+  <div>A tree that matches what they believe they have</div>
+  <div>Size of the tree, then the tier line</div>
+  <div>The tree visibly gets bigger</div>
+  <div>The tree is dressed for the time of year</div>
+  <div>A smaller tree, plus a reason</div>
+  <div>The tree growing again</div>
+
+  <div class="rl">Fails when</div>
+  <div class="fail">The bank hasn't synced yet, so Jade doesn't know</div>
+  <div class="fail">—</div>
+  <div class="fail">Savings sit in an account Jade can't see, so someone with €10k elsewhere gets a sapling</div>
+  <div class="fail">The season gets read as health (bare in winter = struggling), or the tree is too busy to read at 148&nbsp;pt</div>
+  <div class="fail">Growth fires without saving (a market move), or doesn't show under Reduce Motion</div>
+  <div class="fail">Nothing ever changes, so they stop looking</div>
+  <div class="fail">The tree shrinks with no explanation, so it reads as a telling-off</div>
+  <div class="fail">Rebuilding from a big dip feels endless</div>
+
+  <div class="rl">Opportunity</div>
+  <div class="opp">—</div>
+  <div class="opp">The tree is the yardstick: “3 months covered” made visible</div>
+  <div class="opp">First-visit line: what the tree counts, and a tap to add savings kept elsewhere</div>
+  <div class="opp">Health = how far the login tree has grown; season = colours plus one accent only</div>
+  <div class="opp">Grow from last <code>h</code> to the new <code>h</code>, keyed on <code>h</code> not the total; a still “grew since last time” cue under Reduce Motion</div>
+  <div class="opp">Seasonal dressing gives a reason to look; the same still frame later feeds the widget</div>
+  <div class="opp">No shrink animation; one kind line: “You used some of your cushion. That's what it's for.”</div>
+  <div class="opp">Each regrowth uses the same growth moment</div>
+</div></div>
+
+<h2>The flow</h2>
+<div class="flow"><svg viewBox="0 0 960 316" role="img" aria-label="User flow: money moves to savings, the person opens Savings and reads the tree. If health rose the tree grows; if it is the same they carry on; if it fell the tree is smaller and says why, otherwise they feel told off. The next payday or season loops back. Dead ends: savings Jade can't see make the tree too small; a stock rise alone fakes growth; a shrink with no reason makes them stop looking.">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" class="ar"/></marker></defs>
+
+  <rect class="nd" x="20" y="20" width="180" height="54" rx="9"/>
+  <text x="110" y="43" text-anchor="middle">Money moves</text>
+  <text x="110" y="60" text-anchor="middle" class="sm">trigger · payday, transfer</text>
+
+  <rect class="nd" x="250" y="20" width="180" height="54" rx="9"/>
+  <text x="340" y="51" text-anchor="middle">Opens Savings</text>
+
+  <rect class="nd nd-acc" x="480" y="20" width="180" height="54" rx="9"/>
+  <text x="570" y="43" text-anchor="middle">Reads the tree</text>
+  <text x="570" y="60" text-anchor="middle" class="sm">moment of truth</text>
+
+  <rect class="nd" x="710" y="20" width="180" height="54" rx="9"/>
+  <text x="800" y="43" text-anchor="middle">Tree grows</text>
+  <text x="800" y="60" text-anchor="middle" class="sm">from last h to new h</text>
+
+  <rect class="nd" x="20" y="112" width="180" height="54" rx="9"/>
+  <text x="110" y="135" text-anchor="middle">Next payday</text>
+  <text x="110" y="152" text-anchor="middle" class="sm">or a new season</text>
+
+  <rect class="nd" x="480" y="112" width="180" height="54" rx="9"/>
+  <text x="570" y="135" text-anchor="middle">Carries on</text>
+  <text x="570" y="152" text-anchor="middle" class="sm">same tree, season-dressed</text>
+
+  <rect class="nd" x="710" y="112" width="180" height="54" rx="9"/>
+  <text x="800" y="135" text-anchor="middle">Tree is smaller</text>
+  <text x="800" y="152" text-anchor="middle" class="sm">says why, kindly</text>
+
+  <rect class="nd nd-bad" x="20" y="204" width="180" height="54" rx="9"/>
+  <text x="110" y="227" text-anchor="middle">Leaf pops, h unchanged</text>
+  <text x="110" y="244" text-anchor="middle" class="sm">false growth (today)</text>
+
+  <rect class="nd nd-bad" x="250" y="204" width="180" height="54" rx="9"/>
+  <text x="340" y="227" text-anchor="middle">Tree too small</text>
+  <text x="340" y="244" text-anchor="middle" class="sm">savings Jade can't see</text>
+
+  <rect class="nd nd-bad" x="710" y="204" width="180" height="54" rx="9"/>
+  <text x="800" y="227" text-anchor="middle">Feels told off</text>
+  <text x="800" y="244" text-anchor="middle" class="sm">stops looking</text>
+
+  <path class="ln" d="M200 47 H250" marker-end="url(#a)"/>
+  <path class="ln" d="M430 47 H480" marker-end="url(#a)"/>
+  <path class="ln" d="M660 40 H710" marker-end="url(#a)"/>
+  <text x="685" y="34" text-anchor="middle" class="sm">rose</text>
+  <path class="ln" d="M570 74 V112" marker-end="url(#a)"/>
+  <text x="590" y="96" class="sm">same</text>
+  <path class="ln" d="M660 62 H685 V139 H710" marker-end="url(#a)"/>
+  <text x="690" y="100" class="sm">fell</text>
+  <path class="ln" d="M800 74 V84 H620 V112" marker-end="url(#a)"/>
+  <path class="ln" d="M710 152 H660" marker-end="url(#a)"/>
+  <path class="ln" d="M480 139 H200" marker-end="url(#a)"/>
+  <path class="ln" d="M200 125 H300 V74" marker-end="url(#a)"/>
+  <text x="305" y="104" class="sm">loop</text>
+  <path class="ln ln-bad" d="M380 74 V204" marker-end="url(#a)"/>
+  <text x="386" y="190" class="sm">not all savings</text>
+  <path class="ln ln-bad" d="M520 74 V96 H225 V231 H200" marker-end="url(#a)"/>
+  <text x="232" y="190" class="sm">only stocks rose</text>
+  <path class="ln ln-bad" d="M800 166 V204" marker-end="url(#a)"/>
+  <text x="806" y="190" class="sm">no reason given</text>
+</svg></div>
+
+<h2>Friction, ranked</h2>
+<ol class="rank">
+  <li><span class="rt">The tree reads as health when the season changes</span>
+    <span class="rw">Stage 4 · would hit every user twice a year once the redesign ships · inverts the one signal the tree exists to give. A design risk rather than a bug today, which is why rule B (health = growth, season = dressing only) leads the build</span></li>
+  <li><span class="rt">The tree shrinks with no reason</span>
+    <span class="rw">Stage 7 · hits anyone who uses their cushion, which is its purpose · turns a sensible act into a telling-off and is the likeliest reason to stop looking</span></li>
+  <li><span class="rt">Stocks rising alone set off “it grew”</span>
+    <span class="rw">Stage 5 · hits every portfolio holder on an up day · <code>grew</code> compares the total (portfolio included) while <code>h</code> doesn't, on iOS and Android alike. Teaches that the moment means nothing</span></li>
+  <li><span class="rt">Savings Jade can't see make the tree too small</span>
+    <span class="rw">Stage 3 · hits early users with an unconnected savings account · a sapling for someone well cushioned. The manual “extra” figure exists but nothing points to it</span></li>
+  <li><span class="rt">The growth moment is invisible under Reduce Motion</span>
+    <span class="rw">Stage 5 · hits Reduce Motion users only · they never learn it grew. Needs a still cue</span></li>
+  <li><span class="rt">The tree is too busy to read at 148&nbsp;pt</span>
+    <span class="rw">Stage 4 · hits everyone if the full login scenery is carried over · already settled by choice C (colours plus one accent)</span></li>
+  <li><span class="rt">The Recap's tree is not your tree</span>
+    <span class="rw">Stage 3 · Recap readers · <code>RecapView.swift:147</code> always draws <code>h = 0.85</code> under the coins. Minor: there it's decoration, but after the redesign it will look like a claim about you</span></li>
+  <li><span class="rt">High investors get a full tree early</span>
+    <span class="rw">Stage 4 · knowingly unaddressed here · the target formula is out of scope (see the frame)</span></li>
+</ol>
+
+FOOTER: product/journeys/watch-my-safety-net-grow/02-journey-map.html &middot; /journey skill &middot; Phase 1, awaiting Karan

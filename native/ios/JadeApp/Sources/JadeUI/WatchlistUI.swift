@@ -14,6 +14,8 @@ struct WatchlistScreen: View {
     @State private var refreshing = false
     @State private var note: String?
     @State private var detail: StockSymbol?
+    /// D-legal-5: the sheet for Discover's tap.
+    @StateObject private var consent = ConsentAsker()
     @State private var query = ""
     @State private var search = SymbolSearchModel()
     private var market: MarketCache { MarketCache.shared }
@@ -84,7 +86,7 @@ struct WatchlistScreen: View {
                         _ = write { try $0.savingWatch(symbol: d.symbol, name: d.name, note: d.watchNote)?.db ?? $0 }
                         load()
                         Task { await market.ensure([d.symbol], api: api) }
-                    })
+                    }, consent: consent)
                 }
                 Section { LearnRow() }
                 }
@@ -92,6 +94,7 @@ struct WatchlistScreen: View {
             .listRowBackground(Jade.surface)
         }
         .jadeList()
+        .aiConsent(consent)
         .tint(Jade.accent)
         .navigationTitle("Watchlist")
         .modifier(StockSearchable(enabled: MarketCache.enabled, query: $query))

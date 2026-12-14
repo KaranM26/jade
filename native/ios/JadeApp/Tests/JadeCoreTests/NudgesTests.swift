@@ -31,7 +31,7 @@ struct NudgesTests {
         }
         let i = Nudges.Input(now: Date(timeIntervalSince1970: (s["now"] as! Double) / 1000), calendar: vienna,
                              demo: s["demo"] as? Bool ?? false, rule: CycleRule(day: s["cycleDay"] as! Int),
-                             viewBudget: (s["viewBudget"] as! NSNumber).doubleValue, perWeek: (s["perWeek"] as? NSNumber)?.doubleValue,
+                             viewBudget: (s["viewBudget"] as! NSNumber).doubleValue,
                              days: cd, spent: (s["spent"] as! NSNumber).doubleValue, transactionCount: s["txCount"] as! Int,
                              setupDeferred: s["deferred"] as? String, banks: banks, upcoming: up, currency: "€")
         return (i, p)
@@ -44,7 +44,7 @@ struct NudgesTests {
     @Test("every scenario schedules what the real rescheduleNotifications does", arguments: names)
     func vectors(_ name: String) {
         let sc = Self.scenarios.first { $0["name"] as? String == name }!, s = sc["input"] as! [String: Any]
-        var want = (sc["scheduled"] as! [[String: Any]]).map { ($0["at"] as! Double, $0["title"] as! String, $0["body"] as! String) }
+        var want = (sc["scheduled"] as! [[String: Any]]).map { ($0["at"] as! Double, $0["title"] as! String, NativeWording.nudge($0["body"] as! String)) }
         if s["nativeFix"] as? String == "weekly-dst" {
             // the web's fixed 7×24h step lands at 10:00 after the spring change; native keeps 09:00
             want = want.map { w in
@@ -53,7 +53,9 @@ struct NudgesTests {
                 return (Nudges.ms(Self.vienna.date(bySettingHour: 9, minute: 0, second: 0, of: d)!), w.1, w.2)
             }.sorted { $0.0 < $1.0 }
         }
-        let got = Self.run(s).map { ($0.at, $0.title, $0.body) }
+        // D-founder-28: the edge alert reads the ledger now (LedgerNudgeTests); the web's budget version is left out
+        want = want.filter { $0.1 != "Watch your pace" }
+        let got = Self.run(s).map { ($0.at, $0.title, $0.body) }.filter { $0.1 != "Check your left over" }
         #expect(got.count == want.count, "\(got.count) vs \(want.count)")
         for (g, w) in zip(got, want) {
             #expect(g.0 == w.0, "\(Date(timeIntervalSince1970: g.0 / 1000)) vs \(Date(timeIntervalSince1970: w.0 / 1000)) \(w.1)")

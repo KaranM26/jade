@@ -1,0 +1,86 @@
+<h1>Build plan — “Watch my safety net grow”</h1>
+<p class="lede">The Savings tree redrawn from the login tree on iOS and Android: growth from health, dressing from the season, a growth moment that measures saving, and a kind word when it shrinks.</p>
+<p class="meta">Reverse mode &middot; drafted 2026-11-07 &middot; derived from 03-blueprint &middot; no edge function, no migration, nothing leaves the device</p>
+
+<h2>Gap list (this is the build order)</h2>
+<div class="tw"><table>
+<tr><th>#</th><th>Gap</th><th>State</th><th>Blueprint cell</th></tr>
+<tr><td>1</td><td>Savings tree is not the login tree; no growth-by-health in that art</td><td><span class="b b-missing">missing</span></td><td>4a</td></tr>
+<tr><td>2</td><td>No season on the Savings tree</td><td><span class="b b-missing">missing</span></td><td>4b, 6a</td></tr>
+<tr><td>3</td><td>The growth moment follows the total, not <code>h</code></td><td><span class="b b-drift">drift</span></td><td>5a, 5b</td></tr>
+<tr><td>4</td><td>No line when it shrinks</td><td><span class="b b-missing">missing</span></td><td>7a</td></tr>
+<tr><td>5</td><td>No still cue that it grew</td><td><span class="b b-missing">missing</span></td><td>5a</td></tr>
+<tr><td>6</td><td>Nothing points to “Other savings” when the tree is small</td><td><span class="b b-missing">missing</span></td><td>3b</td></tr>
+<tr><td>7</td><td>The Recap draws a fixed 0.85 tree</td><td><span class="b b-drift">drift</span></td><td>8b</td></tr>
+</table></div>
+
+<h2>1 · Screen inventory</h2>
+<div class="tw"><table>
+<tr><th>Screen</th><th>Serves</th><th>Answers</th><th>Primary action</th><th>Notes</th></tr>
+<tr><td>Savings · hero (existing)</td><td>3–8</td><td>“Am I okay? Better or worse?”</td><td>Read; tap the hint to add other savings</td><td>A state change of an existing screen, not a new one: the tree, plus one line under it</td></tr>
+<tr><td>Recap · harvest head (existing)</td><td>8b</td><td>“Did my month help?”</td><td>Read</td><td>Same tree, the person's <code>h</code></td></tr>
+</table></div>
+
+<h2>2 · State matrix</h2>
+<div class="tw"><table>
+<tr><th>Screen</th><th>First run</th><th>Empty</th><th>Loading</th><th>Partial data</th><th>Error</th><th>Offline</th><th>Success</th><th>Reduce Motion</th><th>Dark</th></tr>
+<tr><td>Savings hero</td><td>now: no moment, sapling</td><td>now: sapling + hint</td><td>n/a (local)</td><td>now: stale balances draw as stored</td><td>n/a</td><td>now: same as stored</td><td>now: grew / shrank / same</td><td>now: still, line kept</td><td>now: light paper card</td></tr>
+<tr><td>Recap harvest</td><td>n/a</td><td>now: demo/0 → sapling</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>now</td><td>now: coins land without motion (exists)</td><td>now</td></tr>
+</table></div>
+
+<h2>3 · Data &amp; backend inventory</h2>
+<div class="tw"><table>
+<tr><th>Thing</th><th>Kind</th><th>Used by</th><th>Exists?</th><th>Notes</th></tr>
+<tr><td><code>SavingsTree.growth(h)</code> → (scale, clock)</td><td>pure function, core</td><td>4a, 5a</td><td><span class="b b-missing">new</span></td><td>iOS JadeCore + Android jade.core, same constants, tested on both</td></tr>
+<tr><td><code>SavingsTree.change(last, now)</code> → grew / shrank / same / first</td><td>pure function, core</td><td>5a, 7a</td><td><span class="b b-missing">new</span></td><td>threshold 0.005</td></tr>
+<tr><td><code>TreeHealthStore</code> [<code>tree_health</code> pref]</td><td>device preference, one number</td><td>5a, 7a</td><td><span class="b b-drift">replaces</span> <code>TreeNetStore</code> / <code>treeGrew</code></td><td>cleared with the store, as today; the old key is removed</td></tr>
+<tr><td><code>TreeArt</code> / <code>LoginTree</code> / <code>LoginScenery</code></td><td>drawing</td><td>4a, 4b</td><td><span class="b b-built">exists</span></td><td><code>TreeArt</code> gains a growth parameter; login drawing unchanged</td></tr>
+<tr><td>Strings: grew, shrank, hint, a11y label</td><td>EN + DE</td><td>3b, 5a, 7a</td><td><span class="b b-missing">new</span></td><td><code>Localizable.xcstrings</code>; <code>values/</code> + <code>values-de/strings.xml</code></td></tr>
+</table></div>
+
+<h2>4 · Build order</h2>
+<div class="tw"><table>
+<tr><th>Pass</th><th>What</th><th>Cell</th><th>Done when</th></tr>
+<tr><td>1 Spine (iOS)</td><td>Core growth + change functions with tests; <code>TreeArt</code> growth parameter; <code>SavingsTree</code> view on the paper card in the hero</td><td>4a</td><td>Savings shows the login-style tree at the person's <code>h</code></td></tr>
+<tr><td>2 Seasons (iOS)</td><td>One accent per season, gated to grown parts</td><td>4b, 6a</td><td>Each forced season draws its accent; leaf count unchanged</td></tr>
+<tr><td>3 Moment + words (iOS)</td><td><code>TreeHealthStore</code>; grow-from-last animation; grew / shrank lines; hint; a11y label</td><td>3b, 5a, 7a</td><td>Raising other savings grows the tree once; lowering shows the kind line</td></tr>
+<tr><td>4 Recap (iOS)</td><td>Harvest head draws the person's tree</td><td>8b</td><td>Recap tree matches Savings</td></tr>
+<tr><td>5 Android</td><td>Passes 1–4 in Compose, same constants</td><td>all</td><td>Kotlin tests match Swift values</td></tr>
+<tr><td>6 Check</td><td>Contact sheet 5 <code>h</code> × 6 seasons on both; install on Karan's iPhone</td><td>success signal</td><td>The sheet reads by tier; no season looks less healthy</td></tr>
+</table></div>
+
+<h2>5 · Open decisions</h2>
+<div class="tw"><table>
+<tr><th>#</th><th>Decision</th><th>Options</th><th>Recommendation</th><th>Blocks</th></tr>
+<tr><td>1</td><td>Health target formula</td><td>keep · 3 × monthly spending</td><td>Separate look after this ships</td><td>nothing here</td></tr>
+</table></div>
+
+<h2>6 · Risks</h2>
+<ul>
+  <li><strong>Sapling reads as dead.</strong> Early signal: at <code>h = 0</code> the contact sheet shows bare limbs. Guard: the clock floor keeps leaves on.</li>
+  <li><strong>iOS and Android drift.</strong> Early signal: different leaf counts at the same <code>h</code>. Guard: both test the same numbers from core.</li>
+</ul>
+
+<h2>7 · Verification checklist</h2>
+<ul class="chk">
+  <li><b>Stage 1</b> — after Refresh brings a higher balance, the next Savings visit uses the new <code>h</code></li>
+  <li><b>Stage 2</b> — the line under the tree still states “€X of €Y · 3-month safety net”</li>
+  <li><b>Stage 3</b> — fresh store, no savings: a small sapling with leaves, plus the hint; tapping it opens “Other savings”</li>
+  <li><b>Stage 4</b> — contact sheet <code>h</code> 0, 0.2, 0.45, 0.7, 1 × spring, summer, monsoon, autumn, winter, festive: the tier is clear from the tree; the same <code>h</code> carries the same amount of tree in every season</li>
+  <li><b>Stage 5</b> — raise “Other savings”, reopen: the tree grows from the old size and “Grew since last time” shows; with Reduce Motion the line shows and the tree is still. A portfolio-only rise shows nothing</li>
+  <li><b>Stage 6</b> — <code>-JadeSeason</code> / <code>jade_season</code> changes the dressing only</li>
+  <li><b>Stage 7</b> — lower “Other savings”, reopen: smaller tree, no animation, the kind line</li>
+  <li><b>Stage 8</b> — Recap harvest draws the same tree as Savings</li>
+  <li><b>Both</b> — the Swift and Kotlin tests pass with identical expected values; dark mode keeps the light card</li>
+</ul>
+
+<h2>Build record (2026-11-07)</h2>
+<ul>
+  <li>Passes 1–5 built on both platforms. Core: <code>SavingsTree.swift</code> / <code>SavingsTree.kt</code> with 5 identical tests each (pass).</li>
+  <li>Contact sheet 5 <code>h</code> × 6 seasons rendered from the real iOS drawing: tiers step up clearly, every season carries the same tree at the same <code>h</code>.</li>
+  <li>Android seen on the emulator (demo, autumn, <code>h</code> ≈ 0.75); the screen-reader label and the new “Other savings” editor checked.</li>
+  <li>Found while building: Android had no way to edit “Other savings” (iOS did). Added, since the hint needs it.</li>
+  <li>Not seen: the growth and shrink lines on a device (the demo never celebrates by design); the Recap harvest on either platform.</li>
+</ul>
+
+FOOTER: product/journeys/watch-my-safety-net-grow/04-build-plan.html &middot; /journey skill &middot; Phase 3, building on Karan's go (2026-11-07)
