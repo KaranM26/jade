@@ -2,6 +2,11 @@
 
 _Last updated: 2026-12-14._
 
+> **▶ 2026-12-14 13:10: EVERYTHING COMMITTED 53a37f3** (incl. Android Package A/B and delete-account source).
+> - Friend test 19:00 via internal TestFlight.
+> - Release archive at ~/Library/Caches/jade-archive/Jade.xcarchive.
+> - Upload failed: no Apple account in Xcode with App Store Connect access. Karan signs in at home, then Founder uploads.
+> - Steps: company/reports/founder/2026-12-14-friend-test-7pm/CHECKLIST.md.
 > **▶ 2026-12-14 (midday): COMMITTED 2571e22** (iOS D-24..28 + company/docs/product/ask-finly; Android Package A/B files and `delete-account` left uncommitted).
 > - **Built after the commit, uncommitted, on Karan's phone:**
 >   - D-security-15: merchant-dict + iOS Crowd list. **Karan must redeploy `merchant-dict`.**
