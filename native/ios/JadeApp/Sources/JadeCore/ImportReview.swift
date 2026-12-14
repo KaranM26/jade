@@ -149,6 +149,41 @@ extension JadeDB {
         return try db.markingReviewed(keys)
     }
 
+    /// Bulk pick (Karan 2026-12-14): one category for many merchants in one write. A merchant that was moved is
+    /// counted again, since a category means it is spending. Returns what Undo needs.
+    public func settingCategory(merchants outs: [ImportReview.Out], to category: String) throws -> (db: JadeDB, snaps: [Corrections.Snapshot], wereMoved: [String]) {
+        let snaps = outs.map { merchantSnapshot(key: $0.key, label: $0.label) }
+        let moved = outs.filter { isMerchantExcluded($0.key) }.map(\.key)
+        var db = self
+        for k in moved { db = try db.settingMerchantExcluded(k, false) }
+        for o in outs { db = try db.settingMerchantCategory(key: o.key, to: category) }
+        return (try db.markingReviewed(Set(outs.map(\.id))), snaps, moved)
+    }
+
+    /// Undo of a bulk pick: categories and rules back, moved ones moved again, and the rows back in the review.
+    public func undoingBulk(_ snaps: [Corrections.Snapshot], wereMoved: [String], ids: Set<String>) throws -> JadeDB {
+        var db = self
+        for s in snaps { db = try db.restoring(s) }
+        for k in wereMoved { db = try db.settingMerchantExcluded(k, true) }
+        return try db.unmarkingReviewed(ids)
+    }
+
+    /// Bulk "moved to my own account": every picked merchant, and their keys off the review.
+    public func settingMoved(merchants outs: [ImportReview.Out], _ on: Bool) throws -> JadeDB {
+        var db = self
+        for o in outs { db = try db.settingMerchantExcluded(o.key, on) }
+        return on ? try db.markingReviewed(Set(outs.map(\.id))) : try db.unmarkingReviewed(Set(outs.map(\.id)))
+    }
+
+    public func unmarkingReviewed(_ keys: Set<String>) throws -> JadeDB {
+        guard !keys.isEmpty else { return self }
+        return try JadeDB(plaintext: StoreWrite.apply(to: plaintext) { o in
+            var p = Self.table(o, "profiles"); guard !p.isEmpty else { return }
+            p[0]["reviewed_merchants"] = ((p[0]["reviewed_merchants"] as? [String]) ?? []).filter { !keys.contains($0) }
+            o["profiles"] = p
+        })
+    }
+
     public func markingReviewed(_ keys: Set<String>) throws -> JadeDB {
         guard !keys.isEmpty else { return self }
         return try JadeDB(plaintext: StoreWrite.apply(to: plaintext) { o in
