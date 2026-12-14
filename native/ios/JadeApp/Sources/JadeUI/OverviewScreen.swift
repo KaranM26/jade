@@ -106,8 +106,10 @@ public struct OverviewScreen: View {
                     if let consent = model.consent {
                         ConsentBanner(consent: consent, onReconnect: onReconnect.map { f in { f(consent) } })
                     } else {
+                        // B7 (2026-12-14): this once opened Restore backup, which REPLACES everything on the phone
                         StaleBanner(freshness: model.freshness,
-                                    actionTitle: String(localized: "Import again"), onRefresh: onImportAgain)
+                                    actionTitle: model.freshness.source == .bank ? String(localized: "Sync now") : String(localized: "Import a statement"),
+                                    onRefresh: onImportAgain)
                     }
                     // Flow 04: shares the slot, below consent and staleness, which explain the number first.
                     if let p = model.reconcile, let onReconcile, model.consent == nil, model.freshness.state != .stale {

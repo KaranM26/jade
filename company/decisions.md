@@ -103,3 +103,10 @@ One line per decision Karan made in the Founder session. Newest last.
   - Rows already stored as refund or repaid keep working and show as Money back.
   - People's names are still never shared.
   - Android is logged in ANDROID_PENDING.
+
+- 2026-12-14 ~13:45 · D-founder-30 · Before the 19:00 friend test, three checks:
+  - Founder fixes B7: "Import again" must not open Restore backup.
+  - Design walks the rebuilt iOS app against the flows.
+  - Engineering stress-tests setup.
+  Karan: "Don't care about the limit for engineering override it". Engineering works now whatever its usage window, and the setup test comes before D-engineering-11.
+  On the 14–27 Dec cycle, Karan: "that's because of the rule that when a new user setup begins the cycle starts from that day, it's not the day the amount is coming in which is kind of stupid if you think about it". Rule change pending his pick.
