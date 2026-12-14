@@ -20,7 +20,7 @@ struct SettingsEditTests {
         let out = try db.settingProfileFields(SettingsEdit.budgetFields(d))
         let row = (try JSONSerialization.jsonObject(with: out.plaintext) as! [String: Any])["profiles"] as! [[String: Any]]
         #expect(row[0]["salary_timing"] is NSNull)                       // cleared, not left as month_end
-        #expect(out.profile?.salaryTiming == nil && out.profile?.cycleDay == 28 && out.profile?.chartsIncludeFixed == true)
+        #expect(out.profile?.salaryTiming == nil && out.profile?.cycleDay == 31 && out.profile?.chartsIncludeFixed == true)
         #expect(out.profile?.fixedExpenses == [FixedExpense(label: "Rent", amount: 800), FixedExpense(label: "Gym", amount: 35), FixedExpense(label: "Fixed cost", amount: 99)])
         #expect(Budget(profile: out.profile!).fixed == 934)               // the list wins over the legacy fields now
         #expect(out.profile?.merchantRules == ["billa": "groceries"])     // untouched

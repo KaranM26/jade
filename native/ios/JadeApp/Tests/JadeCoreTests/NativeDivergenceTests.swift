@@ -906,11 +906,20 @@ struct CashTests {
     @Test("(i) with no arrivals the new offset is the old one for 3,000 random inputs")
     func equivalence() {
         func old(_ offset: Int, _ cd: Int, _ today: CalendarDay) -> CycleBounds {
+            // D-founder-32: a pay day past the month's end is the month's last day (the web rolled into the next month)
+            func clamped(_ y: Int, _ m: Int) -> CalendarDay {
+                var y = y, m = m
+                while m > 12 { m -= 12; y += 1 }
+                while m < 1 { m += 12; y -= 1 }
+                let f = CalendarDay.rolled(year: y, month: m, day: 1), n = CalendarDay.rolled(year: y, month: m + 1, day: 1)
+                return CalendarDay(serial: f.serial + min(cd, n.serial - f.serial) - 1)
+            }
             var y = today.year, m = today.month
             if today.day < cd { m -= 1; if m < 1 { m = 12; y -= 1 } }
+            if clamped(y, m + 1).serial <= today.serial { m += 1 }   // the 28 Feb of a day-31 cycle is its first day
             m -= offset
             while m < 1 { m += 12; y -= 1 }
-            return CycleBounds(start: CalendarDay.rolled(year: y, month: m, day: cd), end: CalendarDay.rolled(year: y, month: m + 1, day: cd - 1))
+            return CycleBounds(start: clamped(y, m), end: CalendarDay(serial: clamped(y, m + 1).serial - 1))
         }
         var g = SystemRandomNumberGenerator()
         let lo = CalendarDay(year: 2020, month: 1, day: 1).serial, hi = CalendarDay(year: 2030, month: 12, day: 31).serial

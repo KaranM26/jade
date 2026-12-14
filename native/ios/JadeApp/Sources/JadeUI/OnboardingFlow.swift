@@ -259,7 +259,9 @@ struct OnboardingFlow: View {
             let db = try Onboarding.finish(d, into: DeviceStore.load() ?? DeviceStore.createEmpty())
             try DeviceStore.save(db)
             if let model = OverviewModel(db: db) {
-                budget = (model.budget.viewBudget, model.budget.viewBudget / Double(max(model.days.left, 1)), model.days.left,
+                // D-founder-31: the first cycle is a whole one that began on the last pay day; spending since then is
+                // not in yet, so a day's share is of a whole cycle, never the month spread over the days left
+                budget = (model.budget.viewBudget, model.budget.viewBudget / Double(max(model.days.total, 1)), model.days.left,
                           model.budget.share < 1 ? model.budget.whole.viewBudget : nil)
             }
             error = nil
@@ -365,7 +367,7 @@ struct OnboardingFlow: View {
             }
             field(String(localized: "Cycle starts on")) {
                 Picker("Cycle starts on", selection: $d.cycleDay) {
-                    ForEach(1...28, id: \.self) { Text(Self.dayOfMonth($0)).tag($0) }
+                    ForEach(1...31, id: \.self) { Text(Self.payDayLabel($0)).tag($0) }
                 }
                 .pickerStyle(.menu).tint(Jade.ink)
             }
@@ -508,7 +510,7 @@ struct OnboardingFlow: View {
                     VStack(alignment: .leading, spacing: 4) {
                         big("\(cur)\(Money.num(max(0, b.amount), 0))", size: 72)
                         Text(b.full == nil ? String(localized: "Your cycle budget") : String(localized: "This first cycle")).font(.jade(size: 22, weight: .medium)).foregroundStyle(Jade.ink)
-                        Text("≈ \(cur)\(Money.num(max(0, b.perDay), 0))/day for the next \(b.daysLeft) days")
+                        Text("≈ \(cur)\(Money.num(max(0, b.perDay), 0)) a day in a usual cycle")
                             .font(.jade(size: 16)).foregroundStyle(Jade.ink2).padding(.top, 4)
                         // the first cycle runs from today to payday, so it gets that part of a cycle
                         if let full = b.full {
@@ -643,6 +645,8 @@ struct OnboardingFlow: View {
 
     static func suffix(_ d: Int) -> String { d == 1 || d == 21 ? "st" : d == 2 || d == 22 ? "nd" : d == 3 || d == 23 ? "rd" : "th" }
     /// "1st of the month" / "1. des Monats" — German writes the ordinal with a dot, not a suffix.
+    /// D-founder-32: 31 reads "Last day of the month" (a shorter month uses its last day).
+    static func payDayLabel(_ n: Int) -> String { n == 31 ? String(localized: "Last day of the month") : dayOfMonth(n) }
     static func dayOfMonth(_ d: Int) -> String { L10n.isGerman ? "\(d). des Monats" : "\(d)\(suffix(d)) of the month" }
 
     /// Accepts "2600", "2600.50" and the German "2600,50".

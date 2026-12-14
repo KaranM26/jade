@@ -17296,6 +17296,39 @@
           }
         }
       }
+    },
+    "Last day of the month": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzter Tag des Monats"
+          }
+        }
+      }
+    },
+    "≈ %@%@ a day in a usual cycle": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %1$@%2$@ am Tag in einem üblichen Zyklus"
+          }
+        }
+      }
+    },
+    "That's more than comes in each month. You can keep it; the left-over alert then only warns below €0.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist mehr, als jeden Monat hereinkommt. Du kannst es behalten; die Übrig-Warnung meldet sich dann erst unter 0 €."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

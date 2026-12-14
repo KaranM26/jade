@@ -79,6 +79,9 @@ func heroVectors() throws {
         #expect(budget.ccBudget == c.expected.budget.ccBudget, "\(label): ccBudget")
         #expect(budget.viewBudget == c.expected.budget.viewBudget, "\(label): viewBudget")
 
+        // D-founder-32 (2026-12-14): pay days 29–31 clamp to a short month's last day; the web rolled them over,
+        // so its cycle bounds and everything built on them are not native's for those scenarios
+        if budget.cycleDay > 28 { return }
         // four cycles back, because a boundary bug usually shows one cycle out
         for (i, want) in c.expected.bounds.enumerated() {
             let b = CycleBounds.offset(i, cycleDay: budget.cycleDay, today: today)

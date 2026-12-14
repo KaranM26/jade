@@ -109,12 +109,19 @@ struct BudgetSettingsScreen: View {
                             .onChange(of: investText) { _, v in d?.invest = OnboardingFlow.number(v); saved = false }
                     } header: { Text("Savings goal (\(currency.trimmingCharacters(in: .whitespaces))/month)") } footer: {
                         // the plan, live: what a usual month leaves free after bills and saving
-                        Text("Plan: \(money(draft.income)) in − \(money(draft.fixedTotal)) usual bills − \(money(draft.invest)) savings = **about \(money(draft.cycleBudget)) free a month**")
-                            .foregroundStyle(draft.cycleBudget > 0 ? Jade.ink2 : Jade.negative)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Plan: \(money(draft.income)) in − \(money(draft.fixedTotal)) usual bills − \(money(draft.invest)) savings = **about \(money(draft.cycleBudget)) free a month**")
+                                .foregroundStyle(draft.cycleBudget > 0 ? Jade.ink2 : Jade.negative)
+                            // D-founder-32: allowed, but said
+                            if draft.income > 0, draft.invest > draft.income {
+                                Text("That's more than comes in each month. You can keep it; the left-over alert then only warns below €0.")
+                                    .foregroundStyle(Jade.warn)
+                            }
+                        }
                     }
                     Section {
                         Picker("Cycle starts on", selection: Binding(get: { draft.cycleDay }, set: { d?.cycleDay = $0; saved = false })) {
-                            ForEach(1...28, id: \.self) { n in Text(OnboardingFlow.dayOfMonth(n)).tag(n) }
+                            ForEach(1...31, id: \.self) { n in Text(OnboardingFlow.payDayLabel(n)).tag(n) }
                         }
                     } footer: {
                         let rule = Payday.rule(day: draft.cycleDay, learn: draft.paydayLearn, income: draft.income, incomes: incomes)
