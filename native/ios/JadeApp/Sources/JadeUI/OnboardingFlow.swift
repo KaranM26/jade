@@ -504,6 +504,15 @@ struct OnboardingFlow: View {
                 .frame(maxWidth: .infinity)
                 .id(beat).transition(.opacity)
                 .animation(.easeInOut(duration: 0.3), value: beat)
+            // Karan 2026-12-14: something moves while it works; a check when it is ready
+            let working = !beatDone && !(paused && !reduceMotion)
+            Image(systemName: working ? "ellipsis" : "checkmark.circle.fill")
+                .font(.system(size: working ? 38 : 30, weight: .bold))
+                .foregroundStyle(working ? Jade.accent : Jade.positive)
+                .symbolEffect(.variableColor.iterative.dimInactiveLayers.nonReversing, options: .repeating, isActive: working && !reduceMotion)
+                .contentTransition(.symbolEffect(.replace))
+                .frame(maxWidth: .infinity).frame(height: 40)
+                .accessibilityLabel(working ? Text("Working") : Text("Ready"))
             Text("All of this happens on your device. Nothing is being sent anywhere.")
                 .font(.jade(size: 15)).foregroundStyle(Jade.ink3).multilineTextAlignment(.center).frame(maxWidth: .infinity)
 
