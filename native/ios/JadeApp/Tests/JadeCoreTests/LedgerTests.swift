@@ -317,3 +317,17 @@ struct PilotWalkTests {
         #expect(undone.isMerchantExcluded(key) && undone.transactions.allSatisfy { $0.excluded == true })
     }
 }
+
+/// B3 (2026-12-14): a payment still in another currency is never added up as euros.
+struct ForeignNotCountedTests {
+    @Test func aPaymentWithNoRateIsLeftOutAndSaid() throws {
+        let db = try JadeDB(plaintext: JSONSerialization.data(withJSONObject: [
+            "profiles": [["income": 2000, "invest_goal": 0, "cycle_day": 1, "currency": "EUR"]],
+            "transactions": [["id": "a", "date": "2026-11-03", "merchant": "Billa", "amount": 100, "category": "groceries"],
+                             ["id": "b", "date": "2026-11-04", "merchant": "Douala Market", "amount": 3000, "category": "groceries", "currency": "XAF"]],
+            "incomes": [["id": "p", "date": "2026-11-01", "label": "Gehalt", "amount": 2000]]]))
+        let o = try #require(OverviewModel(db: db, today: CalendarDay(iso: "2026-11-10")!))
+        #expect(o.ledger.everyday == 100 && o.ledger.leftOver == 1900)
+        #expect(o.ledger.notCounted == 1 && o.ledger.notCountedCodes == ["XAF"])
+    }
+}

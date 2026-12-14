@@ -17417,6 +17417,83 @@
           }
         }
       }
+    },
+    "Still to come": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch offen"
+          }
+        }
+      }
+    },
+    "Help other %@ users?": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anderen %@-Nutzern helfen?"
+          }
+        }
+      }
+    },
+    "Share shop names": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschäftsnamen teilen"
+          }
+        }
+      }
+    },
+    "When you put a shop in a category, its name and that category can be shared so other people's imports land right. Never amounts, dates, people or your name. You can change this in Settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn du ein Geschäft einer Kategorie zuordnest, können Name und Kategorie geteilt werden, damit die Importe anderer richtig landen. Nie Beträge, Daten, Personen oder dein Name. Du kannst das in den Einstellungen ändern."
+          }
+        }
+      }
+    },
+    "During the pilot an account opens the app. It is also what connects a bank, asks %@ and reads PDF statements. Your money data stays on this phone either way.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Pilot öffnet ein Konto die App. Damit verbindest du auch eine Bank, fragst %@ und liest PDF-Kontoauszüge. Deine Finanzdaten bleiben so oder so auf diesem Telefon."
+          }
+        }
+      }
+    },
+    "1 payment in %@ not counted yet. Convert it in Sort them out.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Zahlung in %@ noch nicht gezählt. Rechne sie unter „Jetzt zuordnen“ um."
+          }
+        }
+      }
+    },
+    "%lld payments in %@ not counted yet. Convert them in Sort them out.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld Zahlungen in %2$@ noch nicht gezählt. Rechne sie unter „Jetzt zuordnen“ um."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

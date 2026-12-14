@@ -35,7 +35,7 @@ struct AccountSection: View {
             Text("Account")
         } footer: {
             Text(bank.session == nil
-                 ? String(localized: "An account is only needed to connect a bank and to ask \(Brand.name). Your money data stays on this phone either way.")
+                 ? String(localized: "During the pilot an account opens the app. It is also what connects a bank, asks \(Brand.name) and reads PDF statements. Your money data stays on this phone either way.")
                  : String(localized: "Signing out keeps everything on this phone, and takes you to the sign-in screen."))
         }
         .sheet(item: $mode) { m in AccountAuthSheet(bank: bank, mode: m) { mode = nil } }

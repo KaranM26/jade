@@ -28,7 +28,7 @@ public enum Insights {
         "ins.short.body": "**{amt}** more has gone out than came in so far, with **{n} days** to go.",
         "ins.track.titleTight": "Getting tight",
         "ins.track.titleOk": "Left over so far",
-        "ins.track.body": "**{amt}** left over with {n} days to go, about **{daily}/day**. {tail}",
+        "ins.track.body": "**{amt}** left over with {n} days to go. {tail}",   // Design re-walk 2026-12-14: no per-day figure
         "ins.track.tailTight": "Check what is still to come before spending more.",
         "ins.track.tailOk": "Comfortable at this rhythm.",
         "ins.weekly.title": "Suggested weekly allowance",

@@ -97,13 +97,15 @@ struct DebtsCrowdTests {
         let items: [(key: String, category: String)] = [("billa", "groceries"), ("ab", "groceries"), ("zara", "other"), ("my pets", "pets"),
                                                         ("lisa berg", "eating_out"), ("gehalt firma", "shopping"), ("tom weber", "gifting"),
                                                         ("karan mody", "shopping"), ("billa", "groceries")]
-        #expect(d.contributable(items).map(\.key) == ["billa"])
-        #expect(try d.settingSharesMerchants(false).contributable(items).isEmpty)
+        #expect(d.contributable(items).isEmpty)   // D-founder-33 / E10: off until the user says yes
+        let on = try d.settingSharesMerchants(true)
+        #expect(on.contributable(items).map(\.key) == ["billa"])
+        #expect(try on.settingSharesMerchants(false).contributable(items).isEmpty)
     }
 
     @Test("D-security-15: the phone shares exactly the keys merchant-dict accepts")
     func sharedKeysMatchTheServer() throws {
-        let d = try Self.db(tx: #"{"id":"x","date":"2026-10-12","merchant":"X","amount":1,"category":"other"}"#, inc: #"{"id":"i","date":"2026-10-01","amount":1,"label":"A"}"#, profile: "")
+        let d = try Self.db(tx: #"{"id":"x","date":"2026-10-12","merchant":"X","amount":1,"category":"other"}"#, inc: #"{"id":"i","date":"2026-10-01","amount":1,"label":"A"}"#, profile: "").settingSharesMerchants(true)
         let shared = Set(d.contributable(Categories.builtIn.map { (key: "shop \($0)", category: $0) }).map(\.category))
         #expect(shared == ["eating_out", "groceries", "subscriptions", "shopping", "travel", "fitness", "gifting",
                            "utilities", "phone_internet", "insurance", "fun", "transport"])

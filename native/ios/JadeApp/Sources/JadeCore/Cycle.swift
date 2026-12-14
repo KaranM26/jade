@@ -123,7 +123,11 @@ public enum Cycle {
                               categoryKeys: [String] = Categories.counted) -> CycleTotals {
         // Excluded rows are self-transfers and card bills: real money movements,
         // but not spending, and not income either.
-        let inWindow = transactions.filter { $0.excluded != true && bounds.contains(iso: $0.date) }
+        // B3 (2026-12-14): a row still in another currency is not added up as if it were the user's own (XAF 3,000
+        // read as €3,000); it waits for "Fix foreign-currency amounts" and the hero says so (`Ledger.notCounted`)
+        let base = FX.base(budget.currency)
+        func own(_ c: String?) -> Bool { (FX.code(c) ?? base) == base }
+        let inWindow = transactions.filter { $0.excluded != true && bounds.contains(iso: $0.date) && own($0.currency) }
         var byCategory: [String: Double] = [:]
         var spent = 0.0
         for key in categoryKeys {
@@ -134,7 +138,7 @@ public enum Cycle {
         }
         // 2026-12-14 (D-founder-24): no synthetic "fixed costs" block any more. Bills are real payments in
         // their own categories; the setup's fixed costs are a plan and never enter a total (that was E1).
-        let incomeTotal = round(income.filter { $0.excluded != true && bounds.contains(iso: $0.date) }
+        let incomeTotal = round(income.filter { $0.excluded != true && bounds.contains(iso: $0.date) && own($0.currency) }
                                       .reduce(0) { $0 + $1.amount } * 100) / 100
         return CycleTotals(spent: round(spent * 100) / 100, byCategory: byCategory, income: incomeTotal)
     }

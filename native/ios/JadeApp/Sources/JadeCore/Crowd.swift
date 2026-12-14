@@ -93,10 +93,14 @@ extension JadeDB {
         return (db, n)
     }
 
-    /// `P.share_merchants !== false`: on unless the user turned it off, as on the web.
-    public var sharesMerchants: Bool {
-        guard let o = try? JSONSerialization.jsonObject(with: plaintext) as? [String: Any] else { return true }
-        return (Self.table(o, "profiles").first?["share_merchants"] as? Bool) ?? true
+    /// D-founder-33 / E10 (2026-12-14): OFF until the user says yes (the web defaulted on). Asked once, after the
+    /// user's first category fix (`sharesMerchantsAsked`).
+    public var sharesMerchants: Bool { shareMerchantsChoice ?? false }
+    /// True once the user has answered (either way) or set the switch in Settings.
+    public var sharesMerchantsAsked: Bool { shareMerchantsChoice != nil }
+    private var shareMerchantsChoice: Bool? {
+        guard let o = try? JSONSerialization.jsonObject(with: plaintext) as? [String: Any] else { return nil }
+        return Self.table(o, "profiles").first?["share_merchants"] as? Bool
     }
 
     public func settingSharesMerchants(_ on: Bool) throws -> JadeDB {

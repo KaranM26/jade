@@ -82,6 +82,9 @@ public struct Ledger: Sendable, Equatable {
     /// A row that duplicates a receipt (`settled_by`) is the same payment, not moved, so it is in neither.
     public let movedOut: Double
     public let movedIn: Double
+    /// B3: rows in this cycle still in another currency, left out of every total: count and their currency codes.
+    public var notCounted = 0
+    public var notCountedCodes: [String] = []
 
     public init(moneyIn: Double, inIsExpected: Bool, bills: Double, everyday: Double, stillToCome: [Due], savingsGoal: Double,
                 movedOut: Double = 0, movedIn: Double = 0) {
@@ -120,12 +123,18 @@ public struct Ledger: Sendable, Equatable {
             due = last.values.map { Due(name: $0.0, amount: ($0.1 * 100).rounded() / 100) }.sorted { $0.amount != $1.amount ? $0.amount > $1.amount : $0.name < $1.name }   // ties by name, as Android
         }
         // the cycle the user joined in expects only its part of a month's pay (`CycleBounds.share`)
-        return Ledger(moneyIn: expected ? (profile.income * share * 100).rounded() / 100 : t.income, inIsExpected: expected,
+        let base = FX.base(profile.currency)
+        let foreign = (transactions.filter { $0.excluded != true && bounds.contains(iso: $0.date) }.map(\.currency)
+                       + income.filter { $0.excluded != true && bounds.contains(iso: $0.date) }.map(\.currency))
+            .compactMap { FX.code($0) }.filter { $0 != base }
+        var l = Ledger(moneyIn: expected ? (profile.income * share * 100).rounded() / 100 : t.income, inIsExpected: expected,
                       bills: (bills * 100).rounded() / 100, everyday: (everyday * 100).rounded() / 100,
                       stillToCome: due, savingsGoal: profile.investGoal,
                       movedOut: (transactions.filter { $0.excluded == true && $0.amount > 0 && $0.settledBy == nil && bounds.contains(iso: $0.date) }
                                     .reduce(0) { $0 + $1.amount } * 100).rounded() / 100,
                       movedIn: (income.filter { $0.excluded == true && bounds.contains(iso: $0.date) }.reduce(0) { $0 + $1.amount } * 100).rounded() / 100)
+        l.notCounted = foreign.count; l.notCountedCodes = Array(Set(foreign)).sorted()
+        return l
     }
 }
 
