@@ -24,24 +24,24 @@ struct DebtsScreen: View {
                 Section {
                     hero
                 } footer: {
-                    Text("Money to and from a linked person moves these balances and never counts as income or spending.")
+                    Text("Payments on a loan change its balance and never count as income or spending.")
                 }
                 if debts.isEmpty {
                     Section {
-                        Text("No debts tracked yet. Add money you owe - like a loan from family - to keep it visible and pay it down on purpose.")
+                        Text("No loans yet. Mark a payment as a loan in Find & edit, or add one here.")
                             .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
                     }
                 }
                 ForEach(debts) { d in
                     Section { row(d) }
                 }
-                Section { Button { adding = true } label: { Label("Add a debt", systemImage: "plus") } }
+                Section { Button { adding = true } label: { Label("Add a loan", systemImage: "plus") } }
             }
             .listRowBackground(Jade.surface)
         }
         .jadeList()
         .tint(Jade.accent)
-        .navigationTitle("Debts")
+        .navigationTitle("Loans")
         .task(id: revision) { load() }
         .sheet(isPresented: $adding) {
             NavigationStack {
@@ -90,7 +90,7 @@ struct DebtsScreen: View {
         } message: {
             if let d = adjusting?.debt { Text("\(d.label) - \(currency)\(Money.num(max(0, d.balance), 2)) \(d.isOwed ? "owed to you" : "owed") right now.") }
         }
-        .confirmationDialog("Remove \(removing?.label ?? "this debt")?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
+        .confirmationDialog("Remove \(removing?.label ?? "this loan")?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
                             titleVisibility: .visible) {
             Button("Remove", role: .destructive) { if let d = removing { _ = write { try $0.deletingDebt(id: d.id) }; load() }; removing = nil }
         } message: {
@@ -107,7 +107,7 @@ struct DebtsScreen: View {
             HStack {
                 Text("TOTAL YOU OWE").font(.jade(size: 12, weight: .semibold)).kerning(0.8).foregroundStyle(Jade.ink3)
                 Spacer()
-                Text(s.count > 0 ? "\(s.count) \(s.count == 1 ? "debt" : "debts")" : String(localized: "all clear"))
+                Text(s.count > 0 ? "\(s.count) \(s.count == 1 ? "loan" : "loans")" : String(localized: "all clear"))
                     .font(.jade(size: 12, weight: .semibold)).foregroundStyle(Jade.onAccent)
                     .padding(.horizontal, 8).padding(.vertical, 3)
                     .background(s.total > 0 ? Jade.negative : Jade.positive, in: Capsule())
@@ -117,7 +117,7 @@ struct DebtsScreen: View {
                 .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
             StatStrip(cells: [StatCell(label: String(localized: "Owed"), value: m(s.total)),
                               StatCell(label: String(localized: "Paid down"), value: m(s.paidDown), tint: Jade.positive),
-                              StatCell(label: String(localized: "Debts"), value: String(s.count))]
+                              StatCell(label: String(localized: "Loans"), value: String(s.count))]
                       + (o.count > 0 ? [StatCell(label: String(localized: "Owed to you"), value: m(o.total), tint: Jade.positive)] : []))
                 .padding(.top, 8)
         }
@@ -131,7 +131,7 @@ struct DebtsScreen: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(d.label).font(.jade(size: 16, weight: .semibold)).foregroundStyle(Jade.ink)
-                    Text(d.isOwed ? String(localized: "Owes you") : String(localized: "You owe")).font(.jade(size: 12)).foregroundStyle(d.isOwed ? Jade.positive : Jade.negative)
+                    Text(d.isOwed ? String(localized: "Owed to you") : String(localized: "You owe")).font(.jade(size: 12)).foregroundStyle(d.isOwed ? Jade.positive : Jade.negative)
                 }
                 Spacer()
                 Text(bal <= 0 ? String(localized: "Cleared") : String(localized: "\(currency)\(Money.num(bal, 2)) of \(currency)\(Money.num(prin, 2))"))
@@ -151,7 +151,7 @@ struct DebtsScreen: View {
                                     .padding(.horizontal, 8).padding(.vertical, 4).background(Jade.bg, in: Capsule())
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel("Stop linking \(k)")
+                            .accessibilityLabel("Remove \(k) from this loan")
                         }
                     }
                 }
@@ -164,8 +164,6 @@ struct DebtsScreen: View {
                 Button("Remove", role: .destructive) { removing = d }
             }
             .buttonStyle(.borderless).font(.jade(size: 14, weight: .medium))
-            Button { linkingTo = d } label: { Label("Link a sender…", systemImage: "link") }
-                .buttonStyle(.borderless).font(.jade(size: 14, weight: .medium))
         }
         .padding(.vertical, 4)
     }
@@ -181,48 +179,87 @@ struct DebtsScreen: View {
 /// everything from them, past and future, then feeds it.
 struct SendToDebtSheet: View {
     let keys: Set<String>
-    /// An existing debt's id, or a new one's label, starting balance and direction.
-    let onLink: (_ debtID: String?, _ newLabel: String?, _ startingAmount: Double, _ owedToMe: Bool) -> Void
+    /// D-founder-36: the selected payments themselves, for "only these" and for deposits.
+    var rows: Set<String> = []
+    /// A deposit: only these payments, onto a debt someone owes you.
+    var deposit = false
+    /// An existing debt's id, or a new one's label, starting balance and direction; `onlyRows` links the rows, not the senders.
+    let onLink: (_ debtID: String?, _ newLabel: String?, _ startingAmount: Double, _ owedToMe: Bool, _ onlyRows: Bool) -> Void
     let onCancel: () -> Void
+    @State private var onlyThese = false
     @State private var debts: [Debt] = []
     @State private var preview = (count: 0, total: 0.0)
     @State private var currency = "€"
     @State private var creating = false
+    /// Karan 2026-12-15: the direction comes from the money itself. The earliest selected payment
+    /// coming in means you borrowed; going out means you lent. Nil when no payment is selected.
+    @State private var lent: Bool?
+    /// A deposit only goes on a debt someone owes you.
+    private var shown: [Debt] { deposit ? debts.filter(\.isOwed) : debts }
 
     var body: some View {
         List {
             Group {
-                Section {
-                    Text("Everything from \(keys.sorted().map(\.capitalized).joined(separator: ", ")) — what is here and what comes later — moves the debt instead of counting as income or spending.\(preview.count > 0 ? " \(preview.count) transfer\(preview.count == 1 ? "" : "s") found (\(currency)\(Money.num(preview.total, 2)))." : "")")
-                        .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+                if deposit {
+                    Section {
+                        Text(rows.count == 1
+                             ? String(localized: "A rental deposit is yours until it comes back. This payment goes on it and counts as neither money in nor money out.")
+                             : String(localized: "A rental deposit is yours until it comes back. These \(rows.count) payments go on it, out and back, and count as neither money in nor money out."))
+                            .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+                    }
+                } else {
+                    if !rows.isEmpty {
+                        Section {
+                            Picker("Which payments", selection: $onlyThese) {
+                                Text("Everything from them").tag(false)
+                                Text(rows.count == 1 ? String(localized: "Only this one") : String(localized: "Only these \(rows.count)")).tag(true)
+                            }.pickerStyle(.segmented)
+                        }
+                    }
+                    Section {
+                        Text(onlyThese
+                             ? String(localized: "Only the selected payments go on the loan. Later ones from the same name count as usual.")
+                             : "Everything from \(keys.sorted().map(\.capitalized).joined(separator: ", ")) — what is here and what comes later — goes on the loan instead of counting as income or spending.\(preview.count > 0 ? " \(preview.count) payment\(preview.count == 1 ? "" : "s") found (\(currency)\(Money.num(preview.total, 2)))." : "")")
+                            .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+                    }
                 }
-                if !debts.isEmpty {
+                if !shown.isEmpty {
                     Section("Add to") {
-                        ForEach(debts) { d in
-                            Button { onLink(d.id, nil, 0, d.isOwed) } label: {
-                                LabeledContent(d.label, value: "\(d.isOwed ? "owes you" : "you owe") \(currency)\(Money.num(max(0, d.balance), 0))")
+                        ForEach(shown) { d in
+                            Button { onLink(d.id, nil, 0, d.isOwed, deposit || onlyThese) } label: {
+                                LabeledContent(d.label, value: "\(d.isOwed ? "owed to you" : "you owe") \(currency)\(Money.num(max(0, d.balance), 0))")
                             }
                         }
                     }
                 }
-                Section { Button { creating = true } label: { Label("A new debt", systemImage: "plus") } }
+                Section { Button { creating = true } label: { Label(deposit ? String(localized: "A new rental deposit") : String(localized: "A new loan"), systemImage: "plus") } }
             }
             .listRowBackground(Jade.surface)
         }
         .jadeList()
         .tint(Jade.accent)
-        .navigationTitle("Send to a debt")
+        .navigationTitle(deposit ? String(localized: "Rental deposit") : String(localized: "Loan"))
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onCancel) } }
         .navigationDestination(isPresented: $creating) {
-            NewDebtForm(currency: currency, linking: keys.sorted().first) { label, amount, owedToMe, _ in onLink(nil, label, amount, owedToMe) } onCancel: { creating = false }
+            NewDebtForm(currency: currency, linking: keys.sorted().first.map { deposit ? String(localized: "Rental deposit · \($0.capitalized)") : $0 }, inferred: deposit ? true : lent) { label, amount, owedToMe, _ in onLink(nil, label, amount, owedToMe, deposit || onlyThese) } onCancel: { creating = false }
         }
         .task {
             let db = (try? DeviceStore.load()) ?? nil
             debts = db?.debts ?? []
             preview = db?.debtLinkPreview(keys: keys) ?? (0, 0)
+            if let db, !rows.isEmpty {
+                let firstOut = db.transactions.filter { rows.contains($0.id) }.map(\.date).min()
+                let firstIn = db.incomes.filter { rows.contains($0.id) }.map(\.date).min()
+                switch (firstOut, firstIn) {
+                case let (o?, i?): lent = o <= i
+                case (_?, nil): lent = true
+                case (nil, _?): lent = false
+                default: lent = nil
+                }
+            }
             currency = AskContext.currencySymbol(db?.profile?.currency)
         }
     }
@@ -233,6 +270,8 @@ struct NewDebtForm: View {
     let currency: String
     /// Set when the debt is being created to link a sender: its amount comes from the transfers.
     let linking: String?
+    /// Known from the payments (true = I lent): no direction to choose, it is shown instead.
+    var inferred: Bool? = nil
     let onSave: (String, Double, Bool, String?) -> Void
     let onCancel: () -> Void
     @State private var note = ""
@@ -244,9 +283,13 @@ struct NewDebtForm: View {
         Form {
             Group {
                 LabeledContent("Who or what") { TextField("Anna, car loan…", text: $label).multilineTextAlignment(.trailing) }
-                Picker("Direction", selection: $owedToMe) {
-                    Text("I owe them").tag(false)
-                    Text("They owe me").tag(true)
+                if let lent = inferred {
+                    LabeledContent("Direction", value: lent ? String(localized: "I am owed") : String(localized: "I owe"))
+                } else {
+                    Picker("Direction", selection: $owedToMe) {
+                        Text("I owe").tag(false)
+                        Text("I am owed").tag(true)
+                    }
                 }
                 // when linking, the transfers move the balance from HERE: without a starting
                 // figure, a repayment on a debt Jade never saw would clamp at 0 and vanish
@@ -262,7 +305,7 @@ struct NewDebtForm: View {
             .listRowBackground(Jade.surface)
         }
         .jadeList()
-        .navigationTitle("New debt")
+        .navigationTitle("New loan")
         .toolbar {
             if linking == nil { ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onCancel) } }
             ToolbarItem(placement: .confirmationAction) {
@@ -273,7 +316,10 @@ struct NewDebtForm: View {
                     .disabled(label.trimmingCharacters(in: .whitespaces).isEmpty || (linking == nil && OnboardingFlow.number(amount) <= 0))
             }
         }
-        .onAppear { if label.isEmpty, let l = linking { label = l.capitalized } }
+        .onAppear {
+            if label.isEmpty, let l = linking { label = l.hasPrefix(String(localized: "Rental deposit")) ? l : l.capitalized }
+            if let lent = inferred { owedToMe = lent }
+        }
     }
 }
 

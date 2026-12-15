@@ -170,7 +170,7 @@ struct SavingsScreen: View {
             }
             Text(m(totals.total)).font(.jade(size: 44, weight: .bold)).monospacedDigit().foregroundStyle(Jade.ink)
                 .contentTransition(.numericText())
-            Text("accounts + portfolio + other savings. Debts are not subtracted.").font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+            Text("accounts + portfolio + other savings. Loans are not subtracted.").font(.jade(size: 13)).foregroundStyle(Jade.ink2)
             StatStrip(cells: [StatCell(label: String(localized: "Bank"), value: m(totals.bank))]
                       + (holdings > 0 ? [StatCell(label: String(localized: "Portfolio"), value: m(totals.portfolio))] : [])
                       + (totals.extra != 0 ? [StatCell(label: String(localized: "Other"), value: m(totals.extra))] : [])).padding(.top, 8)

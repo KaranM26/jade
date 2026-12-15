@@ -183,7 +183,7 @@ public enum Recap {
         if row.isStatement {
             guard let m = row.movedToSavings, m >= 1 else { return nil }
             return Harvest(coins: min(5, max(1, Int((m / FX.threshold(50, currency: code)).rounded(.up)))),
-                           line: String(localized: "\(currency)\(Money.num(m, 0)) moved to your own accounts."))
+                           line: String(localized: "\(currency)\(Money.num(m, 0)) in own transfers."))
         }
         let diff = row.budget - row.actual
         guard row.isUnder, diff >= 1 else { return nil }

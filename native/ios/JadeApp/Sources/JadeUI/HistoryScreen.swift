@@ -257,7 +257,7 @@ struct TxRow: View {
                             .background(Jade.positive.opacity(0.14), in: Capsule())
                     }
                 }
-                Text("\(DayText.short(tx.date)) · \(parts > 1 ? String(localized: "\(parts) categories") : Categories.label(tx.category))\(back.map { " · \($0.label.lowercased())" } ?? "")\(tx.excluded == true ? (tx.settledBy != nil ? String(localized: " · same payment as your receipt") : String(localized: " · moved")) : "")")
+                Text("\(DayText.short(tx.date)) · \(parts > 1 ? String(localized: "\(parts) categories") : Categories.label(tx.category))\(back.map { " · \($0.label.lowercased())" } ?? "")\(RowTag.text(tx.excluded == true ? (tx.settledBy != nil ? String(localized: " · same payment as your receipt") : tx.debtLinked != nil ? (tx.category == "debt_repayments" ? nil : String(localized: " · loan")) : String(localized: " · not counted")) : nil))")
                     .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
             }
             Spacer()

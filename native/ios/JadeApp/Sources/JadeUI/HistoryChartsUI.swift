@@ -92,7 +92,7 @@ struct MerchantMonthSection: View {
         } header: {
             Text("By merchant")
         } footer: {
-            Text("Calendar months. Money moved between your own accounts is left out; refunds come off the shop.")
+            Text("Calendar months. Own transfers are left out; refunds come off the shop.")
         }
     }
 

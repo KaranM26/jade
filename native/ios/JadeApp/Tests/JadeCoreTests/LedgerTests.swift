@@ -270,7 +270,7 @@ struct LedgerSecondaryTests {
         let r = try #require(Recap.close(bounds, transactions: db.transactions, income: db.incomes, budget: Budget(profile: db.profile!),
                                          categoryKeys: db.categoryKeys, now: Date()))
         #expect(r.movedToSavings == 200)   // 250 out − 50 back; the covered card bill is not savings
-        #expect(Recap.harvest(for: r, currency: "€") == .init(coins: 4, line: "€200 moved to your own accounts."))
+        #expect(Recap.harvest(for: r, currency: "€") == .init(coins: 4, line: "€200 in own transfers."))
     }
 }
 

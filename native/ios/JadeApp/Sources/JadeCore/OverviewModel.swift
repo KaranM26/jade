@@ -50,6 +50,17 @@ public struct OverviewModel: Sendable {
     public internal(set) var cachedSummary: CycleSummary.Cached?
     /// "In your accounts": the connected banks' latest balances, added up. Store init only.
     public internal(set) var bankSummary: Savings.BankSummary?
+    /// D-founder-36: what you have, in one line. Nil until bank balances are known.
+    public var standing: Standing? { bankSummary.map { standing(inAccounts: $0.total) } }
+    public func standing(inAccounts: Double) -> Standing { Standing(inAccounts: inAccounts, owedToYou: owedToYou, youOwe: youOwe) }
+    /// Outstanding debts each way (never netted against each other).
+    public internal(set) var owedToYou = 0.0
+    public internal(set) var youOwe = 0.0
+    public struct Standing: Sendable, Equatable {
+        public let inAccounts: Double, owedToYou: Double, youOwe: Double
+        public var net: Double { ((inAccounts + owedToYou - youOwe) * 100).rounded() / 100 }
+        public init(inAccounts: Double, owedToYou: Double, youOwe: Double) { self.inAccounts = inAccounts; self.owedToYou = owedToYou; self.youOwe = youOwe }
+    }
 
     /// The cycle as a statement (D-founder-24): money in, bills, everyday, left over, still to come, plan.
     public let ledger: Ledger
@@ -146,5 +157,7 @@ public struct OverviewModel: Sendable {
         self.insights = Insights.generate(db: db, today: today, currency: AskContext.currencySymbol(profile.currency))
         self.cachedSummary = CycleSummary.valid(db.cycleSummary, today: today, cycleStart: days.start.iso, spent: totals.spent, extra: budget.extra)
         self.bankSummary = Savings.bankSummary(Savings.accounts(db), base: db.profile?.currency, live: FX.cachedLive)
+        self.owedToYou = DebtSummary(db.debts, owed: true).total
+        self.youOwe = DebtSummary(db.debts, owed: false).total
     }
 }

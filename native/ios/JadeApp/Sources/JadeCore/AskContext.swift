@@ -43,7 +43,7 @@ public enum AskContext {
         // D-founder-24 (2026-12-14): plain bookkeeping. The setup answers are the PLAN; the ledger is what happened.
         let fx = b.fixedExpenses.map { "\($0.label) \(cur)\(JSNumber.string($0.amount))" }.joined(separator: ", ")
         lines.append("User plan (setup answers; a plan only, NEVER subtracted from what happened): expected income \(cur)\(JSNumber.string(b.income))/mo, usual bills: \(fx.isEmpty ? "none set" : fx) (total \(cur)\(JSNumber.string(b.fixed))), savings goal \(cur)\(JSNumber.string(b.investGoal)) (cycle starts day \(b.cycleDay)).")
-        lines.append("Money model: every payment is money in, money out, or moved between the user's own accounts (moved counts nowhere). Money out is Bills (regular commitments, amounts may vary) or Everyday, by category. Left over = money in − bills − everyday. Never describe spending as 'of a budget'; if the user set a savings goal, free to spend = left over − bills still to come − savings goal.")
+        lines.append("Money model: every payment is money in, money out, or an own transfer between the user's own accounts (counts nowhere); payments on a loan or rental deposit also count nowhere. Money out is Bills (regular commitments, amounts may vary) or Everyday, by category. Left over = money in − bills − everyday. Never describe spending as 'of a budget'; if the user set a savings goal, free to spend = left over − bills still to come − savings goal.")
         if p.salaryTiming == "month_end" {
             lines.append("Salary timing: the user is paid on the LAST WORKING DAY of the month (this month: \(lastWorkingDay(year: today.year, month: today.month).iso)). Low income figures before that date are normal and expected, never a concern.")
         }
@@ -188,7 +188,7 @@ extension Categories {
         case "utilities": return String(localized: "Utilities")
         case "phone_internet": return String(localized: "Phone & internet")
         case "insurance": return String(localized: "Insurance")
-        case "debt_repayments": return String(localized: "Loans & debts")
+        case "debt_repayments": return String(localized: "Loans")
         case "fun": return String(localized: "Going out & fun")
         case "credit_card": return String(localized: "Credit card")
         case "fitness": return String(localized: "Gym & memberships")

@@ -10,15 +10,15 @@ public struct LedgerHero: View {
     public let days: CycleDays
     public let currency: String
     public let asOf: String?
-    /// D-founder-34: earlier cycles' left over; nil = none, and the hero shows this cycle alone.
-    public let carriedOver: Double?
+    /// D-founder-36: in your accounts + owed to you − what you owe; nil until balances are known.
+    public let standing: OverviewModel.Standing?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(ledger: Ledger, days: CycleDays, currency: String, asOf: String? = nil, carriedOver: Double? = nil) {
-        self.ledger = ledger; self.days = days; self.currency = currency; self.asOf = asOf; self.carriedOver = carriedOver
+    public init(ledger: Ledger, days: CycleDays, currency: String, asOf: String? = nil, standing: OverviewModel.Standing? = nil) {
+        self.ledger = ledger; self.days = days; self.currency = currency; self.asOf = asOf; self.standing = standing
     }
-    /// The big number: carried over + this cycle's left over.
-    var total: Double { (carriedOver ?? 0) + ledger.leftOver }
+    /// The big number: this cycle's in − out (D-founder-36 took the carry-over back out).
+    var total: Double { ledger.leftOver }
 
     private var ink2: Color { Jade.darkHero ? Jade.heroInk2 : Jade.ink2 }
     private var ink3: Color { Jade.darkHero ? Jade.heroInk2 : Jade.ink3 }
@@ -29,16 +29,22 @@ public struct LedgerHero: View {
     func money(_ v: Double) -> String { Money.text(v, currency) }
     func whole(_ v: Double) -> String { (v < 0 ? "−" : "") + currency + Money.num(abs(v), 0) }
 
-    var label: String {
-        if carriedOver != nil { return total >= 0 ? String(localized: "Left over, with earlier months") : String(localized: "Short, with earlier months") }
-        return ledger.leftOver >= 0 ? String(localized: "Left over so far") : String(localized: "Spent more than came in")
+    // Karan 2026-12-15: one name whatever the sign; the minus says it was a short month
+    var label: String { String(localized: "Net this month") }
+
+    /// D-founder-36 (Flavia): a short month is not being broke. Say what covered it.
+    var coveredLine: String? {
+        guard let s = standing, ledger.leftOver < 0, s.inAccounts > 0 else { return nil }
+        return String(localized: "Covered by your current balance of \(whole(s.inAccounts)).")
     }
 
-    /// "This month: −€400 · carried over: +€1.200"
-    var carryLine: String? {
-        guard let c = carriedOver else { return nil }
-        let sign = { (v: Double) in v >= 0 ? "+" + self.whole(v) : self.whole(v) }
-        return String(localized: "This month: \(sign(ledger.leftOver)) · Carried over: \(sign(c))")
+    /// "Where you stand: −€2.925" and what makes it up; only the parts that are there.
+    var standingParts: String? {
+        guard let s = standing, s.owedToYou > 0 || s.youOwe > 0 else { return nil }
+        var p = [String(localized: "\(whole(s.inAccounts)) current balance")]
+        if s.owedToYou > 0 { p.append(String(localized: "+ \(whole(s.owedToYou)) owed to you")) }
+        if s.youOwe > 0 { p.append(String(localized: "− \(whole(s.youOwe)) you owe")) }
+        return p.joined(separator: " ")
     }
 
     var dueLine: String? {
@@ -55,9 +61,9 @@ public struct LedgerHero: View {
     var movedLine: String? {
         let o = ledger.movedOut, i = ledger.movedIn
         switch (o > 0, i > 0) {
-        case (true, true): return String(localized: "Moved between your own accounts: \(whole(o)) out, \(whole(i)) in. Not counted in or out.")
-        case (true, false): return String(localized: "Moved to your own accounts: \(whole(o)). Not counted as money out.")
-        case (false, true): return String(localized: "Moved in from your own accounts: \(whole(i)). Not counted as money in.")
+        case (true, true): return String(localized: "Own transfers: \(whole(o)) out, \(whole(i)) in. Not counted in or out.")
+        case (true, false): return String(localized: "Own transfers out: \(whole(o)). Not counted as money out.")
+        case (false, true): return String(localized: "Own transfers in: \(whole(i)). Not counted as money in.")
         default: return nil
         }
     }
@@ -66,9 +72,9 @@ public struct LedgerHero: View {
     var loanLine: String? {
         let i = ledger.loanIn, o = ledger.loanOut
         switch (i > 0, o > 0) {
-        case (true, true): return String(localized: "Loans: \(whole(i)) came in, \(whole(o)) went back. Not counted in or out.")
-        case (true, false): return String(localized: "Loans: \(whole(i)) came in. Not counted as money in.")
-        case (false, true): return String(localized: "Loans: \(whole(o)) went back. Not counted as money out.")
+        case (true, true): return String(localized: "Loans and deposits: \(whole(i)) in, \(whole(o)) out. Not counted in or out.")
+        case (true, false): return String(localized: "Loans and deposits: \(whole(i)) in. Not counted as money in.")
+        case (false, true): return String(localized: "Loans and deposits: \(whole(o)) out. Not counted as money out.")
         default: return nil
         }
     }
@@ -111,8 +117,8 @@ public struct LedgerHero: View {
                 .contentTransition(.numericText(value: total))
                 .animation(reduceMotion ? nil : Motion.money, value: total)
                 .deltaFlash(total)
-            if let carryLine {
-                Text(carryLine).font(.jade(size: 13.5, weight: .semibold)).monospacedDigit()
+            if let coveredLine {
+                Text(coveredLine).font(.jade(size: 13.5, weight: .semibold))
                     .foregroundStyle(ink2).fixedSize(horizontal: false, vertical: true)
             }
             if let asOf {
@@ -147,13 +153,22 @@ public struct LedgerHero: View {
             if let planLine {
                 Text(planLine).font(.jade(size: 13, weight: .semibold)).foregroundStyle(ink2).fixedSize(horizontal: false, vertical: true)
             }
+            if let standingParts, let s = standing {
+                Divider().overlay(Jade.darkHero ? Jade.heroChip : Jade.hairline).padding(.top, 4)
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Where you stand").font(.jade(size: 13, weight: .semibold)).foregroundStyle(ink2)
+                    Spacer()
+                    Text(whole(s.net)).font(.jade(size: 17, weight: .bold)).monospacedDigit().foregroundStyle(Jade.darkHero ? Jade.heroInk : Jade.ink)
+                }
+                Text(standingParts).font(.jade(size: 12.5)).monospacedDigit().foregroundStyle(ink3).fixedSize(horizontal: false, vertical: true)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
         .background(Jade.darkHero ? Jade.hero : Jade.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Jade.darkHero ? .clear : Jade.hairline))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel([label + ", " + whole(total), carryLine,
+        .accessibilityLabel([label + ", " + whole(total), coveredLine, standingParts.map { String(localized: "Where you stand") + " " + whole(standing?.net ?? 0) + ", " + $0 },
                              (ledger.inIsExpected ? String(localized: "Expected in") : String(localized: "Money in")) + " " + money(ledger.moneyIn),
                              String(localized: "Bills") + " " + money(ledger.bills),
                              String(localized: "Everyday") + " " + money(ledger.everyday),

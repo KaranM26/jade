@@ -123,7 +123,7 @@ struct CreditsTests {
 
     @Test("D-founder-29: one Money back choice; a shop is stored as refund, a person as repaid, both net the right category")
     func moneyBack() throws {
-        #expect(CreditKind.choices.map(\.label) == ["Income", "Money back", "Own transfer", "Loan or debt"])
+        #expect(CreditKind.choices.map(\.label) == ["Income", "Money back", "Own transfer", "Loan"])
         #expect(CreditKind.refund.label == CreditKind.repaid.label && CreditKind.repaid.asChoice == .refund)
         let d = try Self.db(tx: [Self.zara, Self.dinner].joined(separator: ","),
                             inc: #"{"id":"s","date":"2026-10-14","amount":59.95,"label":"Zara Mariahilfer Str"},{"id":"a","date":"2026-10-12","amount":75,"label":"Anna Huber"}"#)
@@ -192,7 +192,7 @@ struct CreditsTests {
         #expect(out.undecidedCredits.map(\.id) == ["i3"])
         #expect(out.creditRules.isEmpty)                                                       // the AI never writes a credit rule
         #expect(sum == .init(categorised: 1, excluded: 1, credits: [.repaid: 1, .refund: 1]))
-        #expect(sum.sentence() == "Jade sorted 1 categorised, 2 money back, 1 moved (own transfers, covered card bills).")   // D-founder-29
+        #expect(sum.sentence() == "Jade sorted 1 categorised, 2 money back, 1 not counted (own transfers, card bills).")   // D-founder-29
         #expect(Categorize.pending(out).map(\.name) == ["Paypal Payment", "Weird Shop"])
     }
 

@@ -84,7 +84,8 @@ extension JadeDB {
     /// `debtLinkMap`: sender key → the debt it feeds (first debt wins, as on the web).
     public var debtLinks: [String: Debt] {
         var m: [String: Debt] = [:]
-        for d in debts { for k in d.linkedKeys ?? [] where !k.isEmpty && m[k] == nil { m[k] = d } }
+        let own = holderName.map { Corrections.key($0) }
+        for d in debts { for k in d.linkedKeys ?? [] where !k.isEmpty && m[k] == nil && !Self.isGenericKey(k) && k != own { m[k] = d } }
         return m
     }
 
@@ -122,7 +123,8 @@ extension JadeDB {
 
     /// `linkSenderToDebt` for several senders, then `applyDebtLinks` — returns rows consumed.
     public func linkingSenders(_ keys: Set<String>, to id: String) throws -> (db: JadeDB, consumed: Int) {
-        let clean = keys.filter { !$0.isEmpty }
+        let own = holderName.map { Corrections.key($0) }
+        let clean = keys.filter { !$0.isEmpty && !Self.isGenericKey($0) && $0 != own }
         let linked = try editDebt(id) { d in
             var ks = (d["linked_keys"] as? [String]) ?? []
             for k in clean.sorted() where !ks.contains(k) { ks.append(k) }
@@ -144,7 +146,7 @@ extension JadeDB {
         let links = debtLinks
         guard !links.isEmpty else { return (self, 0) }
         // money back from a linked person is really their side of the debt: file it as debt first
-        let back = Set(transactions.filter { $0.amount < 0 && $0.debtLinked == nil && links[Corrections.key($0.merchant)] != nil }.map(\.id))
+        let back = Set(transactions.filter { $0.amount < 0 && $0.debtLinked == nil && $0.debtSkip != true && links[Corrections.key($0.merchant)] != nil }.map(\.id))
         let start = back.isEmpty ? self : try settingCreditKind(ids: back, .debt)
         var consumed = 0
         let db = try JadeDB(plaintext: StoreWrite.apply(to: start.plaintext) { o in
@@ -168,12 +170,14 @@ extension JadeDB {
                 let amt: Double = tx[i]["amount"] as? Double ?? 0
                 let linked: Bool = tx[i]["debt_linked"] != nil
                 let key: String = Corrections.key(tx[i]["merchant"] as? String)
-                if amt > 0 && (linked || links[key] != nil) { steps.append((tx[i]["date"] as? String ?? "", true, i)) }
+                let skip: Bool = tx[i]["debt_skip"] as? Bool == true
+                if amt > 0 && (linked || (!skip && links[key] != nil)) { steps.append((tx[i]["date"] as? String ?? "", true, i)) }
             }
             for i in inc.indices {
                 let linked: Bool = inc[i]["debt_linked"] != nil
                 let key: String = Corrections.key(inc[i]["label"] as? String)
-                if linked || links[key] != nil { steps.append((inc[i]["date"] as? String ?? "", false, i)) }
+                let skip: Bool = inc[i]["debt_skip"] as? Bool == true
+                if linked || (!skip && links[key] != nil) { steps.append((inc[i]["date"] as? String ?? "", false, i)) }
             }
             steps.sort { $0.date != $1.date ? $0.date < $1.date : ($0.out == $1.out ? $0.i < $1.i : !$0.out) }   // same day: money in first
             let byID: [String: Debt] = Dictionary(self.debts.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })

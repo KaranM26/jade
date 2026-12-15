@@ -21,9 +21,9 @@ struct SubscriptionsScreen: View {
             GroupHeaderRow()
             Group {
                 Section { hero }
-                Section("Detected recurring payments") {
+                Section("Found in your payments") {
                     if subs.isEmpty {
-                        Text("No recurring payments detected yet. They appear automatically as your transaction history grows.")
+                        Text("No subscriptions yet. A payment shows here once it repeats and its category is Subscriptions.")
                             .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
                     }
                     ForEach(subs) { s in
@@ -45,7 +45,7 @@ struct SubscriptionsScreen: View {
             }
             .listRowBackground(Jade.surface)
             Section {} footer: {
-                Text("Detected from your imported transactions: same merchant, steady amount, multiple months. \"Price up\" means the latest charge is over 12% higher than before. Swipe left on anything that is not really a subscription, or just ask \(Brand.name) to clean the list.")
+                Text("Detected from your imported transactions: same merchant, steady amount, multiple months. \"Price up\" means the latest charge is over 12% higher than before. Only payments in the Subscriptions category are listed; a gym or a phone plan shows here once you give it that category. Swipe left on anything that is not a subscription, or ask \(Brand.name) to clean the list.")
             }
         }
         .jadeList()
@@ -65,7 +65,7 @@ struct SubscriptionsScreen: View {
     var hero: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text("RECURRING SPEND").font(.jade(size: 12, weight: .semibold)).kerning(0.8).foregroundStyle(Jade.ink3)
+                Text("SUBSCRIPTIONS").font(.jade(size: 12, weight: .semibold)).kerning(0.8).foregroundStyle(Jade.ink3)
                 Spacer()
                 if !subs.isEmpty {
                     Text("\(pct)% of budget").font(.jade(size: 12, weight: .semibold)).foregroundStyle(Jade.onAccent)
@@ -77,7 +77,7 @@ struct SubscriptionsScreen: View {
                 Text(whole(total)).font(.jade(size: 44, weight: .bold)).monospacedDigit().foregroundStyle(Jade.ink)
                 Text("/mo").font(.jade(size: 16, weight: .semibold)).foregroundStyle(Jade.ink2)
             }
-            Text("\(whole(total * 12)) a year across your recurring payments").font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+            Text("\(whole(total * 12)) a year across your subscriptions").font(.jade(size: 13)).foregroundStyle(Jade.ink2)
             StatStrip(cells: [StatCell(label: String(localized: "Per month"), value: whole(total)),
                               StatCell(label: String(localized: "Per year"), value: whole(total * 12)),
                               StatCell(label: String(localized: "Active"), value: String(subs.filter(\.active).count))]).padding(.top, 8)
@@ -114,7 +114,9 @@ struct SubscriptionsScreen: View {
     func load() {
         guard let db = (try? DeviceStore.load()) ?? nil else { return }
         currency = AskContext.currencySymbol(db.profile?.currency)
-        subs = Subscriptions.detect(db, today: .today())
+        // Karan 2026-12-15: a payment that repeats is not always a subscription (rent, insurance).
+        // Only what sits in the Subscriptions category, or what the user added, is listed here.
+        subs = Subscriptions.detect(db, today: .today()).filter(\.isSubCat)
         if let p = db.profile { pct = Subscriptions.pctOfBudget(total, budget: Budget(profile: p)) }
     }
 }

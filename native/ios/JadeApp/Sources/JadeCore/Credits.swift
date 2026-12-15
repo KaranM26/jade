@@ -25,7 +25,7 @@ public enum CreditKind: String, CaseIterable, Sendable, Codable {
         // only so a person's name is always masked and never shared
         case .refund, .repaid: return String(localized: "Money back")
         case .transfer: return String(localized: "Own transfer")
-        case .debt: return String(localized: "Loan or debt")
+        case .debt: return String(localized: "Loan")
         }
     }
     /// D-founder-29: what the person chooses from: Income, Money back, Moved, Loan.

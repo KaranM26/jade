@@ -225,7 +225,7 @@ extension Categorize.Summary {
             let n = CreditKind.allCases.filter { $0.asChoice == k }.reduce(0) { $0 + (credits[$1] ?? 0) }
             if n > 0 { parts.append("\(n) \(k.label.lowercased())") }
         }
-        if excluded > 0 { parts.append(String(localized: "\(excluded) moved (own transfers, covered card bills)")) }
+        if excluded > 0 { parts.append(String(localized: "\(excluded) not counted (own transfers, card bills)")) }
         if fromRules > 0 { parts.append(String(localized: "\(fromRules) by shop names it knows")) }
         if fromCrowd > 0 { parts.append(String(localized: "\(fromCrowd) from other \(Brand.name) users' shop names")) }
         var out = "\(Brand.name) sorted \(parts.joined(separator: ", "))."
