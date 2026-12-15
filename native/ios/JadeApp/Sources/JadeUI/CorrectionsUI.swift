@@ -267,6 +267,8 @@ struct FindEditScreen: View {
     @State private var currency = "€"
     @State private var query = ""
     @State private var selection = Set<String>()
+    /// The ticked expenses a new category is being made for (Karan 2026-12-15).
+    @State private var creatingFor: Set<String>?
     /// Merchants (and senders) still without a category — what "Sort the rest" would work on.
     @State private var unsorted = 0
     @State private var sorting = false
@@ -285,6 +287,17 @@ struct FindEditScreen: View {
         if it.parts > 1 { return String(localized: "\(it.parts) categories") }
         guard let k = it.credit else { return Categories.label(it.category ?? "other") }
         return k.isMoneyBack ? "\(k.label) · \(Categories.label(it.category ?? "other"))" : k.label
+    }
+
+    /// Loans & debts is a category AND a balance to pay down: after filing, ask which debt these pay
+    /// (Karan 2026-12-15: "why does it not automatically move to the debts tab?").
+    private func setCategory(_ ids: Set<String>, _ k: String) {
+        onSetCategory(ids, k)
+        if k == "debt_repayments" {
+            let names = Set(items.filter { ids.contains($0.id) }.map { Corrections.key($0.name) })
+            if !names.isEmpty { Task { try? await Task.sleep(for: .milliseconds(350)); onSendToDebt(names) } }
+        }
+        selection = []
     }
 
     var body: some View {
@@ -368,7 +381,12 @@ struct FindEditScreen: View {
             #if os(iOS)
             ToolbarItemGroup(placement: .bottomBar) {
                 Menu("Set category") {
-                    ForEach(keys, id: \.self) { k in Button(Categories.label(k)) { onSetCategory(pickedExpenses, k); selection = [] } }
+                    // Karan 2026-12-15: a new category and "moved" belong where the category is chosen, not under More
+                    Button { creatingFor = pickedExpenses } label: { Label("New category…", systemImage: "plus") }
+                    Divider()
+                    ForEach(keys, id: \.self) { k in Button(Categories.label(k)) { setCategory(pickedExpenses, k) } }
+                    Divider()
+                    Button("Moved to my own account") { onExclude(pickedExpenses, true); selection = [] }
                 }
                 .disabled(pickedExpenses.isEmpty)
                 Menu("Money in is…") {
@@ -386,6 +404,12 @@ struct FindEditScreen: View {
                 .disabled(selection.isEmpty)
             }
             #endif
+        }
+        .sheet(isPresented: Binding(get: { creatingFor != nil }, set: { if !$0 { creatingFor = nil } })) {
+            NewCategorySheet { key in
+                if let key, let ids = creatingFor { setCategory(ids, key) }
+                creatingFor = nil
+            }
         }
         .task(id: revision) {
             guard let db = try? DeviceStore.load() else { return }

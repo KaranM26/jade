@@ -83,6 +83,9 @@ public struct Ledger: Sendable, Equatable {
     public let movedOut: Double
     public let movedIn: Double
     /// B3: rows in this cycle still in another currency, left out of every total: count and their currency codes.
+    /// D-founder-35: loan money that passed through (borrowed in, paid back out; or lent and returned). Moved, shown on its own.
+    public var loanOut = 0.0
+    public var loanIn = 0.0
     public var notCounted = 0
     public var notCountedCodes: [String] = []
 
@@ -130,9 +133,11 @@ public struct Ledger: Sendable, Equatable {
         var l = Ledger(moneyIn: expected ? (profile.income * share * 100).rounded() / 100 : t.income, inIsExpected: expected,
                       bills: (bills * 100).rounded() / 100, everyday: (everyday * 100).rounded() / 100,
                       stillToCome: due, savingsGoal: profile.investGoal,
-                      movedOut: (transactions.filter { $0.excluded == true && $0.amount > 0 && $0.settledBy == nil && bounds.contains(iso: $0.date) }
+                      movedOut: (transactions.filter { $0.excluded == true && $0.amount > 0 && $0.settledBy == nil && $0.debtLinked == nil && bounds.contains(iso: $0.date) }
                                     .reduce(0) { $0 + $1.amount } * 100).rounded() / 100,
-                      movedIn: (income.filter { $0.excluded == true && bounds.contains(iso: $0.date) }.reduce(0) { $0 + $1.amount } * 100).rounded() / 100)
+                      movedIn: (income.filter { $0.excluded == true && $0.debtLinked == nil && bounds.contains(iso: $0.date) }.reduce(0) { $0 + $1.amount } * 100).rounded() / 100)
+        l.loanOut = (transactions.filter { $0.excluded == true && $0.amount > 0 && $0.debtLinked != nil && bounds.contains(iso: $0.date) }.reduce(0) { $0 + $1.amount } * 100).rounded() / 100
+        l.loanIn = (income.filter { $0.excluded == true && $0.debtLinked != nil && bounds.contains(iso: $0.date) }.reduce(0) { $0 + $1.amount } * 100).rounded() / 100
         l.notCounted = foreign.count; l.notCountedCodes = Array(Set(foreign)).sorted()
         return l
     }

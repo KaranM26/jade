@@ -132,9 +132,9 @@ struct NativeDivergenceTests {
         let off = try Self.debtDB(fixed: [["label": "Sister", "amount": 160]], tx: t).applyingDebtLinks()   // 25% off: names match, so budgeted
         #expect(off.transactions[0].excluded != true && Self.spent(off) == 200)
         let lent = try Self.debtDB(owed: true, tx: [Self.tx("1", "2026-10-05", 50, "Sister", "other")]).applyingDebtLinks()
-        #expect(Self.spent(lent) == 50 && lent.debts[0].balance == 550)
+        #expect(Self.spent(lent) == 0 && lent.transactions[0].excluded == true && lent.debts[0].balance == 550)   // D-founder-35: lending is Moved
         let back = try Self.debtDB(inc: [["id": "i1", "date": "2026-10-06", "amount": 80, "label": "Sister"]]).applyingDebtLinks()
-        #expect(back.incomes[0].excluded != true && back.incomes[0].debtLinked == "d1" && back.debts[0].balance == 580)   // D-founder-26: money in
+        #expect(back.incomes[0].excluded == true && back.incomes[0].debtLinked == "d1" && back.debts[0].balance == 580)   // D-founder-35: borrowing is Moved
     }
 
     @Test("keyMatch: a prefix must end at a word edge")
@@ -280,7 +280,7 @@ extension NativeDivergenceTests {
         // money in: a linked income row cannot be toggled
         let inc = try Self.debtDB(inc: [["id": "i1", "date": "2026-10-06", "amount": 80, "label": "Sister"]]).applyingDebtLinks()
         let r = try inc.settingExcluded(rows: ["i1"], false)
-        #expect(r.skipped == 1 && r.db.incomes[0].excluded != true && r.db.debts[0].balance == 580)   // D-founder-26: linked money in is counted and stays so
+        #expect(r.skipped == 1 && r.db.incomes[0].excluded == true && r.db.debts[0].balance == 580)   // D-founder-35: borrowed money is Moved and stays so
     }
 
     @Test("money literals follow the currency; EUR is unchanged")

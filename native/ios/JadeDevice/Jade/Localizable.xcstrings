@@ -18099,6 +18099,39 @@
           }
         }
       }
+    },
+    "Loans: %@ came in, %@ went back. Not counted in or out.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kredite: %1$@ kamen herein, %2$@ gingen zurück. Weder Ein- noch Ausgabe."
+          }
+        }
+      }
+    },
+    "Loans: %@ came in. Not counted as money in.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kredite: %@ kamen herein. Nicht als Einnahme gezählt."
+          }
+        }
+      }
+    },
+    "Loans: %@ went back. Not counted as money out.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kredite: %@ gingen zurück. Nicht als Ausgabe gezählt."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

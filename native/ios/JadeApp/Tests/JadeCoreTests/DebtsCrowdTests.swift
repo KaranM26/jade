@@ -27,8 +27,9 @@ struct DebtsCrowdTests {
         let debt = try #require(out.debts.first)
         #expect(debt.principal == 500 && debt.balance == 400)                       // borrowed 500, repaid 100
         // native diverges since 2026-10-27: money out to them is cash that really left, so it counts unless budgeted; money in is never income
-        // D-founder-26: nothing hidden — the €500 borrowed is money in, the €100 repaid is money out
-        #expect(Self.totals(out).spent == 100 && Self.totals(out).income == 500)
+        // D-founder-35: the €500 came through the account, so it and the €100 paid back are Moved, neither in nor out
+        #expect(Self.totals(out).spent == 0 && Self.totals(out).income == 0)
+        #expect(out.incomes.first?.excluded == true && out.transactions.first?.excluded == true)
         #expect(out.incomes.first?.kind == "debt" && out.incomes.first?.debtLinked == id)
         // idempotent: running again changes nothing
         #expect(try out.applyingDebtLinks().plaintext == out.plaintext)
@@ -47,7 +48,32 @@ struct DebtsCrowdTests {
         let debt = try #require(out.debts.first)
         #expect(debt.isOwed && debt.principal == 200 && debt.balance == 0)          // lent 200; 230 back clamps at 0
         // native diverges since 2026-10-27: the €200 lent really left, so it counts (unbudgeted); the money back stays excluded
-        #expect(out.transactions.first?.excluded != true && out.transactions.first?.debtLinked == id && out.incomes.allSatisfy { $0.excluded != true })   // D-founder-26: money back is money in
+        // D-founder-35: the €200 lent and the first €150 back are Moved; the €80 goes past what was lent, so it counts as money in
+        #expect(out.transactions.first?.excluded == true && out.transactions.first?.debtLinked == id)
+        #expect(out.incomes.first { $0.id == "i1" }?.excluded == true && out.incomes.first { $0.id == "i2" }?.excluded != true)
+    }
+
+    @Test("D-founder-35 (an early tester): borrowed at the end of one month, paid back the next — neither month counts it")
+    func shortLoan() throws {
+        let d = try Self.db(tx: #"{"id":"o1","date":"2026-12-02","merchant":"Priya Mody","amount":1300,"category":"debt_repayments"}"#,
+                            inc: #"{"id":"i1","date":"2026-11-28","amount":1300,"label":"Priya Mody"}"#)
+        let (made, id) = try d.addingDebt(label: "Priya", amount: 0, owed: false)
+        let out = try made.linkingSenders([Corrections.key("Priya Mody")], to: id).db
+        #expect(out.debts.first?.balance == 0 && out.debts.first?.principal == 1300)
+        #expect(out.incomes.first?.excluded == true && out.transactions.first?.excluded == true)
+        let dec = CycleBounds.offset(0, cycleDay: 1, today: CalendarDay(year: 2026, month: 12, day: 15))
+        let l = Ledger.of(profile: out.profile!, transactions: out.transactions, income: out.incomes, bounds: dec,
+                          previous: CycleBounds.offset(1, cycleDay: 1, today: CalendarDay(year: 2026, month: 12, day: 15)), categoryKeys: out.categoryKeys)
+        #expect(l.loanOut == 1300 && l.movedOut == 0 && l.bills == 0)
+        #expect(try out.applyingDebtLinks().plaintext == out.plaintext)
+    }
+
+    @Test("a loan whose money never came through (car loan, opening balance): repayments stay money out")
+    func carLoan() throws {
+        let d = try Self.db(tx: #"{"id":"o1","date":"2026-10-05","merchant":"Santander Consumer","amount":250,"category":"debt_repayments"}"#)
+        let (made, id) = try d.addingDebt(label: "Car", amount: 9000, owed: false)
+        let out = try made.linkingSenders([Corrections.key("Santander Consumer")], to: id).db
+        #expect(out.debts.first?.balance == 8750 && out.transactions.first?.excluded != true && Self.totals(out).spent == 250)
     }
 
     @Test("linking takes back money first filed as 'paid back'; a linked sender is a debt at the next import")

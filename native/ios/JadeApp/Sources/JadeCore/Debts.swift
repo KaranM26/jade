@@ -158,27 +158,62 @@ extension JadeDB {
             // In DATE order, both sides together. The web does all money out, then all money in,
             // so linking a history replays a repayment before the loan it repays: the balance is
             // clamped at 0, the repayment is lost, and the debt reads too high for good.
+            // D-founder-35: money that passed through the account on a loan is neither in nor out, both ways.
+            // `through[debt]` = what came in on the loan (or went out, when the user lent) and is not yet paid back;
+            // a payback up to that amount is Moved; one beyond it (a car loan, an opening balance) stays money out/in.
+            // Already-linked rows are replayed only to keep that tally right; their in/out/moved state is left as it is,
+            // so a repayment the user marked Moved by hand stays so.
             var steps: [(date: String, out: Bool, i: Int)] = []
-            for i in tx.indices where tx[i]["debt_linked"] == nil && (tx[i]["amount"] as? Double ?? 0) > 0 {
-                steps.append((tx[i]["date"] as? String ?? "", true, i))
+            for i in tx.indices {
+                let amt: Double = tx[i]["amount"] as? Double ?? 0
+                let linked: Bool = tx[i]["debt_linked"] != nil
+                let key: String = Corrections.key(tx[i]["merchant"] as? String)
+                if amt > 0 && (linked || links[key] != nil) { steps.append((tx[i]["date"] as? String ?? "", true, i)) }
             }
-            for i in inc.indices where inc[i]["debt_linked"] == nil { steps.append((inc[i]["date"] as? String ?? "", false, i)) }
+            for i in inc.indices {
+                let linked: Bool = inc[i]["debt_linked"] != nil
+                let key: String = Corrections.key(inc[i]["label"] as? String)
+                if linked || links[key] != nil { steps.append((inc[i]["date"] as? String ?? "", false, i)) }
+            }
             steps.sort { $0.date != $1.date ? $0.date < $1.date : ($0.out == $1.out ? $0.i < $1.i : !$0.out) }   // same day: money in first
+            let byID: [String: Debt] = Dictionary(self.debts.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+            var through: [String: Double] = [:]
+            /// Does this row put loan money through the account (true) or pay it back (false)?
+            func settle(_ d: Debt, amt: Double, opens: Bool) -> Bool {
+                if opens { through[d.id, default: 0] += amt; return true }
+                let have = through[d.id] ?? 0
+                guard amt <= have + 0.005 else { return false }
+                through[d.id] = max(0, have - amt); return true
+            }
+            func replay(_ d: Debt, amt: Double, opens: Bool, moved: Bool) {
+                if opens { if moved { through[d.id, default: 0] += amt } }
+                else if moved { through[d.id] = max(0, (through[d.id] ?? 0) - amt) }
+            }
             for s in steps {
                 if s.out {
+                    let amt = abs(tx[s.i]["amount"] as? Double ?? 0)
+                    if let id = tx[s.i]["debt_linked"] as? String {
+                        if let d = byID[id] { replay(d, amt: amt, opens: d.isOwed, moved: tx[s.i]["excluded"] as? Bool == true) }
+                        continue
+                    }
                     guard let d = links[Corrections.key(tx[s.i]["merchant"] as? String)] else { continue }
                     // money out to them: owed → lent more; owe → a repayment, only while link_repay
                     if !d.isOwed && d.linkRepay == false { continue }
-                    let amt = abs(tx[s.i]["amount"] as? Double ?? 0)
                     move(d.id, amt, grows: d.isOwed)
                     tx[s.i]["debt_linked"] = d.id
-                    // D-founder-26: a repayment is always money out; the old "budgeted, so skip it" rule is gone
+                    tx[s.i]["excluded"] = settle(d, amt: amt, opens: d.isOwed)
                     consumed += 1
                 } else {
+                    let amt = abs(inc[s.i]["amount"] as? Double ?? 0)
+                    if let id = inc[s.i]["debt_linked"] as? String {
+                        if let d = byID[id] { replay(d, amt: amt, opens: !d.isOwed, moved: inc[s.i]["excluded"] as? Bool == true) }
+                        continue
+                    }
                     guard let d = links[Corrections.key(inc[s.i]["label"] as? String)] else { continue }
                     // money in from them: owe → borrowed more; owed → they paid back
-                    move(d.id, abs(inc[s.i]["amount"] as? Double ?? 0), grows: !d.isOwed)
+                    move(d.id, amt, grows: !d.isOwed)
                     inc[s.i]["debt_linked"] = d.id; inc[s.i]["kind"] = CreditKind.debt.rawValue; consumed += 1
+                    inc[s.i]["excluded"] = settle(d, amt: amt, opens: !d.isOwed)
                 }
             }
             o["debts"] = debts; o["transactions"] = tx; o["incomes"] = inc
