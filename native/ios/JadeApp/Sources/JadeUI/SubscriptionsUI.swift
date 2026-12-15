@@ -8,9 +8,10 @@ struct SubscriptionsScreen: View {
     @State private var subs: [Subscriptions.Sub] = []
     @State private var pct = 0
     @State private var currency = "€"
-    /// Merchants taken off the list, by key → a name to show. The web has no way back from ✕;
-    /// here each one can be put back.
-    @State private var hidden: [(key: String, label: String)] = []
+    /// The one just taken off the list, offered back for a few seconds, then gone for good
+    /// (Karan 2026-12-15: a standing "Put back" list asked the same question forever).
+    @State private var justHidden: (key: String, label: String)?
+    @State private var undoTask: Task<Void, Never>?
 
     private var total: Double { subs.filter(\.active).reduce(0) { $0 + $1.monthly } }
     private func whole(_ v: Double) -> String { currency + Money.num(v, 0) }
@@ -27,19 +28,17 @@ struct SubscriptionsScreen: View {
                     }
                     ForEach(subs) { s in
                         row(s).swipeActions {
-                            Button("Not a subscription", role: .destructive) { _ = write { try $0.settingSubOverride(s.key, "excluded") }; load() }
+                            Button("Not a subscription", role: .destructive) { hide(s) }
                         }
                     }
                 }
-                if !hidden.isEmpty {
-                    Section("Not subscriptions") {
-                        ForEach(hidden, id: \.key) { h in
-                            HStack {
-                                Text(h.label).font(.jade(size: 15)).foregroundStyle(Jade.ink2)
-                                Spacer()
-                                Button("Put back") { _ = write { try $0.settingSubOverride(h.key, nil) }; load() }
-                                    .font(.jade(size: 14, weight: .semibold))
-                            }
+                if let h = justHidden {
+                    Section {
+                        HStack {
+                            Text("\(h.label) taken off the list").font(.jade(size: 15)).foregroundStyle(Jade.ink2)
+                            Spacer()
+                            Button("Undo") { undoTask?.cancel(); justHidden = nil; _ = write { try $0.settingSubOverride(h.key, nil) }; load() }
+                                .font(.jade(size: 14, weight: .semibold))
                         }
                     }
                 }
@@ -53,6 +52,14 @@ struct SubscriptionsScreen: View {
         .tint(Jade.accent)
         .navigationTitle("Subscriptions")
         .task(id: revision) { load() }
+    }
+
+    private func hide(_ s: Subscriptions.Sub) {
+        guard write({ try $0.settingSubOverride(s.key, "excluded") }) else { return }
+        load()
+        withAnimation { justHidden = (s.key, s.label) }
+        undoTask?.cancel()
+        undoTask = Task { try? await Task.sleep(for: .seconds(6)); if !Task.isCancelled { withAnimation { justHidden = nil } } }
     }
 
     var hero: some View {
@@ -108,9 +115,6 @@ struct SubscriptionsScreen: View {
         guard let db = (try? DeviceStore.load()) ?? nil else { return }
         currency = AskContext.currencySymbol(db.profile?.currency)
         subs = Subscriptions.detect(db, today: .today())
-        // a readable name for each excluded key: the latest merchant spelling that maps to it
-        let names = Dictionary(db.transactions.map { (Subscriptions.key($0.merchant), $0.merchant) }, uniquingKeysWith: { _, b in b })
-        hidden = db.subscriptionOverrides.filter { $0.value == "excluded" }.keys.sorted().map { ($0, names[$0] ?? $0) }
         if let p = db.profile { pct = Subscriptions.pctOfBudget(total, budget: Budget(profile: p)) }
     }
 }
