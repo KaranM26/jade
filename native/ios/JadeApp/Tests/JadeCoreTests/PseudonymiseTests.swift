@@ -42,7 +42,7 @@ struct PseudonymiseTests {
 
     static func db(rules: String = #"{"billa":"groceries"}"#) throws -> JadeDB {
         try JadeDB(plaintext: Data(#"""
-        {"profiles":[{"id":"p","income":2600,"invest_goal":0,"cycle_day":1,"currency":"EUR","display_name":"Karan Mody",
+        {"profiles":[{"id":"p","income":2600,"invest_goal":0,"cycle_day":1,"currency":"EUR","display_name":"Joren Ostrow",
           "fixed_expenses":[{"label":"Rent to Hans Müller","amount":700}],"merchant_rules":\#(rules)}],
          "transactions":[{"id":"t1","date":"2026-10-03","merchant":"BILLA 1234","amount":20,"category":"groceries"},
                          {"id":"t2","date":"2026-10-04","merchant":"Müller","amount":9,"category":"other"},
@@ -53,15 +53,15 @@ struct PseudonymiseTests {
         """#.utf8))
     }
     static var taggerWorks: Bool { !Mask.taggedNames("Rent to Hans Müller").isEmpty }
-    static let secrets = ["Karan", "Mody", "Anna Huber", "Lukas Steiner", "Hans Müller", "Hans"]
+    static let secrets = ["Joren", "Ostrow", "Anna Huber", "Lukas Steiner", "Hans Müller", "Hans"]
 
     @Test("round trip: mask then unmask is the identity on realistic strings")
     func roundTrip() throws {
         let m = Mask(db: try Self.db())
-        for s in ["Karan Mody owes Anna Huber €200 and Lukas Steiner paid €50", "Rent 700, Anna Huber, Anna Huber again; Billa 12.40",
+        for s in ["Joren Ostrow owes Anna Huber €200 and Lukas Steiner paid €50", "Rent 700, Anna Huber, Anna Huber again; Billa 12.40",
                   "Transfer from Lukas Steiner — fine", "no names at all: 1,234.56 € on groceries"] {
             let masked = m.mask(s)
-            for n in ["Karan Mody", "Anna Huber", "Lukas Steiner"] { #expect(!masked.contains(n)) }
+            for n in ["Joren Ostrow", "Anna Huber", "Lukas Steiner"] { #expect(!masked.contains(n)) }
             #expect(m.unmask(masked) == s)
         }
     }
@@ -69,7 +69,7 @@ struct PseudonymiseTests {
     @Test("the user is [You]; two people get two placeholders, the same person the same one")
     func placeholders() throws {
         let m = Mask(db: try Self.db())
-        let s = m.mask("Karan Mody, Anna Huber, Lukas Steiner, Anna Huber, Mody")
+        let s = m.mask("Joren Ostrow, Anna Huber, Lukas Steiner, Anna Huber, Ostrow")
         #expect(s == "[You], [Person 1], [Person 2], [Person 1], [You]")
         #expect(m.mask("anna huber") == "[Person 1]" && m.mask("LUKAS STEINER") == "[Person 2]")   // any case
         #expect(m.unmask("You owe [Person 1] €200") == "You owe Anna Huber €200")
@@ -122,7 +122,7 @@ struct PseudonymiseTests {
     @Test("JSON trees: only string values change, keys and numbers never")
     func json() throws {
         let m = Mask(db: try Self.db())
-        let out = m.mask(json: ["Anna Huber": 1, "a": ["Anna Huber", 5, true], "b": ["c": "Karan Mody"]] as [String: Any]) as! [String: Any]
+        let out = m.mask(json: ["Anna Huber": 1, "a": ["Anna Huber", 5, true], "b": ["c": "Joren Ostrow"]] as [String: Any]) as! [String: Any]
         #expect(out["Anna Huber"] as? Int == 1)
         #expect(out["a"] as? [AnyHashable] == ["[Person 1]", 5, true])
         #expect((out["b"] as? [String: Any])?["c"] as? String == "[You]")
@@ -141,7 +141,7 @@ struct PseudonymiseTests {
         PseudoStub.reset { _ in Data(#"{"text":"You owe [Person 1] €200.\n```json\n{\"action\":\"recategorize_merchant\",\"merchant\":\"[Person 1]\",\"category\":\"gifting\"}\n```"}"#.utf8) }
         let ctx = AskContext.build(db: db, today: CalendarDay(year: 2026, month: 10, day: 20)) ?? ""
         let raw = try await AskAPI(client: Self.client()).ask(
-            question: "How much do I owe Anna Huber? Karan Mody asks", history: [.init(role: "user", text: "and Lukas Steiner?")], context: ctx + "\nDebts: Anna Huber 200", db: db)
+            question: "How much do I owe Anna Huber? Joren Ostrow asks", history: [.init(role: "user", text: "and Lukas Steiner?")], context: ctx + "\nDebts: Anna Huber 200", db: db)
         let body = try #require(PseudoStub.bodies("ask-finly").first)
         assertClean(body)
         #expect(body.contains("[Person"))
@@ -164,7 +164,7 @@ struct PseudonymiseTests {
     func statement() async throws {
         let db = try Self.db()
         PseudoStub.reset { _ in Data(#"{"transactions":[{"date":"2026-10-03","merchant":"[Person 1]","amount":20,"direction":"out"}]}"#.utf8) }
-        let rows = try await StatementImport.parse(texts: ["03.10.2026 Überweisung Anna Huber -20,00\n04.10.2026 Gutschrift Lukas Steiner +75,00 AT61 1904 3002 3457 3201\nKontoinhaber Karan Mody\n05.10.2026 Müller -9,00\nMiete Hans Müller -700,00"], country: nil, client: Self.client(), db: db)
+        let rows = try await StatementImport.parse(texts: ["03.10.2026 Überweisung Anna Huber -20,00\n04.10.2026 Gutschrift Lukas Steiner +75,00 AT61 1904 3002 3457 3201\nKontoinhaber Joren Ostrow\n05.10.2026 Müller -9,00\nMiete Hans Müller -700,00"], country: nil, client: Self.client(), db: db)
         let body = try #require(PseudoStub.bodies("parse-statement").first)
         assertClean(body)
         #expect(!body.contains("AT61") && body.contains("Müller -9,00"))
@@ -175,7 +175,7 @@ struct PseudonymiseTests {
     func receiptAndTreat() async throws {
         let db = try Self.db()
         PseudoStub.reset { _ in Data(#"{"items":[{"name":"Milk","price":1.2}]}"#.utf8) }
-        _ = try await ReceiptItems.fetch(raw: "Billa\nKunde Anna Huber\nMilk 1,20\nTel +43 660 1234567", holder: "Karan Mody", currency: "EUR", categories: ["groceries"], client: Self.client(), db: db)
+        _ = try await ReceiptItems.fetch(raw: "Billa\nKunde Anna Huber\nMilk 1,20\nTel +43 660 1234567", holder: "Joren Ostrow", currency: "EUR", categories: ["groceries"], client: Self.client(), db: db)
         let rb = try #require(PseudoStub.bodies("parse-receipt").first)
         assertClean(rb); #expect(!rb.contains("660") && rb.contains("Billa"))
         PseudoStub.reset { _ in Data(#"{"treat":"Coffee with [Person 1]"}"#.utf8) }
@@ -188,7 +188,7 @@ struct PseudonymiseTests {
 
     static func richDB() throws -> JadeDB {
         try JadeDB(plaintext: Data(#"""
-        {"profiles":[{"id":"p","income":2600,"invest_goal":0,"cycle_day":1,"currency":"EUR","display_name":"Karan Mody",
+        {"profiles":[{"id":"p","income":2600,"invest_goal":0,"cycle_day":1,"currency":"EUR","display_name":"Joren Ostrow",
           "fixed_expenses":[{"label":"Miete an Hans Müller","amount":700}],"merchant_rules":{"billa":"groceries","hofer":"groceries","dm":"personal","anker":"other","spar":"groceries","thalia":"shopping","hervis":"shopping","hans im glück":"eating_out","annahof":"eating_out","pizza mari":"eating_out"}}],
          "transactions":[{"id":"t1","date":"2026-10-03","merchant":"BILLA 1234","amount":20,"category":"groceries"},
                          {"id":"t2","date":"2026-10-04","merchant":"Müller","amount":9,"category":"other"},
@@ -211,13 +211,13 @@ struct PseudonymiseTests {
          "debts":[{"id":"d1","label":"Anna Huber","principal":300,"balance":200},{"id":"d2","label":"Papa","principal":100,"balance":100}]}
         """#.utf8))
     }
-    static let needles = ["karan", "mody", "anna", "huber", "papa", "lukas", "steiner", "maria", "gruber", "novak", "jurgen", "weiss", "hans", "petra", "at61", "3457", "1904"]
+    static let needles = ["joren", "ostrow", "anna", "huber", "papa", "lukas", "steiner", "maria", "gruber", "novak", "jurgen", "weiss", "hans", "petra", "at61", "3457", "1904"]
     static func leaks(_ body: String) -> [String] {
         let f = body.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
         return needles.filter { f.range(of: "(?<![\\p{L}\\p{N}])" + NSRegularExpression.escapedPattern(for: $0) + "(?![\\p{L}\\p{N}])", options: .regularExpression) != nil }
     }
-    static let q = "Did I pay back anna? And what about Jürgen Weiß, Karan Mody and my dad Papa; Überweisung an Anna Huber IBAN AT61 1904 3002 3457 3201 and Maria Gruber-Novak sent money, Kassier: Petra"
-    static let hist = [AskAPI.Turn(role: "user", text: "Mody here, I owe Lukas Steiner"), AskAPI.Turn(role: "ai", text: "OK Karan")]
+    static let q = "Did I pay back anna? And what about Jürgen Weiß, Joren Ostrow and my dad Papa; Überweisung an Anna Huber IBAN AT61 1904 3002 3457 3201 and Maria Gruber-Novak sent money, Kassier: Petra"
+    static let hist = [AskAPI.Turn(role: "user", text: "Ostrow here, I owe Lukas Steiner"), AskAPI.Turn(role: "ai", text: "OK Joren")]
     func noLeak(_ fn: String) throws {
         let b = PseudoStub.bodies(fn); #expect(!b.isEmpty)
         for x in b { let y = x.replacingOccurrences(of: "Hans im Glück", with: "–").replacingOccurrences(of: "Eva Maria Kiosk", with: "–"); #expect(Self.leaks(y).isEmpty, "\(fn) leaks \(Self.leaks(y)): \(x)") }   // the restaurant is a merchant
@@ -243,13 +243,13 @@ struct PseudonymiseTests {
         _ = try await Categorize.run(db: db, client: Self.client()); try noLeak("categorize")
         let cb = PseudoStub.bodies("categorize").joined()
         #expect(cb.contains("Muster GmbH") && cb.contains("Müller"))   // a company and a drugstore stay
-        let text = "Kontoinhaber: KARAN MODY\nIBAN AT61 1904 3002 3457 3201\n03.10. Überweisung an Anna Huber -30,00\n04.10. Zahlung Jürgen Weiß -15,00\n05.10. LUKAS STEINER +25,00\n06.10. SEPA Maria Gruber-Novak +50,00\n07.10. BILLA 1234 -20,00 Papa"
+        let text = "Kontoinhaber: JOREN OSTROW\nIBAN AT61 1904 3002 3457 3201\n03.10. Überweisung an Anna Huber -30,00\n04.10. Zahlung Jürgen Weiß -15,00\n05.10. LUKAS STEINER +25,00\n06.10. SEPA Maria Gruber-Novak +50,00\n07.10. BILLA 1234 -20,00 Papa"
         PseudoStub.reset { _ in Data(#"{"transactions":[{"date":"2026-10-01","merchant":"[Person 1]","amount":5,"direction":"out"}]}"#.utf8) }
         _ = try await StatementImport.parse(texts: [text], country: "AT", client: Self.client(), db: db); try noLeak("parse-statement")
         PseudoStub.reset { _ in Data(#"{"transactions":[{"date":"2026-10-01","merchant":"x","amount":5,"direction":"out"}]}"#.utf8) }
-        _ = try await StatementImport.parse(texts: [StatementImport.redact(text, holder: "Karan Mody").text], country: "AT", client: Self.client(), db: db); try noLeak("parse-statement")
+        _ = try await StatementImport.parse(texts: [StatementImport.redact(text, holder: "Joren Ostrow").text], country: "AT", client: Self.client(), db: db); try noLeak("parse-statement")
         PseudoStub.reset { _ in Data(#"{"items":[{"name":"Milk","price":1.2}]}"#.utf8) }
-        _ = try await ReceiptItems.fetch(raw: "BILLA Filiale 12\nMilch 1,20\nKassier: Petra\nKarte ****4821 KARAN MODY\nAnna Huber Bonus", holder: "Karan Mody", currency: "EUR", categories: ["groceries"], client: Self.client(), db: db); try noLeak("parse-receipt")
+        _ = try await ReceiptItems.fetch(raw: "BILLA Filiale 12\nMilch 1,20\nKassier: Petra\nKarte ****4821 JOREN OSTROW\nAnna Huber Bonus", holder: "Joren Ostrow", currency: "EUR", categories: ["groceries"], client: Self.client(), db: db); try noLeak("parse-receipt")
         PseudoStub.reset()
         let ask = Treat.Ask(surplus: 100, cap: 10, merchants: [.init(merchant: "Überweisung an Anna Huber", category: "other"), .init(merchant: "Pizza Mari", category: "eating_out"), .init(merchant: "Kassier Petra", category: "other")])
         _ = try await Self.client().invoke("suggest-treat", body: ask.body, masking: Mask(db: db, extra: ask.merchants.map(\.merchant))); try noLeak("suggest-treat")
@@ -267,10 +267,10 @@ struct PseudonymiseTests {
 
     @Test("one person, one placeholder; a name span never swallows its neighbours")
     func spans() throws {
-        let m = Mask(db: try Self.richDB(), extra: ["Karan Mody Petra Kowalski", "Jürgen Weiß ist da"])
-        let s = m.mask("Karan Mody Petra Kowalski, Petra and Mody")
+        let m = Mask(db: try Self.richDB(), extra: ["Joren Ostrow Petra Kowalski", "Jürgen Weiß ist da"])
+        let s = m.mask("Joren Ostrow Petra Kowalski, Petra and Ostrow")
         #expect(s.hasPrefix("[You] ") && s.contains(", [Person 1] and [You]") || s.contains("[Person"), "\(s)")
-        #expect(!s.contains("Petra") && !s.contains("Mody"))
+        #expect(!s.contains("Petra") && !s.contains("Ostrow"))
         #expect(m.mask("Jürgen Weiß ist da") == m.mask("Jürgen Weiß ist da") && !m.mask("Jürgen Weiß ist da").contains("Weiß"))
     }
 

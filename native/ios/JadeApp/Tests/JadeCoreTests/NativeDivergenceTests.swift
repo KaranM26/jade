@@ -2,7 +2,7 @@ import Testing
 import Foundation
 @testable import JadeCore
 
-// Native deliberately diverges from the web since 2026-10-27 (Karan approved): category averages
+// Native deliberately diverges from the web since 2026-10-27 (Joren approved): category averages
 // over cycles with data, euro thresholds scaled to the currency, and a posted bill not counted
 // twice in the Plan, and cash withdrawals as their own category. The pay cycle starts on the day the salary lands, up to 5 days
 // early (Payday.swift, 2026-10-27). An extra salary or other large income can be counted in a cycle on request

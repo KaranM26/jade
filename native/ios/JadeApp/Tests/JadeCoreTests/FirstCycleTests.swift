@@ -3,7 +3,7 @@ import Foundation
 @testable import JadeCore
 
 // The cycle the user joined in starts the day they joined, with its budget cut to the days it has
-// (Karan, 2026-10-29): joining on the 29th with a 1st-of-month cycle is 3 days, not a month's money over 3 days.
+// (Joren, 2026-10-29): joining on the 29th with a 1st-of-month cycle is 3 days, not a month's money over 3 days.
 struct FirstCycleTests {
     let day = { (s: String) in CalendarDay(iso: s)! }
 

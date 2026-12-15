@@ -242,7 +242,7 @@ struct JadeStoreTests {
         }
     }
 
-    /// The real thing: Swift opens Karan's actual store. Prints only table and row counts —
+    /// The real thing: Swift opens Joren's actual store. Prints only table and row counts —
     /// never a merchant, an amount or a name. If this passes, gate row 8 is closed and the
     /// native app can adopt an existing account from a backup file.
     @Test("Swift opens a real .finlybackup with the real device secret",

@@ -109,11 +109,11 @@ struct OnboardingTests {
     @Test("finish writes the profile in the web's field names; an unlabelled amount stays, a blank row goes")
     func finish() throws {
         var d = Onboarding.Draft()
-        d.name = "  Karan "; d.country = "DE"; d.tier = "max"; d.goals = ["debt", "saving"]; d.income = 2600; d.cycleDay = 25
+        d.name = "  Joren "; d.country = "DE"; d.tier = "max"; d.goals = ["debt", "saving"]; d.income = 2600; d.cycleDay = 25
         d.stability = "steady"; d.fixed = [FixedExpense(label: " Rent ", amount: 780), FixedExpense(label: "  ", amount: 9), FixedExpense(label: " ", amount: 0)]
         let db = try Onboarding.finish(d, into: JadeDB.empty())
         let row = try #require((try JSONSerialization.jsonObject(with: db.plaintext) as? [String: Any])?["profiles"] as? [[String: Any]]).first!
-        #expect(row["display_name"] as? String == "Karan")
+        #expect(row["display_name"] as? String == "Joren")
         #expect(row["country"] as? String == "DE" && row["currency"] as? String == "EUR" && row["locale"] as? String == "de-DE")
         #expect(row["income"] as? Double == 2600 && row["cycle_day"] as? Int == 25)
         #expect(row["invest_goal"] as? Double == 0 && row["goal"] as? String == "saving")

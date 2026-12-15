@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flow 10 · Identity: theme, language, settings — Jade</title>
+<style>
+/* journey skill — self-contained document styles. No external deps.
+   Inline this whole file into a style element in every generated page.
+   Never write an angle-bracket tag name in a comment here: the string that
+   closes a style element would terminate the stylesheet and break the page. */
+
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --r:10px; --r-sm:6px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}}
+:root[data-theme="dark"]{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}
+:root[data-theme="light"]{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 80px}
+
+/* ── header ── */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-bottom:26px}
+.top-in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.crumb{font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.top nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.top nav a{font:600 12.5px/1 var(--sans);color:var(--ink-2);text-decoration:none;
+  padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
+.top nav a:hover{border-color:var(--accent);color:var(--accent)}
+.top nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.top nav a[aria-current]{color:#0E1512}}
+:root[data-theme="dark"] .top nav a[aria-current]{color:#0E1512}
+
+h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:26px 0 6px;font-weight:680}
+h2{font-size:19px;letter-spacing:-.01em;margin:38px 0 12px;font-weight:660;
+  padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:14.5px;margin:22px 0 8px;font-weight:640}
+.lede{color:var(--ink-2);font-size:16px;max-width:70ch;margin:0 0 4px}
+.meta{color:var(--ink-3);font-size:12.5px;font-family:var(--mono);margin:8px 0 0}
+p{max-width:78ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:var(--surface-2);
+  border:1px solid var(--line-2);border-radius:var(--r-sm);padding:1px 5px}
+
+/* ── cards ── */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:16px 17px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 7px;display:flex;align-items:baseline;gap:8px}
+.card .n{font:700 11px/1 var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:99px;padding:4px 7px;letter-spacing:.04em}
+.card p{margin:0;font-size:14px;color:var(--ink-2)}
+.card p+p{margin-top:9px}
+.quote{border-left:3px solid var(--accent);padding:2px 0 2px 13px;margin:10px 0 0;
+  font-size:15px;color:var(--ink);font-style:italic}
+
+/* ── badges ── */
+.b{display:inline-block;font:600 10.5px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;
+  padding:4px 7px;border-radius:5px;white-space:nowrap;vertical-align:middle}
+.b-built{background:var(--built-bg);color:var(--built)}
+.b-partial{background:var(--partial-bg);color:var(--partial)}
+.b-missing{background:var(--missing-bg);color:var(--missing)}
+.b-drift{background:var(--drift-bg);color:var(--drift)}
+.b-neutral{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.assumption{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--ink);
+  border-radius:var(--r-sm);padding:2px 6px;font-size:13px}
+
+/* ── callouts ── */
+.callout{border-radius:var(--r);padding:13px 15px;margin:16px 0;font-size:14px;border:1px solid}
+.callout p{margin:0;max-width:none}.callout p+p{margin-top:8px}
+.callout .ct{font-weight:660;display:block;margin-bottom:4px}
+.c-warn{background:var(--warn-bg);border-color:var(--warn-line)}
+.c-note{background:var(--note-bg);border-color:var(--note-line)}
+
+/* ── tables ── */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
+th{background:var(--surface-2);font:640 11.5px/1.3 var(--sans);letter-spacing:.03em;
+  text-transform:uppercase;color:var(--ink-3);white-space:nowrap;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface-2)}
+td.num{font-family:var(--mono);color:var(--ink-3);white-space:nowrap}
+
+/* ── journey map: sticky row labels, stages scroll ── */
+.map{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.map-in{display:grid;min-width:max-content}
+.map-in>div{border-bottom:1px solid var(--line-2);padding:11px 13px;font-size:13px;
+  min-width:220px;background:var(--surface)}
+.map-in>.rl{position:sticky;left:0;z-index:2;min-width:132px;width:132px;
+  background:var(--surface-2);border-right:1px solid var(--line);
+  font:640 11px/1.3 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.map-in>.st{background:var(--surface-2);border-bottom:1px solid var(--line);padding:13px}
+.st .sn{font:700 10.5px/1 var(--mono);color:var(--ink-3);display:block;margin-bottom:5px}
+.st .sl{font-weight:660;font-size:14px;display:block;line-height:1.3}
+.st.mot{background:var(--accent-soft);box-shadow:inset 0 -2px 0 var(--accent)}
+.st.mot .sl{color:var(--accent)}
+.map-in>.feels{color:var(--ink-2);font-style:italic}
+.map-in>.fail{color:var(--missing)}
+.map-in>.opp{color:var(--accent)}
+
+/* ── blueprint: bands + the three lines ── */
+.bp{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.bp-in{display:grid;min-width:max-content}
+.bp-in>div{padding:11px 13px;font-size:13px;min-width:210px;border-bottom:1px solid var(--line-2)}
+.bp-in>.bl{position:sticky;left:0;z-index:2;min-width:124px;width:124px;background:var(--surface-2);
+  border-right:1px solid var(--line);font:640 11px/1.3 var(--sans);letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-3)}
+.bp-in>.hd{background:var(--surface-2);border-bottom:1px solid var(--line);font-weight:660;font-size:13.5px}
+.bp-in>.sep{grid-column:1/-1;min-width:0;padding:5px 13px;background:var(--bg);
+  border-top:1px dashed var(--accent);border-bottom:1px dashed var(--accent);
+  font:600 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  position:sticky;left:0}
+.bp-in>.evi{background:var(--surface-2)}
+.bp-in>.fail{color:var(--missing)}
+.bp-in>.edge{color:var(--ink-3);font-size:12.5px}
+
+/* ── flow diagram (pure CSS boxes + SVG connectors) ── */
+.flow{margin:18px 0;overflow-x:auto;padding:4px}
+.flow svg{display:block;min-width:min-content;max-width:100%;height:auto}
+.flow .nd{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.flow .nd-acc{fill:var(--accent-soft);stroke:var(--accent)}
+.flow .nd-bad{fill:var(--missing-bg);stroke:var(--missing)}
+.flow text{font:13px var(--sans);fill:var(--ink)}
+.flow text.sm{font-size:11px;fill:var(--ink-3);font-family:var(--mono)}
+.flow .ln{stroke:var(--ink-3);stroke-width:1.4;fill:none}
+.flow .ln-bad{stroke:var(--missing);stroke-dasharray:4 3}
+.flow .ar{fill:var(--ink-3)}
+
+/* ── ranked list ── */
+.rank{list-style:none;counter-reset:r;padding:0;margin:14px 0}
+.rank li{counter-increment:r;position:relative;padding:12px 14px 12px 46px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px}
+.rank li::before{content:counter(r);position:absolute;left:13px;top:12px;width:22px;height:22px;
+  border-radius:50%;background:var(--accent);color:#fff;font:700 12px/22px var(--mono);text-align:center}
+@media (prefers-color-scheme:dark){.rank li::before{color:#0E1512}}
+:root[data-theme="dark"] .rank li::before{color:#0E1512}
+.rank .rt{font-weight:640;display:block;margin-bottom:3px}
+.rank .rw{color:var(--ink-2);font-size:13.5px}
+
+/* ── checklist ── */
+.chk{list-style:none;padding:0;margin:14px 0}
+.chk li{padding:9px 0 9px 28px;border-bottom:1px solid var(--line-2);position:relative;font-size:14px}
+.chk li::before{content:"";position:absolute;left:2px;top:12px;width:13px;height:13px;
+  border:1.5px solid var(--ink-3);border-radius:3px}
+
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
+  color:var(--ink-3);font-size:12.5px;font-family:var(--mono)}
+
+@media (max-width:640px){
+  h1{font-size:24px}.wrap{padding:0 14px 60px}.top-in{padding:10px 14px}
+}
+@media print{
+  .top{position:static;backdrop-filter:none}.map,.bp,.tw,.flow{overflow:visible}
+  body{background:#fff}.card{break-inside:avoid}
+}
+
+</style>
+</head><body>
+<header class="top"><div class="top-in">
+  <span class="crumb">Jade &middot; stay in control this cycle</span>
+  <nav>
+    <a href="../index.html">Overview</a>
+    <a href="../01-frame.html">1 · Frame</a>
+    <a href="../02-journey-map.html">2 · Map</a>
+    <a href="../../../research/mobbin-patterns.html">Patterns</a>
+    <a href="../03-blueprint.html">3 · Blueprint</a>
+    <a href="../04-build-plan.html">4 · Build plan</a>
+    <a href="index.html">Flows</a>
+  </nav>
+</div></header>
+<div class="wrap">
+<h1>Flow 10 · Identity — theme, language, settings</h1>
+<p class="lede">The most under-sold thing in the product. Of twelve finance apps in the research, <strong>one</strong> offered any theme choice beyond dark mode; every strong appearance UI found came from a productivity app. Jade already ships palettes, a full dark mode and EN/DE at parity — and buries all three. The work here is not building, it is grouping and showing.</p>
+<p class="meta">Journey J12 · gap G12 · Pass 5 · code: <code>SETTINGS_PAGES</code>, <code>THEME_KEY</code>, <code>PALETTE_KEY</code>, <code>LANG_KEY</code></p>
+<div class="callout c-warn"><span class="ct">Superseded in part: Flow 15 (2026-12-14)</span><p>The money model was changed by Karan on 2026-12-14 (D-founder-24). Settings → Budget becomes My month + My plan, and the “include fixed costs in charts” switch goes (Flow 15 §8). Where this page differs, <a href="15-money-model.html">Flow 15 · The money model</a> wins.</p></div>
+
+
+<h2>1 · The job</h2>
+<div class="grid">
+  <div class="card"><h3>Who</h3><p>Someone who has decided to keep the app and is now making it theirs. A small moment, and a disproportionately sticky one.</p></div>
+  <div class="card"><h3>Needs to know</h3><p class="quote">“Can I make this feel like mine? Can I read it in my own language? Will it look right at night?”</p></div>
+  <div class="card"><h3>Done</h3><p>They chose something, and the app looks different because of it.</p></div>
+  <div class="card"><h3>Why it matters here</h3><p>This is a product opened at an anxious moment. <strong>How it feels is not decoration</strong> — and the category treats it as though it were.</p></div>
+</div>
+
+<h2>2 · Patterns borrowed</h2>
+<p>Every source below is a productivity app. That is the finding: money apps ship one look and expect you to accept it.</p>
+<div class="tw"><table>
+<thead><tr><th>Source</th><th>What they do</th><th>What Jade takes</th><th>What Jade refuses</th></tr></thead>
+<tbody>
+<tr><td><strong>Base</strong></td><td>One Display page grouping theme, appearance mode, app icon, language and local currency — identity in one place</td><td><strong>The grouping.</strong> Jade’s appearance, language and currency are on three different surfaces today.</td><td>App icon switching — nice, and not worth the native work yet.</td></tr>
+<tr><td><strong>Telegram</strong></td><td>Every row shows its current value on the right; state is readable without opening anything</td><td>Applied to the whole settings hub, not just this page. <code>SETTINGS_PAGES</code> already supports a function for <code>sub</code> — two rows use it, ten could.</td><td>—</td></tr>
+<tr><td><strong>Outlook, Craft</strong></td><td>Light / Dark / System as miniature device previews — you see the result before choosing</td><td><strong>Device-shaped previews instead of swatches.</strong> The single highest-value change here.</td><td>—</td></tr>
+<tr><td><strong>Opera</strong></td><td>Three levels of commitment on one screen: segmented mode → accent dots → wallpapers</td><td>Two of the three: mode, then palette. Jade has no wallpaper layer and doesn’t need one.</td><td>Wallpapers behind financial figures. Contrast is not negotiable on a screen whose job is a number.</td></tr>
+<tr><td><strong>Obsidian</strong></td><td>Full RGB / hex accent picker</td><td>Nothing.</td><td>Arbitrary accents. Jade’s palettes are designed against the elevation ramp and both themes; a free colour picker breaks contrast in cases nobody will test.</td></tr>
+<tr><td><strong>TextNow</strong></td><td>Plain grouped list, a “LOOK AND FEEL” section, zero invention</td><td>The reminder that boring and legible is a valid answer for the rest of Settings.</td><td>—</td></tr>
+</tbody></table></div>
+
+<h2>3 · The Identity page</h2>
+<p>Replaces the <code>appearance</code> row in <code>SETTINGS_PAGES</code> and absorbs language and currency from Profile. One page, four groups, values on the right.</p>
+
+<div class="tw"><table>
+<thead><tr><th>Group</th><th>Control</th><th>Current home</th></tr></thead>
+<tbody>
+<tr><td><strong>Mode</strong></td><td>Light / Dark / System as three device-shaped previews, live-rendered from the actual tokens — not screenshots</td><td>Appearance page, <code>THEME_KEY</code></td></tr>
+<tr><td><strong>Palette</strong></td><td>The existing palettes, each shown as a miniature Overview with the real hero and rail rather than a colour dot</td><td>Appearance page, <code>PALETTE_KEY</code></td></tr>
+<tr><td><strong>Language</strong></td><td>English / Deutsch / follow the device. Value on the right.</td><td>Follows device language; <code>LANG_KEY</code></td></tr>
+<tr><td><strong>Currency &amp; country</strong></td><td>Read-only summary with a link to Profile, since changing country changes the locale and the bank list too</td><td>Profile page</td></tr>
+</tbody></table></div>
+
+<p><strong>Previews render in the palette they represent</strong> — that is the whole trick and it is why swatches lose. A colour dot asks you to imagine; a miniature shows you.</p>
+
+<h3>Dark mode is a real one</h3>
+<p>The elevation ramp shifts weight onto the 1px contact layer in dark, because a wide soft shadow on a dark page reads as fog. That work is done and it is the reason Jade’s dark mode looks correct rather than inverted. The preview must show it, since it is the differentiator being sold. <em>Nocturne — the deeper dark overhaul — stays parked; nothing here depends on it.</em></p>
+
+<h2>4 · Language</h2>
+<p>EN and DE are at parity and every string runs through the <code>{app}</code> token, which is what made the rename a one-line change. Three rules keep it that way:</p>
+<ul class="chk">
+  <li>Every new string ships with its DE pair <strong>in the same commit</strong>. A missing German string is a visible bug, not a to-do.</li>
+  <li>Never concatenate a translated fragment with a number or a name — token substitution only. German word order will break concatenation and the failure looks like a typo.</li>
+  <li>Assume German runs 20–30% longer. Verdict lines, buttons and option chips must wrap by design.</li>
+</ul>
+<p>The AI answers in the user’s language too — <code>lang:LANG</code> is already passed to <code>ask-finly</code>. After the Pass 0 redeploy, <strong>check the German assistant introduces itself as Jade</strong>, since that string comes from the model, not the client.</p>
+
+<h2>5 · The rest of Settings</h2>
+<p>Ten pages exist and the structure is sound — a native hub with pages sliding in over it. One change, applied across all of them: <strong>every row shows its current value on the right</strong>. Today <code>plan</code> and <code>account</code> do this and the other eight don’t.</p>
+<div class="tw"><table>
+<thead><tr><th>Row</th><th>Should show</th></tr></thead>
+<tbody>
+<tr><td>Profile</td><td>Name · country</td></tr>
+<tr><td>Budget</td><td>Income · cycle day</td></tr>
+<tr><td><strong>Identity</strong> (was Appearance)</td><td>Palette name · mode · language</td></tr>
+<tr><td>Notifications</td><td>“On · 4 of 7” or “Off”</td></tr>
+<tr><td>Modules</td><td>How many are on</td></tr>
+<tr><td>Categories</td><td>How many custom ones</td></tr>
+<tr><td>Your plan</td><td>Tier name <span class="b b-built">already does</span></td></tr>
+<tr><td>Backup &amp; export</td><td>Date of the last export — <strong>the most useful value on this list</strong>, because a local-first app’s worst failure is an unbacked-up device</td></tr>
+<tr><td>Account &amp; privacy</td><td>Email <span class="b b-built">already does</span></td></tr>
+<tr><td>About &amp; legal</td><td>Version</td></tr>
+</tbody></table></div>
+
+<h2>6 · Copy</h2>
+<div class="tw"><table>
+<thead><tr><th>Key</th><th>English</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td><code>set.identity.title</code></td><td>“Look and language”</td><td>Plain, and it says what is inside. TextNow’s lesson.</td></tr>
+<tr><td><code>set.identity.sub</code></td><td>“{palette} · {mode} · {lang}”</td><td>The row value. Three facts, no prose.</td></tr>
+<tr><td><code>id.mode.system</code></td><td>“Follow the device”</td><td>Default.</td></tr>
+<tr><td><code>id.palette.hint</code></td><td>“Each palette is checked for contrast in both light and dark.”</td><td>True, and it is why there is no hex picker.</td></tr>
+<tr><td><code>set.backup.sub</code></td><td>“Last exported {date}” / “Never exported”</td><td>“Never” is a warning that reads as a fact.</td></tr>
+</tbody></table></div>
+
+<h2>7 · Code that changes</h2>
+<div class="tw"><table>
+<thead><tr><th>Where</th><th>Change</th><th>Kind</th></tr></thead>
+<tbody>
+<tr><td><code>SETTINGS_PAGES</code></td><td><code>appearance</code> → <code>identity</code>; every entry gains a real <code>sub</code> function</td><td>edit</td></tr>
+<tr><td>New <code>renderIdentityPage()</code></td><td>Four groups; previews rendered from live tokens</td><td>new</td></tr>
+<tr><td>New <code>themePreview(mode, palette)</code></td><td>A miniature Overview — hero, rail, one row — in the target theme. <strong>Real markup scoped to an override, not an image</strong>, so it can never drift from the app.</td><td>new</td></tr>
+<tr><td>Language selector</td><td>Explicit control over <code>LANG_KEY</code> instead of device-only</td><td>new</td></tr>
+<tr><td>Profile page</td><td>Currency and country stay here; Identity links to them rather than duplicating</td><td>edit</td></tr>
+<tr><td>i18n</td><td>~10 keys × 2</td><td>new</td></tr>
+</tbody></table></div>
+
+<h2>8 · Edge and failure</h2>
+<div class="tw"><table>
+<thead><tr><th>State</th><th>What shows</th></tr></thead>
+<tbody>
+<tr><td><em>System mode, device switches at dusk</em></td><td>The app follows without a reload. Verify on device — this is where a scoped preview override can leak into the real UI.</td></tr>
+<tr><td><em>Palette changed mid-session</em></td><td>Applies immediately, everywhere, including any open modal.</td></tr>
+<tr><td><em>Language changed</em></td><td>Re-render, don’t reload. A reload from Settings is a jarring answer to a small choice.</td></tr>
+<tr><td><em>Country changed</em></td><td>Currency and locale follow; existing transactions keep their stored amounts. Say that plainly — it is the kind of thing that looks like data loss.</td></tr>
+<tr><td><em>Never exported</em></td><td>The backup row says “Never”. On a local-first app that is genuinely important information.</td></tr>
+<tr><td><em>Demo</em></td><td>Everything here works in demo — it is the cheapest surface to show off and needs no data.</td></tr>
+</tbody></table></div>
+
+<h2>9 · Done when</h2>
+<ul class="chk">
+  <li>Theme, mode, language and currency are reachable from one page.</li>
+  <li>Mode and palette are chosen from device-shaped previews rendered in the theme they represent, not from swatches.</li>
+  <li>Choosing a palette in a preview leaves no styling behind in the rest of the app.</li>
+  <li>Every row in the settings hub shows its current value on the right.</li>
+  <li>The backup row says when the last export happened, or “Never”.</li>
+  <li>Language can be set explicitly and the app re-renders without reloading.</li>
+  <li>Switching the device to dark at dusk switches the app, with no restart.</li>
+  <li>In German, no settings row truncates and no preview label overflows.</li>
+  <li>After the Pass 0 redeploy, the assistant introduces itself as Jade in German too.</li>
+</ul>
+</div>
+<footer>product/journeys/stay-in-control-this-cycle/flows/10-identity.html &middot; /journey skill</footer>
+</body></html>

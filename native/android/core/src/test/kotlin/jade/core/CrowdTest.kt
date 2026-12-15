@@ -9,7 +9,7 @@ import java.time.Instant
 /** Ports DebtsCrowdTests' crowd cases, plus Android's stricter rule that a key the tagger reads a person in never leaves. */
 class CrowdTest {
     private val now = Instant.ofEpochSecond(2_000_000_000)
-    private fun db(tx: String, inc: String = "", profile: String = "") = JadeDB.of("""{"profiles":[{"id":"p","income":2600,"display_name":"Karan Mody"$profile}],"transactions":[$tx],"incomes":[$inc]}""".toByteArray())
+    private fun db(tx: String, inc: String = "", profile: String = "") = JadeDB.of("""{"profiles":[{"id":"p","income":2600,"display_name":"Joren Ostrow"$profile}],"transactions":[$tx],"incomes":[$inc]}""".toByteArray())
 
     @Test fun cache() {
         val d = db("""{"id":"a","date":"2026-10-01","merchant":"Fressnapf 123","amount":20,"category":"other"}""")
@@ -25,7 +25,7 @@ class CrowdTest {
 
     @Test fun contributable() {
         val d = db("""{"id":"r","date":"2026-10-12","merchant":"Lisa Berg","amount":-10,"category":"eating_out","kind":"repaid"}""", """{"id":"i","date":"2026-10-01","amount":2600,"label":"GEHALT FIRMA"}""", ""","credit_rules":{"tom weber":"debt"}""")
-        val items = listOf("billa" to "groceries", "ab" to "groceries", "zara" to "other", "my pets" to "pets", "lisa berg" to "eating_out", "gehalt firma" to "shopping", "tom weber" to "gifting", "karan mody" to "shopping", "billa" to "groceries")
+        val items = listOf("billa" to "groceries", "ab" to "groceries", "zara" to "other", "my pets" to "pets", "lisa berg" to "eating_out", "gehalt firma" to "shopping", "tom weber" to "gifting", "joren ostrow" to "shopping", "billa" to "groceries")
         assertEquals(listOf("billa"), d.contributable(items).map { it.first })
         assertTrue(d.settingSharesMerchants(false).contributable(items).isEmpty())
     }

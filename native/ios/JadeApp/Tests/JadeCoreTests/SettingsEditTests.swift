@@ -5,7 +5,7 @@ import Foundation
 struct SettingsEditTests {
     static func db() throws -> JadeDB {
         try JadeDB(plaintext: JSONSerialization.data(withJSONObject: [
-            "profiles": [["id": "p", "display_name": "Karan", "income": 2600, "invest_goal": 300, "cycle_day": 1,
+            "profiles": [["id": "p", "display_name": "Joren", "income": 2600, "invest_goal": 300, "cycle_day": 1,
                           "rent": 780, "gym": 35, "salary_timing": "month_end", "merchant_rules": ["billa": "groceries"]]]]))
     }
 
@@ -24,13 +24,13 @@ struct SettingsEditTests {
         #expect(out.profile?.fixedExpenses == [FixedExpense(label: "Rent", amount: 800), FixedExpense(label: "Gym", amount: 35), FixedExpense(label: "Fixed cost", amount: 99)])
         #expect(Budget(profile: out.profile!).fixed == 934)               // the list wins over the legacy fields now
         #expect(out.profile?.merchantRules == ["billa": "groceries"])     // untouched
-        #expect(row[0]["display_name"] as? String == "Karan")
+        #expect(row[0]["display_name"] as? String == "Joren")
     }
 
     @Test("profile: an empty name keeps the old one, the locale follows the country, 'prefer not to say' clears")
     func profile() throws {
-        let f = SettingsEdit.profileFields(name: "  ", currentName: "Karan", country: "DE", currency: "EUR", ageBand: nil, goals: ["saving"])
-        #expect(f["display_name"] == .string("Karan") && f["locale"] == .string("de-DE") && f["age_band"] == .null)
+        let f = SettingsEdit.profileFields(name: "  ", currentName: "Joren", country: "DE", currency: "EUR", ageBand: nil, goals: ["saving"])
+        #expect(f["display_name"] == .string("Joren") && f["locale"] == .string("de-DE") && f["age_band"] == .null)
         let out = try Self.db().settingProfileFields(f)
         #expect(out.profile?.country == "DE" && out.profile?.goal == "saving" && out.profile?.ageBand == nil)
         #expect(f["goals"] == .array([.string("saving")]) && out.profile?.goals == ["saving"])

@@ -109,7 +109,7 @@ struct BankSummaryTests {
     }
 }
 
-// Karan 2026-12-15 (Pilot tester's Revolut): each account in its own currency, totals converted, the user's names, several other savings.
+// 2026-12-15 (a tester's Revolut): each account in its own currency, totals converted, the user's names, several other savings.
 struct SavingsCurrencyTests {
     static let live: [String: Double] = ["EUR": 1, "CZK": 0.04, "RON": 0.2]
     static func db(profileCurrency: String = "EUR") throws -> JadeDB {

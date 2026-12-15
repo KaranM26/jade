@@ -62,7 +62,7 @@ public enum Credits {
     /// bank's words (salary words FIRST), then the user's own name, then whether the sender is a shop.
     ///
     /// D-founder-19 (2026-12-13): the own-name check used to come first and be certain, so a salary
-    /// whose payment text carried the holder's name ("GEHALT 11/2026 KARAN MODY") was filed as an
+    /// whose payment text carried the holder's name ("GEHALT 11/2026 JOREN OSTROW") was filed as an
     /// own transfer and never counted, unseen. Now salary words win, and a name match alone is a
     /// suggestion (`sure: false`): it stays undecided and the import review asks.
     public static func guess(name: String, amount: Double, date: String, db: JadeDB, holder: String? = nil) -> Guess {

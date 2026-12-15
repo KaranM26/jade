@@ -13,7 +13,7 @@
 - `product/research/competitors-2026-10.md` still carries wrong figures (George 4.9/3.8k, Outbank, Wallet, Lunch Money).
 
 ## Next step
-After Founder's answer: test the Savings card with the sister (5 tasks in §7 of the report), then Android parity review. Monthly competitor refresh early December.
+After Founder's answer: test the Savings card with the early tester (5 tasks in §7 of the report), then Android parity review. Monthly competitor refresh early December.
 
 ## 2026-12-13 — launch readiness (D-founder-21)
 Done: `reports/research/2026-12-13-launch-readiness-jobs.md` (J0-J14) and `-task-script.md`; jobs sent to Design. Open: cross-review Design's ranked gap list (`reports/design/2026-12-13-launch-readiness-walk.md`) when it lands. Risk flagged: friends on sandbox banks, so only a statement file gives real-data results. Weekly % 21 at start.

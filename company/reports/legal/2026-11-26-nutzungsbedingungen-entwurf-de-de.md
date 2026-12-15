@@ -142,7 +142,7 @@ Nicht erlaubt sind: Zugriff auf Daten oder Konten anderer; Angriffe auf den Dien
 ## A. Platzhalter (Kurzfassung)
 | # | Platzhalter | Von wem | Hinweis |
 |---|---|---|---|
-| 1 | [PROVIDER NAME], Adresse, HRB/USt-IdNr., E-Mail, Versionsdatum | Karan / L1 | Rechtsträger und Sitzstaat offen (Charta). Apple 5.1.1(ix) verlangt eine juristische Person. Die alten Bedingungen nennen Karan Mody persönlich und eine Gmail-Adresse: nicht übernehmen. |
+| 1 | [PROVIDER NAME], Adresse, HRB/USt-IdNr., E-Mail, Versionsdatum | Karan / L1 | Rechtsträger und Sitzstaat offen (Charta). Apple 5.1.1(ix) verlangt eine juristische Person. Die alten Bedingungen nennen Joren Ostrow persönlich und eine Gmail-Adresse: nicht übernehmen. |
 | 2 | Impressum [URL] | Juristin | DE: § 5 DDG (Allgemeinwissen, unverified, nicht gelesen). Ort und Inhalt klären. |
 | 17 | Mindestalter [18] | Juristin | Beschränkte Geschäftsfähigkeit Minderjähriger (§§ 106 bis 108 BGB, „Taschengeldparagraph“ § 110 BGB; Allgemeinwissen, unverified). Altersfreigabe-Antworten bis 12.01.2027. |
 

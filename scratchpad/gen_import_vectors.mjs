@@ -32,7 +32,7 @@ for (const name of ["AT_STATEMENT", "UK_STATEMENT", "RECEIPT", "BIG_AMOUNT", "FX
   const src = grab(new RegExp(`const ${name}\\s*=[\\s\\S]*?;\\n`), gate, name);
   fx[name] = vm.runInNewContext(src.replace(/^const \w+\s*=/, "") );
 }
-const HOLDER = "Karan Mody";
+const HOLDER = "Joren Ostrow";
 
 const texts = [];
 for (const [name, text] of Object.entries(fx)) {
@@ -41,10 +41,10 @@ for (const [name, text] of Object.entries(fx)) {
 }
 // the gate's one-off cases
 texts.push(["unspaced IBAN", "DE89370400440532013000 payment", ""]);
-texts.push(["holder with brackets", "Kontoinhaber: Karan (Demo) Mody", "Karan (Demo)"]);
-texts.push(["name prefix only", "KARANJIT SINGH pays", "Karan Mody"]);
-texts.push(["SURNAME, First", "MODY, KARAN", HOLDER]);
-texts.push(["bakery shares a surname", "BAECKEREI MODY BROT -4,80", HOLDER]);
+texts.push(["holder with brackets", "Kontoinhaber: Alex (Demo) Ostrow", "Alex (Demo)"]);
+texts.push(["name prefix only", "RAVELJIT SINGH pays", "Joren Ostrow"]);
+texts.push(["SURNAME, First", "OSTROW, JOREN", HOLDER]);
+texts.push(["bakery shares a surname", "BAECKEREI OSTROW BROT -4,80", HOLDER]);
 texts.push(["umlauts near identifiers", "Überweisung an Jürgen Müller IBAN DE89 3704 0044 0532 0130 00 Miete", HOLDER]);
 texts.push(["no holder", "Kontonummer 12345678 REWE Filiale", ""]);
 texts.push(["empty", "", HOLDER]);

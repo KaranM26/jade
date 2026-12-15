@@ -21,7 +21,7 @@ undecided** (charter.md).
 - Free: chat 5/month, PDF parse 1/month, **no bank sync** (reports/founder/2026-12-13-testflight-friends/CHECKLIST.md §1, entitlements.ts:82).
 - Competitors' prices (offering l.54-56): Outbank €3.99/mo · €39.99/yr; Finanzguru Plus ~€2.99/mo; finanzblick free; MoneyMoney €79.99 one-off.
 - Synthetic price panels, n=20 (11-11) and n=24 (11-18): **0 would pay for Plus in month one**. Reasons in v2: trust 12, price 6, habit 5, need 1. Van Westendorp range ≈ €1.01–€4.98; €3.49 sits inside it. The flip the personas name: the payday number proven right on their own statements over 1–3 cycles, with no bank link. **Hypothesis only, not evidence** (reports/research/2026-11-18-price-panel-v2.md).
-- Real users: zero. Real feedback: n=1 (an early tester: the savings-tree copy confused her) (state/research.md).
+- Real users: zero. Real feedback: n=1 (an early tester: the savings-tree copy confused them) (state/research.md).
 
 ## 3. Money
 - Bank sync costs Enable Banking **€500/month in year one, including 1,000 accounts (= €6,000/yr)**, then €0.50/account/month. That is a quote, **never signed** (charter.md §Non-negotiables 4; testflight CHECKLIST §1).

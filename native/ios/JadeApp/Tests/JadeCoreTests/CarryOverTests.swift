@@ -2,7 +2,7 @@ import Testing
 import Foundation
 @testable import JadeCore
 
-// D-founder-34 (Pilot tester, 2026-12-15): the hero's number is earlier cycles' left over carried into this one.
+// D-founder-34 (2026-12-15): the hero's number is earlier cycles' left over carried into this one.
 struct CarryOverTests {
     static let p = Profile(income: 2000, investGoal: 0, cycleDay: 1)
     static let today = CalendarDay(iso: "2026-12-15")!

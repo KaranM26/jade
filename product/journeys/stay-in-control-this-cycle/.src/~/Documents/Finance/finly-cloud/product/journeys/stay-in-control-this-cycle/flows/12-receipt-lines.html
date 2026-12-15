@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flow 12 · Receipt lines — Jade</title>
+<style>
+/* journey skill — self-contained document styles. No external deps.
+   Inline this whole file into a style element in every generated page.
+   Never write an angle-bracket tag name in a comment here: the string that
+   closes a style element would terminate the stylesheet and break the page. */
+
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --r:10px; --r-sm:6px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}}
+:root[data-theme="dark"]{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}
+:root[data-theme="light"]{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 80px}
+
+/* ── header ── */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-bottom:26px}
+.top-in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.crumb{font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.top nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.top nav a{font:600 12.5px/1 var(--sans);color:var(--ink-2);text-decoration:none;
+  padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
+.top nav a:hover{border-color:var(--accent);color:var(--accent)}
+.top nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.top nav a[aria-current]{color:#0E1512}}
+:root[data-theme="dark"] .top nav a[aria-current]{color:#0E1512}
+
+h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:26px 0 6px;font-weight:680}
+h2{font-size:19px;letter-spacing:-.01em;margin:38px 0 12px;font-weight:660;
+  padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:14.5px;margin:22px 0 8px;font-weight:640}
+.lede{color:var(--ink-2);font-size:16px;max-width:70ch;margin:0 0 4px}
+.meta{color:var(--ink-3);font-size:12.5px;font-family:var(--mono);margin:8px 0 0}
+p{max-width:78ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:var(--surface-2);
+  border:1px solid var(--line-2);border-radius:var(--r-sm);padding:1px 5px}
+
+/* ── cards ── */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:16px 17px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 7px;display:flex;align-items:baseline;gap:8px}
+.card .n{font:700 11px/1 var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:99px;padding:4px 7px;letter-spacing:.04em}
+.card p{margin:0;font-size:14px;color:var(--ink-2)}
+.card p+p{margin-top:9px}
+.quote{border-left:3px solid var(--accent);padding:2px 0 2px 13px;margin:10px 0 0;
+  font-size:15px;color:var(--ink);font-style:italic}
+
+/* ── badges ── */
+.b{display:inline-block;font:600 10.5px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;
+  padding:4px 7px;border-radius:5px;white-space:nowrap;vertical-align:middle}
+.b-built{background:var(--built-bg);color:var(--built)}
+.b-partial{background:var(--partial-bg);color:var(--partial)}
+.b-missing{background:var(--missing-bg);color:var(--missing)}
+.b-drift{background:var(--drift-bg);color:var(--drift)}
+.b-neutral{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.assumption{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--ink);
+  border-radius:var(--r-sm);padding:2px 6px;font-size:13px}
+
+/* ── callouts ── */
+.callout{border-radius:var(--r);padding:13px 15px;margin:16px 0;font-size:14px;border:1px solid}
+.callout p{margin:0;max-width:none}.callout p+p{margin-top:8px}
+.callout .ct{font-weight:660;display:block;margin-bottom:4px}
+.c-warn{background:var(--warn-bg);border-color:var(--warn-line)}
+.c-note{background:var(--note-bg);border-color:var(--note-line)}
+
+/* ── tables ── */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
+th{background:var(--surface-2);font:640 11.5px/1.3 var(--sans);letter-spacing:.03em;
+  text-transform:uppercase;color:var(--ink-3);white-space:nowrap;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface-2)}
+td.num{font-family:var(--mono);color:var(--ink-3);white-space:nowrap}
+
+/* ── journey map: sticky row labels, stages scroll ── */
+.map{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.map-in{display:grid;min-width:max-content}
+.map-in>div{border-bottom:1px solid var(--line-2);padding:11px 13px;font-size:13px;
+  min-width:220px;background:var(--surface)}
+.map-in>.rl{position:sticky;left:0;z-index:2;min-width:132px;width:132px;
+  background:var(--surface-2);border-right:1px solid var(--line);
+  font:640 11px/1.3 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.map-in>.st{background:var(--surface-2);border-bottom:1px solid var(--line);padding:13px}
+.st .sn{font:700 10.5px/1 var(--mono);color:var(--ink-3);display:block;margin-bottom:5px}
+.st .sl{font-weight:660;font-size:14px;display:block;line-height:1.3}
+.st.mot{background:var(--accent-soft);box-shadow:inset 0 -2px 0 var(--accent)}
+.st.mot .sl{color:var(--accent)}
+.map-in>.feels{color:var(--ink-2);font-style:italic}
+.map-in>.fail{color:var(--missing)}
+.map-in>.opp{color:var(--accent)}
+
+/* ── blueprint: bands + the three lines ── */
+.bp{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.bp-in{display:grid;min-width:max-content}
+.bp-in>div{padding:11px 13px;font-size:13px;min-width:210px;border-bottom:1px solid var(--line-2)}
+.bp-in>.bl{position:sticky;left:0;z-index:2;min-width:124px;width:124px;background:var(--surface-2);
+  border-right:1px solid var(--line);font:640 11px/1.3 var(--sans);letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-3)}
+.bp-in>.hd{background:var(--surface-2);border-bottom:1px solid var(--line);font-weight:660;font-size:13.5px}
+.bp-in>.sep{grid-column:1/-1;min-width:0;padding:5px 13px;background:var(--bg);
+  border-top:1px dashed var(--accent);border-bottom:1px dashed var(--accent);
+  font:600 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  position:sticky;left:0}
+.bp-in>.evi{background:var(--surface-2)}
+.bp-in>.fail{color:var(--missing)}
+.bp-in>.edge{color:var(--ink-3);font-size:12.5px}
+
+/* ── flow diagram (pure CSS boxes + SVG connectors) ── */
+.flow{margin:18px 0;overflow-x:auto;padding:4px}
+.flow svg{display:block;min-width:min-content;max-width:100%;height:auto}
+.flow .nd{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.flow .nd-acc{fill:var(--accent-soft);stroke:var(--accent)}
+.flow .nd-bad{fill:var(--missing-bg);stroke:var(--missing)}
+.flow text{font:13px var(--sans);fill:var(--ink)}
+.flow text.sm{font-size:11px;fill:var(--ink-3);font-family:var(--mono)}
+.flow .ln{stroke:var(--ink-3);stroke-width:1.4;fill:none}
+.flow .ln-bad{stroke:var(--missing);stroke-dasharray:4 3}
+.flow .ar{fill:var(--ink-3)}
+
+/* ── ranked list ── */
+.rank{list-style:none;counter-reset:r;padding:0;margin:14px 0}
+.rank li{counter-increment:r;position:relative;padding:12px 14px 12px 46px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px}
+.rank li::before{content:counter(r);position:absolute;left:13px;top:12px;width:22px;height:22px;
+  border-radius:50%;background:var(--accent);color:#fff;font:700 12px/22px var(--mono);text-align:center}
+@media (prefers-color-scheme:dark){.rank li::before{color:#0E1512}}
+:root[data-theme="dark"] .rank li::before{color:#0E1512}
+.rank .rt{font-weight:640;display:block;margin-bottom:3px}
+.rank .rw{color:var(--ink-2);font-size:13.5px}
+
+/* ── checklist ── */
+.chk{list-style:none;padding:0;margin:14px 0}
+.chk li{padding:9px 0 9px 28px;border-bottom:1px solid var(--line-2);position:relative;font-size:14px}
+.chk li::before{content:"";position:absolute;left:2px;top:12px;width:13px;height:13px;
+  border:1.5px solid var(--ink-3);border-radius:3px}
+
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
+  color:var(--ink-3);font-size:12.5px;font-family:var(--mono)}
+
+@media (max-width:640px){
+  h1{font-size:24px}.wrap{padding:0 14px 60px}.top-in{padding:10px 14px}
+}
+@media print{
+  .top{position:static;backdrop-filter:none}.map,.bp,.tw,.flow{overflow:visible}
+  body{background:#fff}.card{break-inside:avoid}
+}
+
+</style>
+</head><body>
+<header class="top"><div class="top-in">
+  <span class="crumb">Jade &middot; stay in control this cycle</span>
+  <nav>
+    <a href="../index.html">Overview</a>
+    <a href="../01-frame.html">1 · Frame</a>
+    <a href="../02-journey-map.html">2 · Map</a>
+    <a href="../../../research/mobbin-patterns.html">Patterns</a>
+    <a href="../03-blueprint.html">3 · Blueprint</a>
+    <a href="../04-build-plan.html">4 · Build plan</a>
+    <a href="index.html">Flows</a>
+  </nav>
+</div></header>
+<div class="wrap">
+<h1>Flow 12 · Receipt lines</h1>
+<p class="lede">A supermarket receipt is rarely one thing. Today Jade reads only its total, so a €48 BILLA run that was half drugstore lands 100% in Groceries, and the grocery budget, the insights and Smart Shop all learn the wrong lesson. This flow reads every line on the phone, files each line where it belongs, keeps the shop as one purchase you can open, and drops the food into the pantry.</p>
+<p class="meta">Stages 2 + 4 (get the money in · trust and correct) · native, drafted 2026-10-29 · code today: <code>Receipt.swift</code>, <code>ReceiptScanSheet.swift</code>, <code>ReceiptItems.swift</code>, <code>OnDeviceCategorizer.swift</code> · fns: <code>parse-receipt</code> (fallback only)</p>
+
+<div class="callout c-note">
+  <span class="ct">Decided (Karan, 2026-10-28/29)</span>
+  <p><strong>Split by category</strong>, still <strong>one purchase</strong> in every list. Lines are read <strong>on the phone first</strong> (Apple's on-device model, works signed out, nothing leaves the phone); the <code>parse-receipt</code> server read is offered only on a tap when the phone can't. A new built-in category <strong>Household</strong>. Grocery and household lines go to the <strong>pantry</strong> when Smart Shop is on.</p>
+</div>
+
+<h2>0 · Frame <span class="b b-built">agreed</span></h2>
+<div class="grid">
+  <div class="card"><h3>Actor</h3><p>The salaried AT/DE person from the primary journey, after a BILLA / SPAR / dm / Hofer run where the basket mixed food, household and the odd treat.</p></div>
+  <div class="card"><h3>Job</h3><p class="quote">“I want what I actually bought to count where it belongs, without typing it in.”</p></div>
+  <div class="card"><h3>Trigger</h3><p>Just paid at the till, receipt in hand — or that evening, the receipt still in the bag.</p></div>
+  <div class="card"><h3>Done</h3><p>The shop shows as one purchase, and the Groceries budget counts only the food.</p></div>
+</div>
+<p><strong>In:</strong> scan → read lines on the phone → split → save → open the purchase → correct a line → server fallback on a tap → pantry. <strong>Out:</strong> bank-synced purchases (a bank row has no lines), PDF statements, per-item price history. <strong>Success signal:</strong> a split receipt still has its split at cycle close — no line re-filed, the purchase not merged back. Counted on the phone only, never sent.</p>
+<p class="assumption">ASSUMPTION: mixed baskets at BILLA / SPAR / dm / Hofer are common enough that whole-receipt Groceries visibly distorts the budget. Nothing in the repo proves it; Karan's own receipts are the first test.</p>
+
+<h2>1 · Journey map</h2>
+<div class="tw"><table>
+<thead><tr><th></th><th>1 · Scan</th><th>2 · Read</th><th>3 · Review the split</th><th>4 · Save</th><th>5 · Later: open it</th><th>6 · The bank row arrives</th></tr></thead>
+<tbody>
+<tr><td><strong>Doing</strong></td><td>Opens + → Scan a receipt; camera or photo</td><td>Waits a beat while lines are read</td><td>Sees “€48 at BILLA · Groceries €31 · Household €12 · Other €5”</td><td>Taps Save</td><td>Taps the purchase in History</td><td>Bank sync brings “BILLA DANKT 48,00”</td></tr>
+<tr><td><strong>Thinking</strong></td><td>“Quick, before I lose it”</td><td>“Is it actually reading this?”</td><td>“Is the toilet paper really not food?”</td><td>“Done.”</td><td>“What was that €12?”</td><td>(nothing — if it works)</td></tr>
+<tr><td><strong>Feeling</strong></td><td>neutral</td><td>impatient after ~3 s</td><td><strong>trust or doubt — moment of truth</strong></td><td>relief</td><td>curiosity</td><td>anger if counted twice</td></tr>
+<tr><td><strong>Today</strong></td><td><span class="b b-built">built</span></td><td><span class="b b-partial">total only</span></td><td><span class="b b-missing">missing</span></td><td><span class="b b-partial">one row</span></td><td><span class="b b-missing">no lines kept</span></td><td><span class="b b-drift">dup key = total; works today, breaks when split</span></td></tr>
+</tbody></table></div>
+
+<h3>Flow, with every branch</h3>
+<div class="tw"><table>
+<thead><tr><th>#</th><th>From</th><th>Branch</th><th>Goes to</th></tr></thead>
+<tbody>
+<tr><td class="num">a</td><td>Read</td><td>On-device model available, lines found, lines add up to the total (±€0.05)</td><td>Review the split</td></tr>
+<tr><td class="num">b</td><td>Read</td><td>Lines found but don't add up (missed line, deposit/Pfand, discounts)</td><td>Review, with a “€2.10 not matched” row filed to the receipt's main category</td></tr>
+<tr><td class="num">c</td><td>Read</td><td>No model (older iPhone, Apple Intelligence off) or nothing readable</td><td>Today's single-category form + “Read the lines with {app}'s server” (signed in only)</td></tr>
+<tr><td class="num">d</td><td>c</td><td>Server read taps → gate / offline / error</td><td>Single-category form, a calm note; nothing lost</td></tr>
+<tr><td class="num">e</td><td>Review</td><td>Every line in one category</td><td>Saves as a plain one-row purchase (no split)</td></tr>
+<tr><td class="num">f</td><td>Save</td><td>Same total + date + merchant already in Jade (bank row first)</td><td>Today's duplicate warning; “Replace with the split” attaches the lines to the bank row</td></tr>
+<tr><td class="num">g</td><td>Bank sync</td><td>Bank row matches a split receipt's total, date ±2 days, merchant</td><td>Not imported again (linked to the receipt)</td></tr>
+</tbody></table></div>
+
+<h3>Friction, ranked</h3>
+<ol>
+<li><strong>Double counting</strong> when the bank row arrives (stage 6) — the worst failure: the budget silently drops €48.</li>
+<li><strong>A wrong split nobody can fix</strong> (stage 3/5) — trust collapses if a line can't be moved.</li>
+<li><strong>Merchant-wide corrections undoing the split</strong> (“file every BILLA under Groceries” re-tags all parts).</li>
+<li><strong>Waiting</strong> for the read (stage 2) — on-device runs a few seconds per receipt.</li>
+<li><strong>Totals that don't add up</strong> (Pfand, discounts, multi-buy lines).</li>
+</ol>
+
+<h2>2 · Service blueprint</h2>
+<div class="tw"><table>
+<thead><tr><th>Band</th><th>Scan</th><th>Read</th><th>Review</th><th>Save</th><th>Open / correct</th><th>Bank row arrives</th></tr></thead>
+<tbody>
+<tr><td><strong>Frontstage</strong></td><td>Scanner (VisionKit)</td><td>“Reading the lines…” with a skip</td><td>Split card: total, one row per category (amount, line count), tap a category to see its lines and move one</td><td>Save; Undo banner</td><td>Purchase sheet: total + category chips + every line; long-press a line → category</td><td>— (silent)</td></tr>
+<tr><td><strong>Backstage</strong></td><td>Vision OCR (on phone)</td><td><code>ReceiptLines.read</code>: Foundation Models with a generable schema {name, amount, category∈user keys}; reconcile to the total</td><td>Group by category; unmatched remainder → main category</td><td>Write N rows sharing <code>receipt_id</code>; pantry learning</td><td>Re-file one line → that receipt's rows recomputed</td><td>Dup check matches the receipt's <em>total</em></td></tr>
+<tr><td><strong>Support</strong></td><td>—</td><td><code>OnDeviceCategorizer</code> pattern; fallback <code>parse-receipt</code> (redacted text, Haiku 5.5) on a tap</td><td>Classifier per line as a prior</td><td><code>transactions</code> + new <code>receipt_lines</code> table</td><td>Corrections / merchant rules skip split rows</td><td><code>Classifier.dupKey</code> + receipt totals</td></tr>
+</tbody></table></div>
+
+<h3>Storage — why linked rows, not one row with lines</h3>
+<p>Every consumer sums spending by <code>row.category</code> (≈20 places: budget, History, recap, insights, Smart Shop's grocery budget, Ask context, CSV). A split purchase is therefore stored as <strong>one transaction row per category</strong>, each with the same <code>receipt_id</code>, and every one of those consumers is right without a change. Lines live in their own table so the purchase can be reopened.</p>
+<div class="tw"><table>
+<thead><tr><th>Data</th><th>Shape</th></tr></thead>
+<tbody>
+<tr><td><code>transactions</code> + <code>receipt_id</code></td><td>Optional string. Rows sharing it are one purchase. Amount = that category's share; merchant/date/source "ocr" identical.</td></tr>
+<tr><td><code>receipt_lines</code> (new)</td><td>{id, receipt_id, name, amount, category, qty?} — encrypted store like every table; in backups automatically.</td></tr>
+<tr><td>Built-in <code>household</code></td><td>Label “Household” / „Haushalt“; a moss-family chart colour; classifier keywords (dm, Bipa, Müller, Rossmann stay shopping → re-examine) + on-device vocabulary.</td></tr>
+</tbody></table></div>
+
+<h3>Every consumer that must know about a split</h3>
+<div class="tw"><table>
+<thead><tr><th>Consumer</th><th>Rule</th></tr></thead>
+<tbody>
+<tr><td>Lists (History, Find &amp; edit, Recent, Ask results)</td><td>Show one row per <code>receipt_id</code>: total, merchant, “3 categories”.</td></tr>
+<tr><td>Bank sync de-dup · receipt de-dup</td><td>The reconciliation rules below — receipt total, receipt date vs bank transaction/booking date, merchant. <strong>Highest risk.</strong></td></tr>
+<tr><td>Corrections: set category per merchant, merchant rules, C5 control, Ask <code>recategorize_merchant</code>, AI re-sort</td><td>Never re-tag a split row; a merchant rule is not learned from one.</td></tr>
+<tr><td>Recap repeat-merchant, Insights treat merchants, Subscriptions</td><td>Count one visit per <code>receipt_id</code>; a split receipt is never a subscription.</td></tr>
+<tr><td>Crowd contribution</td><td>Never from split rows (their category is a line's, not the shop's).</td></tr>
+<tr><td>Delete / “don't count” / undo</td><td>Act on the whole purchase.</td></tr>
+<tr><td>Budget, History charts, recap verdict, Smart Shop budget, Ask breakdown, CSV</td><td>Unchanged — they already sum by row.</td></tr>
+</tbody></table></div>
+
+<h3>Reconciliation — receipt ↔ bank row (the USP; must never double count)</h3>
+<div class="callout c-warn">
+  <span class="ct">Live bug found 2026-10-29 — fix first, split or not</span>
+  <p>Bank sync stores the bank's <strong>booking date</strong> (<code>booking_date</code>, else <code>value_date</code>) and the bank's merchant text; de-dup needs date, amount and merchant to match <em>exactly</em> (<code>Classifier.dupKey</code>). A card payment books 1–3 banking days after the shop and reads “BILLA DANKT 1234 WIEN”, not “BILLA”. So a scanned receipt and its bank row <strong>almost never match today: both are counted.</strong></p>
+</div>
+<p><strong>Dates we have.</strong> Receipt: the date (and usually time) printed on it. Bank: <code>booking_date</code>, <code>value_date</code>, and — for many card payments — a <code>transaction_date</code> the bank function does not keep yet. Step 0 of the build: the <code>bank</code> function returns all three (redeploy), the phone stores <code>tx_date</code>/<code>booked</code> alongside the row's display date.</p>
+<div class="tw"><table>
+<thead><tr><th>#</th><th>Test (all must hold for an automatic link)</th><th>Rule</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td>Direction</td><td>Bank row is money out (DBIT), not a refund or a reversal.</td></tr>
+<tr><td class="num">2</td><td>Amount</td><td>Bank amount = receipt total <strong>to the cent</strong>, same currency. Foreign currency: within 3% after conversion, and then never automatic (ask).</td></tr>
+<tr><td class="num">3</td><td>Date</td><td>If the bank gives a <code>transaction_date</code>: equal to the receipt date ±1 day (midnight, time zones). Else the <strong>booking date falls in [receipt date, receipt date + 3 banking days]</strong> — weekends and AT/DE holidays skipped (the Flow 03 holiday table), never more than 7 calendar days.</td></tr>
+<tr><td class="num">4</td><td>Merchant</td><td>Normalised names share a word of ≥ 4 letters (BILLA ↔ BILLA DANKT 1234), or both resolve to the same merchant rule / crowd entry. Payment processors (SumUp, Zettle, SQ *, PAYPAL *) never count as a match on their own.</td></tr>
+<tr><td class="num">5</td><td>Uniqueness</td><td>Exactly one bank row fits the receipt <em>and</em> exactly one receipt fits that bank row. Two €4.20 coffees on the same day → closest date wins; still a tie → ask.</td></tr>
+<tr><td class="num">6</td><td>Not already linked</td><td>Each side links at most once.</td></tr>
+</tbody></table></div>
+<div class="tw"><table>
+<thead><tr><th>Outcome</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><td><strong>Linked</strong> (all six hold)</td><td>The receipt stays the truth for categories and lines. The bank row is <em>kept</em> (its <code>external_id</code> stops the next sync re-importing it) but marked <code>settled_by: receipt_id</code> and left out of every total. Reversible: “Unlink” on the purchase sheet.</td></tr>
+<tr><td><strong>Likely</strong> (amount + date hold; merchant weak, a processor name, or currency differs)</td><td>One calm question on the purchase: “Is this the €48.10 card payment booked on 16 Oct?” Yes → linked; No → both stay, never asked again for that pair.</td></tr>
+<tr><td><strong>None</strong></td><td>Both count — correct for cash receipts, and for a card payment that hasn't booked yet; the check reruns on every sync for 10 days.</td></tr>
+</tbody></table></div>
+<p><strong>Both orders.</strong> Receipt first → the check runs on each bank sync. Bank row first → it runs when the receipt is saved: “This is the BILLA payment from 14 Oct” — the lines replace the bank row's single category. Statement imports run the same check as bank sync.</p>
+<p><strong>Never automatic:</strong> tips added at the terminal, part-card-part-cash or voucher payments, Pfand returned at the till as a separate payment, cash-back at the till (amount ≠ total). These can be linked by hand from the purchase sheet (“Link to a bank payment”), with any difference kept as cash.</p>
+<div class="tw"><table>
+<thead><tr><th>Must-pass case</th><th>Expected</th></tr></thead>
+<tbody>
+<tr><td>Receipt Sat 12 Oct €48.10 BILLA; bank books Mon 14 Oct “BILLA DANKT 1234 WIEN” €48.10</td><td>Linked</td></tr>
+<tr><td>Same, bank gives transaction_date 12 Oct, booked 16 Oct (holiday in between)</td><td>Linked</td></tr>
+<tr><td>Bank row arrives first, receipt scanned 2 days later</td><td>Linked on save</td></tr>
+<tr><td>€48.10 at BILLA and €48.10 at SPAR the same day</td><td>Each links to its own merchant</td></tr>
+<tr><td>Two €4.20 coffees at the same café, one receipt</td><td>Closest-date row linked; the other stays</td></tr>
+<tr><td>Bank row €48.10 nine days later</td><td>Not linked</td></tr>
+<tr><td>Receipt €52.10 (incl. €4 tip), bank €52.10 at “SUMUP *CAFE”</td><td>Likely → asked</td></tr>
+<tr><td>Cash receipt, no bank row ever</td><td>Counted once</td></tr>
+<tr><td>Same receipt scanned twice</td><td>Second scan caught as a duplicate (exact date + total + merchant)</td></tr>
+<tr><td>Unlink, then sync again</td><td>Bank row counts again, is not re-linked automatically, is not re-imported</td></tr>
+<tr><td>Bank refund of the shop a week later</td><td>Separate money-back row; never linked to the receipt</td></tr>
+</tbody></table></div>
+
+<h3>Pantry</h3>
+<p>With Smart Shop on, Groceries and Household lines go to the pantry through today's <code>addingReceiptItems</code> path (bought_log on the receipt day; known items learn, new ones are added). Off: nothing is written. This replaces the current tap-to-send <code>parse-receipt</code> offer for pantry items — the lines are already on the phone.</p>
+
+<h3>Failure and edge states</h3>
+<div class="tw"><table>
+<thead><tr><th>State</th><th>What shows</th></tr></thead>
+<tbody>
+<tr><td>No on-device model</td><td>Today's single-category form + the server read on a tap (signed in); nothing else changes.</td></tr>
+<tr><td>Lines ≠ total</td><td>A “Not matched · €2.10” row in the main category; the purchase always totals what the receipt says.</td></tr>
+<tr><td>Discounts / Pfand / returns</td><td>Negative lines net inside their category; Pfand return counts as money back in Groceries.</td></tr>
+<tr><td>A category that doesn't exist (“alcohol”)</td><td>Mapped to the nearest built-in or the user's custom; never created from a receipt.</td></tr>
+<tr><td>Foreign currency receipt</td><td>Rows carry the currency; converted like any import.</td></tr>
+<tr><td>Demo</td><td>A canned BILLA receipt split three ways.</td></tr>
+</tbody></table></div>
+
+<h2>3 · Build plan</h2>
+<div class="tw"><table>
+<thead><tr><th>#</th><th>Step</th><th>Files</th><th>Size</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td><strong>Household</strong> built-in (label EN/DE, colour, keywords, AI vocab, vectors re-pinned)</td><td>Model, Classifier, AskContext, JadePalette, OnDeviceCategorizer</td><td>S</td></tr>
+<tr><td class="num">2</td><td><strong>Spine:</strong> <code>ReceiptLines.read</code> on-device → split model → write rows with <code>receipt_id</code> + <code>receipt_lines</code></td><td>new JadeCore/ReceiptLines.swift, StoreWrite, Model</td><td>M</td></tr>
+<tr><td class="num">3</td><td>Review-the-split card in the receipt sheet; move a line</td><td>ReceiptScanSheet</td><td>M</td></tr>
+<tr><td class="num">0</td><td><strong>Fix the live double count first:</strong> <code>bank</code> fn returns transaction/booking/value dates (redeploy); reconciliation engine + must-pass cases, for plain receipts too</td><td>supabase/functions/bank, BankAPI, BankSync, new JadeCore/Reconcile.swift</td><td>M</td></tr>
+<tr><td class="num">4</td><td>Reconciliation for split receipts (total = sum of the receipt rows), both orders, Unlink, “Link to a bank payment”</td><td>Reconcile, BankSync, purchase sheet</td><td>M</td></tr>
+<tr><td class="num">5</td><td>Corrections / rules / subs / recap / insights / crowd respect <code>receipt_id</code></td><td>Corrections, Subscriptions, Recap, Insights, Crowd, AskActions</td><td>M</td></tr>
+<tr><td class="num">6</td><td>One row per purchase in lists; purchase sheet with lines</td><td>HistoryScreen, CorrectionsUI, AskSheet, OverviewCards</td><td>M</td></tr>
+<tr><td class="num">7</td><td>Pantry from lines; server fallback on a tap</td><td>ReceiptItems, ReceiptScanSheet</td><td>S</td></tr>
+<tr><td class="num">8</td><td>Demo receipt; CSV keeps one row per category with a receipt column</td><td>Demo, Backup</td><td>S</td></tr>
+</tbody></table></div>
+
+<h3>Open decisions</h3>
+<ul>
+<li>Whether dm / Bipa / Müller / Rossmann move from Shopping to Household by default (they are drugstores: mostly household + care).</li>
+<li>Whether a receipt with every line in one category should still keep its lines (recommended: yes — the purchase sheet is useful on its own).</li>
+</ul>
+
+<h2>4 · Verification — done when</h2>
+<ul class="chk">
+  <li>A synthetic BILLA receipt (food + Klopapier + wine + Pfand) saves as one purchase whose category rows sum exactly to the total.</li>
+  <li>The Groceries budget, History “Where it goes” and the recap count only the food lines.</li>
+  <li>Every must-pass reconciliation case above passes as an automated test, for plain and split receipts, in both orders.</li>
+  <li>“File every BILLA under Shopping” leaves the split intact.</li>
+  <li>Moving one line re-files only that amount; undo restores it.</li>
+  <li>With no on-device model, the old single-category flow works unchanged.</li>
+  <li>With Smart Shop on, milk and eggs appear in the pantry after saving; off, nothing is written.</li>
+  <li>Nothing leaves the phone unless the server read is tapped (network inspector).</li>
+  <li>History lists, Find &amp; edit and Ask show the purchase once.</li>
+</ul>
+</div>
+<footer>product/journeys/stay-in-control-this-cycle/flows/12-receipt-lines.html &middot; /journey skill</footer>
+</body></html>

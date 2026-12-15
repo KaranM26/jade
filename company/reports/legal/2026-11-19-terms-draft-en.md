@@ -137,7 +137,7 @@ Do not: access other people's data or accounts; attack, probe or overload the se
 ## A. Placeholders
 | # | Placeholder | Needed from | Note |
 |---|---|---|---|
-| 1 | [PROVIDER NAME], [ADDRESS], register/VAT no., email, version date | Karan / L1 | Entity and country of incorporation undecided (charter, legal.md L1). Apple 5.1.1(ix) wants a legal entity, not an individual (register §8). The current terms name Karan Mody personally and a gmail address: do not carry over. |
+| 1 | [PROVIDER NAME], [ADDRESS], register/VAT no., email, version date | Karan / L1 | Entity and country of incorporation undecided (charter, legal.md L1). Apple 5.1.1(ix) wants a legal entity, not an individual (register §8). The current terms name Joren Ostrow personally and a gmail address: do not carry over. |
 | 2 | Impressum [URL] (L7) | lawyer | Duty to publish provider details: AT ECG § 5 and DE DDG § 5 (from general knowledge, unverified; not read). Content and place (app, store listing, web) to confirm. Also DSA trader declaration for stores (legal.md). |
 | 3 | [PRICE], billing periods, lifetime option | Karan | Offering §3 proposes EUR 3.49/mo or 34.99/yr and a lifetime EUR 89 fork. Pricing is Karan's, not decided. A lifetime plan interacts with bank-sync cost (EUR 0.50/account/month, offering §3) and with an open-ended liability: clause 4.2 and 6.7 need rewriting if lifetime is kept. |
 | 4 | Store legal entity | lawyer | See A-4 below |

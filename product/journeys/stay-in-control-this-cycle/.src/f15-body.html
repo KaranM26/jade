@@ -131,7 +131,7 @@
 </div>
 <ul>
 <li><strong>The hero is this cycle's money in − money out</strong> (D-founder-36, supersedes the carry-over of D-founder-34), labelled <strong>Net this month</strong> · „Netto diesen Monat“ for both signs. Beside it, <strong>Where you stand</strong> · „Wo du stehst“: current balance + owed to you − what you owe, shown only when bank balances are known. A negative month with money still in the accounts says so: “Covered by your current balance of €x.” · „Gedeckt durch deinen Kontostand von €x.“ There is no running total from day one: without an opening balance it is a profit-and-loss figure, not money. The “In your accounts” card is now <strong>Current balance</strong> · „Kontostand“.</li>
-<li><strong>Not counted, by name:</strong> own transfers (“€300 in own transfers.”) and loans (“Loans: …”) are separate lines under the sum, so a sister's loan never reads as savings moved.</li>
+<li><strong>Not counted, by name:</strong> own transfers (“€300 in own transfers.”) and loans (“Loans: …”) are separate lines under the sum, so a family loan never reads as savings moved.</li>
 <li><strong>Goes:</strong> per-day figure, Earned/Spent/Budget/Usual strip, “Over budget”, caution mode, the ExtraPay card, “Sort them out” card (it now opens F5).</li>
 <li><strong>Stays:</strong> Recent, search/ask bar, the stale banner. The banner's action now opens the <strong>statement importer</strong> or Sync now, never restore (walk B7).</li>
 <li><strong>Notes under the sum</strong> (at most two; the rest in the statement): “1 payment in XAF isn't counted yet” · “€612 on your card. Import the card statement to see what it was.” · “3 payments to check” → F5.</li>
@@ -187,7 +187,7 @@
 <tr><td>Adds up</td><td>Every line's payments sum to the line, and every bar's statement sums to the bar, to the cent (a generated-vector test, as in <code>port-against-generated-vectors</code>).</td></tr>
 <tr><td>Card rule</td><td>The fixture's Mastercard bill counts as out; after importing a card statement for that period, it is moved and the purchases count. The month changes by the difference only.</td></tr>
 <tr><td>Savings moved</td><td>“Umbuchung auf Sparkonto … Lena Huber” is moved, out of every sum (walk B2).</td></tr>
-<tr><td>Loans pass through</td><td>Karan's case (D-founder-35): €1,300 borrowed from a family member end of November, €1,300 paid back 2 Dec. Linked to the debt, both rows are Moved: November's money in and December's money out each drop by €1,300, and the hero shows them as “Loans”, apart from own-account moves. A €1,500 payback on that debt leaves €200 as money out.</td></tr>
+<tr><td>Loans pass through</td><td>The case behind D-founder-35: €1,300 borrowed from a family member at the end of November, €1,300 paid back 2 Dec. Linked to the debt, both rows are Moved: November's money in and December's money out each drop by €1,300, and the hero shows them as “Loans”, apart from own-account moves. A €1,500 payback on that debt leaves €200 as money out.</td></tr>
 <tr><td>Deposit</td><td>A rent deposit out and back, each linked one by one to a “They owe me” debt, is Moved both ways; that month's rent to the same landlord stays a Bill.</td></tr>
 <tr><td>No “Don't count”</td><td>No menu anywhere offers it; every row reads In, Out or Moved (with reason), or “same payment as…”.</td></tr>
 <tr><td>No-rate currency</td><td>The seed's XAF row is in no line and appears as a note (walk B3).</td></tr>

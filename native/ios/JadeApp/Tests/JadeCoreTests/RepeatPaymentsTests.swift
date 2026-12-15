@@ -2,7 +2,7 @@ import Testing
 import Foundation
 @testable import JadeCore
 
-/// B14 (Karan, 2026-12-14): two identical rows in one statement are two real payments, two
+/// B14 (Joren, 2026-12-14): two identical rows in one statement are two real payments, two
 /// coffees, never a duplicate. Only copies Jade already holds are skipped, one for one.
 /// B12: a long name is matched on the same 80 characters `commit` stores.
 @Suite struct RepeatPaymentsTests {

@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flow 11 · Adjacent modules — Jade</title>
+<style>
+/* journey skill — self-contained document styles. No external deps.
+   Inline this whole file into a style element in every generated page.
+   Never write an angle-bracket tag name in a comment here: the string that
+   closes a style element would terminate the stylesheet and break the page. */
+
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --r:10px; --r-sm:6px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}}
+:root[data-theme="dark"]{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}
+:root[data-theme="light"]{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 80px}
+
+/* ── header ── */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-bottom:26px}
+.top-in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.crumb{font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.top nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.top nav a{font:600 12.5px/1 var(--sans);color:var(--ink-2);text-decoration:none;
+  padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
+.top nav a:hover{border-color:var(--accent);color:var(--accent)}
+.top nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.top nav a[aria-current]{color:#0E1512}}
+:root[data-theme="dark"] .top nav a[aria-current]{color:#0E1512}
+
+h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:26px 0 6px;font-weight:680}
+h2{font-size:19px;letter-spacing:-.01em;margin:38px 0 12px;font-weight:660;
+  padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:14.5px;margin:22px 0 8px;font-weight:640}
+.lede{color:var(--ink-2);font-size:16px;max-width:70ch;margin:0 0 4px}
+.meta{color:var(--ink-3);font-size:12.5px;font-family:var(--mono);margin:8px 0 0}
+p{max-width:78ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:var(--surface-2);
+  border:1px solid var(--line-2);border-radius:var(--r-sm);padding:1px 5px}
+
+/* ── cards ── */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:16px 17px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 7px;display:flex;align-items:baseline;gap:8px}
+.card .n{font:700 11px/1 var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:99px;padding:4px 7px;letter-spacing:.04em}
+.card p{margin:0;font-size:14px;color:var(--ink-2)}
+.card p+p{margin-top:9px}
+.quote{border-left:3px solid var(--accent);padding:2px 0 2px 13px;margin:10px 0 0;
+  font-size:15px;color:var(--ink);font-style:italic}
+
+/* ── badges ── */
+.b{display:inline-block;font:600 10.5px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;
+  padding:4px 7px;border-radius:5px;white-space:nowrap;vertical-align:middle}
+.b-built{background:var(--built-bg);color:var(--built)}
+.b-partial{background:var(--partial-bg);color:var(--partial)}
+.b-missing{background:var(--missing-bg);color:var(--missing)}
+.b-drift{background:var(--drift-bg);color:var(--drift)}
+.b-neutral{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.assumption{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--ink);
+  border-radius:var(--r-sm);padding:2px 6px;font-size:13px}
+
+/* ── callouts ── */
+.callout{border-radius:var(--r);padding:13px 15px;margin:16px 0;font-size:14px;border:1px solid}
+.callout p{margin:0;max-width:none}.callout p+p{margin-top:8px}
+.callout .ct{font-weight:660;display:block;margin-bottom:4px}
+.c-warn{background:var(--warn-bg);border-color:var(--warn-line)}
+.c-note{background:var(--note-bg);border-color:var(--note-line)}
+
+/* ── tables ── */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
+th{background:var(--surface-2);font:640 11.5px/1.3 var(--sans);letter-spacing:.03em;
+  text-transform:uppercase;color:var(--ink-3);white-space:nowrap;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface-2)}
+td.num{font-family:var(--mono);color:var(--ink-3);white-space:nowrap}
+
+/* ── journey map: sticky row labels, stages scroll ── */
+.map{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.map-in{display:grid;min-width:max-content}
+.map-in>div{border-bottom:1px solid var(--line-2);padding:11px 13px;font-size:13px;
+  min-width:220px;background:var(--surface)}
+.map-in>.rl{position:sticky;left:0;z-index:2;min-width:132px;width:132px;
+  background:var(--surface-2);border-right:1px solid var(--line);
+  font:640 11px/1.3 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.map-in>.st{background:var(--surface-2);border-bottom:1px solid var(--line);padding:13px}
+.st .sn{font:700 10.5px/1 var(--mono);color:var(--ink-3);display:block;margin-bottom:5px}
+.st .sl{font-weight:660;font-size:14px;display:block;line-height:1.3}
+.st.mot{background:var(--accent-soft);box-shadow:inset 0 -2px 0 var(--accent)}
+.st.mot .sl{color:var(--accent)}
+.map-in>.feels{color:var(--ink-2);font-style:italic}
+.map-in>.fail{color:var(--missing)}
+.map-in>.opp{color:var(--accent)}
+
+/* ── blueprint: bands + the three lines ── */
+.bp{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.bp-in{display:grid;min-width:max-content}
+.bp-in>div{padding:11px 13px;font-size:13px;min-width:210px;border-bottom:1px solid var(--line-2)}
+.bp-in>.bl{position:sticky;left:0;z-index:2;min-width:124px;width:124px;background:var(--surface-2);
+  border-right:1px solid var(--line);font:640 11px/1.3 var(--sans);letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-3)}
+.bp-in>.hd{background:var(--surface-2);border-bottom:1px solid var(--line);font-weight:660;font-size:13.5px}
+.bp-in>.sep{grid-column:1/-1;min-width:0;padding:5px 13px;background:var(--bg);
+  border-top:1px dashed var(--accent);border-bottom:1px dashed var(--accent);
+  font:600 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  position:sticky;left:0}
+.bp-in>.evi{background:var(--surface-2)}
+.bp-in>.fail{color:var(--missing)}
+.bp-in>.edge{color:var(--ink-3);font-size:12.5px}
+
+/* ── flow diagram (pure CSS boxes + SVG connectors) ── */
+.flow{margin:18px 0;overflow-x:auto;padding:4px}
+.flow svg{display:block;min-width:min-content;max-width:100%;height:auto}
+.flow .nd{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.flow .nd-acc{fill:var(--accent-soft);stroke:var(--accent)}
+.flow .nd-bad{fill:var(--missing-bg);stroke:var(--missing)}
+.flow text{font:13px var(--sans);fill:var(--ink)}
+.flow text.sm{font-size:11px;fill:var(--ink-3);font-family:var(--mono)}
+.flow .ln{stroke:var(--ink-3);stroke-width:1.4;fill:none}
+.flow .ln-bad{stroke:var(--missing);stroke-dasharray:4 3}
+.flow .ar{fill:var(--ink-3)}
+
+/* ── ranked list ── */
+.rank{list-style:none;counter-reset:r;padding:0;margin:14px 0}
+.rank li{counter-increment:r;position:relative;padding:12px 14px 12px 46px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px}
+.rank li::before{content:counter(r);position:absolute;left:13px;top:12px;width:22px;height:22px;
+  border-radius:50%;background:var(--accent);color:#fff;font:700 12px/22px var(--mono);text-align:center}
+@media (prefers-color-scheme:dark){.rank li::before{color:#0E1512}}
+:root[data-theme="dark"] .rank li::before{color:#0E1512}
+.rank .rt{font-weight:640;display:block;margin-bottom:3px}
+.rank .rw{color:var(--ink-2);font-size:13.5px}
+
+/* ── checklist ── */
+.chk{list-style:none;padding:0;margin:14px 0}
+.chk li{padding:9px 0 9px 28px;border-bottom:1px solid var(--line-2);position:relative;font-size:14px}
+.chk li::before{content:"";position:absolute;left:2px;top:12px;width:13px;height:13px;
+  border:1.5px solid var(--ink-3);border-radius:3px}
+
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
+  color:var(--ink-3);font-size:12.5px;font-family:var(--mono)}
+
+@media (max-width:640px){
+  h1{font-size:24px}.wrap{padding:0 14px 60px}.top-in{padding:10px 14px}
+}
+@media print{
+  .top{position:static;backdrop-filter:none}.map,.bp,.tw,.flow{overflow:visible}
+  body{background:#fff}.card{break-inside:avoid}
+}
+
+</style>
+</head><body>
+<header class="top"><div class="top-in">
+  <span class="crumb">Jade &middot; stay in control this cycle</span>
+  <nav>
+    <a href="../index.html">Overview</a>
+    <a href="../01-frame.html">1 · Frame</a>
+    <a href="../02-journey-map.html">2 · Map</a>
+    <a href="../../../research/mobbin-patterns.html">Patterns</a>
+    <a href="../03-blueprint.html">3 · Blueprint</a>
+    <a href="../04-build-plan.html">4 · Build plan</a>
+    <a href="index.html">Flows</a>
+  </nav>
+</div></header>
+<div class="wrap">
+<h1>Flow 11 · Adjacent modules</h1>
+<p class="lede">Four journeys that hang off the spine: Debt, Subscriptions, Smart Shop and Learn. Three are built and need connecting rather than building; the fourth is a validated scaffold with a deliberately empty registry. Each is specified here at the depth needed to decide what to do — not re-mapped, because none of them is the job the product is for.</p>
+<p class="meta">Journeys J6–J9 · after Pass 4 · code: debt module, subs audit, Smart Shop, <code>_shared/country_kb/*</code></p>
+
+<div class="callout c-note">
+  <span class="ct">The shared question</span>
+  <p>All four modules are <strong>opt-in and module-gated</strong> — <code>enabled_modules</code>, set by <code>journeyPreset()</code> at onboarding and editable in Settings. The design decision that matters for every one of them is the same: <em>where does it touch the spine?</em> A module with no connection to the cycle number is a feature nobody opens twice.</p>
+</div>
+
+<h2>J6 · Loans <span class="b b-built">built</span></h2>
+<div class="tw"><table>
+<thead><tr><th>Field</th><th>Detail</th></tr></thead>
+<tbody>
+<tr><td>Job</td><td>“Track what I lent my sister” — and what I owe.</td></tr>
+<tr><td>Built</td><td>Loans both ways (I owe / I am owed) and rental deposits. In Find &amp; edit, <strong>What is this? → Loan / Rental deposit</strong> puts selected payments on a loan, one payment at a time or everything from that name. The direction is read from the first payment. Payments on a loan are not counted in or out (D-founder-35/36). <em>Renamed 2026-12-15 from “Debts” and “send to a debt”.</em></td></tr>
+<tr><td>Spine connection</td><td><strong>Strong, and already there.</strong> Send-to-debt is one of the actions <code>runAIActions()</code> can execute — Jade can move money at a debt on request, which is wedge #2 applied to the most emotionally loaded money in the app.</td></tr>
+<tr><td>Gap</td><td><strong>Closed 2026-12-15 (D-founder-36):</strong> the hero’s “Where you stand” line shows current balance + owed to you − you owe, whenever a loan exists.</td></tr>
+<tr><td>Change</td><td>One line, opt-in per debt: “{amt} owed to {name}” under the verdict, if the user marks it as claiming their headroom. <strong>Opt-in</strong> — for some people this belongs in the number and for others it emphatically doesn’t, and the app doesn’t get to decide.</td></tr>
+<tr><td>Never</td><td>Interest calculations, repayment schedules, or anything resembling debt advice.</td></tr>
+</tbody></table></div>
+
+<h2>J7 · Subscriptions <span class="b b-built">built</span></h2>
+<p><em>2026-12-15: lists only repeating payments in the Subscriptions category; rent, insurance and other repeating bills stay out.</em></p>
+<div class="tw"><table>
+<thead><tr><th>Field</th><th>Detail</th></tr></thead>
+<tbody>
+<tr><td>Job</td><td>“What am I paying for that I forgot about?”</td></tr>
+<tr><td>Built</td><td>Detection from imported transactions — same merchant, stable amount, several months. “More expensive” means the latest charge is &gt;12% above the previous. Dismissable per row for anything that isn’t really a subscription, and Jade can tidy the list on request.</td></tr>
+<tr><td>Spine connection</td><td><strong>Stage 6.</strong> It is a sub-journey of cycle close — the natural moment to ask what is leaking is the moment the cycle is being judged.</td></tr>
+<tr><td>Gap</td><td>The audit has to be found. It is not part of the close.</td></tr>
+<tr><td>Change</td><td>Feed it into <a href="06-cycle-close.html">recap card 3, “the surprise”</a>: a subscription that rose this cycle is exactly the thing the actor didn’t notice. <strong>The module doesn’t need a new surface — it needs a slot in one that already interrupts.</strong></td></tr>
+<tr><td>Never</td><td>Offering to cancel on their behalf. Jade has no such rail, and implying one would be the ROI lie in another form.</td></tr>
+</tbody></table></div>
+
+<h2>J8 · Smart Shop <span class="b b-built">built</span></h2>
+<div class="tw"><table>
+<thead><tr><th>Field</th><th>Detail</th></tr></thead>
+<tbody>
+<tr><td>Job</td><td>“What do I need before I run out?”</td></tr>
+<tr><td>Built</td><td>Pantry items, a shopping list, and pantry actions in <code>runAIActions()</code> — the earliest place the executing assistant was proven, which is worth remembering.</td></tr>
+<tr><td>Spine connection</td><td><strong>Weak, and honestly so.</strong> It touches groceries, the largest discretionary category for this actor, but it is a household-management job rather than a money-control one.</td></tr>
+<tr><td>Change</td><td>None planned. Leave it working and module-gated.</td></tr>
+<tr><td>Watch for</td><td>Scope creep. Smart Shop is fun and it is not the spine. If it starts accruing features while Passes 1–4 are open, that is the drift signal.</td></tr>
+</tbody></table></div>
+
+<h2>J9 · Learn — country education <span class="b b-missing">not built</span></h2>
+<div class="tw"><table>
+<thead><tr><th>Field</th><th>Detail</th></tr></thead>
+<tbody>
+<tr><td>Job</td><td>“What does this mean for my tax? What are the rules where I live?”</td></tr>
+<tr><td>Built</td><td>The <em>scaffold</em>: <code>_shared/country_kb/</code> with types, a mechanical validation gate (52/52 green), and deterministic keyword routing shared by <code>ask-finly</code> and <code>analyze-portfolio</code>, so the facts the model is given are identical everywhere. <strong>The registry is deliberately empty.</strong></td></tr>
+<tr><td>Why empty</td><td>Because wrong tax information in an AT/DE finance app is not a bug, it is a liability — and a half-populated registry is worse than none, since it makes the empty parts look like absence of rules rather than absence of content.</td></tr>
+<tr><td>Spine connection</td><td>Monthly check-in and chat. It answers questions the actor already asks; it does not create a surface.</td></tr>
+<tr><td>To ship</td><td>Populate one country with a small number of entries that are <strong>certainly</strong> true and slow to change, and only for questions users actually ask. Every entry needs a source and a review date. This is a research task, not an engineering one.</td></tr>
+<tr><td>Never</td><td>Model-generated tax content. The whole point of the registry is that the facts are curated and the model only phrases them.</td></tr>
+</tbody></table></div>
+
+<h2>Cross-cutting: the module set</h2>
+<p><code>journeyPreset()</code> proposes modules from income, stability, goal and gap; step 10 of onboarding shows the proposal and lets the user change it — <em>no more silent auto-assign</em>, which was the right call. Two small things:</p>
+<ul class="chk">
+  <li>The Modules settings page should say what each module <em>does to the cycle number</em>, not just what it is. “Debt — track what you owe, and optionally count it against your headroom” is a decision; “Debt” is a label.</li>
+  <li>Turning a module off must never delete its data. Off means hidden. <span class="assumption">ASSUMPTION: this is the current behaviour — worth confirming before the Modules page is touched, because the opposite is unrecoverable.</span></li>
+</ul>
+
+<h2>Done when</h2>
+<ul class="chk">
+  <li>A debt marked as claiming headroom appears as one line under the verdict, and unmarking it removes the line and restores the number.</li>
+  <li>A subscription that rose more than 12% this cycle appears as recap card 3.</li>
+  <li>Smart Shop is unchanged and still works.</li>
+  <li>The country KB registry is either empty or every entry has a source and a review date — no middle state.</li>
+  <li>Each row on the Modules page says what the module changes, not just what it is called.</li>
+  <li>Turning a module off and on again returns all of its data.</li>
+</ul>
+</div>
+<footer>product/journeys/stay-in-control-this-cycle/flows/11-adjacent.html &middot; /journey skill</footer>
+</body></html>

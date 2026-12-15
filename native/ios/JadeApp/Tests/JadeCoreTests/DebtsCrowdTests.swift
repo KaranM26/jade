@@ -7,7 +7,7 @@ import Foundation
 
 struct DebtsCrowdTests {
     static func db(tx: String = "", inc: String = "", extra: String = "", profile: String = "") throws -> JadeDB {
-        try JadeDB(plaintext: Data(#"{"profiles":[{"id":"p","income":2600,"invest_goal":0,"cycle_day":1,"currency":"EUR","display_name":"Karan Mody"\#(profile)}],"transactions":[\#(tx)],"incomes":[\#(inc)]\#(extra)}"#.utf8))
+        try JadeDB(plaintext: Data(#"{"profiles":[{"id":"p","income":2600,"invest_goal":0,"cycle_day":1,"currency":"EUR","display_name":"Joren Ostrow"\#(profile)}],"transactions":[\#(tx)],"incomes":[\#(inc)]\#(extra)}"#.utf8))
     }
     static let oct = CycleBounds.offset(0, cycleDay: 1, today: CalendarDay(year: 2026, month: 10, day: 22))
     static func totals(_ d: JadeDB) -> CycleTotals {
@@ -53,12 +53,12 @@ struct DebtsCrowdTests {
         #expect(out.incomes.first { $0.id == "i1" }?.excluded == true && out.incomes.first { $0.id == "i2" }?.excluded != true)
     }
 
-    @Test("D-founder-35 (an early tester): borrowed at the end of one month, paid back the next — neither month counts it")
+    @Test("D-founder-35: borrowed at the end of one month, paid back the next — neither month counts it")
     func shortLoan() throws {
-        let d = try Self.db(tx: #"{"id":"o1","date":"2026-12-02","merchant":"Priya Mody","amount":1300,"category":"debt_repayments"}"#,
-                            inc: #"{"id":"i1","date":"2026-11-28","amount":1300,"label":"Priya Mody"}"#)
+        let d = try Self.db(tx: #"{"id":"o1","date":"2026-12-02","merchant":"Priya Ostrow","amount":1300,"category":"debt_repayments"}"#,
+                            inc: #"{"id":"i1","date":"2026-11-28","amount":1300,"label":"Priya Ostrow"}"#)
         let (made, id) = try d.addingDebt(label: "Priya", amount: 0, owed: false)
-        let out = try made.linkingSenders([Corrections.key("Priya Mody")], to: id).db
+        let out = try made.linkingSenders([Corrections.key("Priya Ostrow")], to: id).db
         #expect(out.debts.first?.balance == 0 && out.debts.first?.principal == 1300)
         #expect(out.incomes.first?.excluded == true && out.transactions.first?.excluded == true)
         let dec = CycleBounds.offset(0, cycleDay: 1, today: CalendarDay(year: 2026, month: 12, day: 15))
@@ -122,7 +122,7 @@ struct DebtsCrowdTests {
                             profile: #","credit_rules":{"tom weber":"debt"}"#)
         let items: [(key: String, category: String)] = [("billa", "groceries"), ("ab", "groceries"), ("zara", "other"), ("my pets", "pets"),
                                                         ("lisa berg", "eating_out"), ("gehalt firma", "shopping"), ("tom weber", "gifting"),
-                                                        ("karan mody", "shopping"), ("billa", "groceries")]
+                                                        ("joren ostrow", "shopping"), ("billa", "groceries")]
         #expect(d.contributable(items).isEmpty)   // D-founder-33 / E10: off until the user says yes
         let on = try d.settingSharesMerchants(true)
         #expect(on.contributable(items).map(\.key) == ["billa"])

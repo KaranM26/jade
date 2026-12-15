@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds the iOS coverage table from the code. Usage: sh 2026-11-22-screen-coverage-table.sh [counts]
-IOS=~/Documents/Finance/finly-cloud/native/ios/JadeApp/Sources/JadeUI
+IOS=$HOME/Documents/Finance/finly-cloud/native/ios/JadeApp/Sources/JadeUI
 REVIEWED="OverviewScreen OverviewCardsUI VerdictHero SavingsUI PlanUI SubscriptionsUI DebtsUI ShopUI SetupAndEntry OnboardingFlow RecapView ConnectBankFlow PurchaseSheet ImportScreen HistoryScreen AskSheet StatementImportSheet CorrectionsUI NotificationsUI ModulesUI ReceiptScanSheet AccountUI SettingsPagesUI AppLockUI LoginUI StaleBanner ConsentBanner BackupUI CategoriesUI AppearanceUI DemoUI JadeRootView PortfolioUI"
 PARTIAL="HistoryChartsUI LegalUI"
 MAXHELD="StockDetailUI PriceTargetsUI WatchlistUI"

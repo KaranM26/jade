@@ -2,7 +2,7 @@ import Testing
 import Foundation
 @testable import JadeCore
 
-// Classifier.localMap (Karan, 2026-10-29: "I had to recategorise almost everything by hand"). Bank lines in the
+// Classifier.localMap (Joren, 2026-10-29: "I had to recategorise almost everything by hand"). Bank lines in the
 // shapes Austrian and German statements use, each with the category a person would pick, and traps that must
 // NOT match. `report` prints the web map alone against web + local, the before/after for these lines.
 struct LocalMerchantsTests {

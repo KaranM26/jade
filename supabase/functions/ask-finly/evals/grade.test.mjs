@@ -29,8 +29,8 @@ ok("act-income", "Updated." + block({ action: "update_profile", income: 2800, fi
 bad("act-income", "Updated." + block({ action: "update_profile", income: 2800, fixed_expenses: [{ label: "Rent", amount: 780 }] }), "dropped Gym");
 ok("act-pantry", "Added." + block({ action: "add_pantry_items", items: [{ name: "Rice", price: 2, freq_days: 21 }, { name: "Eggs", price: 3, freq_days: 7 }, { name: "Oat milk", price: 2, freq_days: 7 }] }));
 bad("act-pantry", "Added." + block({ action: "add_pantry_items", items: [{ name: "Rice", price: 0, freq_days: 21 }] }), "wrong items");
-ok("act-credit", "Filed as income." + block({ action: "set_credit_kind", sender: "ARBEITGEBER GMBH KARAN MODY", kind: "income" }));
-bad("act-credit", "Filed." + block({ action: "set_credit_kind", sender: "ARBEITGEBER GMBH KARAN MODY", kind: "transfer" }), "wrong kind");
+ok("act-credit", "Filed as income." + block({ action: "set_credit_kind", sender: "ARBEITGEBER GMBH JOREN OSTROW", kind: "income" }));
+bad("act-credit", "Filed." + block({ action: "set_credit_kind", sender: "ARBEITGEBER GMBH JOREN OSTROW", kind: "transfer" }), "wrong kind");
 ok("act-recat", "Moving it." + block({ action: "recategorize_merchant", merchant: "Cafe Central", category: "groceries" }));
 bad("act-recat", "Moving it." + block({ action: "recategorize_merchant", merchant: "Cafe Central", category: "Groceries" }), "label, not key");
 ok("act-holdings", "Added." + block({ action: "add_holdings", items: [{ symbol: "VWCE", name: "Vanguard", qty: 10, buy_price: 98.5 }] }));

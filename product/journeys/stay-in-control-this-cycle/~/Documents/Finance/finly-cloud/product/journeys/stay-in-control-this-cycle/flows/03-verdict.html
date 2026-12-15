@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flow 03 · The verdict — Jade</title>
+<style>
+/* journey skill — self-contained document styles. No external deps.
+   Inline this whole file into a style element in every generated page.
+   Never write an angle-bracket tag name in a comment here: the string that
+   closes a style element would terminate the stylesheet and break the page. */
+
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --r:10px; --r-sm:6px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}}
+:root[data-theme="dark"]{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}
+:root[data-theme="light"]{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 80px}
+
+/* ── header ── */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-bottom:26px}
+.top-in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.crumb{font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.top nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.top nav a{font:600 12.5px/1 var(--sans);color:var(--ink-2);text-decoration:none;
+  padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
+.top nav a:hover{border-color:var(--accent);color:var(--accent)}
+.top nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.top nav a[aria-current]{color:#0E1512}}
+:root[data-theme="dark"] .top nav a[aria-current]{color:#0E1512}
+
+h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:26px 0 6px;font-weight:680}
+h2{font-size:19px;letter-spacing:-.01em;margin:38px 0 12px;font-weight:660;
+  padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:14.5px;margin:22px 0 8px;font-weight:640}
+.lede{color:var(--ink-2);font-size:16px;max-width:70ch;margin:0 0 4px}
+.meta{color:var(--ink-3);font-size:12.5px;font-family:var(--mono);margin:8px 0 0}
+p{max-width:78ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:var(--surface-2);
+  border:1px solid var(--line-2);border-radius:var(--r-sm);padding:1px 5px}
+
+/* ── cards ── */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:16px 17px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 7px;display:flex;align-items:baseline;gap:8px}
+.card .n{font:700 11px/1 var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:99px;padding:4px 7px;letter-spacing:.04em}
+.card p{margin:0;font-size:14px;color:var(--ink-2)}
+.card p+p{margin-top:9px}
+.quote{border-left:3px solid var(--accent);padding:2px 0 2px 13px;margin:10px 0 0;
+  font-size:15px;color:var(--ink);font-style:italic}
+
+/* ── badges ── */
+.b{display:inline-block;font:600 10.5px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;
+  padding:4px 7px;border-radius:5px;white-space:nowrap;vertical-align:middle}
+.b-built{background:var(--built-bg);color:var(--built)}
+.b-partial{background:var(--partial-bg);color:var(--partial)}
+.b-missing{background:var(--missing-bg);color:var(--missing)}
+.b-drift{background:var(--drift-bg);color:var(--drift)}
+.b-neutral{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.assumption{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--ink);
+  border-radius:var(--r-sm);padding:2px 6px;font-size:13px}
+
+/* ── callouts ── */
+.callout{border-radius:var(--r);padding:13px 15px;margin:16px 0;font-size:14px;border:1px solid}
+.callout p{margin:0;max-width:none}.callout p+p{margin-top:8px}
+.callout .ct{font-weight:660;display:block;margin-bottom:4px}
+.c-warn{background:var(--warn-bg);border-color:var(--warn-line)}
+.c-note{background:var(--note-bg);border-color:var(--note-line)}
+
+/* ── tables ── */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
+th{background:var(--surface-2);font:640 11.5px/1.3 var(--sans);letter-spacing:.03em;
+  text-transform:uppercase;color:var(--ink-3);white-space:nowrap;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface-2)}
+td.num{font-family:var(--mono);color:var(--ink-3);white-space:nowrap}
+
+/* ── journey map: sticky row labels, stages scroll ── */
+.map{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.map-in{display:grid;min-width:max-content}
+.map-in>div{border-bottom:1px solid var(--line-2);padding:11px 13px;font-size:13px;
+  min-width:220px;background:var(--surface)}
+.map-in>.rl{position:sticky;left:0;z-index:2;min-width:132px;width:132px;
+  background:var(--surface-2);border-right:1px solid var(--line);
+  font:640 11px/1.3 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.map-in>.st{background:var(--surface-2);border-bottom:1px solid var(--line);padding:13px}
+.st .sn{font:700 10.5px/1 var(--mono);color:var(--ink-3);display:block;margin-bottom:5px}
+.st .sl{font-weight:660;font-size:14px;display:block;line-height:1.3}
+.st.mot{background:var(--accent-soft);box-shadow:inset 0 -2px 0 var(--accent)}
+.st.mot .sl{color:var(--accent)}
+.map-in>.feels{color:var(--ink-2);font-style:italic}
+.map-in>.fail{color:var(--missing)}
+.map-in>.opp{color:var(--accent)}
+
+/* ── blueprint: bands + the three lines ── */
+.bp{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.bp-in{display:grid;min-width:max-content}
+.bp-in>div{padding:11px 13px;font-size:13px;min-width:210px;border-bottom:1px solid var(--line-2)}
+.bp-in>.bl{position:sticky;left:0;z-index:2;min-width:124px;width:124px;background:var(--surface-2);
+  border-right:1px solid var(--line);font:640 11px/1.3 var(--sans);letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-3)}
+.bp-in>.hd{background:var(--surface-2);border-bottom:1px solid var(--line);font-weight:660;font-size:13.5px}
+.bp-in>.sep{grid-column:1/-1;min-width:0;padding:5px 13px;background:var(--bg);
+  border-top:1px dashed var(--accent);border-bottom:1px dashed var(--accent);
+  font:600 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  position:sticky;left:0}
+.bp-in>.evi{background:var(--surface-2)}
+.bp-in>.fail{color:var(--missing)}
+.bp-in>.edge{color:var(--ink-3);font-size:12.5px}
+
+/* ── flow diagram (pure CSS boxes + SVG connectors) ── */
+.flow{margin:18px 0;overflow-x:auto;padding:4px}
+.flow svg{display:block;min-width:min-content;max-width:100%;height:auto}
+.flow .nd{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.flow .nd-acc{fill:var(--accent-soft);stroke:var(--accent)}
+.flow .nd-bad{fill:var(--missing-bg);stroke:var(--missing)}
+.flow text{font:13px var(--sans);fill:var(--ink)}
+.flow text.sm{font-size:11px;fill:var(--ink-3);font-family:var(--mono)}
+.flow .ln{stroke:var(--ink-3);stroke-width:1.4;fill:none}
+.flow .ln-bad{stroke:var(--missing);stroke-dasharray:4 3}
+.flow .ar{fill:var(--ink-3)}
+
+/* ── ranked list ── */
+.rank{list-style:none;counter-reset:r;padding:0;margin:14px 0}
+.rank li{counter-increment:r;position:relative;padding:12px 14px 12px 46px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px}
+.rank li::before{content:counter(r);position:absolute;left:13px;top:12px;width:22px;height:22px;
+  border-radius:50%;background:var(--accent);color:#fff;font:700 12px/22px var(--mono);text-align:center}
+@media (prefers-color-scheme:dark){.rank li::before{color:#0E1512}}
+:root[data-theme="dark"] .rank li::before{color:#0E1512}
+.rank .rt{font-weight:640;display:block;margin-bottom:3px}
+.rank .rw{color:var(--ink-2);font-size:13.5px}
+
+/* ── checklist ── */
+.chk{list-style:none;padding:0;margin:14px 0}
+.chk li{padding:9px 0 9px 28px;border-bottom:1px solid var(--line-2);position:relative;font-size:14px}
+.chk li::before{content:"";position:absolute;left:2px;top:12px;width:13px;height:13px;
+  border:1.5px solid var(--ink-3);border-radius:3px}
+
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
+  color:var(--ink-3);font-size:12.5px;font-family:var(--mono)}
+
+@media (max-width:640px){
+  h1{font-size:24px}.wrap{padding:0 14px 60px}.top-in{padding:10px 14px}
+}
+@media print{
+  .top{position:static;backdrop-filter:none}.map,.bp,.tw,.flow{overflow:visible}
+  body{background:#fff}.card{break-inside:avoid}
+}
+
+</style>
+</head><body>
+<header class="top"><div class="top-in">
+  <span class="crumb">Jade &middot; stay in control this cycle</span>
+  <nav>
+    <a href="../index.html">Overview</a>
+    <a href="../01-frame.html">1 · Frame</a>
+    <a href="../02-journey-map.html">2 · Map</a>
+    <a href="../../../research/mobbin-patterns.html">Patterns</a>
+    <a href="../03-blueprint.html">3 · Blueprint</a>
+    <a href="../04-build-plan.html">4 · Build plan</a>
+    <a href="index.html">Flows</a>
+  </nav>
+</div></header>
+<div class="wrap">
+<h1>Flow 03 · The verdict</h1>
+<p class="lede">The single most valuable change in this plan, and one of the cheapest. Every dashboard in the research answers “what did I spend”. The actor asked “can I spend this”. Jade already has every number needed to answer the second question — it just leads with the first one at every moment of the cycle.</p>
+<p class="meta">Stage 3 · gaps G2, G3 · Pass 1 · code: <code>heroAmt()</code>, <code>cycleRail()</code>, <code>renderCycle()</code>, <code>planCalc()</code> · <strong>no new data, no new endpoint</strong></p>
+<div class="callout c-warn"><span class="ct">Superseded in part: Flow 15 (2026-12-14)</span><p>The money model was changed by Karan on 2026-12-14 (D-founder-24). The per-day hero, the budget and the cycle charts are replaced by “left over so far” (in − bills − everyday) and the month chart (Flow 15 §5–6). Where this page differs, <a href="15-money-model.html">Flow 15 · The money model</a> wins.</p></div>
+
+
+<div class="callout c-note">
+  <span class="ct">Native, 2026-10-27 · the cycle starts when the salary lands <span class="b b-built">built</span></span>
+  <p>A salary-sized income row (≥ half the profile income) arriving 1–5 days before the cycle day starts the cycle that day. Salaries in AT/DE come early before weekends and holidays. Only an early arrival moves the start; a late one is ignored, so a closed cycle never grows back. It is on by default (Settings → Budget, <code>payday_learn</code>), and every screen reads the same <code>CycleRule</code>.</p>
+  <p><strong>Extra pay.</strong> When income this cycle beats the salary by ≥ 25% (a 13th/14th salary, a bonus), an Overview card says so: “It isn’t in your daily number.” The user can add a share to <em>this</em> cycle (<code>cycle_extras</code>), which raises that cycle’s budget everywhere it is judged, or keep it out. The default stays conservative.</p>
+</div>
+
+<h2>1 · The job</h2>
+<div class="grid">
+  <div class="card"><h3>Two arrivals, opposite moods</h3><p><strong>A · Payday.</strong> Calm, planning, wants the shape of the month.<br><strong>B · The tight moment.</strong> At the till or in week three. Tense, wants one number and no lecture.</p></div>
+  <div class="card"><h3>The tension</h3><p>The same screen has to serve both. The frame names this as the central design problem of the whole map, and it is not solved by averaging them.</p></div>
+  <div class="card"><h3>Done</h3><p>They read one line and know the answer, without doing arithmetic and without opening a second screen.</p></div>
+  <div class="card"><h3>What it must not do</h3><p>Make them divide. Show a donut when they asked a yes/no question. Or state a number it can’t stand behind.</p></div>
+</div>
+
+<h2>2 · Patterns borrowed</h2>
+<div class="tw"><table>
+<thead><tr><th>Source</th><th>What they do</th><th>What Jade takes</th><th>What Jade refuses</th></tr></thead>
+<tbody>
+<tr><td><strong>Quicken</strong></td><td>The only app in the sample that divides by remaining time: “$650.00 available <em>($23.21 per day)</em>”</td><td><strong>The per-day figure — promoted to the lead</strong> at the tight moment. Quicken buries it below the fold; that is the whole opening.</td><td>Putting it below anything.</td></tr>
+<tr><td><strong>Apple Wallet</strong></td><td>One primary control, one bar, two toggles. Restraint as a feature.</td><td>The discipline: one number leads, everything else is secondary and stays secondary.</td><td>Week/month/year switching — Jade’s unit is the cycle, and offering the calendar back undoes wedge #3.</td></tr>
+<tr><td><strong>Copilot Money</strong></td><td>Every category as spent-vs-budget; excluded items listed rather than hidden</td><td>Honesty about exclusions. If something is left out of the number, it is named under it.</td><td>Density. Copilot’s screen is for someone already in the app; Jade’s is for someone in a queue.</td></tr>
+<tr><td><strong>Buddy</strong></td><td>Income / expenses / left as three bars <em>before</em> any donut — the one number that matters gets a column</td><td>The ordering principle, already correct in Jade.</td><td>—</td></tr>
+<tr><td><strong>Sumeria</strong></td><td>A per-week strip with an “include recurring payments” toggle — the user decides what the number means</td><td><strong>The honesty control.</strong> A “without upcoming fixed costs” toggle on the verdict, remembered per user.</td><td>Defaulting it to the flattering setting.</td></tr>
+</tbody></table></div>
+
+<h2>3 · The two headline forms</h2>
+<p>One screen, one render path, two leads. Which one leads is decided by the app, not by a control — asking the user to know which mood they are in defeats the point.</p>
+
+<div class="tw"><table>
+<thead><tr><th></th><th>Form A · shape</th><th>Form B · verdict</th></tr></thead>
+<tbody>
+<tr><td><strong>Leads with</strong></td><td>The cycle budget, whole</td><td>Headroom per remaining day</td></tr>
+<tr><td><strong>Reads</strong></td><td>“€1,240 for the next 30 days”</td><td>“€23 a day for 11 more days”</td></tr>
+<tr><td><strong>Second line</strong></td><td>“≈ €41/day if you spread it”</td><td>“€253 left this cycle”</td></tr>
+<tr><td><strong>Rail</strong></td><td>Full width, forward-looking, today marker at the start</td><td>Same rail — it already shows pace, which is what form B is about</td></tr>
+<tr><td><strong>Shown when</strong></td><td>Cycle days 1–3, or first open of a new cycle</td><td>Everything else</td></tr>
+<tr><td><strong>Tilt</strong></td><td>—</td><td>After 17:00 the verdict phrasing sharpens: this is the till, not the sofa</td></tr>
+</tbody></table></div>
+
+<h3>The over-budget case</h3>
+<p>A per-day figure of €1.20 is arithmetically correct and useless. When headroom per day drops below a floor, the lead becomes a sentence rather than a number: <em>“You’re €40 past the plan with 6 days to go.”</em> Said once, factually, with no adjective. The research is unanimous that this is where finance apps reach for tone — and this actor is defined as <em>not in crisis</em>. A number that has gone negative does not need a voice.</p>
+
+<h2>4 · Stale data — the number that lies <span class="b b-missing">G2</span></h2>
+<p>The verdict is only worth having if it is current. Today a store whose last sync was five weeks ago renders exactly like one synced this morning. <strong>A confidently wrong number is worse than no number</strong>, and it is the failure that ends Stage 7 and Stage 8.</p>
+
+<div class="tw"><table>
+<thead><tr><th>Signal</th><th>Source</th><th>Threshold</th><th>What shows</th></tr></thead>
+<tbody>
+<tr><td>Sync age</td><td><code>bank_connections.last_synced</code></td><td>&gt; 7 days <span class="assumption">ASSUMPTION: starting value, decision D1</span></td><td>Banner above the hero naming the date and the bank</td></tr>
+<tr><td>Data age</td><td>Newest transaction date</td><td>&gt; 14 days with any rail ever used</td><td>Same banner, different copy — the file-import user’s version</td></tr>
+<tr><td>Consent</td><td><code>bank_connections.valid_until</code></td><td>&lt; 14 days out</td><td>Renewal prompt (<a href="07-lapse-return.html">Flow 07</a>)</td></tr>
+<tr><td>No data at all</td><td><code>transactions.length === 0</code></td><td>—</td><td>Setup card (<a href="01-onboarding.html">Flow 01</a>) — the budget shows as a plan, explicitly labelled</td></tr>
+</tbody></table></div>
+<p>The banner never blocks. It dates the number and offers one action. The hero itself gains a small “as of {date}” when stale — because the number stays useful, it just stops pretending.</p>
+
+<h2>5 · Copy</h2>
+<div class="tw"><table>
+<thead><tr><th>Key</th><th>English</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td><code>hero.shape</code></td><td>“{amt} for the next {n} days”</td><td>Form A. Payday. Whole-cycle framing.</td></tr>
+<tr><td><code>hero.perDay</code></td><td>“{amt} a day for {n} more days”</td><td>Form B. The verdict. This is the sentence the product exists to say.</td></tr>
+<tr><td><code>hero.perDay.sub</code></td><td>“{amt} left this cycle”</td><td>The old lead, demoted. Still there for anyone who wants the total.</td></tr>
+<tr><td><code>hero.over</code></td><td>“{amt} past the plan, {n} days to go”</td><td>No adjective, no emoji, no exclamation. Once.</td></tr>
+<tr><td><code>hero.asOf</code></td><td>“as of {date}”</td><td>Only when stale. Its absence is itself information.</td></tr>
+<tr><td><code>stale.bank</code></td><td>“{bank} hasn’t synced since {date}. This number may be out of date.”</td><td>“May be” is honest — it might be perfectly right.</td></tr>
+<tr><td><code>stale.file</code></td><td>“Nothing new since {date}. Import to bring it up to date.”</td><td>The file-import user has no bank to blame.</td></tr>
+<tr><td><code>verdict.excl</code></td><td>“Not counting {amt} of fixed costs still to leave”</td><td>Sumeria’s honesty control, as a line with a toggle. Default: <em>counting</em> them, which is the less flattering and more useful default.</td></tr>
+</tbody></table></div>
+
+<h2>6 · Code that changes</h2>
+<div class="tw"><table>
+<thead><tr><th>Where</th><th>Change</th><th>Kind</th></tr></thead>
+<tbody>
+<tr><td>New <code>heroMood()</code></td><td>Returns <code>'shape'</code> or <code>'verdict'</code> from day-in-cycle, hour, and whether headroom has gone negative. Pure function, no state — trivially testable, which matters because it decides what the whole app leads with.</td><td>new</td></tr>
+<tr><td><code>heroAmt()</code></td><td>Takes the mood; picks the figure and the label. Keeps the existing typographic treatment — the currency mark one rung down is already right.</td><td>edit</td></tr>
+<tr><td><code>renderCycle()</code></td><td>Renders the banner slot above the hero; the slot is shared with the setup card and the welcome-back state, and <strong>only one occupies it</strong> — priority: welcome-back &gt; setup &gt; stale.</td><td>edit</td></tr>
+<tr><td>New <code>dataFreshness()</code></td><td>One function returning <code>{fresh|stale|lapsed, since, source}</code>, consumed by this flow and by Flow 07. <strong>One definition of staleness in the codebase, not three.</strong></td><td>new</td></tr>
+<tr><td><code>planCalc()</code></td><td>Already computes per-week; reuse for per-day rather than recomputing. Two derivations of the same figure will diverge.</td><td>reuse</td></tr>
+<tr><td><code>cycleRail()</code></td><td>Unchanged. It already normalises to the heaviest day, marks heavy days above 1.8× the mean, positions today by real index, suppresses the marker outside 18–82%, and falls back to a flat bar on zero-spend cycles. <strong>Don’t touch it.</strong></td><td>none</td></tr>
+<tr><td>i18n</td><td>8 keys × 2 languages. German number-plus-noun ordering differs — the strings must stay token-based, never concatenated.</td><td>new</td></tr>
+</tbody></table></div>
+
+<h2>7 · Edge and failure</h2>
+<div class="tw"><table>
+<thead><tr><th>State</th><th>What shows</th></tr></thead>
+<tbody>
+<tr><td><em>Day 1, no spending yet</em></td><td>Form A. There is nothing to divide, and the rail has no bars — the existing flat-bar fallback covers it.</td></tr>
+<tr><td><em>Last day of the cycle</em></td><td>Per-day equals per-cycle; say “today” rather than “1 day”.</td></tr>
+<tr><td><em>Over budget</em></td><td><code>hero.over</code>, and the toggle for fixed costs is suppressed — offering a way to make the number look better at that moment is the wrong instinct.</td></tr>
+<tr><td><em>No income set</em></td><td>Budget is meaningless. Show the setup route, not €0.</td></tr>
+<tr><td><em>Stale + over budget</em></td><td>Staleness leads. An out-of-date bad number is a data problem before it is a spending problem.</td></tr>
+<tr><td><em>Offline</em></td><td>Everything here is local. Works fully; says nothing about it.</td></tr>
+<tr><td><em>Demo mode</em></td><td>Fixed data — pin the clock so the mood is deterministic, or the demo shows a different lead depending on when it is opened.</td></tr>
+<tr><td><em>Multiple banks, one stale</em></td><td>Banner names the stale one only. A partly-fresh picture is not a lie, it is a caveat.</td></tr>
+</tbody></table></div>
+
+<h2>8 · Done when</h2>
+<ul class="chk">
+  <li>Same store, day 1 at 09:00: the hero leads with the whole-cycle figure and the per-day sits underneath.</li>
+  <li>Same store, day 18 at 19:00: the hero leads with per-day headroom and the cycle total sits underneath.</li>
+  <li>Both come from one render path — there is no second Overview.</li>
+  <li>Push the store €40 over budget: the lead becomes a sentence, said once, with no adjective.</li>
+  <li>Age the newest transaction to 8 days: banner appears, hero gains “as of”. Age it to 2 days: neither appears.</li>
+  <li>Two connections, one stale: the banner names the stale bank only.</li>
+  <li>The fixed-costs toggle changes the figure, states what it now excludes, and is remembered across a restart.</li>
+  <li>German at the tight moment: the verdict line fits the hero without truncation or a font-size hack.</li>
+  <li>The rail is pixel-identical to before this change.</li>
+</ul>
+</div>
+<footer>product/journeys/stay-in-control-this-cycle/flows/03-verdict.html &middot; /journey skill</footer>
+</body></html>

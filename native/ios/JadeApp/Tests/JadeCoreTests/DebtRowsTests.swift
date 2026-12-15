@@ -2,10 +2,10 @@ import Testing
 import Foundation
 @testable import JadeCore
 
-// D-founder-36, from Karan's reconciliation (2026-12-15).
+// D-founder-36, from Joren's reconciliation (2026-12-15).
 struct DebtRowsTests {
     static func db(tx: String = "", inc: String = "") throws -> JadeDB {
-        try JadeDB(plaintext: Data(#"{"profiles":[{"id":"p","income":1300,"invest_goal":0,"cycle_day":1,"currency":"EUR","display_name":"Karan Mody"}],"transactions":[\#(tx)],"incomes":[\#(inc)]}"#.utf8))
+        try JadeDB(plaintext: Data(#"{"profiles":[{"id":"p","income":1300,"invest_goal":0,"cycle_day":1,"currency":"EUR","display_name":"Joren Ostrow"}],"transactions":[\#(tx)],"incomes":[\#(inc)]}"#.utf8))
     }
     static func spent(_ d: JadeDB, _ m: Int) -> (spent: Double, income: Double) {
         let b = CycleBounds.offset(0, cycleDay: 1, today: CalendarDay(year: 2026, month: m, day: 20))
@@ -18,7 +18,7 @@ struct DebtRowsTests {
         let d = try Self.db(tx: [#"{"id":"dep","date":"2026-09-16","merchant":"Stefan Hager","amount":2000,"category":"housing"}"#,
                                  #"{"id":"rent","date":"2026-09-30","merchant":"Stefan Hager","amount":1300,"category":"housing"}"#].joined(separator: ","),
                             inc: #"{"id":"back","date":"2026-09-25","amount":500,"label":"Stefan Hager"}"#)
-        let (made, id) = try d.addingDebt(label: "Deposit · Dominik", amount: 0, owed: true)
+        let (made, id) = try d.addingDebt(label: "Deposit · Stefan", amount: 0, owed: true)
         let (out, n) = try made.linkingRows(["dep", "back"], to: id)
         #expect(n == 2)
         #expect(out.debts.first?.balance == 1500 && out.debts.first?.principal == 2000)
@@ -30,9 +30,9 @@ struct DebtRowsTests {
 
     @Test("own-pot wording is never a debt's sender, and an old link to it stops claiming new rows")
     func generic() throws {
-        let d = try Self.db(inc: #"{"id":"x1","date":"2026-09-16","amount":2010.29,"label":"Exchanged to EUR"}"#)
+        let d = try Self.db(inc: #"{"id":"x1","date":"2026-09-16","amount":1999.50,"label":"Exchanged to EUR"}"#)
         let (made, id) = try d.addingDebt(label: "Ilka", amount: 0, owed: false)
-        let r = try made.linkingSenders([Corrections.key("Exchanged to EUR"), Corrections.key("Karan Mody")], to: id)
+        let r = try made.linkingSenders([Corrections.key("Exchanged to EUR"), Corrections.key("Joren Ostrow")], to: id)
         #expect(r.consumed == 0 && (r.db.debts.first?.linkedKeys ?? []).isEmpty)
         // an older store that already holds the key: the link map ignores it
         let old = try JadeDB(plaintext: StoreWrite.apply(to: made.plaintext) { o in

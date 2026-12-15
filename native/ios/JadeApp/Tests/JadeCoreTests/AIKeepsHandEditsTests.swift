@@ -2,7 +2,7 @@ import Testing
 import Foundation
 @testable import JadeCore
 
-// Karan, 2026-10-29: "I classified stuff by hand but then the auto classification messed it up again."
+// Joren, 2026-10-29: "I classified stuff by hand but then the auto classification messed it up again."
 // The AI pass runs after every sync on whatever is still unplaced — it may FILL gaps, never undo a choice.
 struct AIKeepsHandEditsTests {
     typealias C = CorrectionsTests

@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flow deep dives — Jade</title>
+<style>
+/* journey skill — self-contained document styles. No external deps.
+   Inline this whole file into a style element in every generated page.
+   Never write an angle-bracket tag name in a comment here: the string that
+   closes a style element would terminate the stylesheet and break the page. */
+
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --r:10px; --r-sm:6px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}}
+:root[data-theme="dark"]{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}
+:root[data-theme="light"]{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 80px}
+
+/* ── header ── */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-bottom:26px}
+.top-in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.crumb{font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.top nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.top nav a{font:600 12.5px/1 var(--sans);color:var(--ink-2);text-decoration:none;
+  padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
+.top nav a:hover{border-color:var(--accent);color:var(--accent)}
+.top nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.top nav a[aria-current]{color:#0E1512}}
+:root[data-theme="dark"] .top nav a[aria-current]{color:#0E1512}
+
+h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:26px 0 6px;font-weight:680}
+h2{font-size:19px;letter-spacing:-.01em;margin:38px 0 12px;font-weight:660;
+  padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:14.5px;margin:22px 0 8px;font-weight:640}
+.lede{color:var(--ink-2);font-size:16px;max-width:70ch;margin:0 0 4px}
+.meta{color:var(--ink-3);font-size:12.5px;font-family:var(--mono);margin:8px 0 0}
+p{max-width:78ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:var(--surface-2);
+  border:1px solid var(--line-2);border-radius:var(--r-sm);padding:1px 5px}
+
+/* ── cards ── */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:16px 17px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 7px;display:flex;align-items:baseline;gap:8px}
+.card .n{font:700 11px/1 var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:99px;padding:4px 7px;letter-spacing:.04em}
+.card p{margin:0;font-size:14px;color:var(--ink-2)}
+.card p+p{margin-top:9px}
+.quote{border-left:3px solid var(--accent);padding:2px 0 2px 13px;margin:10px 0 0;
+  font-size:15px;color:var(--ink);font-style:italic}
+
+/* ── badges ── */
+.b{display:inline-block;font:600 10.5px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;
+  padding:4px 7px;border-radius:5px;white-space:nowrap;vertical-align:middle}
+.b-built{background:var(--built-bg);color:var(--built)}
+.b-partial{background:var(--partial-bg);color:var(--partial)}
+.b-missing{background:var(--missing-bg);color:var(--missing)}
+.b-drift{background:var(--drift-bg);color:var(--drift)}
+.b-neutral{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.assumption{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--ink);
+  border-radius:var(--r-sm);padding:2px 6px;font-size:13px}
+
+/* ── callouts ── */
+.callout{border-radius:var(--r);padding:13px 15px;margin:16px 0;font-size:14px;border:1px solid}
+.callout p{margin:0;max-width:none}.callout p+p{margin-top:8px}
+.callout .ct{font-weight:660;display:block;margin-bottom:4px}
+.c-warn{background:var(--warn-bg);border-color:var(--warn-line)}
+.c-note{background:var(--note-bg);border-color:var(--note-line)}
+
+/* ── tables ── */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
+th{background:var(--surface-2);font:640 11.5px/1.3 var(--sans);letter-spacing:.03em;
+  text-transform:uppercase;color:var(--ink-3);white-space:nowrap;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface-2)}
+td.num{font-family:var(--mono);color:var(--ink-3);white-space:nowrap}
+
+/* ── journey map: sticky row labels, stages scroll ── */
+.map{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.map-in{display:grid;min-width:max-content}
+.map-in>div{border-bottom:1px solid var(--line-2);padding:11px 13px;font-size:13px;
+  min-width:220px;background:var(--surface)}
+.map-in>.rl{position:sticky;left:0;z-index:2;min-width:132px;width:132px;
+  background:var(--surface-2);border-right:1px solid var(--line);
+  font:640 11px/1.3 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.map-in>.st{background:var(--surface-2);border-bottom:1px solid var(--line);padding:13px}
+.st .sn{font:700 10.5px/1 var(--mono);color:var(--ink-3);display:block;margin-bottom:5px}
+.st .sl{font-weight:660;font-size:14px;display:block;line-height:1.3}
+.st.mot{background:var(--accent-soft);box-shadow:inset 0 -2px 0 var(--accent)}
+.st.mot .sl{color:var(--accent)}
+.map-in>.feels{color:var(--ink-2);font-style:italic}
+.map-in>.fail{color:var(--missing)}
+.map-in>.opp{color:var(--accent)}
+
+/* ── blueprint: bands + the three lines ── */
+.bp{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.bp-in{display:grid;min-width:max-content}
+.bp-in>div{padding:11px 13px;font-size:13px;min-width:210px;border-bottom:1px solid var(--line-2)}
+.bp-in>.bl{position:sticky;left:0;z-index:2;min-width:124px;width:124px;background:var(--surface-2);
+  border-right:1px solid var(--line);font:640 11px/1.3 var(--sans);letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-3)}
+.bp-in>.hd{background:var(--surface-2);border-bottom:1px solid var(--line);font-weight:660;font-size:13.5px}
+.bp-in>.sep{grid-column:1/-1;min-width:0;padding:5px 13px;background:var(--bg);
+  border-top:1px dashed var(--accent);border-bottom:1px dashed var(--accent);
+  font:600 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  position:sticky;left:0}
+.bp-in>.evi{background:var(--surface-2)}
+.bp-in>.fail{color:var(--missing)}
+.bp-in>.edge{color:var(--ink-3);font-size:12.5px}
+
+/* ── flow diagram (pure CSS boxes + SVG connectors) ── */
+.flow{margin:18px 0;overflow-x:auto;padding:4px}
+.flow svg{display:block;min-width:min-content;max-width:100%;height:auto}
+.flow .nd{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.flow .nd-acc{fill:var(--accent-soft);stroke:var(--accent)}
+.flow .nd-bad{fill:var(--missing-bg);stroke:var(--missing)}
+.flow text{font:13px var(--sans);fill:var(--ink)}
+.flow text.sm{font-size:11px;fill:var(--ink-3);font-family:var(--mono)}
+.flow .ln{stroke:var(--ink-3);stroke-width:1.4;fill:none}
+.flow .ln-bad{stroke:var(--missing);stroke-dasharray:4 3}
+.flow .ar{fill:var(--ink-3)}
+
+/* ── ranked list ── */
+.rank{list-style:none;counter-reset:r;padding:0;margin:14px 0}
+.rank li{counter-increment:r;position:relative;padding:12px 14px 12px 46px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px}
+.rank li::before{content:counter(r);position:absolute;left:13px;top:12px;width:22px;height:22px;
+  border-radius:50%;background:var(--accent);color:#fff;font:700 12px/22px var(--mono);text-align:center}
+@media (prefers-color-scheme:dark){.rank li::before{color:#0E1512}}
+:root[data-theme="dark"] .rank li::before{color:#0E1512}
+.rank .rt{font-weight:640;display:block;margin-bottom:3px}
+.rank .rw{color:var(--ink-2);font-size:13.5px}
+
+/* ── checklist ── */
+.chk{list-style:none;padding:0;margin:14px 0}
+.chk li{padding:9px 0 9px 28px;border-bottom:1px solid var(--line-2);position:relative;font-size:14px}
+.chk li::before{content:"";position:absolute;left:2px;top:12px;width:13px;height:13px;
+  border:1.5px solid var(--ink-3);border-radius:3px}
+
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
+  color:var(--ink-3);font-size:12.5px;font-family:var(--mono)}
+
+@media (max-width:640px){
+  h1{font-size:24px}.wrap{padding:0 14px 60px}.top-in{padding:10px 14px}
+}
+@media print{
+  .top{position:static;backdrop-filter:none}.map,.bp,.tw,.flow{overflow:visible}
+  body{background:#fff}.card{break-inside:avoid}
+}
+
+</style>
+</head><body>
+<header class="top"><div class="top-in">
+  <span class="crumb">Jade &middot; stay in control this cycle</span>
+  <nav>
+    <a href="../index.html">Overview</a>
+    <a href="../01-frame.html">1 · Frame</a>
+    <a href="../02-journey-map.html">2 · Map</a>
+    <a href="../../../research/mobbin-patterns.html">Patterns</a>
+    <a href="../03-blueprint.html">3 · Blueprint</a>
+    <a href="../04-build-plan.html">4 · Build plan</a>
+    <a href="index.html" aria-current="page">Flows</a>
+  </nav>
+</div></header>
+<div class="wrap">
+<h1>Flow deep dives</h1>
+<p class="lede">Eleven flows, specified one at a time. The four phase documents settle <em>why</em>; these settle <em>what</em> — screen by screen, state by state, with the competitor pattern each one borrows and the exact code that changes. Build from these.</p>
+<p class="meta">Drafted 2026-07-30 · derived from 03-blueprint.html · patterns from <a href="../../../research/mobbin-patterns.html">the research</a></p>
+
+<h2>The eleven</h2>
+<p>Flows 01–07 are the spine, in journey order. Flows 08–11 are the modules that branch off it — each is its own journey in the portfolio, specified here at the depth needed to build, not to re-map.</p>
+
+<div class="tw"><table>
+<thead><tr><th class="num">#</th><th>Flow</th><th>Stage</th><th>The question it answers</th><th>State today</th><th>Pass</th></tr></thead>
+<tbody>
+<tr><td class="num">01</td><td><a href="01-onboarding.html"><strong>Onboarding</strong></a></td><td>2</td><td>“Is this going to fit my money?”</td><td><span class="b b-built">11 steps built</span> · the skip is a dead end</td><td>2</td></tr>
+<tr><td class="num">02</td><td><a href="02-connect-data.html"><strong>Get the money in</strong></a></td><td>2</td><td>“Is my bank supported? Is this safe?”</td><td><span class="b b-partial">4 rails built</span> · no trust screen</td><td>2</td></tr>
+<tr><td class="num">03</td><td><a href="03-verdict.html"><strong>The verdict</strong></a></td><td>3</td><td>“Can I spend this €40 — yes or no?”</td><td><span class="b b-drift">drift</span> · answers the payday mood at every moment</td><td>1</td></tr>
+<tr><td class="num">04</td><td><a href="04-trust-and-correct.html"><strong>Trust and correct</strong></a></td><td>4</td><td>“Why is the number <em>this</em>?”</td><td><span class="b b-partial">loop closes</span> · but must be discovered</td><td>2</td></tr>
+<tr><td class="num">05</td><td><a href="05-ask-jade.html"><strong>Ask Jade</strong></a></td><td>5</td><td>“What do I actually <em>do</em> about it?”</td><td><span class="b b-built">executes</span> · opens on a blank box, no undo, lives behind a tab</td><td>3</td></tr>
+<tr><td class="num">06</td><td><a href="06-cycle-close.html"><strong>Cycle close and recap</strong></a></td><td>6</td><td>“Did I do OK — better than last time?”</td><td><span class="b b-missing">nothing accumulates</span></td><td>3</td></tr>
+<tr><td class="num">07</td><td><a href="07-lapse-return.html"><strong>Lapse and return</strong></a></td><td>7–8</td><td>“Is this still worth it?”</td><td><span class="b b-missing">missing</span> · both ends of the failure</td><td>1 + 4</td></tr>
+<tr><td class="num">08</td><td><a href="08-invest.html"><strong>Invest</strong></a></td><td>J5</td><td>“Should I be doing something with what’s left?”</td><td><span class="b b-built">built</span> · Portfolio, Watchlist, Discover, Pulse</td><td>5</td></tr>
+<tr><td class="num">09</td><td><a href="09-paywall.html"><strong>Paywall</strong></a></td><td>J10</td><td>“Is this worth money?”</td><td><span class="b b-partial">half</span> · <code>paywallSoon()</code> is a placeholder · <strong>§10 native launch slice</strong> (Free + Plus)</td><td>launch</td></tr>
+<tr><td class="num">10</td><td><a href="10-identity.html"><strong>Identity</strong></a></td><td>J12</td><td>“Can I make this feel like mine?”</td><td><span class="b b-partial">shipped, scattered</span></td><td>5</td></tr>
+<tr><td class="num">11</td><td><a href="11-adjacent.html"><strong>Adjacent modules</strong></a></td><td>J6–J9</td><td>Debt · Subscriptions · Smart Shop · Learn</td><td><span class="b b-built">three built</span> · Learn is an empty registry</td><td>later</td></tr>
+<tr><td class="num">12</td><td><a href="12-receipt-lines.html"><strong>Receipt lines</strong></a></td><td>J2 · J3</td><td>Split a receipt by category · pantry · re-sort with AI (in 04)</td><td><span class="b b-missing">to build</span></td><td>next</td></tr>
+<tr><td class="num">13</td><td><a href="13-delete-account.html"><strong>Delete account</strong></a></td><td>J12</td><td>“What do you delete, and what does my phone keep?”</td><td><span class="b b-missing">to build</span> · D-security-13</td><td>before launch</td></tr>
+<tr><td class="num">14</td><td><a href="14-ai-consent.html"><strong>AI consent</strong></a></td><td>J2–J5</td><td>“What do you send to an AI, and can I say no?”</td><td><span class="b b-missing">draft</span> · D-legal-5 waiting on Karan</td><td>before external TestFlight</td></tr>
+<tr><td class="num">15</td><td><a href="15-money-model.html"><strong>The money model</strong></a></td><td>J2 J3 J5 J8 J9 J10</td><td>“What came in, what went to bills and everyday, what’s left?”</td><td><span class="b b-built">approved</span> D-founder-24/25 · supersedes parts of 01, 03, 04, 06, 10</td><td>before the pilot</td></tr>
+</tbody></table></div>
+
+<h2>How every flow document is laid out</h2>
+<p>Same seven sections, in the same order, so you can read any of them by skipping to the part you need.</p>
+<div class="grid">
+  <div class="card"><h3><span class="n">01</span> The job</h3><p>Who is here, what triggered it, what state they arrive in, and what “done” looks like from their side.</p></div>
+  <div class="card"><h3><span class="n">02</span> Patterns borrowed</h3><p>The competitor screens this flow takes from — what they do, what Jade takes, and <strong>what Jade refuses</strong>, which is the more important column.</p></div>
+  <div class="card"><h3><span class="n">03</span> Screen by screen</h3><p>Every screen and state, what it answers, its one primary action, and what it must never do.</p></div>
+  <div class="card"><h3><span class="n">04</span> Copy</h3><p>The actual strings, in English, with the German constraint noted where it bites. All user-facing copy runs through the <code>{app}</code> token — never hardcode “Jade”.</p></div>
+  <div class="card"><h3><span class="n">05</span> Code that changes</h3><p>File, function, and the kind of change. Grounded in what is actually there today, not in what would be nice.</p></div>
+  <div class="card"><h3><span class="n">06</span> Edge and failure</h3><p>Empty, first-run, slow, offline, partial, denied, stale. Named, with what shows.</p></div>
+  <div class="card"><h3><span class="n">07</span> Done when</h3><p>A walkable checklist. Written against demo mode wherever demo mode can carry it.</p></div>
+</div>
+
+<div class="callout c-warn">
+  <span class="ct">House rules that bind every flow below</span>
+  <p><strong>Only <code>eq</code> and <code>in</code> are real query filters</strong> in the local shim — any other operator in an update or delete silently does the wrong thing. <strong>Dates are ISO strings compared lexically</strong>; never mix <code>Date</code> objects into stored dates. <strong><code>esc()</code> everything reaching HTML</strong>, and JS-escape before <code>esc()</code> for inline <code>onclick</code> arguments — merchant names are third-party data. <strong>New local tables need three registrations</strong>: <code>emptyDB()</code>, the boot <code>Promise.all</code>, and the demo DB. <strong>Nothing new leaves the device</strong> without an explicit decision.</p>
+</div>
+</div>
+<footer>product/journeys/stay-in-control-this-cycle/flows/index.html &middot; /journey skill</footer>
+</body></html>

@@ -18,12 +18,12 @@ import java.io.File
 /** Android's regex and Unicode differ from the Mac's: the mask's privacy cases, on Android. And the session really sealed, in its own file. No network. */
 @RunWith(AndroidJUnit4::class)
 class CloudOnDeviceTest {
-    private val db = JadeDB.of("""{"profiles":[{"id":"p","income":2600,"invest_goal":0,"cycle_day":1,"display_name":"Karan Mody","fixed_expenses":[{"label":"Rent to Hans Müller","amount":700}],"merchant_rules":{"billa":"groceries","annahof":"eating_out"}}],
+    private val db = JadeDB.of("""{"profiles":[{"id":"p","income":2600,"invest_goal":0,"cycle_day":1,"display_name":"Joren Ostrow","fixed_expenses":[{"label":"Rent to Hans Müller","amount":700}],"merchant_rules":{"billa":"groceries","annahof":"eating_out"}}],
         "transactions":[{"id":"t1","date":"2026-10-03","merchant":"BILLA 1234","amount":20,"category":"groceries"}],"incomes":[{"id":"i1","date":"2026-10-02","amount":50,"label":"Lukas Steiner","kind":"debt"}],"debts":[{"id":"d1","label":"Anna Huber","principal":300,"balance":200}]}""".toByteArray())
 
     @Test fun theMaskHoldsOnAndroid() {
         val m = Mask(db)
-        assertEquals("[You], [Person 1], [Person 2], [Person 1], [You]", m.mask("Karan Mody, Anna Huber, Lukas Steiner, Anna Huber, Mody"))
+        assertEquals("[You], [Person 1], [Person 2], [Person 1], [You]", m.mask("Joren Ostrow, Anna Huber, Lukas Steiner, Anna Huber, Ostrow"))
         assertEquals("[Person 1]", m.mask("ANNA HUBER"))
         assertEquals("[Person 1] at Annahof Café", m.mask("Anna Huber at Annahof Café"))
         val h = m.mask("Hans Müller and JÜRGEN"); assertFalse(h, "Hans" in h)

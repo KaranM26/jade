@@ -1,7 +1,7 @@
 #!/bin/sh
 # Reproduces the screen inventory and the per-file visible-string extraction for the
 # 2026-11-22 simplicity review. Read-only. Usage: sh screen-coverage.sh [strings <file.swift>]
-R=~/Documents/Finance/finly-cloud/native
+R=$HOME/Documents/Finance/finly-cloud/native
 IOS=$R/ios/JadeApp/Sources/JadeUI
 AND=$R/android/app/src/main/kotlin/app/finly/mobile
 if [ "$1" = "strings" ]; then

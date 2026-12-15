@@ -154,7 +154,7 @@ public enum Demo {
         }
         let sisterID = uid()
         let profile: [String: Any] = [
-            "id": u, "display_name": "Karan (Demo)", "income": 2600, "rent": 780, "gym": 35, "phone": 25, "invest_goal": 300,
+            "id": u, "display_name": "Alex (Demo)", "income": 2600, "rent": 780, "gym": 35, "phone": 25, "invest_goal": 300,
             "cycle_day": cd, "created_at": iso(plusDays(-210)), "country": "AT", "currency": "EUR", "locale": "de-AT",
             "age_band": "25-34", "goal": "saving", "onboarded": true,
             "enabled_modules": ["plan", "shop", "subscriptions", "savings", "debt", "portfolio", "watchlist"], "savings_extra": 1500,

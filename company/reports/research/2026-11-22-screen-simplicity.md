@@ -87,7 +87,7 @@ What the card can show, top to bottom (iOS `SavingsUI.swift:136-176`; Android `M
 | 3 | Strip Bank / Portfolio / Other / **Total** (`SavingsUI.swift:151-154`) | "Total" repeats the big number |
 | 4 | Tree drawing | Drawn by `SavingsTree.growth` (a smooth value, not a stage); nothing says what the leaves mean |
 | 5 | "Grew since last time" / "You used some of your cushion. That's what it's for." | Kind; "cushion" is a third word for the same idea |
-| 6 | **Stage title + line**, e.g. "**Leafing out** - Looking healthy - most of your safety net is here." | **The sister's confusion (n=1).** "Leafing out" is a plant verb, not a money word; it is the 55-85% stage, yet a user cannot tell what comes before or after. In German it is "Treibt Blätter", one word from stage 2's "Treibt aus" (`de.json:61,69`). Titles use plant verbs, the lines use money words ("safety net"): two vocabularies at once. No number is attached to the stage |
+| 6 | **Stage title + line**, e.g. "**Leafing out** - Looking healthy - most of your safety net is here." | **The early tester's confusion (n=1).** "Leafing out" is a plant verb, not a money word; it is the 55-85% stage, yet a user cannot tell what comes before or after. In German it is "Treibt Blätter", one word from stage 2's "Treibt aus" (`de.json:61,69`). Titles use plant verbs, the lines use money words ("safety net"): two vocabularies at once. No number is attached to the stage |
 | 7 | Progress bar; "37% of a 3-month safety net" is a VoiceOver label only (`SavingsUI.swift:166-167`) | A sighted user never sees the percent |
 | 8 | "€x of €y · 3-month safety net, cash only" (`SavingsUI.swift:168`; DE "Notgroschen für 3 Monate, nur Bargeld") | "3 months" reads as 3 months of spending; per Engineering the target is 3 × (income − set-aside), Karan's decision, not spending. "cash only" conflicts with "Other savings: cash, other accounts" |
 | 9 | "Only counts the accounts you've connected. Savings elsewhere? Add them" (below 30%) | Good intent, long |
@@ -171,7 +171,7 @@ Next three, not top 10: History default view (donut + transactions, other charts
 
 Copy-only: 1-6 and 9. Product decisions: 7, 8, 10.
 
-## 7. Cheapest real test (sister first)
+## 7. Cheapest real test (early tester first)
 
 One screen, the Savings card, 10 minutes, on her phone with her own numbers or a demo copy.
 1. Without help: "What is this number at the top?" (target: she says all her money, not net worth).

@@ -80,7 +80,7 @@ struct LedgerTests {
     }
 }
 
-/// M4 (Karan, 2026-12-14): a card bill counts until the card statement is in; own-account transfers never count.
+/// M4 (Joren, 2026-12-14): a card bill counts until the card statement is in; own-account transfers never count.
 struct MovedMoneyTests {
     static func db(_ rows: [[String: Any]]) throws -> JadeDB {
         try JadeDB(plaintext: JSONSerialization.data(withJSONObject: ["profiles": [["income": 2000, "invest_goal": 0, "cycle_day": 1]], "transactions": rows]))

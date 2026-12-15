@@ -32,7 +32,7 @@ public struct LedgerHero: View {
     // Karan 2026-12-15: one name whatever the sign; the minus says it was a short month
     var label: String { String(localized: "Net this month") }
 
-    /// D-founder-36 (Pilot tester): a short month is not being broke. Say what covered it.
+    /// D-founder-36: a short month is not being broke. Say what covered it.
     var coveredLine: String? {
         guard let s = standing, ledger.leftOver < 0, s.inAccounts > 0 else { return nil }
         return String(localized: "Covered by your current balance of \(whole(s.inAccounts)).")

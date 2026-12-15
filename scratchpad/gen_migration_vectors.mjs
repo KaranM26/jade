@@ -89,7 +89,7 @@ process.on('exit', () => { try { unlinkSync(tmp); } catch {} });
 const UID = '3f1c9a2e-7b04-4d55-9a1e-6c2f8b0d4711'; // a plausible Supabase uid
 const db = H.emptyDB();
 db.profiles = [{
-  id: UID, display_name: 'Karan', income: 3200, rent: 890, gym: 39, phone: 25,
+  id: UID, display_name: 'Joren', income: 3200, rent: 890, gym: 39, phone: 25,
   invest_goal: 400, cycle_day: 28, created_at: '2026-01-14T09:12:00.000Z',
   country: 'AT', currency: 'EUR', locale: 'de-AT', age_band: '25-34',
   goal: 'save', onboarded: true, enabled_modules: ['portfolio', 'debts'], savings_extra: 120,

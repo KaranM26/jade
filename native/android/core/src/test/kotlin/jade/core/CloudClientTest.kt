@@ -118,7 +118,7 @@ class CloudClientTest {
     }
 
     @Test fun suggestTreatLeavesMaskedAndComesBackUnmasked() {
-        val db = JadeDB.of("""{"profiles":[{"id":"p","income":1,"invest_goal":0,"cycle_day":1,"display_name":"Karan Mody"}],"transactions":[],"incomes":[],"debts":[{"id":"d","label":"Anna Huber","principal":1,"balance":1}]}""".toByteArray())
+        val db = JadeDB.of("""{"profiles":[{"id":"p","income":1,"invest_goal":0,"cycle_day":1,"display_name":"Joren Ostrow"}],"transactions":[],"incomes":[],"debts":[{"id":"d","label":"Anna Huber","principal":1,"balance":1}]}""".toByteArray())
         val ask = Treat.Ask(120, 10.0, listOf(Treat.Ask.Merchant("Anna Huber", "eating_out")))
         val t = Rec { HttpReply(200, """{"treat":{"treat":"Coffee with [Person 1]","emoji":"☕","est_price":3,"reason":"you like it","category":"eating_out"}}""") }
         val c = CloudClient(cfg, InMemorySessionStore(fresh()), t) { now }

@@ -2389,7 +2389,7 @@ function makeDemoSb(){
   const tx=rows.map(r=>({id:uid(),user_id:USERX.id,date:r[0],merchant:r[1],amount:r[2],category:r[3],oneoff:false,source:'manual',currency:'EUR',external_id:null,created_at:iso(r[0])}));
   const sisterId=uid();
   const DB={
-    profiles:[{id:USERX.id,display_name:'Karan (Demo)',income:2600,rent:780,gym:35,phone:25,invest_goal:300,cycle_day:CD,created_at:iso(plusDays(-210)),country:'AT',currency:'EUR',locale:'de-AT',age_band:'25-34',goal:'saving',onboarded:true,enabled_modules:['plan','shop','subscriptions','savings','debt','portfolio','watchlist'],savings_extra:1500}],
+    profiles:[{id:USERX.id,display_name:'Alex (Demo)',income:2600,rent:780,gym:35,phone:25,invest_goal:300,cycle_day:CD,created_at:iso(plusDays(-210)),country:'AT',currency:'EUR',locale:'de-AT',age_band:'25-34',goal:'saving',onboarded:true,enabled_modules:['plan','shop','subscriptions','savings','debt','portfolio','watchlist'],savings_extra:1500}],
     transactions:tx,
     incomes:[0,1,2,3].flatMap(off=>{
       const sal={id:uid(),user_id:USERX.id,date:dayIn(off,0),label:'Salary - Acme GmbH',amount:2600,currency:'EUR',external_id:null,created_at:iso(dayIn(off,0))};
@@ -10733,7 +10733,7 @@ function redactPII(text,holder){
     if(parts.length>=2){
       const both=[parts.join('[\\s,]+'),parts.slice().reverse().join('[\\s,]+')]; // statements print "SURNAME, First" too
       // Explicit boundaries, not \b. A name can end in a non-word character —
-      // "Karan (Demo)" is one, and so is any name with a suffix in brackets — and
+      // "Alex (Demo)" is one, and so is any name with a suffix in brackets — and
       // \b between ')' and a space is not a boundary at all, so the whole rule
       // silently matched nothing. Caught by rendering, not by the gate.
       both.forEach(pat=>{s=s.replace(new RegExp('(^|[^A-Za-z0-9])'+pat+'(?![A-Za-z0-9])','gi'),

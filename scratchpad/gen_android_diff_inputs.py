@@ -32,7 +32,7 @@ def inc(i):
 def store():
     n=R.randint(0,40)
     tid=[tx(i) for i in range(n)]; ins=[inc(i) for i in range(R.randint(0,8))]
-    p={'id':'p','income':2600,'invest_goal':R.choice([0,300]),'cycle_day':R.choice([1,15,28,31]),'currency':R.choice(['EUR','EUR','USD']),'country':R.choice(['AT','DE','FR']),'display_name':R.choice(['Max Mustermann','Karan','  ',''])}
+    p={'id':'p','income':2600,'invest_goal':R.choice([0,300]),'cycle_day':R.choice([1,15,28,31]),'currency':R.choice(['EUR','EUR','USD']),'country':R.choice(['AT','DE','FR']),'display_name':R.choice(['Max Mustermann','Joren','  ',''])}
     if R.random()<.6: p['fixed_expenses']=[{'label':R.choice(['Rent','Sister','Netflix','Gym','  ']),'amount':R.choice([780,200,15])} for _ in range(R.randint(0,3))]
     if R.random()<.5: p['merchant_rules']={R.choice(['billa','spar','netflix','unknown shop gmbh']):R.choice(CATS[:6]) for _ in range(R.randint(1,3))}
     if R.random()<.3: p['excluded_merchants']=[R.choice(['netflix','billa','mama'])]

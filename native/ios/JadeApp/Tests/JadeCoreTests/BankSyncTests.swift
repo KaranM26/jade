@@ -139,7 +139,7 @@ struct BankSyncTests {
         #expect(plan.incomes.isEmpty)
     }
 
-    // ── 6. two identical fetched rows are two payments (B14, Karan 2026-12-14) ───────────
+    // ── 6. two identical fetched rows are two payments (B14, Joren 2026-12-14) ───────────
 
     @Test("two identical fetched rows without an id are two payments; a re-sync adds none")
     func identicalFetchedRowsAreTwoPayments() throws {

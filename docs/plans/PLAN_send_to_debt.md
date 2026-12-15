@@ -4,7 +4,7 @@ Copy everything below the line into Claude Code. Read CLAUDE.md and HANDOFF.md f
 
 ---
 
-Build the debt-link feature: a person's transfers auto-feed a debt instead of polluting income/spending. Real use case: the user's sister sends money for his credit-card bill every month (~25th); each transfer must (a) never count as income, (b) increase the "owed to her" debt balance automatically. Symmetrically, transfers he sends HER should be able to count as repayments.
+Build the debt-link feature: a person's transfers auto-feed a debt instead of polluting income/spending. Example: a family member sends money toward the user's credit-card bill every month; each transfer must (a) never count as income, (b) increase the "owed to them" debt balance automatically. Symmetrically, transfers the user sends them should be able to count as repayments.
 
 ## Data model
 

@@ -35,7 +35,7 @@ function build(src) {
 // only interesting content is date / payee / amount.
 const AT_STATEMENT = [
   'Erste Bank Kontoauszug 03/2026',
-  'Kontoinhaber: Karan Mody',
+  'Kontoinhaber: Joren Ostrow',
   'IBAN AT61 1904 3002 3457 3201   BIC GIBAATWWXXX',
   'Kontonummer 00234573201 Filiale Wien Mitte',
   'Kundennummer 8837291045',
@@ -45,7 +45,7 @@ const AT_STATEMENT = [
   '15.03.2026  Cafe Central Wien                         -12,40',
   '16.03.2026  UEBERWEISUNG AN ANNA HUBER                -250,00',
   '            Verwendungszweck Miete Maerz 2026',
-  '17.03.2026  BAECKEREI MODY BROT                        -4,80',
+  '17.03.2026  BAECKEREI OSTROW BROT                        -4,80',
   '19.03.2026  UEBERWEISUNG AN MAX GRUBER AT02 2011 1000 0123 4567  -80,00',
   '20.03.2026  SEPA NL91 ABNA 0417 1643 00 JAN DE VRIES             -35,00',
   'Rueckfragen unter +43 664 1234567',
@@ -56,7 +56,7 @@ const AT_STATEMENT = [
 ].join('\n');
 
 const UK_STATEMENT = [
-  'Monzo Statement — MODY, KARAN',
+  'Monzo Statement — OSTROW, JOREN',
   'Account number 12345678   Sort code 04-00-04',
   '2026-03-14  TESCO STORES 3411          -18.55',
   '2026-03-15  Transfer to J SMITH        -60.00',
@@ -79,7 +79,7 @@ const RECEIPT = [
 const BIG_AMOUNT = 'Saldo HUF 1234567890,55';
 const FX_RATE    = 'Kurs USD 0,123456789';
 
-const HOLDER = 'Karan Mody';
+const HOLDER = 'Joren Ostrow';
 
 // ── checks ─────────────────────────────────────────────────────────────────
 function runChecks(F) {
@@ -97,16 +97,16 @@ function runChecks(F) {
   is(!at.text.includes('8837291045'), 'a labelled customer number is removed');
   is(!at.text.includes('service@sparkasse.at'), 'an email address is removed');
   is(!at.text.includes('+43 5 0100 20111'), 'a phone number is removed');
-  is(!at.text.includes('Karan Mody'), "the account holder's name is removed");
+  is(!at.text.includes('Joren Ostrow'), "the account holder's name is removed");
   // \b between ')' and a space is not a boundary, so a name ending in a non-word
   // character used to slip through the whole rule. Found by rendering the app,
   // not by this file — which is why it is now pinned here.
-  is(!F('Kontoinhaber: Karan (Demo) Mody', 'Karan (Demo)').text.includes('Karan (Demo)'),
+  is(!F('Kontoinhaber: Alex (Demo) Ostrow', 'Alex (Demo)').text.includes('Alex (Demo)'),
      'a holder name ending in a non-word character is still removed');
-  is(F('KARANJIT SINGH pays', 'Karan Mody').text.includes('KARANJIT SINGH'),
+  is(F('RAVELJIT SINGH pays', 'Joren Ostrow').text.includes('RAVELJIT SINGH'),
      '…and a name that merely starts the same way is left alone');
   is(!at.text.includes('GIBAATWWXXX'), 'a BIC is removed — it is all letters, so only its label can find it');
-  is(!F('MODY, KARAN', HOLDER).text.includes('MODY'), "…in 'SURNAME, First' order as well");
+  is(!F('OSTROW, JOREN', HOLDER).text.includes('OSTROW'), "…in 'SURNAME, First' order as well");
   is(!at.text.includes('AT02 2011 1000 0123 4567'), 'an IBAN with no label in front of it is still removed');
   // an IBAN whose body is not four groups of four digits, and so is invisible to
   // the card rule: only the IBAN rule can take this one
@@ -150,8 +150,8 @@ function runChecks(F) {
   is(F('Account number not available', '').text === 'Account number not available',
      'a label followed by words, not digits, is left alone');
   // a user called Müller must not lose "Bäckerei Müller"
-  const baker = F('BAECKEREI MODY BROT -4,80', HOLDER);
-  is(baker.text.includes('MODY'), 'a lone surname inside a merchant name is NOT redacted');
+  const baker = F('BAECKEREI OSTROW BROT -4,80', HOLDER);
+  is(baker.text.includes('OSTROW'), 'a lone surname inside a merchant name is NOT redacted');
 
   // ── shape ──
   is(at.total > 0 && uk.total > 0 && rc.total > 0, 'each fixture reports a non-zero removal count');

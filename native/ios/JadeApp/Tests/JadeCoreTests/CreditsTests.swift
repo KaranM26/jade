@@ -2,7 +2,7 @@ import Testing
 import Foundation
 @testable import JadeCore
 
-// Money in is not all income (Karan, 2026-10-22): a salary is income; a shop's refund and
+// Money in is not all income (Joren, 2026-10-22): a salary is income; a shop's refund and
 // a friend paying back REDUCE the category they pay back, in the cycle they arrive; a
 // transfer between own accounts and a debt are kept but not counted. Then C3: the AI
 // files only what the phone could not, and every answer is validated.
@@ -10,7 +10,7 @@ import Foundation
 struct CreditsTests {
     static let oct = CycleBounds.offset(0, cycleDay: 1, today: CalendarDay(year: 2026, month: 10, day: 22))
     static func db(tx: String = "", inc: String = "", profile: String = "") throws -> JadeDB {
-        try JadeDB(plaintext: Data(#"{"profiles":[{"id":"p","income":2600,"invest_goal":0,"cycle_day":1,"currency":"EUR","display_name":"Karan Mody"\#(profile)}],"transactions":[\#(tx)],"incomes":[\#(inc)]}"#.utf8))
+        try JadeDB(plaintext: Data(#"{"profiles":[{"id":"p","income":2600,"invest_goal":0,"cycle_day":1,"currency":"EUR","display_name":"Joren Ostrow"\#(profile)}],"transactions":[\#(tx)],"incomes":[\#(inc)]}"#.utf8))
     }
     static func spent(_ db: JadeDB) -> Double {
         Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: oct, budget: Budget(profile: db.profile!), categoryKeys: db.categoryKeys).spent
@@ -23,40 +23,40 @@ struct CreditsTests {
         let d = try Self.db(tx: Self.zara)
         func g(_ n: String, _ a: Double = 50) -> Credits.Guess { Credits.guess(name: n, amount: a, date: "2026-10-15", db: d, holder: d.holderName) }
         #expect(g("GEHALT ARBEITGEBER GMBH") == .init(kind: .income, category: nil, sure: true))
-        #expect(g("MODY KARAN") == .init(kind: .transfer, category: nil, sure: false))          // own name, either order: a SUGGESTION (D-founder-19)
+        #expect(g("OSTROW JOREN") == .init(kind: .transfer, category: nil, sure: false))          // own name, either order: a SUGGESTION (D-founder-19)
         #expect(g("Umbuchung Sparkonto") == .init(kind: .transfer, category: nil, sure: true))
         #expect(g("Darlehen Auszahlung") == .init(kind: .debt, category: nil, sure: true))
         #expect(g("ZARA MARIAHILFER STR", 59.95) == .init(kind: .refund, category: "shopping", sure: true))   // a shop paying back
         #expect(g("Gutschrift Amazon EU").kind == .refund)
         #expect(g("Anna Huber") == .init(kind: .income, category: nil, sure: false))           // unknown: the AI decides
-        #expect(!Credits.isHolder("karan", "Karan Mody"))                                      // one shared name is not "me"
-        #expect(!Credits.isHolder("karan sharma", "Karan"))                                    // nor is a one-word display name
+        #expect(!Credits.isHolder("joren", "Joren Ostrow"))                                      // one shared name is not "me"
+        #expect(!Credits.isHolder("joren sharma", "Joren"))                                    // nor is a one-word display name
     }
 
     @Test("D-founder-19: a salary carrying the holder's name is income; Gutschrift is not a refund word")
     func salaryWithOwnName() throws {
         let d = try Self.db(tx: Self.zara)
         func g(_ n: String) -> Credits.Guess { Credits.guess(name: n, amount: 3200, date: "2026-10-28", db: d, holder: d.holderName) }
-        #expect(g("GEHALT 10/2026 KARAN MODY") == .init(kind: .income, category: nil, sure: true))
-        #expect(g("Lohn/Gehalt Mody Karan Arbeitgeber GmbH") == .init(kind: .income, category: nil, sure: true))
+        #expect(g("GEHALT 10/2026 JOREN OSTROW") == .init(kind: .income, category: nil, sure: true))
+        #expect(g("Lohn/Gehalt Ostrow Joren Arbeitgeber GmbH") == .init(kind: .income, category: nil, sure: true))
         #expect(g("Gutschrift Gehalt Oktober") == .init(kind: .income, category: nil, sure: true))
         #expect(g("Gutschrift Muster GmbH").kind == .income && !g("Gutschrift Muster GmbH").sure)   // a stranger: the AI decides
-        #expect(g("Umbuchung Karan Mody") == .init(kind: .transfer, category: nil, sure: true))     // a transfer word is still certain
+        #expect(g("Umbuchung Joren Ostrow") == .init(kind: .transfer, category: nil, sure: true))     // a transfer word is still certain
         // the user's own rule beats every word
-        let ruled = try Self.db(profile: #","credit_rules":{"\#(Corrections.key("GEHALT 10/2026 KARAN MODY"))":"transfer"}"#)
-        #expect(Credits.guess(name: "GEHALT 10/2026 KARAN MODY", amount: 3200, date: "2026-10-28", db: ruled, holder: ruled.holderName).kind == .transfer)
+        let ruled = try Self.db(profile: #","credit_rules":{"\#(Corrections.key("GEHALT 10/2026 JOREN OSTROW"))":"transfer"}"#)
+        #expect(Credits.guess(name: "GEHALT 10/2026 JOREN OSTROW", amount: 3200, date: "2026-10-28", db: ruled, holder: ruled.holderName).kind == .transfer)
     }
 
     @Test("D-founder-19 repair: phone-filed transfers go back to undecided; the user's and transfer-word rows stay")
     func repairGuessedTransfers() throws {
         let rows = [
-            #"{"id":"s","date":"2026-10-28","label":"ARBEITGEBER GMBH KARAN MODY","amount":3200,"kind":"transfer","excluded":true}"#,
+            #"{"id":"s","date":"2026-10-28","label":"ARBEITGEBER GMBH JOREN OSTROW","amount":3200,"kind":"transfer","excluded":true}"#,
             #"{"id":"u","date":"2026-10-12","label":"Umbuchung Sparkonto","amount":500,"kind":"transfer","excluded":true}"#,
-            #"{"id":"r","date":"2026-10-14","label":"Mody Karan Revolut","amount":200,"kind":"transfer","excluded":true}"#,
+            #"{"id":"r","date":"2026-10-14","label":"Ostrow Joren Revolut","amount":200,"kind":"transfer","excluded":true}"#,
             #"{"id":"l","date":"2026-10-15","label":"Anna Huber","amount":40,"kind":"transfer","excluded":true,"debt_linked":"x"}"#,
             #"{"id":"i","date":"2026-10-01","label":"Zinsen","amount":3,"kind":"income"}"#,
         ].joined(separator: ",")
-        let d = try Self.db(inc: rows, profile: #","credit_rules":{"\#(Corrections.key("Mody Karan Revolut"))":"transfer"}"#)
+        let d = try Self.db(inc: rows, profile: #","credit_rules":{"\#(Corrections.key("Ostrow Joren Revolut"))":"transfer"}"#)
         let before = d.incomes.filter { $0.excluded != true }.reduce(0) { $0 + $1.amount }
         let (fixed, n) = try d.undecidingGuessedTransfers()
         #expect(n == 1)
@@ -159,7 +159,7 @@ struct CreditsTests {
         let body = Categorize.body(items, db: d)
         #expect(body["account_holder"] == nil)
         let json = String(data: try JSONSerialization.data(withJSONObject: body), encoding: .utf8)!
-        #expect(!json.contains("Karan") && !json.contains("Mody"))
+        #expect(!json.contains("Joren") && !json.contains("Ostrow"))
         #expect((body["examples"] as? [[String: String]])?.first == ["merchant": "BILLA", "category": "groceries"])
     }
 

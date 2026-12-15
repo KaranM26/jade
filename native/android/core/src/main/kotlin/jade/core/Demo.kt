@@ -83,7 +83,7 @@ object Demo {
         }
         val sisterId = uid()
         val profile = mapOf(
-            "id" to u, "display_name" to "Karan (Demo)", "income" to 2600, "rent" to 780, "gym" to 35, "phone" to 25, "invest_goal" to 300,
+            "id" to u, "display_name" to "Alex (Demo)", "income" to 2600, "rent" to 780, "gym" to 35, "phone" to 25, "invest_goal" to 300,
             "cycle_day" to cd, "created_at" to iso(plusDays(-210)), "country" to "AT", "currency" to "EUR", "locale" to "de-AT",
             "age_band" to "25-34", "goal" to "saving", "onboarded" to true,
             "enabled_modules" to listOf("plan", "shop", "subscriptions", "savings", "debt", "portfolio", "watchlist"), "savings_extra" to 1500,

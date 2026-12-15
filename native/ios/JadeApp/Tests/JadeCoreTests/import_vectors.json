@@ -3,9 +3,9 @@
  "redact": [
   {
    "name": "AT_STATEMENT",
-   "text": "Erste Bank Kontoauszug 03/2026\nKontoinhaber: Karan Mody\nIBAN AT61 1904 3002 3457 3201   BIC GIBAATWWXXX\nKontonummer 00234573201 Filiale Wien Mitte\nKundennummer 8837291045\nE-Mail service@sparkasse.at   Telefon +43 5 0100 20111\n\n14.03.2026  BILLA DANKT 6621 WIEN                    -23,90\n15.03.2026  Cafe Central Wien                         -12,40\n16.03.2026  UEBERWEISUNG AN ANNA HUBER                -250,00\n            Verwendungszweck Miete Maerz 2026\n17.03.2026  BAECKEREI MODY BROT                        -4,80\n19.03.2026  UEBERWEISUNG AN MAX GRUBER AT02 2011 1000 0123 4567  -80,00\n20.03.2026  SEPA NL91 ABNA 0417 1643 00 JAN DE VRIES             -35,00\nRueckfragen unter +43 664 1234567\n18.03.2026  GEHALT ARBEITGEBER GMBH                 +2.600,00\nKartennummer 4571 2233 4455 6677\nVisa Karte 4571 **** **** 6677\nAlter Saldo 1.234,56   Neuer Saldo 3.543,46",
-   "holder": "Karan Mody",
-   "out": "Erste Bank Kontoauszug 03/2026\nKontoinhaber: [ACCOUNT HOLDER]\nIBAN [IBAN]   BIC: [REDACTED]\nKontonummer: [REDACTED] Filiale Wien Mitte\nKundennummer: [REDACTED]\nE-Mail [EMAIL]   Telefon: [REDACTED]\n\n14.03.2026  BILLA DANKT 6621 WIEN                    -23,90\n15.03.2026  Cafe Central Wien                         -12,40\n16.03.2026  UEBERWEISUNG AN ANNA HUBER                -250,00\n            Verwendungszweck Miete Maerz 2026\n17.03.2026  BAECKEREI MODY BROT                        -4,80\n19.03.2026  UEBERWEISUNG AN MAX GRUBER [IBAN]  -80,00\n20.03.2026  SEPA [IBAN] JAN DE VRIES             -35,00\nRueckfragen unter [PHONE]\n18.03.2026  GEHALT ARBEITGEBER GMBH                 +2.600,00\nKartennummer [CARD]\nVisa Karte [CARD]\nAlter Saldo 1.234,56   Neuer Saldo 3.543,46",
+   "text": "Erste Bank Kontoauszug 03/2026\nKontoinhaber: Joren Ostrow\nIBAN AT61 1904 3002 3457 3201   BIC GIBAATWWXXX\nKontonummer 00234573201 Filiale Wien Mitte\nKundennummer 8837291045\nE-Mail service@sparkasse.at   Telefon +43 5 0100 20111\n\n14.03.2026  BILLA DANKT 6621 WIEN                    -23,90\n15.03.2026  Cafe Central Wien                         -12,40\n16.03.2026  UEBERWEISUNG AN ANNA HUBER                -250,00\n            Verwendungszweck Miete Maerz 2026\n17.03.2026  BAECKEREI OSTROW BROT                        -4,80\n19.03.2026  UEBERWEISUNG AN MAX GRUBER AT02 2011 1000 0123 4567  -80,00\n20.03.2026  SEPA NL91 ABNA 0417 1643 00 JAN DE VRIES             -35,00\nRueckfragen unter +43 664 1234567\n18.03.2026  GEHALT ARBEITGEBER GMBH                 +2.600,00\nKartennummer 4571 2233 4455 6677\nVisa Karte 4571 **** **** 6677\nAlter Saldo 1.234,56   Neuer Saldo 3.543,46",
+   "holder": "Joren Ostrow",
+   "out": "Erste Bank Kontoauszug 03/2026\nKontoinhaber: [ACCOUNT HOLDER]\nIBAN [IBAN]   BIC: [REDACTED]\nKontonummer: [REDACTED] Filiale Wien Mitte\nKundennummer: [REDACTED]\nE-Mail [EMAIL]   Telefon: [REDACTED]\n\n14.03.2026  BILLA DANKT 6621 WIEN                    -23,90\n15.03.2026  Cafe Central Wien                         -12,40\n16.03.2026  UEBERWEISUNG AN ANNA HUBER                -250,00\n            Verwendungszweck Miete Maerz 2026\n17.03.2026  BAECKEREI OSTROW BROT                        -4,80\n19.03.2026  UEBERWEISUNG AN MAX GRUBER [IBAN]  -80,00\n20.03.2026  SEPA [IBAN] JAN DE VRIES             -35,00\nRueckfragen unter [PHONE]\n18.03.2026  GEHALT ARBEITGEBER GMBH                 +2.600,00\nKartennummer [CARD]\nVisa Karte [CARD]\nAlter Saldo 1.234,56   Neuer Saldo 3.543,46",
    "counts": {
     "holder": 1,
     "email": 1,
@@ -20,7 +20,7 @@
   {
    "name": "AT_STATEMENT:1",
    "text": "Erste Bank Kontoauszug 03/2026",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "Erste Bank Kontoauszug 03/2026",
    "counts": {
     "holder": 0,
@@ -35,8 +35,8 @@
   },
   {
    "name": "AT_STATEMENT:2",
-   "text": "Kontoinhaber: Karan Mody",
-   "holder": "Karan Mody",
+   "text": "Kontoinhaber: Joren Ostrow",
+   "holder": "Joren Ostrow",
    "out": "Kontoinhaber: [ACCOUNT HOLDER]",
    "counts": {
     "holder": 1,
@@ -52,7 +52,7 @@
   {
    "name": "AT_STATEMENT:3",
    "text": "IBAN AT61 1904 3002 3457 3201   BIC GIBAATWWXXX",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "IBAN [IBAN]   BIC: [REDACTED]",
    "counts": {
     "holder": 0,
@@ -68,7 +68,7 @@
   {
    "name": "AT_STATEMENT:4",
    "text": "Kontonummer 00234573201 Filiale Wien Mitte",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "Kontonummer: [REDACTED] Filiale Wien Mitte",
    "counts": {
     "holder": 0,
@@ -84,7 +84,7 @@
   {
    "name": "AT_STATEMENT:5",
    "text": "Kundennummer 8837291045",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "Kundennummer: [REDACTED]",
    "counts": {
     "holder": 0,
@@ -100,7 +100,7 @@
   {
    "name": "AT_STATEMENT:6",
    "text": "E-Mail service@sparkasse.at   Telefon +43 5 0100 20111",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "E-Mail [EMAIL]   Telefon: [REDACTED]",
    "counts": {
     "holder": 0,
@@ -116,7 +116,7 @@
   {
    "name": "AT_STATEMENT:7",
    "text": "",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "",
    "counts": {
     "holder": 0,
@@ -132,7 +132,7 @@
   {
    "name": "AT_STATEMENT:8",
    "text": "14.03.2026  BILLA DANKT 6621 WIEN                    -23,90",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "14.03.2026  BILLA DANKT 6621 WIEN                    -23,90",
    "counts": {
     "holder": 0,
@@ -148,7 +148,7 @@
   {
    "name": "AT_STATEMENT:9",
    "text": "15.03.2026  Cafe Central Wien                         -12,40",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "15.03.2026  Cafe Central Wien                         -12,40",
    "counts": {
     "holder": 0,
@@ -164,7 +164,7 @@
   {
    "name": "AT_STATEMENT:10",
    "text": "16.03.2026  UEBERWEISUNG AN ANNA HUBER                -250,00",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "16.03.2026  UEBERWEISUNG AN ANNA HUBER                -250,00",
    "counts": {
     "holder": 0,
@@ -180,7 +180,7 @@
   {
    "name": "AT_STATEMENT:11",
    "text": "            Verwendungszweck Miete Maerz 2026",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "            Verwendungszweck Miete Maerz 2026",
    "counts": {
     "holder": 0,
@@ -195,9 +195,9 @@
   },
   {
    "name": "AT_STATEMENT:12",
-   "text": "17.03.2026  BAECKEREI MODY BROT                        -4,80",
-   "holder": "Karan Mody",
-   "out": "17.03.2026  BAECKEREI MODY BROT                        -4,80",
+   "text": "17.03.2026  BAECKEREI OSTROW BROT                        -4,80",
+   "holder": "Joren Ostrow",
+   "out": "17.03.2026  BAECKEREI OSTROW BROT                        -4,80",
    "counts": {
     "holder": 0,
     "email": 0,
@@ -212,7 +212,7 @@
   {
    "name": "AT_STATEMENT:13",
    "text": "19.03.2026  UEBERWEISUNG AN MAX GRUBER AT02 2011 1000 0123 4567  -80,00",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "19.03.2026  UEBERWEISUNG AN MAX GRUBER [IBAN]  -80,00",
    "counts": {
     "holder": 0,
@@ -228,7 +228,7 @@
   {
    "name": "AT_STATEMENT:14",
    "text": "20.03.2026  SEPA NL91 ABNA 0417 1643 00 JAN DE VRIES             -35,00",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "20.03.2026  SEPA [IBAN] JAN DE VRIES             -35,00",
    "counts": {
     "holder": 0,
@@ -244,7 +244,7 @@
   {
    "name": "AT_STATEMENT:15",
    "text": "Rueckfragen unter +43 664 1234567",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "Rueckfragen unter [PHONE]",
    "counts": {
     "holder": 0,
@@ -260,7 +260,7 @@
   {
    "name": "AT_STATEMENT:16",
    "text": "18.03.2026  GEHALT ARBEITGEBER GMBH                 +2.600,00",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "18.03.2026  GEHALT ARBEITGEBER GMBH                 +2.600,00",
    "counts": {
     "holder": 0,
@@ -276,7 +276,7 @@
   {
    "name": "AT_STATEMENT:17",
    "text": "Kartennummer 4571 2233 4455 6677",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "Kartennummer [CARD]",
    "counts": {
     "holder": 0,
@@ -292,7 +292,7 @@
   {
    "name": "AT_STATEMENT:18",
    "text": "Visa Karte 4571 **** **** 6677",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "Visa Karte [CARD]",
    "counts": {
     "holder": 0,
@@ -308,7 +308,7 @@
   {
    "name": "AT_STATEMENT:19",
    "text": "Alter Saldo 1.234,56   Neuer Saldo 3.543,46",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "Alter Saldo 1.234,56   Neuer Saldo 3.543,46",
    "counts": {
     "holder": 0,
@@ -323,8 +323,8 @@
   },
   {
    "name": "UK_STATEMENT",
-   "text": "Monzo Statement — MODY, KARAN\nAccount number 12345678   Sort code 04-00-04\n2026-03-14  TESCO STORES 3411          -18.55\n2026-03-15  Transfer to J SMITH        -60.00\nReference 987654321012",
-   "holder": "Karan Mody",
+   "text": "Monzo Statement — OSTROW, JOREN\nAccount number 12345678   Sort code 04-00-04\n2026-03-14  TESCO STORES 3411          -18.55\n2026-03-15  Transfer to J SMITH        -60.00\nReference 987654321012",
+   "holder": "Joren Ostrow",
    "out": "Monzo Statement — [ACCOUNT HOLDER]\nAccount number: [REDACTED]   Sort code: [REDACTED]\n2026-03-14  TESCO STORES 3411          -18.55\n2026-03-15  Transfer to J SMITH        -60.00\nReference [ID]",
    "counts": {
     "holder": 1,
@@ -339,8 +339,8 @@
   },
   {
    "name": "UK_STATEMENT:1",
-   "text": "Monzo Statement — MODY, KARAN",
-   "holder": "Karan Mody",
+   "text": "Monzo Statement — OSTROW, JOREN",
+   "holder": "Joren Ostrow",
    "out": "Monzo Statement — [ACCOUNT HOLDER]",
    "counts": {
     "holder": 1,
@@ -356,7 +356,7 @@
   {
    "name": "UK_STATEMENT:2",
    "text": "Account number 12345678   Sort code 04-00-04",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "Account number: [REDACTED]   Sort code: [REDACTED]",
    "counts": {
     "holder": 0,
@@ -372,7 +372,7 @@
   {
    "name": "UK_STATEMENT:3",
    "text": "2026-03-14  TESCO STORES 3411          -18.55",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "2026-03-14  TESCO STORES 3411          -18.55",
    "counts": {
     "holder": 0,
@@ -388,7 +388,7 @@
   {
    "name": "UK_STATEMENT:4",
    "text": "2026-03-15  Transfer to J SMITH        -60.00",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "2026-03-15  Transfer to J SMITH        -60.00",
    "counts": {
     "holder": 0,
@@ -404,7 +404,7 @@
   {
    "name": "UK_STATEMENT:5",
    "text": "Reference 987654321012",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "Reference [ID]",
    "counts": {
     "holder": 0,
@@ -420,7 +420,7 @@
   {
    "name": "RECEIPT",
    "text": "BILLA Filiale 6621\nUID-Nr ATU12345678\nVollmilch 3,5%            1,29\nBio Vollkornbrot          2,20\nEAN 4006381333931\nSUMME                     3,49\nKarte 4571 **** **** 6677",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "BILLA Filiale 6621\nUID-Nr: [REDACTED]\nVollmilch 3,5%            1,29\nBio Vollkornbrot          2,20\nEAN [ID]\nSUMME                     3,49\nKarte [CARD]",
    "counts": {
     "holder": 0,
@@ -436,7 +436,7 @@
   {
    "name": "RECEIPT:1",
    "text": "BILLA Filiale 6621",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "BILLA Filiale 6621",
    "counts": {
     "holder": 0,
@@ -452,7 +452,7 @@
   {
    "name": "RECEIPT:2",
    "text": "UID-Nr ATU12345678",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "UID-Nr: [REDACTED]",
    "counts": {
     "holder": 0,
@@ -468,7 +468,7 @@
   {
    "name": "RECEIPT:3",
    "text": "Vollmilch 3,5%            1,29",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "Vollmilch 3,5%            1,29",
    "counts": {
     "holder": 0,
@@ -484,7 +484,7 @@
   {
    "name": "RECEIPT:4",
    "text": "Bio Vollkornbrot          2,20",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "Bio Vollkornbrot          2,20",
    "counts": {
     "holder": 0,
@@ -500,7 +500,7 @@
   {
    "name": "RECEIPT:5",
    "text": "EAN 4006381333931",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "EAN [ID]",
    "counts": {
     "holder": 0,
@@ -516,7 +516,7 @@
   {
    "name": "RECEIPT:6",
    "text": "SUMME                     3,49",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "SUMME                     3,49",
    "counts": {
     "holder": 0,
@@ -532,7 +532,7 @@
   {
    "name": "RECEIPT:7",
    "text": "Karte 4571 **** **** 6677",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "Karte [CARD]",
    "counts": {
     "holder": 0,
@@ -548,7 +548,7 @@
   {
    "name": "BIG_AMOUNT",
    "text": "Saldo HUF 1234567890,55",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "Saldo HUF 1234567890,55",
    "counts": {
     "holder": 0,
@@ -564,7 +564,7 @@
   {
    "name": "BIG_AMOUNT:1",
    "text": "Saldo HUF 1234567890,55",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "Saldo HUF 1234567890,55",
    "counts": {
     "holder": 0,
@@ -580,7 +580,7 @@
   {
    "name": "FX_RATE",
    "text": "Kurs USD 0,123456789",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "Kurs USD 0,123456789",
    "counts": {
     "holder": 0,
@@ -596,7 +596,7 @@
   {
    "name": "FX_RATE:1",
    "text": "Kurs USD 0,123456789",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "Kurs USD 0,123456789",
    "counts": {
     "holder": 0,
@@ -627,9 +627,9 @@
   },
   {
    "name": "holder with brackets",
-   "text": "Kontoinhaber: Karan (Demo) Mody",
-   "holder": "Karan (Demo)",
-   "out": "Kontoinhaber: [ACCOUNT HOLDER] Mody",
+   "text": "Kontoinhaber: Alex (Demo) Ostrow",
+   "holder": "Alex (Demo)",
+   "out": "Kontoinhaber: [ACCOUNT HOLDER] Ostrow",
    "counts": {
     "holder": 1,
     "email": 0,
@@ -643,9 +643,9 @@
   },
   {
    "name": "name prefix only",
-   "text": "KARANJIT SINGH pays",
-   "holder": "Karan Mody",
-   "out": "KARANJIT SINGH pays",
+   "text": "RAVELJIT SINGH pays",
+   "holder": "Joren Ostrow",
+   "out": "RAVELJIT SINGH pays",
    "counts": {
     "holder": 0,
     "email": 0,
@@ -659,8 +659,8 @@
   },
   {
    "name": "SURNAME, First",
-   "text": "MODY, KARAN",
-   "holder": "Karan Mody",
+   "text": "OSTROW, JOREN",
+   "holder": "Joren Ostrow",
    "out": "[ACCOUNT HOLDER]",
    "counts": {
     "holder": 1,
@@ -675,9 +675,9 @@
   },
   {
    "name": "bakery shares a surname",
-   "text": "BAECKEREI MODY BROT -4,80",
-   "holder": "Karan Mody",
-   "out": "BAECKEREI MODY BROT -4,80",
+   "text": "BAECKEREI OSTROW BROT -4,80",
+   "holder": "Joren Ostrow",
+   "out": "BAECKEREI OSTROW BROT -4,80",
    "counts": {
     "holder": 0,
     "email": 0,
@@ -692,7 +692,7 @@
   {
    "name": "umlauts near identifiers",
    "text": "Überweisung an Jürgen Müller IBAN DE89 3704 0044 0532 0130 00 Miete",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "Überweisung an Jürgen Müller IBAN [IBAN] Miete",
    "counts": {
     "holder": 0,
@@ -724,7 +724,7 @@
   {
    "name": "empty",
    "text": "",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "out": "",
    "counts": {
     "holder": 0,

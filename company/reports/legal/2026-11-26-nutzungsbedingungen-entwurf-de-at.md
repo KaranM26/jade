@@ -138,7 +138,7 @@ Nicht erlaubt sind: Zugriff auf Daten oder Konten anderer; Angriffe auf den Dien
 ## A. Platzhalter (Kurzfassung)
 | # | Platzhalter | Von wem | Hinweis |
 |---|---|---|---|
-| 1 | [PROVIDER NAME], Adresse, FN/UID, E-Mail, Versionsdatum | Karan / L1 | Rechtsträger und Sitzstaat sind offen (Charta, L1). Apple 5.1.1(ix) verlangt eine juristische Person. Die alten Bedingungen nennen Karan Mody persönlich und eine Gmail-Adresse: nicht übernehmen. |
+| 1 | [PROVIDER NAME], Adresse, FN/UID, E-Mail, Versionsdatum | Karan / L1 | Rechtsträger und Sitzstaat sind offen (Charta, L1). Apple 5.1.1(ix) verlangt eine juristische Person. Die alten Bedingungen nennen Joren Ostrow persönlich und eine Gmail-Adresse: nicht übernehmen. |
 | 2 | Impressum [URL] | Juristin | Offenlegungspflicht AT: § 5 ECG (Allgemeinwissen, unverified, nicht gelesen); zusätzlich ggf. § 14 UGB / Mediengesetz § 25 (unverified). Ort und Inhalt klären. |
 | 3 | [PRICE], Laufzeiten, Lifetime | Karan | Offering §3 schlägt EUR 3,49/Monat oder 34,99/Jahr und Lifetime EUR 89 vor; nicht entschieden. Lifetime kollidiert mit Bankkosten (EUR 0,50 pro Konto und Monat) und offener Haftung. |
 | 9 | Planlimits 3.1/4.1 | Engineering | Zahlen aus Offering §3 (= `entitlements.ts`); Pulse ist nicht im Launch (D-gtm-1). |

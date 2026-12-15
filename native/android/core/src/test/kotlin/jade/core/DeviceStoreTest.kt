@@ -73,7 +73,7 @@ class DeviceStoreTest {
     @Test fun nothingPersonalIsReadableOnDisk() {
         store.adopt(portableBytes, fixture.portable.passphrase)
         val raw = store.file.readText()
-        assertFalse(raw.contains("Karan"))
+        assertFalse(raw.contains("Joren"))
         assertFalse(raw.contains("Erste"))
     }
 
@@ -202,7 +202,7 @@ class StoreWriteTest {
         val up = db().settingProfile(Profile(5000.0, 999.0, 15))
         assertEquals(5000.0, up.profile!!.income, 0.0)
         val r = obj(up.plaintext)["profiles"]!!.jsonArray.single().jsonObject
-        assertEquals("Karan", r["display_name"]!!.jsonPrimitive.content)
+        assertEquals("Joren", r["display_name"]!!.jsonPrimitive.content)
         assertEquals("AT", r["country"]!!.jsonPrimitive.content)
     }
 

@@ -53,8 +53,8 @@ structure problem, not a naming one. Merging them is its own piece of work.
 - Stored values are unchanged. A loan made before the rename keeps the label it was given ("Deposit · Zara").
 
 **I, open.** In banking, "current balance" means what is in the account. On the Overview that is the "In your
-accounts" card (€X for you). The hero shows something else: money in − money out *this month*. Calling
-it "current balance" would put two different numbers under one name, the same confusion behind the −€X.
+accounts" card. The hero shows something else: money in − money out *this month*. Calling
+it "current balance" would put two different numbers under one name, the same confusion behind the large negative hero.
 Proposal: "In your accounts" → **Current balance**; hero "Left over so far" → **Net this month**.
 
 **Revised 2026-12-15 (Karan's second notes):**

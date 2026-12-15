@@ -82,8 +82,8 @@ const S = [
   { name: 'more than 25', items: Array.from({ length: 30 }, (_, i) => ({ name: 'Item ' + (i + 1), price: 1 })) },
   // what leaves the phone: a till receipt with a card's last four, a loyalty number, a tax ID,
   // a phone line and the holder's own name
-  { name: 'sent text', holder: 'Karan Mody', items: [],
-    text: 'BILLA AG\nUID: ATU12345678\nTel. 01 234 5678\nVOLLMILCH 1L        1,19\nBROT          2,49\nSUMME EUR 3,68\nKARTE **** **** **** 4821\nKundennummer 9876543210\nKarte: Karan Mody\n24.10.2026 18:02' },
+  { name: 'sent text', holder: 'Joren Ostrow', items: [],
+    text: 'BILLA AG\nUID: ATU12345678\nTel. 01 234 5678\nVOLLMILCH 1L        1,19\nBROT          2,49\nSUMME EUR 3,68\nKARTE **** **** **** 4821\nKundennummer 9876543210\nKarte: Joren Ostrow\n24.10.2026 18:02' },
   // the full tail: tick some new items, an already-tracked one is skipped, then the receipt
   // teaches every pantry item it names (new ones included)
   { name: 'add and learn', date: '2026-10-22',

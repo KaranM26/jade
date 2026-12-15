@@ -26,7 +26,7 @@ public enum Savings {
         /// `bankBal(c)`: reported minus the adjustment; a bank that never reported is 0.
         public var effective: Double { (balance ?? 0) - adjustment }
         /// The account's own currency: the balance's as the bank reported it, else the account's
-        /// at connect time; nil = the profile's (Karan 2026-12-15: Pilot tester's RON/CZK/EUR Revolut accounts).
+        /// at connect time; nil = the profile's (2026-12-15: a tester's RON/CZK/EUR Revolut accounts).
         public let currency: String?
         /// The user's own name for it ("Holiday pocket"); the bank's fields are left as they are.
         public let displayName: String?

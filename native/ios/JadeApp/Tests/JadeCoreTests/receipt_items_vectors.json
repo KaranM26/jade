@@ -455,9 +455,9 @@
   },
   {
    "name": "sent text",
-   "holder": "Karan Mody",
+   "holder": "Joren Ostrow",
    "items": [],
-   "text": "BILLA AG\nUID: ATU12345678\nTel. 01 234 5678\nVOLLMILCH 1L        1,19\nBROT          2,49\nSUMME EUR 3,68\nKARTE **** **** **** 4821\nKundennummer 9876543210\nKarte: Karan Mody\n24.10.2026 18:02",
+   "text": "BILLA AG\nUID: ATU12345678\nTel. 01 234 5678\nVOLLMILCH 1L        1,19\nBROT          2,49\nSUMME EUR 3,68\nKARTE **** **** **** 4821\nKundennummer 9876543210\nKarte: Joren Ostrow\n24.10.2026 18:02",
    "expect": {
     "sent": "BILLA AG\nUID: ATU12345678\nTel.: [REDACTED]\nVOLLMILCH 1L        1,19\nBROT          2,49\nSUMME EUR 3,68\nKARTE **** **** **** 4821\nKundennummer: [REDACTED]\nKarte: [ACCOUNT HOLDER]\n24.10.2026 18:02",
     "items": []

@@ -1,4 +1,4 @@
-// Candidate palettes from Karan's screenshots, mapped to Jade roles. Swatches are pixel-sampled.
+// Candidate palettes from Joren's screenshots, mapped to Jade roles. Swatches are pixel-sampled.
 // node palettes.mjs  -> contrast report; exit 1 on any text pair < 4.5 (hero ink < 4.5, cats < 2.0 vs surface)
 export const PALETTES = [
   { id: "jade", name: "Jade (today)", src: ["#5A7264", "#D1D6CB", "#F4F2ED"],
