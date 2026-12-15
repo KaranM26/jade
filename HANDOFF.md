@@ -2,6 +2,16 @@
 
 _Last updated: 2026-12-15._
 
+> **▶ 2026-12-15 (late): PERSONAL DETAILS REMOVED, GIT HISTORY REWRITTEN, FORCE-PUSHED.** Karan asked for nothing personal in
+> the repo. Fixtures use made-up names (holder "Joren Ostrow"; not "Ravel": the own-name filter matches inside "travel");
+> demo user is "Alex (Demo)"; notes say "a family member" / "an early tester"; no balances, device id or home paths.
+> History rewritten with git-filter-repo (same rules, plus `xcuserdata/` and `__pycache__/` dropped); `main` and
+> `android-cloud-features` now start from new SHAs. **Any other clone or worktree branch holds the OLD history: never
+> push it** (rebase its own commits onto the new `main` instead). Left on GitHub: `refs/pull/1/head` (merged PR, read-only)
+> still points at old commits; only GitHub Support can purge it. Kept on purpose: the controller name and email in
+> the privacy policy and terms, `com.karan.finly://`, first name "Karan" as decision-maker. **Rule: tests never use
+> real names or real figures from Karan's data.** `REVIEW.md` is the guide for outside reviewers.
+
 > **▶ 2026-12-15 night: D-founder-36 + LABELS, COMMITTED, ON KARAN'S PHONE.**
 > - **Why:** A founder test store showed a large negative hero that was a cumulative result, not money. A real export reconciled to the cent (personal data in git-ignored `archive/reconciliation-2026-12-15/`, never commit it).
 > - **Built:**
