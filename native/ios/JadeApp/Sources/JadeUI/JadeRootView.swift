@@ -380,7 +380,10 @@ public struct JadeRootView: View {
                                onExclude: { ids, on in
                                    var skipped = 0
                                    if write({ let r = try $0.settingExcluded(rows: ids, on); skipped = r.skipped; return r.db }) {
-                                       show("\(on ? "Own transfer" : "Counted again"): \(ids.count - skipped) payment\(ids.count - skipped == 1 ? "" : "s").\(skipped > 0 ? " \(skipped) on a loan left as they were." : "")")
+                                       show({ let n = ids.count - skipped
+                                              let head = on ? (n == 1 ? String(localized: "Own transfer: 1 payment.") : String(localized: "Own transfer: \(n) payments."))
+                                                            : (n == 1 ? String(localized: "Counted again: 1 payment.") : String(localized: "Counted again: \(n) payments."))
+                                              return head + (skipped > 0 ? String(localized: " \(skipped) on a loan left as they were.") : "") }())
                                    }
                                },
                                onSendToDebt: { keys, rows, deposit in debtKeys = DebtKeys(keys: keys, rows: rows, deposit: deposit) },

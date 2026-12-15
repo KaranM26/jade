@@ -84,8 +84,8 @@
 <tr><td><code>review.card.body</code></td><td>“That’s {amt} of this cycle {app} can’t place. Fixing it makes the number right.”</td><td>Says why it matters in the actor’s own terms.</td></tr>
 <tr><td><code>review.batch</code></td><td>“{merchant} · {n} transactions · {amt}”</td><td>The batch row. Merchant name is third-party data — <strong>JS-escape before <code>esc()</code></strong> for the inline handler.</td></tr>
 <tr><td><code>review.stuck</code></td><td>“Saved. {app} will put {merchant} in {category} from now on.”</td><td>The most important string in this flow. It promises the second correction won’t be needed.</td></tr>
-<tr><td><code>tx.transfer</code></td><td>“Moved to {account}, not spent”</td><td>On the row, with a tap to undo the classification.</td></tr>
-<tr><td><code>excl.line</code></td><td>“Excluding {n} transfers ({amt})”</td><td>Under any total that excludes something. Copilot’s rule: listed, never hidden.</td></tr>
+<tr><td><code>tx.transfer</code></td><td>“· not counted” (light, after the category); the choice itself is named “Own transfer”</td><td>On the row. Changed from “What is this?” in Find &amp; edit. Names: <code>docs/plans/PLAN_labels_glossary.md</code> (2026-12-15).</td></tr>
+<tr><td><code>excl.line</code></td><td>“Own transfers: {amt} out, {amt} in. Not counted in or out.”</td><td>Under any total that excludes something. Copilot’s rule: listed, never hidden.</td></tr>
 </tbody></table></div>
 
 <h2>7 · Code that changes</h2>
