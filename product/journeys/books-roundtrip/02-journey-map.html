@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>02 · Journey map — check and correct my books</title>
+<style>/* journey skill — self-contained document styles. No external deps.
+   Inline this whole file into a style element in every generated page.
+   Never write an angle-bracket tag name in a comment here: the string that
+   closes a style element would terminate the stylesheet and break the page. */
+
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --r:10px; --r-sm:6px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}}
+:root[data-theme="dark"]{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}
+:root[data-theme="light"]{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 80px}
+
+/* ── header ── */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-bottom:26px}
+.top-in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.crumb{font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.top nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.top nav a{font:600 12.5px/1 var(--sans);color:var(--ink-2);text-decoration:none;
+  padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
+.top nav a:hover{border-color:var(--accent);color:var(--accent)}
+.top nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.top nav a[aria-current]{color:#0E1512}}
+:root[data-theme="dark"] .top nav a[aria-current]{color:#0E1512}
+
+h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:26px 0 6px;font-weight:680}
+h2{font-size:19px;letter-spacing:-.01em;margin:38px 0 12px;font-weight:660;
+  padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:14.5px;margin:22px 0 8px;font-weight:640}
+.lede{color:var(--ink-2);font-size:16px;max-width:70ch;margin:0 0 4px}
+.meta{color:var(--ink-3);font-size:12.5px;font-family:var(--mono);margin:8px 0 0}
+p{max-width:78ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:var(--surface-2);
+  border:1px solid var(--line-2);border-radius:var(--r-sm);padding:1px 5px}
+
+/* ── cards ── */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:16px 17px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 7px;display:flex;align-items:baseline;gap:8px}
+.card .n{font:700 11px/1 var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:99px;padding:4px 7px;letter-spacing:.04em}
+.card p{margin:0;font-size:14px;color:var(--ink-2)}
+.card p+p{margin-top:9px}
+.quote{border-left:3px solid var(--accent);padding:2px 0 2px 13px;margin:10px 0 0;
+  font-size:15px;color:var(--ink);font-style:italic}
+
+/* ── badges ── */
+.b{display:inline-block;font:600 10.5px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;
+  padding:4px 7px;border-radius:5px;white-space:nowrap;vertical-align:middle}
+.b-built{background:var(--built-bg);color:var(--built)}
+.b-partial{background:var(--partial-bg);color:var(--partial)}
+.b-missing{background:var(--missing-bg);color:var(--missing)}
+.b-drift{background:var(--drift-bg);color:var(--drift)}
+.b-neutral{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.assumption{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--ink);
+  border-radius:var(--r-sm);padding:2px 6px;font-size:13px}
+
+/* ── callouts ── */
+.callout{border-radius:var(--r);padding:13px 15px;margin:16px 0;font-size:14px;border:1px solid}
+.callout p{margin:0;max-width:none}.callout p+p{margin-top:8px}
+.callout .ct{font-weight:660;display:block;margin-bottom:4px}
+.c-warn{background:var(--warn-bg);border-color:var(--warn-line)}
+.c-note{background:var(--note-bg);border-color:var(--note-line)}
+
+/* ── tables ── */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
+th{background:var(--surface-2);font:640 11.5px/1.3 var(--sans);letter-spacing:.03em;
+  text-transform:uppercase;color:var(--ink-3);white-space:nowrap;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface-2)}
+td.num{font-family:var(--mono);color:var(--ink-3);white-space:nowrap}
+
+/* ── journey map: sticky row labels, stages scroll ── */
+.map{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.map-in{display:grid;min-width:max-content}
+.map-in>div{border-bottom:1px solid var(--line-2);padding:11px 13px;font-size:13px;
+  min-width:220px;background:var(--surface)}
+.map-in>.rl{position:sticky;left:0;z-index:2;min-width:132px;width:132px;
+  background:var(--surface-2);border-right:1px solid var(--line);
+  font:640 11px/1.3 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.map-in>.st{background:var(--surface-2);border-bottom:1px solid var(--line);padding:13px}
+.st .sn{font:700 10.5px/1 var(--mono);color:var(--ink-3);display:block;margin-bottom:5px}
+.st .sl{font-weight:660;font-size:14px;display:block;line-height:1.3}
+.st.mot{background:var(--accent-soft);box-shadow:inset 0 -2px 0 var(--accent)}
+.st.mot .sl{color:var(--accent)}
+.map-in>.feels{color:var(--ink-2);font-style:italic}
+.map-in>.fail{color:var(--missing)}
+.map-in>.opp{color:var(--accent)}
+
+/* ── blueprint: bands + the three lines ── */
+.bp{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.bp-in{display:grid;min-width:max-content}
+.bp-in>div{padding:11px 13px;font-size:13px;min-width:210px;border-bottom:1px solid var(--line-2)}
+.bp-in>.bl{position:sticky;left:0;z-index:2;min-width:124px;width:124px;background:var(--surface-2);
+  border-right:1px solid var(--line);font:640 11px/1.3 var(--sans);letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-3)}
+.bp-in>.hd{background:var(--surface-2);border-bottom:1px solid var(--line);font-weight:660;font-size:13.5px}
+.bp-in>.sep{grid-column:1/-1;min-width:0;padding:5px 13px;background:var(--bg);
+  border-top:1px dashed var(--accent);border-bottom:1px dashed var(--accent);
+  font:600 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  position:sticky;left:0}
+.bp-in>.evi{background:var(--surface-2)}
+.bp-in>.fail{color:var(--missing)}
+.bp-in>.edge{color:var(--ink-3);font-size:12.5px}
+
+/* ── flow diagram (pure CSS boxes + SVG connectors) ── */
+.flow{margin:18px 0;overflow-x:auto;padding:4px}
+.flow svg{display:block;min-width:min-content;max-width:100%;height:auto}
+.flow .nd{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.flow .nd-acc{fill:var(--accent-soft);stroke:var(--accent)}
+.flow .nd-bad{fill:var(--missing-bg);stroke:var(--missing)}
+.flow text{font:13px var(--sans);fill:var(--ink)}
+.flow text.sm{font-size:11px;fill:var(--ink-3);font-family:var(--mono)}
+.flow .ln{stroke:var(--ink-3);stroke-width:1.4;fill:none}
+.flow .ln-bad{stroke:var(--missing);stroke-dasharray:4 3}
+.flow .ar{fill:var(--ink-3)}
+
+/* ── ranked list ── */
+.rank{list-style:none;counter-reset:r;padding:0;margin:14px 0}
+.rank li{counter-increment:r;position:relative;padding:12px 14px 12px 46px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px}
+.rank li::before{content:counter(r);position:absolute;left:13px;top:12px;width:22px;height:22px;
+  border-radius:50%;background:var(--accent);color:#fff;font:700 12px/22px var(--mono);text-align:center}
+@media (prefers-color-scheme:dark){.rank li::before{color:#0E1512}}
+:root[data-theme="dark"] .rank li::before{color:#0E1512}
+.rank .rt{font-weight:640;display:block;margin-bottom:3px}
+.rank .rw{color:var(--ink-2);font-size:13.5px}
+
+/* ── checklist ── */
+.chk{list-style:none;padding:0;margin:14px 0}
+.chk li{padding:9px 0 9px 28px;border-bottom:1px solid var(--line-2);position:relative;font-size:14px}
+.chk li::before{content:"";position:absolute;left:2px;top:12px;width:13px;height:13px;
+  border:1.5px solid var(--ink-3);border-radius:3px}
+
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
+  color:var(--ink-3);font-size:12.5px;font-family:var(--mono)}
+
+@media (max-width:640px){
+  h1{font-size:24px}.wrap{padding:0 14px 60px}.top-in{padding:10px 14px}
+}
+@media print{
+  .top{position:static;backdrop-filter:none}.map,.bp,.tw,.flow{overflow:visible}
+  body{background:#fff}.card{break-inside:avoid}
+}
+</style>
+</head><body>
+<header class="top"><div class="top-in">
+  <span class="crumb">Jade &middot; check and correct my books</span>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="01-frame.html">1 · Frame</a>
+    <a href="02-journey-map.html" aria-current="page">2 · Map</a>
+    <a href="03-blueprint.html">3 · Blueprint</a>
+    <a href="04-build-plan.html">4 · Build plan</a>
+    <a href="05-decisions.html">Decisions</a>
+  </nav>
+</div></header>
+<div class="wrap">
+<h1>Journey map: check and correct my books</h1>
+<p class="lede">From "this number is wrong" to "it matches my sum", and on to next month, when new payments either follow the fixes or don't.</p>
+<p class="meta">Drafted 2026-12-15 &middot; badges say what exists in the iOS code today &middot; feelings not taken from Karan's own words are marked as assumptions</p>
+
+<div class="grid">
+  <div class="card"><h3>Actor</h3><p>Someone with months of bank rows in Jade who trusts their own sum more than the screen. Karan, first.</p></div>
+  <div class="card"><h3>Trigger</h3><p>A number on screen disagrees with what they know is in the bank.</p></div>
+  <div class="card"><h3>Done</h3><p>Their sum and Jade's agree, and stay agreeing next month.</p></div>
+  <div class="card"><h3>Scope</h3><p>Export, check, fix in the file, bring back as approved changes. Not a full restore, not new rows, not Android.</p></div>
+</div>
+
+<h2>The map</h2>
+<div class="map"><div class="map-in" style="grid-template-columns:132px repeat(8,minmax(220px,1fr))">
+  <div class="rl st"></div>
+  <div class="st"><span class="sn">STAGE 1</span><span class="sl">notices a number is wrong</span></div>
+  <div class="st"><span class="sn">STAGE 2</span><span class="sl">gets every payment out</span></div>
+  <div class="st"><span class="sn">STAGE 3</span><span class="sl">checks the books</span></div>
+  <div class="st"><span class="sn">STAGE 4</span><span class="sl">fixes rows in the file</span></div>
+  <div class="st"><span class="sn">STAGE 5</span><span class="sl">brings the file back</span></div>
+  <div class="st mot"><span class="sn">STAGE 6 &middot; MOMENT OF TRUTH</span><span class="sl">sees what will change, and approves</span></div>
+  <div class="st"><span class="sn">STAGE 7</span><span class="sl">sees the numbers agree</span></div>
+  <div class="st"><span class="sn">STAGE 8</span><span class="sl">next month: new payments follow, or don't</span></div>
+
+  <div class="rl">Does</div>
+  <div><span class="b b-built">built</span> Sees the hero, the month's in and out, "Where you stand" (D-founder-36). Compares with the bank app.</div>
+  <div><span class="b b-built">built</span> Settings &rarr; Data &rarr; "Download every payment (CSV)…" (<code>JadeRootView.swift:1219</code>). Sends it to a laptop by AirDrop or Mail.</div>
+  <div><span class="b b-partial">partial</span> Opens the file in Numbers or Excel, sums <code>counted_amount</code> per cycle, compares with the per-cycle summary and the bank. Today all by hand. <span class="b b-missing">missing</span> the same check on the phone.</div>
+  <div><span class="b b-partial">partial</span> Changes <code>category</code>, writes "moved" in <code>counted_as</code>, changes <code>kind</code>, writes a debt's name against the payments that belong to a loan or deposit. Today the only way back is tapping each fix in the app.</div>
+  <div><span class="b b-missing">missing</span> Shares the edited file to Jade (share sheet, Files, or Settings &rarr; Data &rarr; "Bring back a checked file").</div>
+  <div><span class="b b-missing">missing</span> Reads a list: "14 payments change category, 3 become Moved, the debt 'Sister' goes from €0 to €1.300". Sees the books line before and after. Approves, or deselects some.</div>
+  <div><span class="b b-partial">partial</span> Sees the hero and the ledger with the fixes. Undo exists for single fixes (<code>restoring(_:)</code>), not for an import.</div>
+  <div><span class="b b-partial">partial</span> New bank rows arrive. A merchant rule from a fix applies to them (<code>setRule</code>); a fix made on one row only does not.</div>
+
+  <div class="rl">Needs to know</div>
+  <div>Is money missing, or is Jade counting something wrong?</div>
+  <div>Is this file everything? Is it safe to email to myself?</div>
+  <div>Where exactly does Jade's number differ from the bank, and on which rows?</div>
+  <div>Which columns can I change and have Jade understand? What do I type for "Moved"?</div>
+  <div>Will this overwrite what I fixed in the app since I downloaded it? Can it break anything?</div>
+  <div>What exactly changes, and is the money in the bank still the same?</div>
+  <div>Did it take all my fixes? Where do I see them?</div>
+  <div>Do I have to do this every month?</div>
+
+  <div class="rl">Feels</div>
+  <div class="feels">Alarmed. "how my numbers are so f***ed" (Karan, 15 Dec).</div>
+  <div class="feels">Cautious. <span class="assumption">ASSUMPTION: unease about a plain file of every payment leaving the phone.</span></div>
+  <div class="feels">In control. Karan reconciled to the cent and the cause became clear.</div>
+  <div class="feels">Focused, then tedious. <span class="assumption">ASSUMPTION: bulk editing in a spreadsheet is the point; nobody wants to redo it in the app.</span></div>
+  <div class="feels">Wary. <span class="assumption">ASSUMPTION: "import" reads as "might wipe my data".</span></div>
+  <div class="feels">Relieved if the list is short and readable; lost if it is 400 lines.</div>
+  <div class="feels">Trusting again, if the number matches their own sum.</div>
+  <div class="feels">Let down if the same mistake comes back. <span class="assumption">ASSUMPTION</span></div>
+
+  <div class="rl">Touchpoint</div>
+  <div>Overview hero, bank app</div>
+  <div>Settings &rarr; Data, share sheet, Mail/AirDrop</div>
+  <div>Numbers / Excel on a laptop; the summary block at the bottom of the CSV</div>
+  <div>Spreadsheet; maybe Jade's Ask (options b, c)</div>
+  <div>iOS share sheet, Files, Jade Settings</div>
+  <div>Import preview sheet</div>
+  <div>Overview, the cycle ledger, Debts</div>
+  <div>Next bank sync, next export</div>
+
+  <div class="rl">Evidence</div>
+  <div>The hero number vs the bank balance</div>
+  <div><code>jade-every-payment-YYYY-MM-DD.csv</code>, one row per payment plus a per-cycle summary</div>
+  <div>counted result + moved net = change in bank balance, to the cent</div>
+  <div>Their own edits in the sheet</div>
+  <div>Jade recognises the file as its own export from this phone, and when it was made</div>
+  <div>A grouped change list and the books line: result, moved, in the banks, before &rarr; after</div>
+  <div>The hero equals the "after" figure in the preview</div>
+  <div>New rows from fixed merchants land in the fixed category</div>
+
+  <div class="rl">Fails when</div>
+  <div class="fail">They assume money is missing and leave.</div>
+  <div class="fail">The file is mailed in plain text and kept forever in a mailbox.</div>
+  <div class="fail">German Excel opens a comma file as one column and saves it back with <code>;</code> and "12,50"; dates get reformatted; a column gets renamed or deleted.</div>
+  <div class="fail">They type a label Jade does not know ("Lebensmittel" when the category is "Groceries"), or "moved" in the wrong column, or edit the amount.</div>
+  <div class="fail">An old file silently undoes fixes made in the app since; a file from another person or app is taken as theirs.</div>
+  <div class="fail">The list is too long to read, so they approve blind; or one bad row blocks all the good ones.</div>
+  <div class="fail">No way to undo the import as a whole.</div>
+  <div class="fail">Fixes were per row, so the next salary or rent lands in the old category again.</div>
+
+  <div class="rl">Opportunity</div>
+  <div class="opp">Put the books check on the phone, so the alarm turns into a reason in one tap.</div>
+  <div class="opp">Say on the export screen that the file is not encrypted (the review CSV already does).</div>
+  <div class="opp">An on-device "Check my books" that names the rows behind any difference.</div>
+  <div class="opp">Mark which columns Jade reads back; the rest are for reading only.</div>
+  <div class="opp">Match by <code>id</code>, compare against the values at export time kept on the phone, never touch rows changed in the app since.</div>
+  <div class="opp">Group by merchant and kind, show the books line, let every row be skipped, apply the good and list the rest.</div>
+  <div class="opp">One Undo for the whole import (snapshot before applying).</div>
+  <div class="opp">When every row of a merchant moved to the same category, offer "for future payments too".</div>
+</div></div>
+
+<h2>The flow</h2>
+<div class="flow"><svg viewBox="0 0 1420 340" role="img" aria-label="User flow: a number looks wrong, the user downloads every payment, checks it in a spreadsheet, edits rows or asks the AI, brings the file back, reviews a preview of changes with the books check, then approves or cancels. Dead ends: the spreadsheet mangles the file, the file is not from this phone, the user cancels. Next month the loop starts again.">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" class="ar"/></marker></defs>
+
+  <rect class="nd" x="20" y="20" width="180" height="54" rx="9"/>
+  <text x="110" y="43" text-anchor="middle">A number looks wrong</text>
+  <text x="110" y="60" text-anchor="middle" class="sm">trigger</text>
+
+  <rect class="nd" x="250" y="20" width="180" height="54" rx="9"/>
+  <text x="340" y="43" text-anchor="middle">Downloads every</text>
+  <text x="340" y="60" text-anchor="middle">payment (CSV)</text>
+
+  <rect class="nd" x="480" y="20" width="180" height="54" rx="9"/>
+  <text x="570" y="43" text-anchor="middle">Checks the books</text>
+  <text x="570" y="60" text-anchor="middle" class="sm">spreadsheet or on the phone</text>
+
+  <rect class="nd" x="710" y="20" width="180" height="54" rx="9"/>
+  <text x="800" y="43" text-anchor="middle">Fixes rows</text>
+  <text x="800" y="60" text-anchor="middle" class="sm">category, moved, kind, debt</text>
+
+  <rect class="nd" x="940" y="20" width="180" height="54" rx="9"/>
+  <text x="1030" y="43" text-anchor="middle">Brings the file back</text>
+  <text x="1030" y="60" text-anchor="middle" class="sm">share sheet / Settings</text>
+
+  <rect class="nd nd-acc" x="1170" y="20" width="180" height="54" rx="9"/>
+  <text x="1260" y="43" text-anchor="middle">Preview: changes</text>
+  <text x="1260" y="60" text-anchor="middle">+ books before/after</text>
+
+  <rect class="nd" x="1170" y="112" width="180" height="54" rx="9"/>
+  <text x="1260" y="135" text-anchor="middle">Approves all, or</text>
+  <text x="1260" y="152" text-anchor="middle">skips some rows</text>
+
+  <rect class="nd" x="1170" y="204" width="180" height="54" rx="9"/>
+  <text x="1260" y="227" text-anchor="middle">Numbers agree</text>
+  <text x="1260" y="244" text-anchor="middle" class="sm">one Undo for the import</text>
+
+  <rect class="nd" x="710" y="112" width="180" height="54" rx="9"/>
+  <text x="800" y="135" text-anchor="middle">Asks Jade's AI</text>
+  <text x="800" y="152" text-anchor="middle" class="sm">options b or c only</text>
+
+  <rect class="nd nd-bad" x="480" y="112" width="180" height="54" rx="9"/>
+  <text x="570" y="135" text-anchor="middle">Spreadsheet mangled</text>
+  <text x="570" y="152" text-anchor="middle" class="sm">; and decimal commas, ids lost</text>
+
+  <rect class="nd nd-bad" x="940" y="112" width="180" height="54" rx="9"/>
+  <text x="1030" y="135" text-anchor="middle">Refused: not an</text>
+  <text x="1030" y="152" text-anchor="middle">export from this phone</text>
+
+  <rect class="nd nd-bad" x="940" y="204" width="180" height="54" rx="9"/>
+  <text x="1030" y="227" text-anchor="middle">Cancels</text>
+  <text x="1030" y="244" text-anchor="middle" class="sm">nothing changed</text>
+
+  <path class="ln" d="M200 47 H250" marker-end="url(#a)"/>
+  <path class="ln" d="M430 47 H480" marker-end="url(#a)"/>
+  <path class="ln" d="M660 47 H710" marker-end="url(#a)"/>
+  <path class="ln" d="M890 47 H940" marker-end="url(#a)"/>
+  <path class="ln" d="M1120 47 H1170" marker-end="url(#a)"/>
+  <path class="ln" d="M1260 74 V112" marker-end="url(#a)"/>
+  <path class="ln" d="M1260 166 V204" marker-end="url(#a)"/>
+  <text x="1268" y="192" class="sm">approve</text>
+
+  <path class="ln" d="M660 62 H685 V139 H710" marker-end="url(#a)"/>
+  <text x="664" y="100" class="sm">asks AI</text>
+  <path class="ln" d="M890 139 H920 V92 H1150 V62 H1170" marker-end="url(#a)"/>
+  <text x="925" y="88" class="sm">AI suggestions</text>
+
+  <path class="ln ln-bad" d="M570 74 V112" marker-end="url(#a)"/>
+  <text x="578" y="98" class="sm">opened in a German Excel</text>
+  <path class="ln ln-bad" d="M1030 74 V112" marker-end="url(#a)"/>
+  <text x="1038" y="80" class="sm">unknown file</text>
+  <path class="ln ln-bad" d="M1170 152 H1150 V231 H1120" marker-end="url(#a)"/>
+  <text x="1126" y="196" class="sm">cancel</text>
+  <path class="ln ln-bad" d="M570 166 V186 H340 V74" marker-end="url(#a)"/>
+  <text x="350" y="182" class="sm">tries again</text>
+
+  <path class="ln" d="M1260 258 V310 H110 V74" marker-end="url(#a)"/>
+  <text x="600" y="304" class="sm">next month: new rows follow the rules learned, or the doubt starts again</text>
+</svg></div>
+
+<h2>Friction, ranked</h2>
+<ol class="rank">
+  <li><span class="rt">An old file undoes fixes made in the app since it was exported</span>
+    <span class="rw">Stage 5 &middot; hits everyone who exports, fixes a little in the app, then imports &middot; silently wrong books, the opposite of the job</span></li>
+  <li><span class="rt">The change list is too long to read, so it is approved blind</span>
+    <span class="rw">Stage 6 &middot; hits every import over ~20 rows &middot; turns the moment of truth into a leap of faith</span></li>
+  <li><span class="rt">The spreadsheet changes the file: delimiter, decimal comma, dates reformatted, the id column dropped</span>
+    <span class="rw">Stage 3–5 &middot; hits every German/Austrian Excel user (the launch markets) &middot; ends the journey or mis-matches rows</span></li>
+  <li><span class="rt">Fixes were per row, so next month's payments land in the old category again</span>
+    <span class="rw">Stage 8 &middot; hits everyone with recurring payments &middot; the same doubt returns a month later</span></li>
+  <li><span class="rt">An edit Jade cannot read (unknown label, "moved" in the wrong column, an amount changed) is dropped without a word</span>
+    <span class="rw">Stage 4–6 &middot; hits most first-time importers &middot; they think it worked</span></li>
+  <li><span class="rt">No Undo for the import as a whole</span>
+    <span class="rw">Stage 7 &middot; hits anyone who approved by mistake &middot; recoverable only from a backup</span></li>
+  <li><span class="rt">The money in the bank looks different after an import</span>
+    <span class="rw">Stage 6–7 &middot; only if rows fall into "not counted" &middot; breaks the one identity the whole feature rests on</span></li>
+  <li><span class="rt">A file that is not theirs (another person's export, a bank CSV, an edited-by-someone-else file) is taken as theirs</span>
+    <span class="rw">Stage 5 &middot; rare &middot; ids would not match, so harm is limited to confusion</span></li>
+  <li><span class="rt">A plain-text file of every payment is left in a mailbox</span>
+    <span class="rw">Stage 2 &middot; hits everyone who mails it to themselves &middot; privacy, not correctness; the export already exists</span></li>
+</ol>
+
+</div>
+<footer>product/journeys/books-roundtrip/02-journey-map.html &middot; /journey skill</footer>
+</body></html>

@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>03 · Service blueprint — check and correct my books</title>
+<style>/* journey skill — self-contained document styles. No external deps.
+   Inline this whole file into a style element in every generated page.
+   Never write an angle-bracket tag name in a comment here: the string that
+   closes a style element would terminate the stylesheet and break the page. */
+
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --r:10px; --r-sm:6px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}}
+:root[data-theme="dark"]{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}
+:root[data-theme="light"]{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 80px}
+
+/* ── header ── */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-bottom:26px}
+.top-in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.crumb{font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.top nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.top nav a{font:600 12.5px/1 var(--sans);color:var(--ink-2);text-decoration:none;
+  padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
+.top nav a:hover{border-color:var(--accent);color:var(--accent)}
+.top nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.top nav a[aria-current]{color:#0E1512}}
+:root[data-theme="dark"] .top nav a[aria-current]{color:#0E1512}
+
+h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:26px 0 6px;font-weight:680}
+h2{font-size:19px;letter-spacing:-.01em;margin:38px 0 12px;font-weight:660;
+  padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:14.5px;margin:22px 0 8px;font-weight:640}
+.lede{color:var(--ink-2);font-size:16px;max-width:70ch;margin:0 0 4px}
+.meta{color:var(--ink-3);font-size:12.5px;font-family:var(--mono);margin:8px 0 0}
+p{max-width:78ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:var(--surface-2);
+  border:1px solid var(--line-2);border-radius:var(--r-sm);padding:1px 5px}
+
+/* ── cards ── */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:16px 17px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 7px;display:flex;align-items:baseline;gap:8px}
+.card .n{font:700 11px/1 var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:99px;padding:4px 7px;letter-spacing:.04em}
+.card p{margin:0;font-size:14px;color:var(--ink-2)}
+.card p+p{margin-top:9px}
+.quote{border-left:3px solid var(--accent);padding:2px 0 2px 13px;margin:10px 0 0;
+  font-size:15px;color:var(--ink);font-style:italic}
+
+/* ── badges ── */
+.b{display:inline-block;font:600 10.5px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;
+  padding:4px 7px;border-radius:5px;white-space:nowrap;vertical-align:middle}
+.b-built{background:var(--built-bg);color:var(--built)}
+.b-partial{background:var(--partial-bg);color:var(--partial)}
+.b-missing{background:var(--missing-bg);color:var(--missing)}
+.b-drift{background:var(--drift-bg);color:var(--drift)}
+.b-neutral{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.assumption{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--ink);
+  border-radius:var(--r-sm);padding:2px 6px;font-size:13px}
+
+/* ── callouts ── */
+.callout{border-radius:var(--r);padding:13px 15px;margin:16px 0;font-size:14px;border:1px solid}
+.callout p{margin:0;max-width:none}.callout p+p{margin-top:8px}
+.callout .ct{font-weight:660;display:block;margin-bottom:4px}
+.c-warn{background:var(--warn-bg);border-color:var(--warn-line)}
+.c-note{background:var(--note-bg);border-color:var(--note-line)}
+
+/* ── tables ── */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
+th{background:var(--surface-2);font:640 11.5px/1.3 var(--sans);letter-spacing:.03em;
+  text-transform:uppercase;color:var(--ink-3);white-space:nowrap;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface-2)}
+td.num{font-family:var(--mono);color:var(--ink-3);white-space:nowrap}
+
+/* ── journey map: sticky row labels, stages scroll ── */
+.map{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.map-in{display:grid;min-width:max-content}
+.map-in>div{border-bottom:1px solid var(--line-2);padding:11px 13px;font-size:13px;
+  min-width:220px;background:var(--surface)}
+.map-in>.rl{position:sticky;left:0;z-index:2;min-width:132px;width:132px;
+  background:var(--surface-2);border-right:1px solid var(--line);
+  font:640 11px/1.3 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.map-in>.st{background:var(--surface-2);border-bottom:1px solid var(--line);padding:13px}
+.st .sn{font:700 10.5px/1 var(--mono);color:var(--ink-3);display:block;margin-bottom:5px}
+.st .sl{font-weight:660;font-size:14px;display:block;line-height:1.3}
+.st.mot{background:var(--accent-soft);box-shadow:inset 0 -2px 0 var(--accent)}
+.st.mot .sl{color:var(--accent)}
+.map-in>.feels{color:var(--ink-2);font-style:italic}
+.map-in>.fail{color:var(--missing)}
+.map-in>.opp{color:var(--accent)}
+
+/* ── blueprint: bands + the three lines ── */
+.bp{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.bp-in{display:grid;min-width:max-content}
+.bp-in>div{padding:11px 13px;font-size:13px;min-width:210px;border-bottom:1px solid var(--line-2)}
+.bp-in>.bl{position:sticky;left:0;z-index:2;min-width:124px;width:124px;background:var(--surface-2);
+  border-right:1px solid var(--line);font:640 11px/1.3 var(--sans);letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-3)}
+.bp-in>.hd{background:var(--surface-2);border-bottom:1px solid var(--line);font-weight:660;font-size:13.5px}
+.bp-in>.sep{grid-column:1/-1;min-width:0;padding:5px 13px;background:var(--bg);
+  border-top:1px dashed var(--accent);border-bottom:1px dashed var(--accent);
+  font:600 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  position:sticky;left:0}
+.bp-in>.evi{background:var(--surface-2)}
+.bp-in>.fail{color:var(--missing)}
+.bp-in>.edge{color:var(--ink-3);font-size:12.5px}
+
+/* ── flow diagram (pure CSS boxes + SVG connectors) ── */
+.flow{margin:18px 0;overflow-x:auto;padding:4px}
+.flow svg{display:block;min-width:min-content;max-width:100%;height:auto}
+.flow .nd{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.flow .nd-acc{fill:var(--accent-soft);stroke:var(--accent)}
+.flow .nd-bad{fill:var(--missing-bg);stroke:var(--missing)}
+.flow text{font:13px var(--sans);fill:var(--ink)}
+.flow text.sm{font-size:11px;fill:var(--ink-3);font-family:var(--mono)}
+.flow .ln{stroke:var(--ink-3);stroke-width:1.4;fill:none}
+.flow .ln-bad{stroke:var(--missing);stroke-dasharray:4 3}
+.flow .ar{fill:var(--ink-3)}
+
+/* ── ranked list ── */
+.rank{list-style:none;counter-reset:r;padding:0;margin:14px 0}
+.rank li{counter-increment:r;position:relative;padding:12px 14px 12px 46px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px}
+.rank li::before{content:counter(r);position:absolute;left:13px;top:12px;width:22px;height:22px;
+  border-radius:50%;background:var(--accent);color:#fff;font:700 12px/22px var(--mono);text-align:center}
+@media (prefers-color-scheme:dark){.rank li::before{color:#0E1512}}
+:root[data-theme="dark"] .rank li::before{color:#0E1512}
+.rank .rt{font-weight:640;display:block;margin-bottom:3px}
+.rank .rw{color:var(--ink-2);font-size:13.5px}
+
+/* ── checklist ── */
+.chk{list-style:none;padding:0;margin:14px 0}
+.chk li{padding:9px 0 9px 28px;border-bottom:1px solid var(--line-2);position:relative;font-size:14px}
+.chk li::before{content:"";position:absolute;left:2px;top:12px;width:13px;height:13px;
+  border:1.5px solid var(--ink-3);border-radius:3px}
+
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
+  color:var(--ink-3);font-size:12.5px;font-family:var(--mono)}
+
+@media (max-width:640px){
+  h1{font-size:24px}.wrap{padding:0 14px 60px}.top-in{padding:10px 14px}
+}
+@media print{
+  .top{position:static;backdrop-filter:none}.map,.bp,.tw,.flow{overflow:visible}
+  body{background:#fff}.card{break-inside:avoid}
+}
+</style>
+</head><body>
+<header class="top"><div class="top-in">
+  <span class="crumb">Jade &middot; check and correct my books</span>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="01-frame.html">1 · Frame</a>
+    <a href="02-journey-map.html">2 · Map</a>
+    <a href="03-blueprint.html" aria-current="page">3 · Blueprint</a>
+    <a href="04-build-plan.html">4 · Build plan</a>
+    <a href="05-decisions.html">Decisions</a>
+  </nav>
+</div></header>
+<div class="wrap">
+<h1>Blueprint: check and correct my books</h1>
+<p class="lede">Stages 3, 5, 6, 7 and 8 from the map, for the recommended option (a): everything on the phone, no AI. Stage 2 (export) is built and changes only by two header lines. The AI variants (b) and (c) are blueprinted at the end as the one stage they would change.</p>
+<p class="meta">Drafted 2026-12-15 &middot; the stages to build are proposed, not yet agreed by Karan &middot; <code>file</code> = the edited CSV; <code>base</code> = the values at export time, kept on the phone</p>
+
+<div class="callout c-warn"><span class="ct">The design turns on one choice: diff against what was exported, not against what is in Jade now</span>
+  <p>A file compared with the store <em>as it is now</em> cannot tell "the user changed this cell" from "the user changed this row in the app after exporting". Every app fix made since the export would be silently undone (friction #1). So each export gets an id, and the phone keeps, per export, each row's four editable values at that moment. On import, per cell: file = base &rarr; no change; file &ne; base and store = base &rarr; apply; store &ne; base too &rarr; conflict, the app's value wins unless the user picks the file's. This needs no signature: the base never leaves the phone.</p></div>
+
+<h2>Stage 2 (change only) &middot; the export carries its id</h2>
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(2,minmax(260px,1fr))">
+  <div class="bl hd"></div><div class="hd">Step 2a &middot; downloads every payment</div><div class="hd">Step 2b &middot; sees what the file is</div>
+  <div class="bl">Evidence</div><div class="evi">The share sheet with <code>jade-every-payment-2026-12-15.csv</code></div><div class="evi">A line on the export: "A plain file, not encrypted. Jade can read back the columns category, counted_as, kind and debt."</div>
+  <div class="bl">Actor action</div><div>Taps "Download every payment (CSV)…"</div><div>Reads it, sends the file to the laptop</div>
+  <div class="sep">line of interaction</div>
+  <div class="bl">Frontstage</div><div>Same button (<code>JadeRootView.swift:1219</code>)</div><div>Two lines under the button. <span class="assumption">ASSUMPTION: copy to be written by Design.</span></div>
+  <div class="sep">line of visibility</div>
+  <div class="bl">Backstage</div><div>On tap: <code>LedgerExport.csv</code> writes a first line <code># jade-export,v1,&lt;export_id&gt;,&lt;made_at&gt;</code>, then the header as today plus one new column <code>debt</code> (the linked debt's name, on every linked row, moved or not). Writes the base snapshot. Trims kept snapshots to the last 3.</div><div>—</div>
+  <div class="sep">line of internal interaction</div>
+  <div class="bl">Support</div><div><span class="assumption">ASSUMPTION: new local table <code>exports</code> in the encrypted store: <code>{id, made_at, rows: {row_id: [category, excluded, kind, debt_linked]}}</code>. ~80 bytes a row.</span></div><div>—</div>
+  <div class="bl">Fails when</div><div class="fail">The store is locked or empty: today the button silently does nothing (<code>flatMap</code> to nil).</div><div class="fail">—</div>
+  <div class="bl">Edge states</div><div class="edge">Empty store: say "Nothing to export yet". 0 rows in a cycle: as today, the summary skips it.</div><div class="edge">—</div>
+</div></div>
+
+<h2>Stage 3 &middot; checks the books</h2>
+<p>They want to know where Jade differs from the bank, before touching anything.</p>
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(3,minmax(230px,1fr))">
+  <div class="bl hd"></div><div class="hd">Step 3a &middot; opens "Check my books"</div><div class="hd">Step 3b &middot; reads the result</div><div class="hd">Step 3c &middot; opens the rows behind a gap</div>
+  <div class="bl">Evidence</div><div class="evi">—</div><div class="evi">"Counted −€X + moved +€X = €X. In your banks: €X. Your books add up." Or: "€230 is not counted anywhere."</div><div class="evi">The rows, each with why it is not counted</div>
+  <div class="bl">Actor action</div><div>Settings &rarr; Data &rarr; "Check my books"; also from the hero's "Where you stand"</div><div>Reads one line per period</div><div>Taps the gap</div>
+  <div class="sep">line of interaction</div>
+  <div class="bl">Frontstage</div><div>A sheet. Period: everything Jade has, or one cycle.</div><div>Three sums and the bank, side by side. Green when they meet, else the gap in one line.</div><div>The list of <code>not counted</code> rows (other currency, category not added up), each with a fix button that already exists in the app</div>
+  <div class="sep">line of visibility</div>
+  <div class="bl">Backstage</div><div>On open: <span class="assumption">ASSUMPTION: new <code>BooksCheck.run(db, period)</code></span> uses the same verdict rules as <code>LedgerExport</code> (one shared function, so the screen and the file can never disagree)</div><div>Bank side only when balances are known at both ends (bank sync gives today's; the start needs an opening balance or the account's first day)</div><div>—</div>
+  <div class="sep">line of internal interaction</div>
+  <div class="bl">Support</div><div><code>JadeDB</code>, <code>Cycle.totals</code>, <code>CycleBounds</code>, <code>FX</code></div><div>Account balances from the <code>bank</code> sync (existing)</div><div><code>settingCategory</code>, <code>settingExcluded</code>, currency conversion (existing)</div>
+  <div class="bl">Fails when</div><div class="fail">The verdict logic forks from <code>LedgerExport</code>, so the file and the screen disagree.</div><div class="fail">No balance at the start: the bank side cannot be shown.</div><div class="fail">—</div>
+  <div class="bl">Edge states</div><div class="edge">No bank connected (statements only): show the partition check ("every payment is counted or moved, €0 lost") without the bank column.</div><div class="edge">Several currencies: one line per currency; never add them together.</div><div class="edge">No gaps: say so; no empty list.</div>
+</div></div>
+
+<h2>Stage 5 &middot; brings the file back</h2>
+<p>They want Jade to take the file without fear of it wiping anything.</p>
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(3,minmax(230px,1fr))">
+  <div class="bl hd"></div><div class="hd">Step 5a &middot; shares the file to Jade</div><div class="hd">Step 5b &middot; Jade reads it</div><div class="hd">Step 5c &middot; Jade matches rows</div>
+  <div class="bl">Evidence</div><div class="evi">Jade opens on "Checking your file…"</div><div class="evi">"Your export from 15 Dec, 1,204 payments"</div><div class="evi">Goes straight on to the preview</div>
+  <div class="bl">Actor action</div><div>Share sheet &rarr; Jade, or Files, or Settings &rarr; Data &rarr; "Bring back a checked file"</div><div>Waits</div><div>Waits</div>
+  <div class="sep">line of interaction</div>
+  <div class="bl">Frontstage</div><div>Unlock (Face ID) first if locked</div><div>A progress line, under 1 s for 2,000 rows <span class="assumption">ASSUMPTION: not yet measured</span></div><div>—</div>
+  <div class="sep">line of visibility</div>
+  <div class="bl">Backstage</div><div>On open-in: a document type for <code>.csv</code> routes to the import</div><div>Parse: strip a BOM; delimiter <code>,</code> or <code>;</code>; quotes; columns by header name, not position; stop at the blank line before <code># Per cycle</code>. Read the <code>jade-export</code> line.</div><div>Look up the export id in <code>exports</code>. Per row: id &rarr; base and store. Per editable cell: unchanged / apply / already done / conflict / can't read.</div>
+  <div class="sep">line of internal interaction</div>
+  <div class="bl">Support</div><div><span class="assumption">ASSUMPTION: new UTType import declaration in the app's Info.plist</span></div><div><span class="assumption">ASSUMPTION: new <code>LedgerImport.parse</code>. No CSV reader exists in JadeCore today (<code>parse-statement</code> is an AI call).</span></div><div><code>exports</code> table, <code>JadeDB</code></div>
+  <div class="bl">Fails when</div><div class="fail">The <code>jade-export</code> line was deleted by the spreadsheet or the user.</div><div class="fail">The <code>id</code> column was deleted or renamed, or ids were edited.</div><div class="fail">The export id is not on this phone (another phone, erased, older than the last 3).</div>
+  <div class="bl">Edge states</div><div class="edge">Not a CSV / empty: "This isn't a Jade payments file."</div><div class="edge">Missing <code>id</code> column: refuse, say which column is needed. Ids that match nothing: listed, never guessed by date and amount.</div><div class="edge">Unknown export id: offer a two-way diff against the store as it is now, with a warning that changes made since may be undone. Or refuse (decision D4).</div>
+</div></div>
+
+<h2>Stage 6 &middot; sees what will change, and approves (moment of truth)</h2>
+<p>They want to see, in their own words, what Jade is about to do, and that the bank side does not move.</p>
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(4,minmax(220px,1fr))">
+  <div class="bl hd"></div><div class="hd">Step 6a &middot; reads the books line</div><div class="hd">Step 6b &middot; reads the changes</div><div class="hd">Step 6c &middot; settles what Jade could not read</div><div class="hd">Step 6d &middot; approves</div>
+  <div class="bl">Evidence</div><div class="evi">"Counted −€X &rarr; −€1.210. Moved +€X &rarr; +€2.525. In your banks €X &rarr; €X."</div><div class="evi">Groups: "Billa, 23 payments: Shopping &rarr; Groceries". "3 become Moved". "Debt 'Sister': €0 &rarr; €1.300."</div><div class="evi">"2 categories Jade doesn't know: Lebensmittel (14 rows), Kaution (2)"</div><div class="evi">"Done. 41 payments changed." with Undo</div>
+  <div class="bl">Actor action</div><div>Reads</div><div>Opens a group, unticks rows or whole groups</div><div>Maps each unknown label to a category, makes it a new one, or skips it</div><div>Taps "Apply 41 changes"</div>
+  <div class="sep">line of interaction</div>
+  <div class="bl">Frontstage</div><div>The books line at the top, fixed while scrolling. Red if "in your banks" would change, with the rows that cause it.</div><div>Grouped list, smallest first. Each group: what, how many rows, how much money. A row opens to file / at export / in Jade now.</div><div>Separate sections, each saying why: conflicts (changed in the app since: Jade's value kept), bank facts changed in the file (amount, date: not applied), rows not in Jade any more, duplicate ids, unknown debt names</div><div>Button names the count. Per merchant whose every row moved to one category: a "for future payments too" switch, off by default <span class="assumption">ASSUMPTION: default off pending decision D6</span></div>
+  <div class="sep">line of visibility</div>
+  <div class="bl">Backstage</div><div>On each tick change: dry run on a copy of <code>JadeDB</code> (it is a value), <code>BooksCheck</code> before and after</div><div>Group the cell changes by (field, from, to, merchant key)</div><div>Map labels &rarr; keys: built-in labels in EN and DE, then custom categories, case- and space-insensitive</div><div>On tap: record each changed cell's value before (for Undo), then apply in batches: categories, then counted/moved, then kind, then debt unlink, then debt link. One <code>StoreWrite</code> per batch, never one per row.</div>
+  <div class="sep">line of internal interaction</div>
+  <div class="bl">Support</div><div><span class="assumption">ASSUMPTION: <code>BooksCheck</code> (new, shared with Stage 3)</span></div><div><code>Corrections.key</code>, <code>Categories.label</code></div><div><code>customCategories</code>, <code>debts</code></div><div><code>settingCategory(rows:)</code> but <b>without</b> its per-row merchant rule (<span class="assumption">ASSUMPTION: a <code>learnRule:</code> flag, new</span>), <code>settingExcluded(rows:)</code>, <code>settingCreditKind(ids:)</code>, <code>unlinkingRows</code>, <code>linkingRows</code></div>
+  <div class="bl">Fails when</div><div class="fail">"In your banks" changes: a row fell into not counted. Block Apply for those rows; never for the rest.</div><div class="fail">400 lines in one list: blind approval (friction #2). Grouping is the fix.</div><div class="fail">A label maps to two categories (EN "Bills" and a custom "Bills").</div><div class="fail"><code>settingCategory(rows:)</code> as it is today writes a merchant rule for every row, so one changed row changes the shop forever.</div>
+  <div class="bl">Edge states</div><div class="edge">Nothing changed: "Your file matches Jade. Nothing to do."</div><div class="edge">Only conflicts: say that the app's values were kept, offer to take the file's.</div><div class="edge">A row edited to "moved" that is linked money in on a debt: <code>settingExcluded</code> skips it (<code>skipped</code>); show it.</div><div class="edge">App goes to the background mid-apply: the apply is one store write per batch; the Undo record is written first.</div>
+</div></div>
+
+<h2>Stage 7 &middot; sees the numbers agree</h2>
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(2,minmax(260px,1fr))">
+  <div class="bl hd"></div><div class="hd">Step 7a &middot; looks at the hero</div><div class="hd">Step 7b &middot; undoes, if wrong</div>
+  <div class="bl">Evidence</div><div class="evi">The hero equals the "after" figure in the preview</div><div class="evi">"Import undone. Jade is as it was at 14:02."</div>
+  <div class="bl">Actor action</div><div>Goes to Overview</div><div>Taps Undo (toast, and Settings &rarr; Data until the next import)</div>
+  <div class="sep">line of interaction</div>
+  <div class="bl">Frontstage</div><div>Overview, ledger, Debts as today</div><div>One confirm</div>
+  <div class="sep">line of visibility</div>
+  <div class="bl">Backstage</div><div>—</div><div>Put back the recorded cells, through the same primitives</div>
+  <div class="sep">line of internal interaction</div>
+  <div class="bl">Support</div><div>—</div><div><span class="assumption">ASSUMPTION: one Undo record in the encrypted store: <code>{row_id: four fields before}</code>, replaced by the next import</span></div>
+  <div class="bl">Fails when</div><div class="fail">—</div><div class="fail">A bank sync landed after the import: restoring the snapshot would drop the new rows. Undo must restore only the four fields on the imported rows, not the whole store.</div>
+  <div class="bl">Edge states</div><div class="edge">—</div><div class="edge">Undo after other fixes in the app: those stay; only the import's cells go back.</div>
+</div></div>
+
+<h2>Stage 8 &middot; next month</h2>
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(1,minmax(300px,1fr))">
+  <div class="bl hd"></div><div class="hd">Step 8a &middot; new payments arrive</div>
+  <div class="bl">Evidence</div><div class="evi">New Billa rows land in Groceries</div>
+  <div class="bl">Actor action</div><div>Nothing</div>
+  <div class="sep">line of interaction</div>
+  <div class="bl">Frontstage</div><div>As today</div>
+  <div class="sep">line of visibility</div>
+  <div class="bl">Backstage</div><div>On sync: <code>classify()</code> rules first, so a rule made in 6d applies</div>
+  <div class="sep">line of internal interaction</div>
+  <div class="bl">Support</div><div><code>merchant_rules</code>, <code>excluded_merchants</code> (existing)</div>
+  <div class="bl">Fails when</div><div class="fail">The switch in 6d was left off, so the rule was never made. Accepted: it is the user's choice, shown at the moment.</div>
+  <div class="bl">Edge states</div><div class="edge">Debt links do not carry forward by name; D-founder-36 already says one payment at a time.</div>
+</div></div>
+
+<h2>If AI is involved (options b and c)</h2>
+<p>Only Stage 4 changes: the user asks Jade's AI to help fix the books instead of, or as well as, the spreadsheet. Whatever the AI suggests becomes cell changes in the <b>same</b> Stage 6 preview. It never writes to the store directly.</p>
+<div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(2,minmax(300px,1fr))">
+  <div class="bl hd"></div><div class="hd">(b) AI sees the books check only</div><div class="hd">(c) AI sees the whole file</div>
+  <div class="bl">Evidence</div><div class="evi">"Your books are off by €230 in October: two payments in CHF were never converted. Convert them?"</div><div class="evi">"These 9 payments look like loan paybacks to your sister. Move them to the debt 'Sister'?"</div>
+  <div class="bl">Actor action</div><div>Asks "why don't my books add up?"</div><div>Shares the file to Ask, or asks Ask to "go through every payment"</div>
+  <div class="sep">line of interaction</div>
+  <div class="bl">Frontstage</div><div>Ask, as today. Suggestions arrive as an action card that opens the preview.</div><div>A new AI permission sheet (Flow 14 pattern) naming what is sent: every payment's name, date, amount, category and loan names. Then the preview.</div>
+  <div class="sep">line of visibility</div>
+  <div class="bl">Backstage</div><div><code>BooksCheck</code> result added to <code>AskContext</code>: per-cycle sums, gap, count of not-counted rows by reason, at most the 40 largest gap rows by merchant name (as D-founder-19 already sends)</div><div>Whole file, ids replaced by row numbers, sent in chunks. The answer's actions are validated and clamped (<code>runAIActions</code> rules): only the four editable fields, only ids that exist.</div>
+  <div class="sep">line of internal interaction</div>
+  <div class="bl">Support</div><div><code>ask-finly</code> (existing). <code>AiConsent.Path.ask</code>: raise its <code>version</code> (the body grows), so the sheet is shown again.<br>&#9888; leaves device: sums per cycle, up to 40 merchant names and totals. The same kind of data Ask already sends.</div><div><span class="assumption">ASSUMPTION: a new path <code>books</code> in <code>AiConsent</code> and a mode in <code>ask-finly</code> (or a new function).</span><br>&#9888; leaves device: every payment Jade holds: merchant and sender names (people's names among them), dates, amounts, categories, debt names. New in kind and in volume. A decision for Karan, a DPIA update and a privacy-policy change.</div>
+  <div class="bl">Fails when</div><div class="fail">The AI explains the gap wrongly. The books line in the preview is computed on the phone, so a wrong explanation cannot produce a wrong number.</div><div class="fail">Size: <span class="assumption">ASSUMPTION: ~30 tokens a row; 2,000 rows &asymp; 60k input tokens a request</span>. Merchant names are bank text and can carry instructions, signed file or not.</div>
+  <div class="bl">Edge states</div><div class="edge">Consent "Not now": Check my books still works; only the explanation is missing.</div><div class="edge">Over the entitlement or rate limit: the existing denial. The on-device model (4K window) cannot hold a ledger.</div>
+</div></div>
+
+<h2>Friction ledger</h2>
+<div class="tw"><table>
+  <thead><tr><th>#</th><th>Friction</th><th>Addressed by</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>An old file undoes fixes made in the app since</td><td>Stage 2 base snapshot + Stage 5c three-way per cell + 6c conflicts section</td><td><span class="b b-built">addressed</span></td></tr>
+    <tr><td>2</td><td>Change list too long to read</td><td>6a books line on top + 6b grouping by merchant and field</td><td><span class="b b-built">addressed</span></td></tr>
+    <tr><td>3</td><td>Spreadsheet changes the file</td><td>5b tolerant parser (BOM, <code>;</code>, headers by name); a missing id column refused by name. Read-only columns are not parsed for meaning, so decimal commas there do no harm.</td><td><span class="b b-built">addressed</span>; old web-made ids unchecked (risk R2)</td></tr>
+    <tr><td>4</td><td>Per-row fixes don't carry to next month</td><td>6d "for future payments too" switch, Stage 8 rules</td><td><span class="b b-built">addressed</span>; default is decision D6</td></tr>
+    <tr><td>5</td><td>Unreadable edits dropped without a word</td><td>6c: every skipped cell is listed with why</td><td><span class="b b-built">addressed</span></td></tr>
+    <tr><td>6</td><td>No Undo for the import</td><td>7b: field-level Undo of the import's cells</td><td><span class="b b-built">addressed</span></td></tr>
+    <tr><td>7</td><td>Bank side looks different after import</td><td>6a red line + per-row block; invariant by construction otherwise</td><td><span class="b b-built">addressed</span></td></tr>
+    <tr><td>8</td><td>A file that is not theirs</td><td>5c export id must be on this phone; ids must match</td><td><span class="b b-built">addressed</span> without a signature (see decision D2)</td></tr>
+    <tr><td>9</td><td>Plain file left in a mailbox</td><td>2b one line on the export</td><td><span class="b b-neutral">accepted</span>: the export exists and is the user's file; an encrypted CSV would be unreadable in a spreadsheet, which is the point</td></tr>
+  </tbody>
+</table></div>
+
+</div>
+<footer>product/journeys/books-roundtrip/03-blueprint.html &middot; /journey skill</footer>
+</body></html>
