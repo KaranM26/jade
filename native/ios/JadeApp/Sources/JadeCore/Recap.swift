@@ -64,9 +64,9 @@ public enum Recap {
         if view == 0, hasIncome, let e = earliest, e > bounds.start.iso { return nil }
         var bills = 0.0
         for (k, v) in t.byCategory where Categories.group(k, overrides: groups) == .bills { bills += v }
-        let movedOut = transactions.filter { $0.excluded == true && $0.amount > 0 && $0.settledBy == nil && $0.category != "credit_card" && bounds.contains(iso: $0.date) }
+        let movedOut = transactions.filter { $0.excluded == true && $0.amount > 0 && $0.settledBy == nil && $0.debtLinked == nil && $0.category != "credit_card" && bounds.contains(iso: $0.date) }
             .reduce(0) { $0 + $1.amount }
-        let movedBack = income.filter { $0.excluded == true && bounds.contains(iso: $0.date) }.reduce(0) { $0 + $1.amount }
+        let movedBack = income.filter { $0.excluded == true && $0.debtLinked == nil && bounds.contains(iso: $0.date) }.reduce(0) { $0 + $1.amount }
         var order: [String] = [], byCat: [String: Double] = [:]
         for t in rows {
             let k = t.category.isEmpty ? "other" : t.category

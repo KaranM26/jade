@@ -62,6 +62,17 @@ public struct LedgerHero: View {
         }
     }
 
+    /// D-founder-35: loan money that came through and went back is neither in nor out
+    var loanLine: String? {
+        let i = ledger.loanIn, o = ledger.loanOut
+        switch (i > 0, o > 0) {
+        case (true, true): return String(localized: "Loans: \(whole(i)) came in, \(whole(o)) went back. Not counted in or out.")
+        case (true, false): return String(localized: "Loans: \(whole(i)) came in. Not counted as money in.")
+        case (false, true): return String(localized: "Loans: \(whole(o)) went back. Not counted as money out.")
+        default: return nil
+        }
+    }
+
     /// B3: rows still in another currency, left out until converted
     var foreignLine: String? {
         guard ledger.notCounted > 0 else { return nil }
@@ -129,6 +140,10 @@ public struct LedgerHero: View {
                 Label(movedLine, systemImage: "arrow.left.arrow.right")
                     .font(.jade(size: 12.5)).foregroundStyle(ink3).fixedSize(horizontal: false, vertical: true)
             }
+            if let loanLine {
+                Label(loanLine, systemImage: "person.2")
+                    .font(.jade(size: 12.5)).foregroundStyle(ink3).fixedSize(horizontal: false, vertical: true)
+            }
             if let planLine {
                 Text(planLine).font(.jade(size: 13, weight: .semibold)).foregroundStyle(ink2).fixedSize(horizontal: false, vertical: true)
             }
@@ -142,6 +157,6 @@ public struct LedgerHero: View {
                              (ledger.inIsExpected ? String(localized: "Expected in") : String(localized: "Money in")) + " " + money(ledger.moneyIn),
                              String(localized: "Bills") + " " + money(ledger.bills),
                              String(localized: "Everyday") + " " + money(ledger.everyday),
-                             dueLine, movedLine, foreignLine, planLine].compactMap { $0 }.joined(separator: ", "))
+                             dueLine, movedLine, loanLine, foreignLine, planLine].compactMap { $0 }.joined(separator: ", "))
     }
 }
