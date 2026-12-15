@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import os
 """Adversarial stores + ops for the Swift-vs-Kotlin differential. Seeded, so reruns are stable."""
 import json,os,random
 R=random.Random(20261031)

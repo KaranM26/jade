@@ -1,3 +1,4 @@
+import os
 """Generate one app icon per palette.
 
 The mark is the same jade leaf the app uses as its brandmark (ICONS.leaf in
@@ -10,7 +11,7 @@ geometry comes from the very same SVG path the app ships.
 import json, pathlib, base64
 from playwright.sync_api import sync_playwright
 
-ROOT = pathlib.Path("~/Documents/Finance/finly-cloud")
+ROOT = pathlib.Path(os.path.expanduser("~/Documents/Finance/finly-cloud"))
 
 # deep / mid accent per palette, taken from the light-mode --forest / --forest-2
 # Jade first: it is the default palette, so it is also the DEFAULT app icon.

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import os
 """Adversarial mask cases: names beside merchants, umlauts, identifiers, placeholders. Real Swift answers them (AndroidMaskFixtureTests); Kotlin must agree."""
 import json,os,random
 r=random.Random(23); out=[]

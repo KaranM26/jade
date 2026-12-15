@@ -1,7 +1,8 @@
 // Regenerate design/PALETTES.md FROM the shipped stylesheet, so the doc can
 // never drift from what the app actually renders.
 import fs from 'fs';
-const APP = '~/Documents/Finance/finly-cloud/web/app.html';
+import os from 'os';
+const APP = os.homedir()+'/Documents/Finance/finly-cloud/web/app.html';
 const src = fs.readFileSync(APP, 'utf8');
 const SHIP = ['amber', 'dusk', 'rouge', 'orchid'];
 
@@ -98,5 +99,5 @@ palette's own accents and listed in both build configurations'
 | \`scratchpad/verify_palette_contrast.mjs\` | every token pair against its bar, read from the shipped stylesheet |
 | \`scratchpad/verify_hero_stats.py\` | hero stat figures vs their panel across all 24 palette × theme × surface combinations, by rendered pixel |
 `;
-fs.writeFileSync('~/Documents/Finance/finly-cloud/design/PALETTES.md', md);
+fs.writeFileSync(os.homedir()+'/Documents/Finance/finly-cloud/design/PALETTES.md', md);
 console.log('PALETTES.md regenerated from the shipped stylesheet');

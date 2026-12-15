@@ -6,7 +6,7 @@ Fragments live in scratchpad/frag/<key>.html and hold ONLY the body content
 """
 import os, sys, re
 
-ROOT = "~/Documents/Finance/finly-cloud"
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../.."))
 J = os.path.join(ROOT, "product/journeys/stay-in-control-this-cycle")
 FRAG = os.path.join(os.path.dirname(os.path.abspath(__file__)))
 CSS = open(os.path.expanduser("~/.claude/skills/journey/assets/journey.css")).read()

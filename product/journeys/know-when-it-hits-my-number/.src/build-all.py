@@ -6,7 +6,7 @@ body content (what sits inside div.wrap), plus an optional `FOOTER:` line.
 """
 import os, sys, re
 
-ROOT = "~/Documents/Finance/finly-cloud"
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../.."))
 SLUG = "know-when-it-hits-my-number"
 J = os.path.join(ROOT, "product/journeys", SLUG)
 FRAG = os.path.dirname(os.path.abspath(__file__))

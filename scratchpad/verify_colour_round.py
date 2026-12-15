@@ -1,3 +1,4 @@
+import os
 # Verifies this round end-to-end in WebKit: no console errors, donut marks,
 # the two-part stock read, and the glass inner-surface fix (measured in PIXELS,
 # per the lesson in HANDOFF that getComputedStyle lies about these elements).
