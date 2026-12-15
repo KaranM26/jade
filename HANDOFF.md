@@ -1,6 +1,24 @@
 # Jade — project handoff / current state
 
-_Last updated: 2026-12-14._
+_Last updated: 2026-12-15._
+
+> **▶ 2026-12-15 night: D-founder-36 + LABELS, COMMITTED, ON KARAN'S PHONE.**
+> - **Why:** Karan's −€X hero was a cumulative result, not money. His own export reconciled to the cent (personal data in git-ignored `archive/reconciliation-2026-12-15/`, never commit it).
+> - **Built:**
+>   - "Download every payment (CSV)…" in Settings → Your data (`LedgerExport`).
+>   - The hero is this month again: **Net this month**; **Where you stand** = current balance + owed to you − you owe.
+>   - Loans per payment, rental deposits, "Not a loan" (`DebtRows`, `debt_skip`); own-pot wording is never a loan sender.
+>   - Labels, one name per idea (`docs/plans/PLAN_labels_glossary.md`):
+>     - "What is this?" menu; Own transfer; Loans; I owe / I am owed, read from the payment; no Link a sender.
+>     - Subscriptions lists only the Subscriptions category; light row tags; **Current balance** card.
+> - **Checked:** 664/664 tests; simulator walk of the menu, loan and deposit sheets, the hero and Subscriptions.
+> - **Not done / open:**
+>   - `ask-finly`'s server prompt still says "moved"/"debts" (needs a redeploy if changed).
+>   - The "Free to spend" name is unchanged. `LinkSenderSheet` is unreachable dead code.
+>   - Build 6 for Pilot tester is not uploaded.
+>   - Karan's own data still needs the Ilka / deposit fixes in the app.
+>   - The books-roundtrip journey is on branch `claude/recursing-kowalevski-72f661` (a09c226), awaiting decisions D1–D7.
+> - **Next:** Karan fixes his data in Find & edit → bump build to 6 → TestFlight.
 
 > **▶ 2026-12-14 evening: D-founder-33 FIXES COMMITTED edb290e.** The friend test moved (friend out); no TestFlight upload yet. The 5eba99b archive is now stale.
 > - **B5/B6:** tap any payment → payment sheet (`CorrectionsUI.CategoryPicker` with `PaymentActions`). "Just this one" changes one row's category or moved state with no merchant rule; Delete with Undo; deleted payments stay deleted across re-sync/re-import (`JadeCore/PaymentEdit.swift`, `deleted_payments`).

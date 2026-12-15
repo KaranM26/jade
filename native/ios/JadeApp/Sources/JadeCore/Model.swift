@@ -98,6 +98,8 @@ public struct Transaction: Codable, Sendable, Equatable {
     public var kind: String?
     /// The debt this row fed (C8). Set once; a linked row is never processed again.
     public var debtLinked: String?
+    /// Taken off a debt by hand: a sender link never claims it again (Karan 2026-12-15).
+    public var debtSkip: Bool?
     /// D6: the one row a shown treat made guilt-free. Set once, never cleared.
     public var treatOk: Bool?
     /// Flow 12: the bank's transaction date (when the bank gives one) and booking date, kept beside the display `date`.
@@ -110,7 +112,7 @@ public struct Transaction: Codable, Sendable, Equatable {
 
     enum CodingKeys: String, CodingKey {
         case id, date, amount, category, merchant, excluded, source, currency, kind
-        case externalID = "external_id", debtLinked = "debt_linked", treatOk = "treat_ok"
+        case externalID = "external_id", debtLinked = "debt_linked", treatOk = "treat_ok", debtSkip = "debt_skip"
         case txDate = "tx_date", bookedDate = "booked_date", settledBy = "settled_by", receiptID = "receipt_id"
     }
 
@@ -135,10 +137,12 @@ public struct IncomeEntry: Codable, Sendable, Equatable {
     /// one repaid to you) — the last two are kept but not counted. Nil: not decided yet.
     public var kind: String?
     public var debtLinked: String?
+    /// Taken off a debt by hand: a sender link never claims it again (Karan 2026-12-15).
+    public var debtSkip: Bool?
 
     enum CodingKeys: String, CodingKey {
         case id, date, amount, excluded, label, currency, kind
-        case externalID = "external_id", debtLinked = "debt_linked"
+        case externalID = "external_id", debtLinked = "debt_linked", debtSkip = "debt_skip"
     }
 
     public init(id: String, date: String, amount: Double, excluded: Bool? = nil,

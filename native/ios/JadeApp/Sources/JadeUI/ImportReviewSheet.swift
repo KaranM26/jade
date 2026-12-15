@@ -58,7 +58,7 @@ struct ImportReviewSheet: View {
                         sideHeader(String(localized: "Money in"), String(localized: "Income, refunds, transfers to you"),
                                    icon: "arrow.down.left", total: model.inTotal, incoming: true)
                     } footer: {
-                        Text("Own transfers are moved: shown, but neither money in nor money out. Your salary should say Income.")
+                        Text("Own transfers are shown but count as neither money in nor money out. Your salary should say Income.")
                     }
                 }
                 if !model.groups.isEmpty {
@@ -138,7 +138,7 @@ struct ImportReviewSheet: View {
     private func title(_ id: String) -> String {
         switch id {
         case "unsure": return String(localized: "Needs a category")
-        case "excluded": return String(localized: "Moved to your own accounts")
+        case "excluded": return String(localized: "Own transfers")
         default: return Categories.label(id)
         }
     }
@@ -174,7 +174,7 @@ struct ImportReviewSheet: View {
                 tile(String(localized: "Money out"), signed(model.outTotal, incoming: false), model.outs.count, incoming: false)
             }
             if model.movedTotal > 0 {
-                Text("\(currency)\(Money.num(model.movedTotal, 2)) moved between your own accounts is in neither total.")
+                Text("\(currency)\(Money.num(model.movedTotal, 2)) in own transfers is in neither total.")
                     .font(.jade(size: 12.5)).foregroundStyle(Jade.ink3).fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -260,7 +260,7 @@ struct ImportReviewSheet: View {
                 nameBlock(id: i.id, label: i.label, count: i.count, total: i.total, incoming: true)
                 if i.notCounted {
                     // E9: decided and correctly not counted, so neutral, not a warning
-                    Label("Moved, not money in", systemImage: "arrow.left.arrow.right")
+                    Label("Own transfer, not money in", systemImage: "arrow.left.arrow.right")
                         .font(.jade(size: 12, weight: .semibold)).foregroundStyle(Jade.ink3)
                 }
             }
@@ -295,7 +295,7 @@ struct ImportReviewSheet: View {
                 Menu {
                     Button("Count it as spending") { onToggleOut(o) }
                 } label: {
-                    Text("Moved").font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.accent)
+                    Text("Own transfer").font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.accent)
                 }
             } else {
                 Menu {
@@ -307,7 +307,7 @@ struct ImportReviewSheet: View {
                         }
                     }
                     Divider()
-                    Button("Moved to my own account") { onToggleOut(o) }
+                    Button("Own transfer") { onToggleOut(o) }
                 } label: {
                     Text(o.unsure ? String(localized: "Choose") : Categories.label(o.category))
                         .font(.jade(size: 14, weight: .semibold))
@@ -330,7 +330,7 @@ struct ImportReviewSheet: View {
                 Text(amount(o.count, o.total, incoming: false)).font(.jade(size: 12.5).monospacedDigit()).foregroundStyle(Jade.ink3)
             }
             Spacer()
-            Text(o.excluded ? String(localized: "Moved") : o.unsure ? String(localized: "Choose") : Categories.label(o.category))
+            Text(o.excluded ? String(localized: "Own transfer") : o.unsure ? String(localized: "Choose") : Categories.label(o.category))
                 .font(.jade(size: 13)).foregroundStyle(Jade.ink3)
         }
     }
@@ -372,7 +372,7 @@ struct ImportReviewSheet: View {
                         Button(Categories.label(k)) { onPickMany(outs, k); done(outs.map(\.id)) }
                     }
                     Divider()
-                    Button("Moved to my own account") { onMoveMany(outs); done(outs.map(\.id)) }
+                    Button("Own transfer") { onMoveMany(outs); done(outs.map(\.id)) }
                 }
             }
         } label: {

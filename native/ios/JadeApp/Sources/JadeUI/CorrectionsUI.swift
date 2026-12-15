@@ -121,11 +121,11 @@ struct CategoryPicker: View {
                     if one, let tx = target.tx {
                         if tx.settledBy == nil {
                             let moved = tx.excluded == true
-                            Button(moved ? String(localized: "Count this one as money out") : String(localized: "This one was moved to my own account")) { payment!.onMoveOne(!moved) }
+                            Button(moved ? String(localized: "Count this one as money out") : String(localized: "This one was an own transfer")) { payment!.onMoveOne(!moved) }
                                 .font(.jade(size: 16, weight: .medium)).foregroundStyle(moved ? Jade.accent : Jade.warn)
                         }
                     } else {
-                        Button(excluded ? String(localized: "Count as money out") : String(localized: "Moved to my own account"), action: onToggleExcluded)
+                        Button(excluded ? String(localized: "Count as money out") : String(localized: "Own transfer"), action: onToggleExcluded)
                             .font(.jade(size: 16, weight: .medium)).foregroundStyle(excluded ? Jade.accent : Jade.warn)
                     }
                 }
@@ -190,7 +190,7 @@ struct ReviewSheet: View {
                                         Button(Categories.label(k)) { onPick(t, k) }
                                     }
                                     Divider()
-                                    Button("Moved to my own account") { onExclude(t) }
+                                    Button("Own transfer") { onExclude(t) }
                                 } label: {
                                     Text("Choose").font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.accent)
                                 }
@@ -245,7 +245,10 @@ struct FindEditScreen: View {
     let onSetCategory: (Set<String>, String) -> Void
     let onExclude: (Set<String>, Bool) -> Void
     /// C8: the selected rows' senders feed a debt from now on.
-    var onSendToDebt: (Set<String>) -> Void = { _ in }
+    /// Sender keys, the selected rows, and whether it is a deposit (D-founder-36).
+    var onSendToDebt: (Set<String>, Set<String>, Bool) -> Void = { _, _, _ in }
+    /// Takes payments off their debt: `moved` = it was the user's own money.
+    var onUnlinkDebt: (Set<String>, Bool) -> Void = { _, _ in }
     /// Re-files the selected money in (and remembers it for those senders).
     var onSetKind: (Set<String>, CreditKind) -> Void = { _, _ in }
     /// The all-merchants review (`openCategorizeModal()` without the unplaced filter).
@@ -261,7 +264,9 @@ struct FindEditScreen: View {
     /// `category` nil: an income row. `credit`: what a row of money IN is (incomes and money back).
     struct Item: Identifiable { let id: String, name: String, date: String, amount: Double, category: String?, excluded: Bool, credit: CreditKind?
         /// Flow 12: more than 1 = one purchase split over that many categories (shown once, at its total).
-        var parts = 1 }
+        var parts = 1
+        /// The debt this payment feeds, if any (D-founder-36).
+        var debt: String? = nil }
     @State private var items: [Item] = []
     @State private var keys: [String] = Categories.builtIn
     @State private var currency = "€"
@@ -295,7 +300,7 @@ struct FindEditScreen: View {
         onSetCategory(ids, k)
         if k == "debt_repayments" {
             let names = Set(items.filter { ids.contains($0.id) }.map { Corrections.key($0.name) })
-            if !names.isEmpty { Task { try? await Task.sleep(for: .milliseconds(350)); onSendToDebt(names) } }
+            if !names.isEmpty { Task { try? await Task.sleep(for: .milliseconds(350)); onSendToDebt(names, ids, false) } }
         }
         selection = []
     }
@@ -340,7 +345,7 @@ struct FindEditScreen: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(it.name).font(.jade(size: 15)).foregroundStyle(Jade.ink).lineLimit(2)
-                                Text("\(DayText.short(it.date)) · \(detail(it))\(it.excluded ? String(localized: " · moved") : "")")
+                                Text("\(DayText.short(it.date)) · \(detail(it))\(RowTag.text(it.debt != nil ? (detail(it) == Categories.label("debt_repayments") ? nil : String(localized: " · loan")) : it.excluded ? String(localized: " · not counted") : nil))")
                                     .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
                             }
                             Spacer()
@@ -386,21 +391,30 @@ struct FindEditScreen: View {
                     Divider()
                     ForEach(keys, id: \.self) { k in Button(Categories.label(k)) { setCategory(pickedExpenses, k) } }
                     Divider()
-                    Button("Moved to my own account") { onExclude(pickedExpenses, true); selection = [] }
+                    Button("Own transfer") { onExclude(pickedExpenses, true); selection = [] }
                 }
                 .disabled(pickedExpenses.isEmpty)
-                Menu("Money in is…") {
-                    ForEach(CreditKind.choices, id: \.self) { k in Button(k.label) { onSetKind(pickedCredits, k); selection = [] } }
-                }
-                .disabled(pickedCredits.isEmpty)
                 Spacer()
-                // counting and debts together: five buttons do not fit a phone's bottom bar
-                Menu {
-                    Button("Moved") { onExclude(selection, true); selection = [] }
-                    Button("Money out") { onExclude(selection, false); selection = [] }
+                // Karan 2026-12-15: one menu for what a payment is, one name per idea (docs/plans/PLAN_labels_glossary.md)
+                Menu("What is this?") {
+                    if !pickedCredits.isEmpty {
+                        Button("Income") { onSetKind(pickedCredits, .income); selection = [] }
+                        Button("Money back") { onSetKind(pickedCredits, .refund); selection = [] }
+                    }
+                    if !pickedExpenses.isEmpty {
+                        Button("Spending") { onExclude(pickedExpenses, false); selection = [] }
+                    }
+                    Button("Own transfer") { onExclude(selection, true); selection = [] }
                     Divider()
-                    Button("Send to a debt…") { onSendToDebt(Set(items.filter { selection.contains($0.id) }.map { Corrections.key($0.name) })); selection = [] }
-                } label: { Label("More", systemImage: "ellipsis.circle") }
+                    Button("Loan") { onSendToDebt(Set(items.filter { selection.contains($0.id) }.map { Corrections.key($0.name) }), selection, false); selection = [] }
+                    Button("Rental deposit") { onSendToDebt(Set(items.filter { selection.contains($0.id) }.map { Corrections.key($0.name) }), selection, true); selection = [] }
+                    if items.contains(where: { selection.contains($0.id) && $0.debt != nil }) {
+                        Menu("Not a loan") {
+                            Button("Own transfer") { onUnlinkDebt(selection, true); selection = [] }
+                            Button("Money in or out") { onUnlinkDebt(selection, false); selection = [] }
+                        }
+                    }
+                }
                 .disabled(selection.isEmpty)
             }
             #endif
@@ -419,11 +433,11 @@ struct FindEditScreen: View {
             items = (Purchases.collapse(db.transactions).map { r in
                         let t = r.tx
                         return Item(id: t.id, name: t.merchant, date: t.date, amount: abs(t.amount), category: t.category, excluded: t.excluded == true,
-                             credit: t.amount < 0 ? (t.kind.flatMap(CreditKind.init(rawValue:)) ?? .refund) : nil, parts: r.parts)
+                             credit: t.amount < 0 ? (t.kind.flatMap(CreditKind.init(rawValue:)) ?? .refund) : nil, parts: r.parts, debt: t.debtLinked)
                      }
                    + db.incomes.map { e in
                         Item(id: e.id, name: e.label ?? String(localized: "Income"), date: e.date, amount: abs(e.amount), category: nil, excluded: e.excluded == true,
-                             credit: e.kind.flatMap(CreditKind.init(rawValue:)) ?? .income)
+                             credit: e.kind.flatMap(CreditKind.init(rawValue:)) ?? .income, debt: e.debtLinked)
                      })
                 .sorted { $0.date > $1.date }
         }
@@ -454,7 +468,7 @@ struct MerchantsReview: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(m.label).font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink).lineLimit(2)
-                                Text("\(m.count)× · \(currency)\(Money.num(m.total, 0))\(m.excluded ? String(localized: " · moved") : "")")
+                                Text("\(m.count)× · \(currency)\(Money.num(m.total, 0))\(RowTag.text(m.excluded ? String(localized: " · not counted") : nil))")
                                     .font(.jade(size: 12.5).monospacedDigit()).foregroundStyle(Jade.ink3)
                             }
                             Spacer()
@@ -467,7 +481,7 @@ struct MerchantsReview: View {
                                         Button { onPick(t, k) } label: { k == m.category ? Label(Categories.label(k), systemImage: "checkmark") : Label(Categories.label(k), systemImage: "") }
                                     }
                                     Divider()
-                                    Button("Moved to my own account") { onToggle(t) }
+                                    Button("Own transfer") { onToggle(t) }
                                 } label: {
                                     Text(Categories.label(m.category)).font(.jade(size: 14, weight: .semibold))
                                         .foregroundStyle(Corrections.isUnplaced(m.category) ? Jade.warn : Jade.accent)
@@ -493,5 +507,13 @@ struct MerchantsReview: View {
             currency = AskContext.currencySymbol(db.profile?.currency)
             merchants = Corrections.merchants(db.transactions)
         }
+    }
+}
+
+/// A row's state ("· loan", "· not counted") reads quieter than its category: light weight, lighter ink.
+enum RowTag {
+    static func text(_ tag: String?) -> Text {
+        guard let tag else { return Text(verbatim: "") }
+        return Text(tag).fontWeight(.light).foregroundStyle(Jade.ink3.opacity(0.75))
     }
 }

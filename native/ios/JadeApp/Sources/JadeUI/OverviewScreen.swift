@@ -176,7 +176,7 @@ extension OverviewScreen {
     /// D-founder-24 (2026-12-14): the hero is the cycle as a statement (LedgerHero). The per-day VerdictHero
     /// and its "budget" strip are retired here: the setup plan is never subtracted from what happened.
     var hero: some View {
-        LedgerHero(ledger: model.ledger, days: model.days, currency: model.currency, asOf: model.heroAsOf, carriedOver: model.carriedOver)
+        LedgerHero(ledger: model.ledger, days: model.days, currency: model.currency, asOf: model.heroAsOf, standing: bankSummary.map { model.standing(inAccounts: $0.total) })
     }
 
     @ViewBuilder func card(_ k: OverviewCardKey) -> some View {
@@ -270,7 +270,7 @@ struct BankTotalCard: View {
         Button { onOpen?() } label: {
             HStack(alignment: .center, spacing: 10) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("In your accounts").font(.jade(size: 12.5)).foregroundStyle(Jade.ink3)
+                    Text("Current balance").font(.jade(size: 12.5)).foregroundStyle(Jade.ink3)
                     Text(currency + Money.num(summary.total, 2))
                         .font(.jade(size: 20, weight: .semibold)).monospacedDigit().foregroundStyle(Jade.ink)
                     Text((summary.banks + [asOf]).joined(separator: " · "))
@@ -287,7 +287,7 @@ struct BankTotalCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("In your accounts, \(currency)\(Money.num(summary.total, 2)), \(summary.banks.joined(separator: " and ")), \(asOf)")
+        .accessibilityLabel("Current balance, \(currency)\(Money.num(summary.total, 2)), \(summary.banks.joined(separator: " and ")), \(asOf)")
     }
 
     /// "as of 16:40" today, "as of Oct 21" before.

@@ -123,3 +123,8 @@ One line per decision Karan made in the Founder session. Newest last.
   - Loan money that passes through the account is Moved, both ways: borrowed in and paid back out (or lent out and paid back in). It is shown on the hero as "Loans: …", apart from moves between own accounts.
   - Only up to what came through: a payback beyond it (a car loan, a mortgage, an opening balance set by hand) stays money out (or in).
   - It applies to payments linked to a debt ("Send to a debt"). A row's state set by hand is never overwritten.
+
+- 2026-12-15 · D-founder-36 · Karan, after reconciling his own export (the books balanced to the cent: result −€X + moved +€X = €X in the banks): "Build all three". Supersedes D-founder-34.
+  - **Hero:** the big number is this cycle's money in − money out again. Beside it, "Where you stand": in your accounts + owed to you − what you owe. It shows only when bank balances are known. A negative month with money still in the accounts says so: "covered from what you had". The carry-over from day one is gone. Without an opening balance it was a profit-and-loss figure (two years of a student deficit funded by a sister's loans), shown as if it were money.
+  - **Deposits:** a deposit is money someone owes you. The payment out and the payment back are linked one by one to a "They owe me" debt (never "everything from this sender", because rent goes to the same person), and both are Moved.
+  - **Debts are fed one payment at a time too:** a payment can come off a debt (as Moved, or counted), and a sender link never claims it again. Bank wording for own pots ("Exchanged to…", "Top-Up…", the holder's own name, cash deposits, card bills) can never be a debt's sender.

@@ -23,7 +23,9 @@ struct ModulesTests {
     func registry() {
         let r = Self.raw["modules"] as! [[String: String]]
         #expect(Modules.all.map(\.id) == r.map { $0["id"]! })
-        #expect(Modules.all.map(\.label) == r.map { $0["label"]! })
+        // Karan 2026-12-15 (PLAN_labels_glossary): one name deliberately differs from the frozen web
+        let renamed = ["Debt": "Loans"]
+        #expect(Modules.all.map(\.label) == r.map { renamed[$0["label"]!] ?? $0["label"]! })
         #expect(Modules.all.map(\.description) == r.map { $0["description"]! })
         #expect(Modules.footnote == Self.raw["footnote"] as? String)
     }

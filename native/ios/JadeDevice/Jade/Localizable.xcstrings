@@ -256,16 +256,6 @@
         }
       }
     },
-    "%@ a year across your recurring payments": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ im Jahr über deine wiederkehrenden Zahlungen"
-          }
-        }
-      }
-    },
     "%@ access has run out": {
       "localizations": {
         "de": {
@@ -1885,16 +1875,6 @@
         }
       }
     },
-    "A new debt": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eine neue Schuld"
-          }
-        }
-      }
-    },
     "A purchase date in the future is not a holding. Pick today or earlier.": {
       "localizations": {
         "de": {
@@ -1911,16 +1891,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eine Erinnerung, bevor eine geplante Ausgabe fällig ist."
-          }
-        }
-      }
-    },
-    "A simple start: your plan and a subscriptions audit are on. Add more from Settings any time.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ein einfacher Start: dein Plan und ein Abo-Check sind an. Ergänze jederzeit weitere in den Einstellungen."
           }
         }
       }
@@ -2031,16 +2001,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld zu Smart Shop hinzufügen"
-          }
-        }
-      }
-    },
-    "Add a debt": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schuld hinzufügen"
           }
         }
       }
@@ -4330,26 +4290,6 @@
         }
       }
     },
-    "Debt": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schulden"
-          }
-        }
-      }
-    },
-    "Debts": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schulden"
-          }
-        }
-      }
-    },
     "December": {
       "localizations": {
         "de": {
@@ -4517,26 +4457,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Auswahl aufheben"
-          }
-        }
-      }
-    },
-    "Detected from your imported transactions: same merchant, steady amount, multiple months. \"Price up\" means the latest charge is over 12%% higher than before. Swipe left on anything that is not really a subscription, or just ask %@ to clean the list.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erkannt aus deinen importierten Umsätzen: gleicher Händler, gleichbleibender Betrag, mehrere Monate. „Preis gestiegen“ heißt, die letzte Abbuchung ist über 12 %% höher als vorher. Wisch nach links bei allem, was eigentlich kein Abo ist, oder bitte einfach %@, die Liste aufzuräumen."
-          }
-        }
-      }
-    },
-    "Detected recurring payments": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erkannte wiederkehrende Zahlungen"
           }
         }
       }
@@ -5858,16 +5778,6 @@
         }
       }
     },
-    "I owe them": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ich schulde ihnen etwas"
-          }
-        }
-      }
-    },
     "I set your savings aside first, then show what’s really spendable.": {
       "localizations": {
         "de": {
@@ -6094,32 +6004,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Geh in zwei warmen, ermutigenden Sätzen auf meine Situation ein und gib mir Zuversicht für den Start. Nur einfacher Text, keine Listen, keine Ratschläge und keine Zahlen, die ich dir nicht genannt habe."
-          }
-        }
-      }
-    },
-    "In your accounts": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auf deinen Konten"
-          }
-        }
-      }
-    },
-    "In your accounts, %@%@, %@, %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auf deinen Konten, %1$@%2$@, %3$@, %4$@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "In your accounts, %1$@%2$@, %3$@, %4$@"
           }
         }
       }
@@ -6807,48 +6691,12 @@
         }
       }
     },
-    "Link a sender…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sender verknüpfen…"
-          }
-        }
-      }
-    },
     "Link to a bank payment": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Mit einer Bankzahlung verknüpfen"
-          }
-        }
-      }
-    },
-    "Linked to %@: %lld transfers moved the debt, and future ones will too.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mit %1$@ verknüpft: %2$lld Überweisungen haben die Schuld verändert, künftige tun das auch."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Linked to %1$@: %2$lld transfers moved the debt, and future ones will too."
-          }
-        }
-      }
-    },
-    "Linked to %@: 1 transfer moved the debt, and future ones will too.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mit %@ verknüpft: 1 Überweisung hat die Schuld verändert, künftige tun das auch."
           }
         }
       }
@@ -6951,16 +6799,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Marktdaten werden geladen…"
-          }
-        }
-      }
-    },
-    "Loan or debt": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Darlehen oder Schuld"
           }
         }
       }
@@ -7223,16 +7061,6 @@
         }
       }
     },
-    "Money in is…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Geldeingang ist …"
-          }
-        }
-      }
-    },
     "Money in: %@%@": {
       "localizations": {
         "de": {
@@ -7249,32 +7077,12 @@
         }
       }
     },
-    "Money out": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ausgaben"
-          }
-        }
-      }
-    },
     "Money outside your connected accounts and portfolio: a savings account elsewhere, cash, a deposit. One number, counted into all your money.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Geld außerhalb deiner verbundenen Konten und deines Portfolios: ein Sparkonto woanders, Bargeld, eine Einlage. Eine Zahl, die in dein Geld insgesamt zählt."
-          }
-        }
-      }
-    },
-    "Money to and from a linked person moves these balances and never counts as income or spending.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geld an und von einer verknüpften Person verändert diese Salden und zählt nie als Einnahme oder Ausgabe."
           }
         }
       }
@@ -7325,16 +7133,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ nach oben"
-          }
-        }
-      }
-    },
-    "Moved to %@.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verschoben nach %@."
           }
         }
       }
@@ -7461,16 +7259,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Neuer Zyklus gestartet"
-          }
-        }
-      }
-    },
-    "New debt": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neue Schuld"
           }
         }
       }
@@ -7646,16 +7434,6 @@
         }
       }
     },
-    "No debts tracked yet. Add money you owe - like a loan from family - to keep it visible and pay it down on purpose.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Noch keine Schulden erfasst. Füge geliehenes Geld hinzu – etwa ein Darlehen von der Familie – um es sichtbar zu halten und gezielt abzubauen."
-          }
-        }
-      }
-    },
     "No expenses yet this cycle.": {
       "localizations": {
         "de": {
@@ -7806,16 +7584,6 @@
         }
       }
     },
-    "No recurring payments detected yet. They appear automatically as your transaction history grows.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Noch keine wiederkehrenden Zahlungen erkannt. Sie erscheinen automatisch, wenn dein Transaktionsverlauf wächst."
-          }
-        }
-      }
-    },
     "No single holding is more than a quarter, so no one of them decides the total.": {
       "localizations": {
         "de": {
@@ -7906,32 +7674,12 @@
         }
       }
     },
-    "None of those are on your Subscriptions list, so nothing was changed.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keiner davon steht auf deiner Abo-Liste, also wurde nichts geändert."
-          }
-        }
-      }
-    },
     "Norway": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Norwegen"
-          }
-        }
-      }
-    },
-    "Not a subscription": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kein Abo"
           }
         }
       }
@@ -8641,26 +8389,18 @@
       }
     },
     "Owed to you": {
+      "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wird dir geschuldet"
-          }
-        }
-      }
-    },
-    "Owes you": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schuldet dir"
+            "value": "Schuldet man dir"
           }
         }
       }
     },
     "Own transfer": {
+      "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -9279,16 +9019,6 @@
         }
       }
     },
-    "RECURRING SPEND": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "WIEDERKEHRENDE AUSGABEN"
-          }
-        }
-      }
-    },
     "Range": {
       "localizations": {
         "de": {
@@ -9797,16 +9527,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rückgängig gemacht. %@ ist wieder wie vorher."
-          }
-        }
-      }
-    },
-    "Reverted. They are back on your Subscriptions list.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rückgängig gemacht. Sie stehen wieder auf deiner Abo-Liste."
           }
         }
       }
@@ -10337,26 +10057,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Testbenachrichtigung senden"
-          }
-        }
-      }
-    },
-    "Send to a debt": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "An eine Schuld senden"
-          }
-        }
-      }
-    },
-    "Send to a debt…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einer Schuld zuordnen …"
           }
         }
       }
@@ -11198,16 +10898,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aktien und ETFs, die du im Blick behältst, mit Notizen aus deinen eigenen Recherche-Chats."
-          }
-        }
-      }
-    },
-    "Stop linking %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verknüpfung mit %@ beenden"
           }
         }
       }
@@ -12170,16 +11860,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Es gibt noch kein Budget zum Vorlesen. Öffne %@ einmal, richte es ein und frag mich dann nochmal."
-          }
-        }
-      }
-    },
-    "They owe me": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mir wird etwas geschuldet"
           }
         }
       }
@@ -14416,16 +14096,6 @@
         }
       }
     },
-    "accounts + portfolio + other savings. Debts are not subtracted.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Konten + Depot + sonstiges Erspartes. Schulden sind nicht abgezogen."
-          }
-        }
-      }
-    },
     "bank reports: ": {
       "localizations": {
         "de": {
@@ -15260,54 +14930,12 @@
         }
       }
     },
-    "✓ Moved %lld transactions from %@ to %@. Future imports from it land there too.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "✓ %1$lld Umsätze von %2$@ nach %3$@ verschoben. Künftige Importe von dort landen auch dort."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "✓ Moved %1$lld transactions from %2$@ to %3$@. Future imports from it land there too."
-          }
-        }
-      }
-    },
-    "✓ Moved 1 transaction from %@ to %@. Future imports from it land there too.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "✓ 1 Umsatz von %1$@ nach %2$@ verschoben. Künftige Importe von dort landen auch dort."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "✓ Moved 1 transaction from %1$@ to %2$@. Future imports from it land there too."
-          }
-        }
-      }
-    },
     "✓ Noted: your salary lands on the last working day of the month. The overview won’t flag low income before it’s due (this month: %@).": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "✓ Notiert: Dein Gehalt kommt am letzten Werktag des Monats. Die Übersicht meldet niedriges Einkommen erst, wenn es fällig ist (diesen Monat: %@)."
-          }
-        }
-      }
-    },
-    "✓ Removed from subscriptions: %@. Undo puts them back.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "✓ Aus den Abos entfernt: %@. Rückgängig holt sie zurück."
           }
         }
       }
@@ -16451,11 +16079,12 @@
       }
     },
     "%@: %@, not counted. Remembered.": {
+      "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@: %@, nicht gezählt. Gemerkt."
+            "value": "%1$@: %2$@, nicht gezählt. Gemerkt."
           }
         }
       }
@@ -16690,16 +16319,6 @@
         }
       }
     },
-    "Loans & debts": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kredite & Schulden"
-          }
-        }
-      }
-    },
     "Nothing has come in yet this cycle, so this uses the pay you expect.": {
       "localizations": {
         "de": {
@@ -16890,50 +16509,6 @@
         }
       }
     },
-    "Own transfers are moved: shown, but neither money in nor money out. Your salary should say Income.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eigene Überweisungen sind verschoben: sichtbar, aber weder Einnahme noch Ausgabe. Bei deinem Gehalt sollte Einkommen stehen."
-          }
-        }
-      }
-    },
-    "Moved to your own accounts": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auf eigene Konten verschoben"
-          }
-        }
-      }
-    },
-    "Moved, not money in": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verschoben, keine Einnahme"
-          }
-        }
-      }
-    },
-    "Moved to my own account": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auf mein eigenes Konto verschoben"
-          }
-        }
-      }
-    },
     "Count as money out": {
       "extractionState": "manual",
       "localizations": {
@@ -16945,61 +16520,6 @@
         }
       }
     },
-    " · moved": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " · verschoben"
-          }
-        }
-      }
-    },
-    "Moved": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verschoben"
-          }
-        }
-      }
-    },
-    "%@: %@, moved. Remembered.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@: %2$@, verschoben. Gemerkt."
-          }
-        }
-      }
-    },
-    "Filed %lld as %@, moved. %@ will do the same for these senders from now on.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld als %2$@ abgelegt, verschoben. %3$@ macht das ab jetzt bei diesen Absendern genauso."
-          }
-        }
-      }
-    },
-    "Calendar months. Money moved between your own accounts is left out; refunds come off the shop.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kalendermonate. Geld, das zwischen deinen eigenen Konten verschoben wurde, fehlt hier; Rückerstattungen werden beim Geschäft abgezogen."
-          }
-        }
-      }
-    },
     " · same payment as your receipt": {
       "extractionState": "manual",
       "localizations": {
@@ -17007,61 +16527,6 @@
           "stringUnit": {
             "state": "translated",
             "value": " · dieselbe Zahlung wie dein Beleg"
-          }
-        }
-      }
-    },
-    "Moved between your own accounts: %@ out, %@ in. Not counted in or out.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zwischen deinen eigenen Konten verschoben: %1$@ hinaus, %2$@ herein. Weder Einnahme noch Ausgabe."
-          }
-        }
-      }
-    },
-    "Moved to your own accounts: %@. Not counted as money out.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auf deine eigenen Konten verschoben: %@. Keine Ausgabe."
-          }
-        }
-      }
-    },
-    "Moved in from your own accounts: %@. Not counted as money in.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Von deinen eigenen Konten hereingekommen: %@. Keine Einnahme."
-          }
-        }
-      }
-    },
-    "%lld moved (own transfers, covered card bills)": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld verschoben (eigene Überweisungen, gedeckte Kartenabrechnungen)"
-          }
-        }
-      }
-    },
-    "%@, moved": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@, verschoben"
           }
         }
       }
@@ -17209,17 +16674,6 @@
         }
       }
     },
-    "%@ left over so far, with %lld days left.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bisher %1$@ übrig, noch %2$lld Tage."
-          }
-        }
-      }
-    },
     "%@ more has gone out than came in, with %lld days left.": {
       "extractionState": "manual",
       "localizations": {
@@ -17271,17 +16725,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Frei verfügbar"
-          }
-        }
-      }
-    },
-    "%@%@ moved to your own accounts.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@%2$@ auf deine eigenen Konten verschoben."
           }
         }
       }
@@ -17539,17 +16982,6 @@
         }
       }
     },
-    "This one was moved to my own account": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diese ging auf mein eigenes Konto"
-          }
-        }
-      }
-    },
     "Delete this payment": {
       "extractionState": "manual",
       "localizations": {
@@ -17605,17 +17037,6 @@
         }
       }
     },
-    "This payment is moved, not counted.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diese Zahlung ist verschoben und zählt nicht."
-          }
-        }
-      }
-    },
     "This payment counts as money out again.": {
       "extractionState": "manual",
       "localizations": {
@@ -17656,17 +17077,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$lld Zahlungen · %2$@ · %3$lld Eingänge"
-          }
-        }
-      }
-    },
-    "%@%@ moved between your own accounts is in neither total.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@%2$@ zwischen deinen eigenen Konten verschoben – in keiner Summe enthalten."
           }
         }
       }
@@ -17814,28 +17224,6 @@
         }
       }
     },
-    "1 merchant moved, not counted.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 Händler verschoben, nicht gezählt."
-          }
-        }
-      }
-    },
-    "%lld merchants moved, not counted.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld Händler verschoben, nicht gezählt."
-          }
-        }
-      }
-    },
     "Money in: 1": {
       "extractionState": "manual",
       "localizations": {
@@ -17909,28 +17297,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Für %lld festlegen"
-          }
-        }
-      }
-    },
-    "1 sender: %@, moved. Remembered.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 Absender: %@, verschoben. Gemerkt."
-          }
-        }
-      }
-    },
-    "%lld senders: %@, moved. Remembered.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld Absender: %@, verschoben. Gemerkt."
           }
         }
       }
@@ -18067,72 +17433,6 @@
         }
       }
     },
-    "Left over, with earlier months": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Übrig, mit früheren Monaten"
-          }
-        }
-      }
-    },
-    "Short, with earlier months": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Im Minus, mit früheren Monaten"
-          }
-        }
-      }
-    },
-    "This month: %@ · Carried over: %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dieser Monat: %1$@ · Übertrag: %2$@"
-          }
-        }
-      }
-    },
-    "Loans: %@ came in, %@ went back. Not counted in or out.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kredite: %1$@ kamen herein, %2$@ gingen zurück. Weder Ein- noch Ausgabe."
-          }
-        }
-      }
-    },
-    "Loans: %@ came in. Not counted as money in.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kredite: %@ kamen herein. Nicht als Einnahme gezählt."
-          }
-        }
-      }
-    },
-    "Loans: %@ went back. Not counted as money out.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kredite: %@ gingen zurück. Nicht als Ausgabe gezählt."
-          }
-        }
-      }
-    },
     "%@ taken off the list": {
       "extractionState": "manual",
       "localizations": {
@@ -18140,6 +17440,862 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ von der Liste genommen"
+          }
+        }
+      }
+    },
+    "+ %@ owed to you": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+ %@, die man dir schuldet"
+          }
+        }
+      }
+    },
+    "− %@ you owe": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "− %@, die du schuldest"
+          }
+        }
+      }
+    },
+    "Where you stand": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wo du stehst"
+          }
+        }
+      }
+    },
+    "Which payments": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welche Zahlungen"
+          }
+        }
+      }
+    },
+    "Everything from them": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles von ihnen"
+          }
+        }
+      }
+    },
+    "Only this one": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur diese"
+          }
+        }
+      }
+    },
+    "Only these %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur diese %lld"
+          }
+        }
+      }
+    },
+    "Put on %@: 1 payment.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu %@ hinzugefügt: 1 Zahlung."
+          }
+        }
+      }
+    },
+    "Put on %@: %lld payments.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu %1$@ hinzugefügt: %2$lld Zahlungen."
+          }
+        }
+      }
+    },
+    "Loans and deposits: %@ in, %@ out. Not counted in or out.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kredite und Kautionen: %1$@ herein, %2$@ hinaus. Weder Ein- noch Ausgabe."
+          }
+        }
+      }
+    },
+    "Loans and deposits: %@ in. Not counted as money in.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kredite und Kautionen: %@ herein. Nicht als Einnahme gezählt."
+          }
+        }
+      }
+    },
+    "Loans and deposits: %@ out. Not counted as money out.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kredite und Kautionen: %@ hinaus. Nicht als Ausgabe gezählt."
+          }
+        }
+      }
+    },
+    "Rental deposit": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mietkaution"
+          }
+        }
+      }
+    },
+    "A new rental deposit": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine neue Mietkaution"
+          }
+        }
+      }
+    },
+    "Rental deposit · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mietkaution · %@"
+          }
+        }
+      }
+    },
+    "A rental deposit is yours until it comes back. This payment goes on it and counts as neither money in nor money out.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Mietkaution gehört dir, bis sie zurückkommt. Diese Zahlung kommt darauf und zählt weder als Einnahme noch als Ausgabe."
+          }
+        }
+      }
+    },
+    "A rental deposit is yours until it comes back. These %lld payments go on it, out and back, and count as neither money in nor money out.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Mietkaution gehört dir, bis sie zurückkommt. Diese %lld Zahlungen kommen darauf, hin und zurück, und zählen weder als Einnahme noch als Ausgabe."
+          }
+        }
+      }
+    },
+    "This one was an own transfer": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese war eine eigene Überweisung"
+          }
+        }
+      }
+    },
+    " · loan": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · Kredit"
+          }
+        }
+      }
+    },
+    " · not counted": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · nicht gezählt"
+          }
+        }
+      }
+    },
+    "Own transfers are shown but count as neither money in nor money out. Your salary should say Income.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigene Überweisungen werden angezeigt, zählen aber weder als Einnahme noch als Ausgabe. Dein Gehalt sollte Einkommen sein."
+          }
+        }
+      }
+    },
+    "Own transfers": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigene Überweisungen"
+          }
+        }
+      }
+    },
+    "%@%@ in own transfers is in neither total.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@%2$@ an eigenen Überweisungen sind in keiner Summe."
+          }
+        }
+      }
+    },
+    "Own transfer, not money in": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigene Überweisung, keine Einnahme"
+          }
+        }
+      }
+    },
+    "Calendar months. Own transfers are left out; refunds come off the shop.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalendermonate. Eigene Überweisungen sind nicht dabei; Erstattungen werden beim Geschäft abgezogen."
+          }
+        }
+      }
+    },
+    "Own transfers: %@ out, %@ in. Not counted in or out.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigene Überweisungen: %1$@ hinaus, %2$@ herein. Weder Ein- noch Ausgabe."
+          }
+        }
+      }
+    },
+    "Own transfers out: %@. Not counted as money out.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigene Überweisungen hinaus: %@. Nicht als Ausgabe gezählt."
+          }
+        }
+      }
+    },
+    "Own transfers in: %@. Not counted as money in.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigene Überweisungen herein: %@. Nicht als Einnahme gezählt."
+          }
+        }
+      }
+    },
+    "1 sender: %@, not counted. Remembered.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Absender: %@, nicht gezählt. Gemerkt."
+          }
+        }
+      }
+    },
+    "%lld senders: %@, not counted. Remembered.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld Absender: %2$@, nicht gezählt. Gemerkt."
+          }
+        }
+      }
+    },
+    "1 merchant: own transfer, not counted.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Händler: eigene Überweisung, nicht gezählt."
+          }
+        }
+      }
+    },
+    "%lld merchants: own transfers, not counted.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Händler: eigene Überweisungen, nicht gezählt."
+          }
+        }
+      }
+    },
+    "This payment is an own transfer, not counted.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Zahlung ist eine eigene Überweisung und wird nicht gezählt."
+          }
+        }
+      }
+    },
+    "Now in %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt in %@."
+          }
+        }
+      }
+    },
+    " %lld on a loan left as they were.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " %lld auf einem Kredit blieben unverändert."
+          }
+        }
+      }
+    },
+    "Removed from its loan: 1 payment, now an own transfer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vom Kredit genommen: 1 Zahlung, jetzt eine eigene Überweisung."
+          }
+        }
+      }
+    },
+    "Removed from its loan: 1 payment, now counted.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vom Kredit genommen: 1 Zahlung, jetzt gezählt."
+          }
+        }
+      }
+    },
+    "Removed from their loans: %lld payments, now own transfers.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von den Krediten genommen: %lld Zahlungen, jetzt eigene Überweisungen."
+          }
+        }
+      }
+    },
+    "Removed from their loans: %lld payments, now counted.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von den Krediten genommen: %lld Zahlungen, jetzt gezählt."
+          }
+        }
+      }
+    },
+    "Added to %@: 1 payment, and future ones from them too.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu %@ hinzugefügt: 1 Zahlung, und künftige von ihnen auch."
+          }
+        }
+      }
+    },
+    "Added to %@: %lld payments, and future ones from them too.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu %1$@ hinzugefügt: %2$lld Zahlungen, und künftige von ihnen auch."
+          }
+        }
+      }
+    },
+    "Loans": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kredite"
+          }
+        }
+      }
+    },
+    "%@%@ in own transfers.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@%2$@ an eigenen Überweisungen."
+          }
+        }
+      }
+    },
+    "%lld not counted (own transfers, card bills)": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld nicht gezählt (eigene Überweisungen, Kartenabrechnungen)"
+          }
+        }
+      }
+    },
+    "✓ 1 payment from %@ is now in %@. Future imports from it land there too.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✓ 1 Zahlung von %1$@ ist jetzt in %2$@. Künftige Importe davon landen auch dort."
+          }
+        }
+      }
+    },
+    "✓ %lld payments from %@ are now in %@. Future imports from it land there too.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✓ %1$lld Zahlungen von %2$@ sind jetzt in %3$@. Künftige Importe davon landen auch dort."
+          }
+        }
+      }
+    },
+    "Loan": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kredit"
+          }
+        }
+      }
+    },
+    "Found in your payments": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In deinen Zahlungen gefunden"
+          }
+        }
+      }
+    },
+    "accounts + portfolio + other savings. Loans are not subtracted.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konten + Depot + andere Ersparnisse. Kredite werden nicht abgezogen."
+          }
+        }
+      }
+    },
+    "Payments on a loan change its balance and never count as income or spending.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahlungen auf einen Kredit verändern seinen Saldo und zählen nie als Einnahme oder Ausgabe."
+          }
+        }
+      }
+    },
+    "No loans yet. Mark a payment as a loan in Find & edit, or add one here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Kredite. Markiere eine Zahlung in „Suchen & bearbeiten“ als Kredit oder füge hier einen hinzu."
+          }
+        }
+      }
+    },
+    "Add a loan": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kredit hinzufügen"
+          }
+        }
+      }
+    },
+    "Remove %@ from this loan": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ von diesem Kredit entfernen"
+          }
+        }
+      }
+    },
+    "Only the selected payments go on the loan. Later ones from the same name count as usual.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur die ausgewählten Zahlungen kommen auf den Kredit. Spätere vom selben Namen zählen wie gewohnt."
+          }
+        }
+      }
+    },
+    "A new loan": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein neuer Kredit"
+          }
+        }
+      }
+    },
+    "New loan": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuer Kredit"
+          }
+        }
+      }
+    },
+    "this loan": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "diesen Kredit"
+          }
+        }
+      }
+    },
+    "What is this?": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was ist das?"
+          }
+        }
+      }
+    },
+    "Not a loan": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Kredit"
+          }
+        }
+      }
+    },
+    "Money in or out": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einnahme oder Ausgabe"
+          }
+        }
+      }
+    },
+    "Money out": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgaben"
+          }
+        }
+      }
+    },
+    "I owe": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich schulde"
+          }
+        }
+      }
+    },
+    "I am owed": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Man schuldet mir"
+          }
+        }
+      }
+    },
+    "Not a subscription": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Abo"
+          }
+        }
+      }
+    },
+    "SUBSCRIPTIONS": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ABOS"
+          }
+        }
+      }
+    },
+    "No subscriptions yet. A payment shows here once it repeats and its category is Subscriptions.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Abos. Eine Zahlung erscheint hier, sobald sie sich wiederholt und ihre Kategorie Abos ist."
+          }
+        }
+      }
+    },
+    "%@ a year across your subscriptions": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ im Jahr für deine Abos"
+          }
+        }
+      }
+    },
+    "✓ Removed from subscriptions: %@. Undo puts them back.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✓ Aus den Abos entfernt: %@. Rückgängig holt sie zurück."
+          }
+        }
+      }
+    },
+    "None of those are on your Subscriptions list, so nothing was changed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine davon steht auf deiner Abo-Liste, also wurde nichts geändert."
+          }
+        }
+      }
+    },
+    "Reverted. They are back on your Subscriptions list.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rückgängig gemacht. Sie stehen wieder auf deiner Abo-Liste."
+          }
+        }
+      }
+    },
+    "A simple start: your plan and a subscriptions audit are on. Add more from Settings any time.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein einfacher Start: dein Plan und ein Abo-Check sind an. Ergänze jederzeit weitere in den Einstellungen."
+          }
+        }
+      }
+    },
+    "Detected from your imported transactions: same merchant, steady amount, multiple months. \"Price up\" means the latest charge is over 12%% higher than before. Only payments in the Subscriptions category are listed; a gym or a phone plan shows here once you give it that category. Swipe left on anything that is not a subscription, or ask %@ to clean the list.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erkannt aus deinen importierten Zahlungen: gleicher Händler, gleicher Betrag, mehrere Monate. „Preis gestiegen“ heißt, die letzte Abbuchung ist über 12 %% höher als vorher. Nur Zahlungen in der Kategorie Abos stehen hier; ein Fitnessstudio oder ein Handyvertrag erscheint, sobald du ihm diese Kategorie gibst. Wische nach links bei allem, was kein Abo ist, oder bitte %@, die Liste aufzuräumen."
+          }
+        }
+      }
+    },
+    "Net this month": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netto diesen Monat"
+          }
+        }
+      }
+    },
+    "Covered by your current balance of %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gedeckt durch deinen Kontostand von %@."
+          }
+        }
+      }
+    },
+    "%@ current balance": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Kontostand"
+          }
+        }
+      }
+    },
+    "Current balance": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontostand"
+          }
+        }
+      }
+    },
+    "Current balance, %@%@, %@, %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontostand, %1$@%2$@, %3$@, %4$@"
+          }
+        }
+      }
+    },
+    "%@ net this month, with %lld days left.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ netto diesen Monat, noch %2$lld Tage."
           }
         }
       }

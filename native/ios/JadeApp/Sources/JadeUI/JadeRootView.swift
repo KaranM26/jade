@@ -332,7 +332,7 @@ public struct JadeRootView: View {
                                   },
                                   onKind: { i, k in
                                       if write({ try $0.settingCreditKind(ids: Set(i.ids), k, remember: true).markingReviewed([i.id]) }) {
-                                          show(k.isExcluded ? String(localized: "\(i.label): \(k.label), moved. Remembered.")
+                                          show(k.isExcluded ? String(localized: "\(i.label): \(k.label), not counted. Remembered.")
                                                             : String(localized: "\(i.label): \(k.label). Remembered."))
                                       }
                                   },
@@ -380,13 +380,20 @@ public struct JadeRootView: View {
                                onExclude: { ids, on in
                                    var skipped = 0
                                    if write({ let r = try $0.settingExcluded(rows: ids, on); skipped = r.skipped; return r.db }) {
-                                       show("\(on ? "Not counting" : "Now counting") \(ids.count - skipped) item\(ids.count - skipped == 1 ? "" : "s").\(skipped > 0 ? " \(skipped) linked to a debt left as they were." : "")")
+                                       show("\(on ? "Own transfer" : "Counted again"): \(ids.count - skipped) payment\(ids.count - skipped == 1 ? "" : "s").\(skipped > 0 ? " \(skipped) on a loan left as they were." : "")")
                                    }
                                },
-                               onSendToDebt: { keys in debtKeys = DebtKeys(keys: keys) },
+                               onSendToDebt: { keys, rows, deposit in debtKeys = DebtKeys(keys: keys, rows: rows, deposit: deposit) },
+                               onUnlinkDebt: { ids, moved in
+                                   var n = 0
+                                   if write({ let r = try $0.unlinkingRows(ids, moved: moved); n = r.unlinked; return r.db }) {
+                                       show(n == 1 ? (moved ? String(localized: "Removed from its loan: 1 payment, now an own transfer.") : String(localized: "Removed from its loan: 1 payment, now counted."))
+                                                   : (moved ? String(localized: "Removed from their loans: \(n) payments, now own transfers.") : String(localized: "Removed from their loans: \(n) payments, now counted.")))
+                                   }
+                               },
                                onSetKind: { ids, k in
                                    if write({ try $0.settingCreditKind(ids: ids, k, remember: true) }) {
-                                       show(k.isExcluded ? String(localized: "Filed \(ids.count) as \(k.label), moved. \(Brand.name) will do the same for these senders from now on.")
+                                       show(k.isExcluded ? String(localized: "Filed \(ids.count) as \(k.label), not counted. \(Brand.name) will do the same for these senders from now on.")
                                                           : String(localized: "Filed \(ids.count) as \(k.label). \(Brand.name) will do the same for these senders from now on."))
                                    }
                                },
@@ -401,7 +408,7 @@ public struct JadeRootView: View {
             .overlay(alignment: .bottom) { bannerLayer(bottom: 72) }
             .sheet(item: $debtKeys) { dk in
                 NavigationStack {
-                    SendToDebtSheet(keys: dk.keys, onLink: { id, newLabel, start, owed in
+                    SendToDebtSheet(keys: dk.keys, rows: dk.rows, deposit: dk.deposit, onLink: { id, newLabel, start, owed, onlyRows in
                         debtKeys = nil
                         var consumed = 0, name = newLabel ?? ""
                         if write({ db in
@@ -410,10 +417,16 @@ public struct JadeRootView: View {
                             if target == nil, let l = newLabel { let made = try db.addingDebt(label: l, amount: start, owed: owed); next = made.db; target = made.id }
                             guard let t = target else { return db }
                             name = next.debts.first { $0.id == t }?.label ?? name
+                            if onlyRows { let r = try next.linkingRows(dk.rows, to: t); consumed = r.linked; return r.db }
                             let r = try next.linkingSenders(dk.keys, to: t); consumed = r.consumed; return r.db
                         }) {
-                            show(consumed == 1 ? String(localized: "Linked to \(name): 1 transfer moved the debt, and future ones will too.")
-                                              : String(localized: "Linked to \(name): \(consumed) transfers moved the debt, and future ones will too."))
+                            if onlyRows {
+                                show(consumed == 1 ? String(localized: "Put on \(name): 1 payment.")
+                                                  : String(localized: "Put on \(name): \(consumed) payments."))
+                            } else {
+                                show(consumed == 1 ? String(localized: "Added to \(name): 1 payment, and future ones from them too.")
+                                                  : String(localized: "Added to \(name): \(consumed) payments, and future ones from them too."))
+                            }
                         }
                     }, onCancel: { debtKeys = nil })
                 }
@@ -531,7 +544,7 @@ public struct JadeRootView: View {
         guard !ins.isEmpty, let before = (try? DeviceStore.load()) ?? nil else { return }
         if write({ try $0.settingCreditKind(senders: ins, kind) }) {
             let msg = kind.isExcluded
-                ? (ins.count == 1 ? String(localized: "1 sender: \(kind.label), moved. Remembered.") : String(localized: "\(ins.count) senders: \(kind.label), moved. Remembered."))
+                ? (ins.count == 1 ? String(localized: "1 sender: \(kind.label), not counted. Remembered.") : String(localized: "\(ins.count) senders: \(kind.label), not counted. Remembered."))
                 : (ins.count == 1 ? String(localized: "1 sender: \(kind.label). Remembered.") : String(localized: "\(ins.count) senders: \(kind.label). Remembered."))
             show(msg) {
                 if write({ _ in before }) { show(String(localized: "Put them back.")) }
@@ -543,7 +556,7 @@ public struct JadeRootView: View {
         guard !outs.isEmpty else { return }
         let was = Set(((try? DeviceStore.load()) ?? nil).map { db in outs.filter { db.isMerchantExcluded($0.key) }.map(\.key) } ?? [])
         if write({ try $0.settingMoved(merchants: outs, true) }) {
-            show(outs.count == 1 ? String(localized: "1 merchant moved, not counted.") : String(localized: "\(outs.count) merchants moved, not counted.")) {
+            show(outs.count == 1 ? String(localized: "1 merchant: own transfer, not counted.") : String(localized: "\(outs.count) merchants: own transfers, not counted.")) {
                 write { db in try db.settingMoved(merchants: outs.filter { !was.contains($0.key) }, false) }
             }
         }
@@ -573,7 +586,7 @@ public struct JadeRootView: View {
         let was = (((try? DeviceStore.load()) ?? nil)?.transactions.first { $0.id == tx.id }?.excluded ?? tx.excluded) == true
         if write({ try $0.settingPaymentExcluded(id: tx.id, on) }) {
             refreshPicking(tx.id)
-            show(on ? String(localized: "This payment is moved, not counted.") : String(localized: "This payment counts as money out again.")) {
+            show(on ? String(localized: "This payment is an own transfer, not counted.") : String(localized: "This payment counts as money out again.")) {
                 if write({ try $0.settingPaymentExcluded(id: tx.id, was) }) { refreshPicking(tx.id) }
             }
         }
@@ -595,7 +608,7 @@ public struct JadeRootView: View {
         guard let fresh = try? DeviceStore.load() else { return }
         let snap = fresh.snapshot(ofPurchase: receipt)
         if write({ try $0.moving(line: line, to: category) }) {
-            show(String(localized: "Moved to \(Categories.label(category))."), undo: {
+            show(String(localized: "Now in \(Categories.label(category))."), undo: {
                 if write({ try $0.restoring(purchase: snap) }) { show(String(localized: "Put the line back.")) }
             })
         }
@@ -1177,7 +1190,7 @@ struct SettingsScreen: View {
                     }
                     Section {
                         NavigationLink(String(localized: "Modules")) { ModulesSettingsScreen(revision: revision, write: write) }
-                        NavigationLink(String(localized: "Debts")) { DebtsScreen(revision: revision, write: write) }
+                        NavigationLink(String(localized: "Loans")) { DebtsScreen(revision: revision, write: write) }
                         NavigationLink(String(localized: "Categories")) { CategoriesScreen(revision: revision, write: write) }
                         NavigationLink(String(localized: "Notifications")) { NotificationsSettingsScreen(bank: bank, write: write) }
                     }
@@ -1202,7 +1215,8 @@ struct SettingsScreen: View {
                 Section {
                     if hasStore {
                         Button("Save a backup…") { exporting = true }
-                        Button("Save as a spreadsheet (CSV)…") { csvFile = ((try? DeviceStore.load()) ?? nil).flatMap { ShareFile.write(Data(Backup.reviewCSV($0).utf8), name: Backup.fileName(.review)) }.map(ShareFile.init) }
+                        // Karan 2026-12-15: every payment with its category and how the totals counted it, to check by hand
+                        Button("Download every payment (CSV)…") { csvFile = ((try? DeviceStore.load()) ?? nil).flatMap { ShareFile.write(Data(LedgerExport.csv($0).utf8), name: LedgerExport.fileName()) }.map(ShareFile.init) }
                         Button("Import a bank statement", action: onImport)
                         Button("Restore from a backup", action: onReplace)
                     } else {
@@ -1334,7 +1348,10 @@ private extension View {
 }
 
 /// Senders on their way to a debt (an `Identifiable` for the sheet).
-struct DebtKeys: Identifiable { let keys: Set<String>; var id: String { keys.sorted().joined(separator: "|") } }
+struct DebtKeys: Identifiable {
+    let keys: Set<String>; var rows: Set<String> = []; var deposit = false
+    var id: String { keys.sorted().joined(separator: "|") + "#" + rows.sorted().joined(separator: "|") }
+}
 
 /// D-founder-33 / E10: "help other users?", asked once after the first category fix. Attached to the root and to
 /// each sheet a fix can come from, so it shows on whichever is on top.

@@ -31,7 +31,7 @@ public enum Modules {
              description: String(localized: "Finds recurring payments in your transactions and shows what they really cost per month and year."), built: true),
         Info(id: "savings", label: String(localized: "Savings"), icon: "dollarsign.circle",
              description: String(localized: "All your balances in one place, plus a projection of where steady saving takes you."), built: true),
-        Info(id: "debt", label: String(localized: "Debt"), icon: "creditcard",
+        Info(id: "debt", label: String(localized: "Loans"), icon: "creditcard",
              description: String(localized: "Track money you owe - to family, friends, or anyone - as a real balance you pay down over time."), built: true),
         Info(id: "watchlist", label: String(localized: "Watchlist"), icon: "sparkles",
              description: String(localized: "Stocks and ETFs you are keeping an eye on, with notes from your own research chats."), built: true),

@@ -374,8 +374,8 @@ public enum AskActions {
                              changes: [FieldChange(field: merchantField + key, before: before, after: .string(category))], status: "applied")
         let n = moving.count
         return Outcome(db: try written.appendingAILog(row), entry: row,
-                       note: n == 1 ? String(localized: "✓ Moved 1 transaction from \(merchant) to \(Categories.label(category)). Future imports from it land there too.")
-                                   : String(localized: "✓ Moved \(n) transactions from \(merchant) to \(Categories.label(category)). Future imports from it land there too."))
+                       note: n == 1 ? String(localized: "✓ 1 payment from \(merchant) is now in \(Categories.label(category)). Future imports from it land there too.")
+                                   : String(localized: "✓ \(n) payments from \(merchant) are now in \(Categories.label(category)). Future imports from it land there too."))
     }
 
     static let creditField = "credit_kind:"
@@ -399,7 +399,7 @@ public enum AskActions {
         let row = AILogEntry(id: UUID().uuidString.lowercased(), createdAt: JadeDB.isoNow(now), question: String(question.prefix(300)),
                              changes: [FieldChange(field: creditField + key, before: before, after: .string(kind.rawValue))], status: "applied")
         let n = kinds.count
-        let what = kind.isExcluded ? String(localized: "\(kind.label), moved") : kind.label
+        let what = kind.isExcluded ? String(localized: "\(kind.label), not counted") : kind.label
         return Outcome(db: try written.appendingAILog(row), entry: row,
                        note: n == 1 ? String(localized: "✓ Filed 1 payment from \(sender) as \(what). Future ones land the same way.")
                                    : String(localized: "✓ Filed \(n) payments from \(sender) as \(what). Future ones land the same way."))
@@ -735,7 +735,7 @@ public struct AskEmptyState: Sendable, Equatable {
                 let l = Ledger.of(profile: p, transactions: db.transactions, income: db.incomes, bounds: bounds,
                                   previous: CycleBounds.offset(1, rule: db.cycleRule, today: today), categoryKeys: db.categoryKeys, share: b.share)
                 let amt = cur + Money.num(abs(l.leftOver), 0)
-                opener = l.leftOver >= 0 ? String(localized: "\(amt) left over so far, with \(d.left) days left.")
+                opener = l.leftOver >= 0 ? String(localized: "\(amt) net this month, with \(d.left) days left.")
                                          : String(localized: "\(amt) more has gone out than came in, with \(d.left) days left.")
             }
         }
