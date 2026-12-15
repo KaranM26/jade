@@ -57,3 +57,6 @@ scratchpad/*.log
 
 # ask-finly eval reports (synthetic data, regenerated per run)
 supabase/functions/ask-finly/evals/results/
+
+# per-user Xcode state (folder names carry the Mac username)
+xcuserdata/
