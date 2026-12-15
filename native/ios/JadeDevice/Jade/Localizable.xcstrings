@@ -18299,6 +18299,50 @@
           }
         }
       }
+    },
+    "Own transfer: 1 payment.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigene Überweisung: 1 Zahlung."
+          }
+        }
+      }
+    },
+    "Own transfer: %lld payments.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigene Überweisung: %lld Zahlungen."
+          }
+        }
+      }
+    },
+    "Counted again: 1 payment.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wieder gezählt: 1 Zahlung."
+          }
+        }
+      }
+    },
+    "Counted again: %lld payments.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wieder gezählt: %lld Zahlungen."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -210,19 +210,20 @@ footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
   <p>All four modules are <strong>opt-in and module-gated</strong> — <code>enabled_modules</code>, set by <code>journeyPreset()</code> at onboarding and editable in Settings. The design decision that matters for every one of them is the same: <em>where does it touch the spine?</em> A module with no connection to the cycle number is a feature nobody opens twice.</p>
 </div>
 
-<h2>J6 · Debt <span class="b b-built">built</span></h2>
+<h2>J6 · Loans <span class="b b-built">built</span></h2>
 <div class="tw"><table>
 <thead><tr><th>Field</th><th>Detail</th></tr></thead>
 <tbody>
 <tr><td>Job</td><td>“Track what I lent my sister” — and what I owe.</td></tr>
-<tr><td>Built</td><td>Debts, balances, and <strong>send-to-debt linking</strong>: a transaction can be attributed to a debt, so paying it down shows up as paying it down rather than as spending.</td></tr>
+<tr><td>Built</td><td>Loans both ways (I owe / I am owed) and rental deposits. In Find &amp; edit, <strong>What is this? → Loan / Rental deposit</strong> puts selected payments on a loan, one payment at a time or everything from that name. The direction is read from the first payment. Payments on a loan are not counted in or out (D-founder-35/36). <em>Renamed 2026-12-15 from “Debts” and “send to a debt”.</em></td></tr>
 <tr><td>Spine connection</td><td><strong>Strong, and already there.</strong> Send-to-debt is one of the actions <code>runAIActions()</code> can execute — Jade can move money at a debt on request, which is wedge #2 applied to the most emotionally loaded money in the app.</td></tr>
-<tr><td>Gap</td><td>A debt never appears on the cycle verdict. Someone with a €5,000 family debt and €253 headroom is being told something incomplete.</td></tr>
+<tr><td>Gap</td><td><strong>Closed 2026-12-15 (D-founder-36):</strong> the hero’s “Where you stand” line shows current balance + owed to you − you owe, whenever a loan exists.</td></tr>
 <tr><td>Change</td><td>One line, opt-in per debt: “{amt} owed to {name}” under the verdict, if the user marks it as claiming their headroom. <strong>Opt-in</strong> — for some people this belongs in the number and for others it emphatically doesn’t, and the app doesn’t get to decide.</td></tr>
 <tr><td>Never</td><td>Interest calculations, repayment schedules, or anything resembling debt advice.</td></tr>
 </tbody></table></div>
 
 <h2>J7 · Subscriptions <span class="b b-built">built</span></h2>
+<p><em>2026-12-15: lists only repeating payments in the Subscriptions category; rent, insurance and other repeating bills stay out.</em></p>
 <div class="tw"><table>
 <thead><tr><th>Field</th><th>Detail</th></tr></thead>
 <tbody>
