@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flow 15 · The money model — Jade</title>
+<style>
+/* journey skill — self-contained document styles. No external deps.
+   Inline this whole file into a style element in every generated page.
+   Never write an angle-bracket tag name in a comment here: the string that
+   closes a style element would terminate the stylesheet and break the page. */
+
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --r:10px; --r-sm:6px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}}
+:root[data-theme="dark"]{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}
+:root[data-theme="light"]{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 80px}
+
+/* ── header ── */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-bottom:26px}
+.top-in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.crumb{font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.top nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.top nav a{font:600 12.5px/1 var(--sans);color:var(--ink-2);text-decoration:none;
+  padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
+.top nav a:hover{border-color:var(--accent);color:var(--accent)}
+.top nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.top nav a[aria-current]{color:#0E1512}}
+:root[data-theme="dark"] .top nav a[aria-current]{color:#0E1512}
+
+h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:26px 0 6px;font-weight:680}
+h2{font-size:19px;letter-spacing:-.01em;margin:38px 0 12px;font-weight:660;
+  padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:14.5px;margin:22px 0 8px;font-weight:640}
+.lede{color:var(--ink-2);font-size:16px;max-width:70ch;margin:0 0 4px}
+.meta{color:var(--ink-3);font-size:12.5px;font-family:var(--mono);margin:8px 0 0}
+p{max-width:78ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:var(--surface-2);
+  border:1px solid var(--line-2);border-radius:var(--r-sm);padding:1px 5px}
+
+/* ── cards ── */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:16px 17px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 7px;display:flex;align-items:baseline;gap:8px}
+.card .n{font:700 11px/1 var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:99px;padding:4px 7px;letter-spacing:.04em}
+.card p{margin:0;font-size:14px;color:var(--ink-2)}
+.card p+p{margin-top:9px}
+.quote{border-left:3px solid var(--accent);padding:2px 0 2px 13px;margin:10px 0 0;
+  font-size:15px;color:var(--ink);font-style:italic}
+
+/* ── badges ── */
+.b{display:inline-block;font:600 10.5px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;
+  padding:4px 7px;border-radius:5px;white-space:nowrap;vertical-align:middle}
+.b-built{background:var(--built-bg);color:var(--built)}
+.b-partial{background:var(--partial-bg);color:var(--partial)}
+.b-missing{background:var(--missing-bg);color:var(--missing)}
+.b-drift{background:var(--drift-bg);color:var(--drift)}
+.b-neutral{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.assumption{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--ink);
+  border-radius:var(--r-sm);padding:2px 6px;font-size:13px}
+
+/* ── callouts ── */
+.callout{border-radius:var(--r);padding:13px 15px;margin:16px 0;font-size:14px;border:1px solid}
+.callout p{margin:0;max-width:none}.callout p+p{margin-top:8px}
+.callout .ct{font-weight:660;display:block;margin-bottom:4px}
+.c-warn{background:var(--warn-bg);border-color:var(--warn-line)}
+.c-note{background:var(--note-bg);border-color:var(--note-line)}
+
+/* ── tables ── */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
+th{background:var(--surface-2);font:640 11.5px/1.3 var(--sans);letter-spacing:.03em;
+  text-transform:uppercase;color:var(--ink-3);white-space:nowrap;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface-2)}
+td.num{font-family:var(--mono);color:var(--ink-3);white-space:nowrap}
+
+/* ── journey map: sticky row labels, stages scroll ── */
+.map{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.map-in{display:grid;min-width:max-content}
+.map-in>div{border-bottom:1px solid var(--line-2);padding:11px 13px;font-size:13px;
+  min-width:220px;background:var(--surface)}
+.map-in>.rl{position:sticky;left:0;z-index:2;min-width:132px;width:132px;
+  background:var(--surface-2);border-right:1px solid var(--line);
+  font:640 11px/1.3 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.map-in>.st{background:var(--surface-2);border-bottom:1px solid var(--line);padding:13px}
+.st .sn{font:700 10.5px/1 var(--mono);color:var(--ink-3);display:block;margin-bottom:5px}
+.st .sl{font-weight:660;font-size:14px;display:block;line-height:1.3}
+.st.mot{background:var(--accent-soft);box-shadow:inset 0 -2px 0 var(--accent)}
+.st.mot .sl{color:var(--accent)}
+.map-in>.feels{color:var(--ink-2);font-style:italic}
+.map-in>.fail{color:var(--missing)}
+.map-in>.opp{color:var(--accent)}
+
+/* ── blueprint: bands + the three lines ── */
+.bp{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.bp-in{display:grid;min-width:max-content}
+.bp-in>div{padding:11px 13px;font-size:13px;min-width:210px;border-bottom:1px solid var(--line-2)}
+.bp-in>.bl{position:sticky;left:0;z-index:2;min-width:124px;width:124px;background:var(--surface-2);
+  border-right:1px solid var(--line);font:640 11px/1.3 var(--sans);letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-3)}
+.bp-in>.hd{background:var(--surface-2);border-bottom:1px solid var(--line);font-weight:660;font-size:13.5px}
+.bp-in>.sep{grid-column:1/-1;min-width:0;padding:5px 13px;background:var(--bg);
+  border-top:1px dashed var(--accent);border-bottom:1px dashed var(--accent);
+  font:600 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  position:sticky;left:0}
+.bp-in>.evi{background:var(--surface-2)}
+.bp-in>.fail{color:var(--missing)}
+.bp-in>.edge{color:var(--ink-3);font-size:12.5px}
+
+/* ── flow diagram (pure CSS boxes + SVG connectors) ── */
+.flow{margin:18px 0;overflow-x:auto;padding:4px}
+.flow svg{display:block;min-width:min-content;max-width:100%;height:auto}
+.flow .nd{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.flow .nd-acc{fill:var(--accent-soft);stroke:var(--accent)}
+.flow .nd-bad{fill:var(--missing-bg);stroke:var(--missing)}
+.flow text{font:13px var(--sans);fill:var(--ink)}
+.flow text.sm{font-size:11px;fill:var(--ink-3);font-family:var(--mono)}
+.flow .ln{stroke:var(--ink-3);stroke-width:1.4;fill:none}
+.flow .ln-bad{stroke:var(--missing);stroke-dasharray:4 3}
+.flow .ar{fill:var(--ink-3)}
+
+/* ── ranked list ── */
+.rank{list-style:none;counter-reset:r;padding:0;margin:14px 0}
+.rank li{counter-increment:r;position:relative;padding:12px 14px 12px 46px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px}
+.rank li::before{content:counter(r);position:absolute;left:13px;top:12px;width:22px;height:22px;
+  border-radius:50%;background:var(--accent);color:#fff;font:700 12px/22px var(--mono);text-align:center}
+@media (prefers-color-scheme:dark){.rank li::before{color:#0E1512}}
+:root[data-theme="dark"] .rank li::before{color:#0E1512}
+.rank .rt{font-weight:640;display:block;margin-bottom:3px}
+.rank .rw{color:var(--ink-2);font-size:13.5px}
+
+/* ── checklist ── */
+.chk{list-style:none;padding:0;margin:14px 0}
+.chk li{padding:9px 0 9px 28px;border-bottom:1px solid var(--line-2);position:relative;font-size:14px}
+.chk li::before{content:"";position:absolute;left:2px;top:12px;width:13px;height:13px;
+  border:1.5px solid var(--ink-3);border-radius:3px}
+
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
+  color:var(--ink-3);font-size:12.5px;font-family:var(--mono)}
+
+@media (max-width:640px){
+  h1{font-size:24px}.wrap{padding:0 14px 60px}.top-in{padding:10px 14px}
+}
+@media print{
+  .top{position:static;backdrop-filter:none}.map,.bp,.tw,.flow{overflow:visible}
+  body{background:#fff}.card{break-inside:avoid}
+}
+
+</style>
+</head><body>
+<header class="top"><div class="top-in">
+  <span class="crumb">Jade &middot; stay in control this cycle</span>
+  <nav>
+    <a href="../index.html">Overview</a>
+    <a href="../01-frame.html">1 · Frame</a>
+    <a href="../02-journey-map.html">2 · Map</a>
+    <a href="../../../research/mobbin-patterns.html">Patterns</a>
+    <a href="../03-blueprint.html">3 · Blueprint</a>
+    <a href="../04-build-plan.html">4 · Build plan</a>
+    <a href="index.html">Flows</a>
+  </nav>
+</div></header>
+<div class="wrap">
+<h1>Flow 15 · The money model</h1>
+<p class="lede">Jade keeps a plain ledger. <strong>Every payment is money in, money out or moved. The month is in − bills − everyday = left over, and the same three lines appear on every screen.</strong> What someone types in setup is a plan, used to look ahead. It is never subtracted from what actually happened. This flow is the source of truth for the model and for the six flows it changes (F2, F5, F6, F7, F11, F12). Where an older flow doc says otherwise, this one wins.</p>
+<p class="meta"><span class="b b-built">approved</span> Karan 2026-12-14, D-founder-24 (model) and D-founder-25 (flows) · source: <code>product/journeys/all-flows/index.html</code> Part 1 §1.5–1.7, Part 2 · Design 2026-12-14 · iOS first, Android parity · <strong>replaces</strong>: the budget formula (<code>Budget.swift</code> ccBudget), the hidden <code>chartsIncludeFixed</code> switch, the per-day hero (Flow 03), the cycle charts (Flow 03/06), the built-in category list (Flow 04)</p>
+
+<div class="callout c-warn">
+  <span class="ct">The one rule that stops the double count</span>
+  <p><strong>Setup answers → the plan only. Payments → the ledger only. Never mixed.</strong> Today a rent typed in setup comes off the budget, and the imported rent payment counts again (Engineering E1, walk B1). Under this model, typed rent can only say “rent usually comes around the 1st”. Only a real payment can lower “left over”.</p>
+</div>
+
+<h2>1 · The model (spec)</h2>
+
+<h3>1.1 · Three kinds of payment</h3>
+<div class="tw"><table>
+<thead><tr><th>Kind</th><th>What it is</th><th>Examples</th><th>In the month sum</th></tr></thead>
+<tbody>
+<tr><td><strong>In</strong></td><td>Money that is now yours to use</td><td>salary, a friend paying you back, interest, a 13th/14th salary</td><td>+ (Money in)</td></tr>
+<tr><td><strong>Out</strong></td><td>Money that left you for something</td><td>rent, gym, groceries, eating out, a card bill you can't see into (§1.5)</td><td>− (Bills or Everyday, by category)</td></tr>
+<tr><td><strong>Moved</strong></td><td>Your money in another of your places</td><td>to your savings, from your savings, a card bill once that card's statement is in (§1.5), a loan or rental deposit passing through (below)</td><td>not counted; shown under the sum by its name: <strong>Own transfer</strong>, <strong>Loan</strong>, <strong>Rental deposit</strong> (labels glossary 2026-12-15)</td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>Money back is not “in”</strong> (D-founder-29: Refund and Paid back are ONE choice). Money that came back to you is put against what it was for: it nets the matching shop's category (a €20 Zalando refund lowers Shopping by €20); else the most recent payment at least as big in the 30 days before (a friend paying back their share); else Other. Rows stored as refund or repaid show as Money back. A person rule keys on the sender, not the whole text (Engineering E6); people's names are never shared.</li>
+<li><strong>Loans and deposits are Moved, both ways</strong> (D-founder-35/36). Money borrowed in and paid back out (or lent out and paid back in, a rent deposit included) is the user's money passing through, so it is in no sum. Only up to what came through: a payback beyond it (a car loan, a mortgage, a debt with an opening balance set by hand) stays money out (or in). Each payment is linked <em>one by one</em> to its debt (“Send to a debt”, or “They owe me” for a deposit), never “everything from this sender” (rent goes to the same person). A sender link never claims a payment twice, and own-pot wording (“Exchanged to…”, “Top-Up…”, the holder's own name, cash deposits, card bills) can never be a debt's sender. A row's state set by hand is never overwritten.</li>
+<li><strong>There is no “Don't count”</strong> (D-founder-26). It's a ledger: every payment is In, Out or Moved, and Moved is shown with its reason. A duplicate shows as “same payment as…”.</li>
+<li><strong>Undecided money in counts as in</strong> and wears “?” until someone decides (Engineering E7). The first line of the review says how many are undecided.</li>
+<li><strong>A payment in a currency with no rate yet</strong> counts in none of the three until it has a rate. The sum carries a note: “1 payment in XAF isn't counted yet” → tap → set a rate (walk B3). The same “counted” test is used by every screen that sums (Overview, chart, statement, recap, Ask), so the parts always add up to the whole (Engineering review).</li>
+<li><strong>Repeated rows inside one statement are real payments</strong> and are never skipped (B14). Only a row that is already in Jade from an earlier import or sync is a duplicate.</li>
+</ul>
+
+<h3>1.2 · Bills and everyday: a group per category</h3>
+<p>Money out is split by category. Each category belongs to one group, <strong>Bills</strong> (regular commitments: the amount can change, and some come irregularly) or <strong>Everyday</strong> (chosen as you go). Every standard category has a default group, and the user can move any category to the other group (Settings → Categories, or the menu on a category row). Moving a category moves all its payments, past months included. The months are re-added up and nothing is lost.</p>
+<div class="tw"><table>
+<thead><tr><th>Bills by default</th><th>Everyday by default</th></tr></thead>
+<tbody><tr>
+<td>Rent &amp; housing · Utilities (power, gas, water) · Phone &amp; internet · Insurance · Subscriptions · Gym &amp; memberships · Loans &amp; debt repayments</td>
+<td>Groceries · Household &amp; personal care · Eating out · Transport · Shopping · Health &amp; pharmacy · Going out &amp; fun · Travel · Gifts · Cash · Other · <em>Credit card</em> (§1.5)</td>
+</tr></tbody></table></div>
+<ul>
+<li><strong>Gambling and Gaming are no longer standard.</strong> A user who has payments in them today keeps them as custom categories (one-time migration, nothing re-filed silently). Their group is Everyday.</li>
+<li><strong>Household &amp; personal care is one category</strong> (Karan, 2026-12-14), as built: drugstore, cleaning and toiletries all go there. There is no separate Personal care.</li>
+<li><strong>Custom categories</strong> can be made anywhere a category is picked. They ask the group once (“Is this a bill or everyday?”). The default answer is Everyday.</li>
+<li><strong>“Credit card”</strong> is a system category, <strong>Everyday by default</strong> (Karan, 2026-12-14; the user can move it). The purchases behind the bill are mostly everyday spending, and that is how they count once the card statement is in. It is not offered in pickers; only the card-bill rule files into it.</li>
+<li><strong>Not Design's call: Security first.</strong> New standard keys change what the <code>merchant-dict</code> contribution sends (Engineering review, E3). The mapping of old keys to new ones must be agreed with Security before it ships.</li>
+</ul>
+<p><strong>DE labels:</strong> Miete &amp; Wohnen · Energie &amp; Wasser · Handy &amp; Internet · Versicherungen · Abos · Fitness &amp; Mitgliedschaften · Kredite &amp; Raten · Lebensmittel · Haushalt &amp; Körperpflege · Essen gehen · Mobilität · Shopping · Gesundheit &amp; Apotheke · Ausgehen &amp; Freizeit · Reisen · Geschenke · Bargeld · Sonstiges · Kreditkarte. Groups: <strong>Fixkosten</strong> / <strong>Alltag</strong>. Copywriter to confirm the AT variants.</p>
+
+<h3>1.3 · The month is one sum</h3>
+<div class="callout"><span class="ct">The sum</span><p><strong>Left over = Money in − Bills − Everyday</strong><br>A month runs payday to payday (learned from the salary, early payday allowed, as today's <code>Payday.swift</code>), or from the 1st if the user prefers. The same three lines and the same result are used on Overview, in the month chart, in the month statement, in the recap and in Ask Jade. Moved money is a note under the sum, never a line in it.</p></div>
+<ul>
+<li><strong>Each line opens its payments.</strong> A line's payments add up to the line to the cent. A category's payments add up to the category.</li>
+<li><strong>Left over can be negative.</strong> Then it reads “−€120: €120 more went out than came in”. It is never “over budget”: there is no budget.</li>
+<li><strong>No per-day figure</strong> on Overview. No “usual”, no “caution mode” from the old budget (walk E6, E8).</li>
+</ul>
+
+<h3>1.4 · The plan (optional)</h3>
+<p>The plan is what setup asks: income (about), how steady it is, the usual bills, and what the user wants to save. It never changes the ledger. It is used in two places:</p>
+<ol>
+<li><strong>Still to come</strong> (always, when Jade can tell): bills that came last month and haven't been seen this month, with last month's amount and usual day. Before any data exists, the plan's usual bills stand in. This is a note, never part of the sum.</li>
+<li><strong>Free to spend</strong> (only when a savings goal is set): <strong>Free to spend = Left over so far − Bills still to come − What you want to save</strong>. Example, day 10: €790 − €40 internet (usually around the 28th) − €300 = <strong>€450 still free to spend</strong>. Without a goal, the line doesn't appear. If it is below zero: “€60 short of your €300 savings plan”, never a red “over”.</li>
+</ol>
+<ul>
+<li><strong>Income in the plan is never “in”.</strong> Before the first salary arrives, Money in is what actually came in (maybe €0). The plan's income shows only as “Expected: about €2,000 around the 28th”.</li>
+<li><strong>A bill matches its plan line</strong> by name and amount (±10%) once the payment arrives. When the match fails (“Handy” vs “A1 Telekom”), the payment row offers “This is my Handy bill” in one tap (Engineering review, B1). After that it is a merchant rule.</li>
+<li><strong>A 13th/14th salary</strong> is simply money in. It raises that month's left over. No separate card is needed: the left-over line itself shows it. The ExtraPay sizing sheet goes; the plan line covers “save some of it”.</li>
+</ul>
+
+<h3>1.5 · Credit cards: count what you can see</h3>
+<p>Most EU bank connections don't include card statements. People upload them at the end of each card cycle.</p>
+<div class="tw"><table>
+<thead><tr><th>What Jade has for a card period</th><th>How it counts</th></tr></thead>
+<tbody>
+<tr><td>Only the current account, with the card bill paid from it</td><td>The bill is <strong>out</strong>, in “Credit card”, on the day it was paid. Note on the row: “€612 on your card. Import the card statement to see what it was.”</td></tr>
+<tr><td>That card's statement for the period is imported</td><td>The card's purchases are <strong>out</strong>, each in its category on its own date. The bill becomes <strong>moved</strong>. <strong>Never both.</strong></td></tr>
+<tr><td>The statement is imported, but the bill hasn't been paid yet</td><td>The purchases count. When the bill arrives, it is moved straight away.</td></tr>
+<tr><td>The statement covers part of the period, or the totals differ</td><td>The purchases count, and the bill becomes moved. The note on the bill row says: “Card statement: €598. Bill: €612. €14 isn't explained (fees or interest?)”, plus one tap to file the difference as Credit card (Everyday by default).</td></tr>
+</tbody></table></div>
+<p><strong>Matching a bill to a card:</strong> by the card's last four digits in the bill text (<code>****4417</code>) when present, else by the statement's total ±1% within 10 days of its closing date. If neither works, the user picks in the review: “Which card is this bill for?” A card statement brings its own purchases, so a bill can switch from out to moved months later. When that happens, the months it touches are recalculated and the change shows in the next review: “Your card bill of 15 Sep is now counted as its 23 purchases.”</p>
+
+<h3>1.6 · What this removes from the code (for Engineering)</h3>
+<ul>
+<li><code>Budget.swift</code> ccBudget / viewBudget and the hero formula in <code>OverviewModel.swift:54</code>.</li>
+<li><code>chartsIncludeFixed</code> (Settings switch, Ask action <code>set_charts_include_fixed</code>, the synthetic fixed category in <code>Cycle.swift</code>).</li>
+<li>Pace and “caution mode” on the old budget; “Usual”.</li>
+<li>Recap “under/over budget” wording (Flow 06 changes to the month statement).</li>
+<li>The Ask system prompt and <code>AskContext</code> move to in / bills / everyday / left over / moved / plan. <code>update_profile</code> writes the plan only. The prompt must say that plan figures are not payments.</li>
+</ul>
+
+<h2>2 · States every flow below must handle</h2>
+<div class="tw"><table>
+<thead><tr><th>State</th><th>What it means</th><th>The rule</th></tr></thead>
+<tbody>
+<tr><td><strong>Empty</strong></td><td>No payments yet</td><td>No sum is shown. The screen says what will appear and offers the doors (bank, statement, card statement, by hand). The plan may show “Expected” and “Usual bills”, labelled as plan.</td></tr>
+<tr><td><strong>First month</strong></td><td>Data covers part of a month</td><td>The sum is “so far”, and it says from when: “since 3 Dec (your first payment in Jade)”. There's no last month, so no “still to come” from history; plan bills stand in, marked “from your plan”.</td></tr>
+<tr><td><strong>No salary yet</strong></td><td>The month started, nothing in</td><td>Money in shows the true €0, plus “Expected: about €2,000 around the 28th (your plan)”. Left over may be negative and says so plainly.</td></tr>
+<tr><td><strong>Card user</strong></td><td>A card bill on the account</td><td>§1.5. The Credit card line is always one tap from “Import the card statement”.</td></tr>
+<tr><td><strong>German</strong></td><td>de-AT / de-DE</td><td>All amounts through the locale formatter (€1.234,56, chart axes too: walk P1). Labels per §1.2. No English strings reach the screen (walk E12).</td></tr>
+<tr><td><strong>Largest text</strong></td><td>Accessibility sizes</td><td>The three lines stack, label above amount. Amounts never wrap mid-number (walk E7); a long amount scales down to 0.8 at most, then the label goes above. Every line keeps its sign (+ / −) and its word (In / Bills / Everyday): no meaning by colour alone (walk P2).</td></tr>
+</tbody></table></div>
+
+<h2>3 · F2 · Setup (onboarding): changes to Flow 01</h2>
+<p>The money questions stay, clearly marked as a <strong>plan</strong> (M6). The first number setup shows is no longer “€37 a day”. There is no number until payments exist.</p>
+<div class="tw"><table>
+<thead><tr><th class="num">#</th><th>Step</th><th>Change</th><th>Copy (EN · DE)</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td>About you</td><td>Name, country (sets currency), <strong>month starts</strong>: payday (pick 1–31 or “Last day of the month”; a short month uses its last day; early payday on) or the 1st (D-founder-32). <strong>The first cycle starts on the last pay day before setup</strong>, not the setup day: set up on 14 Dec with pay on the 28th → first cycle 28 Nov – 27 Dec, full, no pro-rating; the import or sync fills it (D-founder-31).</td><td>“My month starts” · „Mein Monat beginnt“</td></tr>
+<tr><td class="num">2</td><td>Goals</td><td>unchanged</td><td></td></tr>
+<tr><td class="num">3</td><td>Your plan</td><td>One screen: about how much comes in, how steady (steady / varies / irregular), <strong>I'd like to save €__ a month</strong> (optional), usual bills (optional list, each with a category from the Bills group). The gap question stays. A savings goal above what comes in is allowed with a warning, “That's more than comes in each month”; the alert then compares left over with €0, not the goal (D-founder-32).</td><td>Footer: “For planning only. Your payments decide the real numbers.” · „Nur zum Planen. Die echten Zahlen kommen aus deinen Zahlungen.“</td></tr>
+<tr><td class="num">4</td><td>Where's your money?</td><td><strong>Four doors</strong>: Connect my bank (Plus) · Import a statement (free) · Add a card statement · I'll add it by hand. The statement doors open the <strong>statement importer</strong>, never the backup restore (Engineering: JadeRootView:222). Under the doors, Legal's line (walk B13; Legal 2026-12-14; <strong>approved by Karan 2026-12-14: “Use it”</strong>): “What you import or type is kept on this phone. A bank connection goes through Enable Banking (Finland) and {app}'s server. AI reads nothing unless you allow it. <strong>How this is handled ›</strong>” · „Was du importierst oder eintippst, wird auf diesem Handy gespeichert. Eine Bankverbindung läuft über Enable Banking (Finnland) und den Server von {app}. Eine KI bekommt nur etwas, wenn du es erlaubst. <strong>So gehen wir damit um ›</strong>“ Conditions: “kept”, never “stays” or “never leaves”; drop the bank sentence if bank sync isn't in the build; the link opens the new draft privacy policy (<code>company/reports/legal/2026-11-19-privacy-policy-draft-en.md</code>, not the old <code>legal.json</code>) until a page listing every path exists (shop list, exchange rates and market data included, Legal C14); use the <code>{app}</code> token.</td><td>„Bank verbinden“ · „Kontoauszug importieren (gratis)“ · „Kreditkartenabrechnung hinzufügen“ · „Ich trage selbst ein“</td></tr>
+<tr><td class="num">5</td><td>Check what came in</td><td>After an import or the first sync, F5 opens before the first Overview.</td><td></td></tr>
+<tr><td class="num">6</td><td>First look</td><td>Overview with this month so far (F6). The old “Mapped: €37 a day” and “building” screens go.</td><td></td></tr>
+</tbody></table></div>
+<p><strong>States.</strong> <em>Skipped data</em> (“I'll add it later”): Overview opens empty with the doors (§2 Empty). <em>No salary yet</em>: first look shows the true in, plus the expected line. <em>Irregular income</em>: the plan asks “about how much in a usual month”, and Free to spend uses it only for “still to come”. <em>Largest text</em>: the plan screen is one field per row. Usual bills sit under a disclosure, so it fits without scrolling past the Continue button.</p>
+
+<h2>4 · F5 · Check what came in: changes to Flow 04 (review of ImportReviewSheet)</h2>
+<p>This is the one screen for checking sorting. <strong>“Sort them out” goes</strong> (walk E1). The Overview card that pointed to it opens this screen filtered to the month.</p>
+<ol>
+<li><strong>First line says what came in</strong> (walk B9, E2): “87 payments · 28 Aug – 12 Dec · from Erste” / „87 Zahlungen · 28. Aug – 12. Dez · von Erste“. Totals are for <em>this import</em>, not all time. Opened from Find &amp; edit, it says “Not checked yet: 14 payments since 3 Sep”.</li>
+<li><strong>Three sections, in this order:</strong> Money in → Moved → Money out (Bills, then Everyday, by category). Each row shows a sign and a word, not colour alone.</li>
+<li><strong>The menu is called “What is this?”</strong> · „Was ist das?“ (labels glossary, settled 2026-12-15). <strong>On money in</strong> (D-founder-29): Income · Money back · Own transfer · Loan.</li>
+<li><strong>Money out menu:</strong> categories (Bills group, then Everyday) · New category… · <strong>Own transfer</strong> (walk B2) · <strong>Card bill</strong> (→ which card) · <strong>Loan</strong> · <strong>Rental deposit</strong>. On a row already on a loan: <strong>Not a loan</strong> (toast “Remove from loan”). No “Don't count” (D-founder-26). A loan started from payments takes its direction from the earliest selected payment (in = I owe, out = I am owed); there is no direction picker.</li>
+<li><strong>Decided outcomes are neutral.</strong> Row tags “· own transfer”, “· loan” (hidden when the category already says Loans) and “· not counted” use a light weight and lighter ink. Amber is only for something still to decide (“Income?”, “Which card?”, “No rate yet”) (walk E9).</li>
+<li><strong>Groups are named by sender or merchant</strong>, not by the first payment's text (“ALPENTECH SOFTWARE GMBH”, not “Lohn/Gehalt 08/2026 …”).</li>
+<li><strong>A payment inside an opened group opens the payment sheet</strong> (F9: just this one, edit, delete; no “don't count”, D-founder-26).</li>
+<li><strong>Card statement import:</strong> the review opens with the card's purchases, then one line: “Your bill of 15 Sep (€612) now counts as moved: these purchases replace it.”</li>
+</ol>
+<p><strong>States.</strong> <em>Empty</em> (opened with nothing new): “Everything's checked.” and a link to Find &amp; edit. <em>First import</em>: as above, salary pre-picked as income only when the words say so; otherwise it shows “Income?”. <em>No salary in the file</em>: the Money in section reads “No salary in this file. That's fine if it goes to another account.” <em>Card user</em>: item 8. <em>German</em>: dates like „28. Aug“, amounts in the locale format. <em>Largest text</em>: the menu label goes under the name, and names wrap to two lines (walk E4).</p>
+
+<h2>5 · F6 · Overview (daily check): replaces Flow 03's hero</h2>
+<div class="grid">
+  <div class="card"><h3>The top of Overview</h3><p>28 Nov – 27 Dec · day 10<br><strong>NET THIS MONTH · €790</strong><br>In +€2.000<br>Bills −€860<br>Everyday −€350<br><em>Still to come: Internet ~€40 (around the 28th)</em><br><em>Plan: save €300 → €450 still free to spend</em><br><em>€300 in own transfers.</em><br><em>Loans: €1,300 in, €1,300 out (not counted)</em><br><br><strong>Where you stand</strong> (only when bank balances are known): €1,315 current balance + owed to you − you owe</p></div>
+  <div class="card"><h3>What opens what</h3><p><strong>The sum</strong> → the month statement (F7) for this month.<br><strong>In / Bills / Everyday</strong> → that line's payments, grouped by category. Bills shows ✓ paid / ○ not yet.<br><strong>Still to come</strong> → the bill and its last payment.<br><strong>Free to spend</strong> → a short sheet: the sum as three lines, and “Change my savings plan”.</p></div>
+</div>
+<ul>
+<li><strong>The hero is this cycle's money in − money out</strong> (D-founder-36, supersedes the carry-over of D-founder-34), labelled <strong>Net this month</strong> · „Netto diesen Monat“ for both signs. Beside it, <strong>Where you stand</strong> · „Wo du stehst“: current balance + owed to you − what you owe, shown only when bank balances are known. A negative month with money still in the accounts says so: “Covered by your current balance of €x.” · „Gedeckt durch deinen Kontostand von €x.“ There is no running total from day one: without an opening balance it is a profit-and-loss figure, not money. The “In your accounts” card is now <strong>Current balance</strong> · „Kontostand“.</li>
+<li><strong>Not counted, by name:</strong> own transfers (“€300 in own transfers.”) and loans (“Loans: …”) are separate lines under the sum, so a sister's loan never reads as savings moved.</li>
+<li><strong>Goes:</strong> per-day figure, Earned/Spent/Budget/Usual strip, “Over budget”, caution mode, the ExtraPay card, “Sort them out” card (it now opens F5).</li>
+<li><strong>Stays:</strong> Recent, search/ask bar, the stale banner. The banner's action now opens the <strong>statement importer</strong> or Sync now, never restore (walk B7).</li>
+<li><strong>Notes under the sum</strong> (at most two; the rest in the statement): “1 payment in XAF isn't counted yet” · “€612 on your card. Import the card statement to see what it was.” · “3 payments to check” → F5.</li>
+<li><strong>DE:</strong> „Netto diesen Monat“ · „Rein“ · „Fixkosten“ · „Alltag“ · „Kommt noch“ · „Noch frei“ · „Eigene Überweisungen“ · „Kredite“.</li>
+</ul>
+<p><strong>States.</strong> <em>Empty</em>: “Your month will show here: what came in, what went to bills and everyday, and what's left.” plus the four doors; no €0 sum. <em>First month</em>: “so far, since 3 Dec”, and still-to-come bills come from the plan, marked. <em>No salary yet</em>: In +€0 · Expected about €2,000 around the 28th; a negative month reads “−€410: more went out than came in so far”, in ink, not red; with a known balance it adds “Covered by your current balance of €x.” <em>Card user</em>: Everyday includes “Credit card −€612” with the import note. <em>German</em>: labels above, locale amounts. <em>Largest text</em>: the sum on its own line; In/Bills/Everyday stack as label over amount, and no number wraps.</p>
+
+<h2>6 · F7 · Month chart and month statement: replaces Flow 03/06 charts</h2>
+<ol>
+<li><strong>The month chart</strong> (Money tab, top): one bar per month, the last 6 months (scrolls back). Each bar is everything that went out: Bills at the bottom, each bill category named (Rent, Gym, Internet…), Everyday categories above. <strong>The line is money in.</strong> The gap reads “€220 left over” or “€80 more out than in”. The current month is marked “so far”.</li>
+<li><strong>Tapping a bar opens the month statement:</strong> Money in (by source) · Bills (by category) · Everyday (by category, ▸ opens payments) · <strong>Left over</strong> · then, outside the sum, “Moved to savings: €300 (not counted)” and “Not counted yet: 1 payment in XAF”. The statement adds up to the bar to the cent.</li>
+<li><strong>A category opens its payments</strong> (merchant groups with counts), and a payment opens the payment sheet (F9). The current drill list, read-only with no signs, goes.</li>
+<li><strong>Colours:</strong> bills in one hue family, everyday in another. Each segment is labelled in the statement, so colour is never the only key. Legend under the chart: “Bills” / “Everyday”, and the top 4 categories in each.</li>
+<li><strong>Search and the payment list stay</strong> under the chart. Rows get signs (− out, + in, ⇄ moved) and two-line names (walk P2, E4).</li>
+</ol>
+<p><strong>States.</strong> <em>Empty</em>: no axes; “Your months will show here once payments are in.” plus the doors. <em>First month</em>: one bar, marked “so far, since 3 Dec”, with no comparison text. <em>No salary yet</em>: the in-line sits at the real amount (maybe €0); the plan's expected income is never drawn. <em>Card user</em>: the card bill is a named Everyday segment “Credit card” until the statement is imported, then its purchases appear in their categories in the months they happened. <em>German</em>: axis „1.000“, month names „Sep“, „Okt“. <em>Largest text</em>: the chart keeps its size, and the statement list carries the reading: labels above amounts, amounts never wrap. VoiceOver reads each bar as “September: in €2,000, out €1,780, €220 left over”.</p>
+
+<h2>7 · F11 · My categories: changes to Flow 04</h2>
+<ul>
+<li>Settings → Categories lists <strong>two sections, Bills and Everyday</strong>. Each row has a name and a colour. Its menu: Rename · Move to Bills/Everyday · Delete (custom only).</li>
+<li><strong>Move to the other group</strong>: one tap, with Undo. A footer explains: “Moving changes how past months are split. Nothing else changes.”</li>
+<li><strong>New category</strong>: name, colour, and “Bill or everyday?” (default Everyday). Available from every picker, including F5's menu and the payment sheet.</li>
+<li><strong>Delete</strong> (custom only): confirmation “Its N payments move to Other”, then <strong>Undo</strong> (walk E14).</li>
+<li><strong>Standard categories</strong> can be renamed and moved, not deleted. “Credit card” can be moved, not renamed or deleted.</li>
+</ul>
+<p><strong>States.</strong> <em>Migration</em> (existing users): one notice on first open after the update: “Categories now come in two groups, Bills and Everyday. Gambling and Gaming are now your own categories.” <em>German</em>: „Fixkosten“ / „Alltag“. <em>Largest text</em>: the group shows as a word on the row, not only as the section header.</p>
+
+<h2>8 · F12 · Change my setup: changes to Flow 10's settings</h2>
+<ul>
+<li><strong>Settings → My month</strong>: starts on payday (day, early payday) or the 1st. Changing it re-cuts the months and says so: “Your months now run from the 28th.”</li>
+<li><strong>Settings → My plan</strong>: about how much comes in, how steady, I'd like to save, usual bills. Footer, always visible: “Your plan helps Jade look ahead. It never changes what actually happened.” · „Dein Plan hilft beim Vorausschauen. Er ändert nie, was wirklich passiert ist.“</li>
+<li><strong>Settings → Categories</strong> (F11).</li>
+<li><strong>Goes:</strong> Budget screen, “Include fixed costs in charts”, investment goal as a budget input. An investment goal, if set, becomes the plan's savings figure (migration: if the savings figure is empty, use the old investGoal).</li>
+<li><strong>Ask Jade</strong> “I got a raise” / “rent went up” → <code>update_profile</code> edits the plan, and the reply says “Updated your plan. Your past months don't change.”</li>
+</ul>
+<p><strong>States.</strong> <em>No plan</em>: My plan shows “Not set. Jade still works from your payments.” <em>Irregular income</em>: the “comes in” field reads “in a usual month”. <em>German / Largest text</em>: as §2.</p>
+
+<h2>8b · The other screens (D-founder-28)</h2>
+<p>The secondary screens compare what happened with what happened. No budget is built from the plan.</p>
+<ul>
+<li><strong>Pace:</strong> everyday spending so far vs the usual by this day, averaged over past cycles. No history, no line. The word “over” is never used.</li>
+<li><strong>Alert:</strong> fires when this cycle's in − out goes below €0, or below the savings goal if one is set (below €0 if the goal is above income, §3). Quiet while pay is still expected.</li>
+<li><strong>Recap</strong> opens on the month statement. “You closed €X under” is gone. Its tree grows with money moved to own accounts (§10).</li>
+<li><strong>Insights</strong> use the same lines. The <strong>Plan tab alone</strong> uses plan figures, labelled as the plan. Its free-to-spend hero stays weekly.</li>
+</ul>
+
+<h2>9 · Done when</h2>
+<div class="tw"><table>
+<thead><tr><th>Check</th><th>How to prove it</th></tr></thead>
+<tbody>
+<tr><td>No double count</td><td>Engineering's pilot fixture, with setup rent €890 typed: left over = in − bills − everyday from the rows alone. Typing a different rent changes nothing but “still to come”.</td></tr>
+<tr><td>Same number everywhere</td><td>For one month, Overview, the statement, the chart bar, the recap and an Ask answer show the same in, bills, everyday and left over.</td></tr>
+<tr><td>Adds up</td><td>Every line's payments sum to the line, and every bar's statement sums to the bar, to the cent (a generated-vector test, as in <code>port-against-generated-vectors</code>).</td></tr>
+<tr><td>Card rule</td><td>The fixture's Mastercard bill counts as out; after importing a card statement for that period, it is moved and the purchases count. The month changes by the difference only.</td></tr>
+<tr><td>Savings moved</td><td>“Umbuchung auf Sparkonto … Lena Huber” is moved, out of every sum (walk B2).</td></tr>
+<tr><td>Loans pass through</td><td>Karan's case (D-founder-35): €1,300 borrowed from his sister end of November, €1,300 paid back 2 Dec. Linked to the debt, both rows are Moved: November's money in and December's money out each drop by €1,300, and the hero shows them as “Loans”, apart from own-account moves. A €1,500 payback on that debt leaves €200 as money out.</td></tr>
+<tr><td>Deposit</td><td>A rent deposit out and back, each linked one by one to a “They owe me” debt, is Moved both ways; that month's rent to the same landlord stays a Bill.</td></tr>
+<tr><td>No “Don't count”</td><td>No menu anywhere offers it; every row reads In, Out or Moved (with reason), or “same payment as…”.</td></tr>
+<tr><td>No-rate currency</td><td>The seed's XAF row is in no line and appears as a note (walk B3).</td></tr>
+<tr><td>States</td><td>Screenshots of each flow above in: empty, first month, no salary yet, card user, de-AT, largest text.</td></tr>
+</tbody></table></div>
+
+<h2>10 · Open (not decided here)</h2>
+<ul>
+<li><strong>Security:</strong> the old-to-new category key mapping for <code>merchant-dict</code> (§1.2).</li>
+<li><strong>Copywriter:</strong> AT vs DE category labels (§1.2).</li>
+<li><strong>Recap (Flow 06):</strong> opens on the month statement. The story wording is not re-written here; it uses the same three lines.</li>
+</ul>
+<h3>Decided 2026-12-15 (Karan), written in above</h3>
+<ul>
+<li><strong>D-founder-26:</strong> no “Don't count”; duplicates read “same payment as…” (§1.1, §4).</li>
+<li><strong>D-founder-28:</strong> the other screens compare what happened with what happened (§8b).</li>
+<li><strong>D-founder-29:</strong> Refund and Paid back are one choice, Money back (§1.1, §4).</li>
+<li><strong>D-founder-31/32:</strong> the first cycle starts on the last pay day; pay day 1–31 or last day; a savings goal above income warns (§3).</li>
+<li><strong>D-founder-35/36:</strong> loans and deposits are not counted, linked one payment at a time; the hero is Net this month, with Where you stand beside it (§1.1, §5). D-founder-34's carry-over is withdrawn.</li>
+<li><strong>Labels:</strong> one name per idea, from <code>docs/plans/PLAN_labels_glossary.md</code> (settled 2026-12-15, built a13a5c1). Where this doc says “Moved” it means the kind; the screen says Own transfer, Loan or Rental deposit.</li>
+</ul>
+<h3>Still open after 2026-12-15</h3>
+<ul>
+<li><strong>Recap tree line:</strong> the build (a13a5c1, <code>Recap.swift:186</code>) already reads “€X in own transfers.” · „€X an eigenen Überweisungen.“ That line replaces “€X moved to your own accounts.” below. Karan may still pick the longer “…to your other accounts.”; no change otherwise.</li>
+<li><strong>“Not a loan” has two outcomes</strong> in the build: back to counted, or Own transfer (toasts “…now counted.” / “…now an own transfer.”). Keep both; the counted one should be the first offered, since D-founder-26 says a payment shows what it is.</li>
+</ul>
+<h3>Decided 2026-12-14 (Karan)</h3>
+<ul>
+<li><strong>Setup data line:</strong> Legal's EN/DE line is approved (“Use it”) and placed in §3 step 4, with the conditions and the link there. Source: <code>company/reports/legal/2026-12-14-setup-data-line-and-age-rating-drafts.md</code>.</li>
+<li><strong>Recap savings tree:</strong> the Recap tree grows with money <em>moved</em> out to the user's own accounts in the month, net of money moved back; card bills are never part of it. The line reads “€X moved to your own accounts.” · „€X auf deine eigenen Konten verschoben.“ It does not say “saved”, because the app cannot tell a savings account from any other own account. Moved money is still in no sum (§1). The Savings-tab tree is unchanged: it follows savings against the goal.</li>
+</ul>
+<p class="meta">Design · 2026-12-15 · D-founder-26 to 36 and the labels glossary written in, checked against build a13a5c1 (strings, not a walk). Design · 2026-12-14 · docs only, no code. Founder is building this overnight in the main checkout (<code>company/reports/founder/2026-12-14-overnight-build/PROGRESS.md</code>); where the build and this doc differ, flag it to Design rather than choosing silently.</p>
+</div>
+<footer>product/journeys/stay-in-control-this-cycle/flows/15-money-model.html &middot; /journey skill</footer>
+</body></html>
