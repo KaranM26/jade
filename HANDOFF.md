@@ -2,6 +2,8 @@
 
 _Last updated: 2026-12-15._
 
+> **▶ 2026-12-15 20:12: BUILD 6 UPLOADED TO TESTFLIGHT** (0.1 (6), commit e1793e4): D-founder-36, the label rework, CSV export, the own-transfer toast in German, demo user "Alex (Demo)". Apple processing then the pilot tester can install. Not installed on Karan's iPhone from Xcode (TestFlight will update it).
+
 > **▶ 2026-12-15 (late): PERSONAL DETAILS REMOVED, GIT HISTORY REWRITTEN, FORCE-PUSHED.** Karan asked for nothing personal in
 > the repo. Fixtures use made-up names (holder "Joren Ostrow"; not "Ravel": the own-name filter matches inside "travel");
 > demo user is "Alex (Demo)"; notes say "a family member" / "an early tester"; no balances, device id or home paths.
@@ -25,7 +27,7 @@ _Last updated: 2026-12-15._
 > - **Not done / open:**
 >   - `ask-finly`'s server prompt still says "moved"/"debts" (needs a redeploy if changed).
 >   - The "Free to spend" name is unchanged. `LinkSenderSheet` is unreachable dead code.
->   - Build 6 for the pilot tester is not uploaded.
+>   - Build 6 uploaded 2026-12-15 20:12.
 >   - Karan's own store still needs its loan and deposit rows linked in the app.
 >   - The books-roundtrip journey is on branch `claude/recursing-kowalevski-72f661` (a09c226), awaiting decisions D1–D7.
 > - **Next:** Karan fixes his data in Find & edit → bump build to 6 → TestFlight.
