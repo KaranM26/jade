@@ -1,0 +1,33 @@
+# Type-checks every Supabase edge function on each push and pull request.
+# Runs on Ubuntu (free minutes). Swift tests need macOS, so they stay local
+# (the Claude Code stop hook runs them).
+name: Edge functions
+
+on:
+  push:
+    paths: ["supabase/functions/**", ".github/workflows/deno-check.yml"]
+  pull_request:
+    paths: ["supabase/functions/**", ".github/workflows/deno-check.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  deno-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: deno check
+        working-directory: supabase/functions
+        run: |
+          fail=0
+          for f in */index.ts; do
+            echo "::group::$f"
+            deno check --node-modules-dir=none "$f" || { echo "::error file=supabase/functions/$f::deno check failed"; fail=1; }
+            echo "::endgroup::"
+          done
+          exit $fail

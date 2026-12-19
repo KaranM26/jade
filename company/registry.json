@@ -4,15 +4,32 @@
   "base_branch": "co/base",
   "boot_checkpoint": "co/pre-20261102-2207-boot",
   "sessions": {
-    "founder": "local_83f98f1b-eef6-4e3f-bb91-d0e8725c63c2",
-    "engineering": "local_f74dfdbf-d4a0-4af2-98ed-e2fd99d34758",
-    "radar": "local_2459e110-de94-4e29-8c71-1722fd48ff33",
-    "design": "local_fd332e8c-8b85-4269-951d-797a81e4409f",
-    "research": "local_9e167f57-76a3-4f62-b3e7-481543b079c0",
-    "finance": "local_f8d2d8ce-7475-4367-a236-e4f0f69add99",
-    "legal": "local_70ee075d-d0b0-4754-aee4-d38b21893f42",
-    "security": "local_21023fc8-b8a5-42bd-9215-290239015f27",
-    "gtm": "local_f03c343d-42f9-4090-8444-988f4cc21422",
-    "board": "local_ccb7f466-21ab-4e37-bde4-01a09e7b2b81"
+    "founder": "local_fa26880a-f97b-4307-a109-9b783357f5dd",
+    "engineering": "local_db5afc68-72a3-452d-bb5c-5a6aff46b397",
+    "radar": "local_89bcce39-1668-4aa8-a22e-a3b7928e47d6",
+    "design": "local_115c3733-5ea7-4a6a-bab6-12f13970ced0",
+    "research": "local_51bf2e46-f0c5-4cdb-9de3-e3482513d265",
+    "finance": "local_a0b52cbb-212d-4a4e-a38e-100d6f8005f0",
+    "legal": "local_92e62386-d200-437f-b921-f978f5cf5d79",
+    "security": "local_44d64615-287f-4bcc-8bbb-4147afb90326",
+    "gtm": "local_cc61e81a-9514-4833-aa24-ad309cab9979",
+    "board": "local_f389affe-2f85-4f93-9290-0840653c295d"
+  },
+  "moved": {
+    "date": "2026-12-19",
+    "from": "/Users/karanmody/Documents/Finance/finly-cloud",
+    "to": "/Users/karanmody/Developer/jade",
+    "old_sessions": {
+      "founder": "local_83f98f1b-eef6-4e3f-bb91-d0e8725c63c2",
+      "engineering": "local_f74dfdbf-d4a0-4af2-98ed-e2fd99d34758",
+      "radar": "local_2459e110-de94-4e29-8c71-1722fd48ff33",
+      "design": "local_fd332e8c-8b85-4269-951d-797a81e4409f",
+      "research": "local_9e167f57-76a3-4f62-b3e7-481543b079c0",
+      "finance": "local_f8d2d8ce-7475-4367-a236-e4f0f69add99",
+      "legal": "local_70ee075d-d0b0-4754-aee4-d38b21893f42",
+      "security": "local_21023fc8-b8a5-42bd-9215-290239015f27",
+      "gtm": "local_f03c343d-42f9-4090-8444-988f4cc21422",
+      "board": "local_ccb7f466-21ab-4e37-bde4-01a09e7b2b81"
+    }
   }
 }

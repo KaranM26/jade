@@ -1,6 +1,12 @@
 # Jade — project handoff / current state
 
-_Last updated: 2026-12-15._
+_Last updated: 2026-12-19._
+
+> **▶ 2026-12-18/19: REPO MOVED OUT OF iCLOUD to `~/Developer/jade`; JADE CO. RESTARTED THERE. NOT COMMITTED.**
+> - **Move:** same .git, branches and uncommitted work; the iCloud folder `~/Documents/Finance/finly-cloud` is an untouched old copy (delete it only on Karan's word). Its `.claude/worktrees/` were not carried; their branches were, and nothing was left outside them.
+> - **Jade Co.:** all 10 sessions restarted in the new folder (Engineering/Design/Security in new worktrees cut from their old branches; Security from `co-security-router`); `company/registry.json` has the new ids (old ones under `moved`); the 12 scheduled prompts use the new path (each task's own folder setting still says the old one: harmless, Karan can Edit it). Old department sessions still sit in the sidebar.
+> - **Also:** `REVIEW.md` → `docs/OUTSIDE_REVIEW.md`; `.github/workflows/deno-check.yml` (deno check on all 16 functions; type-only fixes in `market`/`quotes`, no redeploy); CLAUDE.md trimmed, web rules in `web/CLAUDE.md`; Stop hook `.claude/hooks/on-stop.sh` runs the Swift tests.
+> - **Open:** 4 `CategoriseCorpusTests` fail when run in the repo (they need `scratchpad/categorise/`, which the Stop hook copy lacks, so they used to skip). `fiveThousandLinesAreFast` flakes under load (passes alone in 0.9 s). Next: commit on Karan's word; limit the Stop hook to sessions that touch Swift.
 
 > **▶ 2026-12-15 20:12: BUILD 6 UPLOADED TO TESTFLIGHT** (0.1 (6), commit e1793e4): D-founder-36, the label rework, CSV export, the own-transfer toast in German, demo user "Alex (Demo)". Apple processing then the pilot tester can install. Not installed on Karan's iPhone from Xcode (TestFlight will update it).
 
@@ -12,7 +18,7 @@ _Last updated: 2026-12-15._
 > push it** (rebase its own commits onto the new `main` instead). Left on GitHub: `refs/pull/1/head` (merged PR, read-only)
 > still points at old commits; only GitHub Support can purge it. Kept on purpose: the controller name and email in
 > the privacy policy and terms, `com.karan.finly://`, first name "Karan" as decision-maker. **Rule: tests never use
-> real names or real figures from Karan's data.** `REVIEW.md` is the guide for outside reviewers.
+> real names or real figures from Karan's data.** `docs/OUTSIDE_REVIEW.md` is the guide for outside reviewers.
 
 > **▶ 2026-12-15 night: D-founder-36 + LABELS, COMMITTED, ON KARAN'S PHONE.**
 > - **Why:** A founder test store showed a large negative hero that was a cumulative result, not money. A real export reconciled to the cent (personal data in git-ignored `archive/reconciliation-2026-12-15/`, never commit it).

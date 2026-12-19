@@ -40,7 +40,7 @@ investing. **Country of incorporation is undecided** — never assume one; flag 
 
 ## How the company works
 
-- **One shared `company/` folder:** `~/Documents/Finance/finly-cloud/company/` (the main checkout). **Read** everything
+- **One shared `company/` folder:** `~/Developer/jade/company/` (the main checkout). **Read** everything
   there by that absolute path. Departments in the main checkout write there directly.
   **Worktree departments (engineering, design, security) cannot write outside their
   worktree:** they write their state to `~/Library/Application Support/Claude/side-session-notes/local_83f98f1b-eef6-4e3f-bb91-d0e8725c63c2/<dept>-state.md` and reports under

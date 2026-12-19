@@ -457,7 +457,7 @@ Deno.serve(async (req) => {
     }
     const op = body.op === "fundamentals" ? "fundamentals" : body.op === "news" ? "news" : "history";
     const symbols: string[] = Array.isArray(body.symbols)
-      ? [...new Set(body.symbols.map((s: unknown) => String(s).trim().toUpperCase()).filter(Boolean))].slice(0, 25)
+      ? [...new Set<string>(body.symbols.map((s: unknown) => String(s).trim().toUpperCase()).filter(Boolean))].slice(0, 25)
       : [];
     const wrap = (v: Record<string, unknown>) => op === "history" ? { series: v } : op === "news" ? { news: v } : { fundamentals: v };
     if (!symbols.length) return json(wrap({}));
