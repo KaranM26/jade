@@ -63,6 +63,10 @@ dispatch count is the proxy.
 - Supabase plan (€25 assumed); Max model (web-search volume); entity country; the lifetime fork.
 - Budget caps: unchanged (Founder now logs the weekly %). Readings so far: 39% → 59% (week 1), 8% (11-12), 22% at Fri 11-13 (end of week 2), 30% at 11-19, 34% at Fri 11-20 (end of week 3), 31% at 11-26. The company is far under 75%.
 
+## Skipped cycles
+
+- 2026-12-17 weekly: SKIPPED under the skip rule (weekly limit 93% used, resets Fri 12-18 21:00). Nothing worked on.
+
 ## Next step
 
-Burn and runway are still blocked on Karan's three bill figures (asked 11-26). Next: re-cost the AI lines from the friends-trial usage and D-finance-6. Re-run §2 of the December pack when SBP or D-security-9 lands. January pack due 1 Jan.
+Burn and runway are still blocked on Karan's three bill figures (asked 11-26). Next: re-cost the AI lines from the friends-trial usage and D-finance-6. Re-run §2 of the December pack when SBP or D-security-9 lands. NEW, to cost next cycle: the friends pilot (D-founder-15/17). Karan pays the AI for friends comped to Max (Sonnet, research, discover) and uses PRODUCTION Enable Banking. Does that start the €500/mo minimum? January pack due 1 Jan.

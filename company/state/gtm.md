@@ -67,3 +67,6 @@ Next: after Karan's FFG answer; January re-check of INVEST successor and FFG 202
 
 2026-12-13 Finance relay: break-even 450 without SBP (367 with), no runway figure until Karan's bills. Pipeline + launch plan corrected; cohort kit still says 300/353 (kept untouched per Founder).
 2026-12-13: cohort kit break-even line corrected (367/450), per Founder.
+
+## Weekly run 2026-12-18 (Fri): SKIPPED
+Weekly usage 97% (>=75%: every department skips, state/finance.md). Also GTM is paused this week by Founder objective 5 (Karan's pilot first; D-board-4). No staff dispatched. Open items unchanged: entity decided no company for now (D-founder-14), FFG/INVEST closed for 2026, Android listings parked (D-founder-27), cohort kit waits on the pilot report. Next: re-run after the pilot reports and Founder un-pauses GTM.

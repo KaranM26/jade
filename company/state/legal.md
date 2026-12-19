@@ -1,6 +1,6 @@
 # legal — state
 
-_Last cycle 2026-11-26 (weekly); last review 2026-12-14. Everything here is **issue-spotting and drafts, not legal advice**.
+_Last cycle 2026-11-26 (weekly); 2026-12-17 weekly SKIPPED (weekly usage 95%, Finance rule ≥75%). Everything here is **issue-spotting and drafts, not legal advice**.
 No company for now: Karan is controller as an individual developer (D-founder-14); entity deferred. Launch scope = Free + Plus (D-gtm-1)._
 
 ## Mandate
@@ -13,6 +13,7 @@ code, partner-terms register, review public claims + investing features, LAWYER 
 - 11-19: EN privacy policy (revised 11-26), EN tester notice, EN Plus terms.
 - **11-26:** DE-AT + DE-DE privacy policy, DE tester notice, DE-AT + DE-DE terms;
   `2026-11-26-lawyer-package-cover.md` — cover memo for Karan to send (NOT sent).
+- 12-17: policy §5.8 (EN/DE-AT/DE-DE) lists shared categories per D-security-15; pilot notice bank line rewritten for D-founder-17 (production bank, real data). E10 sharing-off-by-default: Legal agrees.
 - 12-14: drafts for Karan: Flow 15 setup data line (EN/DE) + age-rating answers (likely 4+; 18+ via override only, D-founder-6) → `2026-12-14-setup-data-line-and-age-rating-drafts.md`.
 - 12-14: friends pilot full app (APPROVE IF: notice `2026-12-14-friends-pilot-notice-en.md`, deletion by hand incl. all tables, sandbox banks only, not-advice line).
 - 12-14: D-legal-5 iOS copy as claims (gate meets 5.1.2(i); 4 APPROVE IF fixes; BLOCK for Plus until D-legal-6).
@@ -38,6 +39,12 @@ Max release (later): L3 advice line (Discover held, D-legal-3), L10 market-data 
   delete-account flow (D-legal-4 / D-security-13).
 - Publish-blockers in every draft: the items above + D-legal-5. No draft is publishable yet.
 
+## Risk Karan accepted
+D-founder-17: friends' REAL bank data via the production Enable Banking app with no contract (L2). Legal's
+sandbox condition overridden; the pilot notice now says so.
+
 ## Next step
+Next Thu (budget permitting): DPIA draft (L4); trader declaration + Impressum for an INDIVIDUAL developer (L7:
+home address/phone become public on the EU App Store if he declares trader status — flag before he does).
 When Karan sends the package and a lawyer answers: fold answers into the drafts. Meanwhile (next
 Thu): DPIA draft (L4) from the RoPA, and the DSA trader-declaration / Impressum text (L7) with placeholders.

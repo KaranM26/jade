@@ -18,3 +18,6 @@ After Founder's answer: test the Savings card with the early tester (5 tasks in 
 ## 2026-12-13 — launch readiness (D-founder-21)
 Done: `reports/research/2026-12-13-launch-readiness-jobs.md` (J0-J14) and `-task-script.md`; jobs sent to Design. Open: cross-review Design's ranked gap list (`reports/design/2026-12-13-launch-readiness-walk.md`) when it lands. Risk flagged: friends on sandbox banks, so only a statement file gives real-data results. Weekly % 21 at start.
 Cross-review of Design walk done 12-13: APPROVE IF (`reports/research/2026-12-13-launch-readiness-review-of-design.md`). J0 condition narrowed to "can say no to bank and AI". Bank rail still unwalked.
+
+## 2026-12-16 — weekly cycle SKIPPED (weekly % at 91, skip rule >=75; resets Fri 12-18 ~21:00)
+Deferred: early-December competitor refresh. Nothing else run.

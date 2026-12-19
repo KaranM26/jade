@@ -18,7 +18,10 @@ on your phone. I cannot see them.
   turn each one off in Settings → AI and your data. Turning it off does not take back what was already sent.
 - **Web search and Alpha Vantage (market data, US):** on your plan, a question about stocks or markets may also
   start a web search and a lookup there.
-- **Enable Banking (bank connections):** in this pilot, **test banks with sample data only**. Do not connect your real bank.
+- **Enable Banking (bank connections, Finland):** if you connect your real bank (I set this up with you), your bank
+  sends your accounts, balances and transactions through Enable Banking and my server to your phone. My server keeps
+  only an ID for the connection and your account IDs, not your transactions. You can disconnect any time.
+  [D-founder-17: production app, no Enable Banking contract yet: Legal's L2 risk, Karan's decision.]
 - **Market-data services:** the stock symbols and search words you type, to fetch prices [Eng: providers per
   `market` function: Twelve Data / Alpaca / Alpha Vantage — to confirm].
 - **Exchange rates (Frankfurter / ECB data):** a request with no data of yours in it. The service sees your phone's IP address.

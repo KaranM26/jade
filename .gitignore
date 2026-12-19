@@ -60,3 +60,4 @@ supabase/functions/ask-finly/evals/results/
 
 # per-user Xcode state (folder names carry the Mac username)
 xcuserdata/
+deno.lock
