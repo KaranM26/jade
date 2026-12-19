@@ -1,6 +1,13 @@
 # Jade — project handoff / current state
 
-_Last updated: 2026-12-19._
+_Last updated: 2026-12-19 (afternoon)._
+
+> **▶ 2026-12-19: OLD BRANCHES LANDED, `main` = `android-cloud-features` (deba964), BOTH PUSHED.** Karan: "all our work to go through git, committed and pushed"; "Land it all".
+> - Copied onto the new history: Security's Nov work (ask-finly `routeFor` router, Haiku-first D-security-7, input caps D-10/D-11, eval cases, a DRAFT cascade-FK migration not run), Android money model (D-founder-24/26), journey books-roundtrip (personal details scrubbed with the rewrite rules), parity generator. **Not deployed:** `ask-finly` and `categorize` change only when Karan redeploys them.
+> - Engineering redoes the a11y and Android 48 dp commits on the current screens (local tags `old/a11y-ios-android`, `old/android-48dp`: pre-rewrite, never push). The `freq_days` fix was already in main.
+> - Deleted: 14 old-history branches, 200 old checkpoint tags, `co/base` (boot recreates it). Department branches `claude/co-{design-dd1cf7,engineering-6b5b42,security-f72b20}` reset to main and pushed.
+> - Checks: Deno check 16/16; eval unit tests 6/6; Swift 666 tests, the only failures are the known 4 corpus tests and the load-sensitive timing test (passes alone). Android not compiled (on hold).
+> - Waiting: Karan moves the 12 scheduled tasks' folder to ~/Developer/jade (Edit on each task), then the iCloud folder goes to the Trash.
 
 > **▶ 2026-12-18/19: REPO MOVED OUT OF iCLOUD to `~/Developer/jade`; JADE CO. RESTARTED THERE. NOT COMMITTED.**
 > - **Move:** same .git, branches and uncommitted work; the iCloud folder `~/Documents/Finance/finly-cloud` is an untouched old copy (delete it only on Karan's word). Its `.claude/worktrees/` were not carried; their branches were, and nothing was left outside them.
