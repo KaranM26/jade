@@ -30,7 +30,9 @@ Read the top section of `HANDOFF.md` first: current state, deploys, known issues
 - **Edge functions**: after a change, say which need `supabase functions deploy <name>`. Deploy, set
   secrets or run SQL only when Karan asks for that change. SQL goes in a new
   `db/migrations/migration_YYYY-MM-DD_*.sql`. `.env`: edit config values, never print or change secrets.
-- **Commits**: only when Karan says so.
+- **Git (Karan, 2026-12-19: "all our work to go through git, committed and pushed")**: commit each finished piece and push
+  it; nothing is left uncommitted at the end of a session. Never push a branch that predates the 2026-12-15 history
+  rewrite (check: `git merge-base --is-ancestor 12cdff5 <branch>` must succeed). Merging into `main` is on Karan's word.
 
 ## Before building a feature
 
