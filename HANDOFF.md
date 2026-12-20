@@ -1,6 +1,14 @@
 # Jade — project handoff / current state
 
-_Last updated: 2026-12-19 (afternoon)._
+_Last updated: 2026-12-20._
+
+> **▶ 2026-12-20: CLEANUP DONE. `main` = `android-cloud-features` (20db0b9), pushed.**
+> - Old iCloud folder `finly-cloud` checked file by file, git refs, stash and uncommitted edits against this repo: nothing missing. Permanently deleted (`rm -rf`; Finder could not trash it, the dataless files would have had to download 6.2 GB first).
+> - `main` fast-forwarded to 20db0b9 and pushed; `checkpoint-2026-07-23` deleted locally and on GitHub (all its commits are in `main`).
+> - `.claude/settings.local.json`: 5 stale finly-cloud permission rules removed; backup at `.claude/settings.local.json.bak-2026-12-19` (git-ignored).
+> - **Decided:** keep the branch layout. Work lands on `android-cloud-features`, `main` moves on Karan's word; the department branches `claude/co-*` stay for Jade Co. cycles.
+> - Swift: 666 tests; the timing test `fiveThousandLinesAreFast` failed under full-suite load (1998 ms > 1500) and passes alone (838 ms). Known, no code changed.
+> - **Next:** Engineering redoes the a11y and Android 48 dp commits on the current screens (from the local `old/*` tags; never push those tags).
 
 > **▶ 2026-12-19: OLD BRANCHES LANDED, `main` = `android-cloud-features` (deba964), BOTH PUSHED.** Karan: "all our work to go through git, committed and pushed"; "Land it all".
 > - Copied onto the new history: Security's Nov work (ask-finly `routeFor` router, Haiku-first D-security-7, input caps D-10/D-11, eval cases, a DRAFT cascade-FK migration not run), Android money model (D-founder-24/26), journey books-roundtrip (personal details scrubbed with the rewrite rules), parity generator. **Not deployed:** `ask-finly` and `categorize` change only when Karan redeploys them.
