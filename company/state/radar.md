@@ -1,5 +1,7 @@
 # radar — state
 
+Re-onboarded 2026-12-20 (fresh session after the repo move to ~/Developer/jade; read charter, org, departments, finance budget; no sweep run, none due). Nothing in this file changed except this line and Next step.
+
 Onboarded 2026-11-02 (Tech Lead, Sonnet). **Last sweep: 2026-12-14** (report `reports/radar/2026-12-14-sweep.md`; log `reports/radar/radar.md`). 11-30 to 12-10 sweeps did not run (Karan paused the runs for two weeks, not a fault; closed in `company/decisions.md` 12-14. D-radar-1 also closed: Karan handles Enable Banking; draft stays in the 12-14 report). 12-17 sweep SKIPPED: weekly usage 92% (>=75% skip rule, state/finance.md). Next: Mon 2026-12-21 (weekly limit resets 12-18 21:00 UTC); that sweep covers everything since 12-14.
 
 ## Cadence (D-finance-1, approved by Karan, relayed by Founder 2026-11-02)
@@ -31,6 +33,6 @@ Also: Google/Apple privacy-manifest and required-reason API rules; Apple/Google 
 - Unreached: EUR-Lex text, Alpaca agreement, PSD3 plenary/Council after 29 Apr, Google Play news.
 
 ## Next step
-Thu 2026-12-17: ONE narrow scout brief (<=12 calls): PSD3/PSR plenary 14 Dec outcome, Apple news 4-17 Dec, anything further on Enable Banking's personal-use change, Anthropic/Supabase/Play since 12-14. For others: Enable Banking question awaits Karan; merged Android manifest check (Engineering); age-rating answers by 12 Jan 2027 (Karan).
+Mon 2026-12-21 07:30: check weekly usage first (skip at >=75%, state/finance.md); if clear, ONE scout brief (<=12 calls) covering everything since 12-14: PSD3/PSR plenary 14 Dec outcome, Apple news 4-21 Dec, Enable Banking personal-use change, Anthropic/Supabase/Play. Assessor only on a hit. Waiting on Karan: Enable Banking question; age-rating answers by 12 Jan 2027. Engineering: merged Android manifest check.
 
 Tokens: 1 scout dispatch per sweep (~72K on 12-14).

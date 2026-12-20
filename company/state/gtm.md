@@ -1,5 +1,16 @@
 # gtm — state (onboarded 2026-11-02)
 
+## RE-ENTRY 2026-12-20 (fresh start in ~/Developer/jade; onboarding re-run, no staff dispatched)
+**One sentence:** GTM is paused (D-board-4 / Founder obj. 5) and has no live funding route (D-founder-14: no company, independent developer); the next GTM work is a refresh of the Vienna cohort kit after the pilot reports, plus store text once Legal's policy is fixed.
+- **Read:** charter, departments § gtm, founder.md, decisions.md tail, HANDOFF top (2026-12-20), my 8 reports. No usage check made (no dispatch this run).
+- **Closed by Karan:** entity (none for now), FFG and INVEST for 2026 (no), Android on hold (D-founder-27: Play listings parked), friends pilot on TestFlight (D-founder-11/12/15, build 6 up 2026-12-15), paid Apple account bought (activation was pending 12-13: unconfirmed by me).
+- **Still open for GTM (Karan's):** prices + lifetime fork, de-AT localisation done (D-gtm-2), cohort thresholds D-gtm-4, "one or two months" check D-gtm-5. Apple age rating is answered (D-founder-6, decisions.md l.94: 4+ store, 18+ terms; Karan submits by 2027-01-12).
+- **Stale in my reports:** listings v2 and the cohort kit predate the money model (D-founder-24/36), the carry-over hero swap and the sign-in gate; their lead line and screenshots shot list need a re-check against the current app before any reuse. Funding pipeline rows 8-19 never verified; all funding rows moot until a company exists.
+- **Waiting on:** Founder to un-pause GTM; pilot report; Legal policy fix (L4); Engineering for the tier-check (entitlements) state.
+- **Next step:** on un-pause, one cycle: (1) refresh listings v2 + claims register against current app, (2) cohort kit update from pilot findings, (3) January: re-check INVEST successor and FFG 2027 only if Karan reopens a company.
+
+---
+
 **Mandate:** get Jade to market (AT first, then DE; SI and DK tests) and get it funded. No tracking, no claim Legal has not approved. Nothing is sent by the company; drafts go to Founder. Staff: `co-copywriter`, `co-launch-planner`, `co-investor-relations`.
 
 ## What I read (sources)

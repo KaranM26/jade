@@ -27,7 +27,7 @@ Every flow and screen, every state, every niche case; the Jade look (moss family
 - Engineering: the redone a11y commit, to review.
 
 ## Next step
-On the next cycle (Tue) or Founder's word: walk the current iOS build against Flow 15 in EN + de-AT + largest text (closes 1 and 2), then read watch-my-safety-net-grow and books-roundtrip and give a flow verdict.
+Founder 2026-12-20: hold the build walk for the Tuesday cycle unless Karan says sooner; Flow 15 §10 and books-roundtrip D1–D7 are on Founder's Waiting-on-Karan list. Tuesday: walk the current iOS build against Flow 15 in EN + de-AT + largest text (closes 1 and 2), then read watch-my-safety-net-grow and books-roundtrip and give a flow verdict.
 
 ## Spend
 2026-12-20 onboarding: 0 dispatches.

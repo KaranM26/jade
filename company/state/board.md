@@ -20,5 +20,12 @@ strongest version) → Founder. Budget: 3 dispatches, 300K lead context.
 - Entity decided and in decisions.md? Enable Banking still unsigned?
 - Finance re-run at 26%; open decisions ≤ 8; beachhead written; wrong numbers fixed by their owners.
 
+## Re-entry 2026-12-20 (repo now ~/Developer/jade; notes folder local_e68f9558…)
+Conditions already moved by Karan's decisions (decisions.md), to score at meeting 2:
+- Entity: **moot for now** — D-founder-14 (12-14): no company until the app shows it can earn. FFG/INVEST dropped.
+- Enable Banking: D-founder-17 puts pilot banks on the **production** EB app (Karan connects each friend by hand). D-board-3 was about *signing the paid contract*; check whether production use implies a signed/paid plan and who pays the €500/month floor.
+- Friends trial: D-founder-15 widened it to the full app (sign-in, Max comp, AI paid by Karan) — wider than D-board-1's gates assumed. Check which of the 5 gates were met.
+- Open decisions: Founder pruned the table 2026-12-20 to **13 open** (board target ≤ 8; still 5 over). Both flags above are recorded under that table in founder.md.
+
 ## Next step
 **Meeting 2: 2027-01-01 14:00** (dispatcher `0 14 1 * *`; New Year's Day, so it may land on the next app launch). Read the finance pack first, if there is one. Start the brief with the condition checklist above, ticked against evidence.

@@ -14,8 +14,8 @@ for dept in engineering design security; do
   if [ -d "$notes/$dept-reports" ]; then
     mkdir -p "$main/company/reports/$dept"; rsync -a "$notes/$dept-reports/" "$main/company/reports/$dept/" && echo "$dept: reports synced from notes"
   fi
-  # by folder, not `git worktree list` (it can hang on iCloud); newest wins
-  wt=$(ls -dt "$main"/.claude/worktrees/co-"$dept"-* 2>/dev/null | head -1)
+  # by BRANCH (claude/co-<dept>-*), not folder name: folder names can be crossed (seen 2026-12-20)
+  wt=$(git -C "$main" worktree list --porcelain | awk -v d="refs/heads/claude/co-$dept-" '/^worktree /{w=substr($0,10)} /^branch /{if (index($2,d)==1) print w}' | tail -1)
   [ -z "$wt" ] && { echo "$dept: no worktree"; continue; }
   src="$wt/company/state/$dept.md"
   # fallback route (worktree copy): only if it is newer than main's, never a stale stub

@@ -21,3 +21,8 @@ Cross-review of Design walk done 12-13: APPROVE IF (`reports/research/2026-12-13
 
 ## 2026-12-16 — weekly cycle SKIPPED (weekly % at 91, skip rule >=75; resets Fri 12-18 ~21:00)
 Deferred: early-December competitor refresh. Nothing else run.
+
+## 2026-12-20 — re-entry after repo move (onboarding re-run)
+Read: charter, departments §research, decisions.md, founder.md objectives. Research is PAUSED beyond the pilot script this week (founder 12-14 objectives; feature freeze D-founder-21). Nothing run, no staff dispatched.
+Open (unchanged): D-research-2 unanswered; early-Dec competitor refresh not done (Sonnet/Haiku sweep; `product/research/competitors-2026-10.md` still carries wrong George/Outbank/Wallet/Lunch Money figures); Savings-card test with the early tester; Android screens unread; bank rail unwalked. Pilot task script ready: `reports/research/2026-12-13-launch-readiness-task-script.md`.
+Next step: on Founder's word, (1) run the pilot task script on real statement-file data once Karan picks D-founder-22 batches, or (2) the competitor refresh. Check weekly % first (skip rule >=75).
