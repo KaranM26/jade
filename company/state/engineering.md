@@ -18,5 +18,9 @@ What gets built and how: architecture, scope, iOS/Android parity, code quality, 
 4. Still open from before (waiting on Karan): D-engineering-2 (parse cap 30→5), -3 tier blocker (tier hard-coded "max"), -6..-10. Launch checklist in company/state/engineering.md unchanged.
 5. Not deployed: ask-finly, categorize, merchant-dict changes (Karan redeploys).
 
+## Decided 2026-12-20 (decisions.md, commit 518a9eb)
+- D-engineering-12 (line 131): iOS a11y redo now; Android half + 48 dp → ANDROID_PENDING.md. Settles open thread 1.
+- D-security-16 (line 132): delete-account also revokes the Enable Banking session (EB endpoint checked against EB docs first; a failed revoke never blocks deletion) and the Sign in with Apple token. For Flow 13 screens: deletion must work even when a revoke fails. Deploy on Karan's word.
+
 ## Next step
 Rebase nothing (branch is current). Cycle 1: iOS a11y redo from be5908d → verifier (swift test + contact sheet at accessibility sizes) → commit + push branch; add ANDROID_PENDING line. Then D-engineering-11.
