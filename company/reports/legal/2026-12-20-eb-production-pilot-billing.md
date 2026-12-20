@@ -2,7 +2,7 @@
 
 _Legal · 2026-12-20 · review for Finance (state/finance.md, "Friends pilot cost"). This is issue-spotting, not legal advice._
 
-**Verdict: APPROVE IF.** The pilot can run on Enable Banking's production app without a bill and without committing us to their prices, on the conditions below. The real exposure is that the pilot may break their **rules of use**. It is not a cost exposure.
+**Verdict: APPROVE IF.** We found no evidence that the pilot on Enable Banking's production app is charged (their pages do not say restricted mode is free; see Not verified), and it does not commit us to their prices, on the conditions below. The main exposure we can see is their **rules of use**, not cost.
 
 ## What their public pages say (read 2026-12-20)
 

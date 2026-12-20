@@ -28,7 +28,7 @@ DSA trader declaration · L8 US transfers · L9 EAA scope · L11 trademark "Jade
 L12 export control (BIS self-classification report?; France/ANSSI before store launch).
 Max release (later): L3 advice line (Discover held, D-legal-3), L10 market-data licences (D-legal-2).
 
-- 12-20: Finance review, EB production pilot billing → APPROVE IF (no bill/commitment found; restricted mode; rules-of-use edge = L2; Finance confirmed quote PDF has no activation-billing clause; EB Terms "Restriction of Use" still unread → add to L2) → `2026-12-20-eb-production-pilot-billing.md`. Closed with Finance.
+- 12-20: Finance review, EB production pilot billing → APPROVE IF (no evidence of a charge, free not stated; no commitment; restricted mode; rules-of-use edge = L2; Finance confirmed quote PDF has no activation-billing clause; EB Terms "Restriction of Use" still unread → add to L2) → `2026-12-20-eb-production-pilot-billing.md`. Closed with Finance.
 
 ## Gap found at re-onboarding (2026-12-20)
 - **D-founder-20 (voice, on-device SpeechAnalyzer) has no privacy wording yet**: the decision says it goes to Legal as a draft; no EN/DE-AT/DE-DE policy line exists. Draft next cycle (one line per policy: audio stays on the phone, transcript shown before sending, the transcript then follows the Ask Jade path).

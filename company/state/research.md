@@ -26,3 +26,7 @@ Deferred: early-December competitor refresh. Nothing else run.
 Read: charter, departments §research, decisions.md, founder.md objectives. Research is PAUSED beyond the pilot script this week (founder 12-14 objectives; feature freeze D-founder-21). Nothing run, no staff dispatched.
 Open (unchanged): D-research-2 unanswered; early-Dec competitor refresh not done (Sonnet/Haiku sweep; `product/research/competitors-2026-10.md` still carries wrong George/Outbank/Wallet/Lunch Money figures); Savings-card test with the early tester; Android screens unread; bank rail unwalked. Pilot task script ready: `reports/research/2026-12-13-launch-readiness-task-script.md`.
 Next step: on Founder's word, (1) run the pilot task script on real statement-file data once Karan picks D-founder-22 batches, or (2) the competitor refresh. Check weekly % first (skip rule >=75).
+
+## 2026-12-20 (later) — Founder correction
+D-founder-22 is ANSWERED by D-founder-33 (decisions.md l.119, 12-14): Batch 1 + B5/B6 before the friend test; B8 keep gate, fix copy; E10 off by default, ask once; B10 after pilot. Research is NOT blocked on it. Founder: do not run the task script or the competitor refresh yet; wait for Monday's objectives (2026-12-21).
+Next step: read Monday's objectives in state/founder.md, then plan the cycle (weekly % check first).
