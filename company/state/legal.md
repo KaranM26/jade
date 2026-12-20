@@ -1,6 +1,6 @@
 # legal — state
 
-_Last cycle 2026-11-26 (weekly); 2026-12-17 weekly SKIPPED (weekly usage 95%, Finance rule ≥75%). Everything here is **issue-spotting and drafts, not legal advice**.
+_Re-onboarded 2026-12-20 after the repo move to ~/Developer/jade (session in registry.json; state checked against decisions.md to D-founder-36: nothing new for Legal since 12-17 except the gap below). Last cycle 2026-11-26 (weekly); 2026-12-17 weekly SKIPPED (weekly usage 95%, Finance rule ≥75%). Everything here is **issue-spotting and drafts, not legal advice**.
 No company for now: Karan is controller as an individual developer (D-founder-14); entity deferred. Launch scope = Free + Plus (D-gtm-1)._
 
 ## Mandate
@@ -28,6 +28,11 @@ DSA trader declaration · L8 US transfers · L9 EAA scope · L11 trademark "Jade
 L12 export control (BIS self-classification report?; France/ANSSI before store launch).
 Max release (later): L3 advice line (Discover held, D-legal-3), L10 market-data licences (D-legal-2).
 
+- 12-20: Finance review, EB production pilot billing → APPROVE IF (no bill/commitment found; restricted mode; rules-of-use edge = L2; Finance confirmed quote PDF has no activation-billing clause; EB Terms "Restriction of Use" still unread → add to L2) → `2026-12-20-eb-production-pilot-billing.md`. Closed with Finance.
+
+## Gap found at re-onboarding (2026-12-20)
+- **D-founder-20 (voice, on-device SpeechAnalyzer) has no privacy wording yet**: the decision says it goes to Legal as a draft; no EN/DE-AT/DE-DE policy line exists. Draft next cycle (one line per policy: audio stays on the phone, transcript shown before sending, the transcript then follows the Ask Jade path).
+
 ## Waiting on whom
 - **Karan:** D-legal-5 BUILT on iOS 12-13 (Android pending, G13 needs both); D-legal-6 (Alpha Vantage MCP off for Plus at launch);
   sending the lawyer package; choosing the lawyer. Two lookups: Enable Banking in FIN-FSA/EBA
@@ -44,7 +49,9 @@ D-founder-17: friends' REAL bank data via the production Enable Banking app with
 sandbox condition overridden; the pilot notice now says so.
 
 ## Next step
-Next Thu (budget permitting): DPIA draft (L4); trader declaration + Impressum for an INDIVIDUAL developer (L7:
+Next Thu (budget permitting), in order: (1) voice line for the three policies (D-founder-20); (2) DPIA draft (L4); (3) L7 Impressum/trader-declaration text with the individual-developer address warning. Apple age-rating answers are Karan's to submit by 2027-01-12.
+
+_Older note:_ Next Thu (budget permitting): DPIA draft (L4); trader declaration + Impressum for an INDIVIDUAL developer (L7:
 home address/phone become public on the EU App Store if he declares trader status — flag before he does).
 When Karan sends the package and a lawyer answers: fold answers into the drafts. Meanwhile (next
 Thu): DPIA draft (L4) from the RoPA, and the DSA trader-declaration / Impressum text (L7) with placeholders.

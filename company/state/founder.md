@@ -46,7 +46,7 @@ _Pruned 2026-12-20 on Board's request: rows answered in decisions.md removed (D-
 | D-design-f15 | Flow 15 §10 wording | Karan's call | design | product/journeys/stay-in-control-this-cycle/flows/ (Flow 15) |
 | D-books-1..7 | books-roundtrip journey decisions D1–D7 (check and correct my books); Design gives a flow verdict before Engineering builds | See the page | founder | product/journeys/books-roundtrip/05-decisions.html |
 
-**Board + Finance flag (2026-12-20):** D-founder-17 puts pilot banks on PRODUCTION Enable Banking: does that need the signed/paid plan (€500/month floor) that D-board-3 says waits? D-founder-15 widened the friends trial past D-board-1's five gates. Finance also waits on Karan's three monthly bill figures for burn/runway (asked 2026-11-26) before the 1 Jan pack.
+**Enable Banking production pilot (answered by Legal + Finance 2026-12-20, reports/legal/2026-12-20-eb-production-pilot-billing.md):** restricted mode, no contract signed → the €500/month minimum and D-board-3 are not triggered. 'Free' is implied by EB's docs, not stated (sales question drafted, not sent). Karan to check: Control Panel shows the app as restricted, no contract/KYB/billing filled in. D-founder-15 widened the friends trial past D-board-1's five gates (Board, meeting 2). Finance still waits on Karan's three monthly bill figures for the 1 Jan pack.
 
 - evals --repeat 5 done 2026-11-02 21:51: haiku 109/115 $0.030, sonnet 108/115 $0.433; act-holdings fails on BOTH (h 3/5, s 2/5); sonnet over 140 words on on-track 4/5. Report: supabase/functions/ask-finly/evals/results/2026-11-02T21-51-01-both.md. Sent to security.
 
