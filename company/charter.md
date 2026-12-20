@@ -43,8 +43,8 @@ investing. **Country of incorporation is undecided** — never assume one; flag 
 - **One shared `company/` folder:** `~/Developer/jade/company/` (the main checkout). **Read** everything
   there by that absolute path. Departments in the main checkout write there directly.
   **Worktree departments (engineering, design, security) cannot write outside their
-  worktree:** they write their state to `~/Library/Application Support/Claude/side-session-notes/local_83f98f1b-eef6-4e3f-bb91-d0e8725c63c2/<dept>-state.md` and reports under
-  `~/Library/Application Support/Claude/side-session-notes/local_83f98f1b-eef6-4e3f-bb91-d0e8725c63c2/<dept>-reports/` (the shared notes folder, which they can write), and Founder copies
+  worktree:** they write their state to `~/Library/Application Support/Claude/side-session-notes/local_e68f9558-7a29-419d-8091-95f439675e61/<dept>-state.md` and reports under
+  `~/Library/Application Support/Claude/side-session-notes/local_e68f9558-7a29-419d-8091-95f439675e61/<dept>-reports/` (the shared notes folder, which they can write), and Founder copies
   those into the main checkout with `company/bin/sync-worktrees.sh` on every report. Anything else they need
   written in `company/` (a decision, a message) goes to Founder by SendMessage.
 - Each **department is a long-running session** in the "Jade Co." sidebar section. Its lead

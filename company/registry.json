@@ -1,19 +1,19 @@
 {
-  "_note": "Session ids for each department, filled by /company boot on 2026-11-02. Departments SendMessage to these ids.",
+  "_note": "Session ids for each department, filled by /company boot on 2026-12-20 in ~/Developer/jade. Departments SendMessage to these ids.",
   "section_id": "cg-1df372e8-108d-48e0-bebe-32e750b553c7",
   "base_branch": "co/base",
-  "boot_checkpoint": "co/pre-20261102-2207-boot",
+  "boot_checkpoint": "co/pre-20261220-1834-boot",
   "sessions": {
-    "founder": "local_fa26880a-f97b-4307-a109-9b783357f5dd",
-    "engineering": "local_db5afc68-72a3-452d-bb5c-5a6aff46b397",
-    "radar": "local_89bcce39-1668-4aa8-a22e-a3b7928e47d6",
-    "design": "local_115c3733-5ea7-4a6a-bab6-12f13970ced0",
-    "research": "local_51bf2e46-f0c5-4cdb-9de3-e3482513d265",
-    "finance": "local_a0b52cbb-212d-4a4e-a38e-100d6f8005f0",
-    "legal": "local_92e62386-d200-437f-b921-f978f5cf5d79",
-    "security": "local_44d64615-287f-4bcc-8bbb-4147afb90326",
-    "gtm": "local_cc61e81a-9514-4833-aa24-ad309cab9979",
-    "board": "local_f389affe-2f85-4f93-9290-0840653c295d"
+    "founder": "local_e68f9558-7a29-419d-8091-95f439675e61",
+    "engineering": "local_b559fbeb-1641-49ba-bce2-fbfd8dcc6c24",
+    "radar": "local_bae745ea-bc42-4ea3-acfe-8da8a81861e1",
+    "design": "local_bf468aa3-9233-4492-aa33-0711fa318120",
+    "research": "local_57a0cd7a-55f5-4977-9e53-ef9cf256d651",
+    "finance": "local_6598d68f-d92e-445e-b7dc-f27d05ada92c",
+    "legal": "local_f49971ee-48eb-46fb-9063-068ca56c2619",
+    "security": "local_43658ecb-6629-47ce-91ef-29e16058b3bc",
+    "gtm": "local_976a4c1a-b434-420b-8fef-a974f59b4785",
+    "board": "local_65f2d156-972a-4b1f-8172-1354e6e5d8fd"
   },
   "moved": {
     "date": "2026-12-19",
@@ -30,6 +30,20 @@
       "security": "local_21023fc8-b8a5-42bd-9215-290239015f27",
       "gtm": "local_f03c343d-42f9-4090-8444-988f4cc21422",
       "board": "local_ccb7f466-21ab-4e37-bde4-01a09e7b2b81"
+    }
+  },
+  "retired": {
+    "2026-12-20": {
+      "founder": "local_fa26880a-f97b-4307-a109-9b783357f5dd",
+      "engineering": "local_db5afc68-72a3-452d-bb5c-5a6aff46b397",
+      "radar": "local_89bcce39-1668-4aa8-a22e-a3b7928e47d6",
+      "design": "local_115c3733-5ea7-4a6a-bab6-12f13970ced0",
+      "research": "local_51bf2e46-f0c5-4cdb-9de3-e3482513d265",
+      "finance": "local_a0b52cbb-212d-4a4e-a38e-100d6f8005f0",
+      "legal": "local_92e62386-d200-437f-b921-f978f5cf5d79",
+      "security": "local_44d64615-287f-4bcc-8bbb-4147afb90326",
+      "gtm": "local_cc61e81a-9514-4833-aa24-ad309cab9979",
+      "board": "local_f389affe-2f85-4f93-9290-0840653c295d"
     }
   }
 }

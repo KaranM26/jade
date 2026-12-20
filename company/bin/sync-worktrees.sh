@@ -5,7 +5,7 @@
 # Run by Founder on every report from a worktree department, and at each checkpoint.
 set -e
 main=$(cd "$(dirname "$0")/../.." && pwd)
-notes="$HOME/Library/Application Support/Claude/side-session-notes/local_83f98f1b-eef6-4e3f-bb91-d0e8725c63c2"
+notes="$HOME/Library/Application Support/Claude/side-session-notes/local_e68f9558-7a29-419d-8091-95f439675e61"
 for dept in engineering design security; do
   # preferred route: the shared notes folder (worktree sessions may write there)
   if [ -f "$notes/$dept-state.md" ] && ! cmp -s "$notes/$dept-state.md" "$main/company/state/$dept.md"; then

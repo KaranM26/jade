@@ -1,6 +1,6 @@
 # design — state
 
-_Last cycle: weekly 2026-11-24. Last task: Flow 13 finish (objective 3) 2026-12-13. Onboarded 2026-11-02 · UX/UI Lead (Opus) · worktree branch `claude/co-design-2c8ffb` (clean, at 96ff7e6)._
+_Last cycle: weekly 2026-12-15 (Flow 15 caught up to D-founder-26..36 + labels glossary). Branch `claude/co-design-2c8ffb` at 644c1ad (company/state/design.md stays uncommitted on purpose)._
 
 ## Mandate (from departments.md)
 Every flow and screen, every state, every niche case; the Jade look; accessibility.
@@ -25,6 +25,22 @@ I review the flow side of every feature/screen (org.md cross-review table).
   frozen, so its value now is only the principles (glass on chrome only, scroll edge, nested
   radii, reduced transparency) to check natively.
 - `product/research/mobbin-patterns.html` is folded into journey 1 Phase 2.
+
+## 2026-12-14
+- **Pilot walk of iOS 22ff616**: `design-reports/2026-12-14-pilot-walk/` (Founder copied it to company/reports/design/). M1–M8 MUST.
+- **Re-walk of 8b99fcb** (same README, "Re-walk" section, shots r01–r15): M1, M2, M3 setup, M5, M6 PASS. Per-day on Overview and "Savings −€14" on Plan FAIL; Founder fixed both in 5eba99b (not re-walked). Plan's weekly hero stays (D-founder-28). LATER: after Undo the moved row drops out of the review list; "Own transfer" (in) vs "Moved" (out). M7 not re-checked.
+- **Karan's answers in docs, commit 2ca0612**: (a) Household & personal care is one category. (b) Credit card is Everyday by default. (c) Recap tree line "€X moved to your own accounts." / „€X auf deine eigenen Konten verschoben.“ — wording accepted, DE is mine (Copywriter may check). (d) Legal's setup line approved and placed in Flow 15 §3 step 4, linking the draft policy (2026-11-19 draft); Flow 02 points there. `all-flows/index.html` copied from 2571e22, so expect a conflict with android-cloud-features.
+- Hue proposal outstanding: utilities 8C6623/E0C89D, phone_internet 1A6166/5AD7E0.
+- **Next:** re-walk 5eba99b (per-day gone, Plan cells) if Founder asks; M7 DE check.
+
+## 2026-12-15 · weekly
+- Objective 2 (colours, recap copy, card-bill fit) was already done 2026-12-14; this cycle brought Flow 15 up to Karan's decisions instead.
+- **Commit 644c1ad:** Flow 15 now has D-founder-26 (no Don't count), 28 (other screens, new §8b), 29 (Money back), 31/32 (first cycle from last pay day, pay day 1–31/last, goal > income warns), 35/36 (loans + rental deposits not counted, per payment; hero "Net this month" + "Where you stand"; carry-over withdrawn), and the names from docs/plans/PLAN_labels_glossary.md (built a13a5c1). Also the built Flow 02 page left out of 2ca0612. Checked against a13a5c1's strings, not walked.
+- Open for Karan (in Flow 15 §10): recap tree line predates "Own transfer"; proposal "€X in own transfers to your other accounts." "Not a loan": offer counted first.
+- Engineering 2026-12-15: recap line already "€X in own transfers." (Recap.swift:186), doc follows it (Karan may pick longer). "Not a loan" order put to Karan. Toast JadeRootView.swift:383 localised by Engineering (uncommitted). Flow 15 branch not merged; Karan decides tonight.
+- (was) For Engineering: JadeRootView.swift:383 toast "Own transfer"/"Counted again" is a plain String, not localized (stays English in DE).
+- Spend: 0 dispatches.
+- **Next:** re-walk the current iOS build (a13a5c1 or later) against Flow 15 if Founder asks; M7 DE check.
 
 ## Open threads
 1. A11y baseline of the spine DONE 2026-11-03 (static, `design-reports/2026-11-03-a11y-baseline-spine/`):
@@ -65,6 +81,24 @@ I review the flow side of every feature/screen (org.md cross-review table).
 - Flow 14 S4: Ask field stays usable for on-phone search (Founder's iOS build); recorded as settled.
 - Open for others: Karan D-founder-5 + D-security-14; Legal: privacy address/operator name (L7), the 30-day period, tax retention.
 
+## Done 2026-12-13 · launch-readiness walk (D-founder-21)
+- Walked J0–J14 on current iOS code (own sim "Jade design" C603FB08, ~/Library/Caches/jade-ios-src-design, -JadeNoLogin): seed+FX demo, then Engineering's 87-row fixture CSV; EN, de-AT, largest text. design-reports/2026-12-13-launch-readiness-walk/ (README ranked list, code-map.md, shots/ 21 PNGs).
+- Verdicts: 3 pass (J6, J10 weak; J12 code), 8 partial, 4 fail (J0 account gate, J7 no edit/delete, J8 hero opaque + FX raw sum, J13 no bank match).
+- New from the walk: B3 no-rate FX summed as euros (Cycle.swift:119-128); B7 stale "Import again" opens replace-all restore; E7 large text splits hero numbers; E12 "Continue to your bank" English in DE.
+- ImportReviewSheet review: APPROVE IF (period on totals, payment sheet, "My own account" choice, sender-named salary group, flow doc first).
+- Out for review: Engineering (sizes), Research (ranking). Not done: backup restore (E1 unseen), offline, VoiceOver, re-import.
+
+## Done 2026-12-14 · money-model flow docs (D-founder-24/25)
+- New Flow 15 `flows/15-money-model.html` (.src/f15-body.html): model spec (in/out/moved, bills vs everyday per category + new standard set + DE labels, month sum, plan line, card rule incl. matching + partial/differing totals, setup→plan only) and changes to F2/F5/F6/F7/F11/F12 with states (empty, first month, no salary, card user, DE, largest text) + done-when checks.
+- Supersede callouts added to flows 01, 03, 04, 06, 10; flows index row 15. Branch claude/co-design-2c8ffb.
+- Design readings to confirm with Karan/Founder: Credit card = system category in Bills; ExtraPay card goes (13th salary is just money in); refunds unmatched net the guessed category with "?"; investGoal migrates into plan savings.
+- Build vs readings (Founder 2026-12-14): ExtraPay gone ✓, investGoal→plan savings ✓; Credit card built as Everyday (Design said Bills) — Karan decides; refund "?" not built. Design advised: secondary surfaces ledger-vs-ledger, recap opens on month statement.
+- Open: Security (merchant-dict key mapping), Legal (B13 line), Copywriter (AT labels).
+- Launch walk: Engineering + Research cross-reviews both APPROVE IF, folded into the walk README.
+
+## Done 2026-12-14 · weekly slice (colours, recap copy, card bill)
+- design-reports/2026-12-14-weekly-colours-recap-cardbill/README.md: dark shades (housing A2B8D8, fun F27FB8, credit_card 8E959C; legacy gambling/gaming clash), recap EN/DE copy, card rule vs applyingCardBills (C1–C3 double-count blockers). Sent to Founder; Karan decides set (Personal care missing), card group, savings tree.
+
 ## Waiting on whom
 - Karan: verdict on the Android premium pass (still open).
 - Engineering: builds S0–S4 after Security's delete-account function lands; that function waits on Karan (D-security-14, via Founder).
@@ -82,3 +116,4 @@ I review the flow side of every feature/screen (org.md cross-review table).
 2026-11-17 weekly: 1 of 5 dispatches (co-flow-designer, ~100K tokens; one restart after the Mac slept); weekly all-models 17% at cycle start.
 2026-11-24 weekly: 0 dispatches (review done by the lead); weekly all-models 16% at cycle start.
 2026-12-13 objective 3: 0 dispatches (1 web-fetch for Play's rules).
+2026-12-13 launch-readiness: 1 dispatch (explorer code map, ~226K tokens) + 1 web-fetch earlier.
