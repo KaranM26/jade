@@ -1,5 +1,5 @@
 // Offline proof for the D-security-10 caps (guard.ts cleanHistory / trimToSentence, prompt.ts token caps). No network.
-//   node supabase/functions/ask-finly/evals/limits.test.mjs
+//   node supabase/functions/ask-jade/evals/limits.test.mjs
 import assert from "node:assert/strict";
 import { cleanHistory, trimToSentence, MAX_BODY_CHARS, MAX_HISTORY } from "../guard.ts";
 import { buildBody, CHAT_MAX_TOKENS, RESEARCH_MAX_TOKENS } from "../prompt.ts";

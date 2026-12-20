@@ -1,6 +1,6 @@
 import Foundation
 
-/// `requestAnswer()`'s call to `ask-finly`: the same four fields the web sends,
+/// `requestAnswer()`'s call to `ask-jade`: the same four fields the web sends,
 /// and nothing more — the body IS the privacy boundary (Flow 05 §6).
 ///
 /// What leaves the phone: the question, the last eight turns and the context line, after
@@ -42,7 +42,7 @@ public struct AskAPI: Sendable {
         struct Gate: Decodable { let error: String; let gate: GateDenial }
         struct Err: Decodable { let error: String? }
         let mask = Mask(db: db, extra: [question] + history.map(\.text) + [context] + extra)
-        let data = try await client.invoke("ask-finly", body: Self.body(question: question, history: history, context: context, kind: kind), masking: mask)
+        let data = try await client.invoke("ask-jade", body: Self.body(question: question, history: history, context: context, kind: kind), masking: mask)
         if let g = try? JSONDecoder().decode(Gate.self, from: data), g.error == "gate" { throw CloudError.gate(g.gate) }
         if let e = try? JSONDecoder().decode(Err.self, from: data), let m = e.error { throw CloudError.server(m) }
         guard let text = try? JSONDecoder().decode(Resp.self, from: data).text?.trimmingCharacters(in: .whitespacesAndNewlines),

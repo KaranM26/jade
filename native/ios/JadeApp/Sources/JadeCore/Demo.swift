@@ -315,7 +315,7 @@ public enum Demo {
             return ["treat": ["treat": "A mélange at Cafe Central", "emoji": "☕", "est_price": 4.80, "reason": "you love Cafe Central", "category": "eating_out"]]
         case "analyze-portfolio":
             return ["report": portfolioReport]
-        case "ask-finly":
+        case "ask-jade", "ask-finly":
             return ["text": "You've spent about €610 of your cycle budget and you're under pace, so there's room this month. (Demo mode: this is a fixed sample in the real \(Brand.name) AI's style.) The €5,000 you owe your sister comes first - point spare room or one-off income like your 13th salary at it before extra spending. Sign in to get this on your own numbers. Want the detail?"]
         case "parse-statement":
             let rows: [(Int, String, Double, String)] = [(1, "Billa", 23.90, "out"), (2, "Spar", 41.15, "out"), (3, "ÖBB", 8.90, "out"),

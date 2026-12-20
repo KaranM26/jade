@@ -1,5 +1,5 @@
 // Offline proof of the Haiku-first escalation path (guard.ts settle) with a fake Sonnet. No network.
-//   node supabase/functions/ask-finly/evals/settle.test.mjs
+//   node supabase/functions/ask-jade/evals/settle.test.mjs
 import assert from "node:assert/strict";
 import { settle } from "../guard.ts";
 let n = 0; const F = "```";

@@ -16,6 +16,7 @@ No Android work until Karan lifts the hold. Every iOS decision or change that An
 ## Pending for Android (oldest first)
 
 | Date | Decision | What Android needs | iOS reference |
+| 2026-12-20 | ask-finly → ask-jade | Call `ask-jade` instead of `ask-finly` (`Ask.kt:41`; `AiProse.kt:101` and the consent map accept both names). Until then Android keeps working: `ask-finly` stays deployed as a shim over `ask-jade`. | `AskAPI.swift`, `AiConsent.swift` |
 |---|---|---|---|
 | 2026-12-14 | D-founder-24/25 | **Ledger hero on Overview:** left over = in − bills − everyday; Money in / Bills / Everyday; still to come; free to spend. Android still shows the old budget card. | `JadeUI/LedgerHero.swift`, `OverviewScreen.hero` |
 | 2026-12-14 | D-founder-26 | **"Moved" line on the hero** (moved out / moved in). Android's core already has `movedOut`/`movedIn`. | `LedgerHero.movedLine` |

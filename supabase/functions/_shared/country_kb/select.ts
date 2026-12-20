@@ -3,9 +3,9 @@
 //
 // selectKB() picks at most a few relevant entries for a question; renderKBBlock()
 // turns them into the ONE prompt block every function uses, so the rules the
-// model is given are identical in ask-finly, analyze-portfolio and anywhere else.
+// model is given are identical in ask-jade, analyze-portfolio and anywhere else.
 //
-// Routing is deterministic keyword matching (same cheap style as ask-finly's
+// Routing is deterministic keyword matching (same cheap style as ask-jade's
 // `wantsResearch` regex), NOT a model call: it must be debuggable, and a wrong
 // route should be fixable by editing a word list.
 // ════════════════════════════════════════════════════════════

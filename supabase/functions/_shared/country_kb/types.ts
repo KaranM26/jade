@@ -2,7 +2,7 @@
 // JADE - country education knowledge base: types
 //
 // A sourced, dated, human-ratified corpus of "how money works here" per
-// country. Read by ask-finly, analyze-portfolio and the client Learn page.
+// country. Read by ask-jade, analyze-portfolio and the client Learn page.
 //
 // THE RULE THIS SCHEMA EXISTS TO ENFORCE: the model may never state a
 // country-specific rate, threshold, allowance, product rule or deadline that is

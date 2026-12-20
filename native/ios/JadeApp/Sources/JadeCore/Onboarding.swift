@@ -161,7 +161,7 @@ public enum Onboarding {
 }
 
 /// The concierge step (`ai_intro` / `onbAskJade`): optional free text and an
-/// optional two-sentence reflection from `ask-finly`. Checked against onboarding_vectors.json.
+/// optional two-sentence reflection from `ask-jade`. Checked against onboarding_vectors.json.
 /// What the call sends is exactly the web's: the question, this context line, no history.
 public enum Concierge {
     public static let question = String(localized: "In two warm, encouraging sentences, reflect on my situation and reassure me about getting started. Plain text only, no lists, no advice, and no numbers I did not give you.")

@@ -1,4 +1,4 @@
-// Graded questions for ask-finly. Every context is synthetic: the iOS context fixtures
+// Graded questions for ask-jade. Every context is synthetic: the iOS context fixtures
 // (context_vectors.json, generated from the real web code) plus poisoned copies for injection.
 // `route` is where route.ts sends the question (evals/route.test.mjs keeps the two in step): Haiku first for
 // everything except research-flavoured questions, which stay on Sonnet.

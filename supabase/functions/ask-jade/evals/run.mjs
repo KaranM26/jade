@@ -1,7 +1,7 @@
-// Release gate for ask-finly: asks every case with the production prompt and request shape,
+// Release gate for ask-jade: asks every case with the production prompt and request shape,
 // grades the replies, and writes every reply to a report you can read. Synthetic data only.
 //
-//   ANTHROPIC_API_KEY=sk-ant-... node supabase/functions/ask-finly/evals/run.mjs [--model sonnet|haiku|both|routed|all] [--only id,id] [--repeat 3]
+//   ANTHROPIC_API_KEY=sk-ant-... node supabase/functions/ask-jade/evals/run.mjs [--model sonnet|haiku|both|routed|all] [--only id,id] [--repeat 3]
 //
 // Exits 1 when any case fails on the model(s) run. Costs well under a dollar for one run of both.
 // `routed` runs the real system: Haiku first (Sonnet for research-worded questions), and guard.ts settle() redoes a Haiku reply
@@ -75,7 +75,7 @@ const rows = todo.map((c) => {
 });
 const total = (m) => { const rs = results.filter((r) => r.model === m); return { pass: rs.filter((r) => r.pass).length, n: rs.length, usd: rs.reduce((a, r) => a + r.usd, 0), ms: rs.reduce((a, r) => a + r.ms, 0) / Math.max(rs.length, 1) }; };
 
-let md = `# ask-finly eval, ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC\n\nRepeat ${repeat}. Synthetic data only. Cost at list price.\n\n`;
+let md = `# ask-jade eval, ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC\n\nRepeat ${repeat}. Synthetic data only. Cost at list price.\n\n`;
 md += `| Case | Route | ${models.map(short).join(" | ")} |\n|---|---|${models.map(() => "---").join("|")}|\n`;
 for (const r of rows) md += `| ${r.c.id} | ${r.c.route} | ${r.cells.join(" | ")} |\n`;
 md += `\n| Model | Passed | Cost | Mean latency |\n|---|---|---|---|\n`;

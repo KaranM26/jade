@@ -16,7 +16,7 @@ public enum AiConsent {
     /// Edge function → path. merchant-dict and bank are not AI paths and are never gated.
     public static func path(for function: String) -> Path? {
         switch function {
-        case "ask-finly": return .ask
+        case "ask-jade", "ask-finly": return .ask   // ask-finly = the old name, still live for older builds
         case "parse-statement": return .stmt
         case "parse-receipt": return .rcpt
         case "categorize": return .sort

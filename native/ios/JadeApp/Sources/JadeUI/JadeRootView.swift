@@ -840,7 +840,7 @@ public struct JadeRootView: View {
         treat = found
     }
 
-    /// D7: one `ask-finly` call with `kind: "cycle_check"` (its own gate). Signed out, the
+    /// D7: one `ask-jade` call with `kind: "cycle_check"` (its own gate). Signed out, the
     /// Ask sheet's sign-in comes up first, as for a question.
     func runSummary(force: Bool) async {
         if case .loading = summary { return }

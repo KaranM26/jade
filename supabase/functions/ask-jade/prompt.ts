@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════
-// JADE — ask-finly's prompt and request shape, shared by the edge function and its evals
+// JADE — ask-jade's prompt and request shape, shared by the edge function and its evals
 // (`evals/run.mjs`), so a test always asks exactly what production asks.
 // No Deno-only imports here: Node imports this file too.
 // ════════════════════════════════════════════════════════════

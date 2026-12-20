@@ -15,7 +15,7 @@ struct OnboardingFlow: View {
     /// Where the user chose to bring data in. Nil = "I'll add data later".
     enum Rail { case bank, statement, manual }
 
-    /// Set only while signed in: the concierge's reflection needs `ask-finly`, so a phone
+    /// Set only while signed in: the concierge's reflection needs `ask-jade`, so a phone
     /// without an account skips that step rather than asking for one mid-onboarding.
     let cloud: CloudClient?
     let onImport: () -> Void

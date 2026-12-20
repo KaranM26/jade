@@ -24,9 +24,9 @@ Read the top section of `HANDOFF.md` first: current state, deploys, known issues
 - **Never hardcode "Jade" in a user-facing string**; use the app-name switch (`{app}` token on web).
 - **These still say `finly` on purpose. Do not rename them:** `com.karan.finly://` (live bank redirects),
   `app.finly.mobile` (App Store id), `window.FINLY_CONFIG`, `finly_*` storage keys (renaming orphans
-  stores), `ask-finly` (a URL), `.finlybackup` (files on people's disks).
+  stores), `.finlybackup` (files on people's disks). `ask-finly` is now only a shim over `ask-jade` for older builds (Karan, 2026-12-20; Founder to log).
 - **AI actions**: the model emits one fenced json block. A new action needs its handler, a numbered
-  entry in the `ask-finly` system prompt, and validation and clamping of every field.
+  entry in the `ask-jade` system prompt, and validation and clamping of every field.
 - **Edge functions**: after a change, say which need `supabase functions deploy <name>`. Deploy, set
   secrets or run SQL only when Karan asks for that change. SQL goes in a new
   `db/migrations/migration_YYYY-MM-DD_*.sql`. `.env`: edit config values, never print or change secrets.

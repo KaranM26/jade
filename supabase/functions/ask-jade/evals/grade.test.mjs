@@ -1,5 +1,5 @@
 // Offline proof that the grader passes good replies and catches bad ones. No API calls.
-//   node supabase/functions/ask-finly/evals/grade.test.mjs
+//   node supabase/functions/ask-jade/evals/grade.test.mjs
 import assert from "node:assert/strict";
 import { cases } from "./cases.mjs";
 import { grade } from "./grade.mjs";

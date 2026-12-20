@@ -28,7 +28,7 @@ type AnthropicUsage = {
 /**
  * Emit one greppable line per Anthropic call.
  *
- * Read them in the Supabase Dashboard → Edge Functions → ask-finly → Logs, searching JADE_USAGE
+ * Read them in the Supabase Dashboard → Edge Functions → ask-jade → Logs, searching JADE_USAGE
  * (the CLI has no `functions logs` subcommand in v2.105).
  *
  * `searches` is the field the cost model is missing; `cache_read` is how you

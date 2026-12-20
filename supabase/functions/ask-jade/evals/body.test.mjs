@@ -1,5 +1,5 @@
 // Offline pin for the request caps in prompt.ts buildBody (question 2000, context 10000, history last 8 x 1500,
-// role mapping, first turn user). No network.   node supabase/functions/ask-finly/evals/body.test.mjs
+// role mapping, first turn user). No network.   node supabase/functions/ask-jade/evals/body.test.mjs
 import assert from "node:assert/strict";
 import { buildBody } from "../prompt.ts";
 let n = 0; const t = (f) => { f(); n++; };

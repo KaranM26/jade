@@ -2,7 +2,7 @@ import Foundation
 
 /// D7 — "Jade's read" of the current cycle, inline on Overview. Ported from
 /// `runCycleSummary` / `cyclesumCache` / `cycleSummaryToChat` in web/app.html, through the
-/// same `ask-finly` call with `kind: "cycle_check"` (its own gate: one a week free).
+/// same `ask-jade` call with `kind: "cycle_check"` (its own gate: one a week free).
 ///
 /// Native keeps the cached read in the ENCRYPTED store (table `cycle_summary`), where the
 /// web keeps it in plain localStorage: it is a paragraph about someone's money, and losing

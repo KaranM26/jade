@@ -1,5 +1,5 @@
 // Offline proof for guard.ts, using the real bad Haiku replies from the 2026-11-02 21:51 run.
-//   node supabase/functions/ask-finly/evals/guard.test.mjs
+//   node supabase/functions/ask-jade/evals/guard.test.mjs
 import assert from "node:assert/strict";
 import { blocks } from "./grade.mjs";
 import { claimsDoneWithoutBlock, rewrap } from "../guard.ts";

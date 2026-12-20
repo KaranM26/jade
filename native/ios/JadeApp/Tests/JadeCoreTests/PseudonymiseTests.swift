@@ -135,14 +135,14 @@ struct PseudonymiseTests {
         for n in Self.secrets { #expect(!body.contains(n), "\(n) leaked: \(body)", sourceLocation: SourceLocation(fileID: #fileID, filePath: #filePath, line: sourceLine, column: 1)) }
     }
 
-    @Test("ask-finly: question, history and context carry no name; the reply and its action come back real", .enabled(if: PseudonymiseTests.taggerWorks, "no personal-name tagger on this host"))
+    @Test("ask-jade: question, history and context carry no name; the reply and its action come back real", .enabled(if: PseudonymiseTests.taggerWorks, "no personal-name tagger on this host"))
     func ask() async throws {
         let db = try Self.db()
         PseudoStub.reset { _ in Data(#"{"text":"You owe [Person 1] €200.\n```json\n{\"action\":\"recategorize_merchant\",\"merchant\":\"[Person 1]\",\"category\":\"gifting\"}\n```"}"#.utf8) }
         let ctx = AskContext.build(db: db, today: CalendarDay(year: 2026, month: 10, day: 20)) ?? ""
         let raw = try await AskAPI(client: Self.client()).ask(
             question: "How much do I owe Anna Huber? Joren Ostrow asks", history: [.init(role: "user", text: "and Lukas Steiner?")], context: ctx + "\nDebts: Anna Huber 200", db: db)
-        let body = try #require(PseudoStub.bodies("ask-finly").first)
+        let body = try #require(PseudoStub.bodies("ask-jade").first)
         assertClean(body)
         #expect(body.contains("[Person"))
         #expect(raw.contains("You owe Anna Huber €200"))
@@ -227,12 +227,12 @@ struct PseudonymiseTests {
     func leakAsk() async throws {
         let db = try Self.richDB()
         let ctx = (AskContext.build(db: db, today: CalendarDay(year: 2026, month: 10, day: 20)) ?? "") + "\nDebts: Anna Huber 200, Papa 100. Rent: Miete an Hans Müller"
-        PseudoStub.reset { _ in Data(#"{"text":"ok"}"#.utf8) }; _ = try await AskAPI(client: Self.client()).ask(question: Self.q, history: Self.hist, context: ctx, db: db); try noLeak("ask-finly")
-        PseudoStub.reset { _ in Data(#"{"text":"ok"}"#.utf8) }; _ = try await AskAPI(client: Self.client()).ask(question: CycleSummary.question, history: [], context: ctx, kind: "cycle_check", db: db); try noLeak("ask-finly")
+        PseudoStub.reset { _ in Data(#"{"text":"ok"}"#.utf8) }; _ = try await AskAPI(client: Self.client()).ask(question: Self.q, history: Self.hist, context: ctx, db: db); try noLeak("ask-jade")
+        PseudoStub.reset { _ in Data(#"{"text":"ok"}"#.utf8) }; _ = try await AskAPI(client: Self.client()).ask(question: CycleSummary.question, history: [], context: ctx, kind: "cycle_check", db: db); try noLeak("ask-jade")
         // F1: no db at all — the context and the typed situation are scanned
         PseudoStub.reset { _ in Data(#"{"text":"ok"}"#.utf8) }
         _ = try await AskAPI(client: Self.client()).ask(question: "reflect", history: [], context: "New user onboarding. They said: I owe Lukas Steiner and Petra Kowalski money and Papa helps.", extra: ["I owe Lukas Steiner and Petra Kowalski money and Papa helps."])
-        let b = try #require(PseudoStub.bodies("ask-finly").first)
+        let b = try #require(PseudoStub.bodies("ask-jade").first)
         #expect(!b.contains("Lukas") && !b.contains("Steiner") && !b.contains("Petra"), "\(b)")
     }
 

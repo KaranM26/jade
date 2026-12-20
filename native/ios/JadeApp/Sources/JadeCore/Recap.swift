@@ -192,7 +192,7 @@ public enum Recap {
     }
 
     /// D8 — `monthlyReviewWithAI`'s question, now card 1's optional prose for the cycle that
-    /// closed. Same `ask-finly` call and gate as D7 (`kind: "cycle_check"`); the recap never
+    /// closed. Same `ask-jade` call and gate as D7 (`kind: "cycle_check"`); the recap never
     /// waits for it and shows nothing when it is gated, offline or signed out.
     public static func checkinQuestion(for row: CycleRecord) -> String {
         String(localized: "My cycle from \(row.start) to \(row.end) just closed. Give me a short, encouraging check-in on it in at most 70 words: how much was left over (money in minus bills and everyday), my biggest movable cost, how I am doing on debt if I have any, and one concrete thing to try this cycle. Plain text only.")

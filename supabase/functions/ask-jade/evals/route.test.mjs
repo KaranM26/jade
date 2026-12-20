@@ -1,5 +1,5 @@
 // Offline proof for route.ts (D-security-7: Haiku first, Sonnet for research). No network.
-//   node supabase/functions/ask-finly/evals/route.test.mjs
+//   node supabase/functions/ask-jade/evals/route.test.mjs
 import assert from "node:assert/strict";
 import { cases } from "./cases.mjs";
 import { routeFor, wantsResearch } from "../route.ts";

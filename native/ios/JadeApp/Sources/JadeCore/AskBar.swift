@@ -5,7 +5,7 @@ import Foundation
 //
 // The bar is search AND ask. A lookup ("Billa", "groceries", "12,50",
 // "03.09.") is answered on the phone for 0 chats; a question or an
-// instruction goes to `ask-finly` for 1. The UI shows the route on the
+// instruction goes to `ask-jade` for 1. The UI shows the route on the
 // submit button while typing, so this runs on every keystroke and must
 // never touch the network. The one promise it keeps: nothing reaches the
 // model unless the user has SEEN "Ask Jade" on the button.

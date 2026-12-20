@@ -24,7 +24,7 @@ extension CloudClientTests {
         StubURLProtocol.reset()
         StubURLProtocol.handler = { _ in Self.jsonResponse(200, ["ok": true]) }
         let client = Self.gatedClient(Allowed())
-        let map: [(String, AiConsent.Path)] = [("ask-finly", .ask), ("parse-statement", .stmt), ("parse-receipt", .rcpt), ("categorize", .sort), ("suggest-treat", .treat), ("stock-read", .invest), ("discover", .invest)]
+        let map: [(String, AiConsent.Path)] = [("ask-jade", .ask), ("ask-finly", .ask), ("parse-statement", .stmt), ("parse-receipt", .rcpt), ("categorize", .sort), ("suggest-treat", .treat), ("stock-read", .invest), ("discover", .invest)]
         for (fn, p) in map {
             await #expect(throws: CloudError.consent(p)) { _ = try await client.invoke(fn, body: ["x": 1]) }
         }
@@ -39,7 +39,7 @@ extension CloudClientTests {
         let client = Self.gatedClient(a)
         a.allow(.stmt)
         _ = try await client.invoke("parse-statement", body: [:])
-        await #expect(throws: CloudError.consent(.ask)) { _ = try await client.invoke("ask-finly", body: [:]) }
+        await #expect(throws: CloudError.consent(.ask)) { _ = try await client.invoke("ask-jade", body: [:]) }
         #expect(StubURLProtocol.recorded.count == 1)
         a.allow(.stmt, false)
         await #expect(throws: CloudError.consent(.stmt)) { _ = try await client.invoke("parse-statement", body: [:]) }
