@@ -2,10 +2,11 @@
 
 _Last updated: 2026-12-20._
 
-> **▶ 2026-12-21: ENGINEERING WEEK MERGED into `android-cloud-features` (66fe3fd), pushed.** Karan: "Merge and push".
+> **▶ 2026-12-21: ENGINEERING WEEK MERGED into `android-cloud-features` (044470c), pushed.** Karan: "Merge and push".
 > - 6792909 iOS a11y redo (D-engineering-12; Android half + 48 dp in ANDROID_PENDING) · 18f402f `ledger-v1.json`, 41 vectors from an independent Python reference, fixes: foreign moved rows no longer counted in euro totals, upcoming bills sort case-insensitively (D-engineering-11) · 54306e6 + 3798097 demo mode never reaches the keychain key (Security APPROVE).
 > - Swift: 668 tests; only `fiveThousandLinesAreFast` fails under full-suite load (passes alone, 0.84 s). The 4 corpus tests are green now.
 > - Not checked: largest text size and VoiceOver on a device (Design walks build 6 on 12-22). Not deployed: `ask-jade` rename (D-founder-37, on `claude/co-security-d64bd1`, unmerged).
+> - **History rewritten from 353f30a on (Karan: "Yes rewrite history to drop the build files and force push the affected branches"):** 815 MB of verifier build output had been synced into `company/reports`. Only `android-cloud-features` and `claude/co-engineering-7d1f90` were affected and force-pushed; `main` and earlier commits keep their SHAs. Old commits 353f30a, 66fe3fd, 61a72f7, 9dfcc4a, 5d28104 must never be pushed again. Local backup (git-ignored, delete when happy): `.git/backup-2026-12-21-pre-rewrite.bundle`.
 > - Jade Co. re-booted 2026-12-20 in this folder: Founder = local_e68f9558…, ids in `company/registry.json`.
 
 > **▶ 2026-12-20: CLEANUP DONE. `main` = `android-cloud-features` (20db0b9), pushed.**
