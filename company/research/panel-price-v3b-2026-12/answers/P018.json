@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "[plan=none billing=none later=no] I would not pay: my Sparkasse app already shows my balance and I only tried Finanzguru once before dropping it, so I do not see why I need another app with a monthly fee. I would install Free to have a look, since it costs nothing and I run out of money around the 20th, but I would not connect a bank or pay.",
+  "objection": "My bank app is good enough, and I am not convinced another app will tell me anything I cannot already see, so why pay for it every month?",
+  "would_change_my_mind": "If it were free, showed me on the 10th where my money went without me typing everything in, and nothing needed a monthly payment.",
+  "price_too_cheap": 1,
+  "price_cheap": 2,
+  "price_expensive": 3,
+  "price_too_expensive": 4
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P016",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "[plan=none billing=none later=no] I pay for nothing recurring and I delete apps that nag for subscriptions, so EUR 4.99 a month for Plus is more than I would ever pay for a money app. I would install Free to look at it, since it does not need my bank login, but I would not pay.",
+  "objection": "It is a new company with no store reviews yet, and I would be handing it my statements before I know whether the 'stays on your phone' promise is true.",
+  "would_change_my_mind": "A paid option that costs well under EUR 2 a month, or a yearly price I could cancel, with the privacy claims checkable before I install.",
+  "price_too_cheap": 0.5,
+  "price_cheap": 1,
+  "price_expensive": 2,
+  "price_too_expensive": 2.5
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P015",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "[plan=none billing=none later=plus] I would install Free and try it on my own statement CSVs for a few weeks, but I would not pay for Plus in the first month. Plus is mainly the bank connection, and I have no store reviews or track record for a brand-new company to trust with account access.",
+  "objection": "Who runs this company, and what exactly leaves my phone once I connect a bank? The privacy page says only a few things leave, but I want to see the processor and the data path myself before I pay anything.",
+  "would_change_my_mind": "Independent proof of the data path (a readable description of the bank connection provider and what it receives), plus a few months of Free showing the verdict is accurate.",
+  "price_too_cheap": 1,
+  "price_cheap": 2,
+  "price_expensive": 4.5,
+  "price_too_expensive": 6
+}

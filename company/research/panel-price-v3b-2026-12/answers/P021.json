@@ -1,0 +1,13 @@
+{
+  "id": "P021",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "[plan=none billing=none] later=plus. A new app from a new company with no store reviews, and I already have Sparkasse for the balance and Finanzguru I dropped. I would install Free and use it for a few payday cycles to see whether the verdict is right, since it costs nothing; I would only pay for the bank connection once it has proven itself.",
+  "objection": "Who is behind a company that has been around for five minutes, and what happens to my bank data if they go under or change owners? The privacy line sounds good but I have heard it before.",
+  "would_change_my_mind": "A few months of Free showing the payday verdict was right, plus a clear statement of who the company is and where it is registered, so I can cancel with a click and know my data stays on the phone.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 2.99,
+  "price_expensive": 6.99,
+  "price_too_expensive": 9.99
+}

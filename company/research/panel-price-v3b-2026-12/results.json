@@ -1,0 +1,153 @@
+{
+ "business": "Jade, a privacy-first personal-finance app for iPhone and Android",
+ "seed": 23,
+ "dealt": 24,
+ "answered": 24,
+ "skipped": [],
+ "buys": 0,
+ "passes": 24,
+ "buy_rate": 0.0,
+ "by_segment": [
+  [
+   "Germany, employee paid 12 salaries, uses Sparkasse/DKB/ING, maybe tried Finanzguru or finanzblick",
+   7,
+   0.0
+  ],
+  [
+   "Germany or Austria, freelancer with irregular income, has tried an app like Outbank or YNAB",
+   3,
+   0.0
+  ],
+  [
+   "Austria, employee paid 14 salaries a year (13th and 14th in May/June and November), uses George, ELBA or BAWAG app",
+   9,
+   0.0
+  ],
+  [
+   "Austria, employee on a lower or part-time income, bank app only",
+   3,
+   0.0
+  ],
+  [
+   "Germany or Austria, privacy-minded power user (MoneyMoney/Outbank/Actual Budget type)",
+   2,
+   0.0
+  ]
+ ],
+ "by_behaviour": [
+  [
+   "pays for what clearly saves hassle",
+   9,
+   0.0
+  ],
+  [
+   "values privacy and will pay a bit for it",
+   3,
+   0.0
+  ],
+  [
+   "free-only",
+   7,
+   0.0
+  ],
+  [
+   "loyal to the bank's own app",
+   5,
+   0.0
+  ]
+ ],
+ "by_income": [
+  [
+   "under $40,000",
+   8,
+   0.0
+  ],
+  [
+   "$40,000 to $52,000",
+   8,
+   0.0
+  ],
+  [
+   "$52,000 and up",
+   8,
+   0.0
+  ]
+ ],
+ "why_not": [
+  [
+   "trust",
+   10,
+   [
+    "[plan=none billing=none later=plus] The payday number sounds useful, but my bank app already shows my balance and I can work out the rest myself. I would not give a brand-new company my bank connection before there is a single store review, so I would install Free and see if the verdict is actually right for a few months.",
+    "[plan=none billing=none] later=plus. I would install and use Free, since it needs no bank connection and I already import my statements by hand. I would not pay in the first month: it is a new company with no reviews, and I only pay for a bank link once I trust the app with my data."
+   ],
+   [
+    "P001",
+    "P002"
+   ]
+  ],
+  [
+   "price",
+   8,
+   [
+    "[plan=none billing=none later=no] I would not pay for Plus or Max in the first month: I pay for almost nothing that recurs and I delete apps that nag for subscriptions, and a brand-new company with no store reviews asking me to hook up my bank for EUR 4.99 a month is not a risk I take. I would install and use Free, because the payday number is free and I can try it on my own statement imports without giving anything up.",
+    "[plan=none billing=none later=no] I pay for almost nothing recurring and I delete apps that nag for subscriptions, so 4.99 a month for a new app from a company with no store reviews is not something I would start. I would install Free and try it on a few statements, but I would not pay."
+   ],
+   [
+    "P003",
+    "P006"
+   ]
+  ],
+  [
+   "habit",
+   5,
+   [
+    "[plan=none billing=none later=no] I would install Free and try it once on a statement export, but my George app already shows my balance and I do not want to pay 4.99 a month to connect another app to my accounts when I have no reviews and no real idea who is behind it.",
+    "[plan=none billing=none later=no] George already shows me what is left on my account and I check it before every payment, so a payday number is nothing I need to pay EUR 4.99 a month for, and I am not paying for a bank connection to an app with no reviews. I would install Free and try the payday verdict for a week, since it costs nothing and I can delete it."
+   ],
+   [
+    "P005",
+    "P013"
+   ]
+  ],
+  [
+   "need",
+   1,
+   [
+    "[plan=none billing=none later=no] I would install Free and look at it once or twice, but I would not pay: my bank app already shows my balance, and I only pay for things that clearly save me hassle. Paying EUR 4.99 a month to link my bank to an app from a company with no reviews yet does not clearly save me anything."
+   ],
+   [
+    "P008"
+   ]
+  ]
+ ],
+ "why_yes": [],
+ "flip": [
+  "A few months of reviews from people who use it, and a clear answer on who the company is and what happens to my data if it closes.",
+  "Independent proof of the privacy claims (a third-party audit I can read) plus a few months of Free showing the verdict is accurate for irregular income.",
+  "A few months of real reviews from people like me, and a clear statement of who the company is, so I can see it is not going to disappear or start charging me for the bank link later.",
+  "A few months of use with no surprises, plus a clear statement from an outside party or store reviews that the company is funded by subscriptions only.",
+  "If the Free version got my 13th and 14th salary months right with my own statements, so I could see it works before I give it any bank access.",
+  "A long enough free trial to see whether the payday number matches my real account, or a real track record in the store reviews.",
+  "Two or three pay cycles on Free where the payday number matched what I really had left, plus some reviews from other freelancers with irregular pay.",
+  "A few months of Free showing the payday figure was right every time, plus a yearly price I could cancel without fuss.",
+  "If Free alone kept working for a few months with my real statements and the paid plan could be cancelled in one tap with no nagging, I might try Plus at a low price.",
+  "A few months of Free showing that the payday number matches my own spreadsheet in low-income months, so I trust it with my bank login.",
+  "A few months of real App Store reviews from Austrian users, plus a clear statement of the company behind it and what happens to my data if it closes.",
+  "A name I already trust, or people I know saying it told them something their bank app does not, after a month of using Free.",
+  "A track record: several months of App Store reviews from people I actually know, and a company I can look up in the Austrian register that has not changed its name or owners.",
+  "If the bank connection and AI questions stayed usable on Free with no time limit, or if I could see a clear record of exactly what leaves my phone before I paid anything.",
+  "A few months of visible track record, or an independent check that only the listed items leave the phone; then Plus for the bank connection would become a real candidate.",
+  "A paid option that costs well under EUR 2 a month, or a yearly price I could cancel, with the privacy claims checkable before I install.",
+  "If it told me something my bank app cannot, like what I can really spend before payday after my fixed bills, and it proved that over a couple of pay cycles without me having to type everything in.",
+  "If it were free, showed me on the 10th where my money went without me typing everything in, and nothing needed a monthly payment.",
+  "If the automatic bank connection were included in Free and I could stop with one tap and no reminders to upgrade.",
+  "Free works for a full pay cycle and the payday figure matches what I can check myself, plus a clear written statement that nothing leaves the phone except the AI text.",
+  "A few months of Free showing the payday verdict was right, plus a clear statement of who the company is and where it is registered, so I can cancel with a click and know my data stays on the phone.",
+  "If Free showed me after two or three pay cycles that its payday number was right, and the bank connection came with a clear statement of who holds my bank data and a way to cancel that does not lose my history.",
+  "If the free version worked properly on my real statements for a couple of months and showed me something George does not, like what I can spend until my 13th salary arrives, I would consider Plus.",
+  "A few months of Free working well, a clear statement of who runs the company and how the bank connection is handled, and a yearly price I could cover without thinking about it."
+ ],
+ "purchases_first_month_per_buyer": null,
+ "price_answers": 24
+}

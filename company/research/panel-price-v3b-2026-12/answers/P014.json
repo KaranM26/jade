@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "[plan=none billing=none later=no] I would not pay for Plus or Max. I pay for almost nothing that renews, and I already keep my fixed costs in a spreadsheet, so a monthly fee for something I can do for free is hard to justify. I would install and use Free, since the payday verdict is what I want and it costs nothing.",
+  "objection": "It is a new company with no store reviews, and the paid features are the bank connection and the AI questions. I would not hand a new company my bank logins or pay a subscription to one before I know it lasts.",
+  "would_change_my_mind": "If the bank connection and AI questions stayed usable on Free with no time limit, or if I could see a clear record of exactly what leaves my phone before I paid anything.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 1.99,
+  "price_expensive": 3.99,
+  "price_too_expensive": 4.99
+}

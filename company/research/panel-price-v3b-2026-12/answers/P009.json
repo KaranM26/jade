@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "[plan=none billing=none later=no] I would install and use Free, since it covers the payday number from statements I import myself and my spreadsheet is already doing that job. I do not pay monthly for a budget app: I keep fixed costs in a sheet and I delete apps that start nagging for subscriptions.",
+  "objection": "Bank connection and the AI chat are the only paid parts, and the auto-connect is exactly what I would want to pay for, but it is a new company with no store reviews and I would be giving a new firm recurring money before I know it holds up.",
+  "would_change_my_mind": "If Free alone kept working for a few months with my real statements and the paid plan could be cancelled in one tap with no nagging, I might try Plus at a low price.",
+  "price_too_cheap": 0.3,
+  "price_cheap": 1.0,
+  "price_expensive": 2.0,
+  "price_too_expensive": 3.0
+}

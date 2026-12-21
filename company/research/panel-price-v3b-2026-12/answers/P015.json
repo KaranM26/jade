@@ -1,0 +1,13 @@
+{
+  "id": "P015",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "[plan=none billing=none later=plus] I would install Free and try it on one exported statement, because a payday verdict is useful and I can check it against my own numbers. I would not pay for Plus from a company with no store reviews and no track record, when my free local budget app already covers the basics.",
+  "objection": "It is a brand-new company with zero reviews, and it asks me to trust that my data stays on the phone while a bank connection and an AI step send some of it out. I would read the privacy label and the list of what leaves the phone myself before believing any of it.",
+  "would_change_my_mind": "A few months of visible track record, or an independent check that only the listed items leave the phone; then Plus for the bank connection would become a real candidate.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 2.99,
+  "price_expensive": 6.99,
+  "price_too_expensive": 9.99
+}

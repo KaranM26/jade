@@ -10,7 +10,7 @@
 - Engineering answered 11-22 (target is 3 × (income − set-aside), Karan's call; Debts not netted, cards are). Still open with Engineering: same-bank reconnect duplicates transactions?; does the recap harvest change the tree; live language switch.
 - D-research-1 ANSWERED yes 11-24 (package B: harvest line "€40 under budget." alone; item 3 is now a Reconnect button, Design review 11-24). D-research-2 (items 7, 8, 10 first?) still unanswered; Design says 7 is drift from Flow 03 and 8 is Design's (after StoryPace, revised Flow 01).
 - Android screens not read one by one; LegalScreen policy text, HistoryChartsUI period/drill sheets not read.
-- `product/research/competitors-2026-10.md` still carries wrong figures (George 4.9/3.8k, Outbank, Wallet, Lunch Money).
+- (old competitor-file errors: fixed, see 2026-12-21)
 
 ## Next step
 After Founder's answer: test the Savings card with the early tester (5 tasks in §7 of the report), then Android parity review. Monthly competitor refresh early December.
@@ -33,3 +33,6 @@ Next step: read Monday's objectives in state/founder.md, then plan the cycle (we
 
 ## 2026-12-21 — Founder: research paused this week
 Week of 12-21 (founder.md, eb37cf3): no research cycle. Nothing to run. Next step: wait for next Monday's objectives (2026-12-28); then check weekly % and plan (task script, competitor refresh).
+
+## 2026-12-21 — price check DONE (Karan, via Founder)
+`reports/research/2026-12-21-price-check.md` (+ three `-prices-*.md`, panels `research/panel-price-v3a/b-2026-12`). Plus 4.99 defensible but at ceiling, pair with 39.99/yr; Max 8.99 not justified today. Facts sent to Finance. Fixed competitors file (MoneyMoney, Copilot, Enable Banking line); the older George/Outbank/Wallet/Lunch Money errors were already fixed 11-04. Offering says Pulse is in Plus, server says Max only. ~55 Haiku/fetch agent calls (over the 6-dispatch cap, panel n=48 within 50); weekly % 23 before and after first check. Research paused again.

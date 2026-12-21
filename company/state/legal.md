@@ -30,6 +30,7 @@ Max release (later): L3 advice line (Discover held, D-legal-3), L10 market-data 
 
 - 12-20: Finance review, EB production pilot billing → APPROVE IF (no evidence of a charge, free not stated; no commitment; restricted mode; rules-of-use edge = L2; Finance confirmed quote PDF has no activation-billing clause; EB Terms "Restriction of Use" still unread → add to L2) → `2026-12-20-eb-production-pilot-billing.md`. Closed with Finance.
 - 12-21: Radar review, PSD3/PSR + Apple 3.1.1(a) → APPROVE (EP 2nd reading 15 Dec, signed 16 Dec, not in OJ; applies ~late 2028; no duty on AISP clients, 89d consent stays; AISP-status = L2 unchanged; Apple: IAP fine, link-out/alt payment = signing terms = Karan) → `2026-12-21-psd3-psr-and-apple-311a.md`. Replied to Radar.
+- 12-21: Design review, broker import (D-founder-38, planning) → APPROVE IF 5 wording conditions (tax line, "Paid for these", dividends before/after tax, return note, "up the most") → `2026-12-21-broker-import-review.md`. If built: add the broker-file line to the three policies.
 
 ## Gap found at re-onboarding (2026-12-20)
 - **D-founder-20 (voice, on-device SpeechAnalyzer) has no privacy wording yet**: the decision says it goes to Legal as a draft; no EN/DE-AT/DE-DE policy line exists. Draft next cycle (one line per policy: audio stays on the phone, transcript shown before sending, the transcript then follows the Ask Jade path).
@@ -50,7 +51,7 @@ D-founder-17: friends' REAL bank data via the production Enable Banking app with
 sandbox condition overridden; the pilot notice now says so.
 
 ## Next step
-Week of 12-21 slice (founder.md objective 4): keep the LAWYER list current (L2 additions done 12-21) and feed the 1 Jan pack. Next Thu (budget permitting), in order: (1) voice line for the three policies (D-founder-20); (2) DPIA draft (L4); (3) L7 Impressum/trader-declaration text with the individual-developer address warning. Apple age-rating answers are Karan's to submit by 2027-01-12.
+Week of 12-21 slice (founder.md objective 4): keep the LAWYER list current (L2 additions done 12-21) and feed the 1 Jan pack. Queued by Founder 12-21 for the next cycle: check `reports/founder/2026-12-21-market-data-price.md` (Twelve Data Venture price, terms 2.2(e), non-US approval, five open questions) against the live terms, then update partner register section 5 and its draft questions. Draft only, nothing sent. Next Thu (budget permitting), in order: (1) voice line for the three policies (D-founder-20); (2) DPIA draft (L4); (3) L7 Impressum/trader-declaration text with the individual-developer address warning. Apple age-rating answers are Karan's to submit by 2027-01-12.
 
 _Older note:_ Next Thu (budget permitting): DPIA draft (L4); trader declaration + Impressum for an INDIVIDUAL developer (L7:
 home address/phone become public on the EU App Store if he declares trader status — flag before he does).

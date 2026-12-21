@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "[plan=none billing=none later=no] I would install Free and try it once on a statement export, but my George app already shows my balance and I do not want to pay 4.99 a month to connect another app to my accounts when I have no reviews and no real idea who is behind it.",
+  "objection": "It is a new app from a new company with no store reviews, and the thing that makes Plus useful is giving it access to my bank accounts, which I would not do for a company I have never heard of.",
+  "would_change_my_mind": "If the Free version got my 13th and 14th salary months right with my own statements, so I could see it works before I give it any bank access.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 1.99,
+  "price_expensive": 3,
+  "price_too_expensive": 4
+}

@@ -1,6 +1,8 @@
 # Jade: competitive research (2026-10-27)
 
 > **Corrected 2026-11-04.** Store figures re-read from the official pages (`company/reports/research/2026-11-04-founder-store-check.md`); Finanzguru AT coverage and EU prices from Research's 2026-11-04 reports in `company/reports/research/`. Corrected cells are marked (corrected 2026-11-04).
+>
+> **Prices re-read 2026-12-21** (`company/reports/research/2026-12-21-price-check.md`): MoneyMoney is now a yearly subscription, Copilot's price changed, Outbank and YNAB unchanged. Marked (corrected 2026-12-21).
 
 **Verify first: claims that change the positioning** (check these yourself before you rely on anything below)
 
@@ -52,9 +54,9 @@
 - Business size: "several tens of thousands" of paying customers (https://www.mobiflip.de/?p=424027).
 
 **MoneyMoney** (Mac only)
-- Local Mac multibanking app. One-time licence doubled to **€79.99** in Sept 2026 (https://www.ifun.de/moneymoney-verdoppelt-preis-support-weiter-unter-druck-287998/).
+- Local Mac multibanking app. **Yearly subscription** for new buyers: Basic €79.99/yr, Pro €99.99/yr, incl. VAT, 30-day trial (https://moneymoney.app/preise/). Earlier one-time licences stay valid (corrected 2026-12-21; this file said €79.99 one-off).
 - **No iPhone app** and none planned. No AI, no safe-to-spend.
-- Matters to Jade because it is the reference point for privacy-minded DE power users, and it shows they will pay up front.
+- Matters to Jade because it is the reference point for privacy-minded DE power users, and it shows they will pay about €80 a year.
 
 **Banking4** (Subsembly)
 - Local storage, optional iCloud/Dropbox/WebDAV sync, about €9.99 one-off, 3,000+ German banks (https://www.konto.org/software/banking-4/).
@@ -109,7 +111,7 @@
 - Complaints: price, a method that takes weeks to learn, sync drops (https://pocketclear.app/blog/ynab-complaints-problems.html).
 
 **Copilot Money**
-- iOS-only, design-led, 4.8★ from ~31k ratings, Editors' Choice. $13/mo or $95/yr, US only.
+- iOS-only, design-led, 4.8★ from ~31k ratings, Editors' Choice. $9/mo or $109/yr on one plan, USD only (https://copilot.money/pricing) (corrected 2026-12-21).
 - AI "Money Assistant" that takes actions you approve.
 - Says it doesn't sell data, show ads, or train third-party AI on your data (V7). Its privacy label still lists financial info linked to you.
 - Complaints: no Android or web, price, split transactions (https://www.mezzi.com/blog/copilot-money-2026-pricing-change-what-annual-subscribers-should-do).
@@ -159,7 +161,7 @@ Key: Safe = safe-to-spend / pay-cycle concept. Priv = privacy and business model
 | Finanzguru | free + Plus €0.99/wk | **yes** (some AT banks) | yes | cloud, commissions, anonymised twins, **tracking label** | contract-detection AI | "left until salary" + forecast (Plus) | 4.7 (128k) DE / 4.5 (1.7k) AT |
 | finanzblick | free | not stated | yes (FinTS) | cloud, DE servers, **tracking label** | none | balance forecast | 4.3 (10.5k) |
 | Outbank | €3.99/mo, €39.99/yr | **yes** | yes | local-first claim | none | none | 4.1 (17.5k) DE / 4.0 (207) AT |
-| MoneyMoney | €79.99 one-off | partial / UNVERIFIED | yes | local (Mac) | none | none | Mac only |
+| MoneyMoney | €79.99/yr (Basic), €99.99/yr (Pro) | partial / UNVERIFIED | yes | local (Mac) | none | none | Mac only |
 | Banking4 | ~€9.99 one-off | UNVERIFIED | yes | local + optional cloud | none | none | UNVERIFIED |
 | George | free (bank) | own bank | no | bank | "tips" | budget plan | 4.8 (431k) AT |
 | N26 Spaces | Smart €4.90/mo | own bank | own bank | bank | none found | Spaces / rules | UNVERIFIED |
@@ -170,7 +172,7 @@ Key: Safe = safe-to-spend / pay-cycle concept. Priv = privacy and business model
 | Wallet (BB) | €1.99 or €5.99/mo UNVERIFIED | Salt Edge | Salt Edge | cloud, Yodlee | none found | budgets / planned payments | UNVERIFIED |
 | Toshl | $2.99–4.99/mo | UNVERIFIED | UNVERIFIED | cloud | none | budgets | UNVERIFIED |
 | YNAB | $14.99/mo, $109/yr | select EU | select EU | cloud, subscription | none | zero-based method | UNVERIFIED |
-| Copilot | $13/mo, $95/yr | no | no | no ads or data sale | **assistant + approved actions** | none | 4.8 (31k) |
+| Copilot | $9/mo, $109/yr | no | no | no ads or data sale | **assistant + approved actions** | none | 4.8 (31k) |
 | Monarch | $14.99/mo, $99.99/yr | no | no | no ads or data sale | Q&A assistant | forecasting (Plus) | UNVERIFIED |
 | Rocket Money | free + $7–14/mo | no | no | bill-negotiation fees | some | none | UNVERIFIED |
 | Cleo | $5.99–14.99/mo | no | no | cash-advance fees | **chat-first** | none | UNVERIFIED |
@@ -226,11 +228,11 @@ The phrase "nothing leaves your phone" needs a footnote, because AI calls (redac
 
 | # | Opportunity | Evidence | Impact on the job | Size | Conflict? |
 |---|---|---|---|---|---|
-| 1 | **Rethink "bank sync = paid".** Free tier with 1 bank connection, or a sync trial, then Plus. | finanzblick and Finanzguru are free *with* sync; Spendee lists sync on its free tier; Emma caps logins per tier. Enable Banking costs €0.50/account/yr (memory note). | Without sync the verdict needs manual entry, and new users leave before the first useful verdict. | M (packaging + cost model) | none |
+| 1 | **Rethink "bank sync = paid".** Free tier with 1 bank connection, or a sync trial, then Plus. | finanzblick and Finanzguru are free *with* sync; Spendee lists sync on its free tier; Emma caps logins per tier. Enable Banking year one is €500 per **month** including 1,000 accounts (€0.50/account/month) (corrected 2026-12-21). | Without sync the verdict needs manual entry, and new users leave before the first useful verdict. | M (packaging + cost model) | none |
 | 2 | **A public "Where your data goes" page + App Privacy label of "Data Not Collected"** (or as close as possible), shown in onboarding. | Outbank's "local only" claim vs its label; Copilot's label shows financial data linked; Finanzguru's tracking category. | Trust is what moves a privacy buyer to connect a bank. | S | must be accurate: lists AI/redaction, crowd dictionary, sync |
 | 3 | **Lead with Austria** (store listing, George/Erste, Raiffeisen, BAWAG coverage proof, AT-German copy). | Finanzguru supports some AT banks but is DE-first (corrected 2026-11-04); finanzblick is DE-only FinTS; Outbank is the main DACH multibank option. | Less competition, same job. | S–M | none |
 | 4 | **Cancellation-letter generator for detected subscriptions** (on-device template, user sends it), no brokerage. | Finanzguru's free cancellation is its hero feature; Rocket Money and Emma do the same. | Frees cycle money, and fits "no nasty surprise". | M | none, as long as there are no switching commissions |
-| 5 | **Lifetime / one-off option for Plus**, and a yearly price around €30–40. | MoneyMoney €79.99 and Banking4 €9.99 one-off; PocketGuard $149.99 lifetime; Outbank €39.99/yr anchors DE. | Lower friction for subscription-weary DACH users. | S | Max/AI cost must stay a subscription (cloud AI and live data are ongoing costs) |
+| 5 | **Lifetime / one-off option for Plus**, and a yearly price around €30–40. | MoneyMoney €79.99/yr subscription; Banking4 €9.99 one-off; PocketGuard $149.99 lifetime; Outbank €39.99/yr anchors DE. | Lower friction for subscription-weary DACH users. | S | Max/AI cost must stay a subscription (cloud AI and live data are ongoing costs) |
 | 6 | **Make the pace curve and "left until payday" the widget / Lock Screen face.** | PocketGuard is built around "one number"; Finanzguru shows "left until salary" inside the app. | The verdict seen without opening the app is the job. | M (blocked: App Groups need paid enrollment, per memory) | none |
 | 7 | **Confirm-before-act in Ask Jade, matching Copilot's "actions you approve"** (Jade has undo; consider a preview card). | Copilot listing (V7). | Trust in AI changes to money data. | S | none |
 | 8 | **Import from Finanzguru / Outbank / MoneyMoney / YNAB CSV with presets.** | Outbank already offers "import from other apps"; switchers are the realistic early market. | First verdict on day 1 with real history. | S–M | none (processed on device) |

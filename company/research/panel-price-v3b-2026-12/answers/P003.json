@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "[plan=none billing=none later=no] I would not pay for Plus or Max in the first month: I pay for almost nothing that recurs and I delete apps that nag for subscriptions, and a brand-new company with no store reviews asking me to hook up my bank for EUR 4.99 a month is not a risk I take. I would install and use Free, because the payday number is free and I can try it on my own statement imports without giving anything up.",
+  "objection": "It is a new company with zero reviews, and it wants a bank connection. I read the privacy labels before I install anything, and 'your data stays on your phone' is just a sentence until I see who runs it and what the bank connection really sends.",
+  "would_change_my_mind": "A few months of real reviews from people like me, and a clear statement of who the company is, so I can see it is not going to disappear or start charging me for the bank link later.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 1.99,
+  "price_expensive": 3.49,
+  "price_too_expensive": 4.00
+}
