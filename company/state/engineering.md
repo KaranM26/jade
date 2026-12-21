@@ -6,7 +6,7 @@ _Updated 2026-12-21 (weekly cycle; onboarding 12-20 after the move to ~/Develope
 What gets built and how: architecture, scope, iOS/Android parity, code quality, releases; decides radar proposals (adopt/trial/assess/hold). Standing: parity at zero gaps, burn down HANDOFF known issues, one scoped change per cycle (`implementer` → `verifier`), release-readiness list. Never deploy, merge to main, or change data flow without Security + Karan. Android ON HOLD (D-founder-27): iOS only; Android debt → docs/plans/ANDROID_PENDING.md.
 
 ## Where I work
-- Worktree `.claude/worktrees/co-security-f72b20`, branch `claude/co-engineering-7d1f90` @ ebd408f (= main 20db0b9 + HANDOFF wrap; post-rewrite check passes). Repo is out of iCloud now: git works here directly, no rsync cache needed.
+- Worktree `.claude/worktrees/co-security-f72b20`, branch `claude/co-engineering-7d1f90` @ b40c674 (after the 2026-12-21 rewrite; post-rewrite check passes). Repo is out of iCloud now: git works here directly, no rsync cache needed.
 - Naming is crossed: this "co-security" worktree holds the engineering branch, and `co-engineering-6b5b42` holds `claude/co-security-d64bd1`. Harmless; do not "fix" by renaming under a live session.
 - Write state/reports to the notes folder (D-engineering-1), Founder syncs. Copy ONLY report/checklist/logs/PNGs there, never verifier build/render/.build dirs; grep for /Users/ home paths first (2026-12-21: 815 MB of build output went into the repo through the sync).
 
@@ -28,7 +28,7 @@ What gets built and how: architecture, scope, iOS/Android parity, code quality, 
 
 - 10:10 dispatcher: 54306e6 suite green 668/668 (corpus labels mapped through the bills split; demo guard before keychain in createEmpty/adopt). Security APPROVED 54306e6; its two follow-ups done in the next commit (guard inside secret(), biting DemoTests check).
 
-- Merged by Founder on Karan's "Merge and push": all four commits in android-cloud-features @ 66fe3fd. This branch fast-forwarded to 66fe3fd, then 9dfcc4a (build output removed), pushed.
+- Merged by Founder on Karan's "Merge and push": all four commits in android-cloud-features (merge now 044470c after Karan's 12-21 history rewrite to drop build output). This branch = b40c674, force-pushed by Founder; my commits keep their SHAs. NEVER push/merge old 353f30a, 66fe3fd, 61a72f7, 9dfcc4a, 5d28104 (still reachable locally only via refs/original/*).
 
 ## Next step
 1. ledger_ref.py → Plan / Recap / pace vectors; retire the 18 D-founder-24 skips.
