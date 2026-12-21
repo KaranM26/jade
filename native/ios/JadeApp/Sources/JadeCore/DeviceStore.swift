@@ -45,6 +45,7 @@ public enum DeviceStore {
     /// will let a background wake read it later without a Face ID prompt — the
     /// wall that stopped rung B in the web build.
     public static func secret() throws -> String {
+        if Demo.isOn { throw StoreError.demo }   // the one door to the real key: the demo never reads or makes it (Security 2026-12-21)
         if let existing = try readSecret() { return existing }
         var bytes = [UInt8](repeating: 0, count: 32)
         guard SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes) == errSecSuccess else {

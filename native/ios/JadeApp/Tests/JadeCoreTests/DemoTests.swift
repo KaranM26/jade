@@ -154,6 +154,9 @@ struct DemoTests {
             #expect(throws: DeviceStore.StoreError.demo) { try DeviceStore.persist(plaintext: db.plaintext, secret: "x") }
             #expect(throws: DeviceStore.StoreError.demo) { try DeviceStore.clear() }
             #expect(throws: DeviceStore.StoreError.demo) { try DeviceStore.createEmpty() }
+            // the real keychain key is never read or made in the demo; this bites whether or not this Mac's keychain answers
+            #expect(throws: DeviceStore.StoreError.demo) { try DeviceStore.secret() }
+            #expect(throws: DeviceStore.StoreError.demo) { try DeviceStore.adopt(portableFile: Data("{}".utf8), passphrase: "x") }
             #expect(try DeviceStore.read(secret: "x") == nil)
             Demo.end(defaults: d, domain: name)
             #expect(!Demo.isOn)
