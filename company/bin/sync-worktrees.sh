@@ -27,3 +27,7 @@ for dept in engineering design security; do
     rsync -a --exclude build/ --exclude render/ --exclude .build/ --exclude .b/ --exclude DerivedData/ "$wt/company/reports/$dept/" "$main/company/reports/$dept/" && echo "$dept: reports synced"
   fi
 done
+# no home paths in the repo: scrub whatever was just copied (text files only)
+grep -rlI "$HOME" "$main/company/reports" "$main/company/state" 2>/dev/null | while IFS= read -r f; do
+  H="$HOME" perl -pi -e 's/\Q$ENV{H}\E/~/g' "$f"
+done

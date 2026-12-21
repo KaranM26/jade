@@ -7,7 +7,7 @@ Building for debugging...
 [18 / 20] JadeCore
 [19 / 22] JadeCoreTests-product
 [26 / 29] JadeCoreTests-product
-/Users/karanmody/Developer/jade/.claude/worktrees/co-security-f72b20/native/ios/JadeApp/Tests/JadeCoreTests/PseudonymiseTests.swift:10:49: [1;33mwarning: [1;39m'PseudoStub' inherits an unavailable 'Sendable' conformance; conforming here risks data races[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/unavailable-sendable-conformance\UnavailableSendableConformance]8;;\]
+~/Developer/jade/.claude/worktrees/co-security-f72b20/native/ios/JadeApp/Tests/JadeCoreTests/PseudonymiseTests.swift:10:49: [1;33mwarning: [1;39m'PseudoStub' inherits an unavailable 'Sendable' conformance; conforming here risks data races[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/unavailable-sendable-conformance\UnavailableSendableConformance]8;;\]
   [0;36m8 |[0;0m 
   [0;36m9 |[0;0m /// Records every request and answers from `reply`. Its own class: CloudClientTests owns the shared stub.
  [0;36m10 |[0;0m final class PseudoStub: URLProtocol, @unchecked Sendable {
@@ -21,7 +21,7 @@ Building for debugging...
 [32 / 32] JadeCoreTests-product
 [34 / 39] JadeUI
 [36 / 41] JadeUI
-/Users/karanmody/Developer/jade/.claude/worktrees/co-security-f72b20/native/ios/JadeApp/Sources/JadeUI/DemoUI.swift:8:27: [1;33mwarning: [1;39mStoring a closure in '@Entry var startDemo' may invalidate dependents on every update because closures may not be comparable. (from macro 'Entry ')[0;0m
+~/Developer/jade/.claude/worktrees/co-security-f72b20/native/ios/JadeApp/Sources/JadeUI/DemoUI.swift:8:27: [1;33mwarning: [1;39mStoring a closure in '@Entry var startDemo' may invalidate dependents on every update because closures may not be comparable. (from macro 'Entry ')[0;0m
  [0;36m6 |[0;0m extension EnvironmentValues {
  [0;36m7 |[0;0m     /// Set by the root on the onboarding welcome; nil anywhere else, which hides the entry.
  [0;36m8 |[0;0m     @Entry var startDemo: [4;39m(() -> Void)?[0;0m
