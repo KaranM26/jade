@@ -2,6 +2,11 @@
 
 _Last updated: 2026-12-20._
 
+> **▶ 2026-12-21 (Security, branch claude/co-security-d64bd1): APPLE REVOKE ON ACCOUNT DELETION BUILT, SERVER HALF, NOT DEPLOYED** (D-security-16).
+> - `delete-account` takes an optional `apple_authorization_code`, exchanges and revokes it before deleting; nothing stored; no Apple failure blocks deletion; old `{"confirm":"DELETE"}` still works. Fake tests 32/32, deno check ok.
+> - **Pending (Karan):** Sign in with Apple key + secrets `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`, `APPLE_CLIENT_ID`; then deploy `delete-account` BEFORE any app that sends the code. iPhone half: Engineering.
+> - Also on this branch, not deployed: `ask-finly` → `ask-jade` (D-founder-37; deploy ask-jade, then ask-finly).
+
 > **▶ 2026-12-20: CLEANUP DONE. `main` = `android-cloud-features` (20db0b9), pushed.**
 > - Old iCloud folder `finly-cloud` checked file by file, git refs, stash and uncommitted edits against this repo: nothing missing. Permanently deleted (`rm -rf`; Finder could not trash it, the dataless files would have had to download 6.2 GB first).
 > - `main` fast-forwarded to 20db0b9 and pushed; `checkpoint-2026-07-23` deleted locally and on GitHub (all its commits are in `main`).

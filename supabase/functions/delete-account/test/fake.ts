@@ -1,5 +1,5 @@
 export const log: string[] = [];
-export const state = { user: { id: "u1" } as { id: string } | null, failTable: "" };
+export const state = { user: { id: "u1" } as { id: string; app_metadata?: { providers: string[] } } | null, failTable: "" };
 export function createClient(_u: string, key: string, _o?: unknown) {
   return {
     auth: {
