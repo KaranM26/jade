@@ -49,3 +49,8 @@ Cleared: sonnet-4-5 retirement & sampling-param removal (no use), Play API 36 (t
 2026-12-14 | Correction: Apple 3 Dec price update excludes auto-renewables and AT/DE/SI/DK | developer.apple.com 4o5ie73a | cleared
 2026-12-14 | Play location/contacts date conflict; Jade declares neither | support.google.com | cleared (no action)
 2026-12-14 | Play Billing: start on 9.x; target API 37 ok; supabase-kt move not used | google, supabase | assess / cleared
+2026-12-21 | PSD3 + PSR adopted by Parliament (15 or 17 Dec, sources differ) | stibbe, thepaypers | assess (Legal)
+2026-12-21 | Anthropic deprecations: repo uses only claude-sonnet-5-5 / haiku-5-5 | repo grep | cleared
+2026-12-21 | Anthropic prices still unverified from the live table | snippets | hold; read platform pricing next sweep
+2026-12-21 | Play user-data rules cover third-party AI; Apple guidelines revised 10-16 (3.1.1) | google, apple | assess (when Android resumes / Legal)
+2026-12-21 | Enable Banking: business use quote-only, /pricing 404; SI/DK coverage unconfirmed | enablebanking.com | assess (Karan handles)

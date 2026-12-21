@@ -2,7 +2,7 @@
 
 Re-onboarded 2026-12-20 (fresh session after the repo move to ~/Developer/jade; read charter, org, departments, finance budget; no sweep run, none due). Nothing in this file changed except this line and Next step.
 
-Onboarded 2026-11-02 (Tech Lead, Sonnet). **Last sweep: 2026-12-14** (report `reports/radar/2026-12-14-sweep.md`; log `reports/radar/radar.md`). 11-30 to 12-10 sweeps did not run (Karan paused the runs for two weeks, not a fault; closed in `company/decisions.md` 12-14. D-radar-1 also closed: Karan handles Enable Banking; draft stays in the 12-14 report). 12-17 sweep SKIPPED: weekly usage 92% (>=75% skip rule, state/finance.md). Next: Mon 2026-12-21 (weekly limit resets 12-18 21:00 UTC); that sweep covers everything since 12-14.
+Onboarded 2026-11-02 (Tech Lead, Sonnet). **Last sweep: 2026-12-21** (report `reports/radar/2026-12-21-sweep.md`; nothing urgent; prior sweep 2026-12-14) (report `reports/radar/2026-12-14-sweep.md`; log `reports/radar/radar.md`). 11-30 to 12-10 sweeps did not run (Karan paused the runs for two weeks, not a fault; closed in `company/decisions.md` 12-14. D-radar-1 also closed: Karan handles Enable Banking; draft stays in the 12-14 report). 12-17 sweep SKIPPED: weekly usage 92% (>=75% skip rule, state/finance.md). Next: Mon 2026-12-21 (weekly limit resets 12-18 21:00 UTC); that sweep covers everything since 12-14.
 
 ## Cadence (D-finance-1, approved by Karan, relayed by Founder 2026-11-02)
 Sweeps run **Mon + Thu 07:30** (not daily); first: **Thu 2026-11-05**. Each sweep covers everything since the previous one. Budget: **1 staff dispatch per cycle** (see `state/finance.md`), so one `co-tech-scout` brief covering the whole watch list; assessor only when a finding warrants a proposal and budget allows. No sweep now.
@@ -33,6 +33,6 @@ Also: Google/Apple privacy-manifest and required-reason API rules; Apple/Google 
 - Unreached: EUR-Lex text, Alpaca agreement, PSD3 plenary/Council after 29 Apr, Google Play news.
 
 ## Next step
-Mon 2026-12-21 07:30: check weekly usage first (skip at >=75%, state/finance.md); if clear, ONE scout brief (<=12 calls) covering everything since 12-14: PSD3/PSR plenary 14 Dec outcome, Apple news 4-21 Dec, Enable Banking personal-use change, Anthropic/Supabase/Play. Assessor only on a hit. Waiting on Karan: Enable Banking question; age-rating answers by 12 Jan 2027. Engineering: merged Android manifest check.
+Thu 2026-12-24 (or Mon 12-28): ONE narrow brief: read the live Anthropic API pricing page and model-deprecations page directly; PSD3 Council/OJ; Apple news page; SI/DK ASPSP coverage. Waiting on Karan: age-rating answers by 12 Jan 2027. For Legal: PSD3 text (AISP/SCA), Apple 3.1.1. Engineering: merged Android manifest check.
 
 Tokens: 1 scout dispatch per sweep (~72K on 12-14).
