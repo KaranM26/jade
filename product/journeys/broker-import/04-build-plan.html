@@ -263,11 +263,11 @@ footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
 <tr><td>The file does not state shares</td><td>The first made-up rows from Karan</td><td>Stop and ask for another export (positions, or trades). Do not work shares out from amount and price</td></tr>
 <tr><td>The broker changes its file</td><td>The header no longer matches</td><td>Refuse, do not guess</td></tr>
 <tr><td>A large import of European funds uses up the day's prices for everyone</td><td>"Could not fetch live prices" from other testers</td><td>No automatic price call on Save. A paid data plan would be Finance's and Karan's decision</td></tr>
-<tr><td>A gain or yearly figure reads as advice or as a tax number</td><td>Words like profit, return, tax in the copy</td><td>No profit on sale, no tax words, no ranking; Legal reads the copy</td></tr>
+<tr><td>A gain or yearly figure reads as advice or as a tax number</td><td>Words like profit, return, tax in the copy</td><td>No profit on sale, no tax figure; Legal's five wording conditions (2026-12-21) are in the blueprint</td></tr>
 <tr><td>The tester's real file ends up in the repo</td><td>A fixture with a real-looking name</td><td>Made-up rows only; keep real files in git-ignored folders</td></tr>
-<tr><td>Average cost differs from the broker's app</td><td>The tester's comparison</td><td>Say "average price paid". Tax rules differ by country; Jade makes no tax claim</td></tr>
+<tr><td>Average cost differs from the broker's app</td><td>The tester's comparison</td><td>Legal's line under the average: for tax, use your broker's tax report</td></tr>
 </tbody></table></div>
-<h2>7. Android debt</h2><p>The whole feature: reader, table, preview, own-transfer matching, the unknown-price state. To be logged in <code>docs/plans/ANDROID_PENDING.md</code> when iOS is built, not now.</p>
+<h2>7. Android debt</h2><p>The whole feature: reader, table, preview, own-transfer matching, the unknown-price state, the new return wording. To be logged in <code>docs/plans/ANDROID_PENDING.md</code> when iOS is built, not now.</p>
 <h2>8. Verification checklist</h2>
 <ul class="chk">
 <li><b>Stage 3</b>: pick the made-up file with the network off: the preview opens. Pick a PDF: refused, nothing saved</li>
@@ -277,7 +277,8 @@ footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
 <li><b>Stage 4</b>: remove only the first buy: shares come to 0, which looks possible. The cash line reads €1,044 and not €543, and the holding can be corrected from the Closed list</li>
 <li><b>Stage 5</b>: type VWCE by hand, import VWCE: asked once; "same" leaves one row, "different" leaves two</li>
 <li><b>Stage 5</b>: with one matching €1,000 bank payment, March spending drops by €1,000 and money in is unchanged; with two equal payments nothing is offered</li>
-<li><b>Stage 6</b>: on Plus, every imported row says "Paid", no 0% and no €0; the savings total leaves them out and says so</li>
+<li><b>Stage 6</b>: on Plus, every imported row says "Paid for these N", no 0% and no €0; the savings total leaves them out and says so</li>
+<li><b>Stage 6</b>: after the sale in the worked example the row says "Paid for these 10: €540", not €810; the tax line is there in both languages</li>
 <li><b>Stage 6</b>: a holding with two buys shows no yearly return</li>
 <li><b>Stage 7</b>: import the same file again: "Nothing new". Two equal buys on one day stay two</li>
 <li><b>Stage 7</b>: Undo brings back the typed holding and the store is as it was before</li>
