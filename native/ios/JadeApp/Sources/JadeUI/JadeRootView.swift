@@ -496,8 +496,10 @@ public struct JadeRootView: View {
         if let banner {
             BannerView(banner: banner) { let u = undo; self.banner = nil; undo = nil; u?() }
                 .padding(.bottom, bottom)
+                .accessibilityAction(named: Text("Dismiss")) { self.banner = nil; undo = nil }
                 .transition(.move(edge: .bottom).combined(with: .opacity))
                 .task(id: banner.id) {
+                    guard !A11y.voiceOver else { return }   // no time limit under VoiceOver (WCAG 2.2.1)
                     try? await Task.sleep(for: .seconds(banner.undoLabel == nil ? 4 : 6.5))
                     if self.banner?.id == banner.id { withAnimation { self.banner = nil; undo = nil } }
                 }
@@ -507,6 +509,7 @@ public struct JadeRootView: View {
     func show(_ message: String, label: String? = nil, undo action: (() -> Void)? = nil) {
         undo = action
         banner = Banner(message: message, undoLabel: action == nil ? nil : label ?? String(localized: "Undo"))
+        A11y.announce(action == nil ? message : message + String(localized: ", Undo available"))
     }
 
     /// `pickMerchantCategory`: snapshot, write, then ONE banner saying both things —

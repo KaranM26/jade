@@ -45,6 +45,7 @@ public enum DeviceStore {
     /// will let a background wake read it later without a Face ID prompt — the
     /// wall that stopped rung B in the web build.
     public static func secret() throws -> String {
+        if Demo.isOn { throw StoreError.demo }   // the one door to the real key: the demo never reads or makes it (Security 2026-12-21)
         if let existing = try readSecret() { return existing }
         var bytes = [UInt8](repeating: 0, count: 32)
         guard SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes) == errSecSuccess else {
@@ -101,6 +102,7 @@ public enum DeviceStore {
     /// replacing working data with something unreadable.
     @discardableResult
     public static func adopt(portableFile bytes: Data, passphrase: String) throws -> JadeDB {
+        if Demo.isOn { throw StoreError.demo }   // before `secret()`, as createEmpty
         let opened = try decode(portableFile: bytes, passphrase: passphrase)
         try persist(plaintext: opened.plaintext, secret: try secret())
         return opened.db
@@ -166,6 +168,7 @@ public enum DeviceStore {
     /// that has never adopted a backup.
     @discardableResult
     public static func createEmpty() throws -> JadeDB {
+        if Demo.isOn { throw StoreError.demo }   // before `secret()`: the demo never reads or makes the real keychain key
         let db = JadeDB.empty()
         try persist(plaintext: db.plaintext, secret: try secret())
         return db

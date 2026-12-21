@@ -39,11 +39,14 @@ struct CategoriseCorpusTests {
 
     func run(_ n: String) {
         let p = "CORPUS[\(n)]"
-        guard let lines = Self.load(n) else { print("\(p) SKIP corpus_\(n).json not found"); return }
+        guard let raw = Self.load(n) else { print("\(p) SKIP corpus_\(n).json not found"); return }
         let c = Classifier(merchantRules: [], customCategories: [])
         var right = 0, unrec = 0
         var mis: [(Line, String)] = [], fp: [(Line, String)] = [], un: [(Line, String)] = []
         var per: [String: (r: Int, t: Int)] = [:]
+        // D-founder-24 (2026-12-14): the corpora were labelled before the bills split; an old `bills` label means the
+        // standard bill category `refineBills` gives that merchant (as ClassifierAuditTests). Other labels are unchanged.
+        let lines = raw.map { Line(merchant: $0.merchant, expected: Categories.refined($0.expected, merchant: $0.merchant), shape: $0.shape) }
         for l in lines {
             let g = c.classify(l.merchant), ok = g == l.expected
             var s = per[l.expected] ?? (0, 0); s.t += 1; if ok { s.r += 1; right += 1 }; per[l.expected] = s

@@ -49,6 +49,7 @@ struct OnboardingFlow: View {
     @State private var treeStart = Date()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @Environment(\.colorScheme) private var scheme
     /// The whole box focuses its field, not just the text: the box is what looks tappable.
     @FocusState private var focus: Field?
     enum Field { case name, income }
@@ -101,6 +102,14 @@ struct OnboardingFlow: View {
         }
     }
     static let stationBlue = Color(red: 0x2E / 255, green: 0x6E / 255, blue: 0x8E / 255)
+    /// Kicker on the 13% tinted page: warn 4.08 (light) and stationBlue 3.87 (light) / 2.50 (dark) fail 4.5:1 and fall back to ink2 (>= 5.17); positive and accent pass.
+    private var kickerInk: Color {
+        switch step {
+        case .income, .stability, .fixed, .gap, .mapped: return scheme == .dark ? Jade.warn : Jade.ink2
+        case .connect, .concierge, .modules: return Jade.ink2
+        default: return tint
+        }
+    }
 
     /// The small uppercase line over each card, the recap's `card.label`.
     private var kicker: String? {
@@ -127,7 +136,7 @@ struct OnboardingFlow: View {
             if canBack {
                 Button(action: back) {
                     Image(systemName: "chevron.left").font(.jade(size: 17, weight: .semibold)).foregroundStyle(Jade.ink)
-                        .frame(width: 28, height: 28)
+                        .frame(width: 44, height: 44).contentShape(Rectangle())
                 }
                 .accessibilityLabel("Back")
             }
@@ -154,7 +163,7 @@ struct OnboardingFlow: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     if let kicker {
-                        Text(kicker.uppercased()).font(.jade(size: 13, weight: .semibold)).tracking(1).foregroundStyle(tint)
+                        Text(kicker.uppercased()).font(.jade(size: 13, weight: .semibold)).tracking(1).foregroundStyle(kickerInk)
                     }
                     content
                 }
@@ -173,7 +182,7 @@ struct OnboardingFlow: View {
             if let error { Text(error).font(.jade(size: 13)).foregroundStyle(Jade.negative) }
             if isBeat {
                 Button("Tap to continue", action: advance)
-                    .font(.jade(size: 14)).foregroundStyle(Jade.ink3).frame(maxWidth: .infinity).frame(height: 54)
+                    .font(.jade(size: 14)).foregroundStyle(Jade.ink2).frame(maxWidth: .infinity).frame(height: 54)
             } else {
                 Button(action: next) {
                     Text(nextTitle).font(.jade(size: 17, weight: .semibold))
@@ -316,7 +325,7 @@ struct OnboardingFlow: View {
         case .namePlace:
             title(String(localized: "First, what should I call you?"))
             lede(String(localized: "And where you live — I set your currency from it."))
-            field(String(localized: "Your name"), focus: .name) { TextField("First name", text: $d.name).textContentType(.givenName).focused($focus, equals: .name) }
+            field(String(localized: "Your name"), focus: .name) { TextField("First name", text: $d.name).accessibilityLabel("Your name").textContentType(.givenName).focused($focus, equals: .name) }
             field(String(localized: "Country")) {
                 Picker("Country", selection: $d.country) {
                     ForEach(Onboarding.countries, id: \.code) { Text($0.name).tag($0.code) }
@@ -350,6 +359,7 @@ struct OnboardingFlow: View {
             lede(String(localized: "What lands in your account, and the day your cycle starts — usually payday. That’s how I follow your real month, not the calendar."))
             field(String(localized: "Monthly income (\(cur.trimmingCharacters(in: .whitespaces)))"), focus: .income) {
                 TextField("e.g. 1200", text: $incomeText)
+                    .accessibilityLabel(String(localized: "Monthly income (\(cur.trimmingCharacters(in: .whitespaces)))"))
                     .focused($focus, equals: .income)
                     #if os(iOS)
                     .keyboardType(.decimalPad)
@@ -387,19 +397,20 @@ struct OnboardingFlow: View {
             lede(String(localized: "Rent, phone, gym — the costs that leave before you spend a cent."))
             if d.fixed.isEmpty {
                 Text("No fixed costs yet. Add rent, a gym, your phone bill, anything that repeats monthly.")
-                    .font(.jade(size: 13)).foregroundStyle(Jade.ink3)
+                    .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
             }
             ForEach(d.fixed.indices, id: \.self) { i in
                 HStack(spacing: 8) {
                     TextField("e.g. Rent", text: $d.fixed[i].label)
+                        .accessibilityLabel("Name")
                         .padding(14).background(Jade.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     TextField("0", text: Binding(get: { fixedText[i] }, set: { fixedText[i] = $0; d.fixed[i].amount = Self.number($0) }))
                         #if os(iOS)
                         .keyboardType(.decimalPad)
                         #endif
-                        .multilineTextAlignment(.trailing).frame(width: 96)
+                        .accessibilityLabel("Amount").multilineTextAlignment(.trailing).frame(width: 96)
                         .padding(14).background(Jade.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    Button { d.fixed.remove(at: i); fixedText.remove(at: i) } label: { Image(systemName: "xmark").foregroundStyle(Jade.ink3) }
+                    Button { d.fixed.remove(at: i); fixedText.remove(at: i) } label: { Image(systemName: "xmark").foregroundStyle(Jade.ink3).target44(h: 12, v: 0) }
                         .accessibilityLabel("Remove")
                 }
                 .font(.jade(size: 16))
@@ -447,19 +458,19 @@ struct OnboardingFlow: View {
                 JadeCoin(size: 48)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(Brand.name) AI").font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
-                    Text("Your money concierge").font(.jade(size: 13)).foregroundStyle(Jade.ink3)
+                    Text("Your money concierge").font(.jade(size: 13)).foregroundStyle(Jade.ink2)
                 }
             }
             title(String(localized: "Let’s make it yours"))
             lede(String(localized: "Anything else about where you are? I’ll reflect it back in a sentence or two."))
             TextField("Anything else on your mind? (optional)", text: $d.situationText, axis: .vertical)
-                .lineLimit(2...4).font(.jade(size: 16)).padding(14)
+                .accessibilityLabel("Anything else on your mind?").lineLimit(2...4).font(.jade(size: 16)).padding(14)
                 .background(Jade.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             HStack(alignment: .top, spacing: 8) {
                 if thinking { ProgressView().controlSize(.small) }
                 Text(thinking ? String(localized: "\(Brand.name)’s thinking…")
                      : aiNote ?? String(localized: "Whatever you share, \(Brand.name) keeps it private on your device and adjusts as it learns your habits."))
-                    .font(.jade(size: 14)).foregroundStyle(aiNote == nil || thinking ? Jade.ink3 : Jade.ink2)
+                    .font(.jade(size: 14)).foregroundStyle(Jade.ink2)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Button { Task { await askJade() } } label: {
@@ -514,7 +525,7 @@ struct OnboardingFlow: View {
                 .frame(maxWidth: .infinity).frame(height: 40)
                 .accessibilityLabel(working ? Text("Working") : Text("Ready"))
             Text("All of this happens on your device. Nothing is being sent anywhere.")
-                .font(.jade(size: 15)).foregroundStyle(Jade.ink3).multilineTextAlignment(.center).frame(maxWidth: .infinity)
+                .font(.jade(size: 15)).foregroundStyle(Jade.ink2).multilineTextAlignment(.center).frame(maxWidth: .infinity)
 
         case .firstLook:
             title(String(localized: "You’re all set\(firstName.isEmpty ? "" : ", \(firstName)")"))
@@ -565,7 +576,7 @@ struct OnboardingFlow: View {
         if d.income > 0 {
             let cc = Onboarding.cycleBudget(d)
             VStack(alignment: .leading, spacing: 2) {
-                Text("In a full cycle").font(.jade(size: 13, weight: .semibold)).foregroundStyle(Jade.ink3)
+                Text("In a full cycle").font(.jade(size: 13, weight: .semibold)).foregroundStyle(Jade.ink2)
                 big("\(cur)\(Money.num(cc, 0))", size: 44, color: cc > 0 ? Jade.positive : Jade.negative)
                 Text(d.preset.invest > 0 ? String(localized: "after fixed costs and a \(cur)\(Money.num(d.preset.invest, 0)) save target") : String(localized: "after fixed costs"))
                     .font(.jade(size: 14)).foregroundStyle(Jade.ink2)
@@ -599,7 +610,7 @@ struct OnboardingFlow: View {
 
     private func field<C: View>(_ label: String, focus f: Field? = nil, @ViewBuilder _ control: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(label).font(.jade(size: 12, weight: .semibold)).foregroundStyle(Jade.ink3)
+            Text(label).font(.jade(size: 12, weight: .semibold)).foregroundStyle(Jade.ink2)
             control().font(.jade(size: 17)).padding(14).frame(maxWidth: .infinity, alignment: .leading)
                 .background(Jade.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .contentShape(Rectangle())

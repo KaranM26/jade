@@ -21,7 +21,7 @@ struct BannerView: View {
             Image(systemName: "checkmark.circle.fill").foregroundStyle(Jade.positive)
             Text(banner.message).font(.jade(size: 14)).foregroundStyle(Jade.ink).frame(maxWidth: .infinity, alignment: .leading)
             if let u = banner.undoLabel {
-                Button(u, action: onUndo).font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.accent)
+                Button(u, action: onUndo).font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.accent).target44()
             }
         }
         .padding(14)
@@ -192,7 +192,7 @@ struct ReviewSheet: View {
                                     Divider()
                                     Button("Own transfer") { onExclude(t) }
                                 } label: {
-                                    Text("Choose").font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.accent)
+                                    Text("Choose").font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.accent).target44()
                                 }
                             }
                         }

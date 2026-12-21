@@ -1,0 +1,3459 @@
+{
+ "generated_from": "scratchpad/ledger_ref.py",
+ "source": "ledger_ref.py@b2a83962a0df1310d517de472eb97bf8f2d84d75edd1cf3ed76cee96ac7f5d36",
+ "assumptions": [
+  "Row buckets are decided in this order: outside the cycle (ignored) -> settled_by (no payment: in nothing, not listed) -> foreign currency (in no line, listed as not counted) -> excluded (moved, or loan when debt_linked; a money-out row needs amount > 0, else it is in nothing) -> counted.",
+  "A row without a currency is in the profile's base currency; currency codes compare case-insensitively and are reported upper-case, sorted, unique. not_counted counts rows (tx + income) inside the cycle only.",
+  "debt_linked on a row that is NOT excluded has no effect: it counts as an ordinary row. Loan lines are excluded rows with debt_linked. D-35's cap ('only up to what came through; a payback beyond stays out/in') is NOT modelled: the task spec makes every excluded debt_linked row a loan line.",
+  "Amounts are summed signed: a negative amount (refund) lowers its category (1.5 Rule 1). Income rows are summed signed too.",
+  "settled_by is set only on money-out rows, always together with excluded (Flow 12: a receipt counts instead); income never carries it.",
+  "Still to come: only rows that are not excluded, not settled_by, base currency and whose category is in category_keys and in the bills group are considered, in both cycles. Rows outside both windows are ignored. Blank merchants are ignored.",
+  "Still-to-come merchant name is output trimmed and lower-cased (the normalised key); ties on amount sort by that key, plain code-point order.",
+  "Still-to-come uses category-group overrides (a category moved to bills is still to come; one moved to everyday is not).",
+  "Categories not in category_keys are skipped from bills/everyday and from still-to-come, but income rows are never filtered by category.",
+  "Planned income (profile.income) replaces money in only when NO counted income exists in the cycle; income that is only excluded/foreign/settled counts as none having arrived.",
+  "free_to_spend is computed from the unrounded cent-exact figures: left over - sum(still to come) - invest_goal, and is null unless invest_goal > 0. It may be negative and is computed even while income is expected.",
+  "is_short threshold: invest_goal > money_in -> 0 (D-32), else max(0, invest_goal); short means left_over < threshold strictly. goal == money_in uses the goal as the threshold.",
+  "Sums use exact decimal arithmetic on the amounts' decimal text, rounded half-up to cents at the end; money fields are JSON numbers.",
+  "The profile's fixed_expenses / charts_include_fixed / cycle_day are plan data and have no effect on the ledger (carried in 'blended' web cases to prove it).",
+  "Web blended cases: cycle = calendar month of `today` (only cycle_day == 1 converted); the previous cycle is the preceding calendar month. Web catKeys are used as category_keys; profile currency EUR; hero_vectors rows have no currency."
+ ],
+ "cases": [
+  {
+   "name": "anchor_1_5",
+   "why": "1.5 worked example: in 2000, bills 860, everyday 350, left 790, internet 40 to come, save 300, free 450",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 2000,
+     "invest_goal": 300,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t001",
+      "date": "2026-11-30",
+      "amount": 800,
+      "category": "housing",
+      "merchant": "Landlord"
+     },
+     {
+      "id": "t002",
+      "date": "2026-12-02",
+      "amount": 60,
+      "category": "fitness",
+      "merchant": "Gym"
+     },
+     {
+      "id": "t003",
+      "date": "2026-12-03",
+      "amount": 200,
+      "category": "groceries",
+      "merchant": "Market"
+     },
+     {
+      "id": "t004",
+      "date": "2026-12-05",
+      "amount": 150,
+      "category": "eating_out",
+      "merchant": "Cafe"
+     },
+     {
+      "id": "t005",
+      "date": "2026-11-05",
+      "amount": 40,
+      "category": "phone_internet",
+      "merchant": "Internet"
+     }
+    ],
+    "income": [
+     {
+      "id": "i006",
+      "date": "2026-11-28",
+      "amount": 2000,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 2000.0,
+    "in_is_expected": false,
+    "bills": 860.0,
+    "everyday": 350.0,
+    "out": 1210.0,
+    "left_over": 790.0,
+    "still_to_come": [
+     [
+      "internet",
+      40.0
+     ]
+    ],
+    "free_to_spend": 450.0,
+    "is_short": false,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "pay_not_arrived",
+   "why": "no income yet and plan income 2000: money in is the plan, flagged expected, never short",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 2000,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t007",
+      "date": "2026-12-01",
+      "amount": 3000,
+      "category": "housing",
+      "merchant": "M"
+     }
+    ],
+    "income": []
+   },
+   "expected": {
+    "money_in": 2000.0,
+    "in_is_expected": true,
+    "bills": 3000.0,
+    "everyday": 0.0,
+    "out": 3000.0,
+    "left_over": -1000.0,
+    "still_to_come": [],
+    "free_to_spend": null,
+    "is_short": false,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "no_income_no_plan",
+   "why": "nothing arrived and no plan income: money in 0, not expected, short when out > 0",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t008",
+      "date": "2026-12-01",
+      "amount": 10,
+      "category": "groceries",
+      "merchant": "M"
+     }
+    ],
+    "income": []
+   },
+   "expected": {
+    "money_in": 0.0,
+    "in_is_expected": false,
+    "bills": 0.0,
+    "everyday": 10.0,
+    "out": 10.0,
+    "left_over": -10.0,
+    "still_to_come": [],
+    "free_to_spend": null,
+    "is_short": true,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "bills_to_everyday",
+   "why": "subscriptions moved to everyday by category_groups",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {
+      "subscriptions": "everyday"
+     }
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t009",
+      "date": "2026-12-01",
+      "amount": 15,
+      "category": "subscriptions",
+      "merchant": "M"
+     },
+     {
+      "id": "t010",
+      "date": "2026-12-02",
+      "amount": 700,
+      "category": "housing",
+      "merchant": "M"
+     }
+    ],
+    "income": [
+     {
+      "id": "i011",
+      "date": "2026-11-29",
+      "amount": 2000,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 2000.0,
+    "in_is_expected": false,
+    "bills": 700.0,
+    "everyday": 15.0,
+    "out": 715.0,
+    "left_over": 1285.0,
+    "still_to_come": [],
+    "free_to_spend": null,
+    "is_short": false,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "everyday_to_bills",
+   "why": "groceries moved to bills by category_groups",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {
+      "groceries": "bills"
+     }
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t012",
+      "date": "2026-12-01",
+      "amount": 120,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t013",
+      "date": "2026-12-02",
+      "amount": 30,
+      "category": "shopping",
+      "merchant": "M"
+     }
+    ],
+    "income": [
+     {
+      "id": "i014",
+      "date": "2026-11-29",
+      "amount": 2000,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 2000.0,
+    "in_is_expected": false,
+    "bills": 120.0,
+    "everyday": 30.0,
+    "out": 150.0,
+    "left_over": 1850.0,
+    "still_to_come": [],
+    "free_to_spend": null,
+    "is_short": false,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "custom_default_everyday",
+   "why": "a custom category with no group is everyday",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other",
+     "pets"
+    ],
+    "tx": [
+     {
+      "id": "t015",
+      "date": "2026-12-01",
+      "amount": 25,
+      "category": "pets",
+      "merchant": "M"
+     }
+    ],
+    "income": [
+     {
+      "id": "i016",
+      "date": "2026-11-29",
+      "amount": 500,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 500.0,
+    "in_is_expected": false,
+    "bills": 0.0,
+    "everyday": 25.0,
+    "out": 25.0,
+    "left_over": 475.0,
+    "still_to_come": [],
+    "free_to_spend": null,
+    "is_short": false,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "custom_set_bills",
+   "why": "a custom category set to bills counts as bills",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {
+      "childcare": "bills"
+     }
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other",
+     "childcare"
+    ],
+    "tx": [
+     {
+      "id": "t017",
+      "date": "2026-12-01",
+      "amount": 90,
+      "category": "childcare",
+      "merchant": "M"
+     }
+    ],
+    "income": [
+     {
+      "id": "i018",
+      "date": "2026-11-29",
+      "amount": 500,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 500.0,
+    "in_is_expected": false,
+    "bills": 90.0,
+    "everyday": 0.0,
+    "out": 90.0,
+    "left_over": 410.0,
+    "still_to_come": [],
+    "free_to_spend": null,
+    "is_short": false,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "legacy_keys_counted",
+   "why": "legacy gambling/gaming count (everyday) when listed in category_keys",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other",
+     "gambling",
+     "gaming"
+    ],
+    "tx": [
+     {
+      "id": "t019",
+      "date": "2026-12-01",
+      "amount": 20,
+      "category": "gambling",
+      "merchant": "M"
+     },
+     {
+      "id": "t020",
+      "date": "2026-12-02",
+      "amount": 30,
+      "category": "gaming",
+      "merchant": "M"
+     }
+    ],
+    "income": [
+     {
+      "id": "i021",
+      "date": "2026-11-29",
+      "amount": 500,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 500.0,
+    "in_is_expected": false,
+    "bills": 0.0,
+    "everyday": 50.0,
+    "out": 50.0,
+    "left_over": 450.0,
+    "still_to_come": [],
+    "free_to_spend": null,
+    "is_short": false,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "category_not_in_keys",
+   "why": "a category not in category_keys is left out of bills and everyday",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t022",
+      "date": "2026-12-01",
+      "amount": 20,
+      "category": "gambling",
+      "merchant": "M"
+     },
+     {
+      "id": "t023",
+      "date": "2026-12-02",
+      "amount": 30,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t024",
+      "date": "2026-12-03",
+      "amount": 40,
+      "category": "housing",
+      "merchant": "M"
+     }
+    ],
+    "income": [
+     {
+      "id": "i025",
+      "date": "2026-11-29",
+      "amount": 500,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 500.0,
+    "in_is_expected": false,
+    "bills": 0.0,
+    "everyday": 30.0,
+    "out": 30.0,
+    "left_over": 470.0,
+    "still_to_come": [],
+    "free_to_spend": null,
+    "is_short": false,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "stc_case_and_spaces",
+   "why": "same merchant in different case/spaces counts as one: prev sum 30, not paid this cycle",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t026",
+      "date": "2026-11-01",
+      "amount": 10,
+      "category": "subscriptions",
+      "merchant": "Netflix"
+     },
+     {
+      "id": "t027",
+      "date": "2026-11-10",
+      "amount": 20,
+      "category": "subscriptions",
+      "merchant": "  NETFLIX "
+     }
+    ],
+    "income": [
+     {
+      "id": "i028",
+      "date": "2026-11-29",
+      "amount": 500,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 500.0,
+    "in_is_expected": false,
+    "bills": 0.0,
+    "everyday": 0.0,
+    "out": 0.0,
+    "left_over": 500.0,
+    "still_to_come": [
+     [
+      "netflix",
+      30.0
+     ]
+    ],
+    "free_to_spend": null,
+    "is_short": false,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "stc_paid_this_cycle_other_case",
+   "why": "a bill paid this cycle under another case/spacing is no longer to come",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t029",
+      "date": "2026-11-01",
+      "amount": 10,
+      "category": "subscriptions",
+      "merchant": "Netflix"
+     },
+     {
+      "id": "t030",
+      "date": "2026-12-05",
+      "amount": 11,
+      "category": "subscriptions",
+      "merchant": " netflix  "
+     }
+    ],
+    "income": [
+     {
+      "id": "i031",
+      "date": "2026-11-29",
+      "amount": 500,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 500.0,
+    "in_is_expected": false,
+    "bills": 11.0,
+    "everyday": 0.0,
+    "out": 11.0,
+    "left_over": 489.0,
+    "still_to_come": [],
+    "free_to_spend": null,
+    "is_short": false,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "stc_ties",
+   "why": "equal amounts sort by name; larger first",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t032",
+      "date": "2026-11-01",
+      "amount": 20,
+      "category": "insurance",
+      "merchant": "Zeta"
+     },
+     {
+      "id": "t033",
+      "date": "2026-11-02",
+      "amount": 20,
+      "category": "utilities",
+      "merchant": "Alpha"
+     },
+     {
+      "id": "t034",
+      "date": "2026-11-03",
+      "amount": 20,
+      "category": "housing",
+      "merchant": "mid"
+     },
+     {
+      "id": "t035",
+      "date": "2026-11-04",
+      "amount": 50,
+      "category": "bills",
+      "merchant": "Big"
+     }
+    ],
+    "income": [
+     {
+      "id": "i036",
+      "date": "2026-11-29",
+      "amount": 500,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 500.0,
+    "in_is_expected": false,
+    "bills": 0.0,
+    "everyday": 0.0,
+    "out": 0.0,
+    "left_over": 500.0,
+    "still_to_come": [
+     [
+      "big",
+      50.0
+     ],
+     [
+      "alpha",
+      20.0
+     ],
+     [
+      "mid",
+      20.0
+     ],
+     [
+      "zeta",
+      20.0
+     ]
+    ],
+    "free_to_spend": null,
+    "is_short": false,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "stc_ignores_everyday_and_overridden",
+   "why": "everyday prev payments not to come; groceries overridden to bills is",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {
+      "groceries": "bills"
+     }
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t037",
+      "date": "2026-11-01",
+      "amount": 80,
+      "category": "groceries",
+      "merchant": "Lidl"
+     },
+     {
+      "id": "t038",
+      "date": "2026-11-02",
+      "amount": 15,
+      "category": "shopping",
+      "merchant": "Shop"
+     }
+    ],
+    "income": [
+     {
+      "id": "i039",
+      "date": "2026-11-29",
+      "amount": 500,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 500.0,
+    "in_is_expected": false,
+    "bills": 0.0,
+    "everyday": 0.0,
+    "out": 0.0,
+    "left_over": 500.0,
+    "still_to_come": [
+     [
+      "lidl",
+      80.0
+     ]
+    ],
+    "free_to_spend": null,
+    "is_short": false,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "stc_skips_excluded_settled",
+   "why": "prev excluded or settled rows are not bills still to come",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t040",
+      "date": "2026-11-01",
+      "amount": 40,
+      "category": "utilities",
+      "merchant": "Power",
+      "excluded": true
+     },
+     {
+      "id": "t041",
+      "date": "2026-11-02",
+      "amount": 40,
+      "category": "utilities",
+      "merchant": "Gas",
+      "excluded": true,
+      "settled_by": "r1"
+     }
+    ],
+    "income": [
+     {
+      "id": "i042",
+      "date": "2026-11-29",
+      "amount": 500,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 500.0,
+    "in_is_expected": false,
+    "bills": 0.0,
+    "everyday": 0.0,
+    "out": 0.0,
+    "left_over": 500.0,
+    "still_to_come": [],
+    "free_to_spend": null,
+    "is_short": false,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "savings_above_income",
+   "why": "goal 1500 above money in 1000: short threshold is 0 (D-32); left 100 not short",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 1500,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t043",
+      "date": "2026-12-01",
+      "amount": 900,
+      "category": "housing",
+      "merchant": "M"
+     }
+    ],
+    "income": [
+     {
+      "id": "i044",
+      "date": "2026-11-29",
+      "amount": 1000,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 1000.0,
+    "in_is_expected": false,
+    "bills": 900.0,
+    "everyday": 0.0,
+    "out": 900.0,
+    "left_over": 100.0,
+    "still_to_come": [],
+    "free_to_spend": -1400.0,
+    "is_short": false,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "savings_above_income_short",
+   "why": "goal above money in, left -0.01: short",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 1500,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t045",
+      "date": "2026-12-01",
+      "amount": 1000.01,
+      "category": "housing",
+      "merchant": "M"
+     }
+    ],
+    "income": [
+     {
+      "id": "i046",
+      "date": "2026-11-29",
+      "amount": 1000,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 1000.0,
+    "in_is_expected": false,
+    "bills": 1000.01,
+    "everyday": 0.0,
+    "out": 1000.01,
+    "left_over": -0.01,
+    "still_to_come": [],
+    "free_to_spend": -1500.01,
+    "is_short": true,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "short_exactly_zero_no_goal",
+   "why": "left exactly 0, no goal: not short",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t047",
+      "date": "2026-12-01",
+      "amount": 100,
+      "category": "groceries",
+      "merchant": "M"
+     }
+    ],
+    "income": [
+     {
+      "id": "i048",
+      "date": "2026-11-29",
+      "amount": 100,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 100.0,
+    "in_is_expected": false,
+    "bills": 0.0,
+    "everyday": 100.0,
+    "out": 100.0,
+    "left_over": 0.0,
+    "still_to_come": [],
+    "free_to_spend": null,
+    "is_short": false,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "short_one_cent_below_zero",
+   "why": "left -0.01, no goal: short",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t049",
+      "date": "2026-12-01",
+      "amount": 100.01,
+      "category": "groceries",
+      "merchant": "M"
+     }
+    ],
+    "income": [
+     {
+      "id": "i050",
+      "date": "2026-11-29",
+      "amount": 100,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 100.0,
+    "in_is_expected": false,
+    "bills": 0.0,
+    "everyday": 100.01,
+    "out": 100.01,
+    "left_over": -0.01,
+    "still_to_come": [],
+    "free_to_spend": null,
+    "is_short": true,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "short_exactly_goal",
+   "why": "left exactly the goal 300: not short",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 300,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t051",
+      "date": "2026-12-01",
+      "amount": 700,
+      "category": "groceries",
+      "merchant": "M"
+     }
+    ],
+    "income": [
+     {
+      "id": "i052",
+      "date": "2026-11-29",
+      "amount": 1000,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 1000.0,
+    "in_is_expected": false,
+    "bills": 0.0,
+    "everyday": 700.0,
+    "out": 700.0,
+    "left_over": 300.0,
+    "still_to_come": [],
+    "free_to_spend": 0.0,
+    "is_short": false,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "short_one_cent_below_goal",
+   "why": "left 299.99 with goal 300: short",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 300,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t053",
+      "date": "2026-12-01",
+      "amount": 700.01,
+      "category": "groceries",
+      "merchant": "M"
+     }
+    ],
+    "income": [
+     {
+      "id": "i054",
+      "date": "2026-11-29",
+      "amount": 1000,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 1000.0,
+    "in_is_expected": false,
+    "bills": 0.0,
+    "everyday": 700.01,
+    "out": 700.01,
+    "left_over": 299.99,
+    "still_to_come": [],
+    "free_to_spend": -0.01,
+    "is_short": true,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "goal_equals_income",
+   "why": "goal equal to money in is not 'above': threshold is the goal 1000; left 999.99 is short",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 1000,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t055",
+      "date": "2026-12-01",
+      "amount": 0.01,
+      "category": "groceries",
+      "merchant": "M"
+     }
+    ],
+    "income": [
+     {
+      "id": "i056",
+      "date": "2026-11-29",
+      "amount": 1000,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 1000.0,
+    "in_is_expected": false,
+    "bills": 0.0,
+    "everyday": 0.01,
+    "out": 0.01,
+    "left_over": 999.99,
+    "still_to_come": [],
+    "free_to_spend": -0.01,
+    "is_short": true,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "moved_out_in",
+   "why": "own-account moves are shown, never counted",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t057",
+      "date": "2026-12-01",
+      "amount": 300,
+      "category": "other",
+      "merchant": "Savings",
+      "excluded": true
+     },
+     {
+      "id": "t058",
+      "date": "2026-12-02",
+      "amount": 50,
+      "category": "groceries",
+      "merchant": "M"
+     }
+    ],
+    "income": [
+     {
+      "id": "i059",
+      "date": "2026-11-29",
+      "amount": 1000,
+      "category": "income",
+      "merchant": "Employer"
+     },
+     {
+      "id": "i060",
+      "date": "2026-12-03",
+      "amount": 200,
+      "category": "income",
+      "merchant": "Employer",
+      "excluded": true
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 1000.0,
+    "in_is_expected": false,
+    "bills": 0.0,
+    "everyday": 50.0,
+    "out": 50.0,
+    "left_over": 950.0,
+    "still_to_come": [],
+    "free_to_spend": null,
+    "is_short": false,
+    "moved_out": 300.0,
+    "moved_in": 200.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "loan_out_in",
+   "why": "excluded + debt_linked is a loan line, not moved (D-35/36)",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t061",
+      "date": "2026-12-01",
+      "amount": 150,
+      "category": "other",
+      "merchant": "Family",
+      "excluded": true,
+      "debt_linked": "d1"
+     },
+     {
+      "id": "t062",
+      "date": "2026-12-02",
+      "amount": 20,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t063",
+      "date": "2026-12-03",
+      "amount": 60,
+      "category": "other",
+      "merchant": "Mum",
+      "excluded": true
+     }
+    ],
+    "income": [
+     {
+      "id": "i064",
+      "date": "2026-11-29",
+      "amount": 1000,
+      "category": "income",
+      "merchant": "Employer"
+     },
+     {
+      "id": "i065",
+      "date": "2026-12-03",
+      "amount": 400,
+      "category": "income",
+      "merchant": "Employer",
+      "excluded": true,
+      "debt_linked": "d1"
+     },
+     {
+      "id": "i066",
+      "date": "2026-12-04",
+      "amount": 25,
+      "category": "income",
+      "merchant": "Employer",
+      "excluded": true
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 1000.0,
+    "in_is_expected": false,
+    "bills": 0.0,
+    "everyday": 20.0,
+    "out": 20.0,
+    "left_over": 980.0,
+    "still_to_come": [],
+    "free_to_spend": null,
+    "is_short": false,
+    "moved_out": 60.0,
+    "moved_in": 25.0,
+    "loan_out": 150.0,
+    "loan_in": 400.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "debt_linked_not_excluded",
+   "why": "debt_linked alone (not excluded) still counts as an ordinary row",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t067",
+      "date": "2026-12-01",
+      "amount": 100,
+      "category": "debt_repayments",
+      "merchant": "Bank",
+      "debt_linked": "d2"
+     }
+    ],
+    "income": [
+     {
+      "id": "i068",
+      "date": "2026-11-29",
+      "amount": 1000,
+      "category": "income",
+      "merchant": "Employer",
+      "debt_linked": "d2"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 1000.0,
+    "in_is_expected": false,
+    "bills": 100.0,
+    "everyday": 0.0,
+    "out": 100.0,
+    "left_over": 900.0,
+    "still_to_come": [],
+    "free_to_spend": null,
+    "is_short": false,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "settled_by_row",
+   "why": "a bank row a receipt now counts instead (settled_by, always also excluded, Flow 12) is in nothing, not moved",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t069",
+      "date": "2026-12-01",
+      "amount": 40,
+      "category": "groceries",
+      "merchant": "Shop"
+     },
+     {
+      "id": "t070",
+      "date": "2026-12-01",
+      "amount": 40,
+      "category": "groceries",
+      "merchant": "Shop",
+      "excluded": true,
+      "settled_by": "r9"
+     },
+     {
+      "id": "t071",
+      "date": "2026-12-02",
+      "amount": 70,
+      "category": "other",
+      "merchant": "X",
+      "excluded": true,
+      "settled_by": "r9"
+     }
+    ],
+    "income": [
+     {
+      "id": "i072",
+      "date": "2026-11-29",
+      "amount": 500,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 500.0,
+    "in_is_expected": false,
+    "bills": 0.0,
+    "everyday": 40.0,
+    "out": 40.0,
+    "left_over": 460.0,
+    "still_to_come": [],
+    "free_to_spend": null,
+    "is_short": false,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "foreign_two_codes",
+   "why": "rows in USD and GBP are left out and counted: 4 not counted, codes GBP, USD",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t073",
+      "date": "2026-12-01",
+      "amount": 50,
+      "category": "shopping",
+      "merchant": "M",
+      "currency": "USD"
+     },
+     {
+      "id": "t074",
+      "date": "2026-12-02",
+      "amount": 60,
+      "category": "travel",
+      "merchant": "M",
+      "currency": "gbp"
+     },
+     {
+      "id": "t075",
+      "date": "2026-12-03",
+      "amount": 10,
+      "category": "groceries",
+      "merchant": "M",
+      "currency": "EUR"
+     },
+     {
+      "id": "t076",
+      "date": "2026-12-04",
+      "amount": 5,
+      "category": "groceries",
+      "merchant": "M"
+     }
+    ],
+    "income": [
+     {
+      "id": "i077",
+      "date": "2026-11-29",
+      "amount": 500,
+      "category": "income",
+      "merchant": "Employer"
+     },
+     {
+      "id": "i078",
+      "date": "2026-11-30",
+      "amount": 100,
+      "category": "income",
+      "merchant": "Employer",
+      "currency": "USD"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 500.0,
+    "in_is_expected": false,
+    "bills": 0.0,
+    "everyday": 15.0,
+    "out": 15.0,
+    "left_over": 485.0,
+    "still_to_come": [],
+    "free_to_spend": null,
+    "is_short": false,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 3,
+    "not_counted_codes": [
+     "GBP",
+     "USD"
+    ]
+   }
+  },
+  {
+   "name": "foreign_excluded_row",
+   "why": "a foreign-currency excluded row is not counted in moved either",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t079",
+      "date": "2026-12-01",
+      "amount": 80,
+      "category": "other",
+      "merchant": "M",
+      "excluded": true,
+      "currency": "CHF"
+     }
+    ],
+    "income": [
+     {
+      "id": "i080",
+      "date": "2026-11-29",
+      "amount": 500,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 500.0,
+    "in_is_expected": false,
+    "bills": 0.0,
+    "everyday": 0.0,
+    "out": 0.0,
+    "left_over": 500.0,
+    "still_to_come": [],
+    "free_to_spend": null,
+    "is_short": false,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 1,
+    "not_counted_codes": [
+     "CHF"
+    ]
+   }
+  },
+  {
+   "name": "foreign_settled_row",
+   "why": "a receipt-settled row is no payment: in nothing, not listed as not counted, whatever its currency",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t081",
+      "date": "2026-12-01",
+      "amount": 80,
+      "category": "shopping",
+      "merchant": "M",
+      "excluded": true,
+      "settled_by": "r1",
+      "currency": "CHF"
+     }
+    ],
+    "income": [
+     {
+      "id": "i082",
+      "date": "2026-11-29",
+      "amount": 500,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 500.0,
+    "in_is_expected": false,
+    "bills": 0.0,
+    "everyday": 0.0,
+    "out": 0.0,
+    "left_over": 500.0,
+    "still_to_come": [],
+    "free_to_spend": null,
+    "is_short": false,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "foreign_moves_and_loans",
+   "why": "foreign moved-in and foreign loan rows (out and in) are in no line, only in not counted",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t083",
+      "date": "2026-12-01",
+      "amount": 30,
+      "category": "other",
+      "merchant": "M",
+      "excluded": true,
+      "debt_linked": "d1",
+      "currency": "CHF"
+     },
+     {
+      "id": "t084",
+      "date": "2026-12-02",
+      "amount": 10,
+      "category": "other",
+      "merchant": "M",
+      "excluded": true
+     }
+    ],
+    "income": [
+     {
+      "id": "i085",
+      "date": "2026-11-29",
+      "amount": 500,
+      "category": "income",
+      "merchant": "Employer"
+     },
+     {
+      "id": "i086",
+      "date": "2026-12-03",
+      "amount": 70,
+      "category": "income",
+      "merchant": "Employer",
+      "excluded": true,
+      "currency": "USD"
+     },
+     {
+      "id": "i087",
+      "date": "2026-12-04",
+      "amount": 40,
+      "category": "income",
+      "merchant": "Employer",
+      "excluded": true,
+      "debt_linked": "d1",
+      "currency": "USD"
+     },
+     {
+      "id": "i088",
+      "date": "2026-12-05",
+      "amount": 15,
+      "category": "income",
+      "merchant": "Employer",
+      "excluded": true
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 500.0,
+    "in_is_expected": false,
+    "bills": 0.0,
+    "everyday": 0.0,
+    "out": 0.0,
+    "left_over": 500.0,
+    "still_to_come": [],
+    "free_to_spend": null,
+    "is_short": false,
+    "moved_out": 10.0,
+    "moved_in": 15.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 3,
+    "not_counted_codes": [
+     "CHF",
+     "USD"
+    ]
+   }
+  },
+  {
+   "name": "excluded_non_positive_out",
+   "why": "a moved money-out row with amount 0 or below is in no line",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t089",
+      "date": "2026-12-01",
+      "amount": -50,
+      "category": "other",
+      "merchant": "M",
+      "excluded": true
+     },
+     {
+      "id": "t090",
+      "date": "2026-12-02",
+      "amount": 0,
+      "category": "other",
+      "merchant": "M",
+      "excluded": true
+     },
+     {
+      "id": "t091",
+      "date": "2026-12-03",
+      "amount": 25,
+      "category": "other",
+      "merchant": "M",
+      "excluded": true
+     }
+    ],
+    "income": [
+     {
+      "id": "i092",
+      "date": "2026-11-29",
+      "amount": 500,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 500.0,
+    "in_is_expected": false,
+    "bills": 0.0,
+    "everyday": 0.0,
+    "out": 0.0,
+    "left_over": 500.0,
+    "still_to_come": [],
+    "free_to_spend": null,
+    "is_short": false,
+    "moved_out": 25.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "foreign_outside_cycle",
+   "why": "a foreign row outside the cycle is not counted as not-counted",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t093",
+      "date": "2026-11-27",
+      "amount": 80,
+      "category": "shopping",
+      "merchant": "M",
+      "currency": "USD"
+     },
+     {
+      "id": "t094",
+      "date": "2026-12-28",
+      "amount": 80,
+      "category": "shopping",
+      "merchant": "M",
+      "currency": "USD"
+     }
+    ],
+    "income": [
+     {
+      "id": "i095",
+      "date": "2026-11-29",
+      "amount": 500,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 500.0,
+    "in_is_expected": false,
+    "bills": 0.0,
+    "everyday": 0.0,
+    "out": 0.0,
+    "left_over": 500.0,
+    "still_to_come": [],
+    "free_to_spend": null,
+    "is_short": false,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "foreign_base_other",
+   "why": "profile base currency is not EUR: EUR rows are the foreign ones",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 0,
+     "currency": "DKK",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t096",
+      "date": "2026-12-01",
+      "amount": 80,
+      "category": "shopping",
+      "merchant": "M",
+      "currency": "EUR"
+     },
+     {
+      "id": "t097",
+      "date": "2026-12-02",
+      "amount": 20,
+      "category": "shopping",
+      "merchant": "M",
+      "currency": "DKK"
+     },
+     {
+      "id": "t098",
+      "date": "2026-12-03",
+      "amount": 5,
+      "category": "shopping",
+      "merchant": "M"
+     }
+    ],
+    "income": [
+     {
+      "id": "i099",
+      "date": "2026-11-29",
+      "amount": 500,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 500.0,
+    "in_is_expected": false,
+    "bills": 0.0,
+    "everyday": 25.0,
+    "out": 25.0,
+    "left_over": 475.0,
+    "still_to_come": [],
+    "free_to_spend": null,
+    "is_short": false,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 1,
+    "not_counted_codes": [
+     "EUR"
+    ]
+   }
+  },
+  {
+   "name": "edges_inclusive",
+   "why": "start and end day count; the day before and after do not",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t100",
+      "date": "2026-11-27",
+      "amount": 1,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t101",
+      "date": "2026-11-28",
+      "amount": 2,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t102",
+      "date": "2026-12-27",
+      "amount": 4,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t103",
+      "date": "2026-12-28",
+      "amount": 8,
+      "category": "groceries",
+      "merchant": "M"
+     }
+    ],
+    "income": [
+     {
+      "id": "i104",
+      "date": "2026-11-27",
+      "amount": 10,
+      "category": "income",
+      "merchant": "Employer"
+     },
+     {
+      "id": "i105",
+      "date": "2026-11-28",
+      "amount": 20,
+      "category": "income",
+      "merchant": "Employer"
+     },
+     {
+      "id": "i106",
+      "date": "2026-12-27",
+      "amount": 40,
+      "category": "income",
+      "merchant": "Employer"
+     },
+     {
+      "id": "i107",
+      "date": "2026-12-28",
+      "amount": 80,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 60.0,
+    "in_is_expected": false,
+    "bills": 0.0,
+    "everyday": 6.0,
+    "out": 6.0,
+    "left_over": 54.0,
+    "still_to_come": [],
+    "free_to_spend": null,
+    "is_short": false,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "rounding_0_1_0_2",
+   "why": "0.1 + 0.2 sums to 0.30 and left over is exact cents",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t108",
+      "date": "2026-12-01",
+      "amount": 0.1,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t109",
+      "date": "2026-12-02",
+      "amount": 0.2,
+      "category": "eating_out",
+      "merchant": "M"
+     }
+    ],
+    "income": [
+     {
+      "id": "i110",
+      "date": "2026-11-29",
+      "amount": 1.1,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 1.1,
+    "in_is_expected": false,
+    "bills": 0.0,
+    "everyday": 0.3,
+    "out": 0.3,
+    "left_over": 0.8,
+    "still_to_come": [],
+    "free_to_spend": null,
+    "is_short": false,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "rounding_many_cents",
+   "why": "33 payments of 19.99 and income 1000.01 stay exact to the cent",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t111",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t112",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t113",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t114",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t115",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t116",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t117",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t118",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t119",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t120",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t121",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t122",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t123",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t124",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t125",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t126",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t127",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t128",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t129",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t130",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t131",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t132",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t133",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t134",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t135",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t136",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t137",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t138",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t139",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t140",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t141",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t142",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     },
+     {
+      "id": "t143",
+      "date": "2026-12-01",
+      "amount": 19.99,
+      "category": "groceries",
+      "merchant": "M"
+     }
+    ],
+    "income": [
+     {
+      "id": "i144",
+      "date": "2026-11-29",
+      "amount": 1000.01,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 1000.01,
+    "in_is_expected": false,
+    "bills": 0.0,
+    "everyday": 659.67,
+    "out": 659.67,
+    "left_over": 340.34,
+    "still_to_come": [],
+    "free_to_spend": null,
+    "is_short": false,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "negative_left_over",
+   "why": "spent more than came in: negative left over, short",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 100,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t145",
+      "date": "2026-12-01",
+      "amount": 1500,
+      "category": "housing",
+      "merchant": "M"
+     },
+     {
+      "id": "t146",
+      "date": "2026-12-02",
+      "amount": 600.5,
+      "category": "groceries",
+      "merchant": "M"
+     }
+    ],
+    "income": [
+     {
+      "id": "i147",
+      "date": "2026-11-29",
+      "amount": 1000,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 1000.0,
+    "in_is_expected": false,
+    "bills": 1500.0,
+    "everyday": 600.5,
+    "out": 2100.5,
+    "left_over": -1100.5,
+    "still_to_come": [],
+    "free_to_spend": -1200.5,
+    "is_short": true,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "refund_nets_category",
+   "why": "a refund (negative amount) lowers its category",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t148",
+      "date": "2026-12-01",
+      "amount": 80,
+      "category": "shopping",
+      "merchant": "M"
+     },
+     {
+      "id": "t149",
+      "date": "2026-12-05",
+      "amount": -20,
+      "category": "shopping",
+      "merchant": "Zalando"
+     }
+    ],
+    "income": [
+     {
+      "id": "i150",
+      "date": "2026-11-29",
+      "amount": 500,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 500.0,
+    "in_is_expected": false,
+    "bills": 0.0,
+    "everyday": 60.0,
+    "out": 60.0,
+    "left_over": 440.0,
+    "still_to_come": [],
+    "free_to_spend": null,
+    "is_short": false,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "free_to_spend_negative",
+   "why": "free to spend can go negative: left 100, still 40, goal 300 gives -240",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 300,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t151",
+      "date": "2026-11-01",
+      "amount": 40,
+      "category": "utilities",
+      "merchant": "Power"
+     },
+     {
+      "id": "t152",
+      "date": "2026-12-01",
+      "amount": 900,
+      "category": "groceries",
+      "merchant": "M"
+     }
+    ],
+    "income": [
+     {
+      "id": "i153",
+      "date": "2026-11-29",
+      "amount": 1000,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 1000.0,
+    "in_is_expected": false,
+    "bills": 0.0,
+    "everyday": 900.0,
+    "out": 900.0,
+    "left_over": 100.0,
+    "still_to_come": [
+     [
+      "power",
+      40.0
+     ]
+    ],
+    "free_to_spend": -240.0,
+    "is_short": true,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "no_goal_no_free",
+   "why": "without a goal free to spend is null though bills are still to come",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 0,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {}
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t154",
+      "date": "2026-11-01",
+      "amount": 40,
+      "category": "utilities",
+      "merchant": "Power"
+     }
+    ],
+    "income": [
+     {
+      "id": "i155",
+      "date": "2026-11-29",
+      "amount": 500,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 500.0,
+    "in_is_expected": false,
+    "bills": 0.0,
+    "everyday": 0.0,
+    "out": 0.0,
+    "left_over": 500.0,
+    "still_to_come": [
+     [
+      "power",
+      40.0
+     ]
+    ],
+    "free_to_spend": null,
+    "is_short": false,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "plan_never_subtracted",
+   "why": "fixed_expenses in the profile (the plan) never change the ledger",
+   "input": {
+    "start": "2026-11-28",
+    "end": "2026-12-27",
+    "prev_start": "2026-10-28",
+    "prev_end": "2026-11-27",
+    "profile": {
+     "income": 1000,
+     "invest_goal": 0,
+     "currency": "EUR",
+     "category_groups": {},
+     "fixed_expenses": [
+      {
+       "label": "Rent",
+       "amount": 900
+      }
+     ],
+     "charts_include_fixed": true
+    },
+    "category_keys": [
+     "housing",
+     "utilities",
+     "phone_internet",
+     "insurance",
+     "subscriptions",
+     "fitness",
+     "debt_repayments",
+     "bills",
+     "groceries",
+     "eating_out",
+     "transport",
+     "shopping",
+     "travel",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "t156",
+      "date": "2026-12-01",
+      "amount": 50,
+      "category": "groceries",
+      "merchant": "M"
+     }
+    ],
+    "income": [
+     {
+      "id": "i157",
+      "date": "2026-11-29",
+      "amount": 1000,
+      "category": "income",
+      "merchant": "Employer"
+     }
+    ]
+   },
+   "expected": {
+    "money_in": 1000.0,
+    "in_is_expected": false,
+    "bills": 0.0,
+    "everyday": 50.0,
+    "out": 50.0,
+    "left_over": 950.0,
+    "still_to_come": [],
+    "free_to_spend": null,
+    "is_short": false,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  },
+  {
+   "name": "web_blendedFixedCosts",
+   "why": "web hero vector (charts_include_fixed with fixed_expenses), calendar month of today; plan not subtracted",
+   "input": {
+    "start": "2026-09-01",
+    "end": "2026-09-30",
+    "prev_start": "2026-08-01",
+    "prev_end": "2026-08-31",
+    "profile": {
+     "income": 2600,
+     "invest_goal": 300,
+     "currency": "EUR",
+     "category_groups": {},
+     "fixed_expenses": [
+      {
+       "label": "Rent",
+       "amount": 780
+      },
+      {
+       "label": "Gym",
+       "amount": 35
+      }
+     ],
+     "charts_include_fixed": true
+    },
+    "category_keys": [
+     "eating_out",
+     "groceries",
+     "subscriptions",
+     "shopping",
+     "travel",
+     "fitness",
+     "gambling",
+     "gaming",
+     "gifting",
+     "other"
+    ],
+    "tx": [
+     {
+      "id": "tx2026-09-05200",
+      "date": "2026-09-05",
+      "amount": 200,
+      "category": "groceries",
+      "merchant": "M"
+     }
+    ],
+    "income": []
+   },
+   "expected": {
+    "money_in": 2600.0,
+    "in_is_expected": true,
+    "bills": 0.0,
+    "everyday": 200.0,
+    "out": 200.0,
+    "left_over": 2400.0,
+    "still_to_come": [],
+    "free_to_spend": 2100.0,
+    "is_short": false,
+    "moved_out": 0.0,
+    "moved_in": 0.0,
+    "loan_out": 0.0,
+    "loan_in": 0.0,
+    "not_counted": 0,
+    "not_counted_codes": []
+   }
+  }
+ ]
+}
