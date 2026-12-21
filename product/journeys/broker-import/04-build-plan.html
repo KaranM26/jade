@@ -200,7 +200,7 @@ footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
 <div class="wrap">
 <h1>Build plan: bring my broker's file in</h1>
 <p class="lede">Four passes, each useful alone. Nothing starts until Karan answers the decisions and lifts the feature freeze for it (D-founder-21).</p>
-<p class="meta">Drafted 2026-12-21 &middot; iOS only; Android on hold (D-founder-27), its debt is in section 7 &middot; sizes are Engineering's to give</p>
+<p class="meta">Drafted 2026-12-21 &middot; iOS only; Android on hold (D-founder-27), its debt is in section 7 &middot; sizes from Engineering's review</p>
 <h2>Gap list</h2>
 <div class="tw"><table>
 <thead><tr><th>Gap today</th><th>State</th><th>Blueprint</th></tr></thead>
@@ -235,8 +235,8 @@ footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
 <div class="tw"><table>
 <thead><tr><th>Thing</th><th>Kind</th><th>Used by</th><th>Exists?</th><th>Notes</th></tr></thead>
 <tbody>
-<tr><td><code>broker_ops</code></td><td>local table, encrypted</td><td>5c, 6b, 7</td><td>no</td><td>One row per line: id, import_id, broker, line id, date and time, type, symbol as written, ISIN, name, shares, price, currency, amount, account currency. Needs the empty shape, backup, reset, demo</td></tr>
-<tr><td><code>holdings</code>: <code>source</code>, <code>isin</code>, <code>account</code>, unknown price</td><td>fields</td><td>5a, 6a</td><td>no</td><td>Old rows keep working with none of them</td></tr>
+<tr><td><code>broker_ops</code></td><td>local table, encrypted</td><td>5c, 6b, 7</td><td>no</td><td>One row per line: id, import_id, broker, line id, date and time, type, symbol as written, ISIN, name, shares, price, currency, amount, account currency. Backup carries it already, old stores read it as empty. To add: the empty shape, Reset, demo. Price and currency are kept per line</td></tr>
+<tr><td><code>holdings</code>: <code>source</code>, <code>isin</code>, <code>account</code>, unknown price</td><td>fields</td><td>5a, 6a</td><td>no</td><td>Plus <code>cost_currency</code>. <code>source</code> is the import id, so typed holdings are never worked out again. Not an optional <code>currentPrice</code> (about 25 places read it): add <code>priceKnown</code></td></tr>
 <tr><td><code>BrokerFile.read</code></td><td>JadeCore, pure</td><td>3b</td><td>no</td><td>One layout; built on the statement reader's date, amount and CSV parts. Limits: file 10 MB, unzipped 50 MB, 20,000 rows, 256 columns</td></tr>
 <tr><td><code>BrokerLedger.positions</code></td><td>JadeCore, pure</td><td>4b, 7a</td><td>no</td><td>Average cost, sells, splits, corrections; <code>Decimal</code></td></tr>
 <tr><td><code>BrokerImport.plan / apply / undo</code></td><td>JadeCore</td><td>5, 7</td><td>no</td><td>One write; line-by-line repeat matching</td></tr>
@@ -248,12 +248,12 @@ footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
 </tbody></table></div>
 <h2>4. Build order</h2>
 <div class="tw"><table>
-<thead><tr><th>Pass</th><th>What</th><th>Cells</th><th>Done when</th></tr></thead>
+<thead><tr><th>Pass</th><th>What</th><th>Cells</th><th>Done when</th><th>Size (Engineering)</th></tr></thead>
 <tbody>
-<tr><td>0 · Safety</td><td>Statement import recognises the broker file; a broken Excel file is refused, not a crash; a missing price is unknown, not 0%</td><td>3b, 6a</td><td>The made-up file cannot create one payment; an unpriced holding shows "Paid" and is left out of every total</td></tr>
-<tr><td>1 · Spine</td><td>Read one layout, preview, save, undo</td><td>3, 4, 5a, 5c, 6a</td><td>The worked example gives 10 shares at €54 and €543 cash; the month is unchanged</td></tr>
-<tr><td>2 · Overlaps and return</td><td>Deposits matched, newer file, remove</td><td>5b, 7</td><td>Importing twice adds 0 lines; the €1,000 deposit is offered once</td></tr>
-<tr><td>3 · Detail</td><td>Lines per holding, choose listing, splits</td><td>4c, 6b</td><td>Walked in German and at the largest text size</td></tr>
+<tr><td>0 · Safety</td><td>Statement import recognises the broker file; a broken Excel file is refused, not a crash; a missing price is unknown, not 0%</td><td>3b, 6a</td><td>The made-up file cannot create one payment; an unpriced holding shows "Paid" and is left out of every total</td><td>S to M, about 1 day</td></tr>
+<tr><td>1 · Spine</td><td>Read one layout, preview, save, undo</td><td>3, 4, 5a, 5c, 6a</td><td>The worked example gives 10 shares at €54 and €543 cash; the month is unchanged. The sums are checked against a second, independent calculation</td><td>L, 2 to 3 days</td></tr>
+<tr><td>2 · Overlaps and return</td><td>Deposits matched, newer file, remove</td><td>5b, 7</td><td>Importing twice adds 0 lines; the €1,000 deposit is offered once</td><td>M</td></tr>
+<tr><td>3 · Detail</td><td>Lines per holding, choose listing, splits</td><td>4c, 6b</td><td>Walked in German and at the largest text size</td><td>M</td></tr>
 </tbody></table></div>
 <h2>5. Open decisions</h2><p>All eight are on the <a href="05-decisions.html">decisions page</a>. D1, D2, D3 and D5 block pass 1; D6 blocks pass 0.</p>
 <h2>6. Risks</h2>
@@ -267,7 +267,7 @@ footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
 <tr><td>The tester's real file ends up in the repo</td><td>A fixture with a real-looking name</td><td>Made-up rows only; keep real files in git-ignored folders</td></tr>
 <tr><td>Average cost differs from the broker's app</td><td>The tester's comparison</td><td>Legal's line under the average: for tax, use your broker's tax report</td></tr>
 </tbody></table></div>
-<h2>7. Android debt</h2><p>The whole feature: reader, table, preview, own-transfer matching, the unknown-price state, the new return wording. To be logged in <code>docs/plans/ANDROID_PENDING.md</code> when iOS is built, not now.</p>
+<h2>7. Android debt</h2><p>The whole feature: reader, table, preview, own-transfer matching, the unknown-price state, the new return wording. Check that the Kotlin store keeps tables it does not know. To be logged in <code>docs/plans/ANDROID_PENDING.md</code> when iOS is built, not now.</p>
 <h2>8. Verification checklist</h2>
 <ul class="chk">
 <li><b>Stage 3</b>: pick the made-up file with the network off: the preview opens. Pick a PDF: refused, nothing saved</li>
@@ -277,6 +277,7 @@ footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
 <li><b>Stage 4</b>: remove only the first buy: shares come to 0, which looks possible. The cash line reads €1,044 and not €543, and the holding can be corrected from the Closed list</li>
 <li><b>Stage 5</b>: type VWCE by hand, import VWCE: asked once; "same" leaves one row, "different" leaves two</li>
 <li><b>Stage 5</b>: with one matching €1,000 bank payment, March spending drops by €1,000 and money in is unchanged; with two equal payments nothing is offered</li>
+<li><b>Stage 5</b>: after agreeing to the first ever deposit, a later payment to the same broker is not moved by itself</li>
 <li><b>Stage 6</b>: on Plus, every imported row says "Paid for these N", no 0% and no €0; the savings total leaves them out and says so</li>
 <li><b>Stage 6</b>: after the sale in the worked example the row says "Paid for these 10: €540", not €810; the tax line is there in both languages</li>
 <li><b>Stage 6</b>: a holding with two buys shows no yearly return</li>

@@ -211,7 +211,7 @@ footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
 <tr><td>A symbol is cut to 8 characters in the form</td><td><code>Portfolio.swift</code>, <code>draft</code></td><td>An ISIN has 12, so it cannot be used as the symbol</td></tr>
 <tr><td>Live prices are Max only on the server</td><td><code>entitlements.ts:48</code></td><td>On Plus an imported holding has no price. Saving one without a price today copies the buy price, which reads as a 0% gain</td></tr>
 <tr><td>Own transfers are recognised by words such as Umbuchung or Sparkonto</td><td><code>Corrections.swift:294</code></td><td>A payment to a broker has none of them, so it can count as spending</td></tr>
-<tr><td>The statement import takes any table with a date, a text and an amount</td><td><code>StatementImport.swift</code></td><td>A broker file dropped there could file each buy as spending. Read from the code, not run</td></tr>
+<tr><td>The statement import takes any table with a date, a text and an amount</td><td><code>StatementImport.swift</code></td><td>Confirmed by Engineering with made-up files (2026-12-21): buys are saved as spending, sells and dividends as income; in the English file the deposit too</td></tr>
 <tr><td>Excel files are already read on the phone, first sheet only</td><td><code>XLSX.swift:7</code></td><td>If the broker gives Excel and not CSV, most of the reader exists</td></tr>
 </tbody></table></div>
 <h2>Open facts</h2>
