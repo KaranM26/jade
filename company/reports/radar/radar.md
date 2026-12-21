@@ -54,3 +54,4 @@ Cleared: sonnet-4-5 retirement & sampling-param removal (no use), Play API 36 (t
 2026-12-21 | Anthropic prices still unverified from the live table | snippets | hold; read platform pricing next sweep
 2026-12-21 | Play user-data rules cover third-party AI; Apple guidelines revised 10-16 (3.1.1) | google, apple | assess (when Android resumes / Legal)
 2026-12-21 | Enable Banking: business use quote-only, /pricing 404; SI/DK coverage unconfirmed | enablebanking.com | assess (Karan handles)
+2026-12-21 | Correction: PSD3/PSR adopted 15 Dec (not 17), signed 16 Dec; applies late 2028 earliest; Apple 3.1.1(a) nothing new for IAP | legal note 2026-12-21 | cleared (Legal APPROVE)
