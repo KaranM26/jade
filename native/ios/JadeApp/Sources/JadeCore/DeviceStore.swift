@@ -101,6 +101,7 @@ public enum DeviceStore {
     /// replacing working data with something unreadable.
     @discardableResult
     public static func adopt(portableFile bytes: Data, passphrase: String) throws -> JadeDB {
+        if Demo.isOn { throw StoreError.demo }   // before `secret()`, as createEmpty
         let opened = try decode(portableFile: bytes, passphrase: passphrase)
         try persist(plaintext: opened.plaintext, secret: try secret())
         return opened.db
@@ -166,6 +167,7 @@ public enum DeviceStore {
     /// that has never adopted a backup.
     @discardableResult
     public static func createEmpty() throws -> JadeDB {
+        if Demo.isOn { throw StoreError.demo }   // before `secret()`: the demo never reads or makes the real keychain key
         let db = JadeDB.empty()
         try persist(plaintext: db.plaintext, secret: try secret())
         return db
