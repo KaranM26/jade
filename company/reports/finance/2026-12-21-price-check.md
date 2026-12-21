@@ -129,6 +129,8 @@ The import cap is not the main leak. Ask (300 a month) and categorise (60) cost 
 
 No price on file (D-legal-6, D-finance-7). Each €100 a month adds 35 Plus-only payers to break-even (187 → 222), 33 at 10% Max, 30 at 25% Max.
 
+**Does €8.99 cover the licence?** It depends on the quote. A Max payer leaves €2.02 a month more than a Plus payer (€1.65 at Apple 26%), so each €100 a month of licence needs about 50 people on Max instead of Plus (61 at 26%). Reproduce: §1 Max contribution minus Plus contribution.
+
 ## 8. Churn and the yearly price (§8, §9)
 
 | Leave each month | Stay | Worth in total | To hold 500 payers, replace |
