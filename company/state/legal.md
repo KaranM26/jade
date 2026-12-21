@@ -21,7 +21,7 @@ code, partner-terms register, review public claims + investing features, LAWYER 
 - 11-27: GTM listings v2 + Vienna cohort kit review (R1–R30 verdicts; G1/G3 fixes; EN notice now names recap check-in).
 
 ## LAWYER before launch (launch scope)
-L1 entity + country (store-blocking) · L2 Enable Banking AIS cover (only if bank sync in launch) ·
+L1 entity + country (store-blocking) · L2 Enable Banking AIS cover (only if bank sync in launch) — incl. EB Terms "Restriction of Use" (enablebanking.com/terms rendered empty 12-20) and the PSD3 licensing text (not read 12-21; does an app relaying a licensed AISP's data need its own status?) ·
 L4 policy + RoPA + DPIA (required) · L5 consumer terms (withdrawal: § 356 Abs. 5 BGB = services,
 Abs. 6 = digital content; FAGG § 18; KSchG § 6 liability) · L6 AI Act 50(1)/(2) · L7 Impressum +
 DSA trader declaration · L8 US transfers · L9 EAA scope · L11 trademark "Jade" ·
@@ -50,7 +50,7 @@ D-founder-17: friends' REAL bank data via the production Enable Banking app with
 sandbox condition overridden; the pilot notice now says so.
 
 ## Next step
-Next Thu (budget permitting), in order: (1) voice line for the three policies (D-founder-20); (2) DPIA draft (L4); (3) L7 Impressum/trader-declaration text with the individual-developer address warning. Apple age-rating answers are Karan's to submit by 2027-01-12.
+Week of 12-21 slice (founder.md objective 4): keep the LAWYER list current (L2 additions done 12-21) and feed the 1 Jan pack. Next Thu (budget permitting), in order: (1) voice line for the three policies (D-founder-20); (2) DPIA draft (L4); (3) L7 Impressum/trader-declaration text with the individual-developer address warning. Apple age-rating answers are Karan's to submit by 2027-01-12.
 
 _Older note:_ Next Thu (budget permitting): DPIA draft (L4); trader declaration + Impressum for an INDIVIDUAL developer (L7:
 home address/phone become public on the EU App Store if he declares trader status — flag before he does).

@@ -30,3 +30,6 @@ Next step: on Founder's word, (1) run the pilot task script on real statement-fi
 ## 2026-12-20 (later) — Founder correction
 D-founder-22 is ANSWERED by D-founder-33 (decisions.md l.119, 12-14): Batch 1 + B5/B6 before the friend test; B8 keep gate, fix copy; E10 off by default, ask once; B10 after pilot. Research is NOT blocked on it. Founder: do not run the task script or the competitor refresh yet; wait for Monday's objectives (2026-12-21).
 Next step: read Monday's objectives in state/founder.md, then plan the cycle (weekly % check first).
+
+## 2026-12-21 — Founder: research paused this week
+Week of 12-21 (founder.md, eb37cf3): no research cycle. Nothing to run. Next step: wait for next Monday's objectives (2026-12-28); then check weekly % and plan (task script, competitor refresh).

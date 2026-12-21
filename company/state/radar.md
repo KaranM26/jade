@@ -33,6 +33,6 @@ Also: Google/Apple privacy-manifest and required-reason API rules; Apple/Google 
 - Unreached: EUR-Lex text, Alpaca agreement, PSD3 plenary/Council after 29 Apr, Google Play news.
 
 ## Next step
-Thu 2026-12-24 (or Mon 12-28): ONE narrow brief: read the live Anthropic API pricing page and model-deprecations page directly; PSD3 Council/OJ; Apple news page; SI/DK ASPSP coverage. Waiting on Karan: age-rating answers by 12 Jan 2027. For Legal: PSD3 text (AISP/SCA), Apple 3.1.1. Engineering: merged Android manifest check.
+Thu 2026-12-24 (Founder week objective: usual sweep, and read Anthropic's live pricing page directly; PSD3 and Apple 3.1.1 closed by Legal 12-21): ONE narrow brief: read the live Anthropic API pricing page and model-deprecations page directly; PSD3 Council/OJ; Apple news page; SI/DK ASPSP coverage. Waiting on Karan: age-rating answers by 12 Jan 2027. For Legal: PSD3 text (AISP/SCA), Apple 3.1.1. Engineering: merged Android manifest check.
 
 Tokens: 1 scout dispatch per sweep (~72K on 12-14).
