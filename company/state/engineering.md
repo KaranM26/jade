@@ -1,6 +1,6 @@
 # engineering — state
 
-_Updated 2026-12-20 (onboarding after the move to ~/Developer/jade). Previous state (to 12-14) is in company/state/engineering.md; read it for history._
+_Updated 2026-12-21 (weekly cycle; onboarding 12-20 after the move to ~/Developer/jade). Previous state (to 12-14) is in company/state/engineering.md; read it for history._
 
 ## Mandate
 What gets built and how: architecture, scope, iOS/Android parity, code quality, releases; decides radar proposals (adopt/trial/assess/hold). Standing: parity at zero gaps, burn down HANDOFF known issues, one scoped change per cycle (`implementer` → `verifier`), release-readiness list. Never deploy, merge to main, or change data flow without Security + Karan. Android ON HOLD (D-founder-27): iOS only; Android debt → docs/plans/ANDROID_PENDING.md.
@@ -22,5 +22,11 @@ What gets built and how: architecture, scope, iOS/Android parity, code quality, 
 - D-engineering-12 (line 131): iOS a11y redo now; Android half + 48 dp → ANDROID_PENDING.md. Settles open thread 1.
 - D-security-16 (line 132): delete-account also revokes the Enable Banking session (EB endpoint checked against EB docs first; a failed revoke never blocks deletion) and the Sign in with Apple token. For Flow 13 screens: deletion must work even when a revoke fails. Deploy on Karan's word.
 
+## Cycle 2026-12-21 (weekly, objective #1) — DONE
+- 6792909 iOS a11y redo (D-eng-12) and 18f402f ledger-v1.json + 2 Ledger.of fixes (D-eng-11), both pushed. Report: engineering-reports/2026-12-21-weekly.md.
+- Open from it: AX5 and VoiceOver not seen on a device; the 18 web-vector skips still skips; DemoTests keychain -25320 (new, unexplained).
+
 ## Next step
-Rebase nothing (branch is current). Cycle 1: iOS a11y redo from be5908d → verifier (swift test + contact sheet at accessibility sizes) → commit + push branch; add ANDROID_PENDING line. Then D-engineering-11.
+1. Test noise (objective's "if time"): corpus tests skip without fixture; investigate DemoTests -25320.
+2. ledger_ref.py → Plan / Recap / pace vectors; retire the D-founder-24 skips.
+3. Flow 13 screens after Security's delete-account (D-security-16: revokes never block deletion).

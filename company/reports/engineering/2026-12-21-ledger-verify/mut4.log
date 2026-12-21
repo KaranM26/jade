@@ -1,0 +1,69 @@
+Building for debugging...
+[Using on-disk description]
+[2 / 6] JadeCore
+[3 / 7] JadeCore
+[7 / 10] JadeCore
+[10 / 11] JadeCoreTests-product
+[12 / 12] JadeCoreTests-product
+[14 / 14] JadeUI-product
+Build complete! (2,94 secs)
+◇ Test run started.
+↳ Testing Library Version: 2503
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite LedgerVectorTests started.
+◇ Test ledgerMatchesTheReference(_:) started.
+◇ Test theFileSaysWhereItCameFrom() started.
+◇ Test case passing 1 argument c → anchor_1_5 to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → bills_to_everyday to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → pay_not_arrived to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → custom_default_everyday to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → no_income_no_plan to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → everyday_to_bills to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → legacy_keys_counted to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → custom_set_bills to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → category_not_in_keys to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → stc_ties to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → stc_ignores_everyday_and_overridden to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → stc_skips_excluded_settled to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → stc_case_and_spaces to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → savings_above_income to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → stc_paid_this_cycle_other_case to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → savings_above_income_short to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → short_exactly_zero_no_goal to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → short_one_cent_below_zero to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → short_exactly_goal to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → short_one_cent_below_goal to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → goal_equals_income to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → moved_out_in to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → loan_out_in to ledgerMatchesTheReference(_:) started.
+✘ Test ledgerMatchesTheReference(_:) recorded an issue with 1 argument c → short_exactly_goal at LedgerVectorTests.swift:59:9: Expectation failed: l.isShort == (e["is_short"] as! Bool)
+↳ is short
+↳ l.isShort == (e["is_short"] as! Bool) → false
+↳   l.isShort → true
+↳   (e["is_short"] as! Bool) → false
+✘ Test ledgerMatchesTheReference(_:) recorded an issue with 1 argument c → short_exactly_zero_no_goal at LedgerVectorTests.swift:59:9: Expectation failed: l.isShort == (e["is_short"] as! Bool)
+↳ is short
+↳ l.isShort == (e["is_short"] as! Bool) → false
+↳   l.isShort → true
+↳   (e["is_short"] as! Bool) → false
+◇ Test case passing 1 argument c → foreign_two_codes to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → debt_linked_not_excluded to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → foreign_excluded_row to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → settled_by_row to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → foreign_outside_cycle to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → foreign_base_other to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → edges_inclusive to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → rounding_0_1_0_2 to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → rounding_many_cents to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → negative_left_over to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → refund_nets_category to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → free_to_spend_negative to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → no_goal_no_free to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → plan_never_subtracted to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → web_blendedFixedCosts to ledgerMatchesTheReference(_:) started.
+✔ Test theFileSaysWhereItCameFrom() passed after 0.003 seconds.
+✘ Test ledgerMatchesTheReference(_:) with 38 test cases failed after 0.003 seconds with 2 issues.
+✘ Suite LedgerVectorTests failed after 0.004 seconds with 2 issues.
+✘ Test run with 2 tests in 1 suite failed after 0.004 seconds with 2 issues.
+Note: Some test targets reported failures:
+  - JadeCoreTests (Swift Testing)

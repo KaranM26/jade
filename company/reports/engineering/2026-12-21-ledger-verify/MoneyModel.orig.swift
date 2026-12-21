@@ -1,0 +1,156 @@
+import Foundation
+
+// The money model Karan agreed on 2026-12-14 (D-founder-24; product/journeys/all-flows Part 1):
+// plain bookkeeping. Every payment is money in, money out, or moved between your own accounts.
+// Money out is either a BILL (a regular commitment, its amount may vary) or EVERYDAY, decided by its
+// category: a default per category that the user can change. The month is one sum:
+//
+//     left over = money in − bills − everyday
+//
+// What the user said in setup (income, usual bills, savings) is the PLAN. It is never subtracted
+// from what happened; that was the double count (Engineering E1: €299 shown, €1,265.96 true).
+
+extension Categories {
+    /// Out of the standard list since 2026-12-14 but still counted wherever old rows carry them.
+    public static let legacy: [String] = ["gambling", "gaming"]
+    /// Every key a total must sum when it does not know the store: the standard set plus the legacy keys.
+    public static let counted: [String] = builtIn + legacy
+
+    /// Standard categories that are bills by default. Everything else, custom ones included, is everyday.
+    public static let billsByDefault: Set<String> = ["housing", "utilities", "phone_internet", "insurance",
+                                                     "subscriptions", "fitness", "debt_repayments", "bills"]
+
+    public enum Group: String, Sendable, Equatable { case bills, everyday }
+
+    /// A category's group: the user's choice when there is one, else the default.
+    public static func group(_ key: String, overrides: [String: String]? = nil) -> Group {
+        if let o = overrides?[key], let g = Group(rawValue: o) { return g }
+        return billsByDefault.contains(key) ? .bills : .everyday
+    }
+
+    /// The classifier still files rent, energy, phone and insurance together as `bills` (its keyword
+    /// lists are shared with Android and pinned by generated vectors). New rows are split here into
+    /// the standard bill categories; what matches none stays `bills` ("Other bills").
+    public static func refineBills(_ merchant: String) -> String {
+        let m = merchant.lowercased()
+        func has(_ words: [String]) -> Bool { words.contains { m.contains($0) } }
+        if has(["miete", "mietzins", "betriebskosten", "hausverwaltung", "wiener wohnen", "wohnbau", "genossenschaft", "landlord"]) { return "housing" }
+        if has(["versicherung", "krankenkasse", "gesundheitskasse", "uniqa", "allianz", "wiener städtische", "wiener staedtische", "generali",
+                "zurich", "ergo ", "insurance", "barmer", "techniker krankenkasse", "aok"]) { return "insurance" }
+        if has(["a1 telekom", "a1telekom", "magenta", "telekom", "t-mobile", "drei.at", "hutchison", "yesss", "spusu", "hot telekom", "hofer telekom",
+                "telering", "educom", "vodafone", "congstar", "o2 ", "telefonica", "telefónica", "1&1", "liwest", "kabelplus", "swisscom", "sunrise",
+                "internet", "mobilfunk"]) { return "phone_internet" }
+        if has(["energie", "wiener netze", "evn", "verbund", "fernwärme", "fernwaerme", "gasnetz", "strom", "stadtwerke", "kommunal", "abwasser",
+                "müll", "muell", "kanal", "wasser", "gis", "orf-beitrag", "beitragsservice"]) { return "utilities" }
+        return "bills"
+    }
+
+    /// `refineBills` for a classifier answer: only `bills` is split.
+    public static func refined(_ category: String, merchant: String) -> String {
+        category == "bills" ? refineBills(merchant) : category
+    }
+}
+
+/// One cycle as a statement: the three lines and their result. Pure, from rows already in the store.
+extension Categories {
+    /// D-founder-28: pace, the usual curve and Treat read EVERYDAY spending only, so rent day never moves them.
+    public static func everydayRows(_ txs: [Transaction], overrides: [String: String]?) -> [Transaction] {
+        txs.filter { group($0.category, overrides: overrides) == .everyday }
+    }
+}
+
+public struct Ledger: Sendable, Equatable {
+    /// Money that arrived in the cycle (not excluded). When none has arrived yet, the plan's income,
+    /// marked `inIsExpected`, so the first days before payday don't read as a loss.
+    public let moneyIn: Double
+    public let inIsExpected: Bool
+    public let bills: Double
+    public let everyday: Double
+    public var out: Double { ((bills + everyday) * 100).rounded() / 100 }
+    public var leftOver: Double { ((moneyIn - bills - everyday) * 100).rounded() / 100 }
+    /// Bills paid last cycle that have not shown up in this one yet: name and last amount. A note, not part of the sum.
+    public let stillToCome: [Due]
+    /// The optional plan line: only when the user set what they want to save.
+    public let savingsGoal: Double
+    public var freeToSpend: Double? {
+        guard savingsGoal > 0 else { return nil }
+        return ((leftOver - stillToCome.reduce(0) { $0 + $1.amount } - savingsGoal) * 100).rounded() / 100
+    }
+
+    public struct Due: Sendable, Equatable { public let name: String; public let amount: Double }
+    /// D-founder-26: nothing is hidden. Money moved between the user's own accounts is shown, outside in and out.
+    /// A row that duplicates a receipt (`settled_by`) is the same payment, not moved, so it is in neither.
+    public let movedOut: Double
+    public let movedIn: Double
+    /// B3: rows in this cycle still in another currency, left out of every total: count and their currency codes.
+    /// D-founder-35: loan money that passed through (borrowed in, paid back out; or lent and returned). Moved, shown on its own.
+    public var loanOut = 0.0
+    public var loanIn = 0.0
+    public var notCounted = 0
+    public var notCountedCodes: [String] = []
+
+    public init(moneyIn: Double, inIsExpected: Bool, bills: Double, everyday: Double, stillToCome: [Due], savingsGoal: Double,
+                movedOut: Double = 0, movedIn: Double = 0) {
+        self.moneyIn = moneyIn; self.inIsExpected = inIsExpected; self.bills = bills; self.everyday = everyday
+        self.stillToCome = stillToCome; self.savingsGoal = savingsGoal; self.movedOut = movedOut; self.movedIn = movedIn
+    }
+
+    /// D-founder-28: the one alert test, for notifications and insights. Quiet while pay is still expected (left over is
+    /// naturally low before payday); otherwise below €0, or below the savings goal when one is set.
+    /// D-founder-32: a savings goal above what comes in can never be met, so the alert compares with €0 then.
+    public var isShort: Bool { !inIsExpected && leftOver < (savingsGoal > moneyIn ? 0 : max(0, savingsGoal)) }
+
+    /// The cycle at `bounds`, with `previous` (the cycle before) used only to find bills still to come.
+    public static func of(profile: Profile, transactions: [Transaction], income: [IncomeEntry],
+                          bounds: CycleBounds, previous: CycleBounds?, categoryKeys: [String], share: Double = 1) -> Ledger {
+        let t = Cycle.totals(transactions: transactions, income: income, bounds: bounds,
+                             budget: Budget(profile: profile), categoryKeys: categoryKeys)
+        let groups = profile.categoryGroups
+        var bills = 0.0, everyday = 0.0
+        for (k, v) in t.byCategory {
+            if Categories.group(k, overrides: groups) == .bills { bills += v } else { everyday += v }
+        }
+        let expected = t.income == 0 && profile.income > 0
+        var due: [Due] = []
+        if let previous {
+            func billRows(_ b: CycleBounds) -> [Transaction] {
+                transactions.filter { $0.excluded != true && $0.amount > 0 && b.contains(iso: $0.date)
+                    && Categories.group($0.category, overrides: groups) == .bills && categoryKeys.contains($0.category) }
+            }
+            let seen = Set(billRows(bounds).map { Corrections.key($0.merchant) })
+            var last: [String: (String, Double)] = [:]
+            for r in billRows(previous) where !seen.contains(Corrections.key(r.merchant)) {
+                let k = Corrections.key(r.merchant)
+                last[k] = (r.merchant, (last[k]?.1 ?? 0) + r.amount)
+            }
+            due = last.values.map { Due(name: $0.0, amount: ($0.1 * 100).rounded() / 100) }.sorted { $0.amount != $1.amount ? $0.amount > $1.amount : ($0.name.lowercased(), $0.name) < ($1.name.lowercased(), $1.name) }   // ties by name, any case (ledger-v1 stc_ties)
+        }
+        // the cycle the user joined in expects only its part of a month's pay (`CycleBounds.share`)
+        let base = FX.base(profile.currency)
+        // B3: a row in another currency is in no total, moved and loan lines included (80 CHF is not €80 moved),
+        // and the hero's "not counted" note lists it whether or not it is a move. A receipt-settled row is no payment at all.
+        func own(_ c: String?) -> Bool { (FX.code(c) ?? base) == base }
+        let foreign = (transactions.filter { $0.settledBy == nil && bounds.contains(iso: $0.date) }.map(\.currency)
+                       + income.filter { bounds.contains(iso: $0.date) }.map(\.currency))
+            .compactMap { FX.code($0) }.filter { $0 != base }
+        var l = Ledger(moneyIn: expected ? (profile.income * share * 100).rounded() / 100 : t.income, inIsExpected: expected,
+                      bills: (bills * 100).rounded() / 100, everyday: (everyday * 100).rounded() / 100,
+                      stillToCome: due, savingsGoal: profile.investGoal,
+                      movedOut: (transactions.filter { $0.excluded == true && $0.amount > 0 && $0.settledBy == nil && $0.debtLinked == nil && bounds.contains(iso: $0.date) && own($0.currency) }
+                                    .reduce(0) { $0 + $1.amount } * 100).rounded() / 100,
+                      movedIn: (income.filter { $0.excluded == true && $0.debtLinked == nil && bounds.contains(iso: $0.date) && own($0.currency) }.reduce(0) { $0 + $1.amount } * 100).rounded() / 100)
+        l.loanOut = (transactions.filter { $0.excluded == true && $0.amount > 0 && $0.debtLinked != nil && bounds.contains(iso: $0.date) && own($0.currency) }.reduce(0) { $0 + $1.amount } * 100).rounded() / 100
+        l.loanIn = (income.filter { $0.excluded == true && $0.debtLinked != nil && bounds.contains(iso: $0.date) && own($0.currency) }.reduce(0) { $0 + $1.amount } * 100).rounded() / 100
+        l.notCounted = foreign.count; l.notCountedCodes = Array(Set(foreign)).sorted()
+        return l
+    }
+}
+
+extension JadeDB {
+    /// Moves a category between Bills and Everyday. Only a choice that differs from the default is stored.
+    public func settingCategoryGroup(_ key: String, to group: Categories.Group) throws -> JadeDB {
+        var g = profile?.categoryGroups ?? [:]
+        if Categories.group(key) == group { g[key] = nil } else { g[key] = group.rawValue }
+        return try settingProfileFields(["category_groups": g.isEmpty ? .null : .object(g.mapValues { .string($0) })])
+    }
+}

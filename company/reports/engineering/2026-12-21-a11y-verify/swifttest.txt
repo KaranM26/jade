@@ -1,0 +1,60 @@
+◇ Test "a gate comes back as HTTP 200 and is thrown as .gate" started.
+✔ Test "IBAN, card, email, phone, address are masked one way" passed after 0.002 seconds.
+◇ Test "the tagger finds a name nobody told the phone about (skipped without NaturalLanguage)" started.
+✔ Test "upserting a new account_uid appends a row" passed after 1.199 seconds.
+✔ Test "settingCategory changes only the listed transaction ids" passed after 1.200 seconds.
+✔ Suite StoreWriteTests passed after 1.209 seconds.
+✔ Test "the tagger finds a name nobody told the phone about (skipped without NaturalLanguage)" passed after 0.015 seconds.
+◇ Test "JSON trees: only string values change, keys and numbers never" started.
+✔ Test "JSON trees: only string values change, keys and numbers never" passed after 0.004 seconds.
+◇ Test "ask-finly: question, history and context carry no name; the reply and its action come back real" started.
+✔ Test "a gate comes back as HTTP 200 and is thrown as .gate" passed after 0.023 seconds.
+◇ Test "history keeps the last eight non-empty turns, each capped at 1500 chars" started.
+✔ Test "history keeps the last eight non-empty turns, each capped at 1500 chars" passed after 0.001 seconds.
+◇ Test "PKCE: S256 challenge matches openssl (printf v | openssl dgst -sha256 -binary | base64url)" started.
+✔ Test "PKCE: S256 challenge matches openssl (printf v | openssl dgst -sha256 -binary | base64url)" passed after 0.001 seconds.
+◇ Test "the authorize URL names the provider, the app's login-callback and the S256 challenge" started.
+✔ Test "the authorize URL names the provider, the app's login-callback and the S256 challenge" passed after 0.001 seconds.
+◇ Test "a ?code= return is exchanged with the verifier (grant_type=pkce) and stored" started.
+✔ Test "a ?code= return is exchanged with the verifier (grant_type=pkce) and stored" passed after 0.001 seconds.
+◇ Test "an implicit #access_token return trades its refresh token for a full session" started.
+✔ Test "an implicit #access_token return trades its refresh token for a full session" passed after 0.001 seconds.
+◇ Test "an error return or an empty one sends nothing and stores nothing" started.
+✔ Test "an error return or an empty one sends nothing and stores nothing" passed after 0.001 seconds.
+◇ Test "history: a symbol the server omitted gets no series (so it is retried); present-but-empty stays empty" started.
+✔ Test "history: a symbol the server omitted gets no series (so it is retried); present-but-empty stays empty" passed after 0.001 seconds.
+◇ Test "Sign in with Apple trades the token at grant_type=id_token with the raw nonce, and stores the session" started.
+✔ Test "Sign in with Apple trades the token at grant_type=id_token with the raw nonce, and stores the session" passed after 0.001 seconds.
+◇ Test "a refused Apple token is an error, and nothing is stored" started.
+✔ Test "a refused Apple token is an error, and nothing is stored" passed after 0.001 seconds.
+✔ Suite CloudClientTests passed after 1.231 seconds.
+✔ Test "ask-finly: question, history and context carry no name; the reply and its action come back real" passed after 0.038 seconds.
+◇ Test "categorize: a filed sender and a planted fixed-cost name are masked; Müller and BILLA reach the categoriser" started.
+✔ Test "categorize: a filed sender and a planted fixed-cost name are masked; Müller and BILLA reach the categoriser" passed after 0.059 seconds.
+◇ Test "parse-statement: the redacted text goes out with every name a placeholder" started.
+✔ Test "parse-statement: the redacted text goes out with every name a placeholder" passed after 0.010 seconds.
+◇ Test "parse-receipt and suggest-treat: names masked out, names mapped back" started.
+✔ Test "re-sealing under a device secret round-trips" passed after 0.179 seconds.
+✔ Suite DeviceStoreTests passed after 1.339 seconds.
+✔ Test "parse-receipt and suggest-treat: names masked out, names mapped back" passed after 0.017 seconds.
+◇ Test "leak hunt: ask with a store, ask without one (the concierge), cycle check" started.
+✔ Test "leak hunt: ask with a store, ask without one (the concierge), cycle check" passed after 0.059 seconds.
+◇ Test "leak hunt: categorize, statement (raw and pre-redacted), receipt, treat" started.
+✔ Test "leak hunt: categorize, statement (raw and pre-redacted), receipt, treat" passed after 0.171 seconds.
+◇ Test "over-masking: merchants, brands, categories and banking words survive; phrases are checked whole" started.
+✔ Test "over-masking: merchants, brands, categories and banking words survive; phrases are checked whole" passed after 0.037 seconds.
+◇ Test "one person, one placeholder; a name span never swallows its neighbours" started.
+✔ Test "one person, one placeholder; a name span never swallows its neighbours" passed after 0.009 seconds.
+◇ Test "senders: money-in names are people unless a company or a brand; placeholders are not re-masked" started.
+✔ Test "senders: money-in names are people unless a company or a brand; placeholders are not re-masked" passed after 0.004 seconds.
+◇ Test "IBAN pattern does not run across a line break" started.
+✔ Test "IBAN pattern does not run across a line break" passed after 0.003 seconds.
+◇ Test "a name with a quote or a backslash still yields a parseable action" started.
+✔ Test "a name with a quote or a backslash still yields a parseable action" passed after 0.005 seconds.
+✔ Suite PseudonymiseTests passed after 1.645 seconds.
+PERF classify x5000: 1028 ms (800 other)
+✔ Test fiveThousandLinesAreFast() passed after 1.757 seconds.
+✔ Suite ClassifierPerformanceTests passed after 1.763 seconds.
+✘ Test run with 666 tests in 115 suites failed after 1.764 seconds with 9 issues.
+Note: Some test targets reported failures:
+  - JadeCoreTests (Swift Testing)

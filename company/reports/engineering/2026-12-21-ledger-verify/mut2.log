@@ -1,0 +1,96 @@
+Building for debugging...
+[Using on-disk description]
+[2 / 6] JadeCore
+[3 / 7] JadeCore
+[8 / 11] JadeCore
+[16 / 19] JadeCore
+[18 / 20] JadeCore
+[19 / 22] JadeCoreTests-product
+[26 / 29] JadeCoreTests-product
+/Users/karanmody/Developer/jade/.claude/worktrees/co-security-f72b20/native/ios/JadeApp/Tests/JadeCoreTests/PseudonymiseTests.swift:10:49: [1;33mwarning: [1;39m'PseudoStub' inherits an unavailable 'Sendable' conformance; conforming here risks data races[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/unavailable-sendable-conformance\UnavailableSendableConformance]8;;\]
+  [0;36m8 |[0;0m 
+  [0;36m9 |[0;0m /// Records every request and answers from `reply`. Its own class: CloudClientTests owns the shared stub.
+ [0;36m10 |[0;0m final class PseudoStub: URLProtocol, @unchecked Sendable {
+    [0;36m|[0;0m             |                                   `- [1;33mwarning: [1;39m'PseudoStub' inherits an unavailable 'Sendable' conformance; conforming here risks data races[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/unavailable-sendable-conformance\UnavailableSendableConformance]8;;\]
+    [0;36m|[0;0m             `- [1;39mnote: [1;39m'PseudoStub' inherits unavailable conformance to protocol 'Sendable' from superclass here[0;0m
+ [0;36m11 |[0;0m     nonisolated(unsafe) static var sent: [(path: String, body: String)] = []
+ [0;36m12 |[0;0m     nonisolated(unsafe) static var reply: @Sendable (String) -> Data = { _ in Data("{}".utf8) }
+
+[#UnavailableSendableConformance]: <https://docs.swift.org/compiler/documentation/diagnostics/unavailable-sendable-conformance>
+[28 / 29] JadeCoreTests-product
+[32 / 32] JadeCoreTests-product
+[34 / 39] JadeUI
+[36 / 41] JadeUI
+/Users/karanmody/Developer/jade/.claude/worktrees/co-security-f72b20/native/ios/JadeApp/Sources/JadeUI/DemoUI.swift:8:27: [1;33mwarning: [1;39mStoring a closure in '@Entry var startDemo' may invalidate dependents on every update because closures may not be comparable. (from macro 'Entry ')[0;0m
+ [0;36m6 |[0;0m extension EnvironmentValues {
+ [0;36m7 |[0;0m     /// Set by the root on the onboarding welcome; nil anywhere else, which hides the entry.
+ [0;36m8 |[0;0m     @Entry var startDemo: [4;39m(() -> Void)?[0;0m
+   [0;36m|[0;0m                           `- [1;33mwarning: [1;39mStoring a closure in '@Entry var startDemo' may invalidate dependents on every update because closures may not be comparable. (from macro 'Entry ')[0;0m
+ [0;36m9 |[0;0m }
+[0;36m10 |[0;0m 
+[40 / 40] JadeUI-product
+Build complete! (11,57 secs)
+◇ Test run started.
+↳ Testing Library Version: 2503
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite LedgerVectorTests started.
+◇ Test ledgerMatchesTheReference(_:) started.
+◇ Test theFileSaysWhereItCameFrom() started.
+◇ Test case passing 1 argument c → bills_to_everyday to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → anchor_1_5 to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → no_income_no_plan to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → pay_not_arrived to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → everyday_to_bills to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → custom_default_everyday to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → custom_set_bills to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → legacy_keys_counted to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → category_not_in_keys to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → stc_case_and_spaces to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → stc_paid_this_cycle_other_case to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → stc_ties to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → stc_skips_excluded_settled to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → stc_ignores_everyday_and_overridden to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → savings_above_income to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → savings_above_income_short to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → short_exactly_zero_no_goal to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → short_one_cent_below_zero to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → short_exactly_goal to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → short_one_cent_below_goal to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → goal_equals_income to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → moved_out_in to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → debt_linked_not_excluded to ledgerMatchesTheReference(_:) started.
+✘ Test ledgerMatchesTheReference(_:) recorded an issue with 1 argument c → anchor_1_5 at LedgerVectorTests.swift:50:9: Expectation failed: Self.money(l.bills, e["bills"])
+↳ bills 800.0
+↳ Self.money(l.bills, e["bills"]) → false
+↳   Self → LedgerVectorTests
+↳   l.bills → 800.0
+↳   e["bills"] → 860
+↳     some → 860
+◇ Test case passing 1 argument c → loan_out_in to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → settled_by_row to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → foreign_excluded_row to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → foreign_outside_cycle to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → foreign_two_codes to ledgerMatchesTheReference(_:) started.
+✘ Test ledgerMatchesTheReference(_:) recorded an issue with 1 argument c → anchor_1_5 at LedgerVectorTests.swift:51:9: Expectation failed: Self.money(l.everyday, e["everyday"])
+↳ everyday 410.0
+↳ Self.money(l.everyday, e["everyday"]) → false
+↳   Self → LedgerVectorTests
+↳   l.everyday → 410.0
+↳   e["everyday"] → 350
+↳     some → 350
+◇ Test case passing 1 argument c → foreign_base_other to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → edges_inclusive to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → rounding_0_1_0_2 to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → rounding_many_cents to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → negative_left_over to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → refund_nets_category to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → free_to_spend_negative to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → no_goal_no_free to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → plan_never_subtracted to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → web_blendedFixedCosts to ledgerMatchesTheReference(_:) started.
+✔ Test theFileSaysWhereItCameFrom() passed after 0.003 seconds.
+✘ Test ledgerMatchesTheReference(_:) with 38 test cases failed after 0.004 seconds with 2 issues.
+✘ Suite LedgerVectorTests failed after 0.004 seconds with 2 issues.
+✘ Test run with 2 tests in 1 suite failed after 0.004 seconds with 2 issues.
+Note: Some test targets reported failures:
+  - JadeCoreTests (Swift Testing)

@@ -1,0 +1,9 @@
+see tint mapping in OnboardingFlow separately
+light warn         bg#E2D5BD tint-as-text  4.07  kicker(ink2)  5.29 PASS  ink2  5.29 PASS  ink3  3.89
+light stationBlue  bg#D6D7CE tint-as-text  3.88  kicker(ink2)  5.30 PASS  ink2  5.30 PASS  ink3  3.90
+light positive     bg#DAD6C2 tint-as-text  4.60  kicker(positive)  4.60 PASS  ink2  5.25 PASS  ink3  3.86
+light accent       bg#D9D4C1 tint-as-text  5.64  kicker(accent)  5.64 PASS  ink2  5.16 PASS  ink3  3.79
+dark  warn         bg#3C362F tint-as-text  6.38  kicker(warn)  6.38 PASS  ink2  6.19 PASS  ink3  4.42
+dark  stationBlue  bg#252D2F tint-as-text  2.50  kicker(ink2)  7.33 PASS  ink2  7.33 PASS  ink3  5.23
+dark  positive     bg#36382E tint-as-text  6.19  kicker(positive)  6.19 PASS  ink2  6.23 PASS  ink3  4.45
+dark  accent       bg#373830 tint-as-text  6.53  kicker(accent)  6.53 PASS  ink2  6.15 PASS  ink3  4.40
