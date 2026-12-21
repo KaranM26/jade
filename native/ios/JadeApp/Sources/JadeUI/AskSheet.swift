@@ -65,6 +65,13 @@ struct AskSheet: View {
         }
         .onAppear { model.reload(); focused = model.messages.isEmpty }
         .aiConsent(model.consent)
+        // WCAG 4.1.3: the wait and the reply arrive without focus, so they are spoken.
+        .onChange(of: model.inflight) { _, on in if on { A11y.announce(String(localized: "\(Brand.name) is reading your numbers…")) } }
+        .onChange(of: model.messages.count) { old, new in
+            guard new == old + 1, let m = model.messages.last, m.role != "user" else { return }
+            let lines = m.entryID.flatMap { id in model.db?.aiLog.first { $0.id == id } }?.changes.map { AskActions.diffLine($0, cur: model.currency) } ?? []
+            A11y.announce(([m.text] + lines).joined(separator: ". "))
+        }
     }
 
     @ViewBuilder var content: some View {
@@ -144,12 +151,14 @@ private struct AskComposer: View {
                         guard new.contains("\n") else { return }
                         submit()
                     }
+                    .accessibilityLabel("Search or ask \(Brand.name)")
                     .padding(.horizontal, 12).padding(.vertical, 9)
                     .background(Jade.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 // The button names the route BEFORE anything is spent (§3).
                 Button(route == .ask ? String(localized: "Ask \(Brand.name)") : String(localized: "Search"), action: submit)
                     .font(.jade(size: 14, weight: .semibold))
                     .foregroundStyle(route == .empty ? Jade.ink3 : Jade.accent)
+                    .target44()
                     .disabled(route == .empty || model.inflight)
             }
             Text("\(Brand.name) works from your own numbers and can make mistakes. It will always show you what it changes.")
@@ -225,7 +234,7 @@ private struct SearchResults: View {
                 Text(rows.isEmpty ? String(localized: "Nothing matches “\(query)”.") : String(localized: "\(rows.count) for “\(query)”"))
                     .font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
                 Spacer()
-                Button("Clear", action: onBack).font(.jade(size: 13))
+                Button("Clear", action: onBack).font(.jade(size: 13)).target44()
             }
             if !rows.isEmpty {
                 let total = rows.reduce(0) { $0 + $1.tx.amount }
@@ -279,6 +288,7 @@ private struct Bubble: View {
                     .foregroundStyle(Jade.ink2)
                     if canUndo && diff.status == "applied" {
                         Button("Undo", action: onUndo).font(.jade(size: 13, weight: .semibold)).foregroundStyle(Jade.accent)
+                            .target44()
                     } else {
                         Text(diff.status == "reverted" ? String(localized: "Reverted") : String(localized: "Undo no longer available"))
                             .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
@@ -287,6 +297,9 @@ private struct Bubble: View {
             }
             .padding(12)
             .background(isUser ? Jade.accent : Jade.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(([isUser ? String(localized: "You said: \(message.text)") : String(localized: "\(Brand.name) said: \(message.text)")] + (diff?.changes.map { AskActions.diffLine($0, cur: currency) } ?? [])).joined(separator: ". "))
+            .accessibilityActions { if canUndo && diff?.status == "applied" { Button("Undo", action: onUndo) } }
             if !isUser { Spacer(minLength: 40) }
         }
     }

@@ -365,13 +365,14 @@ struct WelcomeBackCard: View {
                         .frame(maxWidth: .infinity).padding(.vertical, 12)
                         .background(Jade.accent, in: Capsule()).foregroundStyle(Jade.onAccent)
                 }
+                .target44(v: 1)
                 .padding(.top, 4)
             }
             Button("Show the old numbers anyway", action: onAnyway)
-                .font(.jade(size: 13)).foregroundStyle(Jade.ink3).frame(maxWidth: .infinity)
+                .font(.jade(size: 13)).foregroundStyle(Jade.ink3).frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
             if let onFresh {
                 Button("Or start fresh with new data", action: onFresh)
-                    .font(.jade(size: 13)).foregroundStyle(Jade.ink3).frame(maxWidth: .infinity)
+                    .font(.jade(size: 13)).foregroundStyle(Jade.ink3).frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -412,7 +413,8 @@ struct ReconcileCard: View {
                         .padding(.horizontal, 14).padding(.vertical, 9)
                         .background(Jade.accent, in: Capsule()).foregroundStyle(Jade.onAccent)
                 }
-                Button("No, they’re different", action: onNo).font(.jade(size: 14)).foregroundStyle(Jade.ink3)
+                .target44(v: 4.5)
+                Button("No, they’re different", action: onNo).font(.jade(size: 14)).foregroundStyle(Jade.ink3).target44()
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -444,7 +446,8 @@ struct ReviewCard: View {
                         .padding(.horizontal, 14).padding(.vertical, 9)
                         .background(Jade.accent, in: Capsule()).foregroundStyle(Jade.onAccent)
                 }
-                Button("Later", action: onDismiss).font(.jade(size: 14)).foregroundStyle(Jade.ink3)
+                .target44(v: 4.5)
+                Button("Later", action: onDismiss).font(.jade(size: 14)).foregroundStyle(Jade.ink3).target44()
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -479,15 +482,18 @@ struct ExtraPayCard: View {
                             .padding(.horizontal, 14).padding(.vertical, 9)
                             .background(Jade.accent, in: Capsule()).foregroundStyle(Jade.onAccent)
                     }
-                    Button("Keep it out", action: onKeep).font(.jade(size: 14)).foregroundStyle(Jade.ink3)
+                    .target44(v: 4.5)
+                    Button("Keep it out", action: onKeep).font(.jade(size: 14)).foregroundStyle(Jade.ink3).target44()
                 }
             case .added(let a, _):
                 HStack(spacing: 10) {
                     Image(systemName: "gift").foregroundStyle(Jade.accent)
                     Text("\(Money.text(a, currency)) of the extra counts this cycle.").font(.jade(size: 13)).foregroundStyle(Jade.ink2)
                     Spacer(minLength: 4)
-                    Button("Change", action: onSize).font(.jade(size: 13, weight: .semibold)).foregroundStyle(Jade.accent)
-                    Button("Undo", action: onUndo).font(.jade(size: 13)).foregroundStyle(Jade.ink3)
+                    HStack(spacing: 24) {   // 24 pt between the two hit areas (WCAG 2.5.8)
+                        Button("Change", action: onSize).font(.jade(size: 13, weight: .semibold)).foregroundStyle(Jade.accent).target44()
+                        Button("Undo", action: onUndo).font(.jade(size: 13)).foregroundStyle(Jade.ink3).target44()
+                    }
                 }
             }
         }

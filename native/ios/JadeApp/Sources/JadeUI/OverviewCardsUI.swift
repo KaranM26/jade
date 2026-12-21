@@ -151,7 +151,7 @@ struct RecentCard: View {
             HStack {
                 Text("Recent").font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
                 Spacer()
-                if let onSeeAll { Button("See all", action: onSeeAll).font(.jade(size: 13)).foregroundStyle(Jade.accent) }
+                if let onSeeAll { Button("See all", action: onSeeAll).font(.jade(size: 13)).foregroundStyle(Jade.accent).target44() }
             }
             if rows.isEmpty {
                 Text("No transactions yet this cycle.").font(.jade(size: 12.5)).foregroundStyle(Jade.ink3)
@@ -333,7 +333,7 @@ struct InsightCard: View {
             }
             Spacer(minLength: 0)
             if let onDismiss {
-                Button(action: onDismiss) { Image(systemName: "xmark").font(.system(size: 12, weight: .semibold)).foregroundStyle(Jade.ink3) }
+                Button(action: onDismiss) { Image(systemName: "xmark").font(.system(size: 12, weight: .semibold)).foregroundStyle(Jade.ink3).target44(h: 14, v: 14) }
                     .accessibilityLabel("Dismiss")
             }
         }
@@ -369,13 +369,13 @@ struct SummaryCard: View {
                 .background(Jade.surface, in: Capsule())
         case .done(let text):
             card(title: String(localized: "\(Brand.name)’s read · today"), text: text, color: Jade.ink) {
-                Button("Continue in chat") { onChat(text) }.font(.jade(size: 13, weight: .semibold))
+                Button("Continue in chat") { onChat(text) }.font(.jade(size: 13, weight: .semibold)).target44()
                 Spacer()
-                Button("Refresh") { onRun(true) }.font(.jade(size: 13)).foregroundStyle(Jade.ink3)
+                Button("Refresh") { onRun(true) }.font(.jade(size: 13)).foregroundStyle(Jade.ink3).target44()
             }
         case .error(let m):
             card(title: String(localized: "\(Brand.name)’s read"), text: m, color: Jade.ink2) {
-                Button("Try again") { onRun(true) }.font(.jade(size: 13, weight: .semibold))
+                Button("Try again") { onRun(true) }.font(.jade(size: 13, weight: .semibold)).target44()
                 Spacer()
             }
         case .gate(let g):

@@ -18343,6 +18343,56 @@
           }
         }
       }
+    },
+    "Name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      }
+    },
+    "Anything else on your mind?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Woran denkst du sonst noch?"
+          }
+        }
+      }
+    },
+    "You said: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du hast gesagt: %@"
+          }
+        }
+      }
+    },
+    "%@ said: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ hat gesagt: %@"
+          }
+        }
+      }
+    },
+    ", Undo available": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ", Rückgängig möglich"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
