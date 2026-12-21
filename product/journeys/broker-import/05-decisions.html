@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decisions — bring my broker's file in</title>
+<style>/* journey skill — self-contained document styles. No external deps.
+   Inline this whole file into a style element in every generated page.
+   Never write an angle-bracket tag name in a comment here: the string that
+   closes a style element would terminate the stylesheet and break the page. */
+
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --r:10px; --r-sm:6px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}}
+:root[data-theme="dark"]{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}
+:root[data-theme="light"]{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 80px}
+
+/* ── header ── */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-bottom:26px}
+.top-in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.crumb{font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.top nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.top nav a{font:600 12.5px/1 var(--sans);color:var(--ink-2);text-decoration:none;
+  padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
+.top nav a:hover{border-color:var(--accent);color:var(--accent)}
+.top nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.top nav a[aria-current]{color:#0E1512}}
+:root[data-theme="dark"] .top nav a[aria-current]{color:#0E1512}
+
+h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:26px 0 6px;font-weight:680}
+h2{font-size:19px;letter-spacing:-.01em;margin:38px 0 12px;font-weight:660;
+  padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:14.5px;margin:22px 0 8px;font-weight:640}
+.lede{color:var(--ink-2);font-size:16px;max-width:70ch;margin:0 0 4px}
+.meta{color:var(--ink-3);font-size:12.5px;font-family:var(--mono);margin:8px 0 0}
+p{max-width:78ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:var(--surface-2);
+  border:1px solid var(--line-2);border-radius:var(--r-sm);padding:1px 5px}
+
+/* ── cards ── */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:16px 17px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 7px;display:flex;align-items:baseline;gap:8px}
+.card .n{font:700 11px/1 var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:99px;padding:4px 7px;letter-spacing:.04em}
+.card p{margin:0;font-size:14px;color:var(--ink-2)}
+.card p+p{margin-top:9px}
+.quote{border-left:3px solid var(--accent);padding:2px 0 2px 13px;margin:10px 0 0;
+  font-size:15px;color:var(--ink);font-style:italic}
+
+/* ── badges ── */
+.b{display:inline-block;font:600 10.5px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;
+  padding:4px 7px;border-radius:5px;white-space:nowrap;vertical-align:middle}
+.b-built{background:var(--built-bg);color:var(--built)}
+.b-partial{background:var(--partial-bg);color:var(--partial)}
+.b-missing{background:var(--missing-bg);color:var(--missing)}
+.b-drift{background:var(--drift-bg);color:var(--drift)}
+.b-neutral{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.assumption{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--ink);
+  border-radius:var(--r-sm);padding:2px 6px;font-size:13px}
+
+/* ── callouts ── */
+.callout{border-radius:var(--r);padding:13px 15px;margin:16px 0;font-size:14px;border:1px solid}
+.callout p{margin:0;max-width:none}.callout p+p{margin-top:8px}
+.callout .ct{font-weight:660;display:block;margin-bottom:4px}
+.c-warn{background:var(--warn-bg);border-color:var(--warn-line)}
+.c-note{background:var(--note-bg);border-color:var(--note-line)}
+
+/* ── tables ── */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
+th{background:var(--surface-2);font:640 11.5px/1.3 var(--sans);letter-spacing:.03em;
+  text-transform:uppercase;color:var(--ink-3);white-space:nowrap;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface-2)}
+td.num{font-family:var(--mono);color:var(--ink-3);white-space:nowrap}
+
+/* ── journey map: sticky row labels, stages scroll ── */
+.map{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.map-in{display:grid;min-width:max-content}
+.map-in>div{border-bottom:1px solid var(--line-2);padding:11px 13px;font-size:13px;
+  min-width:220px;background:var(--surface)}
+.map-in>.rl{position:sticky;left:0;z-index:2;min-width:132px;width:132px;
+  background:var(--surface-2);border-right:1px solid var(--line);
+  font:640 11px/1.3 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.map-in>.st{background:var(--surface-2);border-bottom:1px solid var(--line);padding:13px}
+.st .sn{font:700 10.5px/1 var(--mono);color:var(--ink-3);display:block;margin-bottom:5px}
+.st .sl{font-weight:660;font-size:14px;display:block;line-height:1.3}
+.st.mot{background:var(--accent-soft);box-shadow:inset 0 -2px 0 var(--accent)}
+.st.mot .sl{color:var(--accent)}
+.map-in>.feels{color:var(--ink-2);font-style:italic}
+.map-in>.fail{color:var(--missing)}
+.map-in>.opp{color:var(--accent)}
+
+/* ── blueprint: bands + the three lines ── */
+.bp{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.bp-in{display:grid;min-width:max-content}
+.bp-in>div{padding:11px 13px;font-size:13px;min-width:210px;border-bottom:1px solid var(--line-2)}
+.bp-in>.bl{position:sticky;left:0;z-index:2;min-width:124px;width:124px;background:var(--surface-2);
+  border-right:1px solid var(--line);font:640 11px/1.3 var(--sans);letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-3)}
+.bp-in>.hd{background:var(--surface-2);border-bottom:1px solid var(--line);font-weight:660;font-size:13.5px}
+.bp-in>.sep{grid-column:1/-1;min-width:0;padding:5px 13px;background:var(--bg);
+  border-top:1px dashed var(--accent);border-bottom:1px dashed var(--accent);
+  font:600 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  position:sticky;left:0}
+.bp-in>.evi{background:var(--surface-2)}
+.bp-in>.fail{color:var(--missing)}
+.bp-in>.edge{color:var(--ink-3);font-size:12.5px}
+
+/* ── flow diagram (pure CSS boxes + SVG connectors) ── */
+.flow{margin:18px 0;overflow-x:auto;padding:4px}
+.flow svg{display:block;min-width:min-content;max-width:100%;height:auto}
+.flow .nd{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.flow .nd-acc{fill:var(--accent-soft);stroke:var(--accent)}
+.flow .nd-bad{fill:var(--missing-bg);stroke:var(--missing)}
+.flow text{font:13px var(--sans);fill:var(--ink)}
+.flow text.sm{font-size:11px;fill:var(--ink-3);font-family:var(--mono)}
+.flow .ln{stroke:var(--ink-3);stroke-width:1.4;fill:none}
+.flow .ln-bad{stroke:var(--missing);stroke-dasharray:4 3}
+.flow .ar{fill:var(--ink-3)}
+
+/* ── ranked list ── */
+.rank{list-style:none;counter-reset:r;padding:0;margin:14px 0}
+.rank li{counter-increment:r;position:relative;padding:12px 14px 12px 46px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px}
+.rank li::before{content:counter(r);position:absolute;left:13px;top:12px;width:22px;height:22px;
+  border-radius:50%;background:var(--accent);color:#fff;font:700 12px/22px var(--mono);text-align:center}
+@media (prefers-color-scheme:dark){.rank li::before{color:#0E1512}}
+:root[data-theme="dark"] .rank li::before{color:#0E1512}
+.rank .rt{font-weight:640;display:block;margin-bottom:3px}
+.rank .rw{color:var(--ink-2);font-size:13.5px}
+
+/* ── checklist ── */
+.chk{list-style:none;padding:0;margin:14px 0}
+.chk li{padding:9px 0 9px 28px;border-bottom:1px solid var(--line-2);position:relative;font-size:14px}
+.chk li::before{content:"";position:absolute;left:2px;top:12px;width:13px;height:13px;
+  border:1.5px solid var(--ink-3);border-radius:3px}
+
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
+  color:var(--ink-3);font-size:12.5px;font-family:var(--mono)}
+
+@media (max-width:640px){
+  h1{font-size:24px}.wrap{padding:0 14px 60px}.top-in{padding:10px 14px}
+}
+@media print{
+  .top{position:static;backdrop-filter:none}.map,.bp,.tw,.flow{overflow:visible}
+  body{background:#fff}.card{break-inside:avoid}
+}
+</style>
+</head><body>
+<header class="top"><div class="top-in">
+  <span class="crumb">Jade &middot; bring my broker's file in</span>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="01-frame.html">1 · Frame</a>
+    <a href="02-journey-map.html">2 · Map</a>
+    <a href="03-blueprint.html">3 · Blueprint</a>
+    <a href="04-build-plan.html">4 · Build plan</a>
+    <a href="05-decisions.html" aria-current="page">Decisions</a>
+  </nav>
+</div></header>
+<div class="wrap">
+<h1>Your decisions</h1>
+<p class="lede">Eight choices. My pick is first in each row. If you have time for three: D1, D2, D3.</p>
+<p class="meta">D-founder-38 &middot; 2026-12-21 &middot; nothing is built until you answer &middot; answers go in <code>company/decisions.md</code></p>
+
+<h2>Two facts first</h2>
+<div class="tw"><table>
+<thead><tr><th>#</th><th>Fact</th><th>Why it matters</th></tr></thead>
+<tbody>
+<tr><td>F1</td><td>Which broker, and is the file CSV or Excel?</td><td>The reader is made for one layout</td></tr>
+<tr><td>F2</td><td>Does each buy and sell line state the number of shares?</td><td>Without it the holdings cannot be worked out from this file, and a different export is needed</td></tr>
+</tbody></table></div>
+<p>The header row and two or three made-up rows answer both. Never the real file.</p>
+<h2>The choices</h2>
+<div class="tw"><table>
+<thead><tr><th>#</th><th>Decision</th><th>Options</th><th>Trade-off</th><th>Recommendation</th><th>Reviews</th></tr></thead>
+<tbody>
+<tr><td>D1</td><td><b>Current holdings only, or the history too?</b></td><td><b>Keep every line, show little</b>: holdings plus three totals (paid in, dividends, fees)<br>Holdings only<br>Full history with performance</td><td>Holdings only is less to build, but a sell or a newer file cannot be worked out without the lines. Performance figures come close to advice and tax.</td><td><b>Keep every line, show little.</b></td><td><span class="b b-missing">unreviewed</span></td></tr>
+<tr><td>D2</td><td><b>How does a deposit not count twice?</b></td><td><b>Broker lines never enter the month</b>; Jade finds the bank payment and asks to mark it Own transfer<br>Mark it without asking<br>Leave it to the person</td><td>Without asking is quicker, but a wrong match hides real spending. Leaving it means investing keeps showing as spending. Consequence: dividends kept at the broker never show as income.</td><td><b>Match and ask</b>, all ticked together, only when exactly one payment fits.</td><td><span class="b b-missing">unreviewed</span></td></tr>
+<tr><td>D3</td><td><b>A newer file, and holdings typed by hand?</b></td><td><b>Add only new lines; ask once per typed symbol</b>: the same one, or a different one<br>The file always wins<br>Always keep both</td><td>"The file wins" can delete a holding at another broker. "Keep both" doubles the portfolio.</td><td><b>Ask once per symbol</b>, nothing chosen for them. Undo brings the typed one back.</td><td><span class="b b-missing">unreviewed</span></td></tr>
+<tr><td>D4</td><td><b>Sells, splits, currencies, unknown symbols?</b></td><td><b>Average cost; splits if the file has them; unknown symbols kept without a price</b><br>First bought, first sold<br>Leave out what is unclear</td><td>First-in-first-out matters for tax, which Jade does not do. Leaving things out makes the list silently short. Currencies are never mixed; a missing rate shows no gain, not a guess.</td><td><b>Average cost, no profit-on-sale figure.</b> If the shares cannot be right, ask for the real number.</td><td><span class="b b-missing">unreviewed</span></td></tr>
+<tr><td>D5</td><td><b>Which files?</b></td><td><b>CSV and Excel, one broker, on the phone</b><br>CSV only<br>PDF too</td><td>Jade already reads Excel on the phone. PDF would likely need the server AI: new data leaving the phone, so Security and Legal first. An unknown layout is refused and nothing is saved.</td><td><b>CSV and Excel.</b> Wider than the CSV-only start, in case the broker gives only Excel.</td><td><span class="b b-missing">unreviewed</span></td></tr>
+<tr><td>D6</td><td><b>What shows when there is no live price?</b></td><td><b>"Paid €950"</b>, no value, no gain<br>The buy price as the value (today)<br>Last price in the file</td><td>Live prices are Max only. Today's way shows 0% gain, which is false. The file's last price can be months old.</td><td><b>"Paid" until a price is known</b>, and leave the holding out of value totals, saying so.</td><td><span class="b b-missing">unreviewed</span></td></tr>
+<tr><td>D7</td><td><b>A file that starts after the first buy?</b></td><td><b>Let the person set the shares</b>, marked "set by you"<br>Refuse the file</td><td>Refusing loses everything else in the file. A set number has no real cost for the missing part, so its average price is shown as not known.</td><td><b>Let them set it.</b></td><td><span class="b b-missing">unreviewed</span></td></tr>
+<tr><td>D8</td><td><b>Cash sitting at the broker?</b></td><td><b>Show it as a check in the preview only</b><br>Add it to savings<br>Do not show it</td><td>It is the best check that the file was read right. It is only true when the file covers everything, so it should not feed a total yet.</td><td><b>Check only, for now.</b></td><td><span class="b b-missing">unreviewed</span></td></tr>
+</tbody></table></div>
+</div>
+<footer>product/journeys/broker-import/05-decisions.html &middot; /journey skill</footer>
+</body></html>

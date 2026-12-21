@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>02 · Journey map — bring my broker's file in</title>
+<style>/* journey skill — self-contained document styles. No external deps.
+   Inline this whole file into a style element in every generated page.
+   Never write an angle-bracket tag name in a comment here: the string that
+   closes a style element would terminate the stylesheet and break the page. */
+
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --r:10px; --r-sm:6px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}}
+:root[data-theme="dark"]{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}
+:root[data-theme="light"]{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 80px}
+
+/* ── header ── */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-bottom:26px}
+.top-in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.crumb{font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.top nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.top nav a{font:600 12.5px/1 var(--sans);color:var(--ink-2);text-decoration:none;
+  padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
+.top nav a:hover{border-color:var(--accent);color:var(--accent)}
+.top nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.top nav a[aria-current]{color:#0E1512}}
+:root[data-theme="dark"] .top nav a[aria-current]{color:#0E1512}
+
+h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:26px 0 6px;font-weight:680}
+h2{font-size:19px;letter-spacing:-.01em;margin:38px 0 12px;font-weight:660;
+  padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:14.5px;margin:22px 0 8px;font-weight:640}
+.lede{color:var(--ink-2);font-size:16px;max-width:70ch;margin:0 0 4px}
+.meta{color:var(--ink-3);font-size:12.5px;font-family:var(--mono);margin:8px 0 0}
+p{max-width:78ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:var(--surface-2);
+  border:1px solid var(--line-2);border-radius:var(--r-sm);padding:1px 5px}
+
+/* ── cards ── */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:16px 17px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 7px;display:flex;align-items:baseline;gap:8px}
+.card .n{font:700 11px/1 var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:99px;padding:4px 7px;letter-spacing:.04em}
+.card p{margin:0;font-size:14px;color:var(--ink-2)}
+.card p+p{margin-top:9px}
+.quote{border-left:3px solid var(--accent);padding:2px 0 2px 13px;margin:10px 0 0;
+  font-size:15px;color:var(--ink);font-style:italic}
+
+/* ── badges ── */
+.b{display:inline-block;font:600 10.5px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;
+  padding:4px 7px;border-radius:5px;white-space:nowrap;vertical-align:middle}
+.b-built{background:var(--built-bg);color:var(--built)}
+.b-partial{background:var(--partial-bg);color:var(--partial)}
+.b-missing{background:var(--missing-bg);color:var(--missing)}
+.b-drift{background:var(--drift-bg);color:var(--drift)}
+.b-neutral{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.assumption{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--ink);
+  border-radius:var(--r-sm);padding:2px 6px;font-size:13px}
+
+/* ── callouts ── */
+.callout{border-radius:var(--r);padding:13px 15px;margin:16px 0;font-size:14px;border:1px solid}
+.callout p{margin:0;max-width:none}.callout p+p{margin-top:8px}
+.callout .ct{font-weight:660;display:block;margin-bottom:4px}
+.c-warn{background:var(--warn-bg);border-color:var(--warn-line)}
+.c-note{background:var(--note-bg);border-color:var(--note-line)}
+
+/* ── tables ── */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
+th{background:var(--surface-2);font:640 11.5px/1.3 var(--sans);letter-spacing:.03em;
+  text-transform:uppercase;color:var(--ink-3);white-space:nowrap;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface-2)}
+td.num{font-family:var(--mono);color:var(--ink-3);white-space:nowrap}
+
+/* ── journey map: sticky row labels, stages scroll ── */
+.map{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.map-in{display:grid;min-width:max-content}
+.map-in>div{border-bottom:1px solid var(--line-2);padding:11px 13px;font-size:13px;
+  min-width:220px;background:var(--surface)}
+.map-in>.rl{position:sticky;left:0;z-index:2;min-width:132px;width:132px;
+  background:var(--surface-2);border-right:1px solid var(--line);
+  font:640 11px/1.3 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.map-in>.st{background:var(--surface-2);border-bottom:1px solid var(--line);padding:13px}
+.st .sn{font:700 10.5px/1 var(--mono);color:var(--ink-3);display:block;margin-bottom:5px}
+.st .sl{font-weight:660;font-size:14px;display:block;line-height:1.3}
+.st.mot{background:var(--accent-soft);box-shadow:inset 0 -2px 0 var(--accent)}
+.st.mot .sl{color:var(--accent)}
+.map-in>.feels{color:var(--ink-2);font-style:italic}
+.map-in>.fail{color:var(--missing)}
+.map-in>.opp{color:var(--accent)}
+
+/* ── blueprint: bands + the three lines ── */
+.bp{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.bp-in{display:grid;min-width:max-content}
+.bp-in>div{padding:11px 13px;font-size:13px;min-width:210px;border-bottom:1px solid var(--line-2)}
+.bp-in>.bl{position:sticky;left:0;z-index:2;min-width:124px;width:124px;background:var(--surface-2);
+  border-right:1px solid var(--line);font:640 11px/1.3 var(--sans);letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-3)}
+.bp-in>.hd{background:var(--surface-2);border-bottom:1px solid var(--line);font-weight:660;font-size:13.5px}
+.bp-in>.sep{grid-column:1/-1;min-width:0;padding:5px 13px;background:var(--bg);
+  border-top:1px dashed var(--accent);border-bottom:1px dashed var(--accent);
+  font:600 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  position:sticky;left:0}
+.bp-in>.evi{background:var(--surface-2)}
+.bp-in>.fail{color:var(--missing)}
+.bp-in>.edge{color:var(--ink-3);font-size:12.5px}
+
+/* ── flow diagram (pure CSS boxes + SVG connectors) ── */
+.flow{margin:18px 0;overflow-x:auto;padding:4px}
+.flow svg{display:block;min-width:min-content;max-width:100%;height:auto}
+.flow .nd{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.flow .nd-acc{fill:var(--accent-soft);stroke:var(--accent)}
+.flow .nd-bad{fill:var(--missing-bg);stroke:var(--missing)}
+.flow text{font:13px var(--sans);fill:var(--ink)}
+.flow text.sm{font-size:11px;fill:var(--ink-3);font-family:var(--mono)}
+.flow .ln{stroke:var(--ink-3);stroke-width:1.4;fill:none}
+.flow .ln-bad{stroke:var(--missing);stroke-dasharray:4 3}
+.flow .ar{fill:var(--ink-3)}
+
+/* ── ranked list ── */
+.rank{list-style:none;counter-reset:r;padding:0;margin:14px 0}
+.rank li{counter-increment:r;position:relative;padding:12px 14px 12px 46px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px}
+.rank li::before{content:counter(r);position:absolute;left:13px;top:12px;width:22px;height:22px;
+  border-radius:50%;background:var(--accent);color:#fff;font:700 12px/22px var(--mono);text-align:center}
+@media (prefers-color-scheme:dark){.rank li::before{color:#0E1512}}
+:root[data-theme="dark"] .rank li::before{color:#0E1512}
+.rank .rt{font-weight:640;display:block;margin-bottom:3px}
+.rank .rw{color:var(--ink-2);font-size:13.5px}
+
+/* ── checklist ── */
+.chk{list-style:none;padding:0;margin:14px 0}
+.chk li{padding:9px 0 9px 28px;border-bottom:1px solid var(--line-2);position:relative;font-size:14px}
+.chk li::before{content:"";position:absolute;left:2px;top:12px;width:13px;height:13px;
+  border:1.5px solid var(--ink-3);border-radius:3px}
+
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
+  color:var(--ink-3);font-size:12.5px;font-family:var(--mono)}
+
+@media (max-width:640px){
+  h1{font-size:24px}.wrap{padding:0 14px 60px}.top-in{padding:10px 14px}
+}
+@media print{
+  .top{position:static;backdrop-filter:none}.map,.bp,.tw,.flow{overflow:visible}
+  body{background:#fff}.card{break-inside:avoid}
+}
+</style>
+</head><body>
+<header class="top"><div class="top-in">
+  <span class="crumb">Jade &middot; bring my broker's file in</span>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="01-frame.html">1 · Frame</a>
+    <a href="02-journey-map.html" aria-current="page">2 · Map</a>
+    <a href="03-blueprint.html">3 · Blueprint</a>
+    <a href="04-build-plan.html">4 · Build plan</a>
+    <a href="05-decisions.html">Decisions</a>
+  </nav>
+</div></header>
+<div class="wrap">
+<h1>Journey map: bring my broker's file in</h1>
+<p class="lede">See what I own and what I paid for it, next to the rest of my money, without typing it all in.</p>
+<p class="meta">Reverse mode where code exists, forward elsewhere &middot; drafted 2026-12-21 &middot; feelings are assumptions, nobody has been interviewed</p>
+<div class="grid"><div class="card"><h3>Actor</h3><p>An early tester with a broker account and a bank already in Jade.</p></div><div class="card"><h3>Trigger</h3><p>Investments missing from the picture; the broker offers a file.</p></div><div class="card"><h3>Done</h3><p>Shares match the broker's app; the month is right.</p></div><div class="card"><h3>Scope</h3><p>One broker's file, on the phone. Stages 3 to 7 are blueprinted.</p></div></div>
+<h2>The map</h2>
+<div class="map"><div class="map-in" style="grid-template-columns:132px repeat(8,230px)">
+<div class="rl st"></div><div class="st"><span class="sn">STAGE 1</span><span class="sl">wonders what it all adds up to</span></div><div class="st"><span class="sn">STAGE 2</span><span class="sl">gets the file from the broker</span></div><div class="st"><span class="sn">STAGE 3</span><span class="sl">hands it to Jade</span></div><div class="st mot"><span class="sn">STAGE 4 · MOMENT OF TRUTH</span><span class="sl">checks what Jade understood</span></div><div class="st"><span class="sn">STAGE 5</span><span class="sl">sorts out what overlaps</span></div><div class="st"><span class="sn">STAGE 6</span><span class="sl">sees it with the rest of their money</span></div><div class="st"><span class="sn">STAGE 7</span><span class="sl">comes back with a newer file</span></div><div class="st"><span class="sn">STAGE 8</span><span class="sl">lets it go stale, or leaves</span></div>
+<div class="rl">Does</div><div><span class="b b-built">built</span> Opens the broker's app, or types holdings in one by one (<code>HoldingForm</code>).</div><div>Finds the export in the broker's app or site, picks a period, saves the file.</div><div><span class="b b-missing">missing</span> Picks the file in Portfolio. Today only the statement import takes files.</div><div><span class="b b-missing">missing</span> Compares each holding and quantity with the broker's app.</div><div><span class="b b-missing">missing</span> Says which holdings typed by hand are the same, and which bank payments were deposits.</div><div><span class="b b-partial">partial</span> Looks at the Portfolio tab. The list exists; paid-in, dividends and fees do not.</div><div><span class="b b-missing">missing</span> Exports again, brings the file in.</div><div><span class="b b-partial">partial</span> Stops exporting, sells everything, or removes the import.</div>
+<div class="rl">Needs to know</div><div>What do I own, and what did I put in?</div><div>Which file, and from when?</div><div>Will this change my month? Does it go anywhere?</div><div>Is this right?</div><div>Is anything in here twice?</div><div>What is it worth, and is that price current?</div><div>Will it add everything again?</div><div>How old is this? Can I take it out cleanly?</div>
+<div class="rl">Feels</div><div class="feels"><span class="assumption">ASSUMPTION: scattered: two apps, no total</span></div><div class="feels"><span class="assumption">ASSUMPTION: unsure: brokers hide exports</span></div><div class="feels"><span class="assumption">ASSUMPTION: careful: this is all their savings</span></div><div class="feels"><span class="assumption">ASSUMPTION: alert: one wrong number ends the trust</span></div><div class="feels"><span class="assumption">ASSUMPTION: impatient: questions after the work</span></div><div class="feels"><span class="assumption">ASSUMPTION: relief, if it matches</span></div><div class="feels"><span class="assumption">ASSUMPTION: wary of doubles</span></div><div class="feels"><span class="assumption">ASSUMPTION: indifferent</span></div>
+<div class="rl">Touchpoint</div><div>Broker's app, Jade Portfolio</div><div>Broker's app or site, Files</div><div>Portfolio → Import from your broker</div><div>Preview sheet, broker's app beside it</div><div>Same sheet, next section</div><div>Portfolio, Overview</div><div>Same entry, shorter preview</div><div>Portfolio header, Settings</div>
+<div class="rl">Evidence</div><div></div><div>A file on the phone</div><div>"Read on your phone. Nothing was sent."</div><div>Shares per holding; cash left over; lines not understood, listed</div><div>"Your month: no change", or the exact change</div><div>Quantities equal the broker's; "from your file, up to 12 Dec"</div><div>"4 new lines, 212 already here"</div><div>"Last file: 12 Dec"; Undo removes only this import</div>
+<div class="rl">Fails when</div><div class="fail">Types one buy wrong and never notices</div><div class="fail">The period starts after the first buy; the file is a PDF</div><div class="fail">The layout is unknown, or it lands in the statement import and buys count as spending</div><div class="fail">Shares are off: a sell, a split or an early buy is missing</div><div class="fail">The same holding is there twice; a deposit still counts as spending</div><div class="fail">No price is known and it reads 0% gain</div><div class="fail">Every line comes in again</div><div class="fail">Old quantities look current</div>
+<div class="rl">Opportunity</div><div class="opp">Offer the file next to "Add holding"</div><div class="opp">Say which list and to pick the whole period</div><div class="opp">Recognise the file by its headers; say so if not</div><div class="opp">Show the sum before saving; let a quantity be corrected</div><div class="opp">One question per overlap, only when there is one</div><div class="opp">"Paid €950" until a price is known</div><div class="opp">Match line by line, add only what is new</div><div class="opp">Date the figures; no reminders</div>
+</div></div>
+<h2>The flow</h2>
+<div class="flow"><svg viewBox="0 0 1190 300" role="img" aria-label="User flow: get the file, Jade reads it, check the holdings, answer overlaps, save, see the portfolio, return with a newer file. Dead ends: no export, unknown file, does not trust the numbers."><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" class="ar"/></marker></defs><rect class="nd " x="20" y="20" width="180" height="54" rx="9"/><text x="110" y="43" text-anchor="middle">Gets the file</text><text x="110" y="60" text-anchor="middle" class="sm">from the broker</text>
+<rect class="nd " x="250" y="20" width="180" height="54" rx="9"/><text x="340" y="43" text-anchor="middle">Jade reads it</text><text x="340" y="60" text-anchor="middle" class="sm">on the phone</text>
+<rect class="nd nd-acc" x="480" y="20" width="180" height="54" rx="9"/><text x="570" y="43" text-anchor="middle">Checks holdings</text><text x="570" y="60" text-anchor="middle" class="sm">moment of truth</text>
+<rect class="nd " x="710" y="20" width="180" height="54" rx="9"/><text x="800" y="43" text-anchor="middle">Overlaps?</text><text x="800" y="60" text-anchor="middle" class="sm">typed holdings, deposits</text>
+<rect class="nd " x="940" y="20" width="180" height="54" rx="9"/><text x="1030" y="43" text-anchor="middle">Saves</text><text x="1030" y="60" text-anchor="middle" class="sm">with Undo</text>
+<rect class="nd nd-bad" x="20" y="112" width="180" height="54" rx="9"/><text x="110" y="135" text-anchor="middle">Cannot find a file</text><text x="110" y="152" text-anchor="middle" class="sm">keeps typing by hand</text>
+<rect class="nd nd-bad" x="250" y="112" width="180" height="54" rx="9"/><text x="340" y="135" text-anchor="middle">File not known</text><text x="340" y="152" text-anchor="middle" class="sm">nothing saved, says why</text>
+<rect class="nd " x="480" y="112" width="180" height="54" rx="9"/><text x="570" y="135" text-anchor="middle">Shares are off</text><text x="570" y="152" text-anchor="middle" class="sm">sets the right number</text>
+<rect class="nd " x="710" y="112" width="180" height="54" rx="9"/><text x="800" y="135" text-anchor="middle">Answers each one</text><text x="800" y="152" text-anchor="middle" class="sm">one question each</text>
+<rect class="nd " x="940" y="112" width="180" height="54" rx="9"/><text x="1030" y="135" text-anchor="middle">Sees Portfolio</text><text x="1030" y="152" text-anchor="middle" class="sm">paid, value if priced</text>
+<rect class="nd nd-bad" x="480" y="204" width="180" height="54" rx="9"/><text x="570" y="227" text-anchor="middle">Does not trust it</text><text x="570" y="244" text-anchor="middle" class="sm">cancels, nothing saved</text>
+<rect class="nd " x="940" y="204" width="180" height="54" rx="9"/><text x="1030" y="227" text-anchor="middle">Brings a newer file</text><text x="1030" y="244" text-anchor="middle" class="sm">only new lines added</text>
+<path class="ln" d="M200 47 H250" marker-end="url(#a)"/>
+<path class="ln" d="M430 47 H480" marker-end="url(#a)"/><text class="sm" x="434" y="40">known</text>
+<path class="ln" d="M660 47 H710" marker-end="url(#a)"/><text class="sm" x="666" y="40">right</text>
+<path class="ln" d="M890 47 H940" marker-end="url(#a)"/><text class="sm" x="902" y="40">no</text>
+<path class="ln" d="M1030 74 V112" marker-end="url(#a)"/>
+<path class="ln ln-bad" d="M110 74 V112" marker-end="url(#a)"/><text class="sm" x="116" y="98">no export</text>
+<path class="ln ln-bad" d="M340 74 V112" marker-end="url(#a)"/><text class="sm" x="346" y="98">PDF, other layout</text>
+<path class="ln" d="M570 74 V112" marker-end="url(#a)"/><text class="sm" x="576" y="98">wrong</text>
+<path class="ln" d="M800 74 V112" marker-end="url(#a)"/><text class="sm" x="806" y="98">yes</text>
+<path class="ln ln-bad" d="M570 166 V204" marker-end="url(#a)"/><text class="sm" x="576" y="190">still wrong</text>
+<path class="ln" d="M660 130 H685 V60 H710" marker-end="url(#a)"/><text class="sm" x="664" y="150">fixed</text>
+<path class="ln" d="M890 130 H915 V60 H940" marker-end="url(#a)"/>
+<path class="ln" d="M1030 166 V204" marker-end="url(#a)"/><text class="sm" x="1036" y="190">months later</text>
+<path class="ln" d="M1120 231 H1145 V8 H340 V20" marker-end="url(#a)"/><text class="sm" x="1040" y="274">same check again</text></svg></div>
+<h2>Friction, ranked</h2>
+<ol class="rank"><li><span class="rt">Shares or cost come out wrong</span><span class="rw">Stage 4 · a sell, a split or a file that starts too late · ends the trust in one look</span></li><li><span class="rt">A deposit counts as spending, or twice</span><span class="rw">Stage 5 · hits everyone whose bank is in Jade · bends the month's number</span></li><li><span class="rt">A holding typed by hand appears again from the file</span><span class="rw">Stage 5 · hits anyone who typed first · doubles the portfolio and the savings total</span></li><li><span class="rt">The file lands in the statement import</span><span class="rw">Stage 3 · it is the only import people know today · every buy could become spending</span></li><li><span class="rt">The file's layout is not known, or it is not CSV</span><span class="rw">Stage 3 · ends the journey for that person, but harms nothing</span></li><li><span class="rt">No price is known, and it reads as a 0% gain</span><span class="rw">Stage 6 · everyone below Max · a false number that looks true</span></li><li><span class="rt">A newer file adds everything again</span><span class="rw">Stage 7 · everyone who returns · doubles all of it</span></li><li><span class="rt">Jade does not recognise a symbol</span><span class="rw">Stage 4 · likely for European funds and ISINs · no price, but the holding is still right</span></li><li><span class="rt">Several buys are treated as one, and a yearly return is worked out from it</span><span class="rw">Stage 6 · anyone buying monthly · a misleading figure, close to advice</span></li><li><span class="rt">The figures go stale unseen</span><span class="rw">Stage 8 · most people, later · mild if the date is shown</span></li></ol>
+</div>
+<footer>product/journeys/broker-import/02-journey-map.html &middot; /journey skill</footer>
+</body></html>

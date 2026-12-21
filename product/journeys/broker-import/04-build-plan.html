@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>04 · Build plan — bring my broker's file in</title>
+<style>/* journey skill — self-contained document styles. No external deps.
+   Inline this whole file into a style element in every generated page.
+   Never write an angle-bracket tag name in a comment here: the string that
+   closes a style element would terminate the stylesheet and break the page. */
+
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --r:10px; --r-sm:6px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}}
+:root[data-theme="dark"]{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}
+:root[data-theme="light"]{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 80px}
+
+/* ── header ── */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-bottom:26px}
+.top-in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.crumb{font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.top nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.top nav a{font:600 12.5px/1 var(--sans);color:var(--ink-2);text-decoration:none;
+  padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
+.top nav a:hover{border-color:var(--accent);color:var(--accent)}
+.top nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.top nav a[aria-current]{color:#0E1512}}
+:root[data-theme="dark"] .top nav a[aria-current]{color:#0E1512}
+
+h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:26px 0 6px;font-weight:680}
+h2{font-size:19px;letter-spacing:-.01em;margin:38px 0 12px;font-weight:660;
+  padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:14.5px;margin:22px 0 8px;font-weight:640}
+.lede{color:var(--ink-2);font-size:16px;max-width:70ch;margin:0 0 4px}
+.meta{color:var(--ink-3);font-size:12.5px;font-family:var(--mono);margin:8px 0 0}
+p{max-width:78ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:var(--surface-2);
+  border:1px solid var(--line-2);border-radius:var(--r-sm);padding:1px 5px}
+
+/* ── cards ── */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:16px 17px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 7px;display:flex;align-items:baseline;gap:8px}
+.card .n{font:700 11px/1 var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:99px;padding:4px 7px;letter-spacing:.04em}
+.card p{margin:0;font-size:14px;color:var(--ink-2)}
+.card p+p{margin-top:9px}
+.quote{border-left:3px solid var(--accent);padding:2px 0 2px 13px;margin:10px 0 0;
+  font-size:15px;color:var(--ink);font-style:italic}
+
+/* ── badges ── */
+.b{display:inline-block;font:600 10.5px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;
+  padding:4px 7px;border-radius:5px;white-space:nowrap;vertical-align:middle}
+.b-built{background:var(--built-bg);color:var(--built)}
+.b-partial{background:var(--partial-bg);color:var(--partial)}
+.b-missing{background:var(--missing-bg);color:var(--missing)}
+.b-drift{background:var(--drift-bg);color:var(--drift)}
+.b-neutral{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.assumption{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--ink);
+  border-radius:var(--r-sm);padding:2px 6px;font-size:13px}
+
+/* ── callouts ── */
+.callout{border-radius:var(--r);padding:13px 15px;margin:16px 0;font-size:14px;border:1px solid}
+.callout p{margin:0;max-width:none}.callout p+p{margin-top:8px}
+.callout .ct{font-weight:660;display:block;margin-bottom:4px}
+.c-warn{background:var(--warn-bg);border-color:var(--warn-line)}
+.c-note{background:var(--note-bg);border-color:var(--note-line)}
+
+/* ── tables ── */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
+th{background:var(--surface-2);font:640 11.5px/1.3 var(--sans);letter-spacing:.03em;
+  text-transform:uppercase;color:var(--ink-3);white-space:nowrap;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface-2)}
+td.num{font-family:var(--mono);color:var(--ink-3);white-space:nowrap}
+
+/* ── journey map: sticky row labels, stages scroll ── */
+.map{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.map-in{display:grid;min-width:max-content}
+.map-in>div{border-bottom:1px solid var(--line-2);padding:11px 13px;font-size:13px;
+  min-width:220px;background:var(--surface)}
+.map-in>.rl{position:sticky;left:0;z-index:2;min-width:132px;width:132px;
+  background:var(--surface-2);border-right:1px solid var(--line);
+  font:640 11px/1.3 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.map-in>.st{background:var(--surface-2);border-bottom:1px solid var(--line);padding:13px}
+.st .sn{font:700 10.5px/1 var(--mono);color:var(--ink-3);display:block;margin-bottom:5px}
+.st .sl{font-weight:660;font-size:14px;display:block;line-height:1.3}
+.st.mot{background:var(--accent-soft);box-shadow:inset 0 -2px 0 var(--accent)}
+.st.mot .sl{color:var(--accent)}
+.map-in>.feels{color:var(--ink-2);font-style:italic}
+.map-in>.fail{color:var(--missing)}
+.map-in>.opp{color:var(--accent)}
+
+/* ── blueprint: bands + the three lines ── */
+.bp{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.bp-in{display:grid;min-width:max-content}
+.bp-in>div{padding:11px 13px;font-size:13px;min-width:210px;border-bottom:1px solid var(--line-2)}
+.bp-in>.bl{position:sticky;left:0;z-index:2;min-width:124px;width:124px;background:var(--surface-2);
+  border-right:1px solid var(--line);font:640 11px/1.3 var(--sans);letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-3)}
+.bp-in>.hd{background:var(--surface-2);border-bottom:1px solid var(--line);font-weight:660;font-size:13.5px}
+.bp-in>.sep{grid-column:1/-1;min-width:0;padding:5px 13px;background:var(--bg);
+  border-top:1px dashed var(--accent);border-bottom:1px dashed var(--accent);
+  font:600 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  position:sticky;left:0}
+.bp-in>.evi{background:var(--surface-2)}
+.bp-in>.fail{color:var(--missing)}
+.bp-in>.edge{color:var(--ink-3);font-size:12.5px}
+
+/* ── flow diagram (pure CSS boxes + SVG connectors) ── */
+.flow{margin:18px 0;overflow-x:auto;padding:4px}
+.flow svg{display:block;min-width:min-content;max-width:100%;height:auto}
+.flow .nd{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.flow .nd-acc{fill:var(--accent-soft);stroke:var(--accent)}
+.flow .nd-bad{fill:var(--missing-bg);stroke:var(--missing)}
+.flow text{font:13px var(--sans);fill:var(--ink)}
+.flow text.sm{font-size:11px;fill:var(--ink-3);font-family:var(--mono)}
+.flow .ln{stroke:var(--ink-3);stroke-width:1.4;fill:none}
+.flow .ln-bad{stroke:var(--missing);stroke-dasharray:4 3}
+.flow .ar{fill:var(--ink-3)}
+
+/* ── ranked list ── */
+.rank{list-style:none;counter-reset:r;padding:0;margin:14px 0}
+.rank li{counter-increment:r;position:relative;padding:12px 14px 12px 46px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px}
+.rank li::before{content:counter(r);position:absolute;left:13px;top:12px;width:22px;height:22px;
+  border-radius:50%;background:var(--accent);color:#fff;font:700 12px/22px var(--mono);text-align:center}
+@media (prefers-color-scheme:dark){.rank li::before{color:#0E1512}}
+:root[data-theme="dark"] .rank li::before{color:#0E1512}
+.rank .rt{font-weight:640;display:block;margin-bottom:3px}
+.rank .rw{color:var(--ink-2);font-size:13.5px}
+
+/* ── checklist ── */
+.chk{list-style:none;padding:0;margin:14px 0}
+.chk li{padding:9px 0 9px 28px;border-bottom:1px solid var(--line-2);position:relative;font-size:14px}
+.chk li::before{content:"";position:absolute;left:2px;top:12px;width:13px;height:13px;
+  border:1.5px solid var(--ink-3);border-radius:3px}
+
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
+  color:var(--ink-3);font-size:12.5px;font-family:var(--mono)}
+
+@media (max-width:640px){
+  h1{font-size:24px}.wrap{padding:0 14px 60px}.top-in{padding:10px 14px}
+}
+@media print{
+  .top{position:static;backdrop-filter:none}.map,.bp,.tw,.flow{overflow:visible}
+  body{background:#fff}.card{break-inside:avoid}
+}
+</style>
+</head><body>
+<header class="top"><div class="top-in">
+  <span class="crumb">Jade &middot; bring my broker's file in</span>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="01-frame.html">1 · Frame</a>
+    <a href="02-journey-map.html">2 · Map</a>
+    <a href="03-blueprint.html">3 · Blueprint</a>
+    <a href="04-build-plan.html" aria-current="page">4 · Build plan</a>
+    <a href="05-decisions.html">Decisions</a>
+  </nav>
+</div></header>
+<div class="wrap">
+<h1>Build plan: bring my broker's file in</h1>
+<p class="lede">Four passes, each useful alone. Nothing starts until Karan answers the decisions and lifts the feature freeze for it (D-founder-21).</p>
+<p class="meta">Drafted 2026-12-21 &middot; iOS only; Android on hold (D-founder-27), its debt is in section 7 &middot; sizes are Engineering's to give</p>
+<h2>Gap list</h2>
+<div class="tw"><table>
+<thead><tr><th>Gap today</th><th>State</th><th>Blueprint</th></tr></thead>
+<tbody>
+<tr><td>No way to import into Portfolio</td><td><span class="b b-missing">missing</span></td><td>3a, 3b</td></tr>
+<tr><td>No store for buys, sells, dividends, fees</td><td><span class="b b-missing">missing</span></td><td>5c</td></tr>
+<tr><td>A missing price is saved as the buy price (<code>PortfolioUI.swift</code>, <code>save</code>)</td><td><span class="b b-drift">drift</span></td><td>6a</td></tr>
+<tr><td>A payment to a broker is not seen as an own transfer</td><td><span class="b b-partial">partial</span></td><td>5b</td></tr>
+<tr><td>Statement import accepts a broker file</td><td><span class="b b-drift">drift</span></td><td>3b</td></tr>
+<tr><td>Excel reader takes only the first sheet</td><td><span class="b b-partial">partial</span></td><td>3b</td></tr>
+<tr><td>Added holdings have no repeat check</td><td><span class="b b-missing">missing</span></td><td>5a, 7a</td></tr>
+</tbody></table></div>
+<h2>1. Screens</h2>
+<div class="tw"><table>
+<thead><tr><th>Screen</th><th>Serves</th><th>Answers</th><th>Primary action</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Portfolio (existing)</td><td>3a, 6a, 7b</td><td>What do I own, how old is this?</td><td>Import from your broker</td><td>New row, date line, "Paid" state</td></tr>
+<tr><td>Import preview (sheet)</td><td>3b, 4, 5, 7a</td><td>Is this right, and is anything twice?</td><td>Save N holdings</td><td>New. One sheet: overlaps are sections, so the total effect is seen before Save</td></tr>
+<tr><td>Holding (existing sheet)</td><td>6b</td><td>Where does this number come from?</td><td>None new</td><td>Read-only shares, list of lines</td></tr>
+<tr><td>Statement import (existing)</td><td>3b</td><td>Is this the right place?</td><td>Open it in Portfolio</td><td>One new state</td></tr>
+</tbody></table></div>
+<h2>2. States</h2>
+<div class="tw"><table>
+<thead><tr><th>Screen</th><th>First run</th><th>Empty</th><th>Loading</th><th>Partial data</th><th>Error</th><th>Offline</th><th>Success</th><th>Locked</th></tr></thead>
+<tbody>
+<tr><td>Portfolio</td><td>now</td><td>now: import row beside Add holding</td><td>n/a</td><td>now: some without a price</td><td>n/a</td><td>n/a</td><td>now: Undo</td><td>now: hidden on Free</td></tr>
+<tr><td>Import preview</td><td>now</td><td>now: no movements; nothing new</td><td>now</td><td>now: lines not understood; count set by you</td><td>now: unknown layout, PDF, no share numbers, store will not open</td><td>now: works; Choose listing hidden</td><td>now</td><td>now: Face ID first</td></tr>
+<tr><td>Holding</td><td>n/a</td><td>n/a</td><td>n/a</td><td>now: no price</td><td>n/a</td><td>now</td><td>now</td><td>n/a</td></tr>
+<tr><td>Statement import</td><td>n/a</td><td>n/a</td><td>n/a</td><td>n/a</td><td>now: broker file recognised</td><td>n/a</td><td>n/a</td><td>n/a</td></tr>
+</tbody></table></div>
+<h2>3. Data and backend</h2>
+<div class="tw"><table>
+<thead><tr><th>Thing</th><th>Kind</th><th>Used by</th><th>Exists?</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><code>broker_ops</code></td><td>local table, encrypted</td><td>5c, 6b, 7</td><td>no</td><td>One row per line: id, import_id, broker, line id, date and time, type, symbol as written, ISIN, name, shares, price, currency, amount, account currency. Needs the empty shape, backup, reset, demo</td></tr>
+<tr><td><code>holdings</code>: <code>source</code>, <code>isin</code>, <code>account</code>, unknown price</td><td>fields</td><td>5a, 6a</td><td>no</td><td>Old rows keep working with none of them</td></tr>
+<tr><td><code>BrokerFile.read</code></td><td>JadeCore, pure</td><td>3b</td><td>no</td><td>One layout; built on the statement reader's date, amount and CSV parts</td></tr>
+<tr><td><code>BrokerLedger.positions</code></td><td>JadeCore, pure</td><td>4b, 7a</td><td>no</td><td>Average cost, sells, splits, corrections; <code>Decimal</code></td></tr>
+<tr><td><code>BrokerImport.plan / apply / undo</code></td><td>JadeCore</td><td>5, 7</td><td>no</td><td>One write; line-by-line repeat matching</td></tr>
+<tr><td>Deposit matcher</td><td>JadeCore, pure</td><td>5b</td><td>no</td><td>Exactly one candidate, else no offer</td></tr>
+<tr><td><code>quotes</code>, <code>market</code></td><td>edge functions</td><td>6a, 4c</td><td>yes</td><td>No change, no deploy</td></tr>
+<tr><td>SQL migration, new key, new AI call</td><td></td><td></td><td>none</td><td></td></tr>
+</tbody></table></div>
+<h2>4. Build order</h2>
+<div class="tw"><table>
+<thead><tr><th>Pass</th><th>What</th><th>Cells</th><th>Done when</th></tr></thead>
+<tbody>
+<tr><td>0 · Safety</td><td>Statement import recognises the broker file; a missing price is unknown, not 0%</td><td>3b, 6a</td><td>The made-up file cannot create one payment; an unpriced holding shows "Paid" and is left out of every total</td></tr>
+<tr><td>1 · Spine</td><td>Read one layout, preview, save, undo</td><td>3, 4, 5a, 5c, 6a</td><td>The worked example gives 10 shares at €54 and €543 cash; the month is unchanged</td></tr>
+<tr><td>2 · Overlaps and return</td><td>Deposits matched, newer file, remove</td><td>5b, 7</td><td>Importing twice adds 0 lines; the €1,000 deposit is offered once</td></tr>
+<tr><td>3 · Detail</td><td>Lines per holding, choose listing, splits</td><td>4c, 6b</td><td>Walked in German and at the largest text size</td></tr>
+</tbody></table></div>
+<h2>5. Open decisions</h2><p>All eight are on the <a href="05-decisions.html">decisions page</a>. D1, D2, D3 and D5 block pass 1; D6 blocks pass 0.</p>
+<h2>6. Risks</h2>
+<div class="tw"><table>
+<thead><tr><th>Risk</th><th>Early sign</th><th>Answer</th></tr></thead>
+<tbody>
+<tr><td>The file does not state shares</td><td>The first made-up rows from Karan</td><td>Stop and ask for another export (positions, or trades). Do not work shares out from amount and price</td></tr>
+<tr><td>The broker changes its file</td><td>The header no longer matches</td><td>Refuse, do not guess</td></tr>
+<tr><td>A gain or yearly figure reads as advice or as a tax number</td><td>Words like profit, return, tax in the copy</td><td>No profit on sale, no tax words, no ranking; Legal reads the copy</td></tr>
+<tr><td>The tester's real file ends up in the repo</td><td>A fixture with a real-looking name</td><td>Made-up rows only; keep real files in git-ignored folders</td></tr>
+<tr><td>Average cost differs from the broker's app</td><td>The tester's comparison</td><td>Say "average price paid". Tax rules differ by country; Jade makes no tax claim</td></tr>
+</tbody></table></div>
+<h2>7. Android debt</h2><p>The whole feature: reader, table, preview, own-transfer matching, the unknown-price state. To be logged in <code>docs/plans/ANDROID_PENDING.md</code> when iOS is built, not now.</p>
+<h2>8. Verification checklist</h2>
+<ul class="chk">
+<li><b>Stage 3</b>: pick the made-up file with the network off: the preview opens. Pick a PDF: refused, nothing saved</li>
+<li><b>Stage 3</b>: drop the same file in the statement import: no payment is created, it offers Portfolio</li>
+<li><b>Stage 4</b>: the worked example shows 10 shares, average €54, cash €543</li>
+<li><b>Stage 4</b>: remove the first buy from the file: the holding is marked and Save waits for a number</li>
+<li><b>Stage 5</b>: type VWCE by hand, import VWCE: asked once; "same" leaves one row, "different" leaves two</li>
+<li><b>Stage 5</b>: with one matching €1,000 bank payment, March spending drops by €1,000 and money in is unchanged; with two equal payments nothing is offered</li>
+<li><b>Stage 6</b>: on Plus, every imported row says "Paid", no 0% and no €0; the savings total leaves them out and says so</li>
+<li><b>Stage 6</b>: a holding with two buys shows no yearly return</li>
+<li><b>Stage 7</b>: import the same file again: "Nothing new". Two equal buys on one day stay two</li>
+<li><b>Stage 7</b>: Undo brings back the typed holding and the store is as it was before</li>
+<li><b>Backup</b>: back up, restore: lines and holdings are there. Reset: they are gone</li>
+<li><b>All</b>: German, largest text, VoiceOver reads name, shares, paid in that order</li>
+</ul>
+</div>
+<footer>product/journeys/broker-import/04-build-plan.html &middot; /journey skill</footer>
+</body></html>

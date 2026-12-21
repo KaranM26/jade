@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>03 · Blueprint — bring my broker's file in</title>
+<style>/* journey skill — self-contained document styles. No external deps.
+   Inline this whole file into a style element in every generated page.
+   Never write an angle-bracket tag name in a comment here: the string that
+   closes a style element would terminate the stylesheet and break the page. */
+
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --r:10px; --r-sm:6px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}}
+:root[data-theme="dark"]{
+  --bg:#141614; --surface:#1C1F1D; --surface-2:#212523; --ink:#ECEFEC; --ink-2:#B2BAB5;
+  --ink-3:#828C86; --line:#2E332F; --line-2:#252A26; --accent:#5FBF92; --accent-soft:#16332A;
+  --built:#5FBF92; --built-bg:#16332A; --partial:#D9A93F; --partial-bg:#33290F;
+  --missing:#E0797B; --missing-bg:#3A1E1F; --drift:#A99AE8; --drift-bg:#282246;
+  --warn-bg:#2E2716; --warn-line:#6B5A28; --note-bg:#1A242E; --note-line:#3C5468;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}
+:root[data-theme="light"]{
+  --bg:#F7F7F5; --surface:#FFF; --surface-2:#FBFBFA; --ink:#1A1D1B; --ink-2:#4A524D;
+  --ink-3:#7A837D; --line:#E3E5E2; --line-2:#EFF0EE; --accent:#1C6B4B; --accent-soft:#E6F1EB;
+  --built:#1C6B4B; --built-bg:#E6F1EB; --partial:#9A6B12; --partial-bg:#FBF0DA;
+  --missing:#A32F32; --missing-bg:#FAE8E8; --drift:#5B4BA8; --drift-bg:#EDEAF8;
+  --warn-bg:#FEF6E7; --warn-line:#E8C97A; --note-bg:#EDF2F8; --note-line:#A9C2DC;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 80px}
+
+/* ── header ── */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-bottom:26px}
+.top-in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.crumb{font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.top nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.top nav a{font:600 12.5px/1 var(--sans);color:var(--ink-2);text-decoration:none;
+  padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
+.top nav a:hover{border-color:var(--accent);color:var(--accent)}
+.top nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.top nav a[aria-current]{color:#0E1512}}
+:root[data-theme="dark"] .top nav a[aria-current]{color:#0E1512}
+
+h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:26px 0 6px;font-weight:680}
+h2{font-size:19px;letter-spacing:-.01em;margin:38px 0 12px;font-weight:660;
+  padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:14.5px;margin:22px 0 8px;font-weight:640}
+.lede{color:var(--ink-2);font-size:16px;max-width:70ch;margin:0 0 4px}
+.meta{color:var(--ink-3);font-size:12.5px;font-family:var(--mono);margin:8px 0 0}
+p{max-width:78ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:var(--surface-2);
+  border:1px solid var(--line-2);border-radius:var(--r-sm);padding:1px 5px}
+
+/* ── cards ── */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:16px 17px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 7px;display:flex;align-items:baseline;gap:8px}
+.card .n{font:700 11px/1 var(--mono);color:var(--accent);background:var(--accent-soft);
+  border-radius:99px;padding:4px 7px;letter-spacing:.04em}
+.card p{margin:0;font-size:14px;color:var(--ink-2)}
+.card p+p{margin-top:9px}
+.quote{border-left:3px solid var(--accent);padding:2px 0 2px 13px;margin:10px 0 0;
+  font-size:15px;color:var(--ink);font-style:italic}
+
+/* ── badges ── */
+.b{display:inline-block;font:600 10.5px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;
+  padding:4px 7px;border-radius:5px;white-space:nowrap;vertical-align:middle}
+.b-built{background:var(--built-bg);color:var(--built)}
+.b-partial{background:var(--partial-bg);color:var(--partial)}
+.b-missing{background:var(--missing-bg);color:var(--missing)}
+.b-drift{background:var(--drift-bg);color:var(--drift)}
+.b-neutral{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.assumption{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--ink);
+  border-radius:var(--r-sm);padding:2px 6px;font-size:13px}
+
+/* ── callouts ── */
+.callout{border-radius:var(--r);padding:13px 15px;margin:16px 0;font-size:14px;border:1px solid}
+.callout p{margin:0;max-width:none}.callout p+p{margin-top:8px}
+.callout .ct{font-weight:660;display:block;margin-bottom:4px}
+.c-warn{background:var(--warn-bg);border-color:var(--warn-line)}
+.c-note{background:var(--note-bg);border-color:var(--note-line)}
+
+/* ── tables ── */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
+th{background:var(--surface-2);font:640 11.5px/1.3 var(--sans);letter-spacing:.03em;
+  text-transform:uppercase;color:var(--ink-3);white-space:nowrap;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface-2)}
+td.num{font-family:var(--mono);color:var(--ink-3);white-space:nowrap}
+
+/* ── journey map: sticky row labels, stages scroll ── */
+.map{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.map-in{display:grid;min-width:max-content}
+.map-in>div{border-bottom:1px solid var(--line-2);padding:11px 13px;font-size:13px;
+  min-width:220px;background:var(--surface)}
+.map-in>.rl{position:sticky;left:0;z-index:2;min-width:132px;width:132px;
+  background:var(--surface-2);border-right:1px solid var(--line);
+  font:640 11px/1.3 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.map-in>.st{background:var(--surface-2);border-bottom:1px solid var(--line);padding:13px}
+.st .sn{font:700 10.5px/1 var(--mono);color:var(--ink-3);display:block;margin-bottom:5px}
+.st .sl{font-weight:660;font-size:14px;display:block;line-height:1.3}
+.st.mot{background:var(--accent-soft);box-shadow:inset 0 -2px 0 var(--accent)}
+.st.mot .sl{color:var(--accent)}
+.map-in>.feels{color:var(--ink-2);font-style:italic}
+.map-in>.fail{color:var(--missing)}
+.map-in>.opp{color:var(--accent)}
+
+/* ── blueprint: bands + the three lines ── */
+.bp{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);
+  background:var(--surface);margin:16px 0}
+.bp-in{display:grid;min-width:max-content}
+.bp-in>div{padding:11px 13px;font-size:13px;min-width:210px;border-bottom:1px solid var(--line-2)}
+.bp-in>.bl{position:sticky;left:0;z-index:2;min-width:124px;width:124px;background:var(--surface-2);
+  border-right:1px solid var(--line);font:640 11px/1.3 var(--sans);letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-3)}
+.bp-in>.hd{background:var(--surface-2);border-bottom:1px solid var(--line);font-weight:660;font-size:13.5px}
+.bp-in>.sep{grid-column:1/-1;min-width:0;padding:5px 13px;background:var(--bg);
+  border-top:1px dashed var(--accent);border-bottom:1px dashed var(--accent);
+  font:600 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  position:sticky;left:0}
+.bp-in>.evi{background:var(--surface-2)}
+.bp-in>.fail{color:var(--missing)}
+.bp-in>.edge{color:var(--ink-3);font-size:12.5px}
+
+/* ── flow diagram (pure CSS boxes + SVG connectors) ── */
+.flow{margin:18px 0;overflow-x:auto;padding:4px}
+.flow svg{display:block;min-width:min-content;max-width:100%;height:auto}
+.flow .nd{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.flow .nd-acc{fill:var(--accent-soft);stroke:var(--accent)}
+.flow .nd-bad{fill:var(--missing-bg);stroke:var(--missing)}
+.flow text{font:13px var(--sans);fill:var(--ink)}
+.flow text.sm{font-size:11px;fill:var(--ink-3);font-family:var(--mono)}
+.flow .ln{stroke:var(--ink-3);stroke-width:1.4;fill:none}
+.flow .ln-bad{stroke:var(--missing);stroke-dasharray:4 3}
+.flow .ar{fill:var(--ink-3)}
+
+/* ── ranked list ── */
+.rank{list-style:none;counter-reset:r;padding:0;margin:14px 0}
+.rank li{counter-increment:r;position:relative;padding:12px 14px 12px 46px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px}
+.rank li::before{content:counter(r);position:absolute;left:13px;top:12px;width:22px;height:22px;
+  border-radius:50%;background:var(--accent);color:#fff;font:700 12px/22px var(--mono);text-align:center}
+@media (prefers-color-scheme:dark){.rank li::before{color:#0E1512}}
+:root[data-theme="dark"] .rank li::before{color:#0E1512}
+.rank .rt{font-weight:640;display:block;margin-bottom:3px}
+.rank .rw{color:var(--ink-2);font-size:13.5px}
+
+/* ── checklist ── */
+.chk{list-style:none;padding:0;margin:14px 0}
+.chk li{padding:9px 0 9px 28px;border-bottom:1px solid var(--line-2);position:relative;font-size:14px}
+.chk li::before{content:"";position:absolute;left:2px;top:12px;width:13px;height:13px;
+  border:1.5px solid var(--ink-3);border-radius:3px}
+
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
+  color:var(--ink-3);font-size:12.5px;font-family:var(--mono)}
+
+@media (max-width:640px){
+  h1{font-size:24px}.wrap{padding:0 14px 60px}.top-in{padding:10px 14px}
+}
+@media print{
+  .top{position:static;backdrop-filter:none}.map,.bp,.tw,.flow{overflow:visible}
+  body{background:#fff}.card{break-inside:avoid}
+}
+</style>
+</head><body>
+<header class="top"><div class="top-in">
+  <span class="crumb">Jade &middot; bring my broker's file in</span>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="01-frame.html">1 · Frame</a>
+    <a href="02-journey-map.html">2 · Map</a>
+    <a href="03-blueprint.html" aria-current="page">3 · Blueprint</a>
+    <a href="04-build-plan.html">4 · Build plan</a>
+    <a href="05-decisions.html">Decisions</a>
+  </nav>
+</div></header>
+<div class="wrap">
+<h1>Blueprint: bring my broker's file in</h1>
+<p class="lede">Stages 3 to 7. Stage 2 happens in the broker's app; stage 8 is covered by the date on screen and by Remove. All words on screen are drafts in English; German follows.</p>
+<p class="meta">Drafted 2026-12-21 &middot; follows the recommendations on the decisions page &middot; amounts are made up</p>
+<div class="callout c-note"><span class="ct">The one rule everything hangs on</span><p>Lines from the broker live in their own table and are never payments or income. The bank side of a deposit already exists in Jade. So the only thing an import can change in the month is a payment you agreed is your own transfer.</p></div>
+<h2>Stage 3: hands it to Jade</h2><p>They want to know it is safe before they choose anything.</p><div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(2,300px)">
+<div class="bl hd"></div><div class="hd">3a · Opens the import</div><div class="hd">3b · Picks the file</div>
+<div class="bl">Evidence</div><div class="evi">A line saying what the file is for and that it stays on the phone</div><div class="evi">"Reading your file…", then the preview</div>
+<div class="bl">Actor action</div><div>Taps Import from your broker in Portfolio</div><div>Chooses the file</div>
+<div class="sep">line of interaction</div>
+<div class="bl">Frontstage</div><div>Row under "Add holding". Sheet text: "Pick the file with all your account movements, from the first one. It is read on your phone and not sent anywhere."</div><div>The preview opens. Over 1 s: "Reading your file…". Not known: "Jade does not know this file yet. Nothing was saved."</div>
+<div class="sep">line of visibility</div>
+<div class="bl">Backstage</div><div>On tap: checks that Portfolio is on this plan (Plus)</div><div>On pick: decode, find the header row, match it to a known broker layout, turn each line into one type: buy, sell, dividend, fee, tax, interest, deposit, withdrawal, split, not understood</div>
+<div class="sep">line of internal interaction</div>
+<div class="bl">Support</div><div><code>Modules.locked("portfolio")</code></div><div><code>StatementImport.csv</code>, <code>.date</code>, <code>.amount</code>, <code>XLSX.rows</code> (first sheet only today). <span class="assumption">ASSUMPTION: new <code>BrokerFile.read</code>, one layout per broker</span></div>
+<div class="bl">Fails when</div><div class="fail">The person only knows the statement import and drops the file there</div><div class="fail">PDF, unknown layout, a sheet that is not first, a file with no share numbers</div>
+<div class="bl">Edge states</div><div class="edge">Portfolio switched off: same path as today, switch it on first. Free plan: row not shown</div><div class="edge">Statement import given a broker file: stops and offers "Open it in Portfolio". Empty file: "No movements in this file". Bank lines in the same file (card payments): left out, counted, named. App locked: Face ID first</div>
+</div></div>
+<h2>Stage 4: checks what Jade understood</h2><p>The moment of truth. Nothing is saved yet.</p><div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(3,300px)">
+<div class="bl hd"></div><div class="hd">4a · Reads the result</div><div class="hd">4b · Compares each holding</div><div class="hd">4c · Fixes what is off</div>
+<div class="bl">Evidence</div><div class="evi">"3 holdings, from 214 lines, 4 Mar 2024 to 12 Dec 2026"</div><div class="evi">Shares per holding, the number the broker's app also shows</div><div class="evi">"10 shares, set by you"</div>
+<div class="bl">Actor action</div><div>Looks at the summary</div><div>Holds the broker's app beside it</div><div>Changes a share count, or picks a listing</div>
+<div class="sep">line of interaction</div>
+<div class="bl">Frontstage</div><div>Three totals: paid in, dividends, fees. "Cash left at your broker: €50. Does that match?" Lines not understood: a count that opens the list</div><div>One row per holding: name, shares, average price paid. "Closed: 2" folded away</div><div>A row that cannot be right is marked and must be settled: "You sold more than this file shows you bought. How many do you have now?" Unknown symbol: "No price for this one" with Choose listing, or leave it</div>
+<div class="sep">line of visibility</div>
+<div class="bl">Backstage</div><div>On read: sums by type and currency; cash left = sum of every line's amount</div><div>On read: shares = bought − sold, then splits; average cost, unchanged by a sell</div><div>On edit: adds one correction line, dated the day of the file's end. The file's own lines are never changed</div>
+<div class="sep">line of internal interaction</div>
+<div class="bl">Support</div><div>In memory only until Save</div><div>In memory. Amounts as <code>Decimal</code>, not <code>Double</code></div><div>Only if they tap Choose listing: <code>market</code> op <code>search</code>. ⚠ leaves device: the text in the search field, as today when typing a holding (signed off 2026-10-23, Max only). Never filled and sent by itself</div>
+<div class="bl">Fails when</div><div class="fail">Cash left is wrong because the file starts late</div><div class="fail">Fractional shares are rounded; a split is missing</div><div class="fail">They cannot find the number in the broker's app</div>
+<div class="bl">Edge states</div><div class="edge">Every line understood: no list shown. Several currencies: one cash line each, no mixing</div><div class="edge">Everything sold: "You own nothing in this file now", lines still saved. 40+ holdings: scrolls, problems first</div><div class="edge">Offline or below Max: Choose listing hidden, type the symbol instead</div>
+</div></div>
+<h2>Stage 5: sorts out what overlaps</h2><p>Same sheet, below the holdings. Each section appears only when there is something to answer.</p><div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(3,300px)">
+<div class="bl hd"></div><div class="hd">5a · Holdings typed by hand</div><div class="hd">5b · Deposits</div><div class="hd">5c · Saves</div>
+<div class="bl">Evidence</div><div class="evi">Both numbers side by side: "You typed 8, the file says 10"</div><div class="evi">"3 deposits found in your bank payments"</div><div class="evi">"Your month: €200 less spending", or "Your month does not change"</div>
+<div class="bl">Actor action</div><div>Says same or different, per symbol</div><div>Agrees or leaves each one</div><div>Taps Save</div>
+<div class="sep">line of interaction</div>
+<div class="bl">Frontstage</div><div>Shown only for a symbol held already. "The same one: use the file" or "A different one: keep both". No answer is chosen for them; Save waits</div><div>Each pair shown: bank payment and deposit. "These are your own transfers" ticks all found; each can be unticked. Already an own transfer: "already done", no question</div><div>Button: "Save 3 holdings". Then the Portfolio tab with "Imported. Undo"</div>
+<div class="sep">line of visibility</div>
+<div class="bl">Backstage</div><div>On read: match by symbol, then by name. "Same" keeps the old row inside the import so Undo can bring it back</div><div>On read: one bank payment out per deposit, same amount and currency, 0 to 5 days apart, only when exactly one fits. Withdrawals: the same with money in</div><div>On save, in one write: lines, holdings, own-transfer marks, one undo record</div>
+<div class="sep">line of internal interaction</div>
+<div class="bl">Support</div><div><code>holdings</code>. <span class="assumption">ASSUMPTION: new fields <code>source</code>, <code>isin</code>, <code>account</code></span></div><div><code>transactions</code>, <code>incomes</code>; <code>settingExcluded(rows:)</code>, <code>settingCreditKind</code></div><div><code>StoreWrite</code>. <span class="assumption">ASSUMPTION: new table <code>broker_ops</code></span>. In the backup, and cleared by Reset. Nothing leaves the phone</div>
+<div class="bl">Fails when</div><div class="fail">The typed symbol is VWCE and the file says VWCE.DE</div><div class="fail">Two equal payments the same week; the bank is not in Jade</div><div class="fail">The write fails halfway</div>
+<div class="bl">Edge states</div><div class="edge">No overlap: section not shown</div><div class="edge">No match: "No matching bank payment", nothing asked. Deposit in a past month: that month changes, and the line says which</div><div class="edge">Store will not open: says so, the file can be picked again. All or nothing</div>
+</div></div>
+<h2>Stage 6: sees it with the rest of their money</h2><p>They want one true picture, and to know how old it is.</p><div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(3,300px)">
+<div class="bl hd"></div><div class="hd">6a · Portfolio</div><div class="hd">6b · One holding</div><div class="hd">6c · The rest of the app</div>
+<div class="bl">Evidence</div><div class="evi">"From your broker's file, up to 12 Dec 2026"</div><div class="evi">"2 buys, 1 sell, €4.10 dividends"</div><div class="evi">The month and the savings total, right</div>
+<div class="bl">Actor action</div><div>Looks at the list</div><div>Opens one</div><div>Goes back to Overview</div>
+<div class="sep">line of interaction</div>
+<div class="bl">Frontstage</div><div>Row: shares, "Paid €950". Value and gain only when a price is known. Header total counts priced holdings and says how many have no price</div><div>Shares and price are read-only: "These come from your file". Its lines listed by date. "Held since" from the first buy; no yearly return when there were several buys</div><div>Net this month changes only by the agreed transfers. Dividends at the broker are not income</div>
+<div class="sep">line of visibility</div>
+<div class="bl">Backstage</div><div>On open: holdings worked out from the lines at save, not each time</div><div>On open: lines filtered by holding</div><div>None: broker lines are in their own table, so no total can pick them up</div>
+<div class="sep">line of internal interaction</div>
+<div class="bl">Support</div><div><code>Holding</code>: <span class="assumption">ASSUMPTION: the current price must be allowed to be unknown</span>. <code>quotes</code>, Max only. ⚠ leaves device: symbols, as today</div><div><code>buy_date</code> confirmed only when there was one buy, or <code>Portfolio.cagr</code> would work out a yearly figure from an average</div><div><code>Savings.totals</code>, <code>Portfolio.series</code>, <code>Pulse</code>, <code>PriceTargets</code> (<code>:278</code> reads the stored price, so an alert could fire on it), widgets: each must leave out a holding with no price</div>
+<div class="bl">Fails when</div><div class="fail">No price shows as €0, or as a 0% gain</div><div class="fail">The person wants to correct a number here</div><div class="fail">A price-less holding pulls the savings total down</div>
+<div class="bl">Edge states</div><div class="edge">Nothing priced: "Paid €2,400" is the header number. Demo: made-up lines</div><div class="edge">Typed by hand: unchanged, still editable</div><div class="edge">Largest text: rows stack. German: every string</div>
+</div></div>
+<h2>Stage 7: comes back with a newer file</h2><p>They want only the new part, and a way out.</p><div class="bp"><div class="bp-in" style="grid-template-columns:124px repeat(2,300px)">
+<div class="bl hd"></div><div class="hd">7a · Brings a newer file</div><div class="hd">7b · Undoes or removes</div>
+<div class="bl">Evidence</div><div class="evi">"4 new lines, 212 already here"</div><div class="evi">"Removed. Your typed holding is back"</div>
+<div class="bl">Actor action</div><div>Same entry, newer file</div><div>Taps Undo, or Remove this import in Portfolio</div>
+<div class="sep">line of interaction</div>
+<div class="bl">Frontstage</div><div>Preview shows only what changes: "VWCE 10 → 12". "Nothing new in this file" when so. Answers from last time are kept</div><div>Remove asks once and says what goes. Own-transfer marks stay, with a line saying so</div>
+<div class="sep">line of visibility</div>
+<div class="bl">Backstage</div><div>On read: each line matched by the broker's own id, else by date, type, symbol, shares and amount, one for one, so two equal buys stay two</div><div>On tap: takes out that import's lines, works the holdings out again, brings back typed ones it replaced</div>
+<div class="sep">line of internal interaction</div>
+<div class="bl">Support</div><div><code>RepeatMatcher</code> (used by statements). <span class="assumption">ASSUMPTION: the file has a line id</span></div><div><code>broker_ops.import_id</code></div>
+<div class="bl">Fails when</div><div class="fail">The broker changes how it writes an old line, so it looks new</div><div class="fail">A later import depends on the removed one</div>
+<div class="bl">Edge states</div><div class="edge">A "set by you" count and an earlier file that now explains it: asks which one is right. A line the newer file no longer has: kept, and listed. Months later: header keeps the old date, no reminder</div><div class="edge">Only the latest import can be undone; Remove clears the broker entirely</div>
+</div></div>
+<h2>A worked example</h2>
+<div class="tw"><table>
+<thead><tr><th>Line</th><th>Effect on holding</th><th>Effect on cash at broker</th><th>Effect on the month</th></tr></thead>
+<tbody>
+<tr><td>1 Mar: deposit €1,000</td><td>none</td><td>+€1,000</td><td>none from the file; the €1,000 bank payment is offered as own transfer</td></tr>
+<tr><td>2 Mar: buy 10 at €50, fee €1</td><td>10 shares, average €50</td><td>−€501</td><td>none</td></tr>
+<tr><td>1 Jun: buy 5 at €62, fee €1</td><td>15 shares, average €54</td><td>−€311</td><td>none</td></tr>
+<tr><td>1 Jul: dividend €6</td><td>none</td><td>+€6</td><td>none</td></tr>
+<tr><td>1 Sep: sell 5 at €70, fee €1</td><td>10 shares, average €54</td><td>+€349</td><td>none</td></tr>
+<tr><td><b>Result</b></td><td><b>10 shares, paid €540</b></td><td><b>€543</b></td><td><b>€1,000 less spending in March, if agreed</b></td></tr>
+</tbody></table></div>
+<p>Fees are totalled on their own and not hidden in the average price.</p>
+<h2>What leaves the phone</h2>
+<p>The file, its lines, shares and amounts: nothing. Symbols go to <code>quotes</code> and <code>market</code> exactly as for a typed holding, on Max only. One thing to check: an import can add many symbols at once, so the server sees a whole list of what someone owns in one call. It already does for typed holdings; Security to confirm this is acceptable. <code>stock-read</code> also receives a rounded gain and month for a holding, as today; for an imported one with no price it must send neither.</p>
+<h2>Friction ledger</h2>
+<div class="tw"><table>
+<thead><tr><th>#</th><th>Friction</th><th>Addressed by</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Shares or cost come out wrong</td><td>4b, 4c: check before saving, correction line</td><td><span class="b b-built">addressed</span></td></tr>
+<tr><td>2</td><td>A deposit counts as spending, or twice</td><td>5b, 6c: own table, matched and asked</td><td><span class="b b-built">addressed</span></td></tr>
+<tr><td>3</td><td>A typed holding appears again</td><td>5a: one question per symbol</td><td><span class="b b-built">addressed</span></td></tr>
+<tr><td>4</td><td>The file lands in the statement import</td><td>3b: recognised there, sent to Portfolio</td><td><span class="b b-built">addressed</span></td></tr>
+<tr><td>5</td><td>Layout not known, or not CSV</td><td>3b: CSV and Excel for one broker, plain refusal otherwise</td><td><span class="b b-partial">part: other brokers and PDF later</span></td></tr>
+<tr><td>6</td><td>No price reads as 0% gain</td><td>6a: "Paid" until a price is known</td><td><span class="b b-built">addressed</span></td></tr>
+<tr><td>7</td><td>A newer file adds everything again</td><td>7a: line by line</td><td><span class="b b-built">addressed</span></td></tr>
+<tr><td>8</td><td>Unknown symbol</td><td>4c: kept without a price, choose a listing</td><td><span class="b b-built">addressed</span></td></tr>
+<tr><td>9</td><td>Several buys, misleading yearly return</td><td>6b: no yearly figure</td><td><span class="b b-built">addressed</span></td></tr>
+<tr><td>10</td><td>Figures go stale</td><td>6a: date shown; no reminder</td><td><span class="b b-neutral">accepted: a reminder would nag</span></td></tr>
+</tbody></table></div>
+<p>"Addressed" means in this design. Nothing is built.</p>
+</div>
+<footer>product/journeys/broker-import/03-blueprint.html &middot; /journey skill</footer>
+</body></html>
