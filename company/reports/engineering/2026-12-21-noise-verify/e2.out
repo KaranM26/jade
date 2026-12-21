@@ -1,0 +1,2098 @@
+Building for debugging...
+[Using on-disk description]
+Build complete! (0,34 secs)
+Test Suite 'All tests' started at 2026-12-21 10:55:43.221.
+Test Suite 'All tests' passed at 2026-12-21 10:55:43.223.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+◇ Test run started.
+↳ Testing Library Version: 2503
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Test "the crowd closure defaults to nil, so step 2 of classify() never fires unless supplied" started.
+◇ Suite PriceTargetsTests started.
+◇ Suite CycleSummaryTests started.
+◇ Suite ShopTests started.
+◇ Suite SavingsCurrencyTests started.
+◇ Suite FirstCycleTests started.
+◇ Suite ForeignNotCountedTests started.
+◇ Suite HistoryChartsTests started.
+◇ Suite AccountDeletionFlagTests started.
+◇ Suite PackageATests started.
+◇ Suite DemoTests started.
+◇ Suite ReconcileTests started.
+◇ Suite AiConsentStoreTests started.
+◇ Suite DebtSummaryTests started.
+◇ Suite ClassifierPerformanceTests started.
+◇ Suite MerchantGroupsTests started.
+◇ Suite AskContextTests started.
+◇ Suite CarryOverTests started.
+◇ Suite FXTests started.
+◇ Suite LedgerVectorTests started.
+◇ Suite DebtsCrowdTests started.
+◇ Suite BankRailTests started.
+◇ Suite ModulesTests started.
+◇ Suite BankSyncTests started.
+◇ Suite CardBillTests started.
+◇ Suite CreditKindActionTests started.
+◇ Suite BackupTests started.
+◇ Suite PackageBTests started.
+◇ Suite PaymentEditTests started.
+◇ Suite OnboardingTests started.
+◇ Suite LapseStateTests started.
+◇ Suite ReceiptItemsTests started.
+◇ Suite NativeDivergenceTests started.
+◇ Suite AndroidDiffFixtureTests started.
+◇ Suite AppleNonceTests started.
+◇ Suite ImportReviewTests started.
+◇ Suite CSVImportTests started.
+◇ Suite SplitReconcileTests started.
+◇ Suite SavingsTests started.
+◇ Suite LoginSeasonTests started.
+◇ Suite StatementImportTests started.
+◇ Suite PortfolioTests started.
+◇ Suite AndroidImportFixtureTests started.
+◇ Suite PantryByHandTests started.
+◇ Suite DeepLinkTests started.
+◇ Suite PaydayTests started.
+◇ Suite GermanRelativeTimeTests started.
+◇ Suite AndroidRecapFixtureTests started.
+◇ Suite MoneyFormatTests started.
+◇ Suite LedgerExportTests started.
+◇ Suite InsightsTests started.
+◇ Suite DayTextTests started.
+◇ Suite CashTests started.
+◇ Suite StockDetailTests started.
+◇ Suite ExtraPayTests started.
+◇ Suite NoHiddenMoneyTests started.
+◇ Suite CategoriseCorpusTests started.
+◇ Suite ChatsTests started.
+◇ Suite ReceiptTests started.
+◇ Suite PaceTests started.
+◇ Suite InvestLegacyAndPence started.
+◇ Suite AndroidClassifierFixtureTests started.
+◇ Suite TargetMoneyAmbiguity started.
+◇ Suite ReceiptLinesTests started.
+◇ Suite NetNegativeCycleTests started.
+◇ Suite DebtRowsTests started.
+◇ Suite RecapTests started.
+◇ Suite SubscriptionsTests started.
+◇ Suite DeviceStoreTests started.
+◇ Suite CorrectionsTests started.
+◇ Suite HistoryCardsTests started.
+◇ Suite CategoryGroupSettingTests started.
+◇ Suite MoneyTextTests started.
+◇ Suite RepeatPaymentsTests started.
+◇ Suite AndroidTreatFixtureTests started.
+◇ Suite AndroidInteropTests started.
+◇ Suite SavingsTreeTests started.
+◇ Suite StoryPaceTests started.
+◇ Suite PlanTests started.
+◇ Suite GermanDayTextTests started.
+◇ Suite VoiceTests started.
+◇ Suite LocalMerchantsTests started.
+◇ Suite ImportPipelineTests started.
+◇ Suite HistoryTests started.
+◇ Suite LedgerTests started.
+◇ Suite WidgetSummaryTests started.
+◇ Suite PseudonymiseTests started.
+◇ Suite RecategorizeActionTests started.
+◇ Suite MovedMoneyTests started.
+◇ Suite ResetDataTests started.
+◇ Suite StoreWriteTests started.
+◇ Suite AskActionsTests started.
+◇ Suite AndroidModuleFixtureTests started.
+◇ Suite AndroidMaskFixtureTests started.
+◇ Suite AskBarResultsTests started.
+◇ Suite ClassifierAuditTests started.
+◇ Suite CloudClientTests started.
+◇ Suite AskBarTests started.
+◇ Suite AppLockTests started.
+◇ Suite NudgesTests started.
+◇ Suite SubscriptionsPriceRise started.
+◇ Suite InvestDivergenceTests started.
+◇ Suite PilotWalkTests started.
+◇ Suite BankSummaryTests started.
+◇ Suite PayDayAndGoalTests started.
+◇ Suite CustomCategoriesTests started.
+◇ Suite MerchantSpendTests started.
+◇ Suite LedgerSecondaryTests started.
+◇ Suite TypedTests started.
+◇ Suite SettingsEditTests started.
+◇ Suite LoginTreeTests started.
+◇ Suite WatchlistTests started.
+◇ Suite XLSXTests started.
+◇ Suite PulseTests started.
+◇ Suite CreditsTests started.
+◇ Suite InvestCurrencyTests started.
+◇ Suite AIKeepsHandEditsTests started.
+◇ Test "KEYWORD_MAP has not drifted from web/app.html, in the exact order it iterates in" started.
+◇ Test "days left counts today, so the per-day figure is spendable" started.
+◇ Test "the category key list has not drifted from CATS in web/app.html" started.
+◇ Test "every scenario matches the shipping JS" started.
+◇ Test "every scenario matches the shipping JS" started.
+◇ Test "MCC_MAP has not drifted from web/app.html" started.
+◇ Test "a malformed date is rejected rather than parsed into a plausible one" started.
+◇ Test "a past cycle never leads with a per-day figure" started.
+◇ Test "an equal-length tie between two merchant rules keeps insertion order, not dictionary order" started.
+◇ Test "a merchant rule beats the built-in keyword map even when the keyword map would also match" started.
+◇ Test "a day is its own serial round trip, across month and leap boundaries" started.
+◇ Test "ptSave and openTargetEditor match the real JS" started.
+◇ Test "ptFarPct and the distance line match the real JS" started.
+◇ Test "marking fired, acking and removing write only the rows asked for" started.
+◇ Test "the crossing card, the stale card and the sheet's target rows match the real JS" started.
+◇ Test "evaluateTargets matches the real JS" started.
+◇ Test "sweepPass: the order of operations matches the real JS" started.
+◇ Test "the per-device facts: checked per symbol, rung clamped, stale list capped at 50" started.
+◇ Test "ptRenew, the cleanup toast and the roll-up's state lines match the real JS" started.
+◇ Test "live, stale, unacked and expired match the real JS" started.
+◇ Test "the ladder's rung state matches the real JS" started.
+◇ Test "ptHorizonOf, ptClause, ptHorizonLabel and ptWhen match the real JS" started.
+◇ Test "notifyCrossings: one notification, its title and body match the real JS" started.
+◇ Test "parsePrice: parseFloat, plus one comma as the decimal point" started.
+◇ Test "ptMarker matches the real JS" started.
+◇ Test "the reply is cleaned (no action block, no em dash) and kept in the encrypted store, other tables untouched" started.
+◇ Test "adding and removing by hand" started.
+◇ Test "a cached read stands for the same day, the same cycle, and spend within a euro" started.
+◇ Test "every scenario matches the real Smart Shop" started.
+◇ Test "an own name shows instead of the bank's, survives a re-sync, and clearing it brings the bank's back" started.
+◇ Test "the balance's own currency is kept and wins over the account's; totals convert, never add raw" started.
+◇ Test "kind rides along only when asked for: a chat body is unchanged" started.
+◇ Test "a currency with no rate is left out and counted, not added as if it were the base" started.
+◇ Test "the old single number reads as one item; a list replaces it and keeps the total in savings_extra" started.
+◇ Test theCycleJoinedInStartsThatDay() started.
+◇ Test otherCyclesAreWhole() started.
+◇ Test theJoinDayIsNotAnEarlySalary() started.
+◇ Test theBudgetIsCutButNotTheExtra() started.
+◇ Test onboardingRecordsTheDayAndFirstLookShowsTheCutBudget() started.
+◇ Test "a slice drills into exactly its own transactions, the merged tail into all of its members" started.
+◇ Test aPaymentWithNoRateIsLeftOutAndSaid() started.
+◇ Test noIncomeWarningInTheCycleJoinedIn() started.
+◇ Test "the flag round-trips pending/done with the phone choice, and clears" started.
+◇ Test "a cash receipt with no bank row is counted once and nothing is proposed" started.
+◇ Test "the same receipt scanned twice is caught by the existing duplicate check" started.
+◇ Test "every scenario matches the real JS: bars, period detail, income vs spending, compare" started.
+◇ Test "answers are per path, versioned, and cleared" started.
+◇ Test "statement imports are matched like bank rows; DE counts Good Friday, weekend-only elsewhere" started.
+◇ Test "F4a/F4b: an OCR date slip with the cent and the shop right is asked, never linked" started.
+◇ Test "F7a: receipt + bank sync + statement import of one payment is counted once" started.
+◇ Test "a receipt older than ten days with no link is no longer considered" started.
+◇ Test "native fix: a cycle with nothing imported is unknown, not a loss; one with spending and no income was short" started.
+◇ Test "48.10 at BILLA and 48.10 at SPAR the same day: each to its own merchant" started.
+◇ Test "total, paid down and count per direction; a negative balance counts as cleared" started.
+◇ Test "link suggestions: unlinked money-in names, distinct, in store order" started.
+◇ Test reconnectKeepsACardAccountsRowToo() started.
+◇ Test deletingACategoryMovesItsReceiptLinesToo() started.
+◇ Test fiveThousandLinesAreFast() started.
+◇ Test pantryActionWithAHugeDayCountDoesNotTrap() started.
+◇ Test "AT 2026: Monday 26 Oct is a holiday, so a Friday receipt books Tuesday and still links" started.
+◇ Test "every scenario groups and orders merchants as the web does" started.
+◇ Test refundsThatCancelDoNotTrapOrPrintGarbage() started.
+◇ Test aNeverSyncedBankBesideASyncedOneIsStale() started.
+◇ Test reconnectKeepsTheRenewedAccountsRow() started.
+◇ Test "another currency: within 3% after conversion it is asked, never automatic; further off it is nothing" started.
+◇ Test "a word shared by three distinct merchants in the store is generic: asked, not linked" started.
+◇ Test "F17: a receipt scanned late keeps its ten days from the scan" started.
+◇ Test shortFirstCycleWithFixedCostsIsNotOverOnDayOne() started.
+◇ Test "every scenario matches the web line for line, minus declared omissions" started.
+◇ Test "Count again on a settled bank row unlinks it first; a link whose receipt is gone is released" started.
+◇ Test "toFixed rounds ties up like JS, not half-even like printf" started.
+◇ Test spendingExactlyTheBudgetIsNotOver() started.
+◇ Test "amounts must match to the cent, same currency" started.
+◇ Test "no earlier data: nothing carried, the hero is this cycle alone" started.
+◇ Test reconnectIsOfferedOnlyInTheLastWeek() started.
+◇ Test "F7b: bank and import booked the same day with a receipt: once, and never 3x" started.
+◇ Test "earlier cycles' in − out add up; this cycle's left over stays its own; the hero shows both together" started.
+◇ Test "a refund of the shop a week later is never linked to the receipt" started.
+◇ Test "the AI sees the ledger: plan apart from what happened, and in/bills/everyday/left over per cycle" started.
+◇ Test "a long name is cut on a character, never through an emoji" started.
+◇ Test "launch asks for rates only when a row is in another currency" started.
+◇ Test "a bank sync converts a foreign row before it is saved, and only when given rates" started.
+◇ Test "Math.round's ties go toward +∞" started.
+◇ Test "every scenario converts exactly the rows the web does" started.
+◇ Test "two 4.20 coffees, one receipt: the closest-date row links, the other stays counted" started.
+◇ Test "running twice changes nothing" started.
+◇ Test "rates are fetched once, a failure is retried, and only the rates URL is asked" started.
+◇ Test "Sat 12 Oct receipt, bank books Mon 14 Oct under the bank's wording: linked, bank row kept but not counted" started.
+◇ Test "the static table is the web's, and a short answer is not trusted" started.
+◇ Test "the statement preview calls a bank-synced payment 'already in'" started.
+◇ Test "bank row first, receipt scanned two days later: linked on save" started.
+◇ Test theFileSaysWhereItCameFrom() started.
+◇ Test "transaction_date 12 Oct, booked 16 Oct: linked on the transaction date" started.
+◇ Test "native fix: an afternoon open has no row dated tomorrow (the web's 15:00 run does)" started.
+◇ Test "in the demo the cloud client answers canned, signed out, and never signs in, out or sends" started.
+◇ Test "F10-F13b: different shops that share only a business-type word or a town are counted twice, asked, never merged" started.
+◇ Test "preferences changed in the demo are put back on leaving, and at the next launch after a closed-mid-demo app" started.
+◇ Test ledgerMatchesTheReference(_:) started.
+◇ Test "the demo decodes whole, onto a budget ~20 days in, with the repayments absorbed by the debt" started.
+◇ Test "in the demo the store is memory: reads and saves land there, the real file is never written or cleared" started.
+◇ Test "every canned edge-function answer is the web's" started.
+◇ Test "D-security-15: the phone shares exactly the keys merchant-dict accepts" started.
+◇ Test "the series ends exactly on the last price and is the same every time" started.
+◇ Test "no profile, no context — nothing is sent" started.
+◇ Test "a loan whose money never came through (car loan, opening balance): repayments stay money out" started.
+◇ Test "signed out, the crowd cache and the phone still sort; the phone's answers are validated like the cloud's" started.
+◇ Test "Yes re-checks the pair: a row that was excluded, linked elsewhere or changed amount is a no-op" started.
+◇ Test "bank sync stores the transaction/booking dates beside the display date" started.
+◇ Test "two import copies for one bank row: asked, then one answer settles it" started.
+◇ Test "debt-linked rows are left alone by every other control" started.
+◇ Test "they owe me: my money out is lending more, their money in pays it back — down to zero, never below" started.
+◇ Test "an empty cycle between two with data adds nothing and does not stop the count" started.
+◇ Test "the crowd: cached answers place unknown merchants without a rule; stale and short keys are asked again" started.
+◇ Test "Easter-based holidays: AT 2026/2027, DE 2026/2027" started.
+◇ Test "contributions: only built-in categories, never a person, never the user's name, never when sharing is off" started.
+◇ Test "52.10 incl. tip against SUMUP *CAFE: likely, asked; Yes links, No is never asked again" started.
+◇ Test "Ask enables a module, says where it is, and Undo puts the list back" started.
+◇ Test "linking takes back money first filed as 'paid back'; a linked sender is a debt at the next import" started.
+◇ Test "turning a module off never touches its data" started.
+◇ Test "the bridge's success redirect yields the code" started.
+◇ Test "I owe them: their money in grows the debt, my money out repays it; neither is income or spending" started.
+◇ Test "the registry is the web's, in its order, with its English copy" started.
+◇ Test "an error from the bank is a denial, carrying its description" started.
+◇ Test "a callback is acted on only while a fresh connect is pending" started.
+◇ Test "forget the session only when its last account goes" started.
+◇ Test "a bank row nine days later is not the receipt's payment" started.
+◇ Test "stale when the NEWEST sync is 6h old or more; never-synced is stale" started.
+◇ Test "the phrases are card-bill words, not shops" started.
+◇ Test "the trust screen shows before the first bank only" started.
+◇ Test "bank and statement card bills stop counting; a manual row, a refund, a shop and a decided row are left alone" started.
+◇ Test "classifier(for:) prefers the profile's merchant rule over the keyword map" started.
+◇ Test "an error wins over a code — never finalize a refused consent" started.
+◇ Test "a CRDT row on an ordinary account is income, labelled with the merchant" started.
+◇ Test "bank filter is case-insensitive and capped at 30" started.
+◇ Test "a DBIT row with no MCC falls back to the keyword map" started.
+◇ Test "place names and card boilerplate never make a merchant match" started.
+◇ Test "unlink, then sync again: the bank row counts, is not re-linked, and is not re-imported" started.
+◇ Test "D-founder-35: borrowed at the end of one month, paid back the next — neither month counts it" started.
+◇ Test "external_id dedupe only counts existing source=='bank' transactions" started.
+◇ Test "wrong scheme, wrong host, or no code is invalid" started.
+◇ Test "upgrade and limit gates read as plan facts, with no price" started.
+◇ Test "a CRDT row on a CARD connection is an excluded transaction, not income" started.
+◇ Test "dateFrom with no last_synced reaches back historyDays from now" started.
+◇ Test "dup-key dedupe blocks a fetched row matching an existing manual transaction" started.
+◇ Test "a failure on the second connection keeps the first connection's rows, persisted" started.
+◇ Test "dateFrom subtracts the overlap window from last_synced, in UTC" started.
+◇ Test "a DBIT row is classified by MCC first" started.
+◇ Test "a pending connect survives a relaunch (round-trips through JSON)" started.
+◇ Test "income dup-key dedupe matches on (date, amount, label)" started.
+◇ Test "an unmatched merchant with no MCC lands in other" started.
+◇ Test "a shortfall zeroes the set-aside and adds tabs, never removes them" started.
+◇ Test "the extra goals field survives the store and a re-save of the profile" started.
+◇ Test aDeletedBankPaymentIsNotSyncedAgain() started.
+◇ Test "goals keep canonical order; modules follow the answers until one is toggled" started.
+◇ Test "the modules step: picks are written, none falls back to the preset; toggling" started.
+◇ Test aDebtRowCannotBeDeleted() started.
+◇ Test "a passphrase is at least 8 characters and typed the same twice" started.
+◇ Test "Portfolio is locked on Free, so investing gets no Portfolio there" started.
+◇ Test "toggling a locked module changes nothing" started.
+◇ Test aDeletedPaymentIsNotImportedAgainButItsTwinIs() started.
+◇ Test "the country table and its order are the web's" started.
+◇ Test justThisOneLeavesTheRestAndTheRule() started.
+◇ Test "Smart Shop is never in any preset" started.
+◇ Test movedJustThisOneLearnsNoRule() started.
+◇ Test "the setup card: deferred, no data, not dismissed this cycle" started.
+◇ Test "the concierge's context line, said text and fallback" started.
+◇ Test "finish writes the profile in the web's field names; an unlabelled amount stays, a blank row goes" started.
+◇ Test "per-day and cycle budget, worked by hand" started.
+◇ Test stageWordsAtEveryBandEdge() started.
+◇ Test "stale for under a month with nothing missed is the banner's job, not a welcome-back" started.
+◇ Test "the review CSV: the web's header lines, columns and quoting (+ a receipt column), newest first" started.
+◇ Test "apply files every payment from the sender, writes the rule, logs; Undo restores kinds and rule" started.
+◇ Test onePaceMessage() started.
+◇ Test "parse: sender and a known kind; anything else is no action" started.
+◇ Test "a sender with no money in changes nothing" started.
+◇ Test "the review context names what is on screen, marked as data" started.
+◇ Test remindersQuoteNoAmount() started.
+◇ Test "a gate, an error and junk are told apart" started.
+◇ Test recapWords() started.
+◇ Test "an item already in the pantry is never added twice" started.
+◇ Test "every scenario matches the real receipt → Smart Shop path" started.
+◇ Test "Portfolio is Plus: Ask does not switch on a tab Free would hide" started.
+◇ Test "the body is the web's three fields and the text is the redacted one" started.
+◇ Test "every scenario matches the real JS: enabled, tier filter, tabs, toggle, Ask" started.
+◇ Test "a gate denial stops the run before the next connection is even fetched" started.
+◇ Test "money literals follow the currency; EUR is unchanged" started.
+◇ Test "frequent charges: weekly, every 2 days, every 3 days" started.
+◇ Test "the portable file opens in this app's own import, byte for byte, and nothing else does" started.
+◇ Test deleteAndUndoPutsTheRowBackInPlace() started.
+➜ Test "dump every operation's result" skipped.
+◇ Test aRaiseIsNotShrinking() started.
+◇ Test "the demo store is the web's, table for table, on every date" started.
+◇ Test "two identical fetched rows without an id are two payments; a re-sync adds none" started.
+◇ Test "the hero's per-day floor follows the currency" started.
+◇ Test "the money tree counts cash only" started.
+◇ Test "no prior cycle: all zeros, so Shop keeps its 30% share and Insights its defaults" started.
+◇ Test "a pantry price cap and the money-tree target scale too" started.
+◇ Test "a price rise is judged on events, not on the hold" started.
+◇ Test "keyMatch: a prefix must end at a word edge" started.
+◇ Test "annual, quarterly, single, stale and skipped-month" started.
+◇ Test "Apple gets the SHA-256 hex of the raw nonce; each attempt gets a new one" started.
+◇ Test "Verdict tint and category insight thresholds scale" started.
+◇ Test "debt outflows count against the cycle unless budgeted" started.
+◇ Test "a frequent non-subscription merchant (the bakery) is not detected" started.
+◇ Test "emoji: the first whole emoji (the web's two code points split a family)" started.
+◇ Test "money in first, not-counted on top; money out grouped: unsure, not counted, then by category" started.
+◇ Test "each single reason sets its modules and set-aside" started.
+◇ Test "a counted debt repayment can be marked don't count; money in stays locked" started.
+◇ Test "no weekly allowance, with or without history (Design pilot walk M6)" started.
+◇ Test "category averages divide by the prior cycles that have data" started.
+◇ Test "a planned bill that already posted is settled and not subtracted again" started.
+◇ Test "the Plan's badge and pause floor follow the currency" started.
+◇ Test "YNAB: Outflow / Inflow, Payee, the specific Category over the group, $ symbols" started.
+◇ Test "a header that names only some roles: the values fill in the rest, never a balance column" started.
+◇ Test "a link made to one row of a purchase (older store) is honoured: no second link" started.
+◇ Test "header names normalise: case, quotes, BOM, umlauts, spaces, a trailing EUR" started.
+◇ Test "credits.csv, umsatzliste.csv and sample.xlsx preview as they did at HEAD (captured before the change)" started.
+◇ Test "N26: Amount (EUR) is the amount, the foreign amount and rate are not" started.
+◇ Test "a 'likely' split purchase reaches the Overview card as one purchase at its total" started.
+◇ Test "moving a line (rows rewritten) keeps the link; the orphan clean-up does not release it" started.
+◇ Test "Revolut: Started Date (a datetime) wins, REVERTED is skipped and counted, a GBP row keeps its code" started.
+◇ Test "receipt first, bank books the whole total two days later: linked to the purchase, the shop counted once" started.
+◇ Test "deleting the purchase releases the bank row" started.
+◇ Test "MoneyMoney: Name over Verwendungszweck, Datum over Wertstellung, a foreign Währung kept on the row" started.
+◇ Test "an Austrian export: a four-line preamble is skipped, Soll / Haben are money out / in" started.
+◇ Test "Link to a bank payment by hand: a tip at the terminal stays counted as cash; Unlink takes it away again" started.
+◇ Test "D-founder-26: a planned bill with the same name never hides a debt repayment" started.
+◇ Test "bank row first, split receipt scanned later: linked on save" started.
+◇ Test "Windows-1252 umlauts and a UTF-8 BOM both read; the BOM never glues itself to the header" started.
+◇ Test "amounts: parentheses, trailing and Unicode minus, plus, currency text, odd spaces, apostrophes" started.
+◇ Test "Unlink from the purchase (or any part of it): both count, never re-linked, not re-imported" started.
+◇ Test "confirmed keys never show again; 'looks right' files undecided money in as income and remembers kinds" started.
+◇ Test "a bank row the size of ONE category share is not the purchase" started.
+◇ Test "refresh writes balances by account; a failed account keeps its cache; the adjustment subtracts" started.
+◇ Test "a category column is used when it names one of the user's categories (key, English, German, custom), else ignored" started.
+◇ Test "by hand, the bank took LESS (part cash, a voucher): no extra row; the receipt counts it all" started.
+◇ Test "two files: each its own header, one preview, the overlapping row is a repeat, a known row is already in the store" started.
+◇ Test "every scenario matches the real JS" started.
+◇ Test "a header cell with a number in a word is still a header; a dated preamble cell is not" started.
+◇ Test "the leaf layout is the web's, to the last digit the trig allows" started.
+◇ Test "DBIT / CRDT sign codes and the ISO indicator column; a sign cell we do not know falls back to the amount's own sign" started.
+◇ Test "no header row anywhere: the values decide, row 0 is the header, exactly as before" started.
+◇ Test "bulk money in: every ticked sender gets the kind and a rule, off the review; others untouched" started.
+◇ Test "bulk pick: every ticked merchant gets the category and a rule, moved ones count again, off the review; undo puts all of it back" started.
+◇ Test "an S/H column says which way an unsigned amount goes" started.
+◇ Test "bulk moved: ticked merchants are excluded and off the review; turning it off counts them and brings them back" started.
+◇ Test "a foreign currency column is stored on the row and the converter finds it" started.
+◇ Test "dates: a time of day after the date is ignored; still day-first" started.
+◇ Test "Sparkasse CSV-CAMT: Buchungstag over Valutadatum, Beguenstigter/Zahlungspflichtiger over Buchungstext" started.
+◇ Test "a foreign row imported before is a duplicate once converted: expense by its marker, income by amount within 3%" started.
+◇ Test "more states are skipped (canceled, rejected, reversed, refused); pending is imported" started.
+◇ Test "an amount header that names its currency is every row's; a currency column is then ignored" started.
+◇ Test "a euro threshold in another currency, to two significant figures" started.
+◇ Test "monthly, and a pair of charges next to each billing day, price the real money" started.
+◇ Test "expanding a row lists exactly the payments it counted, newest first, amounts positive; totals add up" started.
+◇ Test "dates match the web, day-first, nil when unsure" started.
+◇ Test "CSV: the file's own delimiter, quotes, decimal commas kept whole" started.
+◇ Test "Excel's ="…" cells read as the text inside, even with a delimiter in it" started.
+◇ Test "B9: the check says how many payments, how many came in, and which days" started.
+◇ Test "heldLabel matches the web for every boundary" started.
+◇ Test "a phone number never eats the date of the row it was joined to (PDF text)" started.
+◇ Test "a preamble line with header words and a date or amount is not the header; the row with the most header words wins" started.
+◇ Test "every scenario matches the real JS" started.
+◇ Test "columns are guessed from the rows, in any order" started.
+◇ Test "the form: saveHolding's checks and a typed date confirmed" started.
+◇ Test "Ask add_holdings: the web's clamps, refused on Free, undone exactly on Plus" started.
+◇ Test "redaction matches the web on every fixture, whole and line by line" started.
+◇ Test "market symbols: trimmed, upper-cased, unique, at most 25" started.
+◇ Test "amounts match the web, except that '2.600' is 2,600" started.
+◇ Test "refresh writes only positive quotes; delete takes unfired orphan targets with it" started.
+◇ Test "parse-statement: money in kept as income, a gate is a gate, nothing found is an error; batching caps at 4" started.
+◇ Test "dup keys match the web" started.
+➜ Test "dump the importer's answers" skipped.
+◇ Test festiveEverywhere() started.
+◇ Test "preview: duplicates start unticked, credits are income and ticked, unreadable rows are counted, commit writes both sides" started.
+◇ Test southern() started.
+◇ Test northern() started.
+◇ Test monsoon() started.
+◇ Test "an amount it cannot stand behind is dropped, never guessed" started.
+◇ Test "the note is one printable line of at most 80 characters" started.
+◇ Test "(a) the salary lands Fri 30 Jan for a 1 Feb payday: the new cycle starts that day, January ends the day before" started.
+◇ Test "(c) 6 days early, (d) 2 days late and (f) under half the income are all ignored" started.
+◇ Test "amount and note come through; a comma is the decimal point" started.
+◇ Test "(h) a record at the nominal start plus a learned start 2 days earlier writes no second record" started.
+◇ Test "a new line becomes a pantry item bought on the receipt day; the same name again logs a purchase; Undo restores" started.
+◇ Test "other schemes, hosts and the bank's return are not expense links" started.
+◇ Test "(e) payday_learn false is the nominal cycle; absent is on" started.
+◇ Test "(i) with no arrivals the new offset is the old one for 3,000 random inputs" started.
+◇ Test "(g) two qualifying rows in one window: the larger wins, a tie goes to the earlier date" started.
+◇ Test "money back (a discount, a Pfand return) and an unknown line add nothing" started.
+➜ Test "dump the recap's answers" skipped.
+◇ Test "(b) a salary ON the cycle day changes nothing" started.
+◇ Test "(j) the day before the salary lands the January cycle is still current, and per-day follows from it" started.
+◇ Test checkedWhen() started.
+◇ Test plainWithoutALocale() started.
+◇ Test "the last working day steps back over a weekend" started.
+◇ Test short() started.
+◇ Test "a refund in the treat's category is never the guilt-free row, and a debt owed TO the user does not block a treat" started.
+◇ Test "each cycle's left over in the file equals Cycle.totals; every uncounted row says why" started.
+◇ Test "every scenario matches the real JS: absolution, insights, the gate, the sanitised treat, the cooldown" started.
+◇ Test "three monthly 200 Bankomat rows are not a subscription" started.
+◇ Test groupingAndDecimalMarkByRegion() started.
+◇ Test range() started.
+◇ Test "a cash row is spent and is not unplaced" started.
+◇ Test "withdrawals classify as cash, by name and by MCC; look-alikes, fees and deposits do not" started.
+◇ Test "the hero falls back from series to quote to the typed price" started.
+◇ Test aLoanIsMoneyIn() started.
+◇ Test "a price is never outside its own 52-week range, and an expired record says how old it is" started.
+◇ Test roundingIsStillTheWebs() started.
+◇ Test "the read sends a position only for a symbol you hold, and never an amount" started.
+◇ Test "a legacy custom category keyed cash is not summed twice" started.
+◇ Test "Plan settle: a label matches a merchant by prefix or whole word, not by a short stem" started.
+◇ Test movedMoneyIsShownOutsideInAndOut() started.
+◇ Test "Discover items parse, de-dash and cap pros and cons; the note is the why" started.
+◇ Test "fmtBig, sPct and clampDesc match the real JS" started.
+◇ Test "trendShape matches the real JS" started.
+◇ Test "delete removes only that thread" started.
+◇ Test "saving the same id replaces it; chats list most recently active first" started.
+◇ Test "a live chat is saved from its first question, keeping its id and created across saves" started.
+◇ Test "a save round-trips, with entry ids and error flags, and touches no other table" started.
+◇ Test theRepairUnhidesLoansAndRepaymentsOnly() started.
+◇ Test "a thousands-separated total is read whole, and the larger total line wins" started.
+◇ Test "the web's caps: 30 threads (oldest saved go first) and 200 messages each" started.
+◇ Test "kept changes nothing" started.
+◇ Test "the cached cycle read is invalidated by a changed extra" started.
+◇ Test "the floor is the euro threshold scaled to the currency" started.
+◇ Test "matches the web's parseReceipt on every receipt, bar the pinned fixes" started.
+◇ Test "a row whose start moved two days still matches; seven does not" started.
+◇ Test "corpus A" started.
+◇ Test "corpus B" started.
+◇ Test "statCells match the real JS" started.
+◇ Test "a second salary is offered, floored to whole units" started.
+◇ Test "corpus D" started.
+◇ Test "writes: one row per cycle, replaced on change, removed by undo" started.
+◇ Test "a transfer, a debt or an excluded row is not extra income" started.
+◇ Test "corpus C" started.
+◇ Test "saving 0 (or an empty field) removes the row: back to the offer, never added/0" started.
+◇ Test "under a quarter of income: no offer" started.
+◇ Test "an added amount is clamped to the extra there is now" started.
+◇ Test "added: hero, per day, Plan, Recap and the AI context move; other cycles do not" started.
+◇ Test "every scenario matches the real JS: daily totals, usual curve, rail, pace card" started.
+◇ Test "money back nets out of the day it lands on: the web would add a refund to spending" started.
+◇ Test "an old unmarked row on a bare ticker keeps its stored currency (as a guess), so EUR books keep their numbers" started.
+◇ Test "a pence market record marks its history as pence; pounds() divides every close by 100" started.
+◇ Test "a cycle that money back made net negative: shares are of what is drawn, never of the −€24 total" started.
+◇ Test "the card list: saved junk is tolerated, new cards arrive visible at the end, moves stay in range" started.
+➜ Test "dump the classifier's answers" skipped.
+◇ Test "native fix: with fixed costs blended into the charts, the verdict counts them on BOTH sides" started.
+◇ Test "check-in prose: names the closed cycle, cached per cycle in the encrypted store, six kept" started.
+◇ Test "a receipt with no price rows reads no lines" started.
+◇ Test "the reflection: one answer per cycle, a second tap corrects it, encrypted with everything else" started.
+◇ Test "every scenario matches the real JS: what closes, what is pending, the streak, the cards" started.
+◇ Test "boot close: idempotent, three cycles late writes three rows and shows ONE recap, late data never rewrites a verdict" started.
+◇ Test "a receipt whose lines are all one category still keeps its lines: one row WITH a receipt_id" started.
+◇ Test "target text: USD keeps $, other shared symbols show their code, unique symbols stay" started.
+◇ Test "where you stand adds what you have and are owed, minus what you owe" started.
+◇ Test "a single subscriptions-category charge has no cadence and its monthly is the amount" started.
+◇ Test "the duplicate check compares the receipt TOTAL: a saved split is caught on the second scan, a different total is not" started.
+◇ Test "own-pot wording is never a debt's sender, and an old link to it stops claiming new rows" started.
+◇ Test "harvest: the web's coins (one per €50, 1…5) and only when there is something to bank" started.
+◇ Test "a merchant name with a quote character survives a correction" started.
+◇ Test "a monthly subscription last charged 60 days ago is inactive, ranks last and leaves the total" started.
+◇ Test "taking payments off a debt: the balance is undone, moved or counted as chosen, never re-linked" started.
+◇ Test "title: whitespace collapsed, 42 characters then an ellipsis, 'New chat' when empty" started.
+◇ Test matchesInsightsFmtDate() started.
+◇ Test "a wrong passphrase leaves the device untouched" started.
+◇ Test "monthly equals the charge for a monthly series; an annual one is a twelfth; a quarterly one a third" started.
+◇ Test "a split receipt is never a subscription" started.
+◇ Test "undo puts every row and the rule back exactly — a rule that did not exist is removed again" started.
+◇ Test "the demo carries one BILLA receipt split groceries / household / other, in the current cycle, on or before today" started.
+◇ Test "lines that miss the total by more than 5 cents add a Not matched line in the main category; within 5 cents they do not" started.
+◇ Test "money in and debt repayments are never subscriptions" started.
+◇ Test "excluding by hand and putting it back; a name that is on no list changes nothing" started.
+◇ Test hideMoveAndRoundTrip() started.
+◇ Test "a correction sticks: every row of the merchant retagged, and the next import lands right unprompted" started.
+◇ Test "the review card: 6 unplaced raise it, 2 do not, one row worth 12% raises it alone; grouped by merchant, biggest first" started.
+◇ Test standardIsTodaysLayout() started.
+◇ Test "a second charge in the same month does not double a monthly series" started.
+◇ Test "BILLA: items, a multi-buy under its name, Pfand both ways, a discount; the VAT block and the card are not items" started.
+◇ Test "bulk 'don't count' learns a merchant rule only when every row of it was picked" started.
+◇ Test "a deposit: only the chosen payments go on it, both are moved; rent to the same person still counts" started.
+◇ Test "don't count: the whole merchant, remembered, re-applied on the next import; debt-linked money out flips, its link stays" started.
+◇ Test "every scenario matches the real detectSubscriptions and clean_subscriptions" started.
+◇ Test "lists show one row per receipt_id: the total, the biggest share's category, how many categories" started.
+◇ Test "Hofer: a trailing-minus discount is negative; header, date and payment rows are not items" started.
+◇ Test "a product that starts with a total word is a product; a bare total line is not" started.
+◇ Test "Smart Shop off: nothing is written to the pantry" started.
+◇ Test "dm: a drugstore receipt, USt row and card row ignored" started.
+◇ Test "Delete purchase removes every row and every line of the receipt and nothing else" started.
+◇ Test "SPAR: a weighed line keeps its quantity, a multi-buy prices the line above it, the total line stops the parse" started.
+◇ Test "Undo puts the rows and lines back exactly" started.
+◇ Test "plan: the groups sum to the total EXACTLY, a few cents of rounding go to the main category, a net-negative group folds in" started.
+◇ Test "split groups by category, biggest first; nil goes to the main category; one group means no split" started.
+◇ Test "moving a line rewrites that receipt's rows and lines in one write; the purchase still totals the receipt" started.
+◇ Test "Smart Shop on: food and household lines join the pantry, dated the receipt day, 14 days; the wine, the Pfand and the discount do not" started.
+◇ Test "Recap's repeat-merchant counts one visit per receipt_id: six two-part receipts read 6×, four read nothing" started.
+◇ Test "a receipt with no lines saves the old way: one row, no receipt_id, no lines" started.
+◇ Test "the sign goes before the currency, and a rounded zero has none" started.
+➜ Test "dump the treat gate's answers" skipped.
+◇ Test onlyAChangeFromTheDefaultIsStored() started.
+◇ Test "B12: a name over 80 characters is not doubled on re-import" started.
+◇ Test "the AI re-sort never asks about, retags or excludes a split row; the crowd never retags one" started.
+◇ Test "a split receipt saves as one row per category sharing a receipt_id, summing EXACTLY to the total, with its lines — one write" started.
+◇ Test "Crowd never contributes a household name (the server has no such category yet)" started.
+◇ Test "the drugstore chains classify as household; the supermarkets stay groceries; cleaning words too" started.
+◇ Test "'don't count' and 'count' on any one row act on every row of the purchase" started.
+◇ Test "the matcher: covers one for one, and a new batch frees used copies" started.
+◇ Test "two identical salary credits in one file both count; a re-import adds none" started.
+◇ Test "'file every BILLA under Shopping' leaves the split rows alone; plain BILLA rows move; the rule is still written" started.
+◇ Test growthEnds() started.
+◇ Test "two identical rows in one file both import" started.
+◇ Test "importing the same file again adds nothing" started.
+◇ Test "one copy stored, two in the file: exactly one is new" started.
+◇ Test growthMiddle() started.
+◇ Test "Cycle.totals counts each line's category: groceries only the food, household the paper and soap" started.
+➜ Test "a portable backup Kotlin sealed and edited opens on iOS" skipped.
+◇ Test changeIsInCash() started.
+◇ Test fullClockIsFull() started.
+◇ Test "adding and removing an item; amounts stored as text still count" started.
+◇ Test "every scenario matches the real planCalc and pause moment" started.
+◇ Test saplingHasLeaves() started.
+◇ Test everyLineLandsWhereAPersonWouldPutIt() started.
+◇ Test card() started.
+◇ Test "two overlapping files in one import: the shared payments come in once, each file's own repeats stay" started.
+◇ Test theLookAlikesDoNotMatch() started.
+◇ Test report() started.
+◇ Test "Design pilot walk M4: Plan's free to spend leaves out the bills still to come, as Overview's does" started.
+◇ Test "D-founder-28: Plan starts from left over, takes off planned items and the savings goal, and its tone follows" started.
+◇ Test "a profile with no currency stays €" started.
+◇ Test lastDay() started.
+◇ Test closed() started.
+◇ Test "a stale number is said with the day it is as of" started.
+◇ Test "the profile's currency is said, not a hard-coded euro" started.
+◇ Test "OverviewModel(db:) carries the profile's currency (it used to fall back to €)" started.
+◇ Test underBudget() started.
+◇ Test daysLeftSingularAndPlural() started.
+◇ Test "a lapsed store is not read out as current" started.
+◇ Test theWorkedExample() started.
+◇ Test "written today is fresh; an earlier day is stale" started.
+◇ Test overAndExactlyUsed() started.
+◇ Test "days left count today, as the hero does; 0 after the cycle; per day follows" started.
+◇ Test "the shared blob holds the hero's numbers and nothing else" started.
+◇ Test "write says redraw only when numbers change; clear empties; no group, nothing shared" started.
+◇ Test defaultGroups() started.
+◇ Test beforePaydayTheExpectedPayStandsIn() started.
+◇ Test theSetupPlanIsNeverSubtracted() started.
+◇ Test legacyCategoriesStillCount() started.
+◇ Test "a device-sealed v1 backup does NOT open with a passphrase" started.
+◇ Test billsAreSplitIntoTheStandardSet() started.
+◇ Test aSavingsGoalAddsTheFreeToSpendLine() started.
+◇ Test "the categoriser fills only unfiled lines, rejects a key the user does not have, and a discount follows its item" started.
+◇ Test "one unreadable row is skipped and counted, not fatal" started.
+◇ Test "Where it goes matches the web: slices, merge, usual, and the sentence" started.
+◇ Test "move every row of a merchant (any spelling of it), learn the rule, and undo exactly that" started.
+◇ Test germanForms() started.
+◇ Test aCategoryCanBeMovedBetweenBillsAndEveryday() started.
+◇ Test "the summary and the list use the same window; the list keeps excluded rows" started.
+◇ Test aRefundOnTheCardIsNetted() started.
+◇ Test "a portable backup sealed by the web build decodes into a JadeDB" started.
+◇ Test "templates ported from the web take the web's German" started.
+◇ Test "something that is not an envelope at all is refused as malformed" started.
+◇ Test "custom categories reach the total, or their spend disappears" started.
+◇ Test "a category that is not the user's, a merchant with no rows, and a custom category" started.
+◇ Test "the model the screen draws is built from the real store" started.
+◇ Test ownTransfersAreMovedButPhoneTopUpsAreSpending() started.
+◇ Test "sorting not allowed: the rules still run and the categorize request never leaves" started.
+◇ Test "the bank connection carries both of its dates across" started.
+◇ Test twoStatementsImportedTogetherEachMatchTheirBill() started.
+◇ Test feesAndInterestOnTheStatementStillMatch() started.
+◇ Test aCardBillCountsUntilItsStatementIsIn() started.
+◇ Test theUsersCountChoiceWins() started.
+◇ Test "a store with no profile yields no model rather than a confident zero" started.
+◇ Test "start fresh, keep my banks: data, past cycles and shop rules gone; the banks stay, set to fetch their history again" started.
+◇ Test "the fields the Overview actually uses survive the crossing" started.
+◇ Test theBankStatementItselfNeverCoversTheBill() started.
+◇ Test "data only: every data table empty, the budget and everything else kept" started.
+◇ Test "empty() has all fourteen tables and no profile" started.
+◇ Test purchasesThatDoNotAddUpLeaveTheBillCounted() started.
+◇ Test "settingLastSynced touches only that field on the matching connection" started.
+◇ Test "an identity edit produces plaintext that decodes to equal table contents" started.
+◇ Test "settingLastSynced on an unknown id throws rowNotFound" started.
+◇ Test "settingCategory changes only the listed transaction ids" started.
+◇ Test "every table but the one written to survives an insert unchanged" started.
+◇ Test "an inserted transaction gets a fresh id, created_at, user_id and keeps its fields" started.
+◇ Test "settingProfile on an empty store creates the first profile row" started.
+◇ Test "upserting a new account_uid appends a row" started.
+◇ Test "Undo restores every value exactly — including clearing a field that was absent" started.
+◇ Test "prose drops the block and de-dashes" started.
+◇ Test "fixed-cost lists read as names, not [object Object]" started.
+◇ Test "upserting a matching account_uid updates in place and keeps the existing id" started.
+◇ Test "settingProfile on an existing store merges and keeps unknown keys" started.
+◇ Test "no block, broken JSON and unknown actions are ignored; known web-only ones are named" started.
+◇ Test "income at or above 100000 is refused, and an update with nothing valid is no action" started.
+◇ Test "set_charts_include_fixed accepts true or "true" only; salary timing only month_end or null" started.
+◇ Test "an applied change writes the field AND its log row, and keeps unmodelled data" started.
+➜ Test "dump the modules' answers" skipped.
+◇ Test "D-security-11: add_holdings bounds a model-written quantity and price; an absurd quantity is dropped, an absurd price is capped" started.
+◇ Test "update_profile clamps like the web: range-checked money, cents, list caps" started.
+◇ Test "D-security-11: an empty or unusable fixed_expenses list is never applied, because it would replace (wipe) the whole list" started.
+◇ Test "the opener is a pace fact; the top category leads the questions; tasks are runnable ones" started.
+◇ Test "a web-only action changes nothing and says so" started.
+◇ Test "a write that changes nothing offers no undo and logs nothing" started.
+➜ Test "dump the mask's answers" skipped.
+◇ Test "every input the router calls a search finds its rows, newest first" started.
+◇ Test "categories match by key, spaced key, prefix, or custom label" started.
+◇ Test "a known merchant is a free search, whatever its case" started.
+◇ Test "empty and whitespace are .empty" started.
+◇ Test "a question word wins even when it contains a merchant" started.
+◇ Test audit() started.
+◇ Test "inside a conversation every reply asks Jade, even one that names a merchant" started.
+◇ Test "merchant matching is word-boundary: 'bet' does not find Betriebskosten" started.
+◇ Test "an unknown short word is .noMatch — never silently sent to Jade" started.
+◇ Test "a long sentence with no question word is still a question" started.
+◇ Test "amounts and dates are searches" started.
+◇ Test "the opt-in is asked once, with biometrics, once there is data" started.
+◇ Test "inQuiet and applyQuiet match the web hour by hour" started.
+◇ Test "prefs: master off by default, on for someone who went through the alerts ladder; rules default on" started.
+◇ Test "noise is not a step: varying amounts, or two unrelated charges, stay off the list" started.
+◇ Test "back from the background: a glance is not an absence; five minutes is" started.
+◇ Test "a cold launch locks only when the owner chose it and the device can check them" started.
+◇ Test "every scenario schedules what the real rescheduleNotifications does" started.
+◇ Test "the rule list is the web's, in its order" started.
+◇ Test "the index is built from the store's own merchants and categories" started.
+◇ Test "semi-monthly (1st and 15th) is two charges a month" started.
+◇ Test "a price rise on an uncategorised subscription keeps it on the list, at the new price, every month after" started.
+◇ Test "questions and instructions go to Jade, in EN and DE" started.
+◇ Test "the spring scenario really does diverge, so the fix is tested" started.
+◇ Test "delete-account sends exactly {confirm: DELETE}, is never consent-gated, and reads bank_revoked" started.
+◇ Test "edit, date untouched: stored buy_date and flag exactly as they were; CAGR stays nil on an old 'added' row" started.
+◇ Test "demo: Value over time against the hero, in the base currency, before and after Refresh" started.
+◇ Test "edit, date touched: the date is written and confirmed; a negative buy price is refused, 0 allowed" started.
+◇ Test "2 expired + 1 live: can add, and check accepts" started.
+◇ Test settingExcludedIsIdempotent() started.
+◇ Test "series appends today at current prices: the last point equals the hero's value" started.
+◇ Test aGoalAboveIncomeAlertsOnlyBelowZero() started.
+◇ Test "renewing an expired target while two others are live is refused, db unchanged" started.
+◇ Test aPayDayPastTheMonthEndIsItsLastDay() started.
+◇ Test "a bank that never reported is left out, not counted as zero; none at all is no card" started.
+◇ Test "adds every reported balance minus its adjustment, names each bank once, dates by the oldest" started.
+◇ Test "new holding, date untouched: no buy_date, not confirmed; touched: the date, confirmed" started.
+◇ Test "every scenario matches the real JS: keys, live colours, the next colour, the repair" started.
+◇ Test "add, rename, delete: the key never changes, a delete moves rows to Other and drops the rules that pointed at it" started.
+◇ Test "a custom label shows wherever a category is named, once the store is registered" started.
+◇ Test groupsAddUpToTheMonth() started.
+◇ Test monthsRunFromTheFirstRowToToday() started.
+◇ Test aMerchantThatOnlyRefundedStaysOnTheSpendingSide() started.
+◇ Test "colDist matches the JS to the last digit" started.
+◇ Test aShopWithoutABrandFoldsItsNoise() started.
+◇ Test planFreeToSpendMatchesOverview() started.
+◇ Test lookAlikesStayThemselves(raw:) started.
+◇ Test insightsSpeakTheLedger() started.
+◇ Test spellingsFoldIntoTheBrand(raw:brand:) started.
+◇ Test theAlertFollowsLeftOverAndWaitsForPay() started.
+◇ Test aSplitReceiptIsOneVisit() started.
+◇ Test aCycleWhosePayCameBeforeTheDataIsNotClosed() started.
+◇ Test days() started.
+◇ Test rentDayNeverMovesPace() started.
+◇ Test "reasons: several are saved in canonical order, goal is the first; none leaves both alone; old stores read goal" started.
+◇ Test theTreeGrowsWithMoneyMovedToYourOwnAccounts() started.
+◇ Test "profile: an empty name keeps the old one, the locale follows the country, 'prefer not to say' clears" started.
+◇ Test amounts() started.
+◇ Test "budget: a legacy profile's rent and gym come in as fixed costs; a save writes the list, clears month-end, keeps everything else" started.
+◇ Test "the first sheet comes out as rows of strings, dates as dates, gaps kept" started.
+◇ Test signed() started.
+◇ Test prefillReadsBack() started.
+◇ Test "saveWatch is an upsert by symbol: new rows carry the owner, a repeat keeps its id and date" started.
+◇ Test recapIsTheMonthStatement() started.
+◇ Test "rng matches the JS LCG, double rounding included" started.
+◇ Test "Ask add_watchlist: the web's clamps, an upsert, and Undo that restores an updated entry" started.
+◇ Test "chips and the sector strip match the real JS" started.
+◇ Test "every limb starts, ends and times as the web's" started.
+◇ Test "remove takes unfired targets on symbols no longer held or watched" started.
+◇ Test "all 73 leaves: place, angle, size, shape, shade and timings" started.
+◇ Test "not an xlsx is an error, not a crash" started.
+◇ Test "base currency from the profile" started.
+◇ Test case passing 1 argument name → "default below, 10% under" to "ptSave and openTargetEditor match the real JS" started.
+◇ Test "listing currency: market data wins, then the ticker's venue, a bare ticker or share class is USD" started.
+◇ Test "the single-company part shows only when every kind is known" started.
+◇ Test case passing 1 argument name → "no price known → above, blank" to "ptSave and openTargetEditor match the real JS" started.
+◇ Test "currency sentences when nothing or everything is foreign" started.
+◇ Test "currency split by value with the foreign part and how many were guessed" started.
+◇ Test "concentration sentences for each band" started.
+◇ Test case passing 1 argument name → "blank price" to "ptSave and openTargetEditor match the real JS" started.
+◇ Test "shares are by value, largest first, a repeated symbol is one share, worthless rows drop" started.
+◇ Test case passing 1 argument name → "all, no scope" to "the crossing card, the stale card and the sheet's target rows match the real JS" started.
+◇ Test "bands: one, half or more, a quarter or more, under a quarter; ties keep order" started.
+◇ Test case passing 1 argument name → "zero price" to "ptSave and openTargetEditor match the real JS" started.
+◇ Test case passing 1 argument name → "portfolio scope" to "the crossing card, the stale card and the sheet's target rows match the real JS" started.
+◇ Test case passing 1 argument name → "rounds to cents" to "ptSave and openTargetEditor match the real JS" started.
+◇ Test case passing 1 argument name → "watch scope, seen" to "the crossing card, the stale card and the sheet's target rows match the real JS" started.
+◇ Test case passing 1 argument name → "wrong side above" to "ptSave and openTargetEditor match the real JS" started.
+◇ Test case passing 1 argument name → "paused" to "the crossing card, the stale card and the sheet's target rows match the real JS" started.
+◇ Test case passing 1 argument name → "wrong side below" to "ptSave and openTargetEditor match the real JS" started.
+◇ Test case passing 1 argument name → "detail two live" to "the crossing card, the stale card and the sheet's target rows match the real JS" started.
+◇ Test case passing 1 argument name → "equal is wrong side" to "ptSave and openTargetEditor match the real JS" started.
+◇ Test case passing 1 argument name → "detail no price" to "the crossing card, the stale card and the sheet's target rows match the real JS" started.
+◇ Test case passing 1 argument name → "above saves" to "ptSave and openTargetEditor match the real JS" started.
+◇ Test case passing 1 argument name → "detail one live" to "the crossing card, the stale card and the sheet's target rows match the real JS" started.
+◇ Test case passing 1 argument name → "detail empty, first ever" to "the crossing card, the stale card and the sheet's target rows match the real JS" started.
+◇ Test case passing 1 argument name → "odd horizon → 90" to "ptSave and openTargetEditor match the real JS" started.
+◇ Test case passing 1 argument name → "detail empty, has others" to "the crossing card, the stale card and the sheet's target rows match the real JS" started.
+◇ Test case passing 1 argument name → "no price → saves either side" to "ptSave and openTargetEditor match the real JS" started.
+◇ Test case passing 1 argument name → "paused detail none" to "the crossing card, the stale card and the sheet's target rows match the real JS" started.
+◇ Test case passing 1 argument name → "cap" to "ptSave and openTargetEditor match the real JS" started.
+◇ Test case passing 1 argument name → "cap ignores fired" to "ptSave and openTargetEditor match the real JS" started.
+◇ Test case passing 1 argument name → "edit is not counted" to "ptSave and openTargetEditor match the real JS" started.
+◇ Test case passing 1 argument name → "series price used" to "ptSave and openTargetEditor match the real JS" started.
+◇ Test case passing 1 argument name → "holding price used" to "ptSave and openTargetEditor match the real JS" started.
+◇ Test case passing 1 argument name → "nothing live" to "sweepPass: the order of operations matches the real JS" started.
+◇ Test case passing 1 argument name → "price comma junk" to "ptSave and openTargetEditor match the real JS" started.
+◇ Test case passing 1 argument name → "provider miss" to "sweepPass: the order of operations matches the real JS" started.
+◇ Test case passing 1 argument name → "one hit, one quiet" to "sweepPass: the order of operations matches the real JS" started.
+◇ Test case passing 1 argument name → "record fails → not told" to "sweepPass: the order of operations matches the real JS" started.
+◇ Test case passing 1 argument name → "all fail → no notify" to "sweepPass: the order of operations matches the real JS" started.
+◇ Test case passing 1 argument name → "expired is not asked for" to "sweepPass: the order of operations matches the real JS" started.
+◇ Test case passing 1 argument name → "partial quotes" to "sweepPass: the order of operations matches the real JS" started.
+◇ Test case passing 1 argument name → "none" to "ptMarker matches the real JS" started.
+◇ Test case passing 1 argument name → "never checked" to "ptMarker matches the real JS" started.
+◇ Test case passing 1 argument name → "checked" to "ptMarker matches the real JS" started.
+◇ Test "re-filing moves a credit between the tables and back, keeping its id; debt-linked rows are left alone" started.
+◇ Test case passing 1 argument name → "no price" to "ptMarker matches the real JS" started.
+◇ Test "D-founder-19 repair: phone-filed transfers go back to undecided; the user's and transfer-word rows stay" started.
+◇ Test "History's bars and the recap net money back too (the web sums abs())" started.
+◇ Test "D-founder-19: a salary carrying the holder's name is income; Gutschrift is not a refund word" started.
+◇ Test case passing 1 argument name → "mixed pantry" to "every scenario matches the real Smart Shop" started.
+◇ Test "C3 answers are validated and filed: categories, exclusions, and every kind of money in" started.
+◇ Test case passing 1 argument name → "first live wins" to "ptMarker matches the real JS" started.
+◇ Test "a refund counts in the cycle it ARRIVES; a closed cycle's verdict is not rewritten" started.
+◇ Test case passing 1 argument name → "empty, no history" to "every scenario matches the real Smart Shop" started.
+◇ Test case passing 1 argument name → "hit beats live" to "ptMarker matches the real JS" started.
+◇ Test case passing 1 argument name → "over the week" to "every scenario matches the real Smart Shop" started.
+◇ Test case passing 1 argument name → "share clamp" to "every scenario matches the real Smart Shop" started.
+◇ Test case passing 1 argument name → "acked hit is not hit" to "ptMarker matches the real JS" started.
+◇ Test case passing 1 argument name → "median gaps" to "every scenario matches the real Smart Shop" started.
+◇ Test case passing 1 argument name → "paused" to "ptMarker matches the real JS" started.
+◇ Test case passing 1 argument name → "bought" to "every scenario matches the real Smart Shop" started.
+◇ Test case passing 1 argument name → "paused fired only" to "ptMarker matches the real JS" started.
+◇ Test "money back nets out: a refund and a friend's share reduce their categories, a transfer counts nowhere" started.
+◇ Test case passing 1 argument name → "receipt" to "every scenario matches the real Smart Shop" started.
+◇ Test case passing 1 argument name → "just set" to "ptMarker matches the real JS" started.
+◇ Test case passing 1 argument name → "ask add" to "every scenario matches the real Smart Shop" started.
+◇ Test case passing 1 argument name → "expired only" to "ptMarker matches the real JS" started.
+◇ Test case passing 1 argument name → "rounds pct" to "ptMarker matches the real JS" started.
+◇ Test "C3 sends only what is undecided, one row per merchant, and never the holder's name" started.
+◇ Test "C3 responses: a gate is a gate, an error is an error, junk is a decoding error" started.
+◇ Test "D-founder-29: one Money back choice; a shop is stored as refund, a person as repaid, both net the right category" started.
+◇ Test "the phone files what it can tell: own name and transfer words, salary words, a known shop; a stranger is a guess" started.
+◇ Test case passing 1 argument name → "steady" to "every scenario matches the real JS: bars, period detail, income vs spending, compare" started.
+◇ Test case passing 1 argument name → "blendedFixed" to "every scenario matches the real JS: bars, period detail, income vs spending, compare" started.
+◇ Test case passing 1 argument name → "shortCycles" to "every scenario matches the real JS: bars, period detail, income vs spending, compare" started.
+◇ Test case passing 1 argument name → "cycleDay15" to "every scenario matches the real JS: bars, period detail, income vs spending, compare" started.
+◇ Test case passing 1 argument name → "yearWrap" to "every scenario matches the real JS: bars, period detail, income vs spending, compare" started.
+◇ Test case passing 1 argument name → "customAndTies" to "every scenario matches the real JS: bars, period detail, income vs spending, compare" started.
+◇ Test case passing 1 argument name → "nearThreshold" to "every scenario matches the real JS: bars, period detail, income vs spending, compare" started.
+◇ Test case passing 1 argument name → "empty" to "every scenario matches the real JS: bars, period detail, income vs spending, compare" started.
+◇ Test case passing 1 argument name → "other first, then by count; label is the first row seen" to "every scenario groups and orders merchants as the web does" started.
+◇ Test case passing 1 argument name → "tie on categories keeps the first one seen" to "every scenario groups and orders merchants as the web does" started.
+◇ Test case passing 1 argument name → "midCycle" to "every scenario matches the web line for line, minus declared omissions" started.
+◇ Test case passing 1 argument name → "excluded only when every row is" to "every scenario groups and orders merchants as the web does" started.
+◇ Test case passing 1 argument name → "blended" to "every scenario matches the web line for line, minus declared omissions" started.
+◇ Test case passing 1 argument name → "salaryMonthEnd" to "every scenario matches the web line for line, minus declared omissions" started.
+◇ Test case passing 1 argument name → "straddling" to "every scenario matches the web line for line, minus declared omissions" started.
+◇ Test case passing 1 argument name → "equal counts keep first-seen order" to "every scenario groups and orders merchants as the web does" started.
+◇ Test case passing 1 argument name → "bareProfile" to "every scenario matches the web line for line, minus declared omissions" started.
+◇ Test case passing 1 argument name → "eur base, live rates" to "every scenario converts exactly the rows the web does" started.
+◇ Test case passing 1 argument name → "eur base, offline" to "every scenario converts exactly the rows the web does" started.
+◇ Test case passing 1 argument name → "too few live rates falls back" to "every scenario converts exactly the rows the web does" started.
+◇ Test case passing 1 argument name → "gbp base" to "every scenario converts exactly the rows the web does" started.
+◇ Test case passing 1 argument name → "lowercase base" to "every scenario converts exactly the rows the web does" started.
+◇ Test case passing 1 argument name → "no profile currency" to "every scenario converts exactly the rows the web does" started.
+◇ Test case passing 1 argument name → "unknown base" to "every scenario converts exactly the rows the web does" started.
+◇ Test case passing 1 argument name → "merchant notes" to "every scenario converts exactly the rows the web does" started.
+◇ Test case passing 1 argument name → "rounding ties" to "every scenario converts exactly the rows the web does" started.
+◇ Test case passing 1 argument name → "nothing to convert" to "every scenario converts exactly the rows the web does" started.
+◇ Test case passing 1 argument name → "one entry" to "every scenario converts exactly the rows the web does" started.
+◇ Test case passing 1 argument name → "customAndTies" to "every scenario matches the web line for line, minus declared omissions" started.
+◇ Test case passing 1 argument name → "gbpAndManyGroceries" to "every scenario matches the web line for line, minus declared omissions" started.
+◇ Test case passing 1 argument name → "halfRounding" to "every scenario matches the web line for line, minus declared omissions" started.
+◇ Test case passing 1 argument name → "excluded" to "every scenario matches the web line for line, minus declared omissions" started.
+◇ Test case passing 1 argument c → anchor_1_5 to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → pay_not_arrived to ledgerMatchesTheReference(_:) started.
+◇ Test "a holding with no rate is left out of every total, and counted" started.
+◇ Test case passing 1 argument c → no_income_no_plan to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → bills_to_everyday to ledgerMatchesTheReference(_:) started.
+◇ Test "money by code in the app's own symbols; a guess shows its code" started.
+◇ Test case passing 1 argument c → everyday_to_bills to ledgerMatchesTheReference(_:) started.
+◇ Test "10 AAPL at 200 USD + 5 VWCE.DE at 100 EUR, base EUR: 10·200·0.92 + 500 = 2340" started.
+◇ Test case passing 1 argument c → custom_default_everyday to ledgerMatchesTheReference(_:) started.
+◇ Test "the Ask read names the listing's currency, not the profile's" started.
+◇ Test case passing 1 argument c → custom_set_bills to ledgerMatchesTheReference(_:) started.
+◇ Test "refresh and save write the learned currency with its marker; a guess is never written; Ask's rows carry none" started.
+◇ Test case passing 1 argument c → legacy_keys_counted to ledgerMatchesTheReference(_:) started.
+◇ Test "a shared symbol away from the base shows its code; the base and unique symbols keep theirs" started.
+◇ Test case passing 1 argument c → category_not_in_keys to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → stc_case_and_spaces to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → stc_paid_this_cycle_other_case to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → stc_ties to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → stc_ignores_everyday_and_overridden to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → stc_skips_excluded_settled to ledgerMatchesTheReference(_:) started.
+◇ Test "the P/L footnote appears iff a holding is listed in another currency than the base" started.
+◇ Test "Savings: the portfolio is in the base currency" started.
+◇ Test case passing 1 argument c → savings_above_income to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → savings_above_income_short to ledgerMatchesTheReference(_:) started.
+◇ Test "a target on VWCE.DE at 95 EUR fires on a 94 EUR quote, and every sentence names the euro" started.
+◇ Test case passing 1 argument c → short_exactly_zero_no_goal to ledgerMatchesTheReference(_:) started.
+◇ Test rowsImportedBeforeAKeywordExistedAreFiledByTheClassifierFirst() started.
+◇ Test case passing 1 argument c → short_one_cent_below_zero to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → short_exactly_goal to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → short_one_cent_below_goal to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → goal_equals_income to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → moved_out_in to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → loan_out_in to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → debt_linked_not_excluded to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument at → "2026-10-24T09:00:00" to "every canned edge-function answer is the web's" started.
+◇ Test case passing 1 argument c → settled_by_row to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → foreign_two_codes to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → foreign_excluded_row to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument at → "2026-10-05T09:00:00" to "every canned edge-function answer is the web's" started.
+◇ Test case passing 1 argument c → foreign_settled_row to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → foreign_moves_and_loans to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument at → "2026-01-10T09:00:00" to "every canned edge-function answer is the web's" started.
+◇ Test case passing 1 argument c → excluded_non_positive_out to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → foreign_outside_cycle to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → foreign_base_other to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument at → "2026-03-03T09:00:00" to "every canned edge-function answer is the web's" started.
+◇ Test case passing 1 argument c → edges_inclusive to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → rounding_0_1_0_2 to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → rounding_many_cents to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument at → "2026-03-01T09:00:00" to "every canned edge-function answer is the web's" started.
+◇ Test case passing 1 argument c → negative_left_over to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → refund_nets_category to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument at → "2024-03-01T09:00:00" to "every canned edge-function answer is the web's" started.
+◇ Test case passing 1 argument c → free_to_spend_negative to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument at → "2026-03-31T09:00:00" to "every canned edge-function answer is the web's" started.
+◇ Test case passing 1 argument c → no_goal_no_free to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → plan_never_subtracted to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument c → web_blendedFixedCosts to ledgerMatchesTheReference(_:) started.
+◇ Test case passing 1 argument at → "2026-03-30T09:00:00" to "every canned edge-function answer is the web's" started.
+◇ Test "a HUF base: USD and EUR both convert (2000·0.92/0.0025 + 500/0.0025)" started.
+◇ Test case passing 1 argument at → "2026-07-20T09:00:00" to "every canned edge-function answer is the web's" started.
+◇ Test theAIFillsOnlyTheUnplacedRowsAndKeepsTheUsersRule() started.
+◇ Test case passing 1 argument at → "2026-12-31T09:00:00" to "every canned edge-function answer is the web's" started.
+◇ Test "London pence: GBp / GBX / GBx become pounds on a quote and on a market record; GBP is untouched" started.
+◇ Test "currency precedence: quote, market record, stored listing marker, exchange suffix, USD" started.
+◇ Test aKeywordBillStillGoesPastTheAIWhenTheUserBudgetsFixedCosts() started.
+◇ Test withoutFixedCostsABillIsNotAsked() started.
+◇ Test "EUR-only books: every number is the old one" started.
+◇ Test aRuleIsWrittenOnlyWhereThereWasNone() started.
+◇ Test aTransferAnswerExcludesOnlyTheUnplacedRows() started.
+◇ Test "backfill: only unmarked rows whose listing currency the market record names; never a guess" started.
+◇ Test "the return bars' whole-portfolio line is the base-currency return; each holding's own return is unchanged" started.
+◇ Test "series: when today IS the last close's date, the last point is replaced, not appended" started.
+◇ Test "an old row stored the profile currency: EUR with no currency_src and a bare ticker stays EUR, guessed" started.
+◇ Test "series: each holding's contribution is converted at every point; one with no rate is left out" started.
+◇ Test "live rates win over the static table, which fills a code the live map lacks" started.
+✔ Test "days left counts today, so the per-day figure is spendable" passed after 0.207 seconds.
+◇ Test case passing 1 argument name → "clamps" to "every scenario matches the real receipt → Smart Shop path" started.
+◇ Test case passing 1 argument name → "not an array" to "every scenario matches the real receipt → Smart Shop path" started.
+◇ Test case passing 1 argument name → "more than 25" to "every scenario matches the real receipt → Smart Shop path" started.
+◇ Test case passing 1 argument name → "sent text" to "every scenario matches the real receipt → Smart Shop path" started.
+◇ Test case passing 1 argument name → "add and learn" to "every scenario matches the real receipt → Smart Shop path" started.
+◇ Test case passing 1 argument name → "nothing ticked" to "every scenario matches the real receipt → Smart Shop path" started.
+◇ Test case passing 1 argument name → "none" to "every scenario matches the real JS: enabled, tier filter, tabs, toggle, Ask" started.
+◇ Test case passing 1 argument name → "missing field" to "every scenario matches the real JS: enabled, tier filter, tabs, toggle, Ask" started.
+◇ Test case passing 1 argument name → "steady preset" to "every scenario matches the real JS: enabled, tier filter, tabs, toggle, Ask" started.
+◇ Test case passing 1 argument name → "only plan" to "every scenario matches the real JS: enabled, tier filter, tabs, toggle, Ask" started.
+◇ Test case passing 1 argument name → "unknown and duplicate keys" to "every scenario matches the real JS: enabled, tier filter, tabs, toggle, Ask" started.
+◇ Test case passing 1 argument name → "portfolio alone, free" to "every scenario matches the real JS: enabled, tier filter, tabs, toggle, Ask" started.
+◇ Test case passing 1 argument name → "portfolio alone, plus" to "every scenario matches the real JS: enabled, tier filter, tabs, toggle, Ask" started.
+◇ Test case passing 1 argument name → "invest pair, free" to "every scenario matches the real JS: enabled, tier filter, tabs, toggle, Ask" started.
+◇ Test case passing 1 argument name → "invest pair, plus" to "every scenario matches the real JS: enabled, tier filter, tabs, toggle, Ask" started.
+◇ Test case passing 1 argument name → "invest pair, demo" to "every scenario matches the real JS: enabled, tier filter, tabs, toggle, Ask" started.
+◇ Test case passing 1 argument name → "everything, max" to "every scenario matches the real JS: enabled, tier filter, tabs, toggle, Ask" started.
+◇ Test case passing 1 argument name → "everything, free" to "every scenario matches the real JS: enabled, tier filter, tabs, toggle, Ask" started.
+◇ Test case passing 1 argument name → "toggle on" to "every scenario matches the real JS: enabled, tier filter, tabs, toggle, Ask" started.
+◇ Test case passing 1 argument name → "toggle on twice" to "every scenario matches the real JS: enabled, tier filter, tabs, toggle, Ask" started.
+◇ Test case passing 1 argument name → "toggle off" to "every scenario matches the real JS: enabled, tier filter, tabs, toggle, Ask" started.
+◇ Test case passing 1 argument name → "toggle off drops unknown" to "every scenario matches the real JS: enabled, tier filter, tabs, toggle, Ask" started.
+◇ Test case passing 1 argument name → "ask enable" to "every scenario matches the real JS: enabled, tier filter, tabs, toggle, Ask" started.
+◇ Test case passing 1 argument name → "ask already on" to "every scenario matches the real JS: enabled, tier filter, tabs, toggle, Ask" started.
+◇ Test case passing 1 argument name → "ask unknown" to "every scenario matches the real JS: enabled, tier filter, tabs, toggle, Ask" started.
+◇ Test case passing 1 argument at → "2026-10-24T09:00:00" to "the demo store is the web's, table for table, on every date" started.
+◇ Test case passing 1 argument at → "2026-10-05T09:00:00" to "the demo store is the web's, table for table, on every date" started.
+◇ Test case passing 1 argument at → "2026-01-10T09:00:00" to "the demo store is the web's, table for table, on every date" started.
+◇ Test case passing 1 argument at → "2026-03-03T09:00:00" to "the demo store is the web's, table for table, on every date" started.
+◇ Test case passing 1 argument at → "2026-03-01T09:00:00" to "the demo store is the web's, table for table, on every date" started.
+◇ Test case passing 1 argument at → "2024-03-01T09:00:00" to "the demo store is the web's, table for table, on every date" started.
+◇ Test case passing 1 argument at → "2026-03-31T09:00:00" to "the demo store is the web's, table for table, on every date" started.
+◇ Test case passing 1 argument at → "2026-03-30T09:00:00" to "the demo store is the web's, table for table, on every date" started.
+◇ Test case passing 1 argument at → "2026-07-20T09:00:00" to "the demo store is the web's, table for table, on every date" started.
+◇ Test case passing 1 argument at → "2026-12-31T09:00:00" to "the demo store is the web's, table for table, on every date" started.
+◇ Test case passing 1 argument name → "nothing" to "every scenario matches the real JS" started.
+◇ Test case passing 1 argument name → "bank only" to "every scenario matches the real JS" started.
+◇ Test case passing 1 argument name → "adjusted and unreported" to "every scenario matches the real JS" started.
+◇ Test case passing 1 argument name → "portfolio" to "every scenario matches the real JS" started.
+◇ Test case passing 1 argument name → "no income" to "every scenario matches the real JS" started.
+◇ Test case passing 1 argument name → "thriving" to "every scenario matches the real JS" started.
+◇ Test case passing 1 argument name → "negative" to "every scenario matches the real JS" started.
+◇ Test case passing 1 argument name → "tier edge 300" to "every scenario matches the real JS" started.
+◇ Test case passing 1 argument name → "tier edge 900" to "every scenario matches the real JS" started.
+◇ Test case passing 1 argument name → "tier edge 1650" to "every scenario matches the real JS" started.
+◇ Test case passing 1 argument name → "tier edge 2550" to "every scenario matches the real JS" started.
+◇ Test case passing 1 argument name → "tier edge 299.99" to "every scenario matches the real JS" started.
+✔ Test "KEYWORD_MAP has not drifted from web/app.html, in the exact order it iterates in" passed after 0.606 seconds.
+◇ Test case passing 1 argument name → "empty" to "every scenario matches the real JS" started.
+◇ Test case passing 1 argument name → "one confirmed" to "every scenario matches the real JS" started.
+◇ Test case passing 1 argument name → "estimated and text" to "every scenario matches the real JS" started.
+◇ Test case passing 1 argument name → "dates edge" to "every scenario matches the real JS" started.
+◇ Test case passing 1 argument name → "zeros" to "every scenario matches the real JS" started.
+◇ Test case passing 1 argument name → "all up" to "every scenario matches the real JS" started.
+◇ Test case passing 1 argument name → "all down" to "every scenario matches the real JS" started.
+◇ Test case passing 1 argument name → "mixed small" to "every scenario matches the real JS" started.
+◇ Test case passing 1 argument name → "sectors" to "every scenario matches the real JS" started.
+◇ Test case passing 1 argument name → "eight sectors" to "every scenario matches the real JS" started.
+◇ Test case passing 1 argument name → "series" to "every scenario matches the real JS" started.
+◇ Test case passing 1 argument name → "series too short" to "every scenario matches the real JS" started.
+◇ Test case passing 1 argument name → "eight exactly" to "every scenario matches the real JS" started.
+◇ Test case passing 1 argument name → "series four" to "every scenario matches the real JS" started.
+◇ Test case passing 1 argument name → "series five" to "every scenario matches the real JS" started.
+◇ Test case passing 1 argument name → "date precedence" to "every scenario matches the real JS" started.
+◇ Test case passing 1 argument name → "series none" to "every scenario matches the real JS" started.
+◇ Test case passing 1 argument name → "treatOffered" to "every scenario matches the real JS: absolution, insights, the gate, the sanitised treat, the cooldown" started.
+◇ Test case passing 1 argument name → "treatSanitised" to "every scenario matches the real JS: absolution, insights, the gate, the sanitised treat, the cooldown" started.
+◇ Test case passing 1 argument name → "debtFirst" to "every scenario matches the real JS: absolution, insights, the gate, the sanitised treat, the cooldown" started.
+◇ Test case passing 1 argument name → "cooldown" to "every scenario matches the real JS: absolution, insights, the gate, the sanitised treat, the cooldown" started.
+◇ Test case passing 1 argument name → "tooEarly" to "every scenario matches the real JS: absolution, insights, the gate, the sanitised treat, the cooldown" started.
+◇ Test case passing 1 argument name → "aheadOfPace" to "every scenario matches the real JS: absolution, insights, the gate, the sanitised treat, the cooldown" started.
+◇ Test case passing 1 argument name → "over" to "every scenario matches the real JS: absolution, insights, the gate, the sanitised treat, the cooldown" started.
+◇ Test case passing 1 argument name → "salaryPending" to "every scenario matches the real JS: absolution, insights, the gate, the sanitised treat, the cooldown" started.
+◇ Test case passing 1 argument name → "incomeLow" to "every scenario matches the real JS: absolution, insights, the gate, the sanitised treat, the cooldown" started.
+✔ Test "the crowd closure defaults to nil, so step 2 of classify() never fires unless supplied" passed after 0.723 seconds.
+◇ Test case passing 1 argument name → "absolution" to "every scenario matches the real JS: absolution, insights, the gate, the sanitised treat, the cooldown" started.
+◇ Test case passing 1 argument name → "blendedFixed" to "every scenario matches the real JS: absolution, insights, the gate, the sanitised treat, the cooldown" started.
+◇ Test case passing 1 argument name → "cooldownWeek" to "every scenario matches the real JS: absolution, insights, the gate, the sanitised treat, the cooldown" started.
+◇ Test case passing 1 argument name → "cooldownOver" to "every scenario matches the real JS: absolution, insights, the gate, the sanitised treat, the cooldown" started.
+◇ Test case passing 1 argument name → "catHighEdge" to "every scenario matches the real JS: absolution, insights, the gate, the sanitised treat, the cooldown" started.
+◇ Test case passing 1 argument name → "paceBand" to "every scenario matches the real JS: absolution, insights, the gate, the sanitised treat, the cooldown" started.
+◇ Test case passing 1 argument name → "too short" to "trendShape matches the real JS" started.
+◇ Test case passing 1 argument name → "six" to "trendShape matches the real JS" started.
+◇ Test case passing 1 argument name → "grind down" to "trendShape matches the real JS" started.
+◇ Test case passing 1 argument name → "two jumps" to "trendShape matches the real JS" started.
+◇ Test case passing 1 argument name → "choppy late" to "trendShape matches the real JS" started.
+◇ Test case passing 1 argument name → "flat end" to "trendShape matches the real JS" started.
+◇ Test case passing 1 argument name → "up streak" to "trendShape matches the real JS" started.
+◇ Test case passing 1 argument name → "tied jumps" to "trendShape matches the real JS" started.
+◇ Test case passing 1 argument n → "A" to "corpus A" started.
+◇ Test case passing 1 argument n → "D" to "corpus D" started.
+◇ Test case passing 1 argument name → "full" to "statCells match the real JS" started.
+◇ Test case passing 1 argument n → "B" to "corpus B" started.
+◇ Test case passing 1 argument name → "sparse" to "statCells match the real JS" started.
+◇ Test case passing 1 argument n → "C" to "corpus C" started.
+✔ Test "the category key list has not drifted from CATS in web/app.html" passed after 0.766 seconds.
+◇ Test case passing 1 argument name → "billions" to "statCells match the real JS" started.
+◇ Test case passing 1 argument name → "half range" to "statCells match the real JS" started.
+◇ Test case passing 1 argument name → "same" to "every scenario matches the real JS: daily totals, usual curve, rail, pace card" started.
+◇ Test case passing 1 argument name → "fast" to "every scenario matches the real JS: daily totals, usual curve, rail, pace card" started.
+◇ Test case passing 1 argument name → "slow" to "every scenario matches the real JS: daily totals, usual curve, rail, pace card" started.
+◇ Test case passing 1 argument name → "tooEarly" to "every scenario matches the real JS: daily totals, usual curve, rail, pace card" started.
+◇ Test case passing 1 argument name → "oneCycle" to "every scenario matches the real JS: daily totals, usual curve, rail, pace card" started.
+◇ Test case passing 1 argument name → "emptyCycle" to "every scenario matches the real JS: daily totals, usual curve, rail, pace card" started.
+◇ Test case passing 1 argument name → "cycleDay15Wrap" to "every scenario matches the real JS: daily totals, usual curve, rail, pace card" started.
+◇ Test case passing 1 argument name → "markerEdge" to "every scenario matches the real JS: daily totals, usual curve, rail, pace card" started.
+◇ Test case passing 1 argument name → "heavyDay" to "every scenario matches the real JS: daily totals, usual curve, rail, pace card" started.
+◇ Test case passing 1 argument name → "heavyEdge" to "every scenario matches the real JS: daily totals, usual curve, rail, pace card" started.
+◇ Test case passing 1 argument name → "firstCycleUnder" to "every scenario matches the real JS: what closes, what is pending, the streak, the cards" started.
+◇ Test case passing 1 argument name → "firstCycleOver" to "every scenario matches the real JS: what closes, what is pending, the streak, the cards" started.
+◇ Test case passing 1 argument name → "threeUnderInARow" to "every scenario matches the real JS: what closes, what is pending, the streak, the cards" started.
+◇ Test case passing 1 argument name → "underThenOver" to "every scenario matches the real JS: what closes, what is pending, the streak, the cards" started.
+◇ Test case passing 1 argument name → "thinCycleSkipped" to "every scenario matches the real JS: what closes, what is pending, the streak, the cards" started.
+◇ Test case passing 1 argument name → "excludedDontCount" to "every scenario matches the real JS: what closes, what is pending, the streak, the cards" started.
+◇ Test case passing 1 argument name → "alreadyClosedIsFrozen" to "every scenario matches the real JS: what closes, what is pending, the streak, the cards" started.
+◇ Test case passing 1 argument name → "alreadySeen" to "every scenario matches the real JS: what closes, what is pending, the streak, the cards" started.
+◇ Test case passing 1 argument name → "repeatMerchantSurprise" to "every scenario matches the real JS: what closes, what is pending, the streak, the cards" started.
+◇ Test case passing 1 argument name → "brokenThenBest" to "every scenario matches the real JS: what closes, what is pending, the streak, the cards" started.
+◇ Test case passing 1 argument name → "centsRounding" to "every scenario matches the real JS: what closes, what is pending, the streak, the cards" started.
+◇ Test case passing 1 argument name → "mixed" to "every scenario matches the real detectSubscriptions and clean_subscriptions" started.
+◇ Test case passing 1 argument name → "empty" to "every scenario matches the real detectSubscriptions and clean_subscriptions" started.
+◇ Test case passing 1 argument name → "duplicate rows" to "every scenario matches the real detectSubscriptions and clean_subscriptions" started.
+◇ Test case passing 1 argument name → "spread edge" to "every scenario matches the real detectSubscriptions and clean_subscriptions" started.
+◇ Test case passing 1 argument name → "same month twice" to "every scenario matches the real detectSubscriptions and clean_subscriptions" started.
+◇ Test case passing 1 argument name → "overrides" to "every scenario matches the real detectSubscriptions and clean_subscriptions" started.
+◇ Test case passing 1 argument name → "median and creep" to "every scenario matches the real detectSubscriptions and clean_subscriptions" started.
+◇ Test case passing 1 argument name → "clean action" to "every scenario matches the real detectSubscriptions and clean_subscriptions" started.
+◇ Test case passing 1 argument name → "clean nothing" to "every scenario matches the real detectSubscriptions and clean_subscriptions" started.
+CORPUS[B] right 172/184 (93.5%) | in other 12 | misfiled 0 | false positives 0
+CORPUS[B] web-only right 44/184 (23.9%)
+CORPUS[B] bills: 4/4
+CORPUS[B] cash: 3/5
+CORPUS[B] eating_out: 16/20
+CORPUS[B] fitness: 4/4
+CORPUS[B] gambling: 4/4
+CORPUS[B] gaming: 4/4
+CORPUS[B] gifting: 3/3
+CORPUS[B] groceries: 21/23
+CORPUS[B] health: 9/10
+CORPUS[B] household: 5/6
+CORPUS[B] housing: 2/2
+CORPUS[B] insurance: 4/4
+CORPUS[B] other: 23/23
+CORPUS[B] phone_internet: 6/6
+CORPUS[B] shopping: 17/17
+CORPUS[B] subscriptions: 11/11
+CORPUS[B] transport: 20/21
+CORPUS[B] travel: 9/10
+CORPUS[B] utilities: 7/7
+CORPUS[B] MISS creditor | Marktstand Biohof Weinviertel e.U. | got other | want groceries
+CORPUS[B] MISS remittance | Apple Pay NETTO MD 2210 DRESDEN | got other | want groceries
+CORPUS[B] MISS remittance | Apple Pay COFFEE PIRATES 2210 WIEN | got other | want eating_out
+CORPUS[B] MISS remittance | Eisgreißler Salzburg Kartenzahlung | got other | want eating_out
+CORPUS[B] MISS csv | Habibi & Hawara | got other | want eating_out
+CORPUS[B] MISS csv | Leberkas-Pepi | got other | want eating_out
+CORPUS[B] MISS creditor | Bosch Car Service Werkstatt Fritz e.U. | got other | want transport
+CORPUS[B] MISS creditor | Dr. med. dent. Katharina Lenz | got other | want health
+CORPUS[B] MISS remittance | VISA 12.09. SWISS INTL AIR LINES ZUERICH | got other | want travel
+CORPUS[B] MISS csv | Budni | got other | want household
+CORPUS[B] MISS remittance | Bargeld Auszahlung GA 4411 KARTE 22.10. | got other | want cash
+CORPUS[B] MISS remittance | Abhebung Automat Volksbank 0912 | got other | want cash
+◇ Test case passing 1 argument name → "nothing planned" to "every scenario matches the real planCalc and pause moment" started.
+◇ Test case passing 1 argument name → "income and a trip" to "every scenario matches the real planCalc and pause moment" started.
+CORPUS[A] right 258/258 (100.0%) | in other 0 | misfiled 0 | false positives 0
+CORPUS[A] web-only right 113/258 (43.8%)
+CORPUS[A] bills: 5/5
+CORPUS[A] cash: 8/8
+CORPUS[A] eating_out: 28/28
+CORPUS[A] fitness: 6/6
+CORPUS[A] gambling: 5/5
+CORPUS[A] gaming: 5/5
+CORPUS[A] gifting: 4/4
+CORPUS[A] groceries: 36/36
+CORPUS[A] health: 13/13
+CORPUS[A] household: 9/9
+CORPUS[A] housing: 3/3
+CORPUS[A] insurance: 6/6
+CORPUS[A] other: 32/32
+CORPUS[A] phone_internet: 6/6
+CORPUS[A] shopping: 23/23
+CORPUS[A] subscriptions: 16/16
+CORPUS[A] transport: 30/30
+CORPUS[A] travel: 13/13
+CORPUS[A] utilities: 10/10
+◇ Test case passing 1 argument name → "window edges" to "every scenario matches the real planCalc and pause moment" started.
+◇ Test case passing 1 argument name → "over" to "every scenario matches the real planCalc and pause moment" started.
+◇ Test case passing 1 argument name → "last day" to "every scenario matches the real planCalc and pause moment" started.
+◇ Test case passing 1 argument name → "charts include fixed" to "every scenario matches the real planCalc and pause moment" started.
+◇ Test case passing 1 argument name → "cycle day 15, small budget" to "every scenario matches the real planCalc and pause moment" started.
+◇ Test case passing 1 argument id → "moreThanUsual/c4" to "Where it goes matches the web: slices, merge, usual, and the sentence" started.
+◇ Test case passing 1 argument id → "moreThanUsual/c3" to "Where it goes matches the web: slices, merge, usual, and the sentence" started.
+◇ Test case passing 1 argument id → "steady/c4" to "Where it goes matches the web: slices, merge, usual, and the sentence" started.
+◇ Test case passing 1 argument id → "thresholdEdge/c4" to "Where it goes matches the web: slices, merge, usual, and the sentence" started.
+◇ Test case passing 1 argument id → "lessThanUsual/c4" to "Where it goes matches the web: slices, merge, usual, and the sentence" started.
+◇ Test case passing 1 argument id → "noHistory/c4" to "Where it goes matches the web: slices, merge, usual, and the sentence" started.
+◇ Test case passing 1 argument id → "smallMerge/c4" to "Where it goes matches the web: slices, merge, usual, and the sentence" started.
+◇ Test case passing 1 argument id → "singleSmall/c4" to "Where it goes matches the web: slices, merge, usual, and the sentence" started.
+◇ Test case passing 1 argument id → "blended/c4" to "Where it goes matches the web: slices, merge, usual, and the sentence" started.
+◇ Test case passing 1 argument id → "shortCycleClamp/c4" to "Where it goes matches the web: slices, merge, usual, and the sentence" started.
+◇ Test case passing 1 argument id → "customAndExcluded/c4" to "Where it goes matches the web: slices, merge, usual, and the sentence" started.
+CORPUS[D] right 183/232 (78.9%) | in other 48 | misfiled 1 | false positives 0
+CORPUS[D] web-only right 50/232 (21.6%)
+CORPUS[D] bills: 7/9
+CORPUS[D] cash: 7/8
+CORPUS[D] eating_out: 19/23
+CORPUS[D] fitness: 5/10
+CORPUS[D] gambling: 6/6
+CORPUS[D] gaming: 4/6
+CORPUS[D] gifting: 5/6
+CORPUS[D] groceries: 10/20
+CORPUS[D] health: 18/20
+CORPUS[D] household: 6/6
+CORPUS[D] housing: 2/2
+CORPUS[D] insurance: 5/5
+CORPUS[D] other: 27/27
+CORPUS[D] phone_internet: 1/1
+CORPUS[D] shopping: 17/21
+CORPUS[D] subscriptions: 11/14
+CORPUS[D] transport: 16/23
+CORPUS[D] travel: 12/19
+CORPUS[D] utilities: 5/6
+CORPUS[D] MISS creditor | Alpenverein Sektion Edelweiss | got travel | want fitness
+CORPUS[D] MISS creditor | Greißlerei Oberleitner e.U. | got other | want groceries
+CORPUS[D] MISS creditor | Albert Hypermarket Praha s.r.o. | got other | want groceries
+CORPUS[D] MISS creditor | Eurospin Italia S.p.A. | got other | want groceries
+CORPUS[D] MISS creditor | Konzum plus d.o.o. | got other | want groceries
+CORPUS[D] MISS creditor | Tesco Stores Magyarország Zrt. | got other | want groceries
+CORPUS[D] MISS remittance | Kartenzahlung 06.10.2026 EUROSPIN 0331 RIMINI | got other | want groceries
+CORPUS[D] MISS remittance | girocard 13.10. HIT FRISCHEMARKT 7710 SIEGEN | got other | want groceries
+CORPUS[D] MISS remittance | Apple Pay KONZUM 0442 SPLIT | got other | want groceries
+CORPUS[D] MISS remittance | VISA 23.10. TESCO EXPRESS 5521 BUDAPEST | got other | want groceries
+CORPUS[D] MISS remittance | Bezahlung Karte MC/000006631 GREISSLEREI OBERLEITNER 6330 KUFSTEIN | got other | want groceries
+CORPUS[D] MISS creditor | Hofbräuhaus München Betriebs GmbH | got other | want eating_out
+CORPUS[D] MISS remittance | girocard 21.10. HOFBRAEUHAUS 0045 MUENCHEN | got other | want eating_out
+CORPUS[D] MISS remittance | Apple Pay RESCH&FRISCH 7701 WIEN | got other | want eating_out
+CORPUS[D] MISS remittance | Maestro 04.10. 13:15 KONOBA MATEJUSKA 2210 SPLIT | got other | want eating_out
+CORPUS[D] MISS creditor | SoundCloud Global Limited & Co. KG | got other | want subscriptions
+CORPUS[D] MISS csv | Medium Monthly Membership | got other | want subscriptions
+CORPUS[D] MISS csv | Vorarlberger Nachrichten E-Paper | got other | want subscriptions
+CORPUS[D] MISS creditor | Fussl Modestraße Ges.m.b.H. | got other | want shopping
+CORPUS[D] MISS remittance | Bezahlung Karte MC/000002281 TYROLIA INNSBRUCK | got other | want shopping
+CORPUS[D] MISS remittance | Google Pay KASTNER & OEHLER 8010 GRAZ | got other | want shopping
+CORPUS[D] MISS csv | Eisenwarenhandlung Klotz Gartenbedarf | got other | want shopping
+CORPUS[D] MISS creditor | České dráhy a.s. | got other | want travel
+CORPUS[D] MISS creditor | MÁV-START Zrt. | got other | want travel
+CORPUS[D] MISS creditor | Apartmani Marija Rovinj | got other | want travel
+CORPUS[D] MISS creditor | Camping Ossiacher See Betriebs GmbH | got other | want travel
+CORPUS[D] MISS remittance | Bezahlung Karte MC/000009981 CESKE DRAHY PRAHA | got other | want travel
+CORPUS[D] MISS remittance | VISA 28.09. APARTMANI MARIJA 52210 ROVINJ | got other | want travel
+CORPUS[D] MISS csv | MÁV Jegy Budapest Bécs | got other | want travel
+CORPUS[D] MISS creditor | Basefit.de GmbH | got other | want fitness
+CORPUS[D] MISS creditor | Pilates Studio Balance e.U. | got other | want fitness
+CORPUS[D] MISS creditor | Skiclub Arlberg | got other | want fitness
+CORPUS[D] MISS csv | SV Ried Fußballverein Mitgliedsbeitrag | got other | want fitness
+CORPUS[D] MISS creditor | King.com Ltd | got other | want gaming
+CORPUS[D] MISS creditor | Gameforge AG | got other | want gaming
+CORPUS[D] MISS creditor | Nanu-Nana Handels GmbH | got other | want gifting
+CORPUS[D] MISS creditor | Energie Graz GmbH & Co KG | got other | want utilities
+CORPUS[D] MISS creditor | Netz Niederösterreich GmbH | got other | want bills
+CORPUS[D] MISS creditor | Neue Heimat Tirol Gemeinnützige Wohnungs-GmbH | got other | want bills
+CORPUS[D] MISS remittance | VISA 07.10. FARMACIA CENTRALE 3308 RIMINI | got other | want health
+CORPUS[D] MISS csv | Röntgeninstitut Dornbirn | got other | want health
+CORPUS[D] MISS creditor | Dopravní podnik hl. m. Prahy a.s. | got other | want transport
+CORPUS[D] MISS creditor | Smatrics GmbH & Co KG | got other | want transport
+CORPUS[D] MISS creditor | Telepass S.p.A. | got other | want transport
+CORPUS[D] MISS creditor | Großglockner Hochalpenstraße AG | got other | want transport
+CORPUS[D] MISS creditor | Autoglas Carglass GmbH | got other | want transport
+CORPUS[D] MISS remittance | POS 1121 K1 03.10. 19:42 SMATRICS LADEVORGANG 1230 WIEN | got other | want transport
+CORPUS[D] MISS remittance | VISA 22.09. TELEPASS PEDAGGIO ROVERETO | got other | want transport
+CORPUS[D] MISS csv | GA Abhebung 4417 | got other | want cash
+CORPUS[C] right 223/242 (92.1%) | in other 17 | misfiled 1 | false positives 1
+CORPUS[C] web-only right 58/242 (24.0%)
+CORPUS[C] bills: 2/3
+CORPUS[C] cash: 4/5
+CORPUS[C] eating_out: 27/27
+CORPUS[C] fitness: 9/10
+CORPUS[C] gambling: 6/6
+CORPUS[C] gaming: 5/6
+CORPUS[C] gifting: 5/6
+CORPUS[C] groceries: 15/19
+CORPUS[C] health: 25/25
+CORPUS[C] household: 5/6
+CORPUS[C] housing: 3/3
+CORPUS[C] insurance: 7/7
+CORPUS[C] other: 29/30
+CORPUS[C] phone_internet: 5/5
+CORPUS[C] shopping: 20/23
+CORPUS[C] subscriptions: 12/15
+CORPUS[C] transport: 22/23
+CORPUS[C] travel: 16/16
+CORPUS[C] utilities: 6/7
+CORPUS[C] MISS csv | Hannelore Brandl Blumen Dank | got gifting | want other
+CORPUS[C] MISS csv | Twitch Interactive | got subscriptions | want gaming
+CORPUS[C] MISS creditor | Biohof Adamah GmbH | got other | want groceries
+CORPUS[C] MISS creditor | Käsehandel Maria Trost e.U. | got other | want groceries
+CORPUS[C] MISS remittance | POS 3301 K2 13.10. 09:12 MEINL AM GRABEN WIEN 1010 | got other | want groceries
+CORPUS[C] MISS remittance | VISA 21.10. ESSELUNGA 0987 MILANO | got other | want groceries
+CORPUS[C] MISS creditor | Zoom Video Communications Inc | got other | want subscriptions
+CORPUS[C] MISS creditor | Falter Zeitschriften GmbH | got other | want subscriptions
+CORPUS[C] MISS csv | Calm | got other | want subscriptions
+CORPUS[C] MISS creditor | Eisenwaren Moser & Söhne KG | got other | want shopping
+CORPUS[C] MISS remittance | VISA 08.10. DEPOT GRIES DECO 5521 KOELN | got other | want shopping
+CORPUS[C] MISS csv | Möbel Tischlerei Eder Einrichtung | got other | want shopping
+CORPUS[C] MISS creditor | Mrs.Sporty GmbH | got other | want fitness
+CORPUS[C] MISS remittance | Kartenzahlung 14.02.2026 BLUME 2000 1070 WIEN | got other | want gifting
+CORPUS[C] MISS creditor | Energie Burgenland Vertrieb GmbH | got other | want utilities
+CORPUS[C] MISS creditor | Gesiba Gemeinnützige Siedlungs- und Bau AG | got other | want bills
+CORPUS[C] MISS remittance | Apple Pay WASCHPARK CLEANCAR 1220 WIEN | got other | want transport
+CORPUS[C] MISS remittance | Apple Pay IHR PLATZ 0233 OSNABRUECK | got other | want household
+CORPUS[C] MISS remittance | Barauszahlung Kassa Filiale Graz | got other | want cash
+LOCALMAP right before 10/79, after 64/79; in Other before 69, after 0
+LOCALMAP miss: WIEN ENERGIE GMBH → utilities, want bills
+LOCALMAP miss: Wiener Netze GmbH → utilities, want bills
+LOCALMAP miss: EVN ENERGIEVERTRIEB → utilities, want bills
+LOCALMAP miss: A1 Telekom Austria AG → phone_internet, want bills
+LOCALMAP miss: Magenta Telekom → phone_internet, want bills
+LOCALMAP miss: Hutchison Drei Austria GmbH → phone_internet, want bills
+LOCALMAP miss: SPUSU MOBILFUNK → phone_internet, want bills
+LOCALMAP miss: GIS Gebuehren Info Service → utilities, want bills
+LOCALMAP miss: UNIQA Oesterreich Versicherungen → insurance, want bills
+LOCALMAP miss: Wiener Staedtische Versicherung → insurance, want bills
+LOCALMAP miss: Generali Versicherung AG → insurance, want bills
+LOCALMAP miss: ALLIANZ ELEMENTAR → insurance, want bills
+LOCALMAP miss: Miete Oktober Top 12 → housing, want bills
+LOCALMAP miss: Hausverwaltung Mueller → housing, want bills
+LOCALMAP miss: Sozialversicherung der Selbstaendigen → insurance, want bills
+✔ Test "a past cycle never leads with a per-day figure" passed after 1.202 seconds.
+PERF classify x5000: 1184 ms (800 other)
+✔ Test "a malformed date is rejected rather than parsed into a plausible one" passed after 1.274 seconds.
+✔ Test "MCC_MAP has not drifted from web/app.html" passed after 1.278 seconds.
+✔ Test "an equal-length tie between two merchant rules keeps insertion order, not dictionary order" passed after 1.316 seconds.
+✔ Test "a merchant rule beats the built-in keyword map even when the keyword map would also match" passed after 1.329 seconds.
+◇ Test case passing 1 argument name → "only the calendar rules, quiet hours on by default" to "every scenario schedules what the real rescheduleNotifications does" started.
+◇ Test case passing 1 argument name → "master off schedules nothing" to "every scenario schedules what the real rescheduleNotifications does" started.
+◇ Test case passing 1 argument name → "demo schedules nothing" to "every scenario schedules what the real rescheduleNotifications does" started.
+◇ Test case passing 1 argument name → "every rule switched off but weekly" to "every scenario schedules what the real rescheduleNotifications does" started.
+◇ Test case passing 1 argument name → "quiet hours off" to "every scenario schedules what the real rescheduleNotifications does" started.
+◇ Test case passing 1 argument name → "quiet 07–10 holds the 09:00 nudges to 10:00" to "every scenario schedules what the real rescheduleNotifications does" started.
+◇ Test case passing 1 argument name → "quiet start equals end is no window" to "every scenario schedules what the real rescheduleNotifications does" started.
+◇ Test case passing 1 argument name → "cycle day 15, on the 3rd (still last month's cycle)" to "every scenario schedules what the real rescheduleNotifications does" started.
+◇ Test case passing 1 argument name → "cycle day 31 rolls over short months" to "every scenario schedules what the real rescheduleNotifications does" started.
+◇ Test case passing 1 argument name → "across the DST change (25 Oct 2026)" to "every scenario schedules what the real rescheduleNotifications does" started.
+◇ Test case passing 1 argument name → "weekly across the spring DST change (28 Mar 2027)" to "every scenario schedules what the real rescheduleNotifications does" started.
+◇ Test case passing 1 argument name → "edge: projected over budget" to "every scenario schedules what the real rescheduleNotifications does" started.
+◇ Test case passing 1 argument name → "edge: already over" to "every scenario schedules what the real rescheduleNotifications does" started.
+◇ Test case passing 1 argument name → "edge: last day is no nudge" to "every scenario schedules what the real rescheduleNotifications does" started.
+◇ Test case passing 1 argument name → "edge: on pace is no nudge" to "every scenario schedules what the real rescheduleNotifications does" started.
+◇ Test case passing 1 argument name → "edge: past cycle is no nudge" to "every scenario schedules what the real rescheduleNotifications does" started.
+◇ Test case passing 1 argument name → "edge: tomorrow 18:00 falls in quiet 17–20" to "every scenario schedules what the real rescheduleNotifications does" started.
+◇ Test case passing 1 argument name → "no plan falls back to a quarter of the budget? (planCalc throws → 0)" to "every scenario schedules what the real rescheduleNotifications does" started.
+◇ Test case passing 1 argument name → "negative per-week is floored at 0" to "every scenario schedules what the real rescheduleNotifications does" started.
+◇ Test case passing 1 argument name → "setup nudge 48h after deferring, nothing landed" to "every scenario schedules what the real rescheduleNotifications does" started.
+◇ Test case passing 1 argument name → "setup nudge due in 30s is under the 60s floor" to "every scenario schedules what the real rescheduleNotifications does" started.
+◇ Test case passing 1 argument name → "setup nudge due in 90s clears the floor" to "every scenario schedules what the real rescheduleNotifications does" started.
+◇ Test case passing 1 argument name → "setup nudge window passed" to "every scenario schedules what the real rescheduleNotifications does" started.
+◇ Test case passing 1 argument name → "setup nudge gone once a rail landed" to "every scenario schedules what the real rescheduleNotifications does" started.
+◇ Test case passing 1 argument name → "consent: soonest of two banks, T-14 and T-3" to "every scenario schedules what the real rescheduleNotifications does" started.
+◇ Test case passing 1 argument name → "consent: inside 14 days, only T-3 left" to "every scenario schedules what the real rescheduleNotifications does" started.
+◇ Test case passing 1 argument name → "consent: expired is no nudge" to "every scenario schedules what the real rescheduleNotifications does" started.
+◇ Test case passing 1 argument name → "consent: no bank name" to "every scenario schedules what the real rescheduleNotifications does" started.
+DEMO rows: ["VWCE EUR guessed=false", "AAPL USD guessed=false"]
+DEMO hero: value 2398.3 cost 2090.4 P/L 307.9000000000001 (14.72923842326828%) mixed true excluded 0
+◇ Test case passing 1 argument name → "upcoming: 2 days before, imminent, past, beyond 21 days, income ignored" to "every scenario schedules what the real rescheduleNotifications does" started.
+◇ Test case passing 1 argument name → "the 32 cap keeps the soonest" to "every scenario schedules what the real rescheduleNotifications does" started.
+DEMO refreshed: chart now 2418.5800000000004 hero value 2418.5800000000004 P/L 328.1800000000003
+◇ Test case passing 1 argument name → "empty" to "every scenario matches the real JS: keys, live colours, the next colour, the repair" started.
+◇ Test case passing 1 argument name → "twoLive" to "every scenario matches the real JS: keys, live colours, the next colour, the repair" started.
+◇ Test case passing 1 argument name → "collision" to "every scenario matches the real JS: keys, live colours, the next colour, the repair" started.
+◇ Test case passing 1 argument name → "customsShare" to "every scenario matches the real JS: keys, live colours, the next colour, the repair" started.
+◇ Test case passing 1 argument name → "suffixes" to "every scenario matches the real JS: keys, live colours, the next colour, the repair" started.
+◇ Test case passing 1 argument name → "allTaken" to "every scenario matches the real JS: keys, live colours, the next colour, the repair" started.
+◇ Test case passing 1 argument raw → "Sparkasse Wien" to lookAlikesStayThemselves(raw:) started.
+◇ Test case passing 1 argument raw → "Billabong Store" to lookAlikesStayThemselves(raw:) started.
+◇ Test case passing 1 argument raw → "Risotto Bar" to lookAlikesStayThemselves(raw:) started.
+◇ Test case passing 1 argument raw → "Wiener Stadtwerke" to lookAlikesStayThemselves(raw:) started.
+◇ Test case passing 2 arguments raw → "AMAZON EU SARL", brand → "Amazon" to spellingsFoldIntoTheBrand(raw:brand:) started.
+◇ Test case passing 1 argument raw → "Ikeda Sushi" to lookAlikesStayThemselves(raw:) started.
+◇ Test case passing 2 arguments raw → "Amazon.de Marketplace", brand → "Amazon" to spellingsFoldIntoTheBrand(raw:brand:) started.
+◇ Test case passing 2 arguments raw → "AMZN Mktp DE*2K4", brand → "Amazon" to spellingsFoldIntoTheBrand(raw:brand:) started.
+◇ Test case passing 2 arguments raw → "PAYPAL *AMAZON", brand → "Amazon" to spellingsFoldIntoTheBrand(raw:brand:) started.
+◇ Test case passing 2 arguments raw → "IKEA Wien Nord", brand → "IKEA" to spellingsFoldIntoTheBrand(raw:brand:) started.
+◇ Test case passing 2 arguments raw → "IKEA FOOD 1234", brand → "IKEA" to spellingsFoldIntoTheBrand(raw:brand:) started.
+◇ Test case passing 2 arguments raw → "McDonald's 1120", brand → "McDonald's" to spellingsFoldIntoTheBrand(raw:brand:) started.
+◇ Test case passing 2 arguments raw → "MC DONALDS WIEN", brand → "McDonald's" to spellingsFoldIntoTheBrand(raw:brand:) started.
+◇ Test case passing 2 arguments raw → "MCDONALDS", brand → "McDonald's" to spellingsFoldIntoTheBrand(raw:brand:) started.
+◇ Test case passing 2 arguments raw → "WIENMOBIL", brand → "Wien Mobil" to spellingsFoldIntoTheBrand(raw:brand:) started.
+◇ Test case passing 2 arguments raw → "Wien Mobil App", brand → "Wien Mobil" to spellingsFoldIntoTheBrand(raw:brand:) started.
+◇ Test case passing 2 arguments raw → "WIENER LINIEN GMBH", brand → "Wien Mobil" to spellingsFoldIntoTheBrand(raw:brand:) started.
+◇ Test case passing 2 arguments raw → "BILLA DANKT 1234 WIEN", brand → "BILLA" to spellingsFoldIntoTheBrand(raw:brand:) started.
+◇ Test case passing 2 arguments raw → "BILLA PLUS 5678", brand → "BILLA" to spellingsFoldIntoTheBrand(raw:brand:) started.
+◇ Test case passing 2 arguments raw → "SPAR 1234", brand → "SPAR" to spellingsFoldIntoTheBrand(raw:brand:) started.
+◇ Test case passing 2 arguments raw → "INTERSPAR WIEN", brand → "SPAR" to spellingsFoldIntoTheBrand(raw:brand:) started.
+✔ Test "a day is its own serial round trip, across month and leap boundaries" passed after 1.391 seconds.
+◇ Test case passing 2 arguments raw → "OBB TICKET", brand → "ÖBB" to spellingsFoldIntoTheBrand(raw:brand:) started.
+◇ Test case passing 2 arguments raw → "ÖBB Personenverkehr", brand → "ÖBB" to spellingsFoldIntoTheBrand(raw:brand:) started.
+◇ Test case passing 1 argument name → "empty" to "chips and the sector strip match the real JS" started.
+◇ Test case passing 1 argument name → "one" to "chips and the sector strip match the real JS" started.
+◇ Test case passing 1 argument name → "unfetched" to "chips and the sector strip match the real JS" started.
+◇ Test case passing 1 argument name → "mixed" to "chips and the sector strip match the real JS" started.
+◇ Test case passing 1 argument name → "nine sectors" to "chips and the sector strip match the real JS" started.
+✔ Test "ptSave and openTargetEditor match the real JS" with 17 test cases passed after 1.394 seconds.
+✔ Test "ptFarPct and the distance line match the real JS" passed after 1.394 seconds.
+✔ Test "every scenario matches the shipping JS" passed after 1.394 seconds.
+✔ Test "marking fired, acking and removing write only the rows asked for" passed after 1.394 seconds.
+✔ Test "the crossing card, the stale card and the sheet's target rows match the real JS" with 10 test cases passed after 1.394 seconds.
+✔ Test "sweepPass: the order of operations matches the real JS" with 7 test cases passed after 1.394 seconds.
+✔ Test "every scenario matches the shipping JS" passed after 1.394 seconds.
+✔ Test "the ladder's rung state matches the real JS" passed after 1.394 seconds.
+✔ Test "notifyCrossings: one notification, its title and body match the real JS" passed after 1.393 seconds.
+✔ Test "parsePrice: parseFloat, plus one comma as the decimal point" passed after 1.394 seconds.
+✔ Test "the reply is cleaned (no action block, no em dash) and kept in the encrypted store, other tables untouched" passed after 1.394 seconds.
+✔ Test "adding and removing by hand" passed after 1.394 seconds.
+✔ Test "a cached read stands for the same day, the same cycle, and spend within a euro" passed after 1.394 seconds.
+✔ Test "ptMarker matches the real JS" with 12 test cases passed after 1.394 seconds.
+✔ Test "every scenario matches the real Smart Shop" with 8 test cases passed after 1.394 seconds.
+✔ Test "the per-device facts: checked per symbol, rung clamped, stale list capped at 50" passed after 1.395 seconds.
+✔ Test "an own name shows instead of the bank's, survives a re-sync, and clearing it brings the bank's back" passed after 1.396 seconds.
+✔ Test "kind rides along only when asked for: a chat body is unchanged" passed after 1.397 seconds.
+✔ Test "ptRenew, the cleanup toast and the roll-up's state lines match the real JS" passed after 1.397 seconds.
+✔ Test theCycleJoinedInStartsThatDay() passed after 1.397 seconds.
+✔ Test otherCyclesAreWhole() passed after 1.397 seconds.
+✔ Test theJoinDayIsNotAnEarlySalary() passed after 1.397 seconds.
+✔ Test theBudgetIsCutButNotTheExtra() passed after 1.397 seconds.
+✔ Test "the old single number reads as one item; a list replaces it and keeps the total in savings_extra" passed after 1.397 seconds.
+✔ Test "a currency with no rate is left out and counted, not added as if it were the base" passed after 1.397 seconds.
+✔ Test onboardingRecordsTheDayAndFirstLookShowsTheCutBudget() passed after 1.397 seconds.
+✔ Test aPaymentWithNoRateIsLeftOutAndSaid() passed after 1.397 seconds.
+✔ Test "a cash receipt with no bank row is counted once and nothing is proposed" passed after 1.397 seconds.
+✔ Test "a slice drills into exactly its own transactions, the merged tail into all of its members" passed after 1.397 seconds.
+✔ Test "the same receipt scanned twice is caught by the existing duplicate check" passed after 1.397 seconds.
+✔ Test noIncomeWarningInTheCycleJoinedIn() passed after 1.397 seconds.
+✔ Test "statement imports are matched like bank rows; DE counts Good Friday, weekend-only elsewhere" passed after 1.397 seconds.
+✔ Test "F7a: receipt + bank sync + statement import of one payment is counted once" passed after 1.397 seconds.
+✔ Test "F4a/F4b: an OCR date slip with the cent and the shop right is asked, never linked" passed after 1.397 seconds.
+✔ Test "the flag round-trips pending/done with the phone choice, and clears" passed after 1.397 seconds.
+✔ Test "a receipt older than ten days with no link is no longer considered" passed after 1.397 seconds.
+✔ Test "the balance's own currency is kept and wins over the account's; totals convert, never add raw" passed after 1.397 seconds.
+✔ Test "total, paid down and count per direction; a negative balance counts as cleared" passed after 1.397 seconds.
+✔ Test "48.10 at BILLA and 48.10 at SPAR the same day: each to its own merchant" passed after 1.397 seconds.
+✔ Test "every scenario matches the real JS: bars, period detail, income vs spending, compare" with 8 test cases passed after 1.397 seconds.
+✔ Test "answers are per path, versioned, and cleared" passed after 1.397 seconds.
+✔ Test "native fix: a cycle with nothing imported is unknown, not a loss; one with spending and no income was short" passed after 1.397 seconds.
+✔ Test "link suggestions: unlinked money-in names, distinct, in store order" passed after 1.397 seconds.
+✔ Test deletingACategoryMovesItsReceiptLinesToo() passed after 1.397 seconds.
+✔ Test reconnectKeepsACardAccountsRowToo() passed after 1.397 seconds.
+✔ Test "AT 2026: Monday 26 Oct is a holiday, so a Friday receipt books Tuesday and still links" passed after 1.397 seconds.
+✔ Test pantryActionWithAHugeDayCountDoesNotTrap() passed after 1.397 seconds.
+✔ Test "another currency: within 3% after conversion it is asked, never automatic; further off it is nothing" passed after 1.397 seconds.
+✔ Test refundsThatCancelDoNotTrapOrPrintGarbage() passed after 1.397 seconds.
+✔ Test aNeverSyncedBankBesideASyncedOneIsStale() passed after 1.397 seconds.
+✔ Test shortFirstCycleWithFixedCostsIsNotOverOnDayOne() passed after 1.397 seconds.
+✔ Test "F17: a receipt scanned late keeps its ten days from the scan" passed after 1.397 seconds.
+✔ Test "toFixed rounds ties up like JS, not half-even like printf" passed after 1.397 seconds.
+✔ Test "live, stale, unacked and expired match the real JS" passed after 1.398 seconds.
+✔ Test "every scenario groups and orders merchants as the web does" with 4 test cases passed after 1.397 seconds.
+✔ Test "a word shared by three distinct merchants in the store is generic: asked, not linked" passed after 1.397 seconds.
+✔ Test "amounts must match to the cent, same currency" passed after 1.397 seconds.
+✔ Test reconnectIsOfferedOnlyInTheLastWeek() passed after 1.397 seconds.
+✔ Test "every scenario matches the web line for line, minus declared omissions" with 9 test cases passed after 1.397 seconds.
+✔ Test "no earlier data: nothing carried, the hero is this cycle alone" passed after 1.397 seconds.
+✔ Test "a refund of the shop a week later is never linked to the receipt" passed after 1.397 seconds.
+✔ Test spendingExactlyTheBudgetIsNotOver() passed after 1.397 seconds.
+✔ Test reconnectKeepsTheRenewedAccountsRow() passed after 1.397 seconds.
+✔ Test "a long name is cut on a character, never through an emoji" passed after 1.397 seconds.
+✔ Test "launch asks for rates only when a row is in another currency" passed after 1.397 seconds.
+✔ Test "earlier cycles' in − out add up; this cycle's left over stays its own; the hero shows both together" passed after 1.397 seconds.
+✔ Test "Math.round's ties go toward +∞" passed after 1.397 seconds.
+✔ Test "F7b: bank and import booked the same day with a receipt: once, and never 3x" passed after 1.397 seconds.
+✔ Test "the AI sees the ledger: plan apart from what happened, and in/bills/everyday/left over per cycle" passed after 1.397 seconds.
+✔ Test "two 4.20 coffees, one receipt: the closest-date row links, the other stays counted" passed after 1.397 seconds.
+✔ Test "the static table is the web's, and a short answer is not trusted" passed after 1.397 seconds.
+✔ Test "the statement preview calls a bank-synced payment 'already in'" passed after 1.397 seconds.
+✔ Test "rates are fetched once, a failure is retried, and only the rates URL is asked" passed after 1.397 seconds.
+✔ Test "every scenario converts exactly the rows the web does" with 11 test cases passed after 1.397 seconds.
+✔ Test theFileSaysWhereItCameFrom() passed after 1.397 seconds.
+✔ Test "Sat 12 Oct receipt, bank books Mon 14 Oct under the bank's wording: linked, bank row kept but not counted" passed after 1.397 seconds.
+✔ Test "running twice changes nothing" passed after 1.397 seconds.
+✔ Test "transaction_date 12 Oct, booked 16 Oct: linked on the transaction date" passed after 1.397 seconds.
+✔ Test "bank row first, receipt scanned two days later: linked on save" passed after 1.397 seconds.
+✔ Test "F10-F13b: different shops that share only a business-type word or a town are counted twice, asked, never merged" passed after 1.397 seconds.
+✔ Test ledgerMatchesTheReference(_:) with 41 test cases passed after 1.397 seconds.
+✔ Test "ptHorizonOf, ptClause, ptHorizonLabel and ptWhen match the real JS" passed after 1.398 seconds.
+✔ Test "a bank sync converts a foreign row before it is saved, and only when given rates" passed after 1.397 seconds.
+✔ Test "evaluateTargets matches the real JS" passed after 1.399 seconds.
+✔ Test "in the demo the cloud client answers canned, signed out, and never signs in, out or sends" passed after 1.398 seconds.
+✔ Test "native fix: an afternoon open has no row dated tomorrow (the web's 15:00 run does)" passed after 1.398 seconds.
+✔ Test "every canned edge-function answer is the web's" with 10 test cases passed after 1.398 seconds.
+✔ Test "in the demo the store is memory: reads and saves land there, the real file is never written or cleared" passed after 1.398 seconds.
+✔ Test "preferences changed in the demo are put back on leaving, and at the next launch after a closed-mid-demo app" passed after 1.398 seconds.
+✔ Test "the demo decodes whole, onto a budget ~20 days in, with the repayments absorbed by the debt" passed after 1.398 seconds.
+✔ Test "D-security-15: the phone shares exactly the keys merchant-dict accepts" passed after 1.398 seconds.
+✔ Test "the series ends exactly on the last price and is the same every time" passed after 1.398 seconds.
+✔ Test "Count again on a settled bank row unlinks it first; a link whose receipt is gone is released" passed after 1.399 seconds.
+✔ Test "no profile, no context — nothing is sent" passed after 1.398 seconds.
+✔ Test "a loan whose money never came through (car loan, opening balance): repayments stay money out" passed after 1.398 seconds.
+✔ Test "Yes re-checks the pair: a row that was excluded, linked elsewhere or changed amount is a no-op" passed after 1.398 seconds.
+✔ Test "signed out, the crowd cache and the phone still sort; the phone's answers are validated like the cloud's" passed after 1.399 seconds.
+✔ Test "bank sync stores the transaction/booking dates beside the display date" passed after 1.398 seconds.
+✔ Test "debt-linked rows are left alone by every other control" passed after 1.398 seconds.
+✔ Test "two import copies for one bank row: asked, then one answer settles it" passed after 1.398 seconds.
+✔ Test "an empty cycle between two with data adds nothing and does not stop the count" passed after 1.399 seconds.
+✔ Test "the crowd: cached answers place unknown merchants without a rule; stale and short keys are asked again" passed after 1.398 seconds.
+✔ Test "they owe me: my money out is lending more, their money in pays it back — down to zero, never below" passed after 1.399 seconds.
+✔ Test "52.10 incl. tip against SUMUP *CAFE: likely, asked; Yes links, No is never asked again" passed after 1.399 seconds.
+✔ Test "Easter-based holidays: AT 2026/2027, DE 2026/2027" passed after 1.398 seconds.
+✔ Test "turning a module off never touches its data" passed after 1.398 seconds.
+✔ Test "the bridge's success redirect yields the code" passed after 1.398 seconds.
+✔ Test "contributions: only built-in categories, never a person, never the user's name, never when sharing is off" passed after 1.398 seconds.
+✔ Test "an error from the bank is a denial, carrying its description" passed after 1.398 seconds.
+✔ Test "a callback is acted on only while a fresh connect is pending" passed after 1.399 seconds.
+✔ Test "forget the session only when its last account goes" passed after 1.399 seconds.
+✔ Test "a bank row nine days later is not the receipt's payment" passed after 1.399 seconds.
+✔ Test "the phrases are card-bill words, not shops" passed after 1.399 seconds.
+✔ Test "the trust screen shows before the first bank only" passed after 1.399 seconds.
+✔ Test "linking takes back money first filed as 'paid back'; a linked sender is a debt at the next import" passed after 1.399 seconds.
+✔ Test "classifier(for:) prefers the profile's merchant rule over the keyword map" passed after 1.399 seconds.
+✔ Test "an error wins over a code — never finalize a refused consent" passed after 1.399 seconds.
+✔ Test "a CRDT row on an ordinary account is income, labelled with the merchant" passed after 1.399 seconds.
+✔ Test "bank and statement card bills stop counting; a manual row, a refund, a shop and a decided row are left alone" passed after 1.399 seconds.
+✔ Test "bank filter is case-insensitive and capped at 30" passed after 1.399 seconds.
+✔ Test "a DBIT row with no MCC falls back to the keyword map" passed after 1.399 seconds.
+✔ Test "place names and card boilerplate never make a merchant match" passed after 1.399 seconds.
+✔ Test "unlink, then sync again: the bank row counts, is not re-linked, and is not re-imported" passed after 1.399 seconds.
+✔ Test "external_id dedupe only counts existing source=='bank' transactions" passed after 1.399 seconds.
+✔ Test "wrong scheme, wrong host, or no code is invalid" passed after 1.399 seconds.
+✔ Test "the registry is the web's, in its order, with its English copy" passed after 1.399 seconds.
+✔ Test "a CRDT row on a CARD connection is an excluded transaction, not income" passed after 1.399 seconds.
+✔ Test "dup-key dedupe blocks a fetched row matching an existing manual transaction" passed after 1.399 seconds.
+✔ Test "Ask enables a module, says where it is, and Undo puts the list back" passed after 1.399 seconds.
+✔ Test "I owe them: their money in grows the debt, my money out repays it; neither is income or spending" passed after 1.399 seconds.
+✔ Test "D-founder-35: borrowed at the end of one month, paid back the next — neither month counts it" passed after 1.399 seconds.
+✔ Test "a DBIT row is classified by MCC first" passed after 1.399 seconds.
+✔ Test "a pending connect survives a relaunch (round-trips through JSON)" passed after 1.399 seconds.
+✔ Test "income dup-key dedupe matches on (date, amount, label)" passed after 1.399 seconds.
+✔ Test "dateFrom with no last_synced reaches back historyDays from now" passed after 1.399 seconds.
+✔ Test "an unmatched merchant with no MCC lands in other" passed after 1.399 seconds.
+✔ Test "a shortfall zeroes the set-aside and adds tabs, never removes them" passed after 1.399 seconds.
+✔ Test aDeletedBankPaymentIsNotSyncedAgain() passed after 1.399 seconds.
+✔ Test "the extra goals field survives the store and a re-save of the profile" passed after 1.399 seconds.
+✔ Test "goals keep canonical order; modules follow the answers until one is toggled" passed after 1.399 seconds.
+✔ Test aDebtRowCannotBeDeleted() passed after 1.399 seconds.
+✔ Test "a passphrase is at least 8 characters and typed the same twice" passed after 1.399 seconds.
+✔ Test "Portfolio is locked on Free, so investing gets no Portfolio there" passed after 1.399 seconds.
+✔ Test "toggling a locked module changes nothing" passed after 1.399 seconds.
+✔ Test "dateFrom subtracts the overlap window from last_synced, in UTC" passed after 1.399 seconds.
+✔ Test "the country table and its order are the web's" passed after 1.399 seconds.
+✔ Test justThisOneLeavesTheRestAndTheRule() passed after 1.399 seconds.
+✔ Test "stale when the NEWEST sync is 6h old or more; never-synced is stale" passed after 1.399 seconds.
+✔ Test movedJustThisOneLearnsNoRule() passed after 1.399 seconds.
+✔ Test "the setup card: deferred, no data, not dismissed this cycle" passed after 1.399 seconds.
+✔ Test "the concierge's context line, said text and fallback" passed after 1.399 seconds.
+✔ Test "a failure on the second connection keeps the first connection's rows, persisted" passed after 1.399 seconds.
+✔ Test "per-day and cycle budget, worked by hand" passed after 1.399 seconds.
+✔ Test stageWordsAtEveryBandEdge() passed after 1.399 seconds.
+✔ Test "the review CSV: the web's header lines, columns and quoting (+ a receipt column), newest first" passed after 1.399 seconds.
+✔ Test "Smart Shop is never in any preset" passed after 1.399 seconds.
+✔ Test "stale for under a month with nothing missed is the banner's job, not a welcome-back" passed after 1.399 seconds.
+✔ Test "finish writes the profile in the web's field names; an unlabelled amount stays, a blank row goes" passed after 1.399 seconds.
+✔ Test "the modules step: picks are written, none falls back to the preset; toggling" passed after 1.399 seconds.
+✔ Test "a sender with no money in changes nothing" passed after 1.399 seconds.
+✔ Test "parse: sender and a known kind; anything else is no action" passed after 1.399 seconds.
+✔ Test "the review context names what is on screen, marked as data" passed after 1.399 seconds.
+✔ Test "upgrade and limit gates read as plan facts, with no price" passed after 1.399 seconds.
+✔ Test remindersQuoteNoAmount() passed after 1.399 seconds.
+✔ Test recapWords() passed after 1.399 seconds.
+✔ Test "a gate, an error and junk are told apart" passed after 1.399 seconds.
+✔ Test "every scenario matches the real receipt → Smart Shop path" with 6 test cases passed after 1.399 seconds.
+✔ Test "apply files every payment from the sender, writes the rule, logs; Undo restores kinds and rule" passed after 1.399 seconds.
+✔ Test onePaceMessage() passed after 1.399 seconds.
+✔ Test "Portfolio is Plus: Ask does not switch on a tab Free would hide" passed after 1.399 seconds.
+✔ Test "every scenario matches the real JS: enabled, tier filter, tabs, toggle, Ask" with 19 test cases passed after 1.400 seconds.
+✔ Test "the body is the web's three fields and the text is the redacted one" passed after 1.399 seconds.
+✔ Test "an item already in the pantry is never added twice" passed after 1.399 seconds.
+✔ Suite AndroidDiffFixtureTests passed after 1.404 seconds.
+✔ Test "frequent charges: weekly, every 2 days, every 3 days" passed after 1.399 seconds.
+✔ Test "the hero's per-day floor follows the currency" passed after 1.399 seconds.
+✔ Test "money literals follow the currency; EUR is unchanged" passed after 1.399 seconds.
+✔ Test "two identical fetched rows without an id are two payments; a re-sync adds none" passed after 1.399 seconds.
+✔ Test aDeletedPaymentIsNotImportedAgainButItsTwinIs() passed after 1.400 seconds.
+✔ Test "the money tree counts cash only" passed after 1.399 seconds.
+✔ Test "the demo store is the web's, table for table, on every date" with 10 test cases passed after 1.399 seconds.
+✔ Test "no prior cycle: all zeros, so Shop keeps its 30% share and Insights its defaults" passed after 1.399 seconds.
+✔ Test "a pantry price cap and the money-tree target scale too" passed after 1.399 seconds.
+✔ Test "a price rise is judged on events, not on the hold" passed after 1.399 seconds.
+✔ Test "keyMatch: a prefix must end at a word edge" passed after 1.399 seconds.
+✔ Test "annual, quarterly, single, stale and skipped-month" passed after 1.399 seconds.
+✔ Test "Apple gets the SHA-256 hex of the raw nonce; each attempt gets a new one" passed after 1.399 seconds.
+✔ Test aRaiseIsNotShrinking() passed after 1.399 seconds.
+✔ Test "a gate denial stops the run before the next connection is even fetched" passed after 1.399 seconds.
+✔ Test "debt outflows count against the cycle unless budgeted" passed after 1.399 seconds.
+✔ Test "emoji: the first whole emoji (the web's two code points split a family)" passed after 1.399 seconds.
+✔ Test "money in first, not-counted on top; money out grouped: unsure, not counted, then by category" passed after 1.399 seconds.
+✔ Test "no weekly allowance, with or without history (Design pilot walk M6)" passed after 1.399 seconds.
+✔ Test "category averages divide by the prior cycles that have data" passed after 1.399 seconds.
+✔ Test "a planned bill that already posted is settled and not subtracted again" passed after 1.399 seconds.
+✔ Test "Verdict tint and category insight thresholds scale" passed after 1.399 seconds.
+✔ Test "a frequent non-subscription merchant (the bakery) is not detected" passed after 1.399 seconds.
+✔ Test "the Plan's badge and pause floor follow the currency" passed after 1.400 seconds.
+✔ Test "a counted debt repayment can be marked don't count; money in stays locked" passed after 1.399 seconds.
+✔ Test "header names normalise: case, quotes, BOM, umlauts, spaces, a trailing EUR" passed after 1.399 seconds.
+✔ Test "a link made to one row of a purchase (older store) is honoured: no second link" passed after 1.399 seconds.
+✔ Test "each single reason sets its modules and set-aside" passed after 1.400 seconds.
+✔ Test "moving a line (rows rewritten) keeps the link; the orphan clean-up does not release it" passed after 1.399 seconds.
+✔ Test "receipt first, bank books the whole total two days later: linked to the purchase, the shop counted once" passed after 1.399 seconds.
+✔ Test "a header that names only some roles: the values fill in the rest, never a balance column" passed after 1.399 seconds.
+✔ Test "deleting the purchase releases the bank row" passed after 1.399 seconds.
+✔ Test "N26: Amount (EUR) is the amount, the foreign amount and rate are not" passed after 1.399 seconds.
+✔ Test "Link to a bank payment by hand: a tip at the terminal stays counted as cash; Unlink takes it away again" passed after 1.399 seconds.
+✔ Test "bank row first, split receipt scanned later: linked on save" passed after 1.399 seconds.
+✔ Test "a 'likely' split purchase reaches the Overview card as one purchase at its total" passed after 1.399 seconds.
+✔ Test "YNAB: Outflow / Inflow, Payee, the specific Category over the group, $ symbols" passed after 1.399 seconds.
+✔ Test "amounts: parentheses, trailing and Unicode minus, plus, currency text, odd spaces, apostrophes" passed after 1.399 seconds.
+✔ Test "Unlink from the purchase (or any part of it): both count, never re-linked, not re-imported" passed after 1.399 seconds.
+✔ Test "confirmed keys never show again; 'looks right' files undecided money in as income and remembers kinds" passed after 1.399 seconds.
+✔ Test "a bank row the size of ONE category share is not the purchase" passed after 1.399 seconds.
+✔ Test "refresh writes balances by account; a failed account keeps its cache; the adjustment subtracts" passed after 1.399 seconds.
+✔ Test "MoneyMoney: Name over Verwendungszweck, Datum over Wertstellung, a foreign Währung kept on the row" passed after 1.399 seconds.
+✔ Test "by hand, the bank took LESS (part cash, a voucher): no extra row; the receipt counts it all" passed after 1.399 seconds.
+✔ Test "an Austrian export: a four-line preamble is skipped, Soll / Haben are money out / in" passed after 1.399 seconds.
+✔ Test "Revolut: Started Date (a datetime) wins, REVERTED is skipped and counted, a GBP row keeps its code" passed after 1.399 seconds.
+✔ Test "D-founder-26: a planned bill with the same name never hides a debt repayment" passed after 1.399 seconds.
+✔ Test "the leaf layout is the web's, to the last digit the trig allows" passed after 1.399 seconds.
+✔ Test "a category column is used when it names one of the user's categories (key, English, German, custom), else ignored" passed after 1.399 seconds.
+✔ Test "every scenario matches the real JS" with 12 test cases passed after 1.399 seconds.
+✔ Test "Windows-1252 umlauts and a UTF-8 BOM both read; the BOM never glues itself to the header" passed after 1.399 seconds.
+✔ Test "bulk money in: every ticked sender gets the kind and a rule, off the review; others untouched" passed after 1.399 seconds.
+✔ Test "two files: each its own header, one preview, the overlapping row is a repeat, a known row is already in the store" passed after 1.399 seconds.
+✔ Test "bulk pick: every ticked merchant gets the category and a rule, moved ones count again, off the review; undo puts all of it back" passed after 1.399 seconds.
+✔ Test "bulk moved: ticked merchants are excluded and off the review; turning it off counts them and brings them back" passed after 1.399 seconds.
+✔ Test "an S/H column says which way an unsigned amount goes" passed after 1.399 seconds.
+✔ Test "dates: a time of day after the date is ignored; still day-first" passed after 1.399 seconds.
+✔ Test "a foreign currency column is stored on the row and the converter finds it" passed after 1.399 seconds.
+✔ Test "the portable file opens in this app's own import, byte for byte, and nothing else does" passed after 1.400 seconds.
+✔ Test "Sparkasse CSV-CAMT: Buchungstag over Valutadatum, Beguenstigter/Zahlungspflichtiger over Buchungstext" passed after 1.399 seconds.
+✔ Test "a euro threshold in another currency, to two significant figures" passed after 1.399 seconds.
+✔ Test "a header cell with a number in a word is still a header; a dated preamble cell is not" passed after 1.399 seconds.
+✔ Test "monthly, and a pair of charges next to each billing day, price the real money" passed after 1.399 seconds.
+✔ Test "expanding a row lists exactly the payments it counted, newest first, amounts positive; totals add up" passed after 1.399 seconds.
+✔ Test "more states are skipped (canceled, rejected, reversed, refused); pending is imported" passed after 1.399 seconds.
+✔ Test "dates match the web, day-first, nil when unsure" passed after 1.398 seconds.
+✔ Test "no header row anywhere: the values decide, row 0 is the header, exactly as before" passed after 1.399 seconds.
+✔ Test "B9: the check says how many payments, how many came in, and which days" passed after 1.399 seconds.
+✔ Test "heldLabel matches the web for every boundary" passed after 1.398 seconds.
+✔ Test "credits.csv, umsatzliste.csv and sample.xlsx preview as they did at HEAD (captured before the change)" passed after 1.399 seconds.
+✔ Test "a phone number never eats the date of the row it was joined to (PDF text)" passed after 1.399 seconds.
+✔ Test "CSV: the file's own delimiter, quotes, decimal commas kept whole" passed after 1.399 seconds.
+✔ Test "the form: saveHolding's checks and a typed date confirmed" passed after 1.398 seconds.
+✔ Test "Excel's ="…" cells read as the text inside, even with a delimiter in it" passed after 1.399 seconds.
+✔ Test "market symbols: trimmed, upper-cased, unique, at most 25" passed after 1.398 seconds.
+✔ Test "Ask add_holdings: the web's clamps, refused on Free, undone exactly on Plus" passed after 1.398 seconds.
+✔ Test "every scenario matches the real JS" with 17 test cases passed after 1.398 seconds.
+✔ Test "refresh writes only positive quotes; delete takes unfired orphan targets with it" passed after 1.398 seconds.
+✔ Test "dup keys match the web" passed after 1.398 seconds.
+✔ Test "amounts match the web, except that '2.600' is 2,600" passed after 1.399 seconds.
+✔ Suite AndroidImportFixtureTests passed after 1.405 seconds.
+✔ Test "an amount header that names its currency is every row's; a currency column is then ignored" passed after 1.399 seconds.
+✔ Test southern() passed after 1.398 seconds.
+✔ Test "redaction matches the web on every fixture, whole and line by line" passed after 1.399 seconds.
+✔ Test festiveEverywhere() passed after 1.398 seconds.
+✔ Test "parse-statement: money in kept as income, a gate is a gate, nothing found is an error; batching caps at 4" passed after 1.398 seconds.
+✔ Test northern() passed after 1.398 seconds.
+✔ Test monsoon() passed after 1.398 seconds.
+✔ Test "(a) the salary lands Fri 30 Jan for a 1 Feb payday: the new cycle starts that day, January ends the day before" passed after 1.398 seconds.
+✔ Test deleteAndUndoPutsTheRowBackInPlace() passed after 1.399 seconds.
+✔ Test "amount and note come through; a comma is the decimal point" passed after 1.398 seconds.
+✔ Test "preview: duplicates start unticked, credits are income and ticked, unreadable rows are counted, commit writes both sides" passed after 1.398 seconds.
+✔ Test "(c) 6 days early, (d) 2 days late and (f) under half the income are all ignored" passed after 1.398 seconds.
+✔ Test "(h) a record at the nominal start plus a learned start 2 days earlier writes no second record" passed after 1.398 seconds.
+✔ Test "other schemes, hosts and the bank's return are not expense links" passed after 1.398 seconds.
+✔ Test "(e) payday_learn false is the nominal cycle; absent is on" passed after 1.398 seconds.
+✔ Test "a new line becomes a pantry item bought on the receipt day; the same name again logs a purchase; Undo restores" passed after 1.398 seconds.
+✔ Test "(g) two qualifying rows in one window: the larger wins, a tie goes to the earlier date" passed after 1.398 seconds.
+✔ Test "columns are guessed from the rows, in any order" passed after 1.399 seconds.
+✔ Test "an amount it cannot stand behind is dropped, never guessed" passed after 1.398 seconds.
+✔ Test "the note is one printable line of at most 80 characters" passed after 1.398 seconds.
+✔ Suite AndroidRecapFixtureTests passed after 1.405 seconds.
+✔ Test "(b) a salary ON the cycle day changes nothing" passed after 1.398 seconds.
+✔ Test "(j) the day before the salary lands the January cycle is still current, and per-day follows from it" passed after 1.398 seconds.
+✔ Test checkedWhen() passed after 1.398 seconds.
+✔ Test plainWithoutALocale() passed after 1.398 seconds.
+✔ Test "the last working day steps back over a weekend" passed after 1.398 seconds.
+✔ Test "each cycle's left over in the file equals Cycle.totals; every uncounted row says why" passed after 1.398 seconds.
+✔ Test "money back (a discount, a Pfand return) and an unknown line add nothing" passed after 1.398 seconds.
+✔ Test "a refund in the treat's category is never the guilt-free row, and a debt owed TO the user does not block a treat" passed after 1.398 seconds.
+✔ Test "(i) with no arrivals the new offset is the old one for 3,000 random inputs" passed after 1.398 seconds.
+✔ Test short() passed after 1.398 seconds.
+✔ Test groupingAndDecimalMarkByRegion() passed after 1.398 seconds.
+✔ Test "every scenario matches the real JS: absolution, insights, the gate, the sanitised treat, the cooldown" with 15 test cases passed after 1.398 seconds.
+✔ Test "three monthly 200 Bankomat rows are not a subscription" passed after 1.398 seconds.
+✔ Test "a cash row is spent and is not unplaced" passed after 1.398 seconds.
+✔ Test aLoanIsMoneyIn() passed after 1.398 seconds.
+✔ Test roundingIsStillTheWebs() passed after 1.398 seconds.
+✔ Test "a price is never outside its own 52-week range, and an expired record says how old it is" passed after 1.398 seconds.
+✔ Test "the hero falls back from series to quote to the typed price" passed after 1.398 seconds.
+✔ Test "a legacy custom category keyed cash is not summed twice" passed after 1.398 seconds.
+✔ Test "the read sends a position only for a symbol you hold, and never an amount" passed after 1.398 seconds.
+✔ Test movedMoneyIsShownOutsideInAndOut() passed after 1.398 seconds.
+✔ Test range() passed after 1.398 seconds.
+✔ Test "Plan settle: a label matches a merchant by prefix or whole word, not by a short stem" passed after 1.398 seconds.
+✔ Test "Discover items parse, de-dash and cap pros and cons; the note is the why" passed after 1.398 seconds.
+✔ Test "delete removes only that thread" passed after 1.398 seconds.
+✔ Test "saving the same id replaces it; chats list most recently active first" passed after 1.398 seconds.
+✔ Test "a save round-trips, with entry ids and error flags, and touches no other table" passed after 1.398 seconds.
+✔ Test theRepairUnhidesLoansAndRepaymentsOnly() passed after 1.398 seconds.
+✔ Test "a thousands-separated total is read whole, and the larger total line wins" passed after 1.398 seconds.
+✔ Test "fmtBig, sPct and clampDesc match the real JS" passed after 1.398 seconds.
+✔ Test "withdrawals classify as cash, by name and by MCC; look-alikes, fees and deposits do not" passed after 1.398 seconds.
+✔ Test "the cached cycle read is invalidated by a changed extra" passed after 1.398 seconds.
+✔ Test "trendShape matches the real JS" with 8 test cases passed after 1.398 seconds.
+✔ Test "the floor is the euro threshold scaled to the currency" passed after 1.398 seconds.
+✔ Test "a live chat is saved from its first question, keeping its id and created across saves" passed after 1.398 seconds.
+✔ Test "a row whose start moved two days still matches; seven does not" passed after 1.398 seconds.
+✔ Test "kept changes nothing" passed after 1.398 seconds.
+✔ Test "a second salary is offered, floored to whole units" passed after 1.398 seconds.
+✔ Test "statCells match the real JS" with 4 test cases passed after 1.398 seconds.
+✔ Test "writes: one row per cycle, replaced on change, removed by undo" passed after 1.398 seconds.
+✔ Test "matches the web's parseReceipt on every receipt, bar the pinned fixes" passed after 1.398 seconds.
+✔ Test "DBIT / CRDT sign codes and the ISO indicator column; a sign cell we do not know falls back to the amount's own sign" passed after 1.399 seconds.
+✔ Test "the web's caps: 30 threads (oldest saved go first) and 200 messages each" passed after 1.398 seconds.
+✔ Test "under a quarter of income: no offer" passed after 1.398 seconds.
+✔ Test "saving 0 (or an empty field) removes the row: back to the offer, never added/0" passed after 1.398 seconds.
+✔ Test "an added amount is clamped to the extra there is now" passed after 1.398 seconds.
+✔ Test "a foreign row imported before is a duplicate once converted: expense by its marker, income by amount within 3%" passed after 1.399 seconds.
+✔ Test "a transfer, a debt or an excluded row is not extra income" passed after 1.398 seconds.
+✔ Test "added: hero, per day, Plan, Recap and the AI context move; other cycles do not" passed after 1.398 seconds.
+✔ Test "a preamble line with header words and a date or amount is not the header; the row with the most header words wins" passed after 1.399 seconds.
+✔ Test "money back nets out of the day it lands on: the web would add a refund to spending" passed after 1.398 seconds.
+✔ Test "an old unmarked row on a bare ticker keeps its stored currency (as a guess), so EUR books keep their numbers" passed after 1.398 seconds.
+✔ Test "every scenario matches the real JS: daily totals, usual curve, rail, pace card" with 10 test cases passed after 1.398 seconds.
+✔ Test "a pence market record marks its history as pence; pounds() divides every close by 100" passed after 1.398 seconds.
+✔ Test "a cycle that money back made net negative: shares are of what is drawn, never of the −€24 total" passed after 1.398 seconds.
+✔ Suite AndroidClassifierFixtureTests passed after 1.405 seconds.
+✔ Test "native fix: with fixed costs blended into the charts, the verdict counts them on BOTH sides" passed after 1.398 seconds.
+✔ Test "a receipt with no price rows reads no lines" passed after 1.398 seconds.
+✔ Test "check-in prose: names the closed cycle, cached per cycle in the encrypted store, six kept" passed after 1.398 seconds.
+✔ Test "the reflection: one answer per cycle, a second tap corrects it, encrypted with everything else" passed after 1.398 seconds.
+✔ Test "the card list: saved junk is tolerated, new cards arrive visible at the end, moves stay in range" passed after 1.398 seconds.
+✔ Test "a receipt whose lines are all one category still keeps its lines: one row WITH a receipt_id" passed after 1.398 seconds.
+✔ Test "boot close: idempotent, three cycles late writes three rows and shows ONE recap, late data never rewrites a verdict" passed after 1.398 seconds.
+✔ Test "target text: USD keeps $, other shared symbols show their code, unique symbols stay" passed after 1.398 seconds.
+✔ Test "every scenario matches the real JS: what closes, what is pending, the streak, the cards" with 11 test cases passed after 1.398 seconds.
+✔ Test "where you stand adds what you have and are owed, minus what you owe" passed after 1.398 seconds.
+✔ Test "harvest: the web's coins (one per €50, 1…5) and only when there is something to bank" passed after 1.398 seconds.
+✔ Test "a merchant name with a quote character survives a correction" passed after 1.398 seconds.
+✔ Test "a single subscriptions-category charge has no cadence and its monthly is the amount" passed after 1.398 seconds.
+✔ Test "a monthly subscription last charged 60 days ago is inactive, ranks last and leaves the total" passed after 1.398 seconds.
+✔ Test "the duplicate check compares the receipt TOTAL: a saved split is caught on the second scan, a different total is not" passed after 1.398 seconds.
+✔ Test "title: whitespace collapsed, 42 characters then an ellipsis, 'New chat' when empty" passed after 1.398 seconds.
+✔ Test matchesInsightsFmtDate() passed after 1.398 seconds.
+✔ Test "taking payments off a debt: the balance is undone, moved or counted as chosen, never re-linked" passed after 1.398 seconds.
+✔ Test "monthly equals the charge for a monthly series; an annual one is a twelfth; a quarterly one a third" passed after 1.398 seconds.
+✔ Test "undo puts every row and the rule back exactly — a rule that did not exist is removed again" passed after 1.398 seconds.
+✔ Test "own-pot wording is never a debt's sender, and an old link to it stops claiming new rows" passed after 1.398 seconds.
+✔ Test "money in and debt repayments are never subscriptions" passed after 1.398 seconds.
+✔ Test "a split receipt is never a subscription" passed after 1.398 seconds.
+✔ Test "lines that miss the total by more than 5 cents add a Not matched line in the main category; within 5 cents they do not" passed after 1.398 seconds.
+✔ Test "the demo carries one BILLA receipt split groceries / household / other, in the current cycle, on or before today" passed after 1.398 seconds.
+✔ Test hideMoveAndRoundTrip() passed after 1.398 seconds.
+✔ Test "a correction sticks: every row of the merchant retagged, and the next import lands right unprompted" passed after 1.398 seconds.
+✔ Test standardIsTodaysLayout() passed after 1.398 seconds.
+✔ Test "a second charge in the same month does not double a monthly series" passed after 1.398 seconds.
+✔ Test "BILLA: items, a multi-buy under its name, Pfand both ways, a discount; the VAT block and the card are not items" passed after 1.398 seconds.
+✔ Test "excluding by hand and putting it back; a name that is on no list changes nothing" passed after 1.398 seconds.
+✔ Test "the review card: 6 unplaced raise it, 2 do not, one row worth 12% raises it alone; grouped by merchant, biggest first" passed after 1.398 seconds.
+✔ Test "a deposit: only the chosen payments go on it, both are moved; rent to the same person still counts" passed after 1.398 seconds.
+✔ Test "bulk 'don't count' learns a merchant rule only when every row of it was picked" passed after 1.398 seconds.
+✔ Test "lists show one row per receipt_id: the total, the biggest share's category, how many categories" passed after 1.398 seconds.
+✔ Test "every scenario matches the real detectSubscriptions and clean_subscriptions" with 9 test cases passed after 1.398 seconds.
+✔ Test "don't count: the whole merchant, remembered, re-applied on the next import; debt-linked money out flips, its link stays" passed after 1.398 seconds.
+✔ Test "Hofer: a trailing-minus discount is negative; header, date and payment rows are not items" passed after 1.398 seconds.
+✔ Test "dm: a drugstore receipt, USt row and card row ignored" passed after 1.398 seconds.
+✔ Test "a product that starts with a total word is a product; a bare total line is not" passed after 1.398 seconds.
+✔ Test "SPAR: a weighed line keeps its quantity, a multi-buy prices the line above it, the total line stops the parse" passed after 1.398 seconds.
+✔ Test "Smart Shop off: nothing is written to the pantry" passed after 1.398 seconds.
+✔ Test "Undo puts the rows and lines back exactly" passed after 1.398 seconds.
+✔ Test "split groups by category, biggest first; nil goes to the main category; one group means no split" passed after 1.398 seconds.
+✔ Test "plan: the groups sum to the total EXACTLY, a few cents of rounding go to the main category, a net-negative group folds in" passed after 1.398 seconds.
+✔ Test "Delete purchase removes every row and every line of the receipt and nothing else" passed after 1.398 seconds.
+✔ Test "moving a line rewrites that receipt's rows and lines in one write; the purchase still totals the receipt" passed after 1.398 seconds.
+✔ Test "the sign goes before the currency, and a rounded zero has none" passed after 1.398 seconds.
+✔ Test "a receipt with no lines saves the old way: one row, no receipt_id, no lines" passed after 1.398 seconds.
+✔ Test "Recap's repeat-merchant counts one visit per receipt_id: six two-part receipts read 6×, four read nothing" passed after 1.398 seconds.
+✔ Test "Smart Shop on: food and household lines join the pantry, dated the receipt day, 14 days; the wine, the Pfand and the discount do not" passed after 1.398 seconds.
+✔ Test onlyAChangeFromTheDefaultIsStored() passed after 1.398 seconds.
+✔ Test "a split receipt saves as one row per category sharing a receipt_id, summing EXACTLY to the total, with its lines — one write" passed after 1.398 seconds.
+✔ Test "Crowd never contributes a household name (the server has no such category yet)" passed after 1.398 seconds.
+✔ Test "the drugstore chains classify as household; the supermarkets stay groceries; cleaning words too" passed after 1.398 seconds.
+✔ Test "'don't count' and 'count' on any one row act on every row of the purchase" passed after 1.398 seconds.
+✔ Suite AndroidTreatFixtureTests passed after 1.405 seconds.
+✔ Test "the AI re-sort never asks about, retags or excludes a split row; the crowd never retags one" passed after 1.398 seconds.
+✔ Test growthEnds() passed after 1.398 seconds.
+✔ Test "'file every BILLA under Shopping' leaves the split rows alone; plain BILLA rows move; the rule is still written" passed after 1.398 seconds.
+✔ Test "B12: a name over 80 characters is not doubled on re-import" passed after 1.398 seconds.
+✔ Test "the matcher: covers one for one, and a new batch frees used copies" passed after 1.398 seconds.
+✔ Test "corpus B" with 1 test case passed after 1.399 seconds.
+✔ Test "two identical salary credits in one file both count; a re-import adds none" passed after 1.398 seconds.
+✔ Test growthMiddle() passed after 1.398 seconds.
+✔ Test "a wrong passphrase leaves the device untouched" passed after 1.398 seconds.
+✔ Test "two identical rows in one file both import" passed after 1.398 seconds.
+✔ Suite AndroidInteropTests passed after 1.405 seconds.
+✔ Test "Cycle.totals counts each line's category: groceries only the food, household the paper and soap" passed after 1.398 seconds.
+✔ Test "adding and removing an item; amounts stored as text still count" passed after 1.398 seconds.
+✔ Test changeIsInCash() passed after 1.398 seconds.
+✔ Test "corpus A" with 1 test case passed after 1.399 seconds.
+✔ Test fullClockIsFull() passed after 1.398 seconds.
+✔ Test card() passed after 1.398 seconds.
+✔ Test "Design pilot walk M4: Plan's free to spend leaves out the bills still to come, as Overview's does" passed after 1.398 seconds.
+✔ Test theLookAlikesDoNotMatch() passed after 1.398 seconds.
+✔ Test saplingHasLeaves() passed after 1.398 seconds.
+✔ Test everyLineLandsWhereAPersonWouldPutIt() passed after 1.398 seconds.
+✔ Test "D-founder-28: Plan starts from left over, takes off planned items and the savings goal, and its tone follows" passed after 1.398 seconds.
+✔ Test "a profile with no currency stays €" passed after 1.398 seconds.
+✔ Test "every scenario matches the real planCalc and pause moment" with 7 test cases passed after 1.398 seconds.
+✔ Test lastDay() passed after 1.398 seconds.
+✔ Test closed() passed after 1.398 seconds.
+✔ Test "a stale number is said with the day it is as of" passed after 1.398 seconds.
+✔ Test "OverviewModel(db:) carries the profile's currency (it used to fall back to €)" passed after 1.398 seconds.
+✔ Test "the profile's currency is said, not a hard-coded euro" passed after 1.398 seconds.
+✔ Test underBudget() passed after 1.398 seconds.
+✔ Test daysLeftSingularAndPlural() passed after 1.398 seconds.
+✔ Test "a lapsed store is not read out as current" passed after 1.398 seconds.
+✔ Test overAndExactlyUsed() passed after 1.398 seconds.
+✔ Test "written today is fresh; an earlier day is stale" passed after 1.398 seconds.
+✔ Test theWorkedExample() passed after 1.398 seconds.
+✔ Test "the shared blob holds the hero's numbers and nothing else" passed after 1.398 seconds.
+✔ Test "write says redraw only when numbers change; clear empties; no group, nothing shared" passed after 1.398 seconds.
+✔ Test "days left count today, as the hero does; 0 after the cycle; per day follows" passed after 1.398 seconds.
+✔ Test beforePaydayTheExpectedPayStandsIn() passed after 1.398 seconds.
+✔ Test defaultGroups() passed after 1.398 seconds.
+✔ Test theSetupPlanIsNeverSubtracted() passed after 1.398 seconds.
+✔ Test "one copy stored, two in the file: exactly one is new" passed after 1.398 seconds.
+✔ Test billsAreSplitIntoTheStandardSet() passed after 1.398 seconds.
+✔ Test legacyCategoriesStillCount() passed after 1.398 seconds.
+✔ Test "one unreadable row is skipped and counted, not fatal" passed after 1.398 seconds.
+✔ Test "the categoriser fills only unfiled lines, rejects a key the user does not have, and a discount follows its item" passed after 1.398 seconds.
+✔ Test "importing the same file again adds nothing" passed after 1.398 seconds.
+✔ Test "move every row of a merchant (any spelling of it), learn the rule, and undo exactly that" passed after 1.398 seconds.
+✔ Test germanForms() passed after 1.398 seconds.
+✔ Test "Where it goes matches the web: slices, merge, usual, and the sentence" with 11 test cases passed after 1.398 seconds.
+✔ Test "the summary and the list use the same window; the list keeps excluded rows" passed after 1.398 seconds.
+✔ Test aRefundOnTheCardIsNetted() passed after 1.398 seconds.
+✔ Test "a device-sealed v1 backup does NOT open with a passphrase" passed after 1.398 seconds.
+✔ Test "templates ported from the web take the web's German" passed after 1.398 seconds.
+✔ Test aCategoryCanBeMovedBetweenBillsAndEveryday() passed after 1.398 seconds.
+✔ Test "corpus D" with 1 test case passed after 1.399 seconds.
+✔ Test "something that is not an envelope at all is refused as malformed" passed after 1.398 seconds.
+✔ Test "two overlapping files in one import: the shared payments come in once, each file's own repeats stay" passed after 1.398 seconds.
+✔ Test aSavingsGoalAddsTheFreeToSpendLine() passed after 1.398 seconds.
+✔ Test "a category that is not the user's, a merchant with no rows, and a custom category" passed after 1.398 seconds.
+✔ Test ownTransfersAreMovedButPhoneTopUpsAreSpending() passed after 1.397 seconds.
+✔ Test twoStatementsImportedTogetherEachMatchTheirBill() passed after 1.398 seconds.
+✔ Test "sorting not allowed: the rules still run and the categorize request never leaves" passed after 1.398 seconds.
+✔ Test aCardBillCountsUntilItsStatementIsIn() passed after 1.397 seconds.
+✔ Test theUsersCountChoiceWins() passed after 1.397 seconds.
+✔ Test feesAndInterestOnTheStatementStillMatch() passed after 1.398 seconds.
+✔ Test "a store with no profile yields no model rather than a confident zero" passed after 1.397 seconds.
+✔ Test "start fresh, keep my banks: data, past cycles and shop rules gone; the banks stay, set to fetch their history again" passed after 1.397 seconds.
+✔ Test theBankStatementItselfNeverCoversTheBill() passed after 1.397 seconds.
+✔ Test "empty() has all fourteen tables and no profile" passed after 1.397 seconds.
+✔ Test purchasesThatDoNotAddUpLeaveTheBillCounted() passed after 1.397 seconds.
+✔ Test "data only: every data table empty, the budget and everything else kept" passed after 1.397 seconds.
+✔ Test "custom categories reach the total, or their spend disappears" passed after 1.398 seconds.
+✔ Test "the fields the Overview actually uses survive the crossing" passed after 1.397 seconds.
+✔ Test "settingProfile on an empty store creates the first profile row" passed after 1.397 seconds.
+✔ Test "the model the screen draws is built from the real store" passed after 1.398 seconds.
+✔ Test "corpus C" with 1 test case passed after 1.399 seconds.
+✔ Test "the bank connection carries both of its dates across" passed after 1.398 seconds.
+✔ Test report() passed after 1.398 seconds.
+✔ Test "a portable backup sealed by the web build decodes into a JadeDB" passed after 1.398 seconds.
+✔ Test "Undo restores every value exactly — including clearing a field that was absent" passed after 1.397 seconds.
+✔ Test "settingLastSynced touches only that field on the matching connection" passed after 1.397 seconds.
+✔ Test "prose drops the block and de-dashes" passed after 1.397 seconds.
+✔ Test "fixed-cost lists read as names, not [object Object]" passed after 1.397 seconds.
+✔ Test "no block, broken JSON and unknown actions are ignored; known web-only ones are named" passed after 1.397 seconds.
+✔ Test "income at or above 100000 is refused, and an update with nothing valid is no action" passed after 1.397 seconds.
+✔ Test "an identity edit produces plaintext that decodes to equal table contents" passed after 1.397 seconds.
+✔ Test fiveThousandLinesAreFast() passed after 1.404 seconds.
+✔ Test "set_charts_include_fixed accepts true or "true" only; salary timing only month_end or null" passed after 1.397 seconds.
+✔ Test "D-security-11: add_holdings bounds a model-written quantity and price; an absurd quantity is dropped, an absurd price is capped" passed after 1.397 seconds.
+✔ Test "an applied change writes the field AND its log row, and keeps unmodelled data" passed after 1.397 seconds.
+✔ Test "D-security-11: an empty or unusable fixed_expenses list is never applied, because it would replace (wipe) the whole list" passed after 1.397 seconds.
+✔ Test "the opener is a pace fact; the top category leads the questions; tasks are runnable ones" passed after 1.397 seconds.
+✔ Test "a write that changes nothing offers no undo and logs nothing" passed after 1.397 seconds.
+✔ Suite AndroidModuleFixtureTests passed after 1.406 seconds.
+✔ Test "update_profile clamps like the web: range-checked money, cents, list caps" passed after 1.397 seconds.
+✔ Suite AndroidMaskFixtureTests passed after 1.406 seconds.
+✔ Test "a web-only action changes nothing and says so" passed after 1.397 seconds.
+✔ Test "a known merchant is a free search, whatever its case" passed after 1.397 seconds.
+✔ Test "a question word wins even when it contains a merchant" passed after 1.397 seconds.
+✔ Test "categories match by key, spaced key, prefix, or custom label" passed after 1.397 seconds.
+✔ Test "inside a conversation every reply asks Jade, even one that names a merchant" passed after 1.397 seconds.
+✔ Test "merchant matching is word-boundary: 'bet' does not find Betriebskosten" passed after 1.397 seconds.
+✔ Test "an unknown short word is .noMatch — never silently sent to Jade" passed after 1.397 seconds.
+✔ Test "a long sentence with no question word is still a question" passed after 1.397 seconds.
+✔ Test audit() passed after 1.397 seconds.
+✔ Test "the opt-in is asked once, with biometrics, once there is data" passed after 1.397 seconds.
+✔ Test "every input the router calls a search finds its rows, newest first" passed after 1.397 seconds.
+✔ Test "empty and whitespace are .empty" passed after 1.397 seconds.
+✔ Test "amounts and dates are searches" passed after 1.397 seconds.
+✔ Test "prefs: master off by default, on for someone who went through the alerts ladder; rules default on" passed after 1.397 seconds.
+✔ Test "back from the background: a glance is not an absence; five minutes is" passed after 1.397 seconds.
+✔ Test "inQuiet and applyQuiet match the web hour by hour" passed after 1.397 seconds.
+✔ Test "an inserted transaction gets a fresh id, created_at, user_id and keeps its fields" passed after 1.398 seconds.
+✔ Test "noise is not a step: varying amounts, or two unrelated charges, stay off the list" passed after 1.397 seconds.
+✔ Test "a cold launch locks only when the owner chose it and the device can check them" passed after 1.397 seconds.
+✔ Test "settingCategory changes only the listed transaction ids" passed after 1.398 seconds.
+✔ Test "the index is built from the store's own merchants and categories" passed after 1.397 seconds.
+✔ Test "semi-monthly (1st and 15th) is two charges a month" passed after 1.397 seconds.
+✔ Test "the rule list is the web's, in its order" passed after 1.397 seconds.
+✔ Test "upserting a new account_uid appends a row" passed after 1.398 seconds.
+✔ Test "questions and instructions go to Jade, in EN and DE" passed after 1.397 seconds.
+✔ Test "every table but the one written to survives an insert unchanged" passed after 1.398 seconds.
+✔ Test "settingLastSynced on an unknown id throws rowNotFound" passed after 1.398 seconds.
+✔ Test "the spring scenario really does diverge, so the fix is tested" passed after 1.397 seconds.
+✔ Test "a price rise on an uncategorised subscription keeps it on the list, at the new price, every month after" passed after 1.397 seconds.
+✔ Test "demo: Value over time against the hero, in the base currency, before and after Refresh" passed after 1.397 seconds.
+✔ Test "edit, date touched: the date is written and confirmed; a negative buy price is refused, 0 allowed" passed after 1.397 seconds.
+✔ Test "edit, date untouched: stored buy_date and flag exactly as they were; CAGR stays nil on an old 'added' row" passed after 1.397 seconds.
+✔ Test settingExcludedIsIdempotent() passed after 1.397 seconds.
+✔ Test "series appends today at current prices: the last point equals the hero's value" passed after 1.397 seconds.
+✔ Test aGoalAboveIncomeAlertsOnlyBelowZero() passed after 1.397 seconds.
+✔ Test aPayDayPastTheMonthEndIsItsLastDay() passed after 1.397 seconds.
+✔ Test "add, rename, delete: the key never changes, a delete moves rows to Other and drops the rules that pointed at it" passed after 1.397 seconds.
+✔ Test "a bank that never reported is left out, not counted as zero; none at all is no card" passed after 1.397 seconds.
+✔ Test "new holding, date untouched: no buy_date, not confirmed; touched: the date, confirmed" passed after 1.397 seconds.
+✔ Test "a custom label shows wherever a category is named, once the store is registered" passed after 1.397 seconds.
+✔ Test "every scenario schedules what the real rescheduleNotifications does" with 30 test cases passed after 1.397 seconds.
+✔ Test aMerchantThatOnlyRefundedStaysOnTheSpendingSide() passed after 1.397 seconds.
+✔ Test planFreeToSpendMatchesOverview() passed after 1.397 seconds.
+✔ Test monthsRunFromTheFirstRowToToday() passed after 1.397 seconds.
+✔ Test groupsAddUpToTheMonth() passed after 1.397 seconds.
+✔ Test "colDist matches the JS to the last digit" passed after 1.397 seconds.
+✔ Test "every scenario matches the real JS: keys, live colours, the next colour, the repair" with 6 test cases passed after 1.397 seconds.
+✔ Test aShopWithoutABrandFoldsItsNoise() passed after 1.397 seconds.
+✔ Test insightsSpeakTheLedger() passed after 1.397 seconds.
+✔ Test lookAlikesStayThemselves(raw:) with 5 test cases passed after 1.397 seconds.
+✔ Test "upserting a matching account_uid updates in place and keeps the existing id" passed after 1.398 seconds.
+✔ Test theAlertFollowsLeftOverAndWaitsForPay() passed after 1.397 seconds.
+✔ Test aSplitReceiptIsOneVisit() passed after 1.397 seconds.
+✔ Test spellingsFoldIntoTheBrand(raw:brand:) with 18 test cases passed after 1.397 seconds.
+✔ Test theTreeGrowsWithMoneyMovedToYourOwnAccounts() passed after 1.397 seconds.
+✔ Test "profile: an empty name keeps the old one, the locale follows the country, 'prefer not to say' clears" passed after 1.397 seconds.
+✔ Test days() passed after 1.397 seconds.
+✔ Test amounts() passed after 1.397 seconds.
+✔ Test "budget: a legacy profile's rent and gym come in as fixed costs; a save writes the list, clears month-end, keeps everything else" passed after 1.397 seconds.
+✔ Test rentDayNeverMovesPace() passed after 1.397 seconds.
+✔ Test signed() passed after 1.397 seconds.
+✔ Test recapIsTheMonthStatement() passed after 1.397 seconds.
+✔ Test prefillReadsBack() passed after 1.397 seconds.
+✔ Test aCycleWhosePayCameBeforeTheDataIsNotClosed() passed after 1.397 seconds.
+✔ Test "2 expired + 1 live: can add, and check accepts" passed after 1.397 seconds.
+✔ Test "chips and the sector strip match the real JS" with 5 test cases passed after 1.397 seconds.
+✔ Test "reasons: several are saved in canonical order, goal is the first; none leaves both alone; old stores read goal" passed after 1.397 seconds.
+✔ Test "rng matches the JS LCG, double rounding included" passed after 1.397 seconds.
+✔ Test "remove takes unfired targets on symbols no longer held or watched" passed after 1.397 seconds.
+✔ Test "adds every reported balance minus its adjustment, names each bank once, dates by the oldest" passed after 1.397 seconds.
+✔ Test "base currency from the profile" passed after 1.396 seconds.
+✔ Test "listing currency: market data wins, then the ticker's venue, a bare ticker or share class is USD" passed after 1.397 seconds.
+✔ Test "currency sentences when nothing or everything is foreign" passed after 1.396 seconds.
+✔ Test "every limb starts, ends and times as the web's" passed after 1.397 seconds.
+✔ Test "shares are by value, largest first, a repeated symbol is one share, worthless rows drop" passed after 1.396 seconds.
+✔ Test "currency split by value with the foreign part and how many were guessed" passed after 1.396 seconds.
+✔ Test "not an xlsx is an error, not a crash" passed after 1.397 seconds.
+✔ Test "bands: one, half or more, a quarter or more, under a quarter; ties keep order" passed after 1.396 seconds.
+✔ Test "the single-company part shows only when every kind is known" passed after 1.397 seconds.
+✔ Test "concentration sentences for each band" passed after 1.396 seconds.
+✔ Test "all 73 leaves: place, angle, size, shape, shade and timings" passed after 1.397 seconds.
+✔ Test "D-founder-19 repair: phone-filed transfers go back to undecided; the user's and transfer-word rows stay" passed after 1.360 seconds.
+✔ Test "re-filing moves a credit between the tables and back, keeping its id; debt-linked rows are left alone" passed after 1.360 seconds.
+✔ Test "C3 answers are validated and filed: categories, exclusions, and every kind of money in" passed after 1.359 seconds.
+✔ Test "C3 responses: a gate is a gate, an error is an error, junk is a decoding error" passed after 1.352 seconds.
+✔ Test "D-founder-19: a salary carrying the holder's name is income; Gutschrift is not a refund word" passed after 1.360 seconds.
+✔ Test "History's bars and the recap net money back too (the web sums abs())" passed after 1.360 seconds.
+✔ Test "a refund counts in the cycle it ARRIVES; a closed cycle's verdict is not rewritten" passed after 1.358 seconds.
+✔ Test "C3 sends only what is undecided, one row per merchant, and never the holder's name" passed after 1.352 seconds.
+✔ Test "D-founder-29: one Money back choice; a shop is stored as refund, a person as repaid, both net the right category" passed after 1.350 seconds.
+✔ Test "renewing an expired target while two others are live is refused, db unchanged" passed after 1.397 seconds.
+✔ Test "saveWatch is an upsert by symbol: new rows carry the owner, a repeat keeps its id and date" passed after 1.397 seconds.
+✔ Test "the phone files what it can tell: own name and transfer words, salary words, a known shop; a stranger is a guess" passed after 1.350 seconds.
+✔ Test "the Ask read names the listing's currency, not the profile's" passed after 1.302 seconds.
+✔ Test "the P/L footnote appears iff a holding is listed in another currency than the base" passed after 1.291 seconds.
+✔ Test "Ask add_watchlist: the web's clamps, an upsert, and Undo that restores an updated entry" passed after 1.397 seconds.
+✔ Test "a holding with no rate is left out of every total, and counted" passed after 1.303 seconds.
+✔ Test "10 AAPL at 200 USD + 5 VWCE.DE at 100 EUR, base EUR: 10·200·0.92 + 500 = 2340" passed after 1.302 seconds.
+✔ Test "Savings: the portfolio is in the base currency" passed after 1.291 seconds.
+✔ Test "settingProfile on an existing store merges and keeps unknown keys" passed after 1.398 seconds.
+✔ Test "a HUF base: USD and EUR both convert (2000·0.92/0.0025 + 500/0.0025)" passed after 1.235 seconds.
+✔ Test "a shared symbol away from the base shows its code; the base and unique symbols keep theirs" passed after 1.301 seconds.
+✔ Test "currency precedence: quote, market record, stored listing marker, exchange suffix, USD" passed after 1.219 seconds.
+✔ Test withoutFixedCostsABillIsNotAsked() passed after 1.219 seconds.
+✔ Test rowsImportedBeforeAKeywordExistedAreFiledByTheClassifierFirst() passed after 1.289 seconds.
+✔ Test "London pence: GBp / GBX / GBx become pounds on a quote and on a market record; GBP is untouched" passed after 1.222 seconds.
+✔ Test theAIFillsOnlyTheUnplacedRowsAndKeepsTheUsersRule() passed after 1.228 seconds.
+✔ Test "EUR-only books: every number is the old one" passed after 1.218 seconds.
+✔ Test aKeywordBillStillGoesPastTheAIWhenTheUserBudgetsFixedCosts() passed after 1.219 seconds.
+✔ Test "backfill: only unmarked rows whose listing currency the market record names; never a guess" passed after 1.218 seconds.
+✔ Test "the return bars' whole-portfolio line is the base-currency return; each holding's own return is unchanged" passed after 1.218 seconds.
+✔ Test "money by code in the app's own symbols; a guess shows its code" passed after 1.302 seconds.
+✔ Test aTransferAnswerExcludesOnlyTheUnplacedRows() passed after 1.218 seconds.
+✔ Test "series: when today IS the last close's date, the last point is replaced, not appended" passed after 1.218 seconds.
+✔ Test "an old row stored the profile currency: EUR with no currency_src and a bare ticker stays EUR, guessed" passed after 1.218 seconds.
+✔ Test aRuleIsWrittenOnlyWhereThereWasNone() passed after 1.218 seconds.
+✔ Test "series: each holding's contribution is converted at every point; one with no rate is left out" passed after 1.212 seconds.
+✔ Test "live rates win over the static table, which fills a code the live map lacks" passed after 1.212 seconds.
+✔ Test "money back nets out: a refund and a friend's share reduce their categories, a transfer counts nowhere" passed after 1.355 seconds.
+✔ Test "refresh and save write the learned currency with its marker; a guess is never written; Ask's rows carry none" passed after 1.302 seconds.
+✔ Test "a target on VWCE.DE at 95 EUR fires on a 94 EUR quote, and every sentence names the euro" passed after 1.290 seconds.
+✔ Test "delete-account sends exactly {confirm: DELETE}, is never consent-gated, and reads bank_revoked" passed after 1.398 seconds.
+✔ Suite CycleSummaryTests passed after 1.408 seconds.
+✔ Suite SavingsCurrencyTests passed after 1.408 seconds.
+✔ Suite ForeignNotCountedTests passed after 1.408 seconds.
+✔ Suite FirstCycleTests passed after 1.408 seconds.
+✔ Suite ShopTests passed after 1.408 seconds.
+✔ Suite PriceTargetsTests passed after 1.408 seconds.
+✔ Suite HistoryChartsTests passed after 1.408 seconds.
+✔ Suite AccountDeletionFlagTests passed after 1.408 seconds.
+✔ Suite DebtSummaryTests passed after 1.408 seconds.
+✔ Suite PackageATests passed after 1.408 seconds.
+✔ Suite AskContextTests passed after 1.408 seconds.
+✔ Suite AiConsentStoreTests passed after 1.408 seconds.
+✔ Suite ReconcileTests passed after 1.408 seconds.
+✔ Suite FXTests passed after 1.408 seconds.
+✔ Suite CarryOverTests passed after 1.408 seconds.
+✔ Suite LedgerVectorTests passed after 1.408 seconds.
+✔ Suite DebtsCrowdTests passed after 1.408 seconds.
+✔ Suite CardBillTests passed after 1.408 seconds.
+✔ Suite BankRailTests passed after 1.408 seconds.
+✔ Suite PaymentEditTests passed after 1.408 seconds.
+✔ Suite BankSyncTests passed after 1.408 seconds.
+✔ Suite OnboardingTests passed after 1.408 seconds.
+✔ Suite ModulesTests passed after 1.408 seconds.
+✔ Suite PackageBTests passed after 1.408 seconds.
+✔ Suite BackupTests passed after 1.408 seconds.
+✔ Suite DemoTests passed after 1.408 seconds.
+✔ Suite LapseStateTests passed after 1.408 seconds.
+✔ Suite CreditKindActionTests passed after 1.408 seconds.
+✔ Suite ReceiptItemsTests passed after 1.408 seconds.
+✔ Suite AppleNonceTests passed after 1.408 seconds.
+✔ Suite ImportReviewTests passed after 1.408 seconds.
+✔ Suite SavingsTests passed after 1.408 seconds.
+✔ Suite MerchantGroupsTests passed after 1.408 seconds.
+✔ Suite PortfolioTests passed after 1.408 seconds.
+✔ Suite CSVImportTests passed after 1.408 seconds.
+✔ Suite LoginSeasonTests passed after 1.408 seconds.
+✔ Suite StatementImportTests passed after 1.408 seconds.
+✔ Suite PaydayTests passed after 1.408 seconds.
+✔ Suite GermanRelativeTimeTests passed after 1.408 seconds.
+✔ Suite PantryByHandTests passed after 1.408 seconds.
+✔ Suite InsightsTests passed after 1.408 seconds.
+✔ Suite LedgerExportTests passed after 1.408 seconds.
+✔ Suite MoneyFormatTests passed after 1.408 seconds.
+✔ Suite NoHiddenMoneyTests passed after 1.408 seconds.
+✔ Suite DayTextTests passed after 1.408 seconds.
+✔ Suite CashTests passed after 1.408 seconds.
+✔ Suite ReceiptTests passed after 1.408 seconds.
+✔ Suite StockDetailTests passed after 1.408 seconds.
+✔ Suite InvestLegacyAndPence passed after 1.408 seconds.
+✔ Suite PaceTests passed after 1.408 seconds.
+✔ Suite NetNegativeCycleTests passed after 1.408 seconds.
+✔ Suite RecapTests passed after 1.408 seconds.
+✔ Suite TargetMoneyAmbiguity passed after 1.408 seconds.
+✔ Suite ReceiptLinesTests passed after 1.408 seconds.
+✔ Suite SubscriptionsTests passed after 1.408 seconds.
+✔ Suite CorrectionsTests passed after 1.408 seconds.
+✔ Suite HistoryCardsTests passed after 1.408 seconds.
+✔ Suite MoneyTextTests passed after 1.408 seconds.
+✔ Suite CategoryGroupSettingTests passed after 1.408 seconds.
+✔ Suite RepeatPaymentsTests passed after 1.408 seconds.
+✔ Suite CategoriseCorpusTests passed after 1.408 seconds.
+✔ Suite NativeDivergenceTests passed after 1.409 seconds.
+✔ Suite SplitReconcileTests passed after 1.409 seconds.
+✔ Suite DeepLinkTests passed after 1.409 seconds.
+✔ Suite PlanTests passed after 1.409 seconds.
+✔ Suite StoryPaceTests passed after 1.409 seconds.
+✔ Suite LocalMerchantsTests passed after 1.409 seconds.
+✔ Suite WidgetSummaryTests passed after 1.409 seconds.
+✔ Suite VoiceTests passed after 1.409 seconds.
+✔ Suite LedgerTests passed after 1.409 seconds.
+✔ Suite SavingsTreeTests passed after 1.409 seconds.
+✔ Suite RecategorizeActionTests passed after 1.409 seconds.
+✔ Suite DebtRowsTests passed after 1.409 seconds.
+✔ Suite HistoryTests passed after 1.409 seconds.
+✔ Suite ImportPipelineTests passed after 1.409 seconds.
+✔ Suite ExtraPayTests passed after 1.409 seconds.
+✔ Suite GermanDayTextTests passed after 1.409 seconds.
+✔ Suite MovedMoneyTests passed after 1.409 seconds.
+✔ Suite AskBarResultsTests passed after 1.409 seconds.
+✔ Suite StoreWriteTests passed after 1.409 seconds.
+✔ Suite ResetDataTests passed after 1.409 seconds.
+✔ Suite AskActionsTests passed after 1.409 seconds.
+✔ Suite AppLockTests passed after 1.409 seconds.
+✔ Suite ChatsTests passed after 1.409 seconds.
+✔ Suite ClassifierPerformanceTests passed after 1.410 seconds.
+✔ Suite AskBarTests passed after 1.409 seconds.
+✔ Suite SubscriptionsPriceRise passed after 1.409 seconds.
+✔ Suite ClassifierAuditTests passed after 1.409 seconds.
+✔ Suite NudgesTests passed after 1.409 seconds.
+✔ Suite PilotWalkTests passed after 1.409 seconds.
+✔ Suite CustomCategoriesTests passed after 1.409 seconds.
+✔ Suite BankSummaryTests passed after 1.409 seconds.
+✔ Suite InvestDivergenceTests passed after 1.409 seconds.
+✔ Suite TypedTests passed after 1.409 seconds.
+✔ Suite MerchantSpendTests passed after 1.409 seconds.
+✔ Suite WatchlistTests passed after 1.409 seconds.
+✔ Suite PulseTests passed after 1.409 seconds.
+✔ Suite SettingsEditTests passed after 1.409 seconds.
+✔ Suite LedgerSecondaryTests passed after 1.409 seconds.
+✔ Suite LoginTreeTests passed after 1.409 seconds.
+✔ Suite CreditsTests passed after 1.409 seconds.
+✔ Suite AIKeepsHandEditsTests passed after 1.409 seconds.
+✔ Suite PayDayAndGoalTests passed after 1.409 seconds.
+◇ Test "anything but {ok:true} is not a deletion" started.
+◇ Test "re-sealing under a device secret round-trips" started.
+◇ Test "round trip: mask then unmask is the identity on realistic strings" started.
+✔ Suite InvestCurrencyTests passed after 1.409 seconds.
+✔ Test "anything but {ok:true} is not a deletion" passed after 0.001 seconds.
+◇ Test "a fresh install: all five AI functions are refused and nothing reaches the network" started.
+✔ Test "a fresh install: all five AI functions are refused and nothing reaches the network" passed after 0.001 seconds.
+◇ Test "allow lets that path through, others stay refused; stop sharing refuses again" started.
+✔ Test "the first sheet comes out as rows of strings, dates as dates, gaps kept" passed after 1.401 seconds.
+✔ Suite XLSXTests passed after 1.411 seconds.
+✔ Test "allow lets that path through, others stay refused; stop sharing refuses again" passed after 0.001 seconds.
+◇ Test "merchant-dict and bank are not AI paths and are never gated" started.
+✔ Test "merchant-dict and bank are not AI paths and are never gated" passed after 0.001 seconds.
+◇ Test "signIn posts the password grant with apikey and stores the session" started.
+✔ Test "signIn posts the password grant with apikey and stores the session" passed after 0.001 seconds.
+◇ Test "signUp posts email, password and display_name; a session comes back signed in" started.
+✔ Test "signUp posts email, password and display_name; a session comes back signed in" passed after 0.001 seconds.
+◇ Test "signUp that needs the email confirmed returns nil and stores nothing" started.
+✔ Test "signUp that needs the email confirmed returns nil and stores nothing" passed after 0.001 seconds.
+◇ Test "signUp surfaces a GoTrue error" started.
+✔ Test "signUp surfaces a GoTrue error" passed after 0.001 seconds.
+◇ Test "password rules match what Supabase Auth requires" started.
+✔ Test "password rules match what Supabase Auth requires" passed after 0.001 seconds.
+◇ Test "signIn surfaces the newer GoTrue error shape and stores nothing" started.
+✔ Test "signIn surfaces the newer GoTrue error shape and stores nothing" passed after 0.001 seconds.
+◇ Test "validAccessToken refreshes when the cached token is within 60s of expiring" started.
+✔ Test "validAccessToken refreshes when the cached token is within 60s of expiring" passed after 0.001 seconds.
+◇ Test "invoke sends bearer + apikey to /functions/v1/bank and retries once after a 401" started.
+✔ Test "invoke sends bearer + apikey to /functions/v1/bank and retries once after a 401" passed after 0.001 seconds.
+◇ Test "invoke throws notSignedIn without making any request when there is no session" started.
+✔ Test "invoke throws notSignedIn without making any request when there is no session" passed after 0.001 seconds.
+◇ Test "BankAPI.listBanks decodes {banks:[...]}" started.
+✔ Test "round trip: mask then unmask is the identity on realistic strings" passed after 0.007 seconds.
+◇ Test "the user is [You]; two people get two placeholders, the same person the same one" started.
+✔ Test "BankAPI.listBanks decodes {banks:[...]}" passed after 0.001 seconds.
+◇ Test "BankAPI.finalize decodes {accounts:[...]} into BankConnection with accountUID and validUntil set" started.
+✔ Test "BankAPI.finalize decodes {accounts:[...]} into BankConnection with accountUID and validUntil set" passed after 0.001 seconds.
+◇ Test "BankAPI.fetchTransactions decodes a numeric mcc as a string" started.
+✔ Test "BankAPI.fetchTransactions decodes a numeric mcc as a string" passed after 0.001 seconds.
+◇ Test "a gate denial from the bank function throws .gate with its reason" started.
+✔ Test "a gate denial from the bank function throws .gate with its reason" passed after 0.001 seconds.
+◇ Test "bankCallbackURL matches the redirect web/app.html uses on native" started.
+✔ Test "bankCallbackURL matches the redirect web/app.html uses on native" passed after 0.001 seconds.
+◇ Test "ask-finly receives exactly question, history, context and lang — nothing else" started.
+✔ Test "the user is [You]; two people get two placeholders, the same person the same one" passed after 0.005 seconds.
+◇ Test "numbering follows the order the model reads the text; first names join their person" started.
+✔ Test "numbering follows the order the model reads the text; first names join their person" passed after 0.005 seconds.
+◇ Test "longest name first: a three-word name is replaced whole" started.
+✔ Test "ask-finly receives exactly question, history, context and lang — nothing else" passed after 0.010 seconds.
+◇ Test "a gate comes back as HTTP 200 and is thrown as .gate" started.
+✔ Test "longest name first: a three-word name is replaced whole" passed after 0.002 seconds.
+◇ Test "whole words only; known merchants are never masked" started.
+✔ Test "a gate comes back as HTTP 200 and is thrown as .gate" passed after 0.009 seconds.
+◇ Test "history keeps the last eight non-empty turns, each capped at 1500 chars" started.
+✔ Test "history keeps the last eight non-empty turns, each capped at 1500 chars" passed after 0.001 seconds.
+◇ Test "PKCE: S256 challenge matches openssl (printf v | openssl dgst -sha256 -binary | base64url)" started.
+✔ Test "PKCE: S256 challenge matches openssl (printf v | openssl dgst -sha256 -binary | base64url)" passed after 0.001 seconds.
+◇ Test "the authorize URL names the provider, the app's login-callback and the S256 challenge" started.
+✔ Test "whole words only; known merchants are never masked" passed after 0.008 seconds.
+✔ Test "the authorize URL names the provider, the app's login-callback and the S256 challenge" passed after 0.001 seconds.
+◇ Test "IBAN, card, email, phone, address are masked one way" started.
+◇ Test "a ?code= return is exchanged with the verifier (grant_type=pkce) and stored" started.
+✔ Test "a ?code= return is exchanged with the verifier (grant_type=pkce) and stored" passed after 0.001 seconds.
+◇ Test "an implicit #access_token return trades its refresh token for a full session" started.
+✔ Test "an implicit #access_token return trades its refresh token for a full session" passed after 0.001 seconds.
+◇ Test "an error return or an empty one sends nothing and stores nothing" started.
+✔ Test "an error return or an empty one sends nothing and stores nothing" passed after 0.001 seconds.
+◇ Test "history: a symbol the server omitted gets no series (so it is retried); present-but-empty stays empty" started.
+✔ Test "history: a symbol the server omitted gets no series (so it is retried); present-but-empty stays empty" passed after 0.001 seconds.
+◇ Test "Sign in with Apple trades the token at grant_type=id_token with the raw nonce, and stores the session" started.
+✔ Test "Sign in with Apple trades the token at grant_type=id_token with the raw nonce, and stores the session" passed after 0.001 seconds.
+◇ Test "a refused Apple token is an error, and nothing is stored" started.
+✔ Test "a refused Apple token is an error, and nothing is stored" passed after 0.001 seconds.
+✔ Suite CloudClientTests passed after 1.442 seconds.
+✔ Test "IBAN, card, email, phone, address are masked one way" passed after 0.002 seconds.
+◇ Test "the tagger finds a name nobody told the phone about (skipped without NaturalLanguage)" started.
+✔ Test "the tagger finds a name nobody told the phone about (skipped without NaturalLanguage)" passed after 0.004 seconds.
+◇ Test "JSON trees: only string values change, keys and numbers never" started.
+✔ Test "JSON trees: only string values change, keys and numbers never" passed after 0.004 seconds.
+◇ Test "ask-finly: question, history and context carry no name; the reply and its action come back real" started.
+✔ Test "ask-finly: question, history and context carry no name; the reply and its action come back real" passed after 0.017 seconds.
+◇ Test "categorize: a filed sender and a planted fixed-cost name are masked; Müller and BILLA reach the categoriser" started.
+✔ Test "categorize: a filed sender and a planted fixed-cost name are masked; Müller and BILLA reach the categoriser" passed after 0.059 seconds.
+◇ Test "parse-statement: the redacted text goes out with every name a placeholder" started.
+✔ Test "parse-statement: the redacted text goes out with every name a placeholder" passed after 0.006 seconds.
+◇ Test "parse-receipt and suggest-treat: names masked out, names mapped back" started.
+✔ Test "parse-receipt and suggest-treat: names masked out, names mapped back" passed after 0.013 seconds.
+◇ Test "leak hunt: ask with a store, ask without one (the concierge), cycle check" started.
+✔ Test "re-sealing under a device secret round-trips" passed after 0.170 seconds.
+✔ Suite DeviceStoreTests passed after 1.580 seconds.
+✔ Test "leak hunt: ask with a store, ask without one (the concierge), cycle check" passed after 0.054 seconds.
+◇ Test "leak hunt: categorize, statement (raw and pre-redacted), receipt, treat" started.
+✔ Test "leak hunt: categorize, statement (raw and pre-redacted), receipt, treat" passed after 0.153 seconds.
+◇ Test "over-masking: merchants, brands, categories and banking words survive; phrases are checked whole" started.
+✔ Test "over-masking: merchants, brands, categories and banking words survive; phrases are checked whole" passed after 0.035 seconds.
+◇ Test "one person, one placeholder; a name span never swallows its neighbours" started.
+✔ Test "one person, one placeholder; a name span never swallows its neighbours" passed after 0.009 seconds.
+◇ Test "senders: money-in names are people unless a company or a brand; placeholders are not re-masked" started.
+✔ Test "senders: money-in names are people unless a company or a brand; placeholders are not re-masked" passed after 0.004 seconds.
+◇ Test "IBAN pattern does not run across a line break" started.
+✔ Test "IBAN pattern does not run across a line break" passed after 0.003 seconds.
+◇ Test "a name with a quote or a backslash still yields a parseable action" started.
+✔ Test "a name with a quote or a backslash still yields a parseable action" passed after 0.004 seconds.
+✔ Suite PseudonymiseTests passed after 1.816 seconds.
+✔ Test run with 668 tests in 116 suites passed after 1.817 seconds.

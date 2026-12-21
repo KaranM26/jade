@@ -1,0 +1,25 @@
+CORPUS[D] MISS creditor | Basefit.de GmbH | got other | want fitness
+CORPUS[D] MISS creditor | Pilates Studio Balance e.U. | got other | want fitness
+CORPUS[D] MISS creditor | Skiclub Arlberg | got other | want fitness
+CORPUS[D] MISS csv | SV Ried Fußballverein Mitgliedsbeitrag | got other | want fitness
+CORPUS[D] MISS creditor | King.com Ltd | got other | want gaming
+CORPUS[D] MISS creditor | Gameforge AG | got other | want gaming
+CORPUS[D] MISS creditor | Nanu-Nana Handels GmbH | got other | want gifting
+CORPUS[D] MISS creditor | Energie Graz GmbH & Co KG | got other | want utilities
+CORPUS[D] MISS creditor | Netz Niederösterreich GmbH | got other | want bills
+CORPUS[D] MISS creditor | Neue Heimat Tirol Gemeinnützige Wohnungs-GmbH | got other | want bills
+CORPUS[D] MISS remittance | VISA 07.10. FARMACIA CENTRALE 3308 RIMINI | got other | want health
+CORPUS[D] MISS csv | Röntgeninstitut Dornbirn | got other | want health
+CORPUS[D] MISS creditor | Dopravní podnik hl. m. Prahy a.s. | got other | want transport
+CORPUS[D] MISS creditor | Smatrics GmbH & Co KG | got other | want transport
+CORPUS[D] MISS creditor | Telepass S.p.A. | got other | want transport
+CORPUS[D] MISS creditor | Großglockner Hochalpenstraße AG | got other | want transport
+CORPUS[D] MISS creditor | Autoglas Carglass GmbH | got other | want transport
+CORPUS[D] MISS remittance | POS 1121 K1 03.10. 19:42 SMATRICS LADEVORGANG 1230 WIEN | got other | want transport
+CORPUS[D] MISS remittance | VISA 22.09. TELEPASS PEDAGGIO ROVERETO | got other | want transport
+CORPUS[D] MISS csv | GA Abhebung 4417 | got other | want cash
+✔ Test "corpus D" with 1 test case passed after 0.193 seconds.
+✘ Suite CategoriseCorpusTests failed after 0.194 seconds with 1 issue.
+✘ Test run with 4 tests in 1 suite failed after 0.194 seconds with 1 issue.
+Note: Some test targets reported failures:
+  - JadeCoreTests (Swift Testing)

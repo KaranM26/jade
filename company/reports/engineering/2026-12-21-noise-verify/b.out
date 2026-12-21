@@ -1,0 +1,5 @@
+rules: [(8, 'housing'), (14, 'insurance'), (25, 'phone_internet'), (18, 'utilities')]
+A lines 258 expected=bills 30 changed 25 {('bills', 'utilities'): 10, ('bills', 'phone_internet'): 6, ('bills', 'insurance'): 6, ('bills', 'housing'): 3} non-bills changed 0
+B lines 184 expected=bills 23 changed 19 {('bills', 'utilities'): 7, ('bills', 'phone_internet'): 6, ('bills', 'insurance'): 4, ('bills', 'housing'): 2} non-bills changed 0
+C lines 242 expected=bills 25 changed 22 {('bills', 'utilities'): 7, ('bills', 'housing'): 3, ('bills', 'insurance'): 7, ('bills', 'phone_internet'): 5} non-bills changed 0
+D lines 232 expected=bills 23 changed 14 {('bills', 'utilities'): 6, ('bills', 'insurance'): 5, ('bills', 'housing'): 2, ('bills', 'phone_internet'): 1} non-bills changed 0

@@ -17,8 +17,8 @@
   },
   "moved": {
     "date": "2026-12-19",
-    "from": "/Users/karanmody/Documents/Finance/finly-cloud",
-    "to": "/Users/karanmody/Developer/jade",
+    "from": "~/Documents/Finance/finly-cloud",
+    "to": "~/Developer/jade",
     "old_sessions": {
       "founder": "local_83f98f1b-eef6-4e3f-bb91-d0e8725c63c2",
       "engineering": "local_f74dfdbf-d4a0-4af2-98ed-e2fd99d34758",

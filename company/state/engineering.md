@@ -8,7 +8,7 @@ What gets built and how: architecture, scope, iOS/Android parity, code quality, 
 ## Where I work
 - Worktree `.claude/worktrees/co-security-f72b20`, branch `claude/co-engineering-7d1f90` @ ebd408f (= main 20db0b9 + HANDOFF wrap; post-rewrite check passes). Repo is out of iCloud now: git works here directly, no rsync cache needed.
 - Naming is crossed: this "co-security" worktree holds the engineering branch, and `co-engineering-6b5b42` holds `claude/co-security-d64bd1`. Harmless; do not "fix" by renaming under a live session.
-- Write state/reports to the notes folder (D-engineering-1), Founder syncs.
+- Write state/reports to the notes folder (D-engineering-1), Founder syncs. Copy ONLY report/checklist/logs/PNGs there, never verifier build/render/.build dirs; grep for /Users/ home paths first (2026-12-21: 815 MB of build output went into the repo through the sync).
 
 ## Open threads
 1. **HANDOFF next step: redo the a11y commit on current screens** from local tag `old/a11y-ios-android` (be5908d, 16 files, Design's five serious items; iOS + Android). `old/android-48dp` (d1f1321) is Android-only. Pre-rewrite tags: read/cherry-pick by hand, never push them.
@@ -26,7 +26,11 @@ What gets built and how: architecture, scope, iOS/Android parity, code quality, 
 - 6792909 iOS a11y redo (D-eng-12) and 18f402f ledger-v1.json + 2 Ledger.of fixes (D-eng-11), both pushed. Report: engineering-reports/2026-12-21-weekly.md.
 - Open from it: AX5 and VoiceOver not seen on a device; the 18 web-vector skips still skips; DemoTests keychain -25320 (new, unexplained).
 
+- 10:10 dispatcher: 54306e6 suite green 668/668 (corpus labels mapped through the bills split; demo guard before keychain in createEmpty/adopt). Security APPROVED 54306e6; its two follow-ups done in the next commit (guard inside secret(), biting DemoTests check).
+
+- Merged by Founder on Karan's "Merge and push": all four commits in android-cloud-features @ 66fe3fd. This branch fast-forwarded to 66fe3fd, then 9dfcc4a (build output removed), pushed.
+
 ## Next step
-1. Test noise (objective's "if time"): corpus tests skip without fixture; investigate DemoTests -25320.
-2. ledger_ref.py → Plan / Recap / pace vectors; retire the D-founder-24 skips.
-3. Flow 13 screens after Security's delete-account (D-security-16: revokes never block deletion).
+1. ledger_ref.py → Plan / Recap / pace vectors; retire the 18 D-founder-24 skips.
+2. Flow 13 screens after Security's delete-account (D-security-16: revokes never block deletion).
+3. Not done from Security's note: a device-keychain test (JadeDevice/JadeTests, needs the simulator) asserting no key is made in demo; KeychainSessionStore save/refresh have no own demo guard (unreachable in demo today).
