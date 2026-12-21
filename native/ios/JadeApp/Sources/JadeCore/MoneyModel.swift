@@ -123,21 +123,24 @@ public struct Ledger: Sendable, Equatable {
                 let k = Corrections.key(r.merchant)
                 last[k] = (r.merchant, (last[k]?.1 ?? 0) + r.amount)
             }
-            due = last.values.map { Due(name: $0.0, amount: ($0.1 * 100).rounded() / 100) }.sorted { $0.amount != $1.amount ? $0.amount > $1.amount : $0.name < $1.name }   // ties by name, as Android
+            due = last.values.map { Due(name: $0.0, amount: ($0.1 * 100).rounded() / 100) }.sorted { $0.amount != $1.amount ? $0.amount > $1.amount : ($0.name.lowercased(), $0.name) < ($1.name.lowercased(), $1.name) }   // ties by name, any case (ledger-v1 stc_ties)
         }
         // the cycle the user joined in expects only its part of a month's pay (`CycleBounds.share`)
         let base = FX.base(profile.currency)
-        let foreign = (transactions.filter { $0.excluded != true && bounds.contains(iso: $0.date) }.map(\.currency)
-                       + income.filter { $0.excluded != true && bounds.contains(iso: $0.date) }.map(\.currency))
+        // B3: a row in another currency is in no total, moved and loan lines included (80 CHF is not €80 moved),
+        // and the hero's "not counted" note lists it whether or not it is a move. A receipt-settled row is no payment at all.
+        func own(_ c: String?) -> Bool { (FX.code(c) ?? base) == base }
+        let foreign = (transactions.filter { $0.settledBy == nil && bounds.contains(iso: $0.date) }.map(\.currency)
+                       + income.filter { bounds.contains(iso: $0.date) }.map(\.currency))
             .compactMap { FX.code($0) }.filter { $0 != base }
         var l = Ledger(moneyIn: expected ? (profile.income * share * 100).rounded() / 100 : t.income, inIsExpected: expected,
                       bills: (bills * 100).rounded() / 100, everyday: (everyday * 100).rounded() / 100,
                       stillToCome: due, savingsGoal: profile.investGoal,
-                      movedOut: (transactions.filter { $0.excluded == true && $0.amount > 0 && $0.settledBy == nil && $0.debtLinked == nil && bounds.contains(iso: $0.date) }
+                      movedOut: (transactions.filter { $0.excluded == true && $0.amount > 0 && $0.settledBy == nil && $0.debtLinked == nil && bounds.contains(iso: $0.date) && own($0.currency) }
                                     .reduce(0) { $0 + $1.amount } * 100).rounded() / 100,
-                      movedIn: (income.filter { $0.excluded == true && $0.debtLinked == nil && bounds.contains(iso: $0.date) }.reduce(0) { $0 + $1.amount } * 100).rounded() / 100)
-        l.loanOut = (transactions.filter { $0.excluded == true && $0.amount > 0 && $0.debtLinked != nil && bounds.contains(iso: $0.date) }.reduce(0) { $0 + $1.amount } * 100).rounded() / 100
-        l.loanIn = (income.filter { $0.excluded == true && $0.debtLinked != nil && bounds.contains(iso: $0.date) }.reduce(0) { $0 + $1.amount } * 100).rounded() / 100
+                      movedIn: (income.filter { $0.excluded == true && $0.debtLinked == nil && bounds.contains(iso: $0.date) && own($0.currency) }.reduce(0) { $0 + $1.amount } * 100).rounded() / 100)
+        l.loanOut = (transactions.filter { $0.excluded == true && $0.amount > 0 && $0.debtLinked != nil && bounds.contains(iso: $0.date) && own($0.currency) }.reduce(0) { $0 + $1.amount } * 100).rounded() / 100
+        l.loanIn = (income.filter { $0.excluded == true && $0.debtLinked != nil && bounds.contains(iso: $0.date) && own($0.currency) }.reduce(0) { $0 + $1.amount } * 100).rounded() / 100
         l.notCounted = foreign.count; l.notCountedCodes = Array(Set(foreign)).sorted()
         return l
     }
