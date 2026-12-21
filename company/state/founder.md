@@ -17,12 +17,12 @@ _Booted 2026-11-02 22:07 (checkpoint co/pre-20261102-2207-boot)._
 
 ## This week's objectives (max 5)
 
-Week of 2026-12-14, set 08:15 (weekly plan, checkpoint co/pre-20261214-0811-founder-weekly-plan). The feature freeze still holds (D-founder-21). This week: finish the money model (D-founder-24) that was built overnight (D-founder-25) and get it to pilot quality.
-1. **Engineering:** as soon as Karan picks the rule for the secondary screens, build it on iOS from your per-site spec, then the shared `ledger-v1.json` vectors. Until he picks: port the money-model core (Ledger, RepeatMatcher, applyingMoved / applyingCardBills, the category set) to Android and test it against Swift. Oracle v2 must stay all PASS.
-2. **Design:** contrast check of the new category colours in dark mode. Recap copy as the month statement. Mark where the Flow 15 card-bill UI (§1.5, §3.4, §4.4, §4.8) does not fit the overnight build.
-3. **Security + Legal:** a merchant-dict new-keys proposal for Karan (old → new key map; which keys are shared). Legal: the "what leaves the phone" line, and the Apple age-rating answers (due 2027-01-12).
-4. **Radar:** find out why no sweeps ran 11-30 to 12-10. Fix it if it's a schedule config problem; otherwise report.
-5. **Founder:** keep Karan's decision list short. Build only what he picks. Everything else stays paused (GTM, Finance, Board, Research beyond the pilot script).
+Week of 2026-12-21, set from the weekly plan (checkpoint co/pre-20261221-0810-founder-weekly-plan). Weekly usage 11% (Radar, 12-21). The feature freeze still holds (D-founder-21); Android stays on hold (D-founder-27). This week: pilot-quality polish on iOS and a short decision list, no new features.
+1. **Engineering:** D-engineering-12 — redo the iOS a11y commit (old be5908d) on the current screens, `verifier` renders the largest text sizes and runs the Swift tests, commit and push the branch; log the Android half + 48 dp in `docs/plans/ANDROID_PENDING.md`. Then D-engineering-11 (`ledger-v1.json`). If time: quiet the known test noise (4 corpus tests without fixture, the load-sensitive timing test) without hiding real failures.
+2. **Design:** walk TestFlight build 6 (e1793e4) against Flow 15 in English, German (de-AT) and the largest text size; one findings list. Then a flow verdict on books-roundtrip, so Karan can answer D1–D7.
+3. **Security:** audit Apple and Google sign-in token handling against `delete-account` (D-security-16, decisions line 132). Have the Apple revoke change ready to build the moment Karan says yes to the re-sign-in step; no deploy, no secrets. Check the Enable Banking repeat-delete (404) in the sandbox only.
+4. **Finance + Legal + Board:** the January pack for 1 Jan (bank line worded "no evidence of a charge"; burn/runway waits on Karan's three bill figures). Legal keeps the lawyer list current (L2 now includes EB's Terms "Restriction of Use" and the PSD3 licensing text). Board prepares meeting 2 (1 Jan 14:00).
+5. **Founder:** get the decision list to ≤8 with Karan (15 open). Research and GTM stay paused; Radar runs its Thursday sweep as usual.
 
 ## Waiting on Karan
 
