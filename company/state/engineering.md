@@ -30,6 +30,8 @@ What gets built and how: architecture, scope, iOS/Android parity, code quality, 
 
 - Merged by Founder on Karan's "Merge and push": all four commits in android-cloud-features (merge now 044470c after Karan's 12-21 history rewrite to drop build output). This branch = b40c674, force-pushed by Founder; my commits keep their SHAs. NEVER push/merge old 353f30a, 66fe3fd, 61a72f7, 9dfcc4a, 5d28104 (still reachable locally only via refs/original/*).
 
+- 12-21 review for Design: broker-import (D-founder-38, planning) APPROVE IF C1–C5 (engineering-reports/2026-12-21-review-broker-import.md). Probe confirmed StatementImport files broker buys as spending and sells as income. If Karan lifts the freeze, pass 0 (S–M) is mine.
+
 ## Next step
 1. ledger_ref.py → Plan / Recap / pace vectors; retire the 18 D-founder-24 skips.
 2. Flow 13 screens after Security's delete-account (D-security-16: revokes never block deletion).
