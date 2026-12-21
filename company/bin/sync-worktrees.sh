@@ -12,7 +12,7 @@ for dept in engineering design security; do
     cp "$notes/$dept-state.md" "$main/company/state/$dept.md"; echo "$dept: state synced from notes"
   fi
   if [ -d "$notes/$dept-reports" ]; then
-    mkdir -p "$main/company/reports/$dept"; rsync -a "$notes/$dept-reports/" "$main/company/reports/$dept/" && echo "$dept: reports synced from notes"
+    mkdir -p "$main/company/reports/$dept"; rsync -a --exclude build/ --exclude render/ --exclude .build/ --exclude .b/ --exclude DerivedData/ "$notes/$dept-reports/" "$main/company/reports/$dept/" && echo "$dept: reports synced from notes"
   fi
   # by BRANCH (claude/co-<dept>-*), not folder name: folder names can be crossed (seen 2026-12-20)
   wt=$(git -C "$main" worktree list --porcelain | awk -v d="refs/heads/claude/co-$dept-" '/^worktree /{w=substr($0,10)} /^branch /{if (index($2,d)==1) print w}' | tail -1)
@@ -24,6 +24,6 @@ for dept in engineering design security; do
   fi
   if [ -d "$wt/company/reports/$dept" ]; then
     mkdir -p "$main/company/reports/$dept"
-    rsync -a "$wt/company/reports/$dept/" "$main/company/reports/$dept/" && echo "$dept: reports synced"
+    rsync -a --exclude build/ --exclude render/ --exclude .build/ --exclude .b/ --exclude DerivedData/ "$wt/company/reports/$dept/" "$main/company/reports/$dept/" && echo "$dept: reports synced"
   fi
 done
