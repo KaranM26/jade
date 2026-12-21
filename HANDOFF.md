@@ -2,6 +2,12 @@
 
 _Last updated: 2026-12-20._
 
+> **▶ 2026-12-21: ENGINEERING WEEK MERGED into `android-cloud-features` (66fe3fd), pushed.** Karan: "Merge and push".
+> - 6792909 iOS a11y redo (D-engineering-12; Android half + 48 dp in ANDROID_PENDING) · 18f402f `ledger-v1.json`, 41 vectors from an independent Python reference, fixes: foreign moved rows no longer counted in euro totals, upcoming bills sort case-insensitively (D-engineering-11) · 54306e6 + 3798097 demo mode never reaches the keychain key (Security APPROVE).
+> - Swift: 668 tests; only `fiveThousandLinesAreFast` fails under full-suite load (passes alone, 0.84 s). The 4 corpus tests are green now.
+> - Not checked: largest text size and VoiceOver on a device (Design walks build 6 on 12-22). Not deployed: `ask-jade` rename (D-founder-37, on `claude/co-security-d64bd1`, unmerged).
+> - Jade Co. re-booted 2026-12-20 in this folder: Founder = local_e68f9558…, ids in `company/registry.json`.
+
 > **▶ 2026-12-20: CLEANUP DONE. `main` = `android-cloud-features` (20db0b9), pushed.**
 > - Old iCloud folder `finly-cloud` checked file by file, git refs, stash and uncommitted edits against this repo: nothing missing. Permanently deleted (`rm -rf`; Finder could not trash it, the dataless files would have had to download 6.2 GB first).
 > - `main` fast-forwarded to 20db0b9 and pushed; `checkpoint-2026-07-23` deleted locally and on GitHub (all its commits are in `main`).
