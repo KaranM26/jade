@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "[plan=none billing=none later=no] I would install Free and try it for one payday with a statement import, because the payday number is the one thing I would want. I will not pay 4.99 a month for a bank connection my Sparkasse app already shows me for nothing, and I delete apps that want a subscription.",
+  "objection": "Why pay a monthly fee for a number my bank app or a spreadsheet can roughly give me, from a company with no reviews yet that is only a few weeks old.",
+  "would_change_my_mind": "If the automatic bank connection were included in Free and I could stop with one tap and no reminders to upgrade.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 1.5,
+  "price_expensive": 2.5,
+  "price_too_expensive": 3
+}

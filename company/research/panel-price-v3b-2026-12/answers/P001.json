@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "[plan=none billing=none later=plus] The payday number sounds useful, but my bank app already shows my balance and I can work out the rest myself. I would not give a brand-new company my bank connection before there is a single store review, so I would install Free and see if the verdict is actually right for a few months.",
+  "objection": "Who is behind a new app from a company with no track record, and what happens to my data if they stop or get sold. The privacy page helps, but I have heard that before.",
+  "would_change_my_mind": "A few months of reviews from people who use it, and a clear answer on who the company is and what happens to my data if it closes.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 2.99,
+  "price_expensive": 5.99,
+  "price_too_expensive": 9.99
+}

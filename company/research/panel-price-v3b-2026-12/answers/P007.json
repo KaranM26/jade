@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "[plan=none billing=none later=plus] I would install Free and use it, because the payday number is the thing I actually lack when I run low on the 20th. I would not pay EUR 4.99 in month one: it is a new company with no reviews, and I already dropped YNAB after a few weeks, so I cancel anything I am not using. If Free shows the number roughly right across two or three of my irregular pay cycles, I might move to Plus later.",
+  "objection": "It is a brand-new company with zero reviews, and I have to trust it with my bank data. My income jumps around as a freelancer, so I doubt any app can give me a safe-to-spend figure that holds up in a slow month.",
+  "would_change_my_mind": "Two or three pay cycles on Free where the payday number matched what I really had left, plus some reviews from other freelancers with irregular pay.",
+  "price_too_cheap": 1.00,
+  "price_cheap": 2.99,
+  "price_expensive": 6.99,
+  "price_too_expensive": 9.99
+}

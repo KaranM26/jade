@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "[plan=none billing=none later=no] I would install Free and look at it once or twice, but I would not pay: my bank app already shows my balance, and I only pay for things that clearly save me hassle. Paying EUR 4.99 a month to link my bank to an app from a company with no reviews yet does not clearly save me anything.",
+  "objection": "Why pay every month for a number my bank app already gives me, from a company nobody has reviewed yet?",
+  "would_change_my_mind": "A few months of Free showing the payday figure was right every time, plus a yearly price I could cancel without fuss.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 2.99,
+  "price_expensive": 4.99,
+  "price_too_expensive": 6.99
+}

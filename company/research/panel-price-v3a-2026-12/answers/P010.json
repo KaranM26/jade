@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "[plan=none billing=none later=plus] I keep a spreadsheet for my fixed costs and it does the job, and a brand-new company with no reviews asking for my bank connection is a hard yes to make in month one. I would install Free and use it, since the payday number and the statement import cost nothing.",
+  "objection": "Nobody has reviewed this app yet and it's from a company I've never heard of, so I don't want it near my bank login.",
+  "would_change_my_mind": "A few months of other people using it without problems, and a clear way to cancel and remove the bank connection in one step.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 1.99,
+  "price_expensive": 4.99,
+  "price_too_expensive": 6.99
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "[plan=none billing=none later=no] My bank app already shows what is in my account, and I only open it a few times a week, mostly before a big payment. I would install Free to look at it, but I would not pay EUR for a second money app when the bank app is good enough for me.",
+  "objection": "Plus connects my Sparkasse, DKB and ING accounts, so I would be handing my bank data to a company from Austria that has no store reviews yet. I do not trust that more than my own bank.",
+  "would_change_my_mind": "If it showed me a month of my three banks in one place, with a clear answer on what I can spend, and it was clearly better than my bank app, and other people I know had used it for a while without problems.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 1.99,
+  "price_expensive": 4.5,
+  "price_too_expensive": 6.0
+}

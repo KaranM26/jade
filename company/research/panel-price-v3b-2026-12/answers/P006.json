@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "[plan=none billing=none later=no] I pay for almost nothing recurring and I delete apps that nag for subscriptions, so 4.99 a month for a new app from a company with no store reviews is not something I would start. I would install Free and try it on a few statements, but I would not pay.",
+  "objection": "A new Austrian company with zero reviews asking for my bank connection and a monthly fee; I don't know who is behind it, and I don't know what happens to my data if they go under.",
+  "would_change_my_mind": "A long enough free trial to see whether the payday number matches my real account, or a real track record in the store reviews.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 1.99,
+  "price_expensive": 2.99,
+  "price_too_expensive": 3.99
+}

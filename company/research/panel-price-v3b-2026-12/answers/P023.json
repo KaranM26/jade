@@ -1,0 +1,13 @@
+{
+  "id": "P023",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "[plan=none billing=none] later=plus. I would install Free and try it, since it costs nothing, but my bank app already shows me what I have and I do not switch apps for money stuff. Paying EUR 4.99 a month for a new company I have never heard of, when George does most of this for free, is not something I would do in the first month.",
+  "objection": "Why would I pay for a new app when my bank app is good enough, and Plus wants me to connect my bank accounts to a company with no reviews yet?",
+  "would_change_my_mind": "If the free version worked properly on my real statements for a couple of months and showed me something George does not, like what I can spend until my 13th salary arrives, I would consider Plus.",
+  "price_too_cheap": 1,
+  "price_cheap": 2.99,
+  "price_expensive": 6.99,
+  "price_too_expensive": 9.99
+}

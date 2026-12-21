@@ -1,0 +1,13 @@
+{
+  "id": "P024",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "[plan=none billing=none later=plus] I would install Free and check whether the payday number matches my own bank app, and I would use it for that. EUR 3.49 a month is real money on my income, and I do not know this new company yet, so I would not pay for bank connection in month one.",
+  "objection": "It is a new company with no reviews, and it wants a bank connection. I want to know who sees that connection and what it costs them, and I cannot tell that from a store page.",
+  "would_change_my_mind": "A few months of Free showing that the payday number matches what my bank app shows, with nothing extra leaving my phone.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 1.99,
+  "price_expensive": 3.49,
+  "price_too_expensive": 5.99
+}

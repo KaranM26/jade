@@ -1,0 +1,13 @@
+{
+  "id": "P011",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "[plan=none billing=none later=plus] I would install Free and try it on a statement export, since it costs nothing and George already shows me my balance. I would not pay in the first month: it is a new company with no store reviews, and I want to see whether the bank-connection option and the AI chat behave before I give anyone money.",
+  "objection": "Who is actually behind this company, and what happens to my data if they stop trading? Nothing I read tells me that, and with no reviews yet I cannot check it the way I check other apps.",
+  "would_change_my_mind": "A few months of real App Store reviews from Austrian users, plus a clear statement of the company behind it and what happens to my data if it closes.",
+  "price_too_cheap": 1.0,
+  "price_cheap": 2.99,
+  "price_expensive": 6.99,
+  "price_too_expensive": 9.99
+}

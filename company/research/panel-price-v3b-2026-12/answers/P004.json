@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "[plan=none billing=none] later=plus. I would install Free, because the payday number is the part I actually need and I can import my own statements. I would not pay for a new company with no store reviews when I cannot check the 'nothing sold' claim yet, and my George app already gives me a budget view for nothing.",
+  "objection": "Why would a brand-new company in Austria be free of any income source, and what happens to my data when it needs revenue later? I have no reviews to lean on.",
+  "would_change_my_mind": "A few months of use with no surprises, plus a clear statement from an outside party or store reviews that the company is funded by subscriptions only.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 2.99,
+  "price_expensive": 6.99,
+  "price_too_expensive": 9.99
+}

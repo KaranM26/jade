@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "[plan=none billing=none later=no] I would install Free and use it, since importing my own statements gets me the payday number without paying. I would not pay EUR 3.49 a month: I pay for almost nothing that recurs, and I delete apps that start nagging for subscriptions.",
+  "objection": "It is a new company with no store reviews, asking for monthly money, and the useful part (the bank connection) is the part I would have to trust most. I do not know who is behind it or how long it lasts.",
+  "would_change_my_mind": "If the bank connection worked for my bank and the monthly price stayed low for a few months while the Free verdict proved accurate against my own statements.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 1.49,
+  "price_expensive": 2.49,
+  "price_too_expensive": 3.00
+}

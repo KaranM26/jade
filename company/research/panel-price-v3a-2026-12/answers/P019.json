@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "[plan=none billing=none later=no] I would not pay for Plus. I use free apps, pay for almost nothing that recurs, and delete apps that nag me about a subscription, so a monthly fee for a new budgeting app is not something I would start. I would install Free and try it, since it costs nothing and I already check my bank app a few times a week.",
+  "objection": "It is a new company with no store reviews yet, and I have already tried Finanzguru and finanzblick without paying for either. Why would I pay monthly for something I cannot judge yet, when the free tier might do what I need?",
+  "would_change_my_mind": "If the free tier kept working well for months and I saw it was right about my payday money, I might consider Plus, but only a one-off purchase or a very low price would appeal to me.",
+  "price_too_cheap": 0.29,
+  "price_cheap": 0.99,
+  "price_expensive": 1.99,
+  "price_too_expensive": 2.99
+}

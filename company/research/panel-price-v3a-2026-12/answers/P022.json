@@ -1,0 +1,13 @@
+{
+  "id": "P022",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "[plan=none billing=none later=plus] I would install Free and try it with my own statement export, because the payday number is useful to me and I get paid 14 times a year so I do need that. I would not pay in the first month: it is a new company with no reviews, and I do not know who they are or what they do with the text they send to the AI.",
+  "objection": "A brand-new Austrian app asking me to connect my bank. I read privacy labels before I install anything, and 'your data stays on your phone' is a promise I cannot check. The bank connection is the part I would worry about most.",
+  "would_change_my_mind": "A few months of reviews from people I know, and a clear plain-language page from a real company saying exactly who handles the bank connection and what leaves my phone.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 1.99,
+  "price_expensive": 4.99,
+  "price_too_expensive": 6.99
+}

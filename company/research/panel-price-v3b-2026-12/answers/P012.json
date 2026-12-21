@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "[plan=none billing=none later=plus] I would install and use Free, since the payday number costs nothing to look at, but I would not pay EUR 4.99 a month for an app from a company I have never heard of when my bank app already shows my balance. I might look at Plus after a few months if it has proven itself to me.",
+  "objection": "I do not know who these people are, and Plus wants access to my bank accounts. With no store reviews, I would be handing a stranger my bank login on the strength of a website.",
+  "would_change_my_mind": "A name I already trust, or people I know saying it told them something their bank app does not, after a month of using Free.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 2.99,
+  "price_expensive": 4.99,
+  "price_too_expensive": 7.99
+}

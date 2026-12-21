@@ -1,0 +1,13 @@
+{
+  "id": "P023",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "[plan=none billing=none later=plus] George already shows me my balance and what has gone out, and I only open it a few times a week, so I don't see what a fourth app adds for EUR 3.49 a month. I would install Free and try it with one statement to see if the 13th and 14th salaries are counted properly, but I would not pay for Plus.",
+  "objection": "Why would I hand a brand-new company with no reviews my bank connection for a monthly fee when my own bank app already does the job? Nothing in the offer tells me who is behind it beyond 'Austria and Germany'.",
+  "would_change_my_mind": "If the free version, using a statement I import myself, showed me a payday number that matched what I know I can spend, across a 13th or 14th salary month, I would trust it enough to pay for Plus after a few months.",
+  "price_too_cheap": 0.99,
+  "price_cheap": 1.99,
+  "price_expensive": 3.49,
+  "price_too_expensive": 4.99
+}
