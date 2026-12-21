@@ -51,7 +51,7 @@ D-founder-17: friends' REAL bank data via the production Enable Banking app with
 sandbox condition overridden; the pilot notice now says so.
 
 ## Next step
-Week of 12-21 slice (founder.md objective 4): keep the LAWYER list current (L2 additions done 12-21) and feed the 1 Jan pack. Next Thu (budget permitting), in order: (1) voice line for the three policies (D-founder-20); (2) DPIA draft (L4); (3) L7 Impressum/trader-declaration text with the individual-developer address warning. Apple age-rating answers are Karan's to submit by 2027-01-12.
+Week of 12-21 slice (founder.md objective 4): keep the LAWYER list current (L2 additions done 12-21) and feed the 1 Jan pack. Queued by Founder 12-21 for the next cycle: check `reports/founder/2026-12-21-market-data-price.md` (Twelve Data Venture price, terms 2.2(e), non-US approval, five open questions) against the live terms, then update partner register section 5 and its draft questions. Draft only, nothing sent. Next Thu (budget permitting), in order: (1) voice line for the three policies (D-founder-20); (2) DPIA draft (L4); (3) L7 Impressum/trader-declaration text with the individual-developer address warning. Apple age-rating answers are Karan's to submit by 2027-01-12.
 
 _Older note:_ Next Thu (budget permitting): DPIA draft (L4); trader declaration + Impressum for an INDIVIDUAL developer (L7:
 home address/phone become public on the EU App Store if he declares trader status — flag before he does).

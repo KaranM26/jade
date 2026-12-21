@@ -125,9 +125,11 @@ Left per payer a month at the caps, Apple 15%, before bank accounts:
 
 The import cap is not the main leak. Ask (300 a month) and categorise (60) cost more.
 
-## 7. Market-data licence: OPEN (§7)
+## 7. Market-data licence: list price only, terms OPEN (§7)
 
-No price on file (D-legal-6, D-finance-7). Each €100 a month adds 35 Plus-only payers to break-even (187 → 222), 33 at 10% Max, 30 at 25% Max.
+**Update, same day: Karan found a list price, Twelve Data Venture, $149 a month ($124 billed yearly). Licence terms unconfirmed, add-ons may apply** (`reports/founder/2026-12-21-market-data-price.md`). Apple 15%, $1 = €1, 1 account per payer: Plus only 187 → 239 ($149) or 230 ($124); 25% Max 159 → 203 or 196. About 74 (or 62) people on Max instead of Plus pay for it; at Apple 26%, 91 (or 76). It does not license Ask's research mode, which uses Alpha Vantage. With Max hidden and that tool off, launch needs no licence and break-even stays 187.
+
+For any other price: Each €100 a month adds 35 Plus-only payers to break-even (187 → 222), 33 at 10% Max, 30 at 25% Max.
 
 **Does €8.99 cover the licence?** It depends on the quote. A Max payer leaves €2.02 a month more than a Plus payer (€1.65 at Apple 26%), so each €100 a month of licence needs about 50 people on Max instead of Plus (61 at 26%). Reproduce: §1 Max contribution minus Plus contribution.
 
