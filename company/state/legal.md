@@ -30,6 +30,7 @@ Max release (later): L3 advice line (Discover held, D-legal-3), L10 market-data 
 
 - 12-20: Finance review, EB production pilot billing → APPROVE IF (no evidence of a charge, free not stated; no commitment; restricted mode; rules-of-use edge = L2; Finance confirmed quote PDF has no activation-billing clause; EB Terms "Restriction of Use" still unread → add to L2) → `2026-12-20-eb-production-pilot-billing.md`. Closed with Finance.
 - 12-21: Radar review, PSD3/PSR + Apple 3.1.1(a) → APPROVE (EP 2nd reading 15 Dec, signed 16 Dec, not in OJ; applies ~late 2028; no duty on AISP clients, 89d consent stays; AISP-status = L2 unchanged; Apple: IAP fine, link-out/alt payment = signing terms = Karan) → `2026-12-21-psd3-psr-and-apple-311a.md`. Replied to Radar.
+- 12-21: Design review, broker import (D-founder-38, planning) → APPROVE IF 5 wording conditions (tax line, "Paid for these", dividends before/after tax, return note, "up the most") → `2026-12-21-broker-import-review.md`. If built: add the broker-file line to the three policies.
 
 ## Gap found at re-onboarding (2026-12-20)
 - **D-founder-20 (voice, on-device SpeechAnalyzer) has no privacy wording yet**: the decision says it goes to Legal as a draft; no EN/DE-AT/DE-DE policy line exists. Draft next cycle (one line per policy: audio stays on the phone, transcript shown before sending, the transcript then follows the Ask Jade path).
