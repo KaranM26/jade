@@ -83,3 +83,10 @@ G1 additions: hide History "€X less than usual" + green deltas when statement 
   Detection: securities sign (ISIN column, or Stück/Shares) PLUS buy/sell rows or a price per share. "Type"/"Typ"/"Quantity" alone never refuse. Tests: made-up Revolut-style (Type col) and PayPal-style (Type + Quantity) files must still import; the review's German + English broker files refused.
 - Excel refusal: "This Excel file could not be read. It may be damaged or too large. Nothing was saved. Download it again, or export it as CSV and import that." / „Diese Excel-Datei konnte nicht gelesen werden. Sie ist vielleicht beschädigt oder zu groß. Es wurde nichts gespeichert. Lade sie noch einmal herunter oder exportiere sie als CSV und importiere diese.“
 - Both wrap at largest text; close button reachable.
+
+### 12-26 G1 status
+- Verifier round 1 FAIL on R1 (widget/Plan figures before pay), plus treat guard, untested ended guard, 31st clamp. All fixed, plus Design's additions (Plan "after your pay arrives", History usual hidden when ended, BeforePay.sentence with refund + dated + 1-day forms).
+- Suite 704/704 (suite6.log), iOS build OK (ios-build7). Mutations: treat guard and ended alert guard each fail their test.
+- Verifier round 2 running. Still uncommitted; rollback = 74dc9867.
+- Next: commit+push G1 → History fixes 1-4 (+5-9) → tell Design → G2 (copy agreed).
+- Note for Design: their branch @6278fe55 has a stray folder "product/journeys/stay-in-control-this-cycle/~/Documents/Finance/finly-cloud/…" (a home path in the repo).
