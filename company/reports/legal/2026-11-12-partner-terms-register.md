@@ -227,10 +227,14 @@ service-role `market_cache` (`market/index.ts:26-29, 99-105`) and **served to al
 likely outside licence. **Blocking until a commercial display licence is in place or the
 provider is removed.** Cost goes to Finance: price check is Karan's.
 
-**Ask (draft).** Which plan and add-on permits displaying delayed quotes and 3-month charts to
-consumers in a paid mobile app; caching rules (how long, across users); attribution wording;
-EU exchange add-ons; is a small-company/start-up rate available; what is the price in
-EUR incl. VAT.
+**Update 2026-12-26** (`2026-12-26-twelve-data-terms-check.md`; pages read through a summarising
+tool, so clause numbers still need a direct read). The Venture business plan ($149/mo, price not
+rechecked) says it covers showing data to customers. Do not rely on it until Twelve Data confirms in
+writing: non-US approval for Xetra, Frankfurt and Vienna and its price; cache windows; AI use (the
+terms are silent). Xetra and Frankfurt are listed as end of day, Vienna's delay is not stated.
+Customer indemnity is uncapped; terms can change on posting.
+
+**Ask (draft, not sent).** Replaced by the questions in the 2026-12-26 file.
 
 ---
 
@@ -306,10 +310,10 @@ https://www.alphavantage.co/premium/ and https://www.alphavantage.co/support/ (c
 - Fundamentals (EPS, P/E, market cap) shown in-app are third-party content under the same
   limits.
 
-**Ask (draft).** Which premium plan includes written commercial and display rights for a
-consumer app with caching across users; are there Europe-listing endpoints and delay
-conditions; are MCP calls covered by the same licence and limits; attribution rules; EUR
-pricing and a contracting entity that can be a not-yet-incorporated company.
+**Decision 2026-12-21 (D-legal-6).** Testers only on the current key. Launch gate: commercial licence
+in place, or the tool off, including Ask's research mode on Plus.
+
+**Ask (draft, not sent).** Replaced by the questions in `2026-12-26-twelve-data-terms-check.md`.
 
 ---
 
@@ -393,7 +397,7 @@ account may publish it.
 | Anthropic | Unclear | Usage Policy "high-risk" finance clause vs personalised holdings advice; AI disclosure; DPA text unread | Lawyer view on L3/L6; request DPA; consider recommendation-free framing |
 | Supabase | Yes (DPA click-through, SCCs) | Region unknown; own Terms unread | Karan checks dashboard region; save dated DPA |
 | RevenueCat | Yes, with disclosure | Privacy policy must name it and its US/AI sub-processors | Update policy (L4); ask to disable AI sub-processing |
-| Twelve Data | **No** (on free tier) | Free tier barred from commercial use (§2.3(l)); display and redistribution need a licence; shared cache | Quote for commercial display licence or drop; Finance costs |
+| Twelve Data | **No** (on free tier) | Free tier barred from commercial use (§2.3(l)); display and redistribution need a licence; shared cache | Venture plan looks right but needs written answers first (2026-12-26 check) |
 | Alpaca | Unclear, lean no | No express licence found for display or shared caching of IEX data and Benzinga news | Ask; likely a data-partner agreement or alternative source |
 | Alpha Vantage | **No** (on free key) | Personal, non-commercial grant; providing data to others is "commercial use" (§2a); API key in the MCP URL sent to Anthropic | Written commercial agreement or remove; Security to handle key exposure |
 | Apple | Unclear | 5.1.1(ix) / 3.2.1(viii): entity submission; 5.1.2(i) AI consent; policy accuracy; DPLA unread | Entity decision (L1); policy rewrite; pre-submission question |

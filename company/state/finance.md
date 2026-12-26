@@ -46,34 +46,36 @@ lever that actually moves the weekly %. Re-set after week 1 from the Mon→Fri %
 Founder records; per-department attribution is not measurable from one session, so the
 dispatch count is the proxy.
 
-## Live model (last run 2026-12-13, December pack `reports/finance/2026-12-pack.md`)
+## Live model (prices NOT decided: D-finance-9)
 
-- Inputs: `reports/finance/numbers-plus-yearly.json` (typical use), `numbers-plus-caps.json` (at the caps), and Founder's `reports/founder/2026-11-07-price-floor.py` (audited 11-12).
-- **Plus €34.99/yr, Ask on SONNET as deployed (prompt.ts:8): contribution €1.45 per subscriber-month (net revenue after store cut and variable cost €0.612), break-even 367** on €533/mo fixed (533 / 1.45). With D-security-9 (Haiku first) the contribution would be €1.79 and break-even 298. Ask ≈ $0.012/q on Sonnet; my earlier $0.0007 wrongly assumed the Haiku routing was live (corrected 11-19). Plus at today's caps costs €6.45/mo in variable cost (a real cost, against €2.07 net revenue; 11-12 weekly), so D-finance-5 is needed before launch.
-- **PRICE CHECK 12-21 (Karan considering Plus €4.99 / Max €8.99; NOT decided):** `reports/finance/2026-12-21-price-check.md` + `.py`. Plus contribution €2.86 (15%) / €2.41 (26%), break-even 187 / 222; Max €4.88 / €4.06. Both lose money at today's caps (−€6.61 / −€7.11). Yearly: Research proposes €39.99, which passes at 1–3 accounts per payer (break-even 316); €49.99 is better on cost (234). Max: no price until the licence quote (both departments). The .py is now the live model; the €1.45 / 367 above is the old basis for €34.99/yr.
-- **CORRECTED 12-21: a free user is NOT €0.011.** Live ask-finly v32 answers free users on Sonnet: up to €0.131 a month at the free caps, €0.026 Haiku-first. Only parse, categorize and receipts run on Haiku for free. Haiku-first must ship before a free launch. **Free bank sync stays unaffordable.**
-- Measured 12-21 (function logs, n=5 small imports): €0.028 per import, not €0.10. One import can hold several PDFs; the largest possible is about €0.76. Supabase is on the FREE plan today (€0; logs kept 1 day), Pro $25 assumed at launch.
-- Store commission verified 11-12: Google 15% on subscriptions; **Apple EU IAP 26%, or 15% only with Small Business Program enrolment**. Without SBP, Ask on Sonnet: **€1.19 contribution, break-even 450** (Board, confirmed 12-13; the old ~353 assumed Haiku Ask). The paid Apple account exists since 12-13, so SBP can be applied for now.
-- AI prices verified live 11-05. Enable Banking €500/mo Y1, €0.50/acct/mo (D-finance-4: wording corrected).
+- **Model: `reports/finance/2026-12-21-price-check.py`** (+ `.md`). Pack tables: `2027-01-pack.py`. The `numbers-plus-*.json` files and the December pack are the old basis (€1.45 / 367).
+- **Contribution** per payer-month (never "cost"), AT, Apple 15% / 26%: Plus €34.99/yr €1.39 / €1.13; €39.99/yr €1.69 / €1.38; €4.99/mo €2.86 / €2.41; Max €8.99/mo €4.88 / €4.06.
+- **Break-even, Plus only:** 383 / 316 / **187** at 15% (474 / 386 / 222 at 26%). Fixed €533.25/mo at launch.
+- Both plans lose money at today's caps (Plus −€6.61, Max −€7.11 at €4.99 / €8.99). Accounts per payer matter most: 1,000 payers leave €2,330 at 1 account, €330 at 5.
+- Ask is on Sonnet for EVERY tier in the live ask-finly (v32, re-checked 12-26): €0.012 a question; a free user up to €0.131/mo (€0.026 Haiku-first, built, not deployed). Import €0.028 measured (n=5).
+- Bank line: "no evidence of a charge", never "€0" (Legal 12-20). Enable Banking Y1 €500/mo, €0.50/account/mo. **Free bank sync is unaffordable.**
+- Market data: Twelve Data Venture $149/mo ($124 yearly billing), "list price, licence terms unconfirmed, add-ons may apply". Does not license Alpha Vantage. Max hidden + that tool off = no licence at launch.
+- Supabase: FREE plan (12-26), logs kept 1 day. Pro $25 assumed at launch.
+
+## Waiting on Karan
+
+- For burn and runway: (1) last month's Anthropic API invoice, (2) cash set aside for Jade, (3) a look at the Enable Banking Control Panel (restricted mode? any contract or billing?).
+- D-finance-7 (send vendor questions: yes) · D-finance-8 (Apple Small Business Program: yes) · D-finance-9 (plan with €4.99/mo + €39.99/yr, no Max price: yes) · D-finance-6 (console token read, approved 11-15, not done).
 
 ## Open threads
 
-- Thinking tokens: unmeasured. D-finance-6 approved 11-15: Karan reads console output tokens per request for one week; re-cost when he does.
-- D-finance-5 approved 11-15 (PDF-only Plus cap of 5; Engineering builds).
-- **Market data (D-legal-6 decided 12-21, decisions.md): commercial licence by launch, or the tool off. Covers Ask research mode, so it is a PLUS launch cost, not Max-only** (replaces my 11-19 "no launch exposure"). Price: **list price only, Twelve Data Venture $149/mo or $124 billed yearly; terms unconfirmed** (`reports/founder/2026-12-21-market-data-price.md`). It does not license Alpha Vantage, the tool Ask research uses. The public $49.99 (Alpha Vantage) / $99 (Twelve Data Pro) prices are personal plans, not a commercial price. Not in the €533/mo fixed or break-even 367. Sensitivity (arithmetic, not a quote): every €100/mo of licence adds 69 Plus subscribers to break-even at €1.45 contribution. Tool off = €0 licence. Testers stay on the non-commercial key. Max break-evens for the quotes/market tabs: 11-19 weekly.
-- **D-finance-7 REVISED 12-21: yes, send now** (was "no for now", which assumed Max-only). Questions are free, set the licence-or-off choice, and commit to nothing. Alpha Vantage first (it is the research-mode tool), Twelve Data as the alternative. Drafts: Legal's partner register §5 and §7; add "does it cover AI answers written from the data?". Waits for Karan's word; not sent.
-- **Unmodelled Plus cost: research questions.** wantsResearch is a broad regex ("share", "market", "index", "fund", "price of"...). It runs on Sonnet (D-security-7) + $10/1,000 searches, worst case ≈$0.06/question (3 searches max via max_uses + result tokens) vs $0.012 for a plain Sonnet Ask. Measure the research share with D-finance-6; consider a research sub-cap.
-- Founder's price-floor.py, section 2: exact one-line fix sent 11-15 (`var(u, sync=False)`, label "before sync"); break-evens unchanged.
-- Usage per subscriber: no data. The Vienna TestFlight cohort is the real source.
-- The lifetime fork. (Supabase plan and Max model answered 12-21.)
-- **Entity: no company for now (D-founder-14, 12-14).** Karan is an independent developer until the app earns. Finance consequence, not yet costed: costs and any store revenue run through him personally (Einzelunternehmer-style VAT/OSS and income tax questions; co-tax-advisor, issue-spotting only). FFG/INVEST routes closed for now.
-- **Friends pilot cost (D-founder-15/17):** Karan pays friends' AI (comped to Max: Sonnet, research, discover) and banks run on PRODUCTION Enable Banking. Open: does production use trigger the €500/mo Y1 minimum, and is that a contract signature (D-board-3 says no signature until the money has a source)? Check the Enable Banking quote/terms with Legal; do not assume. **Answered 12-20: no evidence of a charge** (that restricted mode is free is implied by EB's docs, not stated; Legal note, open item 5). Legal APPROVE IF (`reports/legal/2026-12-20-eb-production-pilot-billing.md`): without a contract the production app runs in 'restricted mode' (EB FAQ + docs, read 12-20), and the €500/mo binds only through a signed contract + KYB. Finance re-read the quote PDF (repo root, 14 pages, pricing slide = startup ramp + standard €1,500 minimum invoicing + €0.50/0.30/0.20 per account): **no clause on billing at activation**; it is a price sheet, not terms. Conditions (Legal): Karan confirms the Control Panel shows restricted, with no contract/KYB/billing; a handful of named friends, free, Karan links each; nothing public before a contract. Still unverified: EB Terms 'Restriction of Use' (page loaded empty for Legal).
-- Budget caps: unchanged (Founder now logs the weekly %). Readings so far: 39% → 59% (week 1), 8% (11-12), 22% at Fri 11-13 (end of week 2), 30% at 11-19, 34% at Fri 11-20 (end of week 3), 31% at 11-26. The company is far under 75%.
+- Usage per user: no data. The pilot is the first source; comped friends have no ceiling. usage_counters totals would show it, but SQL runs only on Karan's word.
+- Ask's research trigger matches "supermarket", "refund", "share of the rent" (up to €0.06 a question). Sent to Founder for Engineering 12-21.
+- D-finance-5 (parse cap 5) and D-engineering-2: approved / waiting, not in the code (entitlements.ts:42 still 30).
+- Enable Banking: what counts as an "account", and the price above the included number in the startup years. EB Terms "Restriction of Use" still unread.
+- No company (D-founder-14): tax questions in `reports/finance/2026-12-26-no-company-tax-issues.md`; needs a real adviser before the first sale. Residence and job not on file.
+- The lifetime tier fork.
+- Weekly % readings: 39 → 59 (wk 1), 22 (11-13), 34 (11-20), 39 (11-27), 93 (12-17), 9 (12-20), 1 (12-26, just after reset). Caps unchanged.
 
-## Skipped cycles
+## Cycles
 
-- 2026-12-17 weekly: SKIPPED under the skip rule (weekly limit 93% used, resets Fri 12-18 21:00). Nothing worked on.
+- 2026-12-17: skipped (93% used). 2026-12-24: ran late, on 12-26, one staff dispatch (tax advisor, ~63K tokens). January pack done: `reports/finance/2027-01-pack.md`.
 
 ## Next step
 
-**Week of 12-21 (Founder objective 4, eb37cf3):** run in the Thu 12-24 cycle: January pack for 1 Jan (bank line "no evidence of a charge"; burn/runway waits on Karan's bill figures); Board meeting 2 reads it at 14:00. **2026-12-20:** First cycle: (1) cost the friends pilot: AI per comped Max user from the pilot console (bank side 12-20: no evidence of a charge under restricted mode; free is implied, not stated); (2) January pack on 1 Jan; (3) tax view of 'no company' (co-tax-advisor). Burn and runway are still blocked on Karan's three bill figures (asked 11-26). Next: re-cost the AI lines from the friends-trial usage and D-finance-6. Re-run §2 of the December pack when SBP or D-security-9 lands. January pack: market data = Twelve Data Venture $149/mo ($124 yearly billing), marked "list price, licence terms unconfirmed, add-ons may apply" (Founder 12-21); show break-even with and without it, since with Max hidden and the Alpha Vantage tool off launch needs no licence; use the 12-21 price-check model; write the bank line as "no evidence of a charge", never "€0"; label €1.45/€1.79/€1.19 as contribution, never cost (Board 12-21).
+Board meeting 2, 1 Jan 14:00, reads the January pack. When Karan's two figures arrive, fill §6 (burn, runway). Next Thursday cycle: re-cost AI from real pilot usage if available; re-run the model if D-finance-9 is decided or Haiku-first is deployed.

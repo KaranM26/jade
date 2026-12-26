@@ -94,7 +94,7 @@ The quote does not say what counts as an "account", or what accounts above the i
 | After, if the app is his only income | −€121 | €644 | €1,630 | €2,927 |
 | After, on top of a job already taxed at 40% | −€121 | €425 | €1,116 | €2,217 |
 
-It uses 2026 rates (2027 not confirmed): income tax bands, 26.83% social insurance with a €551.10 monthly minimum base plus €12.95 accident cover, and the 15% basic profit allowance. The −€121 is the minimum social insurance; an exemption for small profits may remove it, but I could not confirm the limit.
+It uses 2026 rates (2027 not confirmed): income tax bands, 26.83% social insurance with a €551.10 monthly minimum base plus €12.95 accident cover, and the 15% basic profit allowance. The −€121 is the minimum social insurance; an exemption for small profits may remove it (found 12-26: €6,613.20 profit a year in 2026 for Neue Selbständige, WKO; whether he falls under it is open).
 For the adviser: under the small-business VAT exemption (turnover to €55,000), the 20% VAT on foreign suppliers is not recoverable. That would add about €105 a month to fixed costs.
 
 ## 5. Free users: a correction to my own number (§5)
