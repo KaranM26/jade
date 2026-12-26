@@ -211,4 +211,11 @@ struct PilotFixesGroup1Tests {
         let back = try JSONDecoder().decode(WidgetSummary.self, from: JSONEncoder().encode(s))
         #expect(back.noPayments == true && back.payExpected == nil)
     }
+
+    @Test func planIsDatedWhenTheStatementEndsEarly() throws {
+        let ended = try #require(Plan.calc(db: try Self.db(Self.profile, Self.imported(upTo: "2026-12-12"), Self.pay), today: Self.day("2026-12-26")))
+        #expect(ended.asOf == "2026-12-12")
+        let fresh = try #require(Plan.calc(db: try Self.db(Self.profile, Self.imported(upTo: "2026-12-24"), Self.pay), today: Self.day("2026-12-26")))
+        #expect(fresh.asOf == nil)
+    }
 }

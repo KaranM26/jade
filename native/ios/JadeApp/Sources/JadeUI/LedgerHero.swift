@@ -49,7 +49,7 @@ public struct LedgerHero: View {
     /// Flow 15 §2 "No salary yet": "−€410: more went out than came in so far".
     var soFarLine: String? {
         guard ledger.inIsExpected, total < 0 else { return nil }
-        return String(localized: "\(whole(total)): more went out than came in so far")
+        return String(localized: "More went out than came in so far.")   // the amount is the big number above it (Design recheck)
     }
 
     /// D-founder-36: a short month is not being broke. Say what covered it.

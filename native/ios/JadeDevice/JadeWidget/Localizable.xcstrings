@@ -141,32 +141,32 @@
         }
       }
     },
-    "Add your payments in %@ to see your month.": {
+    "Add your payments in %@.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Füge deine Zahlungen in %@ hinzu, um deinen Monat zu sehen."
+            "value": "Füge deine Zahlungen in %@ hinzu."
           }
         }
       }
     },
-    "Your pay isn’t in yet. Open %@ to see your month.": {
+    "Your pay isn’t in yet.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dein Gehalt ist noch nicht da. Öffne %@, um deinen Monat zu sehen."
+            "value": "Dein Gehalt ist noch nicht da."
           }
         }
       }
     },
-    "No pay in yet as of %@. Open %@ to see your month.": {
+    "No pay in yet as of %@.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stand %1$@ war dein Gehalt noch nicht da. Öffne %2$@, um deinen Monat zu sehen."
+            "value": "Bis %@ kein Gehalt eingegangen."
           }
         }
       }

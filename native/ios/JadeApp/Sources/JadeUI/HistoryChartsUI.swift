@@ -29,7 +29,10 @@ struct SpendingOverTimeSection: View {
                         .lineLimit(1).minimumScaleFactor(0.5)
                     Text(range.span).font(.jade(size: 13)).foregroundStyle(Jade.ink3)
                 }
-                Text(s.verdict(currency: currency)).font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+                // walk finding 2 (recheck A1): an average would count the days the statement does not cover
+                if DataEnd.through(transactions: db.transactions, banks: db.bankConnections, rule: db.cycleRule, today: .today()) == nil {
+                    Text(s.verdict(currency: currency)).font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+                }
                 Picker("Range", selection: $range) {
                     ForEach(HistoryCharts.Range.allCases) { Text($0.pill).tag($0) }
                 }
@@ -91,10 +94,15 @@ struct MerchantMonthSection: View {
                 }
                 .buttonStyle(.borderless)
                 Picker("Show", selection: $showIncome) {
-                    Text("Spent \(currency)\(Money.num(p.spent, 0))").tag(false)
-                    Text("Received \(currency)\(Money.num(p.received, 0))").tag(true)
+                    // recheck B4: at the largest text the segments carry only the word, the figures stack below
+                    Text(size.isAccessibilitySize ? String(localized: "Spent") : String(localized: "Spent \(currency)\(Money.num(p.spent, 0))")).tag(false)
+                    Text(size.isAccessibilitySize ? String(localized: "Received") : String(localized: "Received \(currency)\(Money.num(p.received, 0))")).tag(true)
                 }
                 .pickerStyle(.segmented)
+                if size.isAccessibilitySize {
+                    Text("Spent \(currency)\(Money.num(p.spent, 0))").font(.jade(size: 15)).foregroundStyle(Jade.ink2)
+                    Text("Received \(currency)\(Money.num(p.received, 0))").font(.jade(size: 15)).foregroundStyle(Jade.ink2)
+                }
                 if rows.isEmpty { Text("Nothing in this period.").foregroundStyle(Jade.ink3) }
                 ForEach(showAll ? rows : Array(rows.prefix(8))) { r in
                     Button {
@@ -224,6 +232,7 @@ struct CompareSection: View {
                     }
                 }
                 .chartYAxis { AxisMarks(values: .automatic(desiredCount: axisMarkCount(size))) { v in AxisGridLine(); AxisValueLabel { Text(axisAmount(v, currency)) } } }
+                .chartXAxis(size.isAccessibilitySize ? .hidden : .automatic)   // recheck B2: they only read "2…" there
                 .frame(height: 180)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {

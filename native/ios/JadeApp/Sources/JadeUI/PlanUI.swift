@@ -81,12 +81,15 @@ struct PlanScreen: View {
                 }
             }
             if p.payExpected {
-                Text("after your pay arrives").font(.jade(size: 28, weight: .bold)).foregroundStyle(Jade.ink)
+                Text("after your pay arrives").font(.jade(size: 20, weight: .semibold)).foregroundStyle(Jade.ink)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text(m(max(0, p.perWeek))).font(.jade(size: 44, weight: .bold)).monospacedDigit().foregroundStyle(tone)
                 Text("spread across ~\(Money.num(p.weeksLeft, 1)) weeks left in this cycle")
                     .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+            }
+            if let a = p.asOf {   // walk finding 2: the figures stop where the payments do
+                Text("as of \(DayText.short(a))").font(.jade(size: 13)).foregroundStyle(Jade.ink3)
             }
             StatStrip(cells: [
                 // D-founder-28: starts from the Overview's left over; the plan takes off what is planned and saved

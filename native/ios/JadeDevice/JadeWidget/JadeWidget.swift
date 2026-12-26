@@ -106,13 +106,13 @@ struct EntryView: View {
         case .empty: note("leaf.fill", String(localized: "Open \(Brand.name) to see what is left."))
         case .locked: note("lock.fill", String(localized: "Locked. Open \(Brand.name) to see your numbers."))
         case .ended: note("calendar", String(localized: "This cycle has ended. Open \(Brand.name) to start the next."))
-        case .noPayments: note("leaf.fill", String(localized: "Add your payments in \(Brand.name) to see your month."))
+        case .noPayments: note("leaf.fill", String(localized: "Add your payments in \(Brand.name)."))
         case .payExpected:
             // Design 12-26: dated when the figures are, so "not in yet" is never claimed past what the app knows
             if let d = entry.summary?.asOfDay(today: today, in: .current) {
-                note("clock", String(localized: "No pay in yet as of \(DayText.short(d)). Open \(Brand.name) to see your month."))
+                note("clock", String(localized: "No pay in yet as of \(DayText.short(d))."))
             } else {
-                note("clock", String(localized: "Your pay isn’t in yet. Open \(Brand.name) to see your month."))
+                note("clock", String(localized: "Your pay isn’t in yet."))
             }
         case .numbers(let s): numbers(s)
         }
@@ -128,7 +128,11 @@ struct EntryView: View {
         return .numbers(s)
     }
 
-    @ViewBuilder private func note(_ icon: String, _ text: String) -> some View {
+    // Design recheck 12-26: a note's text stops growing at xxxLarge, so it fits the smallest widget
+    private func note(_ icon: String, _ text: String) -> some View {
+        noteBody(icon, text).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+    @ViewBuilder private func noteBody(_ icon: String, _ text: String) -> some View {
         switch family {
         case .accessoryInline: Label(text, systemImage: icon)
         case .accessoryCircular: Image(systemName: icon).font(.title2).widgetAccentable()

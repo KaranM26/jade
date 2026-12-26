@@ -24,6 +24,8 @@ public enum Plan {
         public var due = 0.0, savingsGoal = 0.0
         /// Walk finding 1: the pay has not come in yet, so the free figures make no claim (Design 2026-12-26).
         public var payExpected = false
+        /// Walk finding 2 (Design recheck 12-26): the newest imported day when the statement ends early, so Plan dates its figures.
+        public var asOf: String?
         public let daysLeft: Int
         public let weeksLeft, perWeek: Double
         public let end: String
@@ -77,6 +79,7 @@ public enum Plan {
                       daysLeft: d.left, weeksLeft: weeks, perWeek: safe / weeks, end: bounds.end.iso, inWindow: window.map(\.id),
                       settled: settled, currency: p.currency)
         r.due = due; r.savingsGoal = ledger.savingsGoal; r.payExpected = ledger.inIsExpected
+        r.asOf = DataEnd.through(transactions: db.transactions, banks: db.bankConnections, rule: db.cycleRule, today: today)?.iso
         return r
     }
 

@@ -7,6 +7,7 @@ import JadeCore
 /// only where the answer appears differs: a search filters this list in
 /// place, and a question opens the Ask sheet.
 struct HistoryScreen: View {
+    @Environment(\.dynamicTypeSize) private var size
     let revision: Int
     let onAsk: (String) -> Void
     /// Flow 04: a row opens the category control for its merchant.
@@ -176,12 +177,20 @@ struct HistoryScreen: View {
         switch k {
         case .cycle:
             Section {
+                let big = size.isAccessibilitySize
                 Picker("Cycle", selection: $offset) {
                     ForEach(0..<History.cyclesShown, id: \.self) { o in
-                        // Design review 12-26 (7, 9): every cycle shows its dates, in one date style
-                        let r = HistoryRange.text(CycleBounds.offset(o, rule: db.cycleRule, today: today))
-                        Text(o == 0 ? String(localized: "Current, \(r)") : r).tag(o)
+                        // Design review 12-26 (7, 9): every cycle shows its dates, in one date style; at the largest
+                        // text (recheck B1) the dates get their own line below, so the picker shows a short name
+                        let b = CycleBounds.offset(o, rule: db.cycleRule, today: today)
+                        let r = HistoryRange.text(b)
+                        Text(big ? (o == 0 ? String(localized: "Current") : DayText.short(b.start.iso)) : (o == 0 ? String(localized: "Current, \(r)") : r)).tag(o)
                     }
+                }
+                if big { Text(HistoryRange.text(s.bounds)).font(.jade(size: 15)).foregroundStyle(Jade.ink2) }
+                // walk finding 2 (recheck A1): this month's figures stop where the payments do
+                if offset == 0, let e = DataEnd.through(transactions: db.transactions, banks: db.bankConnections, rule: db.cycleRule, today: today) {
+                    Text("as of \(DayText.short(e.iso))").font(.jade(size: 13)).foregroundStyle(Jade.ink3)
                 }
                 // D-founder-24: the cycle as a statement; no budget to measure against
                 LabeledContent(String(localized: "Money in"), value: "\(currency)\(Money.num(s.income, 0))")

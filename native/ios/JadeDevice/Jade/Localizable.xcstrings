@@ -19,7 +19,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": " (%lld Geldeingänge)"
+            "value": " (davon %lld Eingänge)"
           }
         }
       }
@@ -189,7 +189,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ (~%2$@) ist am %3$@ fällig."
+            "value": "Fällig am %3$@: %1$@ (~%2$@)"
           }
         },
         "en": {
@@ -4788,7 +4788,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anstupser aktivieren"
+            "value": "Hinweise einschalten"
           }
         }
       }
@@ -5593,7 +5593,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anstupser über Nacht zurückhalten — sie warten bis zum Ende des Fensters."
+            "value": "Hinweise über Nacht zurückhalten — sie warten bis zum Ende des Fensters."
           }
         }
       }
@@ -6043,7 +6043,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Einnahmen"
+            "value": "Einkommen"
           }
         }
       }
@@ -6439,7 +6439,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zuletzt aktualisiert am %1$@. Seitdem sind %2$lld Zyklen abgeschlossen."
+            "value": "Seitdem sind %2$lld Zyklen abgeschlossen (zuletzt aktualisiert am %1$@)."
           }
         },
         "en": {
@@ -6455,7 +6455,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zuletzt aktualisiert am %@. Seitdem ist ein Zyklus abgeschlossen."
+            "value": "Seitdem ist ein Zyklus abgeschlossen (zuletzt aktualisiert am %@)."
           }
         }
       }
@@ -8000,7 +8000,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Benachrichtigungen sind in deinen Geräteeinstellungen aus. Schalte sie dort ein, um Anstupser zu erhalten."
+            "value": "Benachrichtigungen sind in deinen Geräteeinstellungen aus. Schalte sie dort ein, um Hinweise zu erhalten."
           }
         }
       }
@@ -8030,7 +8030,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anstupser sind an — %@ meldet sich in den richtigen Momenten."
+            "value": "Hinweise sind an — %@ meldet sich in den richtigen Momenten."
           }
         }
       }
@@ -8313,7 +8313,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unternehmenszahlen vom %@. Sie werden aktualisiert, sobald unser Datenanbieter es zulässt."
+            "value": "Unternehmenszahlen mit Stand %@ – sie werden aktualisiert, sobald unser Datenanbieter es zulässt."
           }
         }
       }
@@ -11432,7 +11432,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das waren deine Aktien-Einschätzungen für jetzt. Zurückgesetzt am %@."
+            "value": "Das waren deine Aktien-Einschätzungen für jetzt. Neue gibt es ab %@ wieder."
           }
         }
       }
@@ -12965,7 +12965,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wenn eine Aktie oder ein ETF, dem du folgst, einen von dir gesetzten Kurs erreicht. Eigener Schalter: Ausschalten lässt die Anstupser oben an."
+            "value": "Wenn eine Aktie oder ein ETF, dem du folgst, einen von dir gesetzten Kurs erreicht. Eigener Schalter: Ausschalten lässt die Hinweise oben an."
           }
         }
       }
@@ -13321,7 +13321,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Du hast die Entdeckungen dieses Monats genutzt. Zurücksetzung am %@."
+            "value": "Du hast die Entdeckungen dieses Monats genutzt. Am %@ geht es wieder los."
           }
         }
       }
@@ -14150,7 +14150,14 @@
       }
     },
     "e.g. 1200": {
-      "shouldTranslate": false
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "z. B. 1200"
+          }
+        }
+      }
     },
     "e.g. 13th salary, tax refund": {
       "localizations": {
@@ -14712,7 +14719,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "„Ich zahle etwas ab: eine Karte, einen Kredit oder einer Person.“"
+            "value": "„Ich zahle etwas zurück: eine Karte, einen Kredit oder an jemanden.“"
           }
         }
       }
@@ -16842,12 +16849,11 @@
       }
     },
     "Still to come": {
-      "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Noch offen"
+            "value": "Kommt noch"
           }
         }
       }
@@ -18529,7 +18535,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine Zahlungen reichen bis %@. Füge neuere hinzu, um dein Tempo zu sehen."
+            "value": "Bis %@ sind deine Zahlungen da. Füge neuere hinzu, um dein Tempo zu sehen."
           }
         }
       }
@@ -18590,16 +18596,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stand %1$@: Dein Gehalt war noch nicht da. Bis dahin sind %2$@ eingegangen und %3$@ rausgegangen. Der Zyklus läuft noch %4$@."
-          }
-        }
-      }
-    },
-    "%@: more went out than came in so far": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@: Bisher ist mehr rausgegangen als eingegangen"
           }
         }
       }
@@ -18670,6 +18666,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Das sieht nach einer Datei von deinem Broker aus. Der Import liest Konto- und Kartenauszüge, daher wurde nichts gespeichert."
+          }
+        }
+      }
+    },
+    "More went out than came in so far.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bisher ist mehr rausgegangen als eingegangen."
+          }
+        }
+      }
+    },
+    "%@/mo": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/Mon."
+          }
+        }
+      }
+    },
+    "%@/year": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/Jahr"
           }
         }
       }
