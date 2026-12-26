@@ -157,12 +157,15 @@ struct EntryView: View {
         let perDay = money(s.perDay(today: today))
         // D-engineering-6: no "a day" once the bills still to come take all of what is left
         let daily = !over && s.perDay(today: today) > 0
+        // Design 12-26: the lock-screen widgets date an old number too, and the last day is "1 day"
+        let asOf = s.asOfDay(today: today).map { DayText.short($0) }
         let left = money(s.remaining)
         let daysText = days == 1 ? String(localized: "Last day of the cycle") : String(localized: "\(days) days left")
         switch family {
         case .accessoryInline:
             // one name whatever the sign (Karan 2026-12-15): the minus says it was a short month
-            Text(String(localized: "\(left) left · \(days) days")).privacySensitive()
+            Text(asOf.map { String(localized: "\(left) left · as of \($0)") }
+                 ?? (days == 1 ? String(localized: "\(left) left · 1 day") : String(localized: "\(left) left · \(days) days"))).privacySensitive()
         case .accessoryCircular:
             Gauge(value: min(max(s.budget > 0 ? s.remaining / s.budget : 0, 0), 1)) {
                 Text(verbatim: Brand.name)
@@ -175,7 +178,9 @@ struct EntryView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text("Left this cycle").font(.caption).widgetAccentable()
                 Text(left).font(.jade(22, .bold)).minimumScaleFactor(0.6).lineLimit(1).privacySensitive()
-                Text(daily ? String(localized: "\(perDay) a day · \(days) days") : daysText).font(.caption).lineLimit(1).privacySensitive()
+                Text(asOf.map { String(localized: "As of \($0)") }
+                     ?? (!daily ? daysText : days == 1 ? String(localized: "\(perDay) a day · 1 day") : String(localized: "\(perDay) a day · \(days) days")))
+                    .font(.caption).lineLimit(1).privacySensitive()
             }.frame(maxWidth: .infinity, alignment: .leading)
         case .systemMedium:
             HStack(alignment: .top, spacing: 16) {

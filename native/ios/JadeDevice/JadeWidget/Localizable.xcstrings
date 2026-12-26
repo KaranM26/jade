@@ -150,6 +150,36 @@
           }
         }
       }
+    },
+    "%@ left · as of %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ übrig · Stand %2$@"
+          }
+        }
+      }
+    },
+    "%@ left · 1 day": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ übrig · 1 Tag"
+          }
+        }
+      }
+    },
+    "%@ a day · 1 day": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pro Tag · 1 Tag"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
