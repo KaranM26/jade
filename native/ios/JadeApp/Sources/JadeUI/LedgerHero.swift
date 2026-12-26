@@ -25,7 +25,9 @@ public struct LedgerHero: View {
     /// Walk finding 1 / Flow 15 §2 "No salary yet": the plan's pay is its own line, never money in.
     var expectedLine: String? {
         guard let e = ledger.expectedIn else { return nil }
-        let line = String(localized: "Expected: about \(whole(e)) around the \(DayText.ordinal(days.start.day)) (your plan)")
+        // Flow 16 S7: "very irregular" pay has no day to expect it on
+        let line = ledger.expectedOnDay ? String(localized: "Expected: about \(whole(e)) around the \(DayText.ordinal(days.start.day)) (your plan)")
+            : String(localized: "Expected: about \(whole(e)) (your plan)")
         guard let after = payMayHaveComeAfter else { return line }
         return line + " · " + String(localized: "may have come in after \(DayText.short(after.iso))")
     }

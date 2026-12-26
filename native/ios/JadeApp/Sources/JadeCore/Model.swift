@@ -36,6 +36,12 @@ public struct Profile: Codable, Sendable, Equatable {
     public var firstCycleFrom: String?
     /// Category key → "bills" or "everyday", where the user moved a category from its default (D-founder-24).
     public var categoryGroups: [String: String]?
+    /// Flow 16 S7 (D-research-2): the setup's "how steady" (steady | varies | irregular) and "gap" (no | family | savings)
+    /// answers, kept on the phone only to help plan. nil when skipped or set up before Flow 16.
+    public var incomeStability: String?
+    public var incomeGap: String?
+    /// "Very irregular" pay has no day to expect it on: the plan's pay is shown without a date.
+    public var payDayIsLoose: Bool { incomeStability == "irregular" }
 
     enum CodingKeys: String, CodingKey {
         case income
@@ -50,6 +56,8 @@ public struct Profile: Codable, Sendable, Equatable {
         case paydayLearn = "payday_learn"
         case firstCycleFrom = "first_cycle_from"
         case categoryGroups = "category_groups"
+        case incomeStability = "income_stability"
+        case incomeGap = "income_gap"
     }
 
     public init(income: Double, investGoal: Double, cycleDay: Int,

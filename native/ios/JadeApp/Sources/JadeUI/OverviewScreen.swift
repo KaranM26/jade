@@ -125,7 +125,7 @@ public struct OverviewScreen: View {
 
                     if model.noPayments {
                         // Flow 15 §2 Empty: no sum before any payment, only what will appear and the ways in
-                        EmptyMonthCard(expected: model.ledger.expectedIn.map { Money.text($0, model.currency) }, payday: model.days.start.day,
+                        EmptyMonthCard(expected: model.ledger.expectedIn.map { Money.text($0, model.currency) }, payday: model.ledger.expectedOnDay ? model.days.start.day : nil,
                                        onBank: onConnectBank, onImport: onImportAgain, onAdd: onAdd)
                     } else {
                         hero.riseIn(0)
@@ -490,7 +490,7 @@ struct DataEndCard: View {
 /// ways to add payments. The plan's pay may show, labelled as plan.
 struct EmptyMonthCard: View {
     let expected: String?
-    let payday: Int
+    let payday: Int?
     let onBank: (() -> Void)?
     let onImport: () -> Void
     let onAdd: ((OverviewScreen.AddKind) -> Void)?
@@ -499,7 +499,8 @@ struct EmptyMonthCard: View {
             Text("Your month shows here once payments are in: money in, bills, everyday and what is left over.")
                 .font(.jade(size: 15, weight: .medium)).foregroundStyle(Jade.ink).fixedSize(horizontal: false, vertical: true)
             if let expected {
-                Text("Expected: about \(expected) around the \(DayText.ordinal(payday)) (your plan)")
+                Text(payday.map { String(localized: "Expected: about \(expected) around the \(DayText.ordinal($0)) (your plan)") }
+                     ?? String(localized: "Expected: about \(expected) (your plan)"))
                     .font(.jade(size: 13)).foregroundStyle(Jade.ink2).fixedSize(horizontal: false, vertical: true)
             }
             if let onBank { door("building.columns", String(localized: "Connect a bank"), onBank) }

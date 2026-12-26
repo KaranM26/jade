@@ -18,9 +18,11 @@ public enum Onboarding {
         public var goal: String? { goals.first }
         public var income: Double = 0
         public var cycleDay = 1
-        public var stability: String?            // steady | varies | irregular
+        public var stability: String?            // steady | varies | irregular; nil = skipped (Flow 16: all may be skipped)
         public var fixed: [FixedExpense] = []
-        public var gap = "no"                    // no | family | savings
+        public var gap: String?                  // no | family | savings; nil = skipped
+        /// Flow 16 S6 (M6): "I'd like to save (optional)", a month. Stored as the plan's savings goal (`invest_goal`).
+        public var save: Double = 0
         /// The modules step's switches. Nil until the user toggles one: until then the step follows the preset live.
         public var modules: [String]?
         /// The phone's tier; the preset drops modules it locks.
@@ -30,7 +32,11 @@ public enum Onboarding {
         public init() {}
 
         public var fixedTotal: Double { fixed.reduce(0) { $0 + $1.amount } }
-        public var preset: Preset { Onboarding.preset(income: income, stability: stability ?? "steady", goals: goals, gap: gap, tier: tier) }
+        public var preset: Preset { Onboarding.preset(income: income, stability: stability ?? "steady", goals: goals, gap: gap ?? "no", tier: tier) }
+        /// Flow 16 step 6, "For everything else": in − usual bills − to save.
+        public var everythingElse: Double { income - fixedTotal - save }
+        /// Money questions all skipped: step 6 says "No plan yet", never a €0.
+        public var hasPlan: Bool { income > 0 }
     }
 
     public struct Preset: Equatable, Sendable {
@@ -71,11 +77,11 @@ public enum Onboarding {
     /// a flickering €0 anchors nothing.
     public static func perDay(_ d: Draft) -> Double? {
         guard d.income > 0 else { return nil }
-        return max(0, d.income - d.fixedTotal - d.preset.invest) / 30
+        return max(0, d.everythingElse) / 30
     }
 
     /// What is left for the cycle once fixed costs and the save target come out.
-    public static func cycleBudget(_ d: Draft) -> Double { d.income - d.fixedTotal - d.preset.invest }
+    public static func cycleBudget(_ d: Draft) -> Double { d.everythingElse }
 
     /// What gets stored from a list of fixed costs. The preview counts every amount, so an amount with no name keeps
     /// it under a default name (dropping it would change the budget just shown). Only a row with neither goes.
@@ -96,7 +102,7 @@ public enum Onboarding {
         let fixed = keptFixed(d.fixed)
         var profile = db.profile ?? Profile(income: 0, investGoal: 0, cycleDay: 1)
         profile.income = d.income
-        profile.investGoal = p.invest
+        profile.investGoal = max(0, d.save)   // Flow 16 S6: the goal the user typed; never one set for them
         profile.cycleDay = d.cycleDay
         profile.fixedExpenses = fixed
         profile.country = d.country
@@ -111,6 +117,9 @@ public enum Onboarding {
             // the cycle this falls in starts today, its budget cut to the days left (`CycleRule.firstFrom`)
             "first_cycle_from": .string(today.iso),
         ]
+        // Flow 16 S7: kept on the phone (this store) to help plan; a skipped answer writes nothing
+        if let s = d.stability { raw["income_stability"] = .string(s) }
+        if let g = d.gap { raw["income_gap"] = .string(g) }
         if !name.isEmpty { raw["display_name"] = .string(name) }
         return try db.settingProfile(profile).settingProfileFields(raw)
     }
@@ -182,7 +191,7 @@ public enum Concierge {
     /// outranks saving, then a debt or a shortfall reads as "tight".
     public static func fallback(_ d: Onboarding.Draft) -> String {
         let k = d.goals.contains("investing") ? "investing" : d.goals.contains("saving") ? "saving"
-            : (d.goals.contains("debt") || d.gap != "no") ? "tight" : "simple"
+            : (d.goals.contains("debt") || (d.gap ?? "no") != "no") ? "tight" : "simple"
         return messages[k]!
     }
     static let messages = [

@@ -18800,6 +18800,452 @@
           }
         }
       }
+    },
+    "A few quick questions, about a minute.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein paar kurze Fragen, etwa eine Minute."
+          }
+        }
+      }
+    },
+    "My month starts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mein Monat beginnt"
+          }
+        }
+      }
+    },
+    "Usually payday. Your first month starts on your last payday.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meist der Zahltag. Dein erster Monat beginnt an deinem letzten Zahltag."
+          }
+        }
+      }
+    },
+    "I’m not sure where my money goes.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich weiß nicht genau, wohin mein Geld geht."
+          }
+        }
+      }
+    },
+    "Subscriptions and bills keep creeping up.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abos und Rechnungen werden immer mehr."
+          }
+        }
+      }
+    },
+    "I want to save, but nothing’s left.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich will sparen, aber es bleibt nichts übrig."
+          }
+        }
+      }
+    },
+    "I’m paying something off.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich zahle etwas ab."
+          }
+        }
+      }
+    },
+    "There’s money left over.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es bleibt Geld übrig."
+          }
+        }
+      }
+    },
+    "Your plan: money in": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Plan: Geld rein"
+          }
+        }
+      }
+    },
+    "A rough figure is fine.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine grobe Zahl reicht."
+          }
+        }
+      }
+    },
+    "About how much comes in a month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie viel kommt ungefähr im Monat rein"
+          }
+        }
+      }
+    },
+    "How steady is it?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie regelmäßig ist es?"
+          }
+        }
+      }
+    },
+    "Steady": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regelmäßig"
+          }
+        }
+      }
+    },
+    "Varies": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schwankt"
+          }
+        }
+      }
+    },
+    "Do you cover a monthly gap with other money?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deckst du jeden Monat eine Lücke mit anderem Geld?"
+          }
+        }
+      }
+    },
+    "Family": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Familie"
+          }
+        }
+      }
+    },
+    "Gap: savings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erspartes"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Savings"
+          }
+        }
+      }
+    },
+    "For planning only. Your payments decide the real numbers.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur für die Planung. Die echten Zahlen kommen aus deinen Zahlungen."
+          }
+        }
+      }
+    },
+    "Your plan: money out": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Plan: Geld raus"
+          }
+        }
+      }
+    },
+    "Usual bills": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übliche Rechnungen"
+          }
+        }
+      }
+    },
+    "Add a bill": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechnung hinzufügen"
+          }
+        }
+      }
+    },
+    "I’d like to save (optional)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das möchte ich sparen (optional)"
+          }
+        }
+      }
+    },
+    "a month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "im Monat"
+          }
+        }
+      }
+    },
+    "Here’s your plan": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist dein Plan"
+          }
+        }
+      }
+    },
+    "In, about": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rein, etwa"
+          }
+        }
+      }
+    },
+    "To save": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Sparen"
+          }
+        }
+      }
+    },
+    "For everything else": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für alles andere"
+          }
+        }
+      }
+    },
+    "That’s more than comes in each month.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist mehr, als jeden Monat reinkommt."
+          }
+        }
+      }
+    },
+    "No plan yet. You can add one in Settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch kein Plan. Du kannst ihn in den Einstellungen anlegen."
+          }
+        }
+      }
+    },
+    "Switched on for you": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für dich eingeschaltet"
+          }
+        }
+      }
+    },
+    "Turn on reminders": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erinnerungen einschalten"
+          }
+        }
+      }
+    },
+    "I’ll nudge you at the moments that matter.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich melde mich in den Momenten, die zählen."
+          }
+        }
+      }
+    },
+    "When payday lands": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn dein Gehalt da ist"
+          }
+        }
+      }
+    },
+    "If money is getting tight": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn das Geld knapp wird"
+          }
+        }
+      }
+    },
+    "When a month closes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn ein Monat endet"
+          }
+        }
+      }
+    },
+    "Where’s your money?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wo ist dein Geld?"
+          }
+        }
+      }
+    },
+    "You can add more later.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kannst später mehr hinzufügen."
+          }
+        }
+      }
+    },
+    "Connect my bank": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meine Bank verbinden"
+          }
+        }
+      }
+    },
+    "Add a card statement": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kreditkartenabrechnung hinzufügen"
+          }
+        }
+      }
+    },
+    "I’ll add it by hand": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich trage es selbst ein"
+          }
+        }
+      }
+    },
+    "I’ll add it later": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich mache das später"
+          }
+        }
+      }
+    },
+    "What you import or type is kept on this phone. A bank connection goes through Enable Banking (Finland) and %@’s server. AI reads nothing unless you allow it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was du importierst oder eintippst, wird auf diesem Handy gespeichert. Eine Bankverbindung läuft über Enable Banking (Finnland) und den Server von %@. Eine KI bekommt nur etwas, wenn du es erlaubst."
+          }
+        }
+      }
+    },
+    "How this is handled ›": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So gehen wir damit um ›"
+          }
+        }
+      }
+    },
+    "Expected: about %@ (your plan)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erwartet: etwa %@ (dein Plan)"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

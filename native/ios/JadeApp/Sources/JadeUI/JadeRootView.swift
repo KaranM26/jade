@@ -230,14 +230,14 @@ public struct JadeRootView: View {
                 LoginScreen(bank: bank).environment(\.startDemo, enterDemo)
             } else if case .needsImport = state {
                 // Flow 01: a fresh install onboards, full screen, no tabs behind it.
-                OnboardingFlow(cloud: bank.session == nil ? nil : bank.client, onImport: { replacing = true }) { rail in
+                OnboardingFlow(onImport: { replacing = true }) { rail in
                     if (try? DeviceStore.load())??.transactions.isEmpty ?? true { SetupStore.deferIfFirst() }
                     setup = SetupStore.load()
                     reloadFromStore()
                     switch rail {
                     case .bank?: bank.begin(); connecting = true
                     case .manual?: adding = true
-                    case .statement?: importingStatement = true
+                    case .statement?, .card?: importingStatement = true   // the importer tells a card statement by itself
                     case nil: if AppLock.shared.offerDue { offeringLock = true }
                     }
                 }

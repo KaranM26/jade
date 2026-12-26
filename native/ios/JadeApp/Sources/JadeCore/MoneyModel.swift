@@ -66,6 +66,8 @@ public struct Ledger: Sendable, Equatable {
     public let inIsExpected: Bool
     /// The plan's pay for this cycle (its share in the first one) while nothing has come in yet; nil otherwise.
     public var expectedIn: Double?
+    /// Flow 16 S7: false for "very irregular" pay, so the expected pay is shown without a day.
+    public var expectedOnDay = true
     public let bills: Double
     public let everyday: Double
     public var out: Double { ((bills + everyday) * 100).rounded() / 100 }
@@ -152,6 +154,7 @@ public struct Ledger: Sendable, Equatable {
                       movedOut: (transactions.filter { $0.excluded == true && $0.amount > 0 && $0.settledBy == nil && $0.debtLinked == nil && bounds.contains(iso: $0.date) && own($0.currency) }
                                     .reduce(0) { $0 + $1.amount } * 100).rounded() / 100,
                       movedIn: (income.filter { $0.excluded == true && $0.debtLinked == nil && bounds.contains(iso: $0.date) && own($0.currency) }.reduce(0) { $0 + $1.amount } * 100).rounded() / 100)
+        l.expectedOnDay = !profile.payDayIsLoose   // Flow 16 S7
         l.loanOut = (transactions.filter { $0.excluded == true && $0.amount > 0 && $0.debtLinked != nil && bounds.contains(iso: $0.date) && own($0.currency) }.reduce(0) { $0 + $1.amount } * 100).rounded() / 100
         l.loanIn = (income.filter { $0.excluded == true && $0.debtLinked != nil && bounds.contains(iso: $0.date) && own($0.currency) }.reduce(0) { $0 + $1.amount } * 100).rounded() / 100
         l.notCounted = foreign.count; l.notCountedCodes = Array(Set(foreign)).sorted()
