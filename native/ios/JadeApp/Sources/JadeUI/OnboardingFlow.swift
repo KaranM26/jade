@@ -357,7 +357,7 @@ struct OnboardingFlow: View {
             lede(String(localized: "You can add more later."))
             door(icon: "building.columns", name: String(localized: "Connect my bank"), tag: String(localized: "Plus")) { finish(.bank) }
             door(icon: "doc.text", name: String(localized: "Import a statement"), tag: String(localized: "Free")) { finish(.statement) }
-            door(icon: "creditcard", name: String(localized: "Add a card statement"), tag: String(localized: "Free")) { finish(.card) }
+            door(icon: "creditcard", name: String(localized: "Add a card statement"), tag: String(localized: "Free"), maxType: .accessibility2) { finish(.card) }   // iOS ignores the soft hyphen in Kreditkartenabrechnung at AX5 (Design 12-26)
             door(icon: "square.and.pencil", name: String(localized: "I’ll add it by hand"), tag: String(localized: "Free")) { finish(.manual) }
             // Legal's line (2026-12-14 draft, walk finding 16): every claim in it is true of this build
             VStack(alignment: .leading, spacing: 6) {
@@ -531,7 +531,7 @@ struct OnboardingFlow: View {
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
-    private func door(icon: String, name: String, tag: String, action: @escaping () -> Void) -> some View {
+    private func door(icon: String, name: String, tag: String, maxType: DynamicTypeSize = .accessibility5, action: @escaping () -> Void) -> some View {
         let mark = Image(systemName: icon).font(.jade(size: 17)).foregroundStyle(Self.stationBlue)
             .frame(width: 38, height: 38).background(Self.stationBlue.opacity(0.12), in: Circle())
             .accessibilityHidden(true)
@@ -539,7 +539,7 @@ struct OnboardingFlow: View {
             Group {
                 if big {
                     // largest text: the icon above the words and no chevron, so the name has the whole width
-                    VStack(alignment: .leading, spacing: 8) { mark; doorName(name); doorTag(tag) }
+                    VStack(alignment: .leading, spacing: 8) { mark; doorName(name).dynamicTypeSize(...maxType); doorTag(tag) }
                         .frame(maxWidth: .infinity, alignment: .leading)
                 } else {
                     HStack(alignment: .center, spacing: 12) {
