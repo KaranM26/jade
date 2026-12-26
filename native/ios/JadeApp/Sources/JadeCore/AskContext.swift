@@ -120,9 +120,10 @@ public enum AskContext {
     /// `en-AT` (the vectors' source) — Apple's formatter says "Sep", so the list
     /// is written out rather than formatted.
     public static let shortMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"]
-    /// The same span for a person to read: the web's "Oct 1 – Oct 31" in English, "1. Okt. – 31. Okt." in German.
+    /// The same span for a person to read: "1 Oct – 31 Oct" / "1. Okt. – 31. Okt.", day first like every other date
+    /// on screen (Design 12-26; the web's month-first "Oct 1" stays only in `period`, the AI's form).
     public static func periodLabel(_ b: CycleBounds) -> String {
-        L10n.isGerman ? "\(DayText.dm(b.start)) – \(DayText.dm(b.end))" : period(b)
+        "\(DayText.dm(b.start)) – \(DayText.dm(b.end))"
     }
     public static func period(_ b: CycleBounds) -> String {
         "\(shortMonths[b.start.month - 1]) \(b.start.day) – \(shortMonths[b.end.month - 1]) \(b.end.day)"

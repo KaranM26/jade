@@ -12519,7 +12519,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sehr unregelmäßig"
+            "value": "Sehr unregel­mäßig"
           }
         }
       }
@@ -18846,7 +18846,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abos und Rechnungen werden immer mehr."
+            "value": "Abos und Rech­nungen werden immer mehr."
           }
         }
       }
@@ -19192,7 +19192,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kreditkartenabrechnung hinzufügen"
+            "value": "Kreditkarten­abrechnung hinzufügen"
           }
         }
       }
@@ -19334,6 +19334,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kontostand"
+          }
+        }
+      }
+    },
+    "Card statement": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karte"
+          }
+        }
+      }
+    },
+    "Statement": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auszug"
           }
         }
       }

@@ -184,7 +184,7 @@ struct EntryView: View {
             }.frame(maxWidth: .infinity, alignment: .leading)
         case .systemMedium:
             HStack(alignment: .top, spacing: 16) {
-                hero(s, left: left, perDay: perDay, over: over, daily: daily)
+                hero(s, left: left, perDay: perDay, over: over, daily: daily && s.asOfDay(today: today) == nil)
                 VStack(alignment: .leading, spacing: 8) {
                     Spacer(minLength: 0)
                     // nothing in yet: no "of €0" and no empty bar (Design 12-26)
@@ -199,7 +199,7 @@ struct EntryView: View {
             }
         default:
             VStack(alignment: .leading, spacing: 0) {
-                hero(s, left: left, perDay: perDay, over: over, daily: daily)
+                hero(s, left: left, perDay: perDay, over: over, daily: daily && s.asOfDay(today: today) == nil)
                 Spacer(minLength: 4)
                 footer(s, daysText)
             }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)

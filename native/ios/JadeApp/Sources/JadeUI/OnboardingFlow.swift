@@ -24,6 +24,9 @@ struct OnboardingFlow: View {
     @State private var notify = false
     @State private var editingTabs = false
     @State private var readingPrivacy = false
+    /// The on-screen keyboard is up: Continue steps aside for its Done. Tracked from the keyboard itself, not focus,
+    /// so a hardware keyboard (no on-screen Done) never hides Continue.
+    @State private var keyboardUp = false
     /// Which way the cards slide: forward pushes in from the right, Back from the left.
     @State private var forward = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -55,6 +58,10 @@ struct OnboardingFlow: View {
         #if os(iOS)
         // the number pad has no return key and covers the answers below it (Design 12-26)
         .toolbar { ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("Done") { focus = nil }.font(.jade(size: 16, weight: .semibold)) } }
+        #endif
+        #if os(iOS)
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboardUp = true }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboardUp = false }
         #endif
         .sheet(isPresented: $editingTabs) { tabsSheet }
         .sheet(isPresented: $readingPrivacy) {
@@ -120,7 +127,7 @@ struct OnboardingFlow: View {
     private var footer: some View {
         VStack(spacing: 10) {
             if let error { Text(error).font(.jade(size: 13)).foregroundStyle(Jade.negative).fixedSize(horizontal: false, vertical: true) }
-            if step != .doors {
+            if step != .doors, !keyboardUp {   // the keyboard's Done would sit on top of it (Design 12-26)
                 Button(action: next) {
                     Text(nextTitle).font(.jade(size: 17, weight: .semibold))
                         .frame(maxWidth: .infinity).padding(.vertical, 16)
@@ -221,6 +228,7 @@ struct OnboardingFlow: View {
             title(String(localized: "About you"))
             field(String(localized: "Your name"), focus: .name) {
                 TextField("First name", text: $d.name).accessibilityLabel("Your name").textContentType(.givenName).focused($focus, equals: .name)
+                    .submitLabel(.done).onSubmit { focus = nil }
             }
             // the whole box opens the menu, not only its words (Design 12-26)
             menuField(String(localized: "Country"), value: Onboarding.countries.first { $0.code == d.country }?.name ?? d.country) {

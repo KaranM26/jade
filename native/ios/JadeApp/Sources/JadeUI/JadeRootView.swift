@@ -91,6 +91,8 @@ public struct JadeRootView: View {
     /// Design 12-26 (setup check, must fix 1): a door picked in setup opens first; the Face ID offer waits until it is closed.
     @State private var lockAfterDoor = false
     @State private var cardDoor = false
+    /// True while an import's follow-up work runs, until the review has been offered: the Face ID offer waits for it.
+    @State private var reviewPending = false
     /// E10: the one-time "help other users?" question, holding the fix that prompted it
     @State private var askingToShare: [(String, String)]?
 
@@ -283,8 +285,8 @@ public struct JadeRootView: View {
         .aiConsent(consent, enabled: !(findEditing || checkingImport || reviewing || picking != nil))
         .sheet(isPresented: $importingStatement, onDismiss: { cardDoor = false }) {   // a swipe-down too
             NavigationStack {
-                StatementImportSheet(bank: bank, preload: importFile, title: cardDoor ? String(localized: "Add a card statement") : nil,
-                                     onDone: { _ in importingStatement = false; importFile = nil; cardDoor = false; reloadFromStore(); Task { await convertForeign(); await autoCategorize(); offerImportReview() } },   // a file with a Currency column may hold foreign rows
+                StatementImportSheet(bank: bank, preload: importFile, title: cardDoor ? String(localized: "Card statement", comment: "importer title from the card door; short, it shares the bar") : nil,
+                                     onDone: { _ in reviewPending = true; importingStatement = false; importFile = nil; cardDoor = false; reloadFromStore(); Task { await convertForeign(); await autoCategorize(); offerImportReview(); reviewPending = false } },   // a file with a Currency column may hold foreign rows
                                      onCancel: { importingStatement = false; importFile = nil; cardDoor = false })
             }
         }
@@ -731,7 +733,7 @@ public struct JadeRootView: View {
             // Web `autoSyncIfStale`: a silent sync when the newest bank data is
             // 6h+ old. Never on sample data — those numbers are not anyone's.
             guard sampleModel == nil else { return }
-            bank.onStoreChanged = { reloadFromStore(); Task { await autoCategorize(); offerImportReview() } }
+            bank.onStoreChanged = { reviewPending = true; reloadFromStore(); Task { await autoCategorize(); offerImportReview(); reviewPending = false } }
             ask.onStoreChanged = { reloadFromStore() }
             closeCycles()
             dedupeCategoryColors()
@@ -746,12 +748,12 @@ public struct JadeRootView: View {
             if let db = (try? DeviceStore.load()) ?? nil, Savings.balancesStale(Savings.accounts(db), now: Date()),
                await bank.refreshBalances() { reloadFromStore() }
         }
-        .onChange(of: [connecting, importingStatement, adding]) { _, open in
+        .onChange(of: [connecting, importingStatement, adding, checkingImport, reviewPending]) { _, open in
             // the setup's door is done or closed: now the Face ID offer (a bank sheet may hand over to the importer, so wait a beat)
             guard lockAfterDoor, !open.contains(true), !importInstead else { return }
             Task {
                 try? await Task.sleep(for: .milliseconds(700))
-                guard lockAfterDoor, !connecting, !importingStatement, !adding, !importInstead else { return }
+                guard lockAfterDoor, !connecting, !importingStatement, !adding, !importInstead, !checkingImport, !reviewPending else { return }   // after the import review too
                 lockAfterDoor = false
                 if AppLock.shared.offerDue { offeringLock = true }
             }

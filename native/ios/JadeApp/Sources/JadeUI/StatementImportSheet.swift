@@ -50,7 +50,7 @@ struct StatementImportSheet: View {
         }
         .background(Jade.bg)
         .aiConsent(consent)
-        .navigationTitle(title ?? String(localized: "Import a statement"))
+        .navigationTitle(title ?? String(localized: "Statement", comment: "importer title; short, it shares the bar with the import button"))
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif

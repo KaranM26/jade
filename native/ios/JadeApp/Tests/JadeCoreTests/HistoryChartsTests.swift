@@ -65,7 +65,8 @@ struct HistoryChartsTests {
         }
         let c = try #require(HistoryCharts.cycles(db: db, today: today))
         let e = s.expect.cycles
-        #expect(c.columns.map(\.label) == e.labels.map { $0 == "history.current" ? "Current" : $0 })
+        // the web writes "Sept 1"; on screen native writes the day first, "1 Sep" (Design 12-26, a deliberate difference)
+        #expect(c.columns.map(\.label) == e.labels.map { $0 == "history.current" ? "Current" : Self.dayFirst($0) })
         // D-founder-24 (2026-12-14): native keeps a ledger. A cycle's out is what went out, kept = in − out;
         // the web's planned fixed costs and invest goal are no longer subtracted, and its "blended" fixed
         // block is gone. Spending and income still match the web wherever the web did not blend.
@@ -145,5 +146,15 @@ struct LapseStateTests {
         #expect(Lapse.state(f("2026-08-31"), rule: CycleRule(day: 1), today: today)?.missed == 1)           // all of September closed since
         #expect(Lapse.state(f("2026-04-01", .bank), rule: CycleRule(day: 1), today: today)?.veryOld == true) // 204 days
         #expect(Lapse.state(Freshness(state: .fresh, since: "2026-01-01", source: .file, bank: nil), rule: CycleRule(day: 1), today: today) == nil)
+    }
+
+}
+
+extension HistoryChartsTests {
+    /// "Sept 1" (the web's label) as native shows it: "1 Sep".
+    static func dayFirst(_ web: String) -> String {
+        let p = web.split(separator: " ")
+        guard p.count == 2, let m = AskContext.shortMonths.firstIndex(of: String(p[0])) else { return web }
+        return "\(p[1]) \(DayText.short[m])"
     }
 }

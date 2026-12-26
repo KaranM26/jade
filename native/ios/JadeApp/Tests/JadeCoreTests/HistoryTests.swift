@@ -73,7 +73,7 @@ struct HistoryTests {
         let today = CalendarDay(iso: "2026-09-10")!
         let s = try #require(History.summary(db: db, offset: 0, today: today))
         #expect(s.spent == 60 && s.budget == 2600 && s.income == 2600)   // D-founder-28: compared with what came in
-        #expect(s.period == "Sept 1 – Sept 30")
+        #expect(s.period == "1 \(DayText.short[8]) – 30 \(DayText.short[8])")   // day first on screen (Design 12-26)
         #expect(History.transactions(db: db, offset: 0, today: today).map(\.id) == ["b", "a"])
         #expect(History.transactions(db: db, offset: 1, today: today).map(\.id) == ["c"])
     }
