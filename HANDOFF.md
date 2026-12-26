@@ -2,6 +2,8 @@
 
 _Last updated: 2026-12-20._
 
+> **▶ 2026-12-26 (Security weekly, same branch):** sign-in token audit: no high finding. Open for Engineering: "Delete everything on this phone" keeps the cloud session; drop the implicit-token fallback in `finishOAuth`. EB repeat-delete not run (needs a sandbox app): `scratchpad/eb_repeat_delete.mjs`. Correction to the block below: `delete-account` is live as v1, so the Apple step is a REDEPLOY. deno 17/17.
+
 > **▶ 2026-12-21 (Security, branch claude/co-security-d64bd1): APPLE REVOKE ON ACCOUNT DELETION BUILT, SERVER HALF, NOT DEPLOYED** (D-security-16).
 > - `delete-account` takes an optional `apple_authorization_code`, exchanges and revokes it before deleting; nothing stored; no Apple failure blocks deletion; old `{"confirm":"DELETE"}` still works. Fake tests 32/32, deno check ok.
 > - **Pending (Karan):** Sign in with Apple key + secrets `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`, `APPLE_CLIENT_ID`; then deploy `delete-account` BEFORE any app that sends the code. iPhone half: Engineering.
