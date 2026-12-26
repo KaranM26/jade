@@ -7,10 +7,28 @@ import Foundation
 public enum LedgerExport {
     public static func fileName(on day: CalendarDay = .today()) -> String { "jade-every-payment-\(day.iso).csv" }
 
+    /// Pilot fixes group 5: a cell a spreadsheet would run as a formula (it starts with = + - @, a tab or a
+    /// carriage return) gets one leading `'`, so a merchant name like `=HYPERLINK(...)` shows as text.
+    /// The rule is exact and reversible, for the books round trip (an import of this file): a cell that
+    /// already starts with `'`s before such a character gets one more, and `unguarded` takes one off.
+    /// Read by Unicode scalar, not Character: "\r\n" and "=" plus a combining mark are one Character each
+    /// and would slip past a Character test (verifier 12-26).
+    static let formulaStarts: Set<Unicode.Scalar> = ["=", "+", "-", "@", "\t", "\r", "\n"]
+    static func startsFormula(_ s: String) -> Bool {
+        s.unicodeScalars.drop(while: { $0 == "'" }).first.map(formulaStarts.contains) ?? false
+    }
+    public static func guarded(_ s: String) -> String { startsFormula(s) ? "'" + s : s }
+    /// The inverse of `guarded`, for reading a cell of this file back: `unguarded(guarded(s)) == s` for every s.
+    public static func unguarded(_ s: String) -> String {
+        guard s.unicodeScalars.first == "'", startsFormula(s) else { return s }
+        return String(String.UnicodeScalarView(s.unicodeScalars.dropFirst()))
+    }
+
     public static func csv(_ db: JadeDB, today: CalendarDay = .today()) -> String {
+        // every text cell: guarded against formulas, then quoted (numbers go through `n`, never here)
         func q(_ s: String?) -> String {
-            let s = s ?? ""
-            return s.contains(where: { $0 == "\"" || $0 == "," || $0 == "\n" || $0 == ";" }) ? "\"" + s.replacingOccurrences(of: "\"", with: "\"\"") + "\"" : s
+            let s = guarded(s ?? "")
+            return s.unicodeScalars.contains(where: { "\",;\n\r".unicodeScalars.contains($0) }) ? "\"" + s.replacingOccurrences(of: "\"", with: "\"\"") + "\"" : s
         }
         func n(_ v: Double) -> String { let r = (v * 100).rounded() / 100; return String(format: "%.2f", r == 0 ? 0 : r) }   // never "-0.00"
         let p = db.profile
@@ -53,8 +71,8 @@ public enum LedgerExport {
             }
             rows.append(Row(date: t.date, cyc: cycle(t.date), cols: [
                 String(t.date.prefix(10)), cname(cycle(t.date)), dir, q(t.merchant), n(abs(t.amount)), cur,
-                q(label(t.category)), q(t.category), t.kind ?? "", verdict, q(why), n(amt), t.source ?? "",
-                t.txDate ?? "", t.bookedDate ?? "", t.id], counted: amt, bucket: bucket))
+                q(label(t.category)), q(t.category), q(t.kind), verdict, q(why), n(amt), q(t.source),
+                q(t.txDate), q(t.bookedDate), q(t.id)], counted: amt, bucket: bucket))
         }
         for e in db.incomes {
             let cur = FX.code(e.currency) ?? base
@@ -67,7 +85,7 @@ public enum LedgerExport {
             else { verdict = "money in"; amt = e.amount; bucket = "in" }
             rows.append(Row(date: e.date, cyc: cycle(e.date), cols: [
                 String(e.date.prefix(10)), cname(cycle(e.date)), "money in", q(e.label), n(abs(e.amount)), cur,
-                "", "", e.kind ?? "", verdict, q(why), n(amt), "", "", "", e.id], counted: amt, bucket: bucket))
+                "", "", q(e.kind), verdict, q(why), n(amt), "", "", "", q(e.id)], counted: amt, bucket: bucket))
         }
         rows.sort { $0.date != $1.date ? $0.date > $1.date : $0.cols[15] < $1.cols[15] }
 

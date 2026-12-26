@@ -155,11 +155,14 @@ struct EntryView: View {
         let days = s.daysLeft(today: today)
         let over = s.remaining < 0
         let perDay = money(s.perDay(today: today))
+        // D-engineering-6: no "a day" once the bills still to come take all of what is left
+        let daily = !over && s.perDay(today: today) > 0
         let left = money(s.remaining)
         let daysText = days == 1 ? String(localized: "Last day of the cycle") : String(localized: "\(days) days left")
         switch family {
         case .accessoryInline:
-            Text(over ? String(localized: "\(left) over budget") : String(localized: "\(left) left · \(days) days")).privacySensitive()
+            // one name whatever the sign (Karan 2026-12-15): the minus says it was a short month
+            Text(String(localized: "\(left) left · \(days) days")).privacySensitive()
         case .accessoryCircular:
             Gauge(value: min(max(s.budget > 0 ? s.remaining / s.budget : 0, 0), 1)) {
                 Text(verbatim: Brand.name)
@@ -170,13 +173,13 @@ struct EntryView: View {
             .privacySensitive()
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 1) {
-                Text(over ? String(localized: "Over budget") : String(localized: "Left this cycle")).font(.caption).widgetAccentable()
+                Text("Left this cycle").font(.caption).widgetAccentable()
                 Text(left).font(.jade(22, .bold)).minimumScaleFactor(0.6).lineLimit(1).privacySensitive()
-                Text(over ? daysText : String(localized: "\(perDay) a day · \(days) days")).font(.caption).lineLimit(1).privacySensitive()
+                Text(daily ? String(localized: "\(perDay) a day · \(days) days") : daysText).font(.caption).lineLimit(1).privacySensitive()
             }.frame(maxWidth: .infinity, alignment: .leading)
         case .systemMedium:
             HStack(alignment: .top, spacing: 16) {
-                hero(s, left: left, perDay: perDay, over: over)
+                hero(s, left: left, perDay: perDay, over: over, daily: daily)
                 VStack(alignment: .leading, spacing: 8) {
                     Spacer(minLength: 0)
                     bar(s)
@@ -188,21 +191,21 @@ struct EntryView: View {
             }
         default:
             VStack(alignment: .leading, spacing: 0) {
-                hero(s, left: left, perDay: perDay, over: over)
+                hero(s, left: left, perDay: perDay, over: over, daily: daily)
                 Spacer(minLength: 4)
                 footer(s, daysText)
             }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
     }
 
-    private func hero(_ s: WidgetSummary, left: String, perDay: String, over: Bool) -> some View {
+    private func hero(_ s: WidgetSummary, left: String, perDay: String, over: Bool, daily: Bool) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(over ? String(localized: "Over budget") : String(localized: "Left this cycle"))
+            Text("Left this cycle")
                 .font(.jade(12.5, .semibold)).foregroundStyle(WJade.heroInk2)
             Text(left).font(.jade(32, .bold)).tracking(-0.6)
                 .foregroundStyle(over ? WJade.heroNeg : WJade.heroInk)
                 .minimumScaleFactor(0.5).lineLimit(1).privacySensitive()
-            if !over {
+            if daily {
                 Text("\(perDay) a day").font(.jade(14, .medium)).foregroundStyle(WJade.heroPos)
                     .lineLimit(1).minimumScaleFactor(0.7).privacySensitive()
             }

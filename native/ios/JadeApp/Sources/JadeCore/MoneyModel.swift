@@ -76,8 +76,12 @@ public struct Ledger: Sendable, Equatable {
     public let savingsGoal: Double
     public var freeToSpend: Double? {
         guard savingsGoal > 0 else { return nil }
-        return ((leftOver - stillToCome.reduce(0) { $0 + $1.amount } - savingsGoal) * 100).rounded() / 100
+        return ((leftOver - dueTotal - savingsGoal) * 100).rounded() / 100
     }
+    /// The bills still to come, summed: kept back from every "a day" figure (D-engineering-6, pilot fixes group 4).
+    public var dueTotal: Double { (stillToCome.reduce(0) { $0 + $1.amount } * 100).rounded() / 100 }
+    /// What is left over once the bills still to come are paid; the base of every "a day" figure.
+    public var afterBills: Double { ((leftOver - dueTotal) * 100).rounded() / 100 }
 
     public struct Due: Sendable, Equatable {
         public let name: String; public let amount: Double

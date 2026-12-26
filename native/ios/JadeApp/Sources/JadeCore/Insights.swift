@@ -118,7 +118,7 @@ public enum Insights {
             out.append(Insight(level: .bad, icon: "alert", title: t("ins.short.title"),
                                body: t("ins.short.body", ["amt": money(abs(remaining), 0), "n": "\(d.left)"])))
         } else {
-            let daily = remaining / Double(max(d.left, 1)), tight = daily < FX.threshold(8, currency: p.currency)
+            let daily = ledger.afterBills / Double(max(d.left, 1)), tight = daily < FX.threshold(8, currency: p.currency)
             out.append(Insight(level: tight ? .warn : .good, icon: tight ? "alert" : "check",
                                title: t(tight ? "ins.track.titleTight" : "ins.track.titleOk"),
                                body: t("ins.track.body", ["amt": money(remaining, 0), "n": "\(d.left)", "daily": money(daily, 2),

@@ -143,7 +143,7 @@ struct ImportPipelineTests {
         // The fixture's transactions are dated August 2026 and the cycle day is 28.
         let model = try #require(OverviewModel(db: db, today: CalendarDay(iso: "2026-08-30")!,
                                                now: Date(timeIntervalSince1970: 1_787_000_000)))
-        #expect(model.budget.viewBudget == 3200 - 954 - 400)
+        #expect(model.budget.ccBudget == 3200 - 954 - 400)
         #expect(model.days.isCurrent)
         #expect(model.days.start.iso == "2026-08-28", "cycle day 28, so the window opened on the 28th")
         // one of the four fixture rows is excluded, and one is income miscoded as a

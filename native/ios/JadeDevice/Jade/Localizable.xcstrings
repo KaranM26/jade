@@ -659,16 +659,6 @@
         }
       }
     },
-    "%@ is showing its sample budget. Leave the demo to hear your own numbers.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ zeigt gerade das Beispielbudget. Verlass die Demo, um deine eigenen Zahlen zu hören."
-          }
-        }
-      }
-    },
     "%@ is up about 4%% over the past month, most of it in two sessions. No headlines were supplied, so there is no cause to point to.": {
       "localizations": {
         "de": {
@@ -2161,16 +2151,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vorrat hinzufügen"
-          }
-        }
-      }
-    },
-    "Add some to this cycle": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einen Teil diesem Zyklus hinzufügen"
           }
         }
       }
@@ -4977,16 +4957,6 @@
         }
       }
     },
-    "Extra money came in": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zusätzliches Geld ist eingegangen"
-          }
-        }
-      }
-    },
     "Face ID": {
       "localizations": {
         "de": {
@@ -6337,16 +6307,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Will einfach kein Geld mehr verlieren"
-          }
-        }
-      }
-    },
-    "Keep it out": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nicht mitzählen"
           }
         }
       }
@@ -8338,16 +8298,6 @@
         }
       }
     },
-    "Over budget": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Über Budget"
-          }
-        }
-      }
-    },
     "Overview": {
       "localizations": {
         "de": {
@@ -9861,16 +9811,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sparen"
-          }
-        }
-      }
-    },
-    "Says how many days remain in the current budgeting cycle.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sagt, wie viele Tage im aktuellen Budgetzyklus noch übrig sind."
           }
         }
       }
@@ -11854,16 +11794,6 @@
         }
       }
     },
-    "There’s no budget to read yet. Open %@ once to set it up, then ask me again.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Es gibt noch kein Budget zum Vorlesen. Öffne %@ einmal, richte es ein und frag mich dann nochmal."
-          }
-        }
-      }
-    },
     "This cycle": {
       "localizations": {
         "de": {
@@ -13478,16 +13408,6 @@
         }
       }
     },
-    "Your budget for this cycle is used up, with %@ to go.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dein Budget für diesen Zyklus ist aufgebraucht, und es bleiben noch %@."
-          }
-        }
-      }
-    },
     "Your cycle": {
       "localizations": {
         "de": {
@@ -13844,22 +13764,6 @@
           "stringUnit": {
             "state": "new",
             "value": "You’re %1$@ behind pace with %2$lld days left."
-          }
-        }
-      }
-    },
-    "You’re %@ over budget, with %@ to go.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Du bist %1$@ über Budget, und es bleiben noch %2$@."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "You’re %1$@ over budget, with %2$@ to go."
           }
         }
       }
@@ -14521,16 +14425,6 @@
         }
       }
     },
-    "over budget": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "über Budget"
-          }
-        }
-      }
-    },
     "pay it down on purpose - send windfalls here first": {
       "localizations": {
         "de": {
@@ -14907,32 +14801,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "✓ Zu deinem Watchlist-Tab hinzugefügt: %@."
-          }
-        }
-      }
-    },
-    "✓ Charts are back to discretionary spending only; fixed costs are tracked separately again.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "✓ Die Charts zeigen wieder nur frei verfügbare Ausgaben; Fixkosten werden wieder getrennt erfasst."
-          }
-        }
-      }
-    },
-    "✓ Charts now include your fixed costs (%@%@/mo) in cycle totals. The budget bar compares against income minus invest goal (%@%@). You can flip this back by asking me.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "✓ Die Charts enthalten jetzt deine Fixkosten (%1$@%2$@/Monat) in den Zyklussummen. Der Budgetbalken vergleicht mit Einkommen minus Investitionsziel (%3$@%4$@). Sag mir einfach, wenn du das zurückdrehen willst."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "✓ Charts now include your fixed costs (%1$@%2$@/mo) in cycle totals. The budget bar compares against income minus invest goal (%3$@%4$@). You can flip this back by asking me."
           }
         }
       }
@@ -18822,6 +18690,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "Beim %@ bleiben"
+          }
+        }
+      }
+    },
+    "Nothing is left over this cycle, with %@ to go.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In diesem Zyklus ist nichts mehr übrig, und es bleiben noch %@."
+          }
+        }
+      }
+    },
+    "%@ more has gone out than came in, with %@ to go.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es ist %1$@ mehr rausgegangen als eingegangen, und es bleiben noch %2$@."
+          }
+        }
+      }
+    },
+    "%@ left for %@. After %@ of bills still to come, that’s about %@ a day.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ übrig für %2$@. Nach %3$@ an Rechnungen, die noch kommen, sind das etwa %4$@ pro Tag."
+          }
+        }
+      }
+    },
+    "%@ left for %@, and %@ of bills are still to come.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ übrig für %2$@, und es kommen noch %3$@ an Rechnungen."
+          }
+        }
+      }
+    },
+    "There’s nothing to read yet. Open %@ once to set it up, then ask me again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es gibt noch nichts zum Vorlesen. Öffne %@ einmal, richte es ein und frag mich dann nochmal."
+          }
+        }
+      }
+    },
+    "%@ is showing sample numbers. Leave the demo to hear your own.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ zeigt gerade Beispielzahlen. Verlass die Demo, um deine eigenen zu hören."
+          }
+        }
+      }
+    },
+    "Says how many days remain in the current cycle.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sagt, wie viele Tage im aktuellen Zyklus noch übrig sind."
           }
         }
       }

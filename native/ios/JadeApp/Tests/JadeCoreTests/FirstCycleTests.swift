@@ -32,9 +32,7 @@ struct FirstCycleTests {
         let b = CycleBounds.offset(0, rule: CycleRule(day: 1, firstFrom: day("2026-10-29")), today: day("2026-10-29"))
         let budget = Budget(profile: p).with(extra: 100).sharing(b)
         #expect(abs(budget.ccBudget - ((2600 - 780 - 130) * 3.0 / 31 + 100)) < 1e-9)
-        var q = p; q.chartsIncludeFixed = true
-        #expect(abs(Budget(profile: q).sharing(b).viewBudget - (2600 - 130) * 3.0 / 31) < 1e-9)
-        #expect(Budget(profile: p).viewBudget == 1690)                     // no bounds, no cut
+        #expect(Budget(profile: p).ccBudget == 1690)                     // no bounds, no cut
     }
 
     @Test func onboardingRecordsTheDayAndFirstLookShowsTheCutBudget() throws {

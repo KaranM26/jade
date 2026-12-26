@@ -158,7 +158,8 @@ public enum History {
 
     /// `usualCats(showCid)`: for each category, the average of the OTHER
     /// complete cycles' cumulative spend at the same day index. nil when fewer
-    /// than two such cycles exist or none of them has any spending.
+    /// than two such cycles had any spending: an empty cycle is left out, not averaged in as zero
+    /// (D-engineering-9, pilot fixes group 4), as `Pace.typicalCurve` already does.
     public static func usual(db: JadeDB, offset: Int, today: CalendarDay) -> [String: Double]? {
         guard let p = db.profile else { return nil }
         // c1, c2, c3 in that order (offsets 3, 2, 1), minus the one shown.
@@ -166,7 +167,8 @@ public enum History {
         guard ids.count >= 2 else { return nil }
         let rule = db.cycleRule
         let series = ids.map { catDaily(transactions: db.transactions, bounds: CycleBounds.offset($0, rule: rule, today: today)) }
-        guard series.contains(where: { !$0.isEmpty }) else { return nil }
+            .filter { !$0.isEmpty }
+        guard series.count >= 2 else { return nil }
         let shown = CycleDays.of(CycleBounds.offset(offset, rule: rule, today: today), isCurrent: offset == 0, today: today)
         let day = (shown.isCurrent ? shown.passed : shown.total) - 1
         var out: [String: Double] = [:]

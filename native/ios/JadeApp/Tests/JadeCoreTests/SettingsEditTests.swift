@@ -16,11 +16,12 @@ struct SettingsEditTests {
         #expect(d.fixed.map(\.label) == ["Rent", "Gym"] && d.fixedTotal == 815 && d.salaryMonthEnd)
         #expect(d.cycleBudget == 1485)
         d.fixed.append(FixedExpense(label: "  ", amount: 99))          // an unlabelled amount stays
-        d.fixed[0].amount = 800; d.salaryMonthEnd = false; d.cycleDay = 31; d.chartsIncludeFixed = true
+        d.fixed[0].amount = 800; d.salaryMonthEnd = false; d.cycleDay = 31
         let out = try db.settingProfileFields(SettingsEdit.budgetFields(d))
         let row = (try JSONSerialization.jsonObject(with: out.plaintext) as! [String: Any])["profiles"] as! [[String: Any]]
         #expect(row[0]["salary_timing"] is NSNull)                       // cleared, not left as month_end
-        #expect(out.profile?.salaryTiming == nil && out.profile?.cycleDay == 31 && out.profile?.chartsIncludeFixed == true)
+        #expect(out.profile?.salaryTiming == nil && out.profile?.cycleDay == 31)
+        #expect(row[0]["charts_include_fixed"] == nil)                   // the dead switch is no longer written
         #expect(out.profile?.fixedExpenses == [FixedExpense(label: "Rent", amount: 800), FixedExpense(label: "Gym", amount: 35), FixedExpense(label: "Fixed cost", amount: 99)])
         #expect(Budget(profile: out.profile!).fixed == 934)               // the list wins over the legacy fields now
         #expect(out.profile?.merchantRules == ["billa": "groceries"])     // untouched

@@ -1074,9 +1074,6 @@ public struct JadeRootView: View {
                                    (yes: { write { try $0.linking([(receipt: p.receipt.id, bank: p.bank.id)]) }; show(String(localized: "Counted once.")) },
                                     no: { write { try $0.decliningLink(receipt: p.receipt.id, bank: p.bank.id) } })
                                },
-                               extra: (add: { a in write { try $0.settingCycleExtra(bounds: CycleBounds.offset(0, rule: $0.cycleRule, today: .today()), amount: a, status: "added") } },
-                                       keep: { write { try $0.settingCycleExtra(bounds: CycleBounds.offset(0, rule: $0.cycleRule, today: .today()), amount: 0, status: "kept") } },
-                                       undo: { write { try $0.removingCycleExtra(bounds: CycleBounds.offset(0, rule: $0.cycleRule, today: .today())) } }),
                                onAdd: { kind in
                                    switch kind {
                                    case .manual: adding = true

@@ -29,6 +29,8 @@ public struct WidgetSummary: Codable, Sendable, Equatable {
     /// "left" or an "over budget" before payday would be a false claim). Optional, so older summaries decode.
     public var noPayments: Bool? = nil
     public var payExpected: Bool? = nil
+    /// Bills paid last cycle and not yet this one (`Ledger.dueTotal`); nil in a blob written before it.
+    public var stillToCome: Double? = nil
 
     public init(currency: String, remaining: Double, budget: Double, spent: Double, cycleEnd: String,
                 updatedAt: Date, locked: Bool) {
@@ -44,7 +46,18 @@ public struct WidgetSummary: Codable, Sendable, Equatable {
     }
 
     /// `OverviewModel.perDay`, recomputed for the day the widget draws.
-    public func perDay(today: CalendarDay) -> Double { remaining / Double(max(daysLeft(today: today), 1)) }
+    /// D-engineering-6: the bills still to come are kept back from the day figure, as in the app.
+    /// What the app publishes for the widget from Overview's model (WidgetPublisher writes it).
+    public static func of(_ m: OverviewModel, locked: Bool, updatedAt: Date = Date()) -> WidgetSummary {
+        var s = WidgetSummary(currency: m.currency, remaining: m.remaining, budget: m.ledger.moneyIn,   // D-founder-28: in − out
+                              spent: m.ledger.out, cycleEnd: m.days.end.iso, updatedAt: updatedAt, locked: locked)
+        s.dataAsOf = m.heroAsOf   // the hero's own "as of" (walk finding 2)
+        s.noPayments = m.noPayments; s.payExpected = m.ledger.inIsExpected   // walk finding 1
+        s.stillToCome = m.ledger.dueTotal   // D-engineering-6
+        return s
+    }
+
+    public func perDay(today: CalendarDay) -> Double { (remaining - (stillToCome ?? 0)) / Double(max(daysLeft(today: today), 1)) }
 
     /// Written on an earlier day than `today`: the widget says "as of" rather than pass it off as now.
     /// What the widget dates its number with: the hero's own "as of" first, else the day it was written if not today.

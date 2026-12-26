@@ -28,7 +28,7 @@ public enum Jade {
 
     // MARK: Hero card — deep moss in light; in dark a Warm Plaster card with dark text (Karan, 2026-10-28),
     // while dark buttons stay pale moss.
-    // `darkHero = false` puts the plain card back (the branches in VerdictHero and StatStrip).
+    // `darkHero = false` puts the plain card back (the branches in LedgerHero and StatStrip).
     public static let darkHero = true
     public static let hero      = dyn(light: 0x45522F, dark: 0xE7DCC8)
     public static let heroInk   = dyn(light: 0xF2ECDD, dark: 0x242321)

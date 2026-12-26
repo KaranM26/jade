@@ -125,7 +125,7 @@ struct OnboardingTests {
         #expect(fx?.last?["label"] as? String == "Fixed cost" && fx?.last?["amount"] as? Double == 9)
         #expect(db.profile?.cycleDay == 25)
         #expect(Onboarding.cycleBudget(d) == 2600 - 789)
-        #expect(Budget(profile: db.profile!).viewBudget == Onboarding.cycleBudget(d))   // the preview is what gets stored
+        #expect(Budget(profile: db.profile!).ccBudget == Onboarding.cycleBudget(d))   // the preview is what gets stored
     }
 
     @Test("the concierge's context line, said text and fallback")

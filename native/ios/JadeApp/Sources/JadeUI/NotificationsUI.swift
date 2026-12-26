@@ -19,7 +19,7 @@ enum NudgeScheduler {
         let rule = db.cycleRule, bounds = CycleBounds.offset(0, rule: rule, today: today)
         let b = Budget(profile: profile).with(extra: db.extraBudget(for: bounds)).sharing(bounds)
         let t = Cycle.totals(transactions: db.transactions, income: db.incomes, bounds: bounds, budget: b, categoryKeys: db.categoryKeys)
-        let input = Nudges.Input(now: now, calendar: .current, rule: rule, viewBudget: b.viewBudget,
+        let input = Nudges.Input(now: now, calendar: .current, rule: rule, viewBudget: b.ccBudget,
                                  days: CycleDays.of(bounds, isCurrent: true, today: today), spent: t.spent,
                                  transactionCount: db.transactions.count, setupDeferred: SetupStore.load().deferred,
                                  banks: db.bankConnections, upcoming: db.upcoming,

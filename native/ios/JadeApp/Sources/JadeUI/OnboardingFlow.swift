@@ -270,8 +270,8 @@ struct OnboardingFlow: View {
             if let model = OverviewModel(db: db) {
                 // D-founder-31: the first cycle is a whole one that began on the last pay day; spending since then is
                 // not in yet, so a day's share is of a whole cycle, never the month spread over the days left
-                budget = (model.budget.viewBudget, model.budget.viewBudget / Double(max(model.days.total, 1)), model.days.left,
-                          model.budget.share < 1 ? model.budget.whole.viewBudget : nil)
+                budget = (model.budget.ccBudget, model.budget.ccBudget / Double(max(model.days.total, 1)), model.days.left,
+                          model.budget.share < 1 ? model.budget.whole.ccBudget : nil)
             }
             error = nil
             return true

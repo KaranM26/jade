@@ -10,7 +10,6 @@ public struct Profile: Codable, Sendable, Equatable {
     public var investGoal: Double
     public var cycleDay: Int
     public var fixedExpenses: [FixedExpense]?
-    public var chartsIncludeFixed: Bool?
     // Pre-2026 profiles predate `fixed_expenses` and carry three loose fields.
     // They are still in real stores, so they are still read here.
     public var rent: Double?
@@ -43,7 +42,6 @@ public struct Profile: Codable, Sendable, Equatable {
         case investGoal = "invest_goal"
         case cycleDay = "cycle_day"
         case fixedExpenses = "fixed_expenses"
-        case chartsIncludeFixed = "charts_include_fixed"
         case rent, gym, phone, country
         case merchantRules = "merchant_rules"
         case currency, goal, goals
@@ -55,13 +53,13 @@ public struct Profile: Codable, Sendable, Equatable {
     }
 
     public init(income: Double, investGoal: Double, cycleDay: Int,
-                fixedExpenses: [FixedExpense]? = nil, chartsIncludeFixed: Bool? = nil,
+                fixedExpenses: [FixedExpense]? = nil,
                 rent: Double? = nil, gym: Double? = nil, phone: Double? = nil,
                 country: String? = nil, merchantRules: [String: String]? = nil,
                 currency: String? = nil, ageBand: String? = nil, goal: String? = nil,
                 salaryTiming: String? = nil, goals: [String]? = nil, paydayLearn: Bool? = nil) {
         self.income = income; self.investGoal = investGoal; self.cycleDay = cycleDay
-        self.fixedExpenses = fixedExpenses; self.chartsIncludeFixed = chartsIncludeFixed
+        self.fixedExpenses = fixedExpenses
         self.rent = rent; self.gym = gym; self.phone = phone
         self.country = country; self.merchantRules = merchantRules
         self.currency = currency; self.ageBand = ageBand; self.goal = goal

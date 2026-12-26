@@ -11,11 +11,7 @@ import WidgetKit
 enum WidgetPublisher {
     static func publish(_ m: OverviewModel) {
         guard !Demo.isOn else { return }
-        let s = WidgetSummary(currency: m.currency, remaining: m.remaining, budget: m.ledger.moneyIn,   // D-founder-28: in − out
-                              spent: m.ledger.out, cycleEnd: m.days.end.iso, updatedAt: Date(),
-                              locked: AppLock.shared.settings.enabled)
-        var dated = s; dated.dataAsOf = m.heroAsOf   // the hero's own "as of" (walk finding 2)
-        dated.noPayments = m.noPayments; dated.payExpected = m.ledger.inIsExpected   // walk finding 1
+        let dated = WidgetSummary.of(m, locked: AppLock.shared.settings.enabled)
         if WidgetShare.write(dated) { reload() }
     }
 

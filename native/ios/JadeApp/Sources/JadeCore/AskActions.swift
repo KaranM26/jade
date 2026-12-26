@@ -622,10 +622,9 @@ public enum AskActions {
             guard t != nil else { return String(localized: "✓ Salary timing reset: income is expected any time in the cycle.") }
             let due = AskContext.lastWorkingDay(year: today.year, month: today.month)
             return String(localized: "✓ Noted: your salary lands on the last working day of the month. The overview won’t flag low income before it’s due (this month: \(DayText.dm(due))).")
-        case .chartsIncludeFixed(let on):
-            return on
-                ? String(localized: "✓ Charts now include your fixed costs (\(cur)\(Money.num(b.fixed, 0))/mo) in cycle totals. The budget bar compares against income minus invest goal (\(cur)\(Money.num(b.viewBudget, 0))). You can flip this back by asking me.")
-                : String(localized: "✓ Charts are back to discretionary spending only; fixed costs are tracked separately again.")
+        case .chartsIncludeFixed:
+            // never applied (`apply` answers it); kept while the deployed prompt can still send it
+            return String(localized: "Nothing to change: \(Brand.name) now always counts every payment, rent and bills included, and never subtracts your plan from what happened.")
         case .updateProfile(_, let noted):
             return String(localized: "✓ Updated your profile: \(noted.joined(separator: "; ")). New discretionary budget: \(cur)\(Money.num(b.ccBudget, 2))/cycle.")
         case .enableModule(let m):

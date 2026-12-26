@@ -7,7 +7,6 @@ public struct Budget: Sendable, Equatable {
     public let fixed: Double
     public let investGoal: Double
     public let cycleDay: Int
-    public let chartsIncludeFixed: Bool
 
     /// Extra income the user chose to count in THIS cycle (`ExtraPay`). `Budget(profile:)` leaves it 0
     /// (web-pinned); a cycle's consumer adds it with `with(extra:)`.
@@ -24,13 +23,6 @@ public struct Budget: Sendable, Equatable {
     /// Income minus fixed costs minus the investing goal: the discretionary pot (plus the cycle's counted extra).
     public var ccBudget: Double { (income - fixed - investGoal) * share + extra }
 
-    /// The figure the UI compares against. When fixed costs are blended INTO the
-    /// cycle totals they must not also be subtracted from the budget, or they are
-    /// counted twice and the hero reads low by exactly the rent.
-    /// D-founder-24 (2026-12-14): the Overview hero and charts no longer read this (they are the Ledger). It still feeds
-    /// pace, insights, nudges, Plan, Recap and Treat: OPEN — those must compare EVERYDAY spending against
-    /// (income − usual bills − savings goal); see the overnight PROGRESS.md "Left for Design + Engineering".
-    public var viewBudget: Double { chartsIncludeFixed ? (income - investGoal) * share + extra : ccBudget }
 
     /// B3 (2026-12-14): the profile's currency. A row still in another currency with no rate is left out of totals.
     public private(set) var currency: String? = nil
@@ -40,7 +32,6 @@ public struct Budget: Sendable, Equatable {
         self.income = profile.income
         self.investGoal = profile.investGoal
         self.cycleDay = profile.cycleDay
-        self.chartsIncludeFixed = profile.chartsIncludeFixed ?? false
         // Port of fixedExpensesList(): the list if present, otherwise the three
         // legacy fields, which are still sitting in stores created before it.
         if let list = profile.fixedExpenses {

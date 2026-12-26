@@ -43,7 +43,7 @@ struct PackageATests {
         let t = Cycle.totals(transactions: [], income: [], bounds: bounds, budget: b, categoryKeys: db.categoryKeys)
         #expect(bounds.share == 1 && bounds.start.iso == "2026-11-01")   // D-founder-31: the whole pay cycle
         #expect(t.spent == 0)   // D-founder-24: planned rent is never a payment, blended or not
-        #expect(b.viewBudget - t.spent >= 0)
+        #expect(b.ccBudget - t.spent >= 0)
     }
 
     @Test func deletingACategoryMovesItsReceiptLinesToo() throws {

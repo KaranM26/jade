@@ -313,7 +313,8 @@ extension NativeDivergenceTests {
         let curve = (0..<d.total).map { Double($0 + 1) * 100 / Double(d.passed) }
         let eur = try #require(Pace.card([], days: d, curve: curve)), huf = try #require(Pace.card([], days: d, curve: curve, currency: "HUF"))
         #expect(eur.band == 15 && huf.band == FX.threshold(15, currency: "HUF"))
-        let hist = ["2026-09-10", "2026-10-05"].enumerated().map { Self.tx("h\($0.offset)", $0.element, $0.offset == 0 ? 100 : 120, "Billa") }
+        // two past months with spending: "usual" needs two since group 4 (an empty month is left out, not a zero)
+        let hist = ["2026-08-12", "2026-09-10", "2026-10-05"].enumerated().map { Self.tx("h\($0.offset)", $0.element, $0.offset < 2 ? 100 : 120, "Billa") }
         func note(_ cur: String) throws -> History.Note? { History.whereItGoes(db: try Self.db(hist, currency: cur), offset: 0, today: Self.today)?.note }
         if case .more(let amt, _)? = try note("EUR") { #expect(amt > 0) } else { Issue.record("EUR should read more") }
         #expect(try note("HUF") == .steady)
@@ -984,7 +985,6 @@ struct CashTests {
         // D-founder-24 (2026-12-14): the hero is a ledger and already counts both salaries, so "adding"
         // the extra moves nothing there and the card is gone; Plan and Recap still read it (below)
         #expect(m1.remaining == m0.remaining && m0.ledger.moneyIn == 5200)
-        #expect(m1.extraCard == nil)
         let p0 = try #require(Plan.calc(db: base, today: Self.today)), p1 = try #require(Plan.calc(db: with, today: Self.today))
         #expect(p1.safe == p0.safe)   // D-founder-28: Plan starts from left over, which already counts the salary
         let h0 = try #require(History.summary(db: base, offset: 0, today: Self.today)), h1 = try #require(History.summary(db: with, offset: 0, today: Self.today))

@@ -4,7 +4,7 @@ import JadeCore
 /// The Overview hero since 2026-12-14 (D-founder-24): the cycle as a plain statement.
 /// Left over so far = money in − bills − everyday. Nothing from the setup plan is subtracted;
 /// the plan only adds the optional "free to spend" line when the user set a savings goal.
-/// The look follows VerdictHero (same card, same type), so the screen does not jump.
+/// One card and one type for the hero, so the screen does not jump.
 public struct LedgerHero: View {
     public let ledger: Ledger
     public let days: CycleDays

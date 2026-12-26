@@ -32,8 +32,8 @@ import Testing
         #expect(Voice.safeToSpend(Self.model(spent: 400, today: "2026-10-20")) == "€600 left for 12 days, about €50 a day.")
     }
     @Test func overAndExactlyUsed() {
-        #expect(Voice.safeToSpend(Self.model(spent: 1100.4, today: "2026-10-20")) == "You’re €100 over budget, with 12 days to go.")
-        #expect(Voice.safeToSpend(Self.model(spent: 1000, today: "2026-10-20")) == "Your budget for this cycle is used up, with 12 days to go.")
+        #expect(Voice.safeToSpend(Self.model(spent: 1100.4, today: "2026-10-20")) == "€100 more has gone out than came in, with 12 days to go.")
+        #expect(Voice.safeToSpend(Self.model(spent: 1000, today: "2026-10-20")) == "Nothing is left over this cycle, with 12 days to go.")
     }
     @Test func lastDay() {
         #expect(Voice.safeToSpend(Self.model(spent: 900, today: "2026-10-31")) == "€100 left, and today is the last day of this cycle.")

@@ -77,7 +77,6 @@ func heroVectors() throws {
         #expect(budget.fixed == c.expected.budget.fixed, "\(label): fixed costs")
         #expect(budget.investGoal == c.expected.budget.investGoal, "\(label): invest goal")
         #expect(budget.ccBudget == c.expected.budget.ccBudget, "\(label): ccBudget")
-        #expect(budget.viewBudget == c.expected.budget.viewBudget, "\(label): viewBudget")
 
         // D-founder-32 (2026-12-14): pay days 29–31 clamp to a short month's last day; the web rolled them over,
         // so its cycle bounds and everything built on them are not native's for those scenarios
@@ -99,11 +98,11 @@ func heroVectors() throws {
                                   bounds: bounds, budget: budget)
         // native diverges since 2026-12-14 (D-founder-24): no synthetic fixed-costs block and the plan is
         // never subtracted, so the web's blended total and its remaining are not native's numbers.
-        let blended = c.input.profile.chartsIncludeFixed == true && budget.fixed > 0
+        let blended = c.expected.budget.viewBudget != c.expected.budget.ccBudget   // the web's fixed-costs switch was on
         if !blended { #expect(totals.spent == c.expected.ccTotal, "\(label): cycle total") }
         #expect(totals.income == c.expected.incomeTotal, "\(label): income total")
 
-        let remaining = ((budget.viewBudget - totals.spent) * 100).rounded() / 100
+        let remaining = ((budget.ccBudget - totals.spent) * 100).rounded() / 100
         if !blended { #expect(remaining == c.expected.remaining, "\(label): remaining") }
 
         let mood = HeroMood.of(days: days, remaining: remaining)

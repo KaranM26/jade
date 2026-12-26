@@ -26,7 +26,7 @@ struct SafeToSpendIntent: AppIntent {
 
 struct CycleDaysLeftIntent: AppIntent {
     static let title: LocalizedStringResource = "Check days left in cycle"
-    static let description = IntentDescription("Says how many days remain in the current budgeting cycle.")
+    static let description = IntentDescription("Says how many days remain in the current cycle.")
     static let openAppWhenRun = false
 
     func perform() async throws -> some IntentResult & ProvidesDialog {

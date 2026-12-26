@@ -15,13 +15,9 @@ public struct OverviewModel: Sendable {
     public let freshness: Freshness
     /// Flow 07 · G1. Nil unless there is something worth saying — see `Consent`.
     public let consent: Consent?
-    /// Flow 03 · G3. Which noun the verdict's headline uses at this hour.
-    public let emphasis: HeroEmphasis
     public let cyclesMissed: Int
     /// Flow 07: the number is no longer about now. Takes the slot and replaces the hero.
     public let lapse: Lapse.State?
-    /// Extra income this cycle: the offer, or the "counts" line once some is added. Nil otherwise.
-    public let extraCard: ExtraPay.Card?
     public let currency: String
     /// The profile's currency code, for scaling euro thresholds.
     public let currencyCode: String?
@@ -88,10 +84,9 @@ public struct OverviewModel: Sendable {
         }
         return any ? (sum * 100).rounded() / 100 : nil
     }
-    public var perDay: Double { remaining / Double(max(days.left, 1)) }
+    /// About how much a day: left over less the bills still to come (D-engineering-6), never the bills' money.
+    public var perDay: Double { ledger.afterBills / Double(max(days.left, 1)) }
     public var mood: HeroMood { HeroMood.of(days: days, remaining: remaining, currency: currencyCode) }
-    /// The per-day floor in the profile's currency.
-    public var perDayFloor: Double { FX.threshold(heroPerDayFloor, currency: currencyCode) }
     /// Only a stale number gets dated. A fresh one saying "as of today" is noise.
     /// Walk finding 2: a statement that ends early is dated too, from 3 days (`DataEnd`), not only from 14.
     public var heroAsOf: String? { freshness.state == .stale ? freshness.since : dataEnd?.iso }
@@ -129,8 +124,6 @@ public struct OverviewModel: Sendable {
         let rule = Payday.rule(profile: profile, incomes: income)
         let bounds = CycleBounds.offset(0, rule: rule, today: today)
         let budget = Budget(profile: profile).with(extra: ExtraPay.budget(rows: extras, income: income, bounds: bounds, profile: profile)).sharing(bounds)
-        // every payment in counts in the ledger, so the "count this extra?" card has nothing left to decide
-        self.extraCard = nil
         self.budget = budget
         self.days = CycleDays.of(bounds, isCurrent: true, today: today)
         self.totals = Cycle.totals(transactions: transactions, income: income,
@@ -145,7 +138,6 @@ public struct OverviewModel: Sendable {
         self.paydaySuggestion = PaydayStart.suggestion(profile: profile, incomes: income)
         self.cycleDay = profile.cycleDay
         self.consent = Consent.evaluate(banks: banks, now: now)
-        self.emphasis = HeroEmphasis.of(days: self.days, hour: calendar.component(.hour, from: now))
         self.cyclesMissed = Lapse.cyclesMissed(since: self.freshness.since,
                                                rule: rule, today: today)
         self.lapse = Lapse.state(self.freshness, rule: rule, today: today)
