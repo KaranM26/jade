@@ -69,3 +69,17 @@ Design OK'd 873cf8d by code + strings (12-26). For setup: include Legal's approv
 - F3: no "getting tight" until a payment exists; quiet while pay still expected.
 - F4: review block left margin = rows.
 - Tests: import 2d (none), 3d (shows), 14d (card), 15d (banner, no card); typed today + import 12 Dec (shows); typed only (never); income typed, no payments (no alert, no sum).
+
+### Design 12-26 follow-ups (do after G1 verifier)
+History 74dc9867 = APPROVE IF (design-reports/2026-12-26-flow16-history-review/README.md):
+ must: (1) HistoryScreen "Day %@ of %@" + ", closed" localised; (2) AX: donut total above ring; (3) AX: month rows in/out on separate lines; (4) By-shop arrows 44x44.
+ should (5-9): names at largest text, month labels + legend under charts, current-month dates on picker, doubled title on chart pages, mixed date styles.
+G1 additions: hide History "€X less than usual" + green deltas when statement ends early (dataEnd);
+ Plan while pay expected: weekly amount → "after your pay arrives"/„wenn dein Gehalt da ist“ (normal ink); hide "nothing free" badge, "spread across" line, Free-to-spend cell; keep Left over/Planned/Still to come/Savings.
+ Voice/Ask wording: DE "…Bisher sind €X rausgegangen. Der Zyklus läuft noch N Tage." + 1-day form; if ended: "As of 12 Dec, nothing had come in yet this cycle." / „Stand 12. Dez.: In diesem Zyklus ist noch nichts eingegangen.“ (date the gone-out too); "nothing" only if money in == 0, else "Your pay isn't in yet. €Y has come in and €X has gone out so far, with N days to go." / „Dein Gehalt ist noch nicht da. Bisher sind €Y eingegangen und €X rausgegangen. Der Zyklus läuft noch N Tage.“
+ No still-to-come list (Flow 15 §5 later).
+### G2 copy agreed with Design 12-26
+- Broker refusal: "This looks like a file from your broker. The statement import reads bank and card statements, so nothing was saved." / „Das sieht nach einer Datei von deinem Broker aus. Der Import liest Konto- und Kartenauszüge, daher wurde nichts gespeichert.“ No button.
+  Detection: securities sign (ISIN column, or Stück/Shares) PLUS buy/sell rows or a price per share. "Type"/"Typ"/"Quantity" alone never refuse. Tests: made-up Revolut-style (Type col) and PayPal-style (Type + Quantity) files must still import; the review's German + English broker files refused.
+- Excel refusal: "This Excel file could not be read. It may be damaged or too large. Nothing was saved. Download it again, or export it as CSV and import that." / „Diese Excel-Datei konnte nicht gelesen werden. Sie ist vielleicht beschädigt oder zu groß. Es wurde nichts gespeichert. Lade sie noch einmal herunter oder exportiere sie als CSV und importiere diese.“
+- Both wrap at largest text; close button reachable.

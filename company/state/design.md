@@ -21,6 +21,8 @@ Every flow and screen, every state, every niche case; the Jade look (moss family
 - 2026-12-26: Karan approved Flow 16 (S1-S7, H1-H4) and broker import D1-D8 (decisions.md:141-142). Both marked decided on their pages; branch pushed.
 - Engineering's Apple step (873cf8d) read against Flow 13: copy matches, OK. Not seen on a device.
 
+- Flow 16 History (74dc9867) reviewed on screen: APPROVE IF 4 fixes, design-reports/2026-12-26-flow16-history-review/README.md. Re-check those at the largest text when fixed; setup part still to review.
+
 ## Open threads
 1. Add the month-start offer (walk finding 10) to Flow 15; "statement ends early" is in §2 since 2026-12-26. Pilot fixes approved, decisions.md:143.
 2. Fold the verdict's conditions 1-7 into the books-roundtrip pages after Karan answers D1-D7.
