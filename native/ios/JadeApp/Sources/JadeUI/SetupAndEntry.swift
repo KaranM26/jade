@@ -145,7 +145,8 @@ struct AddEntrySheet: View {
             Group {
                 Picker("Type", selection: $income) {
                     Text("Expense").tag(false)
-                    Text("Income").tag(true)
+                    // Design 12-26: here "Income" is any money in („Einnahme“), not the kind („Einkommen“)
+                    Text(String(localized: "Money in (item)", defaultValue: "Income")).tag(true)
                 }
                 .pickerStyle(.segmented)
                 DatePicker("Date", selection: $date, in: ...Date(), displayedComponents: .date)

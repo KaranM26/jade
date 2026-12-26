@@ -140,14 +140,14 @@ struct SavingsScreen: View {
         }
         .sheet(item: $editingExtra) { e in
             NavigationStack {
-                ExtraEditor(extra: e, isNew: !extras.contains { $0.id == e.id }, base: baseCode) { saved in
+                ExtraEditor(extra: e, isNew: !extras.contains { $0.id == e.id }, base: baseCode, onDone: { saved in
                     var list = extras
                     if let saved {
                         if let i = list.firstIndex(where: { $0.id == saved.id }) { list[i] = saved } else { list.append(saved) }
                     } else { list.removeAll { $0.id == e.id } }
                     _ = write { try $0.settingSavingsExtras(list, live: live) }
                     editingExtra = nil; load()
-                } onCancel: { editingExtra = nil }
+                }, onCancel: { editingExtra = nil }, bankNote: e.label == Self.bankLabel)
             }
             .presentationDetents([.medium, .large])
         }
@@ -156,7 +156,40 @@ struct SavingsScreen: View {
         }
     }
 
-    var hero: some View {
+    /// Walk finding 6 (Design 12-26): what is known. A balance that exists counts, a real €0 included.
+    static var bankLabel: String { String(localized: "Bank account") }
+    private var bankKnown: Bool { accounts.contains { $0.balance != nil } || extras.contains { $0.label == Self.bankLabel } }
+    /// The Bank cell shows only a balance a bank reported; a typed "Bank account" sits in Other (verifier 12-26).
+    private var bankReported: Bool { accounts.contains { $0.balance != nil } }
+    private var otherKnown: Bool { holdings > 0 || !extras.isEmpty }
+    /// No bank balance: refresh a connected bank, else type it by hand.
+    private var addBalance: some View {
+        Button {
+            if bank.session != nil, !accounts.isEmpty { Task { await bank.refreshBalances() } }
+            else { editingExtra = Savings.Extra(label: Self.bankLabel, amount: 0, currency: baseCode) }
+        } label: {
+            Text(bank.session != nil && !accounts.isEmpty ? String(localized: "Refresh") : String(localized: "Add balance"))
+                .font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.accent)
+        }
+        .buttonStyle(.borderless).disabled(bank.refreshingBalances)
+    }
+
+    @ViewBuilder var hero: some View {
+        if !bankKnown && !otherKnown {
+            // nothing known: no total, no €0 bank, no tree or safety net built on a zero
+            VStack(alignment: .leading, spacing: 10) {
+                Text("All your money").font(.jade(size: 12, weight: .semibold)).kerning(0.8).foregroundStyle(Jade.ink3)
+                Text("Add your bank balance to see all your money.").font(.jade(size: 17, weight: .medium)).foregroundStyle(Jade.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                addBalance
+            }
+            .padding(.vertical, 6)
+        } else {
+            fullHero
+        }
+    }
+
+    var fullHero: some View {
         let tier = Savings.tier(health.h)
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
@@ -171,7 +204,13 @@ struct SavingsScreen: View {
             Text(m(totals.total)).font(.jade(size: 44, weight: .bold)).monospacedDigit().foregroundStyle(Jade.ink)
                 .contentTransition(.numericText())
             Text("accounts + portfolio + other savings. Loans are not subtracted.").font(.jade(size: 13)).foregroundStyle(Jade.ink2)
-            StatStrip(cells: [StatCell(label: String(localized: "Bank"), value: m(totals.bank))]
+            if !bankKnown {
+                Text("Your bank balance is not included yet.").font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
+                // a connected bank already has Refresh in the header above
+                if !(bank.session != nil && !accounts.isEmpty) { addBalance }
+            }
+            StatStrip(cells: (bankReported ? [StatCell(label: String(localized: "Bank"), value: m(totals.bank))] : [])
                       + (holdings > 0 ? [StatCell(label: String(localized: "Portfolio"), value: m(totals.portfolio))] : [])
                       + (totals.extra != 0 ? [StatCell(label: String(localized: "Other"), value: m(totals.extra))] : [])).padding(.top, 8)
             SavingsTreeView(h: health.h, from: growFrom).id(growKey).padding(.top, 10)
@@ -430,6 +469,8 @@ struct ExtraEditor: View {
     let base: String
     let onDone: (Savings.Extra?) -> Void
     let onCancel: () -> Void
+    /// Walk finding 6: opened from "Add balance" to type the bank's balance by hand.
+    var bankNote = false
     @State private var label = ""
     @State private var amountText = ""
     @State private var code = "EUR"
@@ -448,7 +489,11 @@ struct ExtraEditor: View {
                     ForEach([base] + Self.codes.filter { $0 != base }, id: \.self) { Text($0).tag($0) }
                 }
             } footer: {
-                Text("Money outside your connected accounts and portfolio: cash, a savings account elsewhere, a deposit. Counted into all your money.")
+                if bankNote {
+                    Text("If you connect this bank later, remove this amount, or it counts twice.")
+                } else {
+                    Text("Money outside your connected accounts and portfolio: cash, a savings account elsewhere, a deposit. Counted into all your money.")
+                }
             }
             .listRowBackground(Jade.surface)
             if !isNew {
@@ -472,12 +517,13 @@ struct ExtraEditor: View {
                     e.label = label; e.amount = OnboardingFlow.number(amountText); e.currency = code
                     onDone(e)
                 }
-                .disabled(label.trimmingCharacters(in: .whitespaces).isEmpty && OnboardingFlow.number(amountText) == 0)
+                // walk finding 6 (Design 12-26): a name alone stored €0; an amount is needed (a typed 0 is fine)
+                .disabled(amountText.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         }
         .onAppear {
             label = extra.label; code = FX.base(extra.currency ?? base)
-            amountText = extra.amount == 0 ? "" : Typed.prefill(extra.amount)
+            amountText = isNew && extra.amount == 0 ? "" : Typed.prefill(extra.amount)
         }
     }
 }

@@ -20,6 +20,8 @@ public struct OverviewScreen: View {
     let setup: (open: () -> Void, dismiss: () -> Void)?
     /// Flow 04's review card, when the root decides it is due.
     var review: (open: () -> Void, dismiss: () -> Void)? = nil
+    /// Walk finding 10: start the month on pay day? (day offered, the current start, yes, keep)
+    var paydayAsk: (day: Int, current: Int, yes: () -> Void, keep: () -> Void)? = nil
     /// Flow 12: the answer to "same purchase?" (the pair itself is `model.reconcile`).
     var onReconcile: (yes: () -> Void, no: () -> Void)? = nil
     /// Extra income card's three writes (the root owns the store): count `amount` (whole units) in this cycle, keep it out, undo.
@@ -57,6 +59,7 @@ public struct OverviewScreen: View {
     init(model: OverviewModel, onImportAgain: @escaping () -> Void,
          setup: (open: () -> Void, dismiss: () -> Void)?,
          review: (open: () -> Void, dismiss: () -> Void)? = nil,
+         paydayAsk: (day: Int, current: Int, yes: () -> Void, keep: () -> Void)? = nil,
          onReconcile: (yes: () -> Void, no: () -> Void)? = nil,
          extra: (add: (Double) -> Void, keep: () -> Void, undo: () -> Void)? = nil, onAdd: ((AddKind) -> Void)?,
          onCorrect: ((JadeCore.Transaction) -> Void)? = nil, onSeeAll: (() -> Void)? = nil,
@@ -64,7 +67,7 @@ public struct OverviewScreen: View {
          onWelcomeBack: (update: () -> Void, fresh: () -> Void)? = nil,
          onBankTotal: (() -> Void)? = nil, onReconnect: ((Consent) -> Void)? = nil, onConnectBank: (() -> Void)? = nil,
          summary: SummaryState = .idle, onSummary: (run: (Bool) -> Void, toChat: (String) -> Void)? = nil) {
-        self.model = model; self.onImportAgain = onImportAgain; self.setup = setup; self.onAdd = onAdd; self.review = review; self.onReconcile = onReconcile; self.extra = extra
+        self.model = model; self.onImportAgain = onImportAgain; self.setup = setup; self.onAdd = onAdd; self.review = review; self.paydayAsk = paydayAsk; self.onReconcile = onReconcile; self.extra = extra
         self.onCorrect = onCorrect; self.onSeeAll = onSeeAll; self.treat = treat; self.onDismissTreat = onDismissTreat
         self.onWelcomeBack = onWelcomeBack; self.onBankTotal = onBankTotal; self.onReconnect = onReconnect
         self.summary = summary; self.onSummary = onSummary; self.onConnectBank = onConnectBank
@@ -115,6 +118,9 @@ public struct OverviewScreen: View {
                     // Flow 04: shares the slot, below consent and staleness, which explain the number first.
                     if let p = model.reconcile, let onReconcile, model.consent == nil, model.freshness.state != .stale {
                         ReconcileCard(proposal: p, currency: model.currency, onYes: onReconcile.yes, onNo: onReconcile.no)
+                    } else if let paydayAsk, model.consent == nil, model.freshness.state != .stale {
+                        // above "needs a category", one card at a time: it changes the numbers below it
+                        PaydayCard(day: paydayAsk.day, current: paydayAsk.current, onYes: paydayAsk.yes, onKeep: paydayAsk.keep)
                     } else if let review, model.consent == nil, model.freshness.state != .stale {
                         ReviewCard(unplaced: model.unplaced, currency: model.currency, onOpen: review.open, onDismiss: review.dismiss)
                     }
@@ -620,4 +626,43 @@ struct EmptyMonthCard: View {
         }
         .foregroundStyle(Jade.accent)
     }
+}
+
+/// Walk finding 10 (Design 12-26): the month starts on a day that does not match pay day, which shows a false loss.
+struct PaydayCard: View {
+    let day: Int, current: Int
+    let onYes: () -> Void, onKeep: () -> Void
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Your pay lands around the \(DayText.ordinal(day)). Start your month then?")
+                .font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink).fixedSize(horizontal: false, vertical: true)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { yes; keep }
+                VStack(alignment: .leading, spacing: 8) { yes; keep }
+            }
+        }
+        .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Jade.surface, in: RoundedRectangle(cornerRadius: 14))
+    }
+    private var yes: some View {
+        Button(action: onYes) {
+            Text("Start on the \(DayText.ordinal(day))").font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.onAccent)
+                .padding(.horizontal, 14).padding(.vertical, 10).background(Jade.accent, in: Capsule())
+        }.buttonStyle(.plain)
+    }
+    private var keep: some View {
+        Button(action: onKeep) {
+            Text("Keep the \(DayText.ordinal(current))").font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.accent)
+                .padding(.horizontal, 14).padding(.vertical, 10)
+        }.buttonStyle(.plain)
+    }
+}
+
+/// The pay days already answered; a day within 3 of one of them counts as the same (27 then 28 asks once).
+enum PaydayAskStore {
+    static let key = "jade.paydayAsk.v1"
+    static func load() -> [Int] { UserDefaults.standard.array(forKey: key) as? [Int] ?? [] }
+    static func answered(_ day: Int, in list: [Int]) -> Bool { list.contains { PaydayStart.distance($0, day) <= PaydayStart.near } }
+    static func answer(_ day: Int) -> [Int] { let l = load() + [day]; UserDefaults.standard.set(l, forKey: key); return l }
+    static func clear() { UserDefaults.standard.removeObject(forKey: key) }
 }

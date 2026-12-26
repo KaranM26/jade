@@ -22,11 +22,14 @@ struct RecapView: View {
     @State private var paused = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @Environment(\.dynamicTypeSize) private var size
+    /// Walk finding 8: at the largest text the card scrolls under fixed controls and nothing is timed.
+    private var big: Bool { size.isAccessibilitySize }
 
     private var card: RecapCard { cards[min(i, cards.count - 1)] }
     private var last: Bool { i >= cards.count - 1 }
     /// Never past the last card; Reduce Motion and VoiceOver get no timer at all.
-    private var timed: Bool { !last && !reduceMotion && !voiceOver }
+    private var timed: Bool { !last && !reduceMotion && !voiceOver && !big }
     private var seconds: Double {
         var t = [card.big, card.line, card.sub]
         if card.kind == .verdict, let prose { t.append(prose) }
@@ -70,7 +73,44 @@ struct RecapView: View {
                         .padding(.vertical, 10)
                 }
                 .frame(minHeight: 44)
-                Spacer()
+                if big {
+                    ScrollView { VStack(alignment: .leading, spacing: 0) { cardBody }.frame(maxWidth: .infinity, alignment: .leading) }
+                        .scrollBounceBehavior(.basedOnSize)
+                } else {
+                    Spacer()
+                    cardBody
+                    Spacer()
+                }
+                if last {
+                    Button(action: onDone) {
+                        Text("Start the new cycle").font(.jade(size: 17, weight: .semibold)).foregroundStyle(Jade.onAccent)
+                            .frame(maxWidth: .infinity).padding(.vertical, 16)
+                            .background(Jade.accent, in: Capsule())
+                    }
+                } else if big {
+                    // no timer here, and a tap on a scrolling card is a scroll: an explicit button moves on
+                    Button(action: next) {
+                        Text("Next").font(.jade(size: 17, weight: .semibold)).foregroundStyle(Jade.onAccent)
+                            .frame(maxWidth: .infinity).padding(.vertical, 16)
+                            .background(Jade.accent, in: Capsule())
+                    }
+                    .padding(.top, 8)
+                } else {
+                    Text("Tap to continue").font(.jade(size: 14)).foregroundStyle(Jade.ink3).frame(maxWidth: .infinity)
+                        .accessibilityHidden(true)
+                }
+            }
+            .padding(.horizontal, 24).padding(.vertical, 12)
+            .accessibilityElement(children: .contain)
+            .accessibilityAction(named: String(localized: "Next")) { next() }
+            .accessibilityAction(named: String(localized: "Previous")) { back() }
+        }
+        .animation(.easeOut(duration: 0.2), value: i)
+        .animation(.easeOut(duration: 0.4), value: prose)
+        .storyTimer(i, fill: $fill, seconds: seconds, running: timed && !paused) { next() }
+    }
+
+    @ViewBuilder private var cardBody: some View {
                 if card.kind == .streak, let harvest { HarvestHead(harvest: harvest, h: treeH).padding(.bottom, 12) }
                 Text(card.label.uppercased()).font(.jade(size: 13, weight: .semibold)).tracking(1).foregroundStyle(Jade.ink2)
                 if card.kind == .mood {
@@ -105,26 +145,6 @@ struct RecapView: View {
                     Text(harvest.line).font(.jade(size: 16, weight: .medium)).foregroundStyle(Jade.positive).padding(.top, 10)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Spacer()
-                if last {
-                    Button(action: onDone) {
-                        Text("Start the new cycle").font(.jade(size: 17, weight: .semibold)).foregroundStyle(Jade.onAccent)
-                            .frame(maxWidth: .infinity).padding(.vertical, 16)
-                            .background(Jade.accent, in: Capsule())
-                    }
-                } else {
-                    Text("Tap to continue").font(.jade(size: 14)).foregroundStyle(Jade.ink3).frame(maxWidth: .infinity)
-                        .accessibilityHidden(true)
-                }
-            }
-            .padding(.horizontal, 24).padding(.vertical, 12)
-            .accessibilityElement(children: .contain)
-            .accessibilityAction(named: String(localized: "Next")) { next() }
-            .accessibilityAction(named: String(localized: "Previous")) { back() }
-        }
-        .animation(.easeOut(duration: 0.2), value: i)
-        .animation(.easeOut(duration: 0.4), value: prose)
-        .storyTimer(i, fill: $fill, seconds: seconds, running: timed && !paused) { next() }
     }
 
     // the bar empties in the same update that changes the card, or the next card would start full

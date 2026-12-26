@@ -118,6 +118,11 @@ public struct OverviewModel: Sendable {
     /// `calendar` is here for one reason: the evening tilt reads the hour off
     /// `now`, and a test that cannot say which hour it means is testing the
     /// machine it runs on.
+    /// Walk finding 10: the pay day to offer as the month's start, or nil.
+    public let paydaySuggestion: Int?
+    /// The profile's cycle start day (the "Keep the 1st" answer).
+    public let cycleDay: Int
+
     public init(profile: Profile, transactions: [Transaction], income: [IncomeEntry],
                 banks: [BankConnection], today: CalendarDay, now: Date, currency: String = "€",
                 categoryKeys: [String] = Categories.counted, extras: [CycleExtra] = [], calendar: Calendar = .current) {
@@ -137,6 +142,8 @@ public struct OverviewModel: Sendable {
         self.freshness = Freshness.evaluate(transactions: transactions, banks: banks, now: now)
         self.today = today
         self.dataEnd = DataEnd.through(transactions: transactions, banks: banks, rule: rule, today: today)
+        self.paydaySuggestion = PaydayStart.suggestion(profile: profile, incomes: income)
+        self.cycleDay = profile.cycleDay
         self.consent = Consent.evaluate(banks: banks, now: now)
         self.emphasis = HeroEmphasis.of(days: self.days, hour: calendar.component(.hour, from: now))
         self.cyclesMissed = Lapse.cyclesMissed(since: self.freshness.since,

@@ -38,6 +38,9 @@ public enum Plan {
 
         /// The hero's badge: `perWeek>0 ? (safe>60 ? good : warn) : bad` (the 60 scaled to the currency).
         public enum Tone: Sendable { case good, warn, bad }
+        /// Walk finding 12: under a week left, a per-week figure invites spending a month's money in days;
+        /// the plan shows the total until the cycle's last day instead.
+        public var showsTotal: Bool { daysLeft < 7 }
         public var tone: Tone { perWeek > 0 ? (safe > FX.threshold(60, currency: currency) ? .good : .warn) : .bad }
     }
 

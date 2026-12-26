@@ -104,8 +104,8 @@ struct SubscriptionsScreen: View {
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
-                Text(currency + Money.num(s.monthly, 2) + "/mo").font(.jade(size: 15, weight: .semibold)).monospacedDigit().foregroundStyle(Jade.ink)
-                Text(whole(s.monthly * 12) + "/year").font(.jade(size: 11)).foregroundStyle(Jade.ink3)
+                Text(String(localized: "\(currency + Money.num(s.monthly, 2))/mo")).font(.jade(size: 15, weight: .semibold)).monospacedDigit().foregroundStyle(Jade.ink)
+                Text(String(localized: "\(whole(s.monthly * 12))/year")).font(.jade(size: 11)).foregroundStyle(Jade.ink3)
             }
         }
         .opacity(s.active ? 1 : 0.6)

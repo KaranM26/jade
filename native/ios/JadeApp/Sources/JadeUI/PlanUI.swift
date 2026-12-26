@@ -71,10 +71,14 @@ struct PlanScreen: View {
         let tone: Color = switch p.tone { case .good: Jade.positive; case .warn: Jade.warn; case .bad: Jade.negative }
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text("YOUR PLAN: FREE TO SPEND / WEEK").font(.jade(size: 12, weight: .semibold)).kerning(0.8).foregroundStyle(Jade.ink3)
+                Text(p.showsTotal && !p.payExpected
+                     ? String(localized: "YOUR PLAN: FREE TO SPEND UNTIL \(DayText.short(p.end).uppercased())")
+                     : String(localized: "YOUR PLAN: FREE TO SPEND / WEEK"))
+                    .font(.jade(size: 12, weight: .semibold)).kerning(0.8).foregroundStyle(Jade.ink3)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 if !p.payExpected {   // walk finding 1: no "nothing free" before the pay is in
-                    Text(p.perWeek > 0 ? String(localized: "\(p.daysLeft) days left") : String(localized: "nothing free"))
+                    Text(p.perWeek > 0 ? (p.daysLeft == 1 ? String(localized: "1 day left") : String(localized: "\(p.daysLeft) days left")) : String(localized: "nothing free"))
                         .font(.jade(size: 12, weight: .semibold)).foregroundStyle(Jade.onAccent)
                         .padding(.horizontal, 8).padding(.vertical, 3)
                         .background(tone, in: Capsule())
@@ -84,9 +88,11 @@ struct PlanScreen: View {
                 Text("after your pay arrives").font(.jade(size: 20, weight: .semibold)).foregroundStyle(Jade.ink)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                Text(m(max(0, p.perWeek))).font(.jade(size: 44, weight: .bold)).monospacedDigit().foregroundStyle(tone)
-                Text("spread across ~\(Money.num(p.weeksLeft, 1)) weeks left in this cycle")
-                    .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+                Text(m(max(0, p.showsTotal ? p.safe : p.perWeek))).font(.jade(size: 44, weight: .bold)).monospacedDigit().foregroundStyle(tone)
+                if !p.showsTotal {
+                    Text("spread across ~\(Money.num(p.weeksLeft, 1)) weeks left in this cycle")
+                        .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+                }
             }
             if let a = p.asOf {   // walk finding 2: the figures stop where the payments do
                 Text("as of \(DayText.short(a))").font(.jade(size: 13)).foregroundStyle(Jade.ink3)
@@ -98,7 +104,7 @@ struct PlanScreen: View {
                 p.upOut > 0 ? StatCell(label: String(localized: "Planned"), value: "−" + currency + Money.num(p.upOut, 0), tint: Jade.negative) : nil,
                 p.due > 0 ? StatCell(label: String(localized: "Still to come"), value: "−" + currency + Money.num(p.due, 0)) : nil,
                 p.savingsGoal > 0 ? StatCell(label: String(localized: "Savings"), value: "−" + currency + Money.num(p.savingsGoal, 0)) : nil,
-                p.payExpected ? nil : StatCell(label: String(localized: "Free to spend"), value: m(max(0, p.safe))),
+                p.payExpected || p.showsTotal ? nil : StatCell(label: String(localized: "Free to spend"), value: m(max(0, p.safe))),
             ].compactMap { $0 }).padding(.top, 8)
         }
         .padding(.vertical, 6)
@@ -112,7 +118,7 @@ struct PlanScreen: View {
             Image(systemName: u.isIn ? "arrow.down.circle.fill" : "cart.fill")
                 .font(.jade(size: 18)).foregroundStyle(u.isIn ? Jade.positive : Jade.negative).frame(width: 26)
             VStack(alignment: .leading, spacing: 2) {
-                Text(u.label.isEmpty ? (u.isIn ? String(localized: "Income") : String(localized: "Expense")) : u.label).font(.jade(size: 15)).foregroundStyle(Jade.ink)
+                Text(u.label.isEmpty ? (u.isIn ? String(localized: "Money in (item)", defaultValue: "Income") : String(localized: "Expense")) : u.label).font(.jade(size: 15)).foregroundStyle(Jade.ink)
                 Text(day + (passed ? String(localized: " · already passed") : "") + (u.note.isEmpty ? "" : " · \(u.note)"))
                     .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
             }

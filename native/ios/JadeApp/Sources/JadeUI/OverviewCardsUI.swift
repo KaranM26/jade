@@ -206,7 +206,7 @@ struct LedgerCard: View {
                 }
             }
             Divider().overlay(Jade.hairline)
-            fold(String(localized: "Fixed costs"), "\(currency)\(Money.num(budget.fixed, 2))/mo", Jade.ink, $fixedOpen) {
+            fold(String(localized: "Fixed costs"), String(localized: "\(currency + Money.num(budget.fixed, 2))/mo"), Jade.ink, $fixedOpen) {
                 if budget.fixedExpenses.isEmpty { item(String(localized: "No fixed costs set"), "") }
                 ForEach(Array(budget.fixedExpenses.enumerated()), id: \.offset) { _, f in
                     item(f.label, "\(currency)\(Money.num(f.amount, 2))")

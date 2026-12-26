@@ -222,7 +222,7 @@ struct StatementImportSheet: View {
     }
 
     private func summary(_ p: StatementImport.Preview) -> String {
-        var s = "\(p.newCount) new"
+        var s = String(localized: "\(p.newCount) new")
         if p.creditCount > 0 { s += String(localized: " (\(p.creditCount) money in)") }
         if p.duplicateCount > p.repeatCount { s += String(localized: " · \(p.duplicateCount - p.repeatCount) already in \(Brand.name)") }
         if p.repeatCount > 0 { s += String(localized: " · \(p.repeatCount) repeated") }

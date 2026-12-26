@@ -8313,7 +8313,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unternehmenszahlen mit Stand %@ – sie werden aktualisiert, sobald unser Datenanbieter es zulässt."
+            "value": "Stand der Unternehmenszahlen: %@ – neue kommen, sobald unser Datenanbieter es zulässt."
           }
         }
       }
@@ -13443,7 +13443,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine Bank und dein Kontoauszug zeigen beide %@ bei %@ am %@. Einmal zählen?"
+            "value": "Deine Bank und dein Kontoauszug zeigen beide %1$@ bei %2$@ (am %3$@). Einmal zählen?"
           }
         }
       }
@@ -18696,6 +18696,132 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@/Jahr"
+          }
+        }
+      }
+    },
+    "%lld new": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld neu"
+          }
+        }
+      }
+    },
+    "Money in (item)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einnahme"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Income"
+          }
+        }
+      }
+    },
+    "YOUR PLAN: FREE TO SPEND UNTIL %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DEIN PLAN: FREI VERFÜGBAR BIS %@"
+          }
+        }
+      }
+    },
+    "1 day left": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "noch 1 Tag"
+          }
+        }
+      }
+    },
+    "Add your bank balance to see all your money.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Füge deinen Kontostand hinzu, um dein ganzes Geld zu sehen."
+          }
+        }
+      }
+    },
+    "Add balance": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontostand hinzufügen"
+          }
+        }
+      }
+    },
+    "Your bank balance is not included yet.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Kontostand ist noch nicht dabei."
+          }
+        }
+      }
+    },
+    "Bank account": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bankkonto"
+          }
+        }
+      }
+    },
+    "If you connect this bank later, remove this amount, or it counts twice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn du diese Bank später verbindest, entferne diesen Betrag, sonst zählt er doppelt."
+          }
+        }
+      }
+    },
+    "Your pay lands around the %@. Start your month then?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Gehalt kommt meist um den %@ herum. Soll dein Monat dann beginnen?"
+          }
+        }
+      }
+    },
+    "Start on the %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am %@ beginnen"
+          }
+        }
+      }
+    },
+    "Keep the %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim %@ bleiben"
           }
         }
       }

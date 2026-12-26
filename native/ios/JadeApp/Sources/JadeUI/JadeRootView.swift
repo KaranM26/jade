@@ -14,6 +14,7 @@ public enum JadeFormat {
 /// (numbers that are not yours, said so permanently). Phase 2 builds screens in
 /// spine order, so exactly one tab has a screen and the rest name their spec.
 public struct JadeRootView: View {
+    @Environment(\.dynamicTypeSize) private var rootTypeSize
     @State private var state: AppState
     /// `Demo.isOn` as state the gate reads. The flag itself is a plain static SwiftUI cannot see,
     /// so on the login screen (which reads nothing else that `enterDemo` changes) "Try it first"
@@ -62,6 +63,7 @@ public struct JadeRootView: View {
     @State private var findEditing = false
     /// The web's REVIEW_DISMISSED_AT: the card stays away until the next import adds rows.
     @State private var reviewDismissedAt: Int?
+    @State private var paydayAnswered = PaydayAskStore.load()
     @State private var banner: Banner?
     @State private var undo: (() -> Void)?
     // Flow 06
@@ -211,7 +213,7 @@ public struct JadeRootView: View {
     #endif
 
     func eraseEverything() {
-        try? DeviceStore.clear(); SetupStore.clear(); NudgePrefs().clear(); Task { await NudgeScheduler.removePending() }; RecapSeen.clear(); OverviewCardsStore.clear(); TreatStore.clear(); GroupPick.clear(); TreeCashStore.clear(); AiConsent.clear(); groupPick = [:]; modules = []; treat = nil; AppLock.shared.reset(); WidgetPublisher.clear(); ImportReviewDeferral.clear(); setup = SetupState(); state = .needsImport; Task { await bank.refresh() }
+        try? DeviceStore.clear(); SetupStore.clear(); NudgePrefs().clear(); Task { await NudgeScheduler.removePending() }; RecapSeen.clear(); PaydayAskStore.clear(); paydayAnswered = []; OverviewCardsStore.clear(); TreatStore.clear(); GroupPick.clear(); TreeCashStore.clear(); AiConsent.clear(); groupPick = [:]; modules = []; treat = nil; AppLock.shared.reset(); WidgetPublisher.clear(); ImportReviewDeferral.clear(); setup = SetupState(); state = .needsImport; Task { await bank.refresh() }
     }
 
     var sampleModel: OverviewModel? {
@@ -764,7 +766,8 @@ public struct JadeRootView: View {
             await bank.receive(url)
         }
         .task(id: revision) { await treatCheck() }
-        .sheet(isPresented: $offeringLock) { LockOptInSheet { offeringLock = false }.presentationDetents([.medium, .large]) }
+        // walk finding 9: at the largest text the half-height sheet showed no button; open it full height there
+        .sheet(isPresented: $offeringLock) { LockOptInSheet { offeringLock = false }.presentationDetents(rootTypeSize.isAccessibilitySize ? [.large] : [.medium, .large]) }
         .recapCover(item: $recap) { r in
             RecapView(cards: r.cards, mood: r.mood, prose: r.prose, harvest: r.harvest, treeH: r.treeH,
                       onMood: { v in if write({ try $0.savingMood(v, cycle: r.id) }) { recap?.mood = v } },
@@ -1061,6 +1064,12 @@ public struct JadeRootView: View {
                                review: (m.unplaced.reviewDue && (reviewDismissedAt.map { m.transactionCount > $0 } ?? true))
                                    ? (open: { reviewing = true }, dismiss: { reviewDismissedAt = m.transactionCount })
                                    : nil,
+                               paydayAsk: m.paydaySuggestion.flatMap { d -> (day: Int, current: Int, yes: () -> Void, keep: () -> Void)? in
+                                   guard !PaydayAskStore.answered(d, in: paydayAnswered) else { return nil }
+                                   return (day: d, current: m.cycleDay,
+                                           yes: { paydayAnswered = PaydayAskStore.answer(d); write { try $0.settingProfileFields(["cycle_day": .number(Double(d))]) } },
+                                           keep: { paydayAnswered = PaydayAskStore.answer(d) })
+                               },
                                onReconcile: m.reconcile.map { p in
                                    (yes: { write { try $0.linking([(receipt: p.receipt.id, bank: p.bank.id)]) }; show(String(localized: "Counted once.")) },
                                     no: { write { try $0.decliningLink(receipt: p.receipt.id, bank: p.bank.id) } })

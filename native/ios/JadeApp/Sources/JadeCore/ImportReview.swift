@@ -29,6 +29,11 @@ public enum ImportReview {
         /// Every row of this sender, in either table, for re-filing them together.
         public let ids: [String]
         public var id: String { "in|" + key }
+        /// Walk finding 11 (D-founder-29): the part that is money back (negative payment rows). It lowers its
+        /// category, so the sheet's totals take it off money out, as History does, not add it to money in.
+        public var back = 0.0
+        /// Rows marked moved (excluded) whatever their kind: neither money in nor out, as in the ledger.
+        public var moved = 0.0
         /// Not counted anywhere: the thing a salary must never silently be.
         public var notCounted: Bool { kind?.isExcluded ?? false }
     }
@@ -47,10 +52,10 @@ public enum ImportReview {
         public var isEmpty: Bool { ins.isEmpty && groups.isEmpty }
         public var keys: Set<String> { Set(ins.map(\.id) + outs.map(\.id)) }
         /// E2 (Design pilot walk c14): only what counts. Moved money is neither money in nor money out.
-        public var inTotal: Double { ins.filter { !$0.notCounted }.reduce(0) { $0 + $1.total } }
-        public var outTotal: Double { outs.filter { !$0.excluded }.reduce(0) { $0 + $1.total } }
+        public var inTotal: Double { ins.filter { !$0.notCounted }.reduce(0) { $0 + $1.total - $1.back - $1.moved } }
+        public var outTotal: Double { outs.filter { !$0.excluded }.reduce(0) { $0 + $1.total } - ins.filter { !$0.notCounted }.reduce(0) { $0 + $1.back } }
         /// Moved money on screen, in either direction, left out of both totals.
-        public var movedTotal: Double { ins.filter(\.notCounted).reduce(0) { $0 + $1.total } + outs.filter(\.excluded).reduce(0) { $0 + $1.total } }
+        public var movedTotal: Double { ins.filter(\.notCounted).reduce(0) { $0 + $1.total } + ins.filter { !$0.notCounted }.reduce(0) { $0 + $1.moved } + outs.filter(\.excluded).reduce(0) { $0 + $1.total } }
         /// B9: how many payments this check covers, how many came in, and their first and last day.
         public var paymentCount = 0, inPaymentCount = 0
         public var firstDate: String?, lastDate: String?
@@ -99,22 +104,27 @@ public enum ImportReview {
 
         // money in: incomes (any kind) and money back (negative rows), per sender; debt-linked rows are their link's
         var order: [String] = []
-        var g: [String: (label: String, count: Int, total: Double, kinds: [String?], ids: [String])] = [:]
-        func add(_ name: String, _ amount: Double, _ kind: String?, _ id: String) {
+        var g: [String: (label: String, count: Int, total: Double, back: Double, moved: Double, kinds: [String?], ids: [String])] = [:]
+        func add(_ name: String, _ amount: Double, _ kind: String?, _ id: String, back: Bool = false, moved: Bool = false) {
             let k = Corrections.key(name)
             guard !done.contains("in|" + k) else { return }
-            if g[k] == nil { order.append(k); g[k] = (name.isEmpty ? String(localized: "Unknown") : name, 0, 0, [], []) }
+            if g[k] == nil { order.append(k); g[k] = (name.isEmpty ? String(localized: "Unknown") : name, 0, 0, 0, 0, [], []) }
             g[k]!.count += 1; g[k]!.total += abs(amount); g[k]!.kinds.append(kind); g[k]!.ids.append(id)
+            if back { g[k]!.back += abs(amount) }
+            if moved { g[k]!.moved += abs(amount) }
         }
         for e in db.incomes where e.debtLinked == nil { add(e.label ?? "", e.amount, e.kind, e.id) }
-        for t in db.transactions where t.amount < 0 && t.debtLinked == nil && t.receiptID == nil { add(t.merchant, t.amount, t.kind, t.id) }
+        // a negative payment row nets its category in the ledger (Cycle.totals), unless it is moved money
+        for t in db.transactions where t.amount < 0 && t.debtLinked == nil && t.receiptID == nil { add(t.merchant, t.amount, t.kind, t.id, back: t.excluded != true, moved: t.excluded == true) }
         let ins = order.map { k -> In in
             let x = g[k]!
             // the kind most of its rows carry; undecided (nil) when that is what most are
             var tally: [String: Int] = [:]
             for kind in x.kinds { tally[kind ?? "", default: 0] += 1 }
             let top = tally.max { a, b in a.value != b.value ? a.value < b.value : a.key > b.key }?.key ?? ""
-            return In(key: k, label: x.label, count: x.count, total: x.total, kind: CreditKind(rawValue: top), ids: x.ids)
+            var i = In(key: k, label: x.label, count: x.count, total: x.total, kind: CreditKind(rawValue: top), ids: x.ids)
+            i.back = x.back; i.moved = x.moved
+            return i
         }.sorted { a, b in a.notCounted != b.notCounted ? a.notCounted : a.total > b.total }   // not counted first: those are the ones to catch
 
         var m = Model(ins: ins, groups: groups)

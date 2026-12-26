@@ -59,7 +59,11 @@ struct ImportReviewTests {
         let pay = m.ins.first { $0.label == "ARBEITGEBER GMBH" }!
         #expect(ImportReview.payments(d, in: pay).map(\.id) == ["i1"])
         // E2: moved money (the card bill, the salary filed as a transfer) is in neither total
-        #expect(m.outTotal == 106 && m.inTotal == 60 && m.movedTotal == 3600)
+        // walk finding 11: the €20 ZARA refund lowers money out (106 − 20), as History counts it, not money in (60 − 20)
+        #expect(m.outTotal == 86 && m.inTotal == 40 && m.movedTotal == 3600)
+        let h = Cycle.totals(transactions: d.transactions, income: d.incomes, bounds: CycleBounds(start: CalendarDay(iso: "2026-11-28")!, end: CalendarDay(iso: "2026-12-31")!),
+                             budget: Budget(profile: d.profile!), categoryKeys: d.categoryKeys)
+        #expect(h.spent == m.outTotal && h.income == m.inTotal)   // the sheet and History agree
     }
 
     @Test("B9: the check says how many payments, how many came in, and which days")
@@ -120,5 +124,14 @@ struct ImportReviewTests {
         let left = ImportReview.build(after)
         #expect(left.ins.map(\.label) == ["ZARA"])
         #expect(left.outs.map(\.id) == m.outs.map(\.id))
+    }
+
+    @Test("a negative row marked moved is moved money, whatever its kind, as History counts it")
+    func movedRefundRow() throws {
+        let d = try JadeDB(plaintext: Data(#"{"profiles":[{"id":"p","income":2000,"invest_goal":0,"cycle_day":1,"currency":"EUR"}],"transactions":[{"id":"a","date":"2026-12-03","merchant":"Muster Shop","amount":50,"category":"shopping"},{"id":"b","date":"2026-12-04","merchant":"Paul Beispiel","amount":-50,"category":"other","kind":"refund","excluded":true},{"id":"c","date":"2026-12-05","merchant":"Paul Beispiel","amount":-10,"category":"shopping","kind":"refund"}]}"#.utf8))
+        let m = ImportReview.build(d)
+        let h = Cycle.totals(transactions: d.transactions, income: d.incomes, bounds: CycleBounds(start: CalendarDay(iso: "2026-12-01")!, end: CalendarDay(iso: "2026-12-31")!),
+                             budget: Budget(profile: d.profile!), categoryKeys: d.categoryKeys)
+        #expect(m.inTotal == h.income && m.outTotal == h.spent && m.movedTotal == 50)
     }
 }

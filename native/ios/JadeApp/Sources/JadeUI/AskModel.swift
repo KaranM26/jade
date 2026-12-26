@@ -198,7 +198,7 @@ final class AskModel {
     static func gateNote(_ d: GateDenial) -> String {
         let when = d.resets.flatMap { iso -> String? in
             guard let day = CalendarDay(iso: String(iso.prefix(10))) else { return nil }
-            return "\(day.day) \(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][day.month - 1])"
+            return DayText.short(day.iso)   // localised months (German showed "am 1 Dec")
         }
         if d.reason == "upgrade" {
             return when.map { String(localized: "You’ve used this month’s free \(Brand.name) chats. Everything else keeps working exactly as before, and they refresh on \($0).") }
