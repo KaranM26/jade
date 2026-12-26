@@ -12,13 +12,15 @@ struct HistoryScreen: View {
     /// Flow 04: a row opens the category control for its merchant.
     var onCorrect: (JadeCore.Transaction) -> Void = { _ in }
     var onFindEdit: () -> Void = {}
+    /// Flow 16 states: with no payments at all, the four ways to add them instead of empty charts.
+    var onDoor: ((HistoryDoor) -> Void)? = nil
 
     @State private var db: JadeDB?
     @State private var offset = 0
     @State private var query = ""
-    @State private var periodBucket: HistoryCharts.Bucket?
     @State private var drillSlice: History.Slice?
-    @State private var merchantPick: MerchantPick?
+    /// H2: the ten newest payments until "Show all"; back to ten on another cycle.
+    @State private var showAllPayments = false
     @State private var cards = HistoryCardsStore.load()
     @State private var editingCards = false
 
@@ -47,24 +49,11 @@ struct HistoryScreen: View {
         .searchable(text: $query, prompt: String(localized: "Search or ask \(Brand.name)"))
         .onSubmit(of: .search) { if route == .ask { ask(query) } }
         .task(id: revision) { db = try? DeviceStore.load() }
-        .sheet(item: $periodBucket) { b in
-            NavigationStack {
-                PeriodSheet(bucket: b, period: HistoryCharts.period(b, transactions: db?.transactions ?? [], incomes: db?.incomes ?? []),
-                            currency: currency) { periodBucket = nil }
-            }
-            .presentationDetents([.medium, .large])
-        }
         .sheet(item: $drillSlice) { s in
             NavigationStack {
                 DrillSheet(slice: s, rows: db.map { HistoryCharts.drill(s, db: $0, offset: offset, today: today) } ?? [],
                            period: offset == 0 ? String(localized: "Current cycle") : History.summary(db: db!, offset: offset, today: today)?.period ?? "",
                            currency: currency) { drillSlice = nil }
-            }
-            .presentationDetents([.medium, .large])
-        }
-        .sheet(item: $merchantPick) { p in
-            NavigationStack {
-                PeriodSheet(bucket: p.bucket, period: p.period, currency: currency) { merchantPick = nil }
             }
             .presentationDetents([.medium, .large])
         }
@@ -79,6 +68,7 @@ struct HistoryScreen: View {
             HistoryCardsStore.save(c)
             if !c.isOn(.cycle) { offset = 0 }   // no picker on screen, so no other cycle either
         }
+        .onChange(of: offset) { _, _ in showAllPayments = false }
     }
 
     private func ask(_ q: String) {
@@ -124,8 +114,37 @@ struct HistoryScreen: View {
     // MARK: - One cycle
 
     @ViewBuilder private var cycleView: some View {
-        if let db, let s = History.summary(db: db, offset: offset, today: today) {
-            ForEach(cards.visible, id: \.self) { k in section(k, db: db, s: s) }
+        if let db, db.transactions.isEmpty && db.incomes.isEmpty, let onDoor {
+            // "No payments at all: the four doors instead of empty charts."
+            Section {
+                door("building.columns", String(localized: "Connect a bank")) { onDoor(.bank) }
+                door("doc.text", String(localized: "Import a statement")) { onDoor(.statement) }
+                door("doc.viewfinder", String(localized: "Snap a receipt")) { onDoor(.receipt) }
+                door("square.and.pencil", String(localized: "Add one by hand")) { onDoor(.manual) }
+            } header: {
+                Text("Where's your money?")
+            } footer: {
+                Text("Your months and where the money went show up here.")
+            }
+        } else if let db, let s = History.summary(db: db, offset: offset, today: today) {
+            ForEach(HistoryCardKey.groups(cards.visible), id: \.self) { g in
+                if g.first?.isChart == true {
+                    // H3: each chart is one tap away; nothing is removed
+                    let cycles = HistoryCharts.cycles(db: db, today: today)
+                    let shown = g.filter { available($0, cycles: cycles) }
+                    if !shown.isEmpty {
+                        Section("More charts") {
+                            ForEach(shown, id: \.self) { k in
+                                NavigationLink { HistoryChartPage(key: k, db: db, cycles: cycles, currency: currency, offset: $offset, today: today, canStep: cards.isOn(.cycle)) } label: {
+                                    Text(k.label).font(.jade(size: 15)).foregroundStyle(Jade.ink)
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    ForEach(g, id: \.self) { k in section(k, db: db, s: s) }
+                }
+            }
             Section {
                 Button { editingCards = true } label: {
                     Label("Customise this screen", systemImage: "square.grid.2x2")
@@ -137,15 +156,24 @@ struct HistoryScreen: View {
         }
     }
 
+    private func door(_ icon: String, _ name: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(name, systemImage: icon).font(.jade(size: 15, weight: .medium)).foregroundStyle(Jade.ink)
+        }
+    }
+
+    /// Flow 16 states: "Only one month of data: Compare categories and month by month are hidden until there are two."
+    private func available(_ k: HistoryCardKey, cycles: HistoryCharts.Cycles?) -> Bool {
+        switch k {
+        case .incomeVsSpending: return (cycles?.columns.filter(\.hasData).count ?? 0) >= 2
+        case .compare: return (cycles?.columns.filter(\.hasData).count ?? 0) >= 2 && !(cycles?.comparison.keys.isEmpty ?? true)
+        default: return true
+        }
+    }
+
     /// One of History's sections, in the order (and with the ones hidden) the user chose.
     @ViewBuilder private func section(_ k: HistoryCardKey, db: JadeDB, s: History.Summary) -> some View {
         switch k {
-        case .overTime:
-            SpendingOverTimeSection(db: db, currency: currency) { periodBucket = $0 }
-        case .incomeVsSpending:
-            if let c = HistoryCharts.cycles(db: db, today: today) { IncomeVsSpendingSection(cycles: c, currency: currency) }
-        case .compare:
-            if let c = HistoryCharts.cycles(db: db, today: today), !c.comparison.keys.isEmpty { CompareSection(cycles: c, currency: currency) }
         case .cycle:
             Section {
                 Picker("Cycle", selection: $offset) {
@@ -175,7 +203,7 @@ struct HistoryScreen: View {
                         .buttonStyle(.plain)
                     }
                 } header: {
-                    Text("Where it goes")
+                    Text("Where it went")
                 } footer: {
                     VStack(alignment: .leading, spacing: 4) {
                         if let note = w.note { Text(note.sentence(currency: currency)) }
@@ -183,16 +211,21 @@ struct HistoryScreen: View {
                     }
                 }
             }
-        case .byMerchant:
-            MerchantMonthSection(db: db, currency: currency) { merchantPick = $0 }
         case .transactions:
             let rows = Purchases.collapse(History.transactions(db: db, offset: offset, today: today))   // Flow 12: one row per purchase
             Section("Transactions") {
                 if rows.isEmpty { Text("None in this cycle.").foregroundStyle(Jade.ink3) }
-                ForEach(rows, id: \.tx.id) { r in
+                // H2: the ten newest, then "Show all"; fewer than eleven are all shown, with no button
+                ForEach(showAllPayments ? rows : Array(rows.prefix(History.firstPayments)), id: \.tx.id) { r in
                     Button { onCorrect(r.tx) } label: { TxRow(tx: r.tx, currency: currency, parts: r.parts) }.buttonStyle(.plain)
                 }
+                if rows.count > History.firstPayments && !showAllPayments {
+                    Button("Show all \(rows.count)") { showAllPayments = true }
+                        .font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.accent)
+                }
             }
+        default:
+            EmptyView()   // the four charts are pages (HistoryChartPage)
         }
     }
 }
@@ -205,21 +238,24 @@ struct SliceRow: View {
     let total: Double
     let scale: Double
     let currency: String
+    @Environment(\.dynamicTypeSize) private var size
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack {
+            // Flow 16 at the largest text: each label sits above its amount, and no amount breaks in half
+            let big = size.isAccessibilitySize
+            (big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout())) {
                 Text(slice.label).foregroundStyle(Jade.ink)
-                Spacer()
+                if !big { Spacer() }
                 // A delta that rounds to €0 says nothing; the web prints "−€0" here.
                 if let u = slice.usual, u > 0, JSNumber.toFixed(abs(slice.total - u), 0) != "0" {
                     let d = slice.total - u
                     // spending MORE is the negative direction, as on the web
                     Text("\(d > 0 ? "+" : "−")\(currency)\(Money.num(abs(d), 0))")
-                        .font(.jade(size: 12).monospacedDigit())
+                        .font(.jade(size: 12).monospacedDigit()).lineLimit(1).fixedSize()
                         .foregroundStyle(d > 0 ? Jade.negative : Jade.positive)
                 }
                 Text("\(currency)\(Money.num(slice.total, 0)) · \(Money.num(slice.total / max(total, 0.01) * 100, 0))%")
-                    .font(.jade(size: 14).monospacedDigit()).foregroundStyle(Jade.ink2)
+                    .font(.jade(size: 14).monospacedDigit()).foregroundStyle(Jade.ink2).lineLimit(1).fixedSize()
             }
             if slice.usual != nil {
                 GeometryReader { g in
@@ -266,6 +302,56 @@ struct TxRow: View {
             Text("\(tx.amount < 0 ? "+" : "−")\(currency)\(Money.num(abs(tx.amount), 2))")
                 .font(.jade(size: 15).monospacedDigit()).lineLimit(1).fixedSize()
                 .foregroundStyle(tx.excluded == true ? Jade.ink3 : tx.amount < 0 ? Jade.positive : Jade.ink)
+        }
+    }
+}
+
+/// The four ways to add payments, as on Overview's setup list.
+enum HistoryDoor { case bank, statement, receipt, manual }
+
+/// H3: one chart on its own page, reached from "More charts". Its taps open their sheets here.
+struct HistoryChartPage: View {
+    let key: HistoryCardKey
+    let db: JadeDB
+    let cycles: HistoryCharts.Cycles?
+    let currency: String
+    /// H4: "By shop" follows the cycle picked at the top of History, and steps it.
+    @Binding var offset: Int
+    let today: CalendarDay
+    var canStep = true
+    @State private var periodBucket: HistoryCharts.Bucket?
+    @State private var merchantPick: MerchantPick?
+
+    var body: some View {
+        List {
+            Group {
+                switch key {
+                case .overTime: SpendingOverTimeSection(db: db, currency: currency) { periodBucket = $0 }
+                case .incomeVsSpending: if let cycles { IncomeVsSpendingSection(cycles: cycles, currency: currency) }
+                case .compare: if let cycles, !cycles.comparison.keys.isEmpty { CompareSection(cycles: cycles, currency: currency) }
+                case .byMerchant: MerchantMonthSection(db: db, currency: currency, offset: $offset, today: today, canStep: canStep) { merchantPick = $0 }
+                default: EmptyView()
+                }
+            }
+            .listRowBackground(Jade.surface)
+        }
+        .jadeList()
+        .navigationTitle(key.label)
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+        .sheet(item: $periodBucket) { b in
+            NavigationStack {
+                PeriodSheet(bucket: b, period: HistoryCharts.period(b, transactions: db.transactions, incomes: db.incomes),
+                            currency: currency) { periodBucket = nil }
+            }
+            .presentationDetents([.medium, .large])
+        }
+        .sheet(item: $merchantPick) { p in
+            NavigationStack {
+                PeriodSheet(bucket: p.bucket, period: p.period, currency: currency) { merchantPick = nil }
+            }
+            .presentationDetents([.medium, .large])
         }
     }
 }

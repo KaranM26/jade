@@ -198,18 +198,32 @@ public typealias OverviewCards = CardLayout<OverviewCardKey>
 
 /// History's sections (Karan, 2026-10-29: customisable like the Overview). "This cycle" holds
 /// the cycle picker; hidden, the rest show the current cycle.
+/// Flow 16 (D-research-2 H1, H3): the case order IS the default order, so History opens on the month,
+/// where it went, then the payments; the four charts come after, each one tap away. Someone who saved
+/// a layout keeps it (`CardLayout(order:off:)` keeps their order and only appends keys they lack); raw
+/// values never change, so stored layouts still decode.
 public enum HistoryCardKey: String, CardKey {
-    case overTime, incomeVsSpending, compare, cycle, whereItGoes, byMerchant, transactions
+    case cycle, whereItGoes, transactions, incomeVsSpending, overTime, compare, byMerchant
     public var label: String {
         switch self {
-        case .overTime: return String(localized: "Spending over time")
-        case .incomeVsSpending: return String(localized: "Income vs spending")
-        case .compare: return String(localized: "Compare categories")
         case .cycle: return String(localized: "This cycle")
-        case .whereItGoes: return String(localized: "Where it goes")
-        case .byMerchant: return String(localized: "By merchant")
+        case .whereItGoes: return String(localized: "Where it went")
         case .transactions: return String(localized: "Transactions")
+        case .incomeVsSpending: return String(localized: "Money in and out, month by month")
+        case .overTime: return String(localized: "Spending over time")
+        case .compare: return String(localized: "Compare categories")
+        case .byMerchant: return String(localized: "By shop")
         }
+    }
+    /// H3: shown as a row under "More charts" that opens the chart, not drawn in place.
+    public var isChart: Bool { [.incomeVsSpending, .overTime, .compare, .byMerchant].contains(self) }
+    /// H1: chart rows that run together share one "More charts" heading. Order and hidden cards as saved.
+    public static func groups(_ visible: [HistoryCardKey]) -> [[HistoryCardKey]] {
+        var out: [[HistoryCardKey]] = []
+        for k in visible {
+            if k.isChart, let last = out.last, last.first?.isChart == true { out[out.count - 1].append(k) } else { out.append([k]) }
+        }
+        return out
     }
 }
 public typealias HistoryCards = CardLayout<HistoryCardKey>

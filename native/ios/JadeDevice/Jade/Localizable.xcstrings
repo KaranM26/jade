@@ -18413,6 +18413,106 @@
           }
         }
       }
+    },
+    "More charts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr Diagramme"
+          }
+        }
+      }
+    },
+    "By shop": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach Geschäft"
+          }
+        }
+      }
+    },
+    "Money in and out, month by month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geld rein und raus, Monat für Monat"
+          }
+        }
+      }
+    },
+    "Own transfers are left out; refunds come off the shop.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigene Überweisungen sind nicht dabei; Erstattungen werden beim Geschäft abgezogen."
+          }
+        }
+      }
+    },
+    "Where's your money?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wo ist dein Geld?"
+          }
+        }
+      }
+    },
+    "Your months and where the money went show up here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier siehst du deine Monate und wohin dein Geld ging."
+          }
+        }
+      }
+    },
+    "Earlier cycle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Früherer Zyklus"
+          }
+        }
+      }
+    },
+    "Later cycle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Späterer Zyklus"
+          }
+        }
+      }
+    },
+    "Where it went: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wohin es ging: %@"
+          }
+        }
+      }
+    },
+    "Spending over the %@, %@%@ in total": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgaben der %1$@, insgesamt %2$@%3$@"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

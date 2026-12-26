@@ -5,19 +5,28 @@ import JadeCore
 /// E1 — History's charts. The numbers are all `JadeCore.HistoryCharts` (vector-checked);
 /// these views only draw them, and every bar or slice opens what it is made of.
 
+/// A y-axis value as amounts are written (`Money.num`: "€1.000" in German, never "€1,000"), and fewer
+/// marks at the largest text so labels do not print over each other (build 6 walk, findings 5 and 7).
+func axisAmount(_ v: AxisValue, _ currency: String) -> String { currency + Money.num(v.as(Double.self) ?? 0, 0) }
+func axisMarkCount(_ size: DynamicTypeSize) -> Int { size.isAccessibilitySize ? 3 : 5 }
+
 /// Spending over time: week / month by day, 6M / year by month. A bar opens that period.
 struct SpendingOverTimeSection: View {
     let db: JadeDB
     let currency: String
     let onPick: (HistoryCharts.Bucket) -> Void
     @State private var range = HistoryCharts.Range.month
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
         let s = HistoryCharts.spending(range, transactions: db.transactions, today: .today())
         Section {
             VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text("\(currency)\(s.total.formatted())").font(.jade(size: 26, weight: .bold).monospacedDigit()).foregroundStyle(Jade.ink)
+                // the amount never breaks over two lines; at the largest text the span goes under it
+                let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 6))
+                layout {
+                    Text("\(currency)\(Money.num(Double(s.total), 0))").font(.jade(size: 26, weight: .bold).monospacedDigit()).foregroundStyle(Jade.ink)
+                        .lineLimit(1).minimumScaleFactor(0.5)
                     Text(range.span).font(.jade(size: 13)).foregroundStyle(Jade.ink3)
                 }
                 Text(s.verdict(currency: currency)).font(.jade(size: 13)).foregroundStyle(Jade.ink2)
@@ -27,7 +36,7 @@ struct SpendingOverTimeSection: View {
                 .pickerStyle(.segmented)
                 // Bars sit at their index, not their date string: iOS 27 ignores a filtered value list on a
                 // categorical axis and labelled all 30 days on top of each other. A numeric axis honours it.
-                let n = s.buckets.count, step = max(1, n / 6)
+                let n = s.buckets.count, step = max(1, n / (size.isAccessibilitySize ? 3 : 6))
                 Chart(Array(s.buckets.enumerated()), id: \.offset) { i, b in spendBar(i, b.total) }
                 .chartXScale(domain: -0.5...(Double(n) - 0.5))
                 .chartXAxis {
@@ -36,10 +45,10 @@ struct SpendingOverTimeSection: View {
                         AxisValueLabel(anchor: .top) { Text(v.as(Int.self).map { s.buckets[$0].short } ?? "").fixedSize() }
                     }
                 }
-                .chartYAxis { AxisMarks { v in AxisGridLine(); AxisValueLabel { Text("\(currency)\(v.as(Int.self) ?? 0)") } } }
+                .chartYAxis { AxisMarks(values: .automatic(desiredCount: axisMarkCount(size))) { v in AxisGridLine(); AxisValueLabel { Text(axisAmount(v, currency)) } } }
                 .chartOverlay { proxy in indexTapLayer(proxy) { i in if s.buckets.indices.contains(i) { onPick(s.buckets[i]) } } }
                 .frame(height: 170)
-                .accessibilityLabel("Spending over the \(range.span), \(currency)\(s.total) in total")
+                .accessibilityLabel("Spending over the \(range.span), \(currency)\(Money.num(Double(s.total), 0)) in total")
                 Text(range.byMonth ? String(localized: "Tap a bar to see what you spent and received that month.") : String(localized: "Tap a bar to see what you spent and received that day."))
                     .font(.jade(size: 11.5)).foregroundStyle(Jade.ink3).frame(maxWidth: .infinity)
             }
@@ -48,51 +57,56 @@ struct SpendingOverTimeSection: View {
     }
 }
 
-/// What one calendar month went to and came from, shop by shop (`MerchantSpend`).
+/// What one cycle went to and came from, shop by shop (`MerchantSpend`). H4 (Flow 16): the cycle is the one
+/// picked at the top of History, with the rows Money out counts (`History.shops`), so the shops add up to it.
 struct MerchantMonthSection: View {
     let db: JadeDB
     let currency: String
+    @Binding var offset: Int
+    let today: CalendarDay
+    /// Off when History's "This cycle" is hidden: the rest of the screen then stays on the current cycle.
+    var canStep = true
     let onPick: (MerchantPick) -> Void
-    @State private var index = 0
     @State private var showIncome = false
     @State private var showAll = false
 
     var body: some View {
-        let months = MerchantSpend.months(transactions: db.transactions, incomes: db.incomes, today: .today())
-        let m = months[min(index, months.count - 1)]
-        let p = HistoryCharts.period(m, transactions: db.transactions, incomes: db.incomes)
-        let g = MerchantSpend.groups(p)
-        let rows = showIncome ? MerchantSpend.income(g) : MerchantSpend.spending(g)
-        Section {
-            HStack {
-                Button { index += 1; showAll = false } label: { Image(systemName: "chevron.left") }
-                    .disabled(index >= months.count - 1).accessibilityLabel("Earlier month")
-                Spacer()
-                Text(m.label).font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
-                Spacer()
-                Button { index -= 1; showAll = false } label: { Image(systemName: "chevron.right") }
-                    .disabled(index == 0).accessibilityLabel("Later month")
+        if let shop = History.shops(db: db, offset: offset, today: today) {
+            let m = shop.bucket, p = shop.period
+            let g = MerchantSpend.groups(p)
+            let rows = showIncome ? MerchantSpend.income(g) : MerchantSpend.spending(g)
+            Section {
+                HStack {
+                    Button { offset += 1; showAll = false } label: { Image(systemName: "chevron.left") }
+                        .disabled(!canStep || offset >= History.cyclesShown - 1).accessibilityLabel("Earlier cycle")
+                    Spacer()
+                    Text(offset == 0 ? String(localized: "Current cycle") : m.label).font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
+                        .multilineTextAlignment(.center)
+                    Spacer()
+                    Button { offset -= 1; showAll = false } label: { Image(systemName: "chevron.right") }
+                        .disabled(offset == 0).accessibilityLabel("Later cycle")
+                }
+                .buttonStyle(.borderless)
+                Picker("Show", selection: $showIncome) {
+                    Text("Spent \(currency)\(Money.num(p.spent, 0))").tag(false)
+                    Text("Received \(currency)\(Money.num(p.received, 0))").tag(true)
+                }
+                .pickerStyle(.segmented)
+                if rows.isEmpty { Text("Nothing in this period.").foregroundStyle(Jade.ink3) }
+                ForEach(showAll ? rows : Array(rows.prefix(8))) { r in
+                    Button {
+                        onPick(MerchantPick(bucket: MerchantSpend.titled(r, m), period: MerchantSpend.rows(of: r.key, in: p)))
+                    } label: { row(r) }
+                    .buttonStyle(.plain)
+                }
+                if rows.count > 8 && !showAll {
+                    Button("Show all \(rows.count)") { showAll = true }.font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.accent)
+                }
+            } header: {
+                Text("By shop")
+            } footer: {
+                Text("Own transfers are left out; refunds come off the shop.")
             }
-            .buttonStyle(.borderless)
-            Picker("Show", selection: $showIncome) {
-                Text("Spent \(currency)\(Money.num(p.spent, 0))").tag(false)
-                Text("Received \(currency)\(Money.num(p.received, 0))").tag(true)
-            }
-            .pickerStyle(.segmented)
-            if rows.isEmpty { Text("Nothing in this period.").foregroundStyle(Jade.ink3) }
-            ForEach(showAll ? rows : Array(rows.prefix(8))) { r in
-                Button {
-                    onPick(MerchantPick(bucket: MerchantSpend.titled(r, m), period: MerchantSpend.rows(of: r.key, in: p)))
-                } label: { row(r) }
-                .buttonStyle(.plain)
-            }
-            if rows.count > 8 && !showAll {
-                Button("Show all \(rows.count)") { showAll = true }.font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.accent)
-            }
-        } header: {
-            Text("By merchant")
-        } footer: {
-            Text("Calendar months. Own transfers are left out; refunds come off the shop.")
         }
     }
 
@@ -123,6 +137,7 @@ struct MerchantPick: Identifiable {
 struct IncomeVsSpendingSection: View {
     let cycles: HistoryCharts.Cycles
     let currency: String
+    @Environment(\.dynamicTypeSize) private var size
     private func whole(_ v: Double) -> String { (v < 0 ? "−" : "") + currency + Money.num(abs(v), 0) }
     var body: some View {
         let inLabel = String(localized: "Money in"), billsLabel = String(localized: "Bills"), dayLabel = String(localized: "Everyday")
@@ -140,7 +155,7 @@ struct IncomeVsSpendingSection: View {
                     BarMark(x: .value(String(localized: "Cycle"), c.label), y: .value("€", c.everyday))
                         .position(by: .value(String(localized: "Series"), "out")).foregroundStyle(Jade.ink3.opacity(0.45))
                 }
-                .chartYAxis { AxisMarks { v in AxisGridLine(); AxisValueLabel { Text("\(currency)\(v.as(Int.self) ?? 0)") } } }
+                .chartYAxis { AxisMarks(values: .automatic(desiredCount: axisMarkCount(size))) { v in AxisGridLine(); AxisValueLabel { Text(axisAmount(v, currency)) } } }
                 .frame(height: 170)
                 HStack(spacing: 14) {
                     Legend(color: Jade.positive, label: inLabel)
@@ -150,13 +165,17 @@ struct IncomeVsSpendingSection: View {
                 // the statement under the chart: one line per cycle, newest first
                 VStack(spacing: 6) {
                     ForEach(cycles.columns.reversed().filter(\.hasData)) { c in
-                        HStack {
+                        // at the largest text: the cycle above its figures, so no amount breaks in half
+                        let big = size.isAccessibilitySize
+                        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout())
+                        layout {
                             Text(c.label).font(.jade(size: 13, weight: .medium)).foregroundStyle(Jade.ink)
-                            Spacer()
+                            if !big { Spacer() }
                             Text("in \(whole(Double(c.income))) · out \(whole(c.bills + c.everyday))").font(.jade(size: 12.5)).foregroundStyle(Jade.ink3).monospacedDigit()
-                            Text(whole(c.saved)).font(.jade(size: 13, weight: .semibold)).monospacedDigit()
-                                .foregroundStyle(c.saved >= 0 ? Jade.positive : Jade.negative).frame(minWidth: 64, alignment: .trailing)
+                            Text(whole(c.saved)).font(.jade(size: 13, weight: .semibold)).monospacedDigit().lineLimit(1).fixedSize()
+                                .foregroundStyle(c.saved >= 0 ? Jade.positive : Jade.negative).frame(minWidth: big ? 0 : 64, alignment: big ? .leading : .trailing)
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityElement(children: .combine)
                     }
                 }
@@ -172,6 +191,7 @@ struct IncomeVsSpendingSection: View {
 struct CompareSection: View {
     let cycles: HistoryCharts.Cycles
     let currency: String
+    @Environment(\.dynamicTypeSize) private var size
     @State private var shown: Set<String>?
 
     var body: some View {
@@ -190,7 +210,7 @@ struct CompareSection: View {
                         }
                     }
                 }
-                .chartYAxis { AxisMarks { v in AxisGridLine(); AxisValueLabel { Text("\(currency)\(v.as(Int.self) ?? 0)") } } }
+                .chartYAxis { AxisMarks(values: .automatic(desiredCount: axisMarkCount(size))) { v in AxisGridLine(); AxisValueLabel { Text(axisAmount(v, currency)) } } }
                 .frame(height: 180)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
@@ -202,7 +222,7 @@ struct CompareSection: View {
                                 HStack(spacing: 6) {
                                     Circle().fill(Jade.category(k)).frame(width: 9, height: 9)
                                     // the line's current value lives on its chip: end-of-line pills collide
-                                    Text("\(c.labels[k] ?? k) · \(currency)\(c.series[k]?.last ?? 0)").font(.jade(size: 13, weight: .medium))
+                                    Text("\(c.labels[k] ?? k) · \(currency)\(Money.num(Double(c.series[k]?.last ?? 0), 0))").font(.jade(size: 13, weight: .medium))
                                 }
                                 .padding(.horizontal, 10).padding(.vertical, 6)
                                 .background(isOn ? Jade.bg : .clear, in: Capsule())
@@ -248,7 +268,7 @@ struct WhereItGoesDonut: View {
         }
         .frame(height: 190)
         .padding(.vertical, 6)
-        .accessibilityLabel("Where it goes: \(slices.map { "\($0.label) \(currency)\(Money.num($0.total, 0))" }.joined(separator: ", "))")
+        .accessibilityLabel("Where it went: \(slices.map { "\($0.label) \(currency)\(Money.num($0.total, 0))" }.joined(separator: ", "))")
     }
 }
 

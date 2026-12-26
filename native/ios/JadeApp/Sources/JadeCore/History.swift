@@ -43,6 +43,25 @@ public enum History {
         return AskContext.loadOrder(db.transactions).filter { bounds.contains(iso: $0.date) }
     }
 
+    /// H2: the payments list shows this many newest first, then "Show all".
+    public static let firstPayments = 10
+
+    /// H4 (Flow 16): "By shop" over the cycle the screen shows, with exactly the rows Money in and Money out
+    /// count (`Cycle.totals`): not excluded, inside the cycle, in the user's own currency, and for spending a
+    /// counted category. So the shops add up to the same cycle's Money out, and the received side to Money in.
+    public static func shops(db: JadeDB, offset: Int, today: CalendarDay) -> (bucket: HistoryCharts.Bucket, period: HistoryCharts.Period)? {
+        guard let p = db.profile else { return nil }
+        let bounds = CycleBounds.offset(offset, rule: db.cycleRule, today: today)
+        let base = FX.base(Budget(profile: p).currency)
+        func own(_ c: String?) -> Bool { (FX.code(c) ?? base) == base }
+        let counted = Set(db.categoryKeys)
+        let label = AskContext.periodLabel(bounds)
+        let bucket = HistoryCharts.Bucket(short: label, label: label, start: bounds.start.iso, end: bounds.end.iso, total: 0)
+        let all = HistoryCharts.period(bucket, transactions: db.transactions, incomes: db.incomes)
+        return (bucket, HistoryCharts.Period(expenses: all.expenses.filter { own($0.currency) && counted.contains($0.category) },
+                                             incomes: all.incomes.filter { own($0.currency) }))
+    }
+
     // MARK: - Where it goes
 
     public struct Slice: Sendable, Equatable {

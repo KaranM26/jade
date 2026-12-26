@@ -1111,7 +1111,14 @@ public struct JadeRootView: View {
                     Task { await ask.ask(q) }
                 }, onCorrect: { tx in
                     correct(tx)
-                }, onFindEdit: { findEditing = true })
+                }, onFindEdit: { findEditing = true }, onDoor: { d in
+                    switch d {   // the same four doors as Overview's setup list
+                    case .bank: bank.begin(); connecting = true
+                    case .statement: importingStatement = true
+                    case .receipt: scanningReceipt = true
+                    case .manual: adding = true
+                    }
+                })
             default:
                 NotBuiltYet(tab: t)
             }
