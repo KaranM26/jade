@@ -1,6 +1,6 @@
 # Jade Privacy Policy — DRAFT (English)
 
-Revised 2026-11-26
+Revised 2026-12-26 (voice, account deletion, Alpha Vantage)
 
 **Draft — not legal advice — not reviewed by a lawyer.** Prepared 2026-11-19 by the GDPR/DPO specialist, Jade Co. Legal. Not to be published or submitted to any store until a real lawyer has reviewed it and Karan has approved it (charter approval list).
 
@@ -50,7 +50,7 @@ Our servers also keep technical logs (for example request time and IP address) a
 
 In each case your phone sends the data to our server, and our server passes it on. Unless stated, we do not save the request or the answer.
 
-**5.1 Asking Jade (AI chat).** What is sent: your question, recent chat messages, and a summary built on your phone (for example budget figures and category totals). <!-- functions/ask-finly/index.ts:41 --> To: Anthropic, which provides the AI. Why: to answer you. Stored by us: no, except the usage counter. If you ask about markets, investing or similar topics on Plus, Anthropic may also run a web search, and may query the Alpha Vantage market-data service, using your question text. <!-- functions/ask-finly/index.ts:64-68,74-75: research is on only when the tier is not free; Alpha Vantage MCP used when a key exists --> [Lawyer and Engineering: confirm this research path is in the Plus launch build. See Annex item A10.] Anything you type may be sent. Please do not type things you would not want a service provider to process. **Recap check-in.** When a recap is waiting, Jade also asks Anthropic for a short check-in line when you open the app, without you tapping anything. <!-- iOS JadeRootView.swift:546→:735; Android MainActivity.kt:353→:306 --> This uses the same kind of summary as a chat question. [if D-legal-5 ships: it runs only after you have allowed Ask Jade.]
+**5.1 Asking Jade (AI chat).** What is sent: your question, recent chat messages, and a summary built on your phone (for example budget figures and category totals). <!-- functions/ask-finly/index.ts:41 --> To: Anthropic, which provides the AI. Why: to answer you. Stored by us: no, except the usage counter. If you ask about markets, investing or similar topics on Plus, Anthropic may also run a web search [only if a commercial Alpha Vantage licence is in place at launch (D-legal-6): , and may query the Alpha Vantage market-data service], using your question text. <!-- functions/ask-finly/index.ts:64-68,74-75: research is on only when the tier is not free; Alpha Vantage MCP used when a key exists --> [Lawyer and Engineering: confirm this research path is in the Plus launch build. See Annex item A10.] Anything you type may be sent. Please do not type things you would not want a service provider to process. **Speaking instead of typing (iPhone).** If you tap the microphone, your voice is turned into text on your phone. We do not save the recording or send it anywhere. You see the text first, and it goes to Anthropic only when you send it, like a typed question. <!-- iOS VoiceInput.swift:48-68, D-founder-20; not on Android --> The first time, your iPhone may download Apple's speech files for your language. **Recap check-in.** When a recap is waiting, Jade also asks Anthropic for a short check-in line when you open the app, without you tapping anything. <!-- iOS JadeRootView.swift:546→:735; Android MainActivity.kt:353→:306 --> This uses the same kind of summary as a chat question. [if D-legal-5 ships: it runs only after you have allowed Ask Jade.]
 
 **5.2 Importing a statement (PDF).** What is sent: the text extracted from your PDF on your phone. Before sending, your phone replaces IBANs, card numbers, email addresses and phone numbers with placeholders, and our server removes email addresses, IBANs and card numbers again. <!-- functions/parse-statement/index.ts:46,76; functions/_shared/redact.ts:16-34 --> What is left: dates, amounts, and the names of shops and people you paid. It may also contain other numbers, addresses or an employer name. To: Anthropic. Why: to turn the text into transactions. Stored by us: no. The PDF file itself never leaves your phone. CSV and spreadsheet imports are read on your phone and send nothing. [Confirm with Engineering that CSV/XLSX parse on device.]
 
@@ -127,19 +127,19 @@ All periods are [proposed] and need lawyer and Finance review.
 | Server table | What it holds | Retention [proposed] |
 |---|---|---|
 | Login (Supabase Auth) | email, password hash, provider identity | Until you delete your account. Supabase backup period: [to confirm] |
-| Plan record (`entitlements`) | plan, source, expiry | Deleted when you delete your account. [Possible exception: purchase records we must keep for tax; Annex A5] |
+| Plan record (`entitlements`) | plan, source, expiry | Deleted when you delete your account. |
 | Usage counters | feature, period, count | Current period plus 3 months, and deleted with your account |
 | Bank connection ledger | connection ID, account IDs | Until you disconnect, or 30 days after consent expires, and deleted with your account |
 | Merchant votes | shop name, category, device code | Until you delete your account or withdraw sharing |
 | Server logs | request metadata, cost counters | [to confirm; Supabase default] |
 
-Anthropic: see section 6. Server rows are deleted when you use the app's delete-account flow. <!-- decision D-security-13, D-legal-4 (company/decisions.md:25-26); function not yet built or deployed -->
+Anthropic: see section 6. Server rows are deleted when you use the app's delete-account flow. <!-- decision D-security-13, D-legal-4 (company/decisions.md:25-26); function deployed 2026-12-14 per HANDOFF -->
 
 ## 11. Your rights
 
 You can ask us to give you access to, correct, delete, restrict or export the data we hold. You can object to processing based on our legitimate interests, and withdraw consent at any time where we rely on it. We reply within one month.
 
-**Delete your account:** use the delete-account flow in the app. It deletes your login and the server rows listed in section 4. It does not delete data on your phone; you control that. Deleting the app does not delete your server account.
+**Delete your account:** use the delete-account flow in the app. It deletes your login and the server rows listed in section 4 straight away, and you choose whether the data on your phone is erased or stays. <!-- functions/delete-account/index.ts; iOS DeleteAccountUI.swift:59-64 --> You can also ask us by email; we then check that the account is yours, delete it and confirm, at the latest one month after your request. [Email route: only once the manual procedure exists, see 2026-12-21-web-delete-page-review.md.] Deleting the app does not delete your account. Backups you saved yourself stay where you put them.
 
 For anything else, write to [CONTACT EMAIL]. You can complain to the data protection authority where you live or work. In [country], that is [SUPERVISORY AUTHORITY].
 
@@ -174,7 +174,7 @@ Every placeholder and "[to confirm]", with why.
 | [SUPERVISORY AUTHORITY] | Depends on the entity and the user's residence: AT DSB, DE state authority, SI IP RS, DK Datatilsynet. |
 | [DATE], [LINK]s | Fill at publication. |
 | [if bank sync is in the launch build] | Depends on open question L2 (agent or customer of the AISP; Enable Banking contract). |
-| [if D-legal-5 ships] | Decision proposed, not approved. |
+| [if D-legal-5 ships] | Approved 2026-12-13 and built on iOS. Android pending. |
 | [proposed] periods (section 10) | No retention exists in code. |
 
 **To confirm**
@@ -185,12 +185,12 @@ Every placeholder and "[to confirm]", with why.
 | A2 | Android has no own-name detector; server backstop covers only email, IBAN, card (`functions/_shared/redact.ts:16-34`) | The Android sentence in section 7 is a stopgap. Delete when fixed. |
 | A3 | Supabase region and function execution region; log and backup retention | Not in repo; Frankfurt claim unverified. |
 | A4 | Enable Banking role, licence status, DPA, transfers | Controller or processor depends on L2; DPA not found. Do not state licence status until verified. |
-| A5 | Retention of purchase records under tax law (AT BAO s.132 / DE AO s.147, unverified) vs deletion on account deletion | Conflict between Art. 17 and Art. 6(1)(c). |
+| A5 | Proposed 2026-12-26: no exception. Our server holds no payment records, only the plan record, which deletion removes. Tax retention applies to the operator's own books (store payout reports) | Tax adviser to confirm those reports name no customers. |
 | A6 | RevenueCat: data sent by the SDK, DPF status, AI sub-processors, retention after deletion | Register 2026-11-12 gives SCCs only. |
 | A7 | Merchant votes: consent vs legitimate interest; whether sharing is opt-in in both apps; k=5; device hash recomputable | Client not audited; pseudonymous, not anonymous. |
 | A8 | Resolved 2026-11-26 from the 5.1.2(i) addendum: recap check-in (ask-finly), categorize (bank sync, statement import) and suggest-treat fire without a tap; the old "nothing is sent if you do not use it" sentence is replaced. Open: the chat re-send after sign-in (AskModel.swift:163; AskUI.kt:251) is not described; iOS parse-statement `.task` preload unconfirmed (StatementImportSheet.swift:62) | Apple 5.1.2(i). Engineering to confirm line numbers. |
 | A9 | Resolved 2026-11-26: `suggest-treat` is in the build on both platforms (iOS tries Apple's on-device model first; Android always calls the server). Open: iOS fallback when the on-device model is unavailable | Section 5.5 rewritten. |
-| A10 | Plus research path in `ask-finly`: web search plus Alpha Vantage MCP for non-free tiers (`functions/ask-finly/index.ts:64-68,74-75`) | Contradicts the spirit of "no live prices" scope; Alpha Vantage free key is non-commercial per register §7; API key goes to Anthropic in the MCP URL. Needs a decision: keep, disable for launch, or disclose. |
+| A10 | Plus research path in `ask-finly`: web search plus Alpha Vantage MCP for non-free tiers (`functions/ask-finly/index.ts:64-68,74-75`) | Contradicts the spirit of "no live prices" scope; Alpha Vantage free key is non-commercial per register §7; API key goes to Anthropic in the MCP URL. Decided 2026-12-21 (D-legal-6): commercial licence by launch, or the tool off. |
 | A11 | Art. 9: free-text chat and merchant inference | Should chat have an explicit gate? |
 | A12 | Anthropic DPA, sub-processors, SCC/DPF; the 30-day retention line | Source read via summary only. |
 | A13 | Google sign-in and ML Kit controller roles and transfers | Google terms do not name roles. |

@@ -36,3 +36,7 @@ Week of 12-21 (founder.md, eb37cf3): no research cycle. Nothing to run. Next ste
 
 ## 2026-12-21 — price check DONE (Karan, via Founder)
 `reports/research/2026-12-21-price-check.md` (+ three `-prices-*.md`, panels `research/panel-price-v3a/b-2026-12`). Plus 4.99 defensible but at ceiling, pair with 39.99/yr; Max 8.99 not justified today. Facts sent to Finance. Fixed competitors file (MoneyMoney, Copilot, Enable Banking line); the older George/Outbank/Wallet/Lunch Money errors were already fixed 11-04. Offering says Pulse is in Plus, server says Max only. ~55 Haiku/fetch agent calls (over the 6-dispatch cap, panel n=48 within 50); weekly % 23 before and after first check. Research paused again.
+
+## 2026-12-26 — weekly dispatch: no cycle
+`/company run research weekly` arrived from the scheduled dispatcher. Weekly usage 1% (no skip rule), but the current objectives (week of 12-21) keep Research paused and no newer ones exist. No staff, nothing run. Still open: D-research-2 answered 12-21 ("still want them simpler", Design draws, no build); pilot task script; competitor refresh; pilot price questions (price check §5).
+Next step: read the objectives Founder sets Monday 12-28.

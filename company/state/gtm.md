@@ -81,3 +81,6 @@ Next: after Karan's FFG answer; January re-check of INVEST successor and FFG 202
 
 ## Weekly run 2026-12-18 (Fri): SKIPPED
 Weekly usage 97% (>=75%: every department skips, state/finance.md). Also GTM is paused this week by Founder objective 5 (Karan's pilot first; D-board-4). No staff dispatched. Open items unchanged: entity decided no company for now (D-founder-14), FFG/INVEST closed for 2026, Android listings parked (D-founder-27), cohort kit waits on the pilot report. Next: re-run after the pilot reports and Founder un-pauses GTM.
+
+## Weekly run 2026-12-26: SKIPPED (GTM paused)
+Founder obj. 5, week of 2026-12-21: GTM stays paused; Founder also relayed (12-20) that it stays paused until Karan says otherwise. Weekly usage 2%, so usage is not the reason. No staff dispatched, nothing sent. Open items and next step unchanged (RE-ENTRY section above). The Friday dispatcher will keep firing while paused.
