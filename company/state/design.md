@@ -29,6 +29,8 @@ Every flow and screen, every state, every niche case; the Jade look (moss family
 
 - 366482e8 checked on screen: groups 1 and 2 approved; group 3 APPROVE IF 3 fixes (renamed bank account counted twice, recap card opens scrolled, VoiceOver date). design-reports/2026-12-26-groups-1-3-check/README.md. Next: re-check those, then the Flow 16 setup part.
 
+- c306d037 (group 3 fixes) and a509dc56 (groups 4-5): strings and widget code read, not seen on screen. Two lock-screen widget gaps sent (no date; '1 Tage'). Next: with the first Flow 16 setup part, re-check on screen the 7 fixes, the small ones, groups 4-5.
+
 ## Open threads
 1. Add the month-start offer (walk finding 10) to Flow 15; "statement ends early" is in §2 since 2026-12-26. Pilot fixes approved, decisions.md:143.
 2. Fold the verdict's conditions 1-7 into the books-roundtrip pages after Karan answers D1-D7.
