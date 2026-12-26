@@ -357,7 +357,7 @@ struct OnboardingFlow: View {
             lede(String(localized: "You can add more later."))
             door(icon: "building.columns", name: String(localized: "Connect my bank"), tag: String(localized: "Plus")) { finish(.bank) }
             door(icon: "doc.text", name: String(localized: "Import a statement"), tag: String(localized: "Free")) { finish(.statement) }
-            door(icon: "creditcard", name: String(localized: "Add a card statement"), tag: String(localized: "Free"), maxType: .accessibility2) { finish(.card) }   // iOS ignores the soft hyphen in Kreditkartenabrechnung at AX5 (Design 12-26)
+            door(icon: "creditcard", name: String(localized: "Add a card statement"), tag: String(localized: "Free"), maxType: .accessibility1) { finish(.card) }   // iOS ignores the soft hyphen in Kreditkartenabrechnung at AX5; accessibility1 fits a 375 pt phone (Design 12-26)
             door(icon: "square.and.pencil", name: String(localized: "I’ll add it by hand"), tag: String(localized: "Free")) { finish(.manual) }
             // Legal's line (2026-12-14 draft, walk finding 16): every claim in it is true of this build
             VStack(alignment: .leading, spacing: 6) {
