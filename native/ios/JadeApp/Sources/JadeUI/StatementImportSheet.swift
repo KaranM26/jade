@@ -87,12 +87,17 @@ struct StatementImportSheet: View {
     }
 
     private func status(_ msg: String, spinner: Bool) -> some View {
-        VStack(spacing: 14) {
-            if spinner { ProgressView() }
-            Text(msg).font(.jade(size: 15)).foregroundStyle(spinner ? Jade.ink2 : Jade.negative).multilineTextAlignment(.center)
-            if !spinner { Button("Choose another file") { phase = .pick; picking = true }.font(.jade(size: 15, weight: .semibold)) }
+        // Design 12-26: a long message wraps in full at the largest text, the button still reachable (it scrolls)
+        ScrollView {
+            VStack(spacing: 14) {
+                if spinner { ProgressView() }
+                Text(msg).font(.jade(size: 15)).foregroundStyle(spinner ? Jade.ink2 : Jade.negative).multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !spinner { Button("Choose another file") { phase = .pick; picking = true }.font(.jade(size: 15, weight: .semibold)) }
+            }
+            .padding(24).frame(maxWidth: .infinity)
         }
-        .padding(24).frame(maxWidth: .infinity, maxHeight: .infinity)
+        .defaultScrollAnchor(.center)
     }
 
     private var mapper: some View {
@@ -246,12 +251,22 @@ struct StatementImportSheet: View {
                     let data = try withAccess(sheet) { try Data(contentsOf: $0) }
                     let parsed: [[String]]
                     if sheet.pathExtension.lowercased() == "xlsx" {
-                        parsed = (try? XLSX.rows(data)) ?? []
+                        // D9: a damaged or huge Excel file is refused with a next step, never a crash
+                        guard let rows = try? XLSX.rows(data) else {
+                            phase = .failed(String(localized: "This Excel file could not be read. It may be damaged or too large. Nothing was saved. Download it again, or export it as CSV and import that."))
+                            return
+                        }
+                        parsed = rows
                     } else {
                         guard let text = StatementImport.decode(data) else { throw CloudError.server(String(localized: "That file is not text this phone can read.")) }
                         parsed = StatementImport.csv(text)
                     }
                     guard parsed.count >= 2 else { throw CloudError.server(String(localized: "That file has no rows to import.")) }
+                    // D9 / broker C5: checked before anything is shown, so a broker file can never become payments
+                    if StatementImport.isBrokerFile(parsed) {
+                        phase = .failed(String(localized: "This looks like a file from your broker. The statement import reads bank and card statements, so nothing was saved."))
+                        return
+                    }
                     srcs.append(Src(name: sheet.lastPathComponent, s: .init(rows: parsed, columns: StatementImport.detect(parsed))))
                 }
                 show(srcs)

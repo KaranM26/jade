@@ -18653,6 +18653,26 @@
           }
         }
       }
+    },
+    "This Excel file could not be read. It may be damaged or too large. Nothing was saved. Download it again, or export it as CSV and import that.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Excel-Datei konnte nicht gelesen werden. Sie ist vielleicht beschädigt oder zu groß. Es wurde nichts gespeichert. Lade sie noch einmal herunter oder exportiere sie als CSV und importiere diese."
+          }
+        }
+      }
+    },
+    "This looks like a file from your broker. The statement import reads bank and card statements, so nothing was saved.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das sieht nach einer Datei von deinem Broker aus. Der Import liest Konto- und Kartenauszüge, daher wurde nichts gespeichert."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

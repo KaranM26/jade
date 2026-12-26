@@ -293,6 +293,24 @@ public enum StatementImport {
         return cells.filter { vocabulary.contains(headerName($0)) }.count
     }
 
+    /// D9 / broker review C5 (pilot fixes group 2): a file from a broker, which the statement import would save
+    /// wrongly (buys as spending, sells and dividends as income). Design 12-26: it needs a securities sign (an
+    /// ISIN column or values, or a Stück / Shares column) AND buy/sell lines or a price per share. "Type" or
+    /// "Quantity" alone never refuses a file: Revolut and PayPal exports have them.
+    public static func isBrokerFile(_ rows: [[String]]) -> Bool {
+        func norm(_ s: String) -> String { s.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
+        let top = rows.prefix(30).map { $0.map(norm) }
+        let cells = rows.prefix(500).flatMap { $0 }
+        let isinValue = cells.contains { $0.trimmingCharacters(in: .whitespaces).range(of: #"^[A-Z]{2}[A-Z0-9]{9}[0-9]$"#, options: .regularExpression) != nil }
+        // ticker / symbol too (verifier 12-26): the Revolut Trading export has Ticker + Quantity + Price per share
+        let shareWords: Set<String> = ["isin", "stück", "stueck", "stk", "stk.", "shares", "anzahl stück", "number of shares", "no. of shares", "ticker", "symbol"]
+        let securities = isinValue || top.contains { $0.contains { shareWords.contains($0) || $0.hasPrefix("isin") } }
+        let tradeWords: Set<String> = ["kauf", "verkauf", "buy", "sell", "wertpapierkauf", "wertpapierverkauf", "market buy", "market sell", "limit buy", "limit sell"]
+        let priceWords: Set<String> = ["price per share", "price / share", "price/share", "kurs", "stückpreis", "preis pro stück", "ausführungskurs"]
+        let trades = cells.contains { let c = norm($0); return tradeWords.contains(c) || c.hasPrefix("buy - ") || c.hasPrefix("sell - ") } || top.contains { $0.contains { priceWords.contains($0) } }
+        return securities && trades
+    }
+
     /// Of the first 30 rows, the one with the most header words (at least two); a tie goes to the first.
     public static func headerRow(_ rows: [[String]]) -> Int? {
         var best: (hits: Int, i: Int)? = nil
