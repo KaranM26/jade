@@ -28,6 +28,6 @@ for dept in engineering design security; do
   fi
 done
 # no home paths in the repo: scrub whatever was just copied (text files only)
-grep -rlI "$HOME" "$main/company/reports" "$main/company/state" 2>/dev/null | while IFS= read -r f; do
+grep -rlI "$HOME" "$main/company/reports" "$main/company/state" "$main/company/research" 2>/dev/null | while IFS= read -r f; do
   H="$HOME" perl -pi -e 's/\Q$ENV{H}\E/~/g' "$f"
 done
