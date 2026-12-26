@@ -1,9 +1,13 @@
-# security — state (2026-12-20, onboarding after repo move)
+# security — state (2026-12-26, weekly)
 Mandate: store, keys, auth, edge functions, prompt injection, Ask Jade quality/cost. Staff: co-security-reviewer, co-ai-evals.
-Branch claude/co-security-d64bd1 == main ebd408f. Verified: deno check 16/16, eval tests 6/6, delete-account tests 8/8, no secrets tracked.
-Waiting on Karan: confirm deploys (ask-finly, categorize, merchant-dict D-15); D-security-9 eval run; D-security-12 migration steps; delete-account deploy.
-Waiting on Founder: record whether D-founder-16 covers Enable Banking session revoke (D-security-14 EB part).
-Open risks: AV key in URL; Pulse minimisation; Apple token revoke on delete (SIWA now built); Haiku research mode untested.
-Next: D-security-16 Apple server half built (not deployed); Engineering builds iPhone half; Karan: Apple key, 4 secrets, deploy. See security-reports/2026-12-21-apple-revoke-build.md
-2026-12-21 reviewed: Engineering 54306e6 APPROVE; Design broker-import 83c6a141 APPROVE IF (ticker pattern, parser limits, name cap, resetTables). Open: XLSX.swift can crash on a malformed file (shipped in statement import).
-CORRECTION 2026-12-21: delete-account IS live (v1, read-only check of the project); earlier 'not deployed' notes were wrong. The Apple step needs a REDEPLOY. Live v1 answers 400 to the extra code key; Engineering's app retries with confirm alone.
+Branch claude/co-security-d64bd1 (pushed, not merged): ask-finly→ask-jade (D-founder-37), Apple revoke server half (d306eeca, D-security-16). Nothing of it deployed.
+
+## Waiting on Karan
+- Apple key + 4 APPLE_* secrets, then redeploy delete-account (live is v1). Steps: security-reports/2026-12-21-apple-revoke-build.md
+- Deploy ask-jade then ask-finly. categorize looks undeployed since 10-28. D-security-9 eval run and D-security-12 migration still unrun.
+- EB repeat-delete: run scratchpad/eb_repeat_delete.mjs with a SANDBOX app.
+- CLAUDE.md note still says "Founder to log"; change to D-founder-37 needs Karan's yes.
+## Waiting on others
+- Engineering: Apple iPhone half; "Delete everything" should sign out; drop implicit-token fallback; XLSX.swift crash on a malformed file (broker D9 waits on Karan).
+## Next
+Review Engineering's Apple iPhone half when pushed. Report: security-reports/2026-12-26-weekly.md
