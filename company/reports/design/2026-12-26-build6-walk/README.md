@@ -9,6 +9,34 @@ Pictures are in `shots/`. File names below are under `native/ios/JadeApp/Sources
 
 None of the files behind findings 3 to 9 has changed on the main line since build 6. The main line did change contrast, tap targets and labels; those I did not re-walk.
 
+## Ranked for the pilot
+
+Numbers point to the tables below. "Flow 16" means Engineering already touches that screen in the approved build.
+
+**Would stop someone**
+1. **9**, only at the largest text: the ways to add data are out of view, and the Face ID sheet shows no button. Part Flow 16; the Face ID sheet is separate.
+2. **8**, only at the largest text: the recap pushes Pause and Skip off the screen.
+
+At normal text size, nothing I walked stops a pilot user.
+
+**Would embarrass us: wrong or odd numbers in the first minutes**
+
+3. **2**: anyone importing a file that ends before today is told they are spending less.
+4. **4**: the first character is cut on the review sheet, the screen that asks people to trust the numbers.
+5. **1**: €2.050 "left over" before a single payment is in.
+6. **3**: a money warning in an empty app.
+7. **10**: a false loss when the month start does not match pay day.
+8. **5**: "€1,000" reads as one euro in German. History part: Flow 16.
+9. **6**: "All your money €0".
+10. **11**: the review sheet and History disagree by €89,90.
+11. **12**: "€3.964 a week" with two days left.
+12. **20**: English words in the German app.
+13. **7**, only at the largest text: numbers broken in half in History. Flow 16.
+
+**Can wait:** 13 to 17 (Flow 16 covers setup; Legal's line in 16 must be in that build), 18, 19, 21 to 26.
+
+**Outside this walk, but close to the pilot:** a broker file put into the statement import is saved wrongly, and a damaged Excel file can crash the app (Engineering's finding, D9, still open). It matters if the tester tries their broker file there.
+
 ## High
 
 | # | What happens | Where | Fix | Shot |
