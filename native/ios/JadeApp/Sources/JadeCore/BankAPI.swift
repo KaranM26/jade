@@ -96,9 +96,11 @@ public struct BankAPI: Sendable {
         return try Self.decode(Resp.self, from: data).balances
     }
 
-    public func forgetSession(_ sessionID: String) async throws {
+    /// Ends the consent at the bank. `releaseOnly`: only free the cap slot, keeping the consent
+    /// (a renewal that hit the cap, before the new consent exists).
+    public func forgetSession(_ sessionID: String, releaseOnly: Bool = false) async throws {
         struct Resp: Decodable { let ok: Bool? }
-        let data = try await client.invoke("bank", body: ["op": "forget_session", "session_id": sessionID])
+        let data = try await client.invoke("bank", body: ["op": "forget_session", "session_id": sessionID, "release_only": releaseOnly])
         _ = try Self.decode(Resp.self, from: data)
     }
 

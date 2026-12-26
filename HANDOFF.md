@@ -2,6 +2,8 @@
 
 _Last updated: 2026-12-20._
 
+> **▶ 2026-12-26 (Security, bank review for Legal): FIXED ON THE BRANCH, NOT DEPLOYED.** `bank` now serves only the caller's own account ids (before: any signed-in user with an id could read it; crafted ids reached other Enable Banking GET paths), disconnect ends the consent, a failed ledger write is an error. `merchant-dict` K floor 2 → 5. **Before deploying `bank`:** check every connected account has a `bank_sessions` row (query in the security report), else that bank asks to reconnect. Deploy: `bank`, `merchant-dict`.
+
 > **▶ 2026-12-26 (Security weekly, same branch):** sign-in token audit: no high finding. Open for Engineering: "Delete everything on this phone" keeps the cloud session; drop the implicit-token fallback in `finishOAuth`. EB repeat-delete not run (needs a sandbox app): `scratchpad/eb_repeat_delete.mjs`. Correction to the block below: `delete-account` is live as v1, so the Apple step is a REDEPLOY. deno 17/17.
 
 > **▶ 2026-12-21 (Security, branch claude/co-security-d64bd1): APPLE REVOKE ON ACCOUNT DELETION BUILT, SERVER HALF, NOT DEPLOYED** (D-security-16).

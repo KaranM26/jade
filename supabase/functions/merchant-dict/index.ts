@@ -88,7 +88,7 @@ Deno.serve(async (req) => {
     }
 
     if (body.op === "contribute") {
-      const K = Math.max(2, parseInt(Deno.env.get("MERCHANT_DICT_K") ?? "5") || 5);
+      const K = Math.max(5, parseInt(Deno.env.get("MERCHANT_DICT_K") ?? "5") || 5);
       const salt = Deno.env.get("MERCHANT_DICT_SALT") ?? "";
       if (!salt) return json({ error: "Dictionary not configured" }, 500);
       const device = await sha256hex(`${user.id}|${salt}`);

@@ -49,6 +49,26 @@ async function eb(path: string, init: RequestInit = {}): Promise<unknown> {
   return data;
 }
 
+/** Ends the consent at Enable Banking. Already gone (404) counts as revoked. */
+async function revokeSession(sessionId: string): Promise<boolean> {
+  try {
+    const r = await fetch(`${EB}/sessions/${encodeURIComponent(sessionId)}`, {
+      method: "DELETE", headers: { "Authorization": `Bearer ${await ebJwt()}` }, signal: AbortSignal.timeout(5000),
+    });
+    await r.body?.cancel();
+    return r.ok || r.status === 404;
+  } catch { return false; }
+}
+
+/** The account ids this user connected (written at finalize). Our app key can read ANY
+ *  linked account at Enable Banking, so nothing is fetched for an id that is not here. */
+// deno-lint-ignore no-explicit-any
+async function ownAccounts(db: any, userId: string): Promise<Set<string>> {
+  const { data, error } = await db.from("bank_sessions").select("account_uids").eq("user_id", userId);
+  if (error) throw new Error("Could not check the bank connection");
+  return new Set((data ?? []).flatMap((r: { account_uids?: string[] }) => r.account_uids ?? []));
+}
+
 function json(payload: unknown, status = 200): Response {
   return new Response(JSON.stringify(payload), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 }
@@ -70,7 +90,8 @@ Deno.serve(async (req) => {
     // ── entitlement gate: bank sync is Plus/Max. Browsing the bank list stays free
     //    (the pane needs it to render the connect UI that opens the paywall). ──
     const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-    if (body.op !== "list_banks") {
+    // forget_session is not gated: someone whose plan lapsed must still be able to disconnect.
+    if (body.op !== "list_banks" && body.op !== "forget_session") {
       const g = await gate(db, user.id, "bank");
       if (!g.ok) return json(gateDenial(g, "bank"));
       if (body.op === "connect" && g.source !== "comp" && g.source !== "trial") {
@@ -86,12 +107,28 @@ Deno.serve(async (req) => {
       }
     }
 
-    // client calls this after the LAST local account of a session is disconnected,
-    // freeing the cap slot. Scoped to the caller's own rows; losing the row only
-    // means the session no longer counts toward the cap.
+    // client calls this after the LAST local account of a session is disconnected: ends the
+    // consent at Enable Banking and frees the cap slot. Only the caller's own sessions.
+    // {release_only:true} (renewal at the cap): free the slot but leave the consent alive
+    // until the new one is in place; the row stays so it can still be revoked later.
     if (body.op === "forget_session") {
-      await db.from("bank_sessions").delete().eq("user_id", user.id).eq("session_id", String(body.session_id ?? ""));
-      return json({ ok: true });
+      const sid = String(body.session_id ?? "");
+      const mine = () => db.from("bank_sessions");
+      const { data: rows, error } = await mine().select("session_id").eq("user_id", user.id).eq("session_id", sid);
+      if (error) throw new Error("Could not disconnect");
+      if (!rows?.length) return json({ ok: true });
+      if (body.release_only === true) {
+        await mine().update({ created_at: new Date(0).toISOString() }).eq("user_id", user.id).eq("session_id", sid);
+        return json({ ok: true, revoked: false });
+      }
+      if (await revokeSession(sid)) {
+        await mine().delete().eq("user_id", user.id).eq("session_id", sid);
+        return json({ ok: true, revoked: true });
+      }
+      // Keep the row (delete-account can try again) but stop serving its accounts.
+      await mine().update({ account_uids: [] }).eq("user_id", user.id).eq("session_id", sid);
+      console.error("bank: consent revoke failed");
+      return json({ ok: true, revoked: false });
     }
 
     if (body.op === "list_banks") {
@@ -134,18 +171,27 @@ Deno.serve(async (req) => {
         account_usage: (a as { usage?: string }).usage ?? null,                          // PRIV = personal, ORGA = business
         valid_until: data.access?.valid_until ?? null,
       }));
-      // record the consent in the server-side ledger (the countable truth for the cap)
-      try {
-        await db.from("bank_sessions").upsert(
+      // record the consent in the server-side ledger (the cap, and who may read these accounts).
+      // Without the row the accounts cannot be read, so a failed write ends the consent and says so.
+      const record = () =>
+        db.from("bank_sessions").upsert(
           { user_id: user.id, session_id: data.session_id, account_uids: accounts.map((a) => a.account_uid), created_at: new Date().toISOString() },
           { onConflict: "user_id,session_id" },
         );
-      } catch (_e) { /* ledger failure must not lose a finalized consent */ }
+      let saved = await record();
+      if (saved.error) saved = await record();
+      if (saved.error) {
+        await revokeSession(data.session_id);
+        return json({ error: "Could not save the bank connection. Please connect again." }, 500);
+      }
       return json({ accounts });
     }
 
     if (body.op === "fetch_tx") {
       const uid = String(body.account_uid);
+      if (!(await ownAccounts(db, user.id)).has(uid)) {
+        return json({ error: "This bank connection is no longer linked. Please reconnect it." }, 403);
+      }
       const daysAgo = (n: number) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
       const requested = String(body.date_from ?? daysAgo(90));
 
@@ -160,7 +206,7 @@ Deno.serve(async (req) => {
         for (let page = 0; page < 40; page++) {
           const qs = new URLSearchParams({ date_from: dateFrom });
           if (continuation) qs.set("continuation_key", continuation);
-          const data = await eb(`/accounts/${uid}/transactions?${qs}`) as {
+          const data = await eb(`/accounts/${encodeURIComponent(uid)}/transactions?${qs}`) as {
             transactions: {
               entry_reference?: string;
               transaction_amount: { amount: string; currency: string };
@@ -238,9 +284,11 @@ Deno.serve(async (req) => {
       const PREF = ["CLBD", "ITBD", "OPBD", "PRCD", "XPCD", "ITAV", "CLAV"];
       const out: { account_uid: string; amount: number | null; currency: string | null; type: string | null; all?: { type: string; amount: number; cl: boolean; name?: string }[] }[] = [];
       const num = (b: Bal) => parseFloat(b.balance_amount.amount);
+      const mine = await ownAccounts(db, user.id);
       for (const uid of uids) {
         try {
-          const data = await eb(`/accounts/${uid}/balances`) as { balances: Bal[] };
+          if (!mine.has(uid)) throw new Error("not linked");
+          const data = await eb(`/accounts/${encodeURIComponent(uid)}/balances`) as { balances: Bal[] };
           const list = data.balances ?? [];
           // Bank Austria reports the SAME type twice: once with the overdraft / drawing
           // frame folded in (higher, "credit limit included"), once without (the real

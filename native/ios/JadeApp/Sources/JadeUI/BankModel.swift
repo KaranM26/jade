@@ -163,7 +163,7 @@ public final class BankModel {
             catch let e where old != nil && BankRail.isCapDenial(e) {
                 // The old session still fills a cap slot. Free THAT one only, only now that the cap has
                 // refused, and try once more; a second refusal shows the normal limit message.
-                try? await api.forgetSession(old!)
+                try? await api.forgetSession(old!, releaseOnly: true)
                 consent = try await api.connect(bankName: name, country: country, redirectURL: config.bankCallbackURL)
             }
             Self.savePending(BankRail.PendingConnect(bankName: name, startedAt: Date(), renewing: old))
