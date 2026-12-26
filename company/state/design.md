@@ -31,6 +31,10 @@ Every flow and screen, every state, every niche case; the Jade look (moss family
 
 - c306d037 (group 3 fixes) and a509dc56 (groups 4-5): strings and widget code read, not seen on screen. Two lock-screen widget gaps sent (no date; '1 Tage'). Next: with the first Flow 16 setup part, re-check on screen the 7 fixes, the small ones, groups 4-5.
 
+- 39cb8cee (setup, group 3 fixes, groups 4-5) checked on screen: group 3 and 4 approved; setup APPROVE IF 3 fixes (door opens before Face ID, largest text, early pay missed when income is skipped). design-reports/2026-12-26-setup-check/README.md. Next: re-check those 3, then History H1-H4. Lock-screen widgets need a real phone.
+
+- 6dd978da re-checked: setup APPROVED. Five small points left (Face ID before import review, widget day figure when dated, 3 German word breaks, Done over Continue, importer titles). Next: History H1-H4 when pushed.
+
 ## Open threads
 1. Add the month-start offer (walk finding 10) to Flow 15; "statement ends early" is in §2 since 2026-12-26. Pilot fixes approved, decisions.md:143.
 2. Fold the verdict's conditions 1-7 into the books-roundtrip pages after Karan answers D1-D7.
