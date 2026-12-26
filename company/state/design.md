@@ -12,35 +12,32 @@ Every flow and screen, every state, every niche case; the Jade look (moss family
 - `watch-my-safety-net-grow`: frame→build plan exists; not in any past design state. Not yet read.
 - Reports: company/reports/design/ (latest 2026-12-14 pilot walk + colours/recap/card-bill).
 
+## Done this week (2026-12-21 to 26)
+- Broker import journey @ 27f18279: Engineering, Security, Legal all APPROVE IF, conditions folded in.
+- Flow 13 Apple step wording (D-security-16) and static deletion page draft EN + DE (D-founder-5) @ 197684f0. Draft only, not published.
+- Flow 16: setup in 8 screens and a calmer History, drawing only (D-research-2) @ 56f2316a.
+- Build 6 (e1793e4) walked in EN, de-AT and largest text: design-reports/2026-12-26-build6-walk/README.md (26 findings, 10 high).
+- books-roundtrip verdict APPROVE IF: design-reports/2026-12-26-books-roundtrip-verdict.md.
+Branch claude/co-design-a0a486 pushed at 56f2316a; working tree clean.
+
 ## Open threads
-1. Re-walk the current iOS build (TestFlight 6, e1793e4, or later) against Flow 15 + labels glossary. Last walked 8b99fcb; 5eba99b and D-founder-36 never walked by Design.
-2. M7 German-on-screen check (never done).
-3. Flow 15 §10 open for Karan: recap tree line wording (built "€X in own transfers."); "Not a loan" order.
-4. A11y: 2026-11-03 baseline (30 findings) never got an Engineering slice; Engineering is now redoing the a11y commit on current screens (HANDOFF 2026-12-20). Review it when it lands.
+1. Add to Flow 15: the state "the statement ends early" (walk finding 2), and the month-start offer (finding 10).
+2. Fold the verdict's conditions 1-7 into the books-roundtrip pages after Karan answers D1-D7.
+3. Not walked: bank connection, Chats, Find and edit, card-only user, foreign currency, dark mode, VoiceOver by ear.
+4. A11y: contrast, tap targets and labels are on the main line since build 6; not re-walked.
 5. Hue proposal outstanding: utilities 8C6623/E0C89D, phone_internet 1A6166/5AD7E0.
-6. Flow 13 §9 waits on Security (D-security-14) and Legal (privacy address, 30 days, tax retention).
-7. Flow review owed for books-roundtrip and watch-my-safety-net-grow before Engineering builds either.
-8. Stale: Android onboarding/TalkBack pass (Android on hold — parked, not deferred).
+6. watch-my-safety-net-grow: flow review owed before Engineering builds it.
+7. Android parked (D-founder-27).
 
 ## Waiting on whom
-- Karan (via Founder): D-founder-5, D-design-q1 (Treat ideas at launch), Flow 15 §10 wording, books-roundtrip D1–D7.
-- Engineering: the redone a11y commit, to review.
+- Karan (via Founder): Flow 16 S1-S7 and H1-H4; books-roundtrip D1-D7; broker import D1-D8, F1/F2; D-design-q1; Flow 15 section 10 wording.
+- Founder: which walk findings Engineering takes (1-5 first).
+- Security: export does not guard names starting with = + - @ (LedgerExport.swift).
 
 ## Next step
-Founder 2026-12-20: hold the build walk for the Tuesday cycle unless Karan says sooner; Flow 15 §10 and books-roundtrip D1–D7 are on Founder's Waiting-on-Karan list. Tuesday: walk the current iOS build against Flow 15 in EN + de-AT + largest text (closes 1 and 2), then read watch-my-safety-net-grow and books-roundtrip and give a flow verdict.
-
-## This week (2026-12-21, founder.md objective 2 @ eb37cf3) — run Tue 2026-12-22
-1. Walk build 6 (e1793e4) against Flow 15 in EN, de-AT, largest text → one findings list.
-2. Flow verdict on books-roundtrip so Karan can answer D1–D7.
-3. D-founder-38 (decisions.md:134, 7ddea47): `/journey` in product/journeys/broker-import/, planning only, no build. CSV read on the phone first.
-   Settle, each as a decision with a recommendation: (a) holdings only, or history too; (b) deposits already in the bank account, no double count (D-founder-24); (c) re-import adds only new rows, and what happens to hand-typed holdings; (d) currencies, sells, splits, unknown symbols; (e) CSV only first (PDF needs Security + Legal first).
-   Code facts from Founder, to re-check: Holding (JadeCore/Portfolio.swift:4) is current position only; addingHoldings (:378) has no dedupe; no portfolio file import.
-   Open facts, do not block: broker name, CSV columns (Karan). Made-up data only.
-   Before Founder: reviews by Engineering (feasibility, storage), Security (data flow), Legal (no advice). Done = pages + decisions page, committed and pushed, five-line report.
-   **2026-12-21 (moved up, decisions.md:135):** all six pages drafted and pushed, claude/co-design-a0a486 @ fad624fc. Decisions D1-D8 + facts F1/F2 sent to Founder marked unreviewed. Reviews requested from Engineering, Security, Legal (asked at 83c6a141).
-   DONE 2026-12-21 @ 27f18279: Engineering, Security, Legal all APPROVE IF, every condition in the pages. Waiting on Karan: D1-D8, F1/F2, and whether pass 0 (two live import faults) goes ahead alone. Items 1 and 2 stay on Tuesday.
-(watch-my-safety-net-grow review is not in this week's slice: after these, if budget allows.)
+Open thread 1, then re-walk the next build against the findings list.
 
 ## Spend
 2026-12-20 onboarding: 0 dispatches.
 2026-12-21 broker-import: 0 dispatches, 2 web searches.
+2026-12-26 walk, Flow 16, verdict: 0 dispatches.
