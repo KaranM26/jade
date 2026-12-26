@@ -99,6 +99,13 @@ public enum DayText {
         return d.year == today.year ? dm(d) : "\(dm(d)) \(d.year)"
     }
 
+    /// "28th" / "28." — a day of the month on its own ("around the 28th").
+    public static func ordinal(_ n: Int) -> String {
+        if L10n.isGerman { return "\(n)." }
+        let suffix = (11...13).contains(n % 100) ? "th" : [1: "st", 2: "nd", 3: "rd"][n % 10] ?? "th"
+        return "\(n)\(suffix)"
+    }
+
     /// "31 October" / "31. Oktober" — read out by Siri.
     public static func long(_ d: CalendarDay) -> String {
         let m = L10n.monthsLong[L10n.language]![d.month - 1]

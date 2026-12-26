@@ -11,8 +11,20 @@ import Testing
         let tx = spent == 0 ? [] : [Transaction(id: "t", date: synced ?? today, amount: spent, category: "groceries", merchant: "Shop")]
         let d = CalendarDay(iso: today)!
         let now = Calendar.current.date(from: DateComponents(year: d.year, month: d.month, day: d.day, hour: 12))!
-        return OverviewModel(profile: p, transactions: tx, income: [], banks: [], today: d, now: now,
+        // the €1000 pay has come in (walk finding 1: expected pay is never counted as money you have)
+        let pay = [IncomeEntry(id: "pay", date: String(today.prefix(8)) + "01", amount: 1000)]
+        return OverviewModel(profile: p, transactions: tx, income: pay, banks: [], today: d, now: now,
                              currency: AskContext.currencySymbol(currency ?? "EUR"))
+    }
+
+    // Walk finding 1: before the pay arrives, nothing is "over" and the plan's pay is not read out as money you have.
+    @Test func beforePayArrives() {
+        let p = Profile(income: 1000, investGoal: 0, cycleDay: 1, currency: nil)
+        let d = CalendarDay(iso: "2026-10-20")!
+        let now = Calendar.current.date(from: DateComponents(year: 2026, month: 10, day: 20, hour: 12))!
+        let m = OverviewModel(profile: p, transactions: [Transaction(id: "t", date: "2026-10-20", amount: 400, category: "groceries", merchant: "Shop")],
+                              income: [], banks: [], today: d, now: now, currency: "€")
+        #expect(Voice.safeToSpend(m) == "Nothing has come in yet this cycle. €400 has gone out so far, with 12 days to go.")
     }
 
     @Test func underBudget() {

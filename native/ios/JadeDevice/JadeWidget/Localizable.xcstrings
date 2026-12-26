@@ -140,6 +140,26 @@
           }
         }
       }
+    },
+    "Add your payments in %@ to see your month.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Füge deine Zahlungen in %@ hinzu, um deinen Monat zu sehen."
+          }
+        }
+      }
+    },
+    "Your pay isn’t in yet. Open %@ to see your month.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Gehalt ist noch nicht da. Öffne %@, um deinen Monat zu sehen."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

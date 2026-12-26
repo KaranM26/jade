@@ -735,7 +735,11 @@ public struct AskEmptyState: Sendable, Equatable {
             // D-founder-28: everyday spending against the usual by now; without history, the hero's left over
             let d = CycleDays.of(bounds, isCurrent: true, today: today)
             let everyday = Categories.everydayRows(db.transactions, overrides: p.categoryGroups)
-            if let pc = Pace.card(everyday, days: d, curve: Pace.typicalCurve(everyday, rule: db.cycleRule, today: today), currency: p.currency) {
+            // walk finding 2: after a statement that ends early, no pace claim here either
+            let ended = DataEnd.through(transactions: db.transactions, banks: db.bankConnections, rule: db.cycleRule, today: today)
+            if let e = ended {
+                opener = String(localized: "Your payments go up to \(DayText.short(e.iso)). Add newer ones to see your pace.")
+            } else if let pc = Pace.card(everyday, days: d, curve: Pace.typicalCurve(everyday, rule: db.cycleRule, today: today), currency: p.currency) {
                 let amt = cur + Money.num(abs((pc.diff + 0.5).rounded(.down)), 0)
                 opener = pc.mood == .same ? String(localized: "Everyday spending is about as usual by now, with \(d.left) days left.")
                     : pc.mood == .fast ? String(localized: "Everyday spending is \(amt) above your usual by now, with \(d.left) days left.")
@@ -744,7 +748,9 @@ public struct AskEmptyState: Sendable, Equatable {
                 let l = Ledger.of(profile: p, transactions: db.transactions, income: db.incomes, bounds: bounds,
                                   previous: CycleBounds.offset(1, rule: db.cycleRule, today: today), categoryKeys: db.categoryKeys, share: b.share)
                 let amt = cur + Money.num(abs(l.leftOver), 0)
-                opener = l.leftOver >= 0 ? String(localized: "\(amt) net this month, with \(d.left) days left.")
+                // walk finding 1: before the pay arrives, nothing is "more than came in"
+                opener = l.inIsExpected ? BeforePay.sentence(moneyIn: l.moneyIn, out: l.out, daysLeft: d.left, currency: cur, asOf: nil)
+                    : l.leftOver >= 0 ? String(localized: "\(amt) net this month, with \(d.left) days left.")
                                          : String(localized: "\(amt) more has gone out than came in, with \(d.left) days left.")
             }
         }

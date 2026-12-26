@@ -48,11 +48,12 @@ def ledger(case):
     stc = sorted(((m, v) for m, v in prev.items() if m not in here), key=lambda t: (-t[1], t[0]))
     goal = D(p.get("invest_goal") or 0); plan = D(p.get("income") or 0)
     expected = out["inc"] == 0 and plan > 0
-    min_ = plan if expected else out["inc"]
+    # walk finding 1 / Flow 15 §1.4 (2026-12-26): the plan's pay is never "in"; it is its own expected line
+    min_ = out["inc"]
     o = out["bills"] + out["everyday"]; left = min_ - o
     free = left - sum((v for _, v in stc), Decimal(0)) - goal if goal > 0 else None
     thr = Decimal(0) if goal > min_ else max(Decimal(0), goal)
-    return dict(money_in=cents(min_), in_is_expected=expected, bills=cents(out["bills"]), everyday=cents(out["everyday"]),
+    return dict(money_in=cents(min_), in_is_expected=expected, expected_in=cents(plan * D(case.get("share", 1))) if expected else None, bills=cents(out["bills"]), everyday=cents(out["everyday"]),
         out=cents(o), left_over=cents(left), still_to_come=[[m, cents(v)] for m, v in stc],
         free_to_spend=None if free is None else cents(free), is_short=(not expected) and left < thr,
         moved_out=cents(out["mo"]), moved_in=cents(out["mi"]), loan_out=cents(out["lo"]), loan_in=cents(out["li"]),

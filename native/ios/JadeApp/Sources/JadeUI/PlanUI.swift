@@ -73,14 +73,21 @@ struct PlanScreen: View {
             HStack {
                 Text("YOUR PLAN: FREE TO SPEND / WEEK").font(.jade(size: 12, weight: .semibold)).kerning(0.8).foregroundStyle(Jade.ink3)
                 Spacer()
-                Text(p.perWeek > 0 ? String(localized: "\(p.daysLeft) days left") : String(localized: "nothing free"))
-                    .font(.jade(size: 12, weight: .semibold)).foregroundStyle(Jade.onAccent)
-                    .padding(.horizontal, 8).padding(.vertical, 3)
-                    .background(tone, in: Capsule())
+                if !p.payExpected {   // walk finding 1: no "nothing free" before the pay is in
+                    Text(p.perWeek > 0 ? String(localized: "\(p.daysLeft) days left") : String(localized: "nothing free"))
+                        .font(.jade(size: 12, weight: .semibold)).foregroundStyle(Jade.onAccent)
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(tone, in: Capsule())
+                }
             }
-            Text(m(max(0, p.perWeek))).font(.jade(size: 44, weight: .bold)).monospacedDigit().foregroundStyle(tone)
-            Text("spread across ~\(Money.num(p.weeksLeft, 1)) weeks left in this cycle")
-                .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+            if p.payExpected {
+                Text("after your pay arrives").font(.jade(size: 28, weight: .bold)).foregroundStyle(Jade.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text(m(max(0, p.perWeek))).font(.jade(size: 44, weight: .bold)).monospacedDigit().foregroundStyle(tone)
+                Text("spread across ~\(Money.num(p.weeksLeft, 1)) weeks left in this cycle")
+                    .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+            }
             StatStrip(cells: [
                 // D-founder-28: starts from the Overview's left over; the plan takes off what is planned and saved
                 StatCell(label: String(localized: "Left over"), value: m(p.baseRemaining)),
@@ -88,7 +95,7 @@ struct PlanScreen: View {
                 p.upOut > 0 ? StatCell(label: String(localized: "Planned"), value: "−" + currency + Money.num(p.upOut, 0), tint: Jade.negative) : nil,
                 p.due > 0 ? StatCell(label: String(localized: "Still to come"), value: "−" + currency + Money.num(p.due, 0)) : nil,
                 p.savingsGoal > 0 ? StatCell(label: String(localized: "Savings"), value: "−" + currency + Money.num(p.savingsGoal, 0)) : nil,
-                StatCell(label: String(localized: "Free to spend"), value: m(max(0, p.safe))),
+                p.payExpected ? nil : StatCell(label: String(localized: "Free to spend"), value: m(max(0, p.safe))),
             ].compactMap { $0 }).padding(.top, 8)
         }
         .padding(.vertical, 6)

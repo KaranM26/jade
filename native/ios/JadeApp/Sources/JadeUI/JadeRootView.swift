@@ -1085,6 +1085,7 @@ public struct JadeRootView: View {
                                }, fresh: { setupOpen = true }),
                                onBankTotal: { if nav.contains(where: { $0.present.contains("mod_savings") }) { go("mod_savings") } else { showingAccounts = true } },
                                onReconnect: { c in bank.begin(renewing: c); connecting = true },
+                               onConnectBank: { bank.begin(); connecting = true },
                                summary: summary,
                                onSummary: (run: { force in Task { await runSummary(force: force) } }, toChat: summaryToChat))
             case .needsImport:

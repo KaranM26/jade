@@ -12,10 +12,22 @@ public struct LedgerHero: View {
     public let asOf: String?
     /// D-founder-36: in your accounts + owed to you − what you owe; nil until balances are known.
     public let standing: OverviewModel.Standing?
+    /// Walk finding 2: the plan's pay was due in the days a statement that ends early does not cover.
+    public var payMayHaveComeAfter: CalendarDay? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(ledger: Ledger, days: CycleDays, currency: String, asOf: String? = nil, standing: OverviewModel.Standing? = nil) {
+    public init(ledger: Ledger, days: CycleDays, currency: String, asOf: String? = nil, standing: OverviewModel.Standing? = nil,
+                payMayHaveComeAfter: CalendarDay? = nil) {
         self.ledger = ledger; self.days = days; self.currency = currency; self.asOf = asOf; self.standing = standing
+        self.payMayHaveComeAfter = payMayHaveComeAfter
+    }
+
+    /// Walk finding 1 / Flow 15 §2 "No salary yet": the plan's pay is its own line, never money in.
+    var expectedLine: String? {
+        guard let e = ledger.expectedIn else { return nil }
+        let line = String(localized: "Expected: about \(whole(e)) around the \(DayText.ordinal(days.start.day)) (your plan)")
+        guard let after = payMayHaveComeAfter else { return line }
+        return line + " · " + String(localized: "may have come in after \(DayText.short(after.iso))")
     }
     /// The big number: this cycle's in − out (D-founder-36 took the carry-over back out).
     var total: Double { ledger.leftOver }
@@ -24,6 +36,8 @@ public struct LedgerHero: View {
     private var ink3: Color { Jade.darkHero ? Jade.heroInk2 : Jade.ink3 }
     private var tint: Color {
         let d = Jade.darkHero
+        // Flow 15 §2 "No salary yet": a negative month before the pay arrives is in ink, not red
+        if total < 0 && ledger.inIsExpected { return d ? Jade.heroInk : Jade.ink }
         return total >= 0 ? (d ? Jade.heroPos : Jade.positive) : (d ? Jade.heroInk : Jade.negative)
     }
     func money(_ v: Double) -> String { Money.text(v, currency) }
@@ -31,6 +45,12 @@ public struct LedgerHero: View {
 
     // Karan 2026-12-15: one name whatever the sign; the minus says it was a short month
     var label: String { String(localized: "Net this month") }
+
+    /// Flow 15 §2 "No salary yet": "−€410: more went out than came in so far".
+    var soFarLine: String? {
+        guard ledger.inIsExpected, total < 0 else { return nil }
+        return String(localized: "\(whole(total)): more went out than came in so far")
+    }
 
     /// D-founder-36: a short month is not being broke. Say what covered it.
     var coveredLine: String? {
@@ -88,7 +108,8 @@ public struct LedgerHero: View {
     }
 
     var planLine: String? {
-        guard let free = ledger.freeToSpend else { return nil }
+        // before the pay arrives, left over is naturally below the goal: no "short of your savings goal" yet
+        guard !ledger.inIsExpected, let free = ledger.freeToSpend else { return nil }
         return free >= 0
             ? String(localized: "Free to spend: \(whole(free)) after your \(whole(ledger.savingsGoal)) savings goal")
             : String(localized: "\(whole(-free)) short of your \(whole(ledger.savingsGoal)) savings goal")
@@ -117,6 +138,10 @@ public struct LedgerHero: View {
                 .contentTransition(.numericText(value: total))
                 .animation(reduceMotion ? nil : Motion.money, value: total)
                 .deltaFlash(total)
+            if let soFarLine {
+                Text(soFarLine).font(.jade(size: 13.5, weight: .semibold))
+                    .foregroundStyle(ink2).fixedSize(horizontal: false, vertical: true)
+            }
             if let coveredLine {
                 Text(coveredLine).font(.jade(size: 13.5, weight: .semibold))
                     .foregroundStyle(ink2).fixedSize(horizontal: false, vertical: true)
@@ -127,13 +152,12 @@ public struct LedgerHero: View {
                     .foregroundStyle(Jade.darkHero ? Jade.heroWarn : Jade.warn)
             }
             StatStrip(cells: [
-                StatCell(label: ledger.inIsExpected ? String(localized: "Expected in") : String(localized: "Money in"), value: "+" + money(ledger.moneyIn)),
+                StatCell(label: String(localized: "Money in"), value: "+" + money(ledger.moneyIn)),
                 StatCell(label: String(localized: "Bills"), value: "−" + money(ledger.bills)),
                 StatCell(label: String(localized: "Everyday"), value: "−" + money(ledger.everyday)),
             ], onHero: Jade.darkHero).padding(.top, 8)
-            if ledger.inIsExpected {
-                Text("Nothing has come in yet this cycle, so this uses the pay you expect.")
-                    .font(.jade(size: 12.5)).foregroundStyle(ink3).fixedSize(horizontal: false, vertical: true)
+            if let expectedLine {
+                Text(expectedLine).font(.jade(size: 12.5)).foregroundStyle(ink2).fixedSize(horizontal: false, vertical: true)
             }
             if let foreignLine {
                 Label(foreignLine, systemImage: "coloncurrencysign.circle")
@@ -168,8 +192,8 @@ public struct LedgerHero: View {
         .background(Jade.darkHero ? Jade.hero : Jade.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Jade.darkHero ? .clear : Jade.hairline))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel([label + ", " + whole(total), coveredLine, standingParts.map { String(localized: "Where you stand") + " " + whole(standing?.net ?? 0) + ", " + $0 },
-                             (ledger.inIsExpected ? String(localized: "Expected in") : String(localized: "Money in")) + " " + money(ledger.moneyIn),
+        .accessibilityLabel([label + ", " + whole(total), soFarLine, coveredLine, standingParts.map { String(localized: "Where you stand") + " " + whole(standing?.net ?? 0) + ", " + $0 },
+                             String(localized: "Money in") + " " + money(ledger.moneyIn), expectedLine,
                              String(localized: "Bills") + " " + money(ledger.bills),
                              String(localized: "Everyday") + " " + money(ledger.everyday),
                              dueLine, movedLine, loanLine, foreignLine, planLine].compactMap { $0 }.joined(separator: ", "))

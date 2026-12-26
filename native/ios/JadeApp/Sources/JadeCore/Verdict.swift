@@ -102,6 +102,58 @@ public struct Freshness: Sendable, Equatable {
     }
 }
 
+/// Walk finding 2 (Flow 15 §2, agreed with Design 2026-12-26): a statement that ends early must not read as spending
+/// less. Measured from the newest IMPORTED payment: a coffee typed today does not complete a statement, and someone
+/// who only types by hand never sees this. A connected bank keeps its own 7-day rule (`Freshness`).
+public enum DataEnd {
+    public static let days = 3
+
+    /// The newest imported payment's day, when it is `days` or more before today and imported rows exist in this
+    /// cycle or the last; nil otherwise. After that day the app makes no pace or "this month" claim.
+    public static func through(transactions: [Transaction], banks: [BankConnection], rule: CycleRule, today: CalendarDay) -> CalendarDay? {
+        guard banks.isEmpty else { return nil }
+        let from = CycleBounds.offset(1, rule: rule, today: today).start
+        let imported = transactions.filter { $0.source == "import" }.compactMap { CalendarDay(iso: $0.date) }
+        guard imported.contains(where: { $0.serial >= from.serial && $0.serial <= today.serial }),
+              let newest = imported.filter({ $0.serial <= today.serial }).max(by: { $0.serial < $1.serial }),
+              today.serial - newest.serial >= days else { return nil }
+        return newest
+    }
+
+    /// A bill still to come whose usual day (its day last cycle) falls after `through` and up to today: it may
+    /// have been paid in the days the statement does not cover.
+    public static func mayHavePaid(_ due: Ledger.Due, through: CalendarDay, today: CalendarDay) -> Bool {
+        guard let last = due.lastDate.flatMap(CalendarDay.init(iso:)) else { return false }
+        return [0, 1].contains { k in
+            // the 31st in a 30-day month is its last day, not the 1st of the next
+            let monthEnd = CalendarDay.rolled(year: through.year, month: through.month + k + 1, day: 0).day
+            let d = CalendarDay.rolled(year: through.year, month: through.month + k, day: min(last.day, monthEnd))
+            return d.serial > through.serial && d.serial <= today.serial
+        }
+    }
+}
+
+/// Walk finding 1 (Design 2026-12-26): what Siri and Ask say while the pay is still expected. Nothing is "over";
+/// after a statement that ends early the sentence is dated, because the pay may be in the missing days.
+public enum BeforePay {
+    public static func sentence(moneyIn: Double = 0, out: Double, daysLeft: Int, currency: String, asOf: CalendarDay?) -> String {
+        let gone = Money.text(out, currency)
+        let left = daysLeft == 1 ? String(localized: "1 day") : String(localized: "\(daysLeft) days")
+        // "nothing" only when nothing came in; a refund in before the pay is said as it is
+        if moneyIn > 0 {
+            let came = Money.text(moneyIn, currency)
+            guard let a = asOf else {
+                return String(localized: "Your pay isn’t in yet. \(came) has come in and \(gone) has gone out so far, with \(left) to go.")
+            }
+            return String(localized: "As of \(DayText.short(a.iso)), your pay wasn’t in yet. \(came) had come in and \(gone) had gone out, with \(left) to go.")
+        }
+        guard let a = asOf else {
+            return String(localized: "Nothing has come in yet this cycle. \(gone) has gone out so far, with \(left) to go.")
+        }
+        return String(localized: "As of \(DayText.short(a.iso)), nothing had come in yet this cycle. \(gone) had gone out, with \(left) to go.")
+    }
+}
+
 public enum Lapse {
     /// The gap measured the way the user experiences it: whole cycles, not days.
     /// The current, unclosed cycle is not "missed", which is why one is taken off.

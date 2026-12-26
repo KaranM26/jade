@@ -21,7 +21,7 @@ anchor_tx = [t("2026-11-30", 800, "housing", "Landlord"), t("2026-12-02", 60, "f
              t("2026-12-05", 150, "eating_out", "Cafe"), t("2026-11-05", 40, "phone_internet", "Internet")]
 case("anchor_1_5", "1.5 worked example: in 2000, bills 860, everyday 350, left 790, internet 40 to come, save 300, free 450",
      anchor_tx, [inc("2026-11-28", 2000)], prof(300, 2000))
-case("pay_not_arrived", "no income yet and plan income 2000: money in is the plan, flagged expected, never short",
+case("pay_not_arrived", "no income yet and plan income 2000: money in is what came in (0), the plan is expected_in on its own line, never short (walk finding 1)",
      [t("2026-12-01", 3000, "housing")], [], prof(0, 2000))
 case("no_income_no_plan", "nothing arrived and no plan income: money in 0, not expected, short when out > 0",
      [t("2026-12-01", 10, "groceries")], [], prof(0, 0))
@@ -120,7 +120,7 @@ for c in cases: c["expected"] = ledger(c["input"])
 a = cases[0]["expected"]
 assert (a["money_in"], a["bills"], a["everyday"], a["left_over"], a["still_to_come"], a["free_to_spend"], a["is_short"]) == (2000, 860, 350, 790, [["internet", 40]], 450, False), a
 x = {c["name"]: c["expected"] for c in cases}
-assert x["pay_not_arrived"]["in_is_expected"] and x["pay_not_arrived"]["money_in"] == 2000 and not x["pay_not_arrived"]["is_short"]
+assert x["pay_not_arrived"]["in_is_expected"] and x["pay_not_arrived"]["money_in"] == 0 and x["pay_not_arrived"]["expected_in"] == 2000 and not x["pay_not_arrived"]["is_short"]
 assert x["rounding_0_1_0_2"]["everyday"] == 0.3 and x["rounding_0_1_0_2"]["left_over"] == 0.8
 assert x["stc_ties"]["still_to_come"] == [["big", 50], ["alpha", 20], ["mid", 20], ["zeta", 20]]
 assert x["savings_above_income"]["is_short"] is False and x["savings_above_income_short"]["is_short"] is True
@@ -142,8 +142,8 @@ assumptions = [
  "Still-to-come merchant name is output trimmed and lower-cased (the normalised key); ties on amount sort by that key, plain code-point order.",
  "Still-to-come uses category-group overrides (a category moved to bills is still to come; one moved to everyday is not).",
  "Categories not in category_keys are skipped from bills/everyday and from still-to-come, but income rows are never filtered by category.",
- "Planned income (profile.income) replaces money in only when NO counted income exists in the cycle; income that is only excluded/foreign/settled counts as none having arrived.",
- "free_to_spend is computed from the unrounded cent-exact figures: left over - sum(still to come) - invest_goal, and is null unless invest_goal > 0. It may be negative and is computed even while income is expected.",
+ "Planned income (profile.income) is NEVER money in (walk finding 1, 2026-12-26): when NO counted income exists in the cycle, in_is_expected is true and expected_in is the plan (times the first cycle's share); income that is only excluded/foreign/settled counts as none having arrived.",
+ "free_to_spend is computed from the unrounded cent-exact figures: left over - sum(still to come) - invest_goal, and is null unless invest_goal > 0. It may be negative and is computed even while income is expected (the app hides the line then).",
  "is_short threshold: invest_goal > money_in -> 0 (D-32), else max(0, invest_goal); short means left_over < threshold strictly. goal == money_in uses the goal as the threshold.",
  "Sums use exact decimal arithmetic on the amounts' decimal text, rounded half-up to cents at the end; money fields are JSON numbers.",
  "The profile's fixed_expenses / charts_include_fixed / cycle_day are plan data and have no effect on the ledger (carried in 'blended' web cases to prove it).",

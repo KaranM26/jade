@@ -126,7 +126,10 @@ public enum History {
                         total: (small.reduce(0) { $0 + $1.total } * 100).rounded() / 100))
         }
 
-        let u = usual(db: db, offset: offset, today: today)
+        // walk finding 2 (Design 2026-12-26): after a statement that ends early, no "€203 less than usual": it would
+        // compare a few days of data with a full month
+        let ended = offset == 0 && DataEnd.through(transactions: db.transactions, banks: db.bankConnections, rule: db.cycleRule, today: today) != nil
+        let u = ended ? nil : usual(db: db, offset: offset, today: today)
         func usualFor(_ s: (key: String?, keys: [String]?, label: String, total: Double)) -> Double? {
             guard let u else { return nil }
             let keys = s.keys ?? (s.key.map { [$0] } ?? [])

@@ -22,6 +22,8 @@ public enum Plan {
         public let budget, spent, baseRemaining, upIn, upOut, safe: Double
         /// Design re-walk 2026-12-14: bills still to come and the savings goal, each in its own cell
         public var due = 0.0, savingsGoal = 0.0
+        /// Walk finding 1: the pay has not come in yet, so the free figures make no claim (Design 2026-12-26).
+        public var payExpected = false
         public let daysLeft: Int
         public let weeksLeft, perWeek: Double
         public let end: String
@@ -74,7 +76,7 @@ public enum Plan {
         var r = Result(budget: ledger.moneyIn, spent: t.spent, baseRemaining: base, upIn: upIn, upOut: upOut, safe: safe,
                       daysLeft: d.left, weeksLeft: weeks, perWeek: safe / weeks, end: bounds.end.iso, inWindow: window.map(\.id),
                       settled: settled, currency: p.currency)
-        r.due = due; r.savingsGoal = ledger.savingsGoal
+        r.due = due; r.savingsGoal = ledger.savingsGoal; r.payExpected = ledger.inIsExpected
         return r
     }
 

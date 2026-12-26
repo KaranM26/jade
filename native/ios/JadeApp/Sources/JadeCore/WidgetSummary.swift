@@ -22,6 +22,13 @@ public struct WidgetSummary: Codable, Sendable, Equatable {
     public var updatedAt: Date
     /// App Lock is on: the widget shows no numbers at all, only a way in.
     public var locked: Bool
+    /// The hero's own "as of" day (`OverviewModel.heroAsOf`: stale data, or a statement that ends early, walk
+    /// finding 2). Nil when the number is current. Optional, so a summary from an older build still decodes.
+    public var dataAsOf: String? = nil
+    /// Walk finding 1: no payment at all yet, or the pay has not come in. The widget then shows no figure (a €0
+    /// "left" or an "over budget" before payday would be a false claim). Optional, so older summaries decode.
+    public var noPayments: Bool? = nil
+    public var payExpected: Bool? = nil
 
     public init(currency: String, remaining: Double, budget: Double, spent: Double, cycleEnd: String,
                 updatedAt: Date, locked: Bool) {
@@ -40,6 +47,12 @@ public struct WidgetSummary: Codable, Sendable, Equatable {
     public func perDay(today: CalendarDay) -> Double { remaining / Double(max(daysLeft(today: today), 1)) }
 
     /// Written on an earlier day than `today`: the widget says "as of" rather than pass it off as now.
+    /// What the widget dates its number with: the hero's own "as of" first, else the day it was written if not today.
+    public func asOfDay(today: CalendarDay, in zone: TimeZone = .current) -> String? {
+        if let d = dataAsOf { return String(d.prefix(10)) }
+        return isStale(today: today, in: zone) ? CalendarDay.today(updatedAt, in: zone).iso : nil
+    }
+
     public func isStale(today: CalendarDay, in zone: TimeZone = .current) -> Bool {
         CalendarDay.today(updatedAt, in: zone) < today
     }

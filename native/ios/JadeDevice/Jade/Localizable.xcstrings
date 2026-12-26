@@ -16309,16 +16309,6 @@
         }
       }
     },
-    "Nothing has come in yet this cycle, so this uses the pay you expect.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In diesem Zyklus ist noch nichts eingegangen, deshalb zählt hier dein erwartetes Gehalt."
-          }
-        }
-      }
-    },
     "Other bills": {
       "localizations": {
         "de": {
@@ -18510,6 +18500,106 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ausgaben der %1$@, insgesamt %2$@%3$@"
+          }
+        }
+      }
+    },
+    "Expected: about %@ around the %@ (your plan)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erwartet: etwa %1$@ um den %2$@ (dein Plan)"
+          }
+        }
+      }
+    },
+    "may have come in after %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vielleicht nach dem %@ eingegangen"
+          }
+        }
+      }
+    },
+    "Your payments go up to %@. Add newer ones to see your pace.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Zahlungen reichen bis %@. Füge neuere hinzu, um dein Tempo zu sehen."
+          }
+        }
+      }
+    },
+    "Your month shows here once payments are in: money in, bills, everyday and what is left over.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier erscheint dein Monat, sobald Zahlungen da sind: Einnahmen, Rechnungen, Alltag und was übrig bleibt."
+          }
+        }
+      }
+    },
+    "Nothing has come in yet this cycle. %@ has gone out so far, with %@ to go.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In diesem Zyklus ist noch nichts eingegangen. Bisher sind %1$@ rausgegangen. Der Zyklus läuft noch %2$@."
+          }
+        }
+      }
+    },
+    "As of %@, nothing had come in yet this cycle. %@ had gone out, with %@ to go.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stand %1$@: In diesem Zyklus ist noch nichts eingegangen. Bis dahin sind %2$@ rausgegangen. Der Zyklus läuft noch %3$@."
+          }
+        }
+      }
+    },
+    "after your pay arrives": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "wenn dein Gehalt da ist"
+          }
+        }
+      }
+    },
+    "Your pay isn’t in yet. %@ has come in and %@ has gone out so far, with %@ to go.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Gehalt ist noch nicht da. Bisher sind %1$@ eingegangen und %2$@ rausgegangen. Der Zyklus läuft noch %3$@."
+          }
+        }
+      }
+    },
+    "As of %@, your pay wasn’t in yet. %@ had come in and %@ had gone out, with %@ to go.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stand %1$@: Dein Gehalt war noch nicht da. Bis dahin sind %2$@ eingegangen und %3$@ rausgegangen. Der Zyklus läuft noch %4$@."
+          }
+        }
+      }
+    },
+    "%@: more went out than came in so far": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: Bisher ist mehr rausgegangen als eingegangen"
           }
         }
       }

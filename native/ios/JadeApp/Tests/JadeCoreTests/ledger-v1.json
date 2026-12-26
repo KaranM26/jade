@@ -1,6 +1,6 @@
 {
  "generated_from": "scratchpad/ledger_ref.py",
- "source": "ledger_ref.py@b2a83962a0df1310d517de472eb97bf8f2d84d75edd1cf3ed76cee96ac7f5d36",
+ "source": "ledger_ref.py@0373ff61e3230914fa75ed02814a64f5cfe060bb63e4f2e45157ba5043e97dc3",
  "assumptions": [
   "Row buckets are decided in this order: outside the cycle (ignored) -> settled_by (no payment: in nothing, not listed) -> foreign currency (in no line, listed as not counted) -> excluded (moved, or loan when debt_linked; a money-out row needs amount > 0, else it is in nothing) -> counted.",
   "A row without a currency is in the profile's base currency; currency codes compare case-insensitively and are reported upper-case, sorted, unique. not_counted counts rows (tx + income) inside the cycle only.",
@@ -11,8 +11,8 @@
   "Still-to-come merchant name is output trimmed and lower-cased (the normalised key); ties on amount sort by that key, plain code-point order.",
   "Still-to-come uses category-group overrides (a category moved to bills is still to come; one moved to everyday is not).",
   "Categories not in category_keys are skipped from bills/everyday and from still-to-come, but income rows are never filtered by category.",
-  "Planned income (profile.income) replaces money in only when NO counted income exists in the cycle; income that is only excluded/foreign/settled counts as none having arrived.",
-  "free_to_spend is computed from the unrounded cent-exact figures: left over - sum(still to come) - invest_goal, and is null unless invest_goal > 0. It may be negative and is computed even while income is expected.",
+  "Planned income (profile.income) is NEVER money in (walk finding 1, 2026-12-26): when NO counted income exists in the cycle, in_is_expected is true and expected_in is the plan (times the first cycle's share); income that is only excluded/foreign/settled counts as none having arrived.",
+  "free_to_spend is computed from the unrounded cent-exact figures: left over - sum(still to come) - invest_goal, and is null unless invest_goal > 0. It may be negative and is computed even while income is expected (the app hides the line then).",
   "is_short threshold: invest_goal > money_in -> 0 (D-32), else max(0, invest_goal); short means left_over < threshold strictly. goal == money_in uses the goal as the threshold.",
   "Sums use exact decimal arithmetic on the amounts' decimal text, rounded half-up to cents at the end; money fields are JSON numbers.",
   "The profile's fixed_expenses / charts_include_fixed / cycle_day are plan data and have no effect on the ledger (carried in 'blended' web cases to prove it).",
@@ -100,6 +100,7 @@
    "expected": {
     "money_in": 2000.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 860.0,
     "everyday": 350.0,
     "out": 1210.0,
@@ -122,7 +123,7 @@
   },
   {
    "name": "pay_not_arrived",
-   "why": "no income yet and plan income 2000: money in is the plan, flagged expected, never short",
+   "why": "no income yet and plan income 2000: money in is what came in (0), the plan is expected_in on its own line, never short (walk finding 1)",
    "input": {
     "start": "2026-11-28",
     "end": "2026-12-27",
@@ -163,12 +164,13 @@
     "income": []
    },
    "expected": {
-    "money_in": 2000.0,
+    "money_in": 0.0,
     "in_is_expected": true,
+    "expected_in": 2000.0,
     "bills": 3000.0,
     "everyday": 0.0,
     "out": 3000.0,
-    "left_over": -1000.0,
+    "left_over": -3000.0,
     "still_to_come": [],
     "free_to_spend": null,
     "is_short": false,
@@ -225,6 +227,7 @@
    "expected": {
     "money_in": 0.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 0.0,
     "everyday": 10.0,
     "out": 10.0,
@@ -302,6 +305,7 @@
    "expected": {
     "money_in": 2000.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 700.0,
     "everyday": 15.0,
     "out": 715.0,
@@ -379,6 +383,7 @@
    "expected": {
     "money_in": 2000.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 120.0,
     "everyday": 30.0,
     "out": 150.0,
@@ -448,6 +453,7 @@
    "expected": {
     "money_in": 500.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 0.0,
     "everyday": 25.0,
     "out": 25.0,
@@ -519,6 +525,7 @@
    "expected": {
     "money_in": 500.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 90.0,
     "everyday": 0.0,
     "out": 90.0,
@@ -596,6 +603,7 @@
    "expected": {
     "money_in": 500.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 0.0,
     "everyday": 50.0,
     "out": 50.0,
@@ -677,6 +685,7 @@
    "expected": {
     "money_in": 500.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 0.0,
     "everyday": 30.0,
     "out": 30.0,
@@ -752,6 +761,7 @@
    "expected": {
     "money_in": 500.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 0.0,
     "everyday": 0.0,
     "out": 0.0,
@@ -832,6 +842,7 @@
    "expected": {
     "money_in": 500.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 11.0,
     "everyday": 0.0,
     "out": 11.0,
@@ -921,6 +932,7 @@
    "expected": {
     "money_in": 500.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 0.0,
     "everyday": 0.0,
     "out": 0.0,
@@ -1015,6 +1027,7 @@
    "expected": {
     "money_in": 500.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 0.0,
     "everyday": 0.0,
     "out": 0.0,
@@ -1098,6 +1111,7 @@
    "expected": {
     "money_in": 500.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 0.0,
     "everyday": 0.0,
     "out": 0.0,
@@ -1166,6 +1180,7 @@
    "expected": {
     "money_in": 1000.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 900.0,
     "everyday": 0.0,
     "out": 900.0,
@@ -1234,6 +1249,7 @@
    "expected": {
     "money_in": 1000.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 1000.01,
     "everyday": 0.0,
     "out": 1000.01,
@@ -1302,6 +1318,7 @@
    "expected": {
     "money_in": 100.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 0.0,
     "everyday": 100.0,
     "out": 100.0,
@@ -1370,6 +1387,7 @@
    "expected": {
     "money_in": 100.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 0.0,
     "everyday": 100.01,
     "out": 100.01,
@@ -1438,6 +1456,7 @@
    "expected": {
     "money_in": 1000.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 0.0,
     "everyday": 700.0,
     "out": 700.0,
@@ -1506,6 +1525,7 @@
    "expected": {
     "money_in": 1000.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 0.0,
     "everyday": 700.01,
     "out": 700.01,
@@ -1574,6 +1594,7 @@
    "expected": {
     "money_in": 1000.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 0.0,
     "everyday": 0.01,
     "out": 0.01,
@@ -1658,6 +1679,7 @@
    "expected": {
     "money_in": 1000.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 0.0,
     "everyday": 50.0,
     "out": 50.0,
@@ -1760,6 +1782,7 @@
    "expected": {
     "money_in": 1000.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 0.0,
     "everyday": 20.0,
     "out": 20.0,
@@ -1830,6 +1853,7 @@
    "expected": {
     "money_in": 1000.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 100.0,
     "everyday": 0.0,
     "out": 100.0,
@@ -1916,6 +1940,7 @@
    "expected": {
     "money_in": 500.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 0.0,
     "everyday": 40.0,
     "out": 40.0,
@@ -2016,6 +2041,7 @@
    "expected": {
     "money_in": 500.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 0.0,
     "everyday": 15.0,
     "out": 15.0,
@@ -2089,6 +2115,7 @@
    "expected": {
     "money_in": 500.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 0.0,
     "everyday": 0.0,
     "out": 0.0,
@@ -2162,6 +2189,7 @@
    "expected": {
     "money_in": 500.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 0.0,
     "everyday": 0.0,
     "out": 0.0,
@@ -2268,6 +2296,7 @@
    "expected": {
     "money_in": 500.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 0.0,
     "everyday": 0.0,
     "out": 0.0,
@@ -2356,6 +2385,7 @@
    "expected": {
     "money_in": 500.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 0.0,
     "everyday": 0.0,
     "out": 0.0,
@@ -2433,6 +2463,7 @@
    "expected": {
     "money_in": 500.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 0.0,
     "everyday": 0.0,
     "out": 0.0,
@@ -2517,6 +2548,7 @@
    "expected": {
     "money_in": 500.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 0.0,
     "everyday": 25.0,
     "out": 25.0,
@@ -2629,6 +2661,7 @@
    "expected": {
     "money_in": 60.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 0.0,
     "everyday": 6.0,
     "out": 6.0,
@@ -2704,6 +2737,7 @@
    "expected": {
     "money_in": 1.1,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 0.0,
     "everyday": 0.3,
     "out": 0.3,
@@ -2996,6 +3030,7 @@
    "expected": {
     "money_in": 1000.01,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 0.0,
     "everyday": 659.67,
     "out": 659.67,
@@ -3071,6 +3106,7 @@
    "expected": {
     "money_in": 1000.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 1500.0,
     "everyday": 600.5,
     "out": 2100.5,
@@ -3146,6 +3182,7 @@
    "expected": {
     "money_in": 500.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 0.0,
     "everyday": 60.0,
     "out": 60.0,
@@ -3221,6 +3258,7 @@
    "expected": {
     "money_in": 1000.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 0.0,
     "everyday": 900.0,
     "out": 900.0,
@@ -3294,6 +3332,7 @@
    "expected": {
     "money_in": 500.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 0.0,
     "everyday": 0.0,
     "out": 0.0,
@@ -3374,6 +3413,7 @@
    "expected": {
     "money_in": 1000.0,
     "in_is_expected": false,
+    "expected_in": null,
     "bills": 0.0,
     "everyday": 50.0,
     "out": 50.0,
@@ -3438,14 +3478,15 @@
     "income": []
    },
    "expected": {
-    "money_in": 2600.0,
+    "money_in": 0.0,
     "in_is_expected": true,
+    "expected_in": 2600.0,
     "bills": 0.0,
     "everyday": 200.0,
     "out": 200.0,
-    "left_over": 2400.0,
+    "left_over": -200.0,
     "still_to_come": [],
-    "free_to_spend": 2100.0,
+    "free_to_spend": -500.0,
     "is_short": false,
     "moved_out": 0.0,
     "moved_in": 0.0,

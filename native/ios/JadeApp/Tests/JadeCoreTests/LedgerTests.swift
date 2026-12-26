@@ -29,7 +29,8 @@ struct LedgerTests {
         #expect(l.moneyIn == 2000 && !l.inIsExpected)
         #expect(l.bills == 860 && l.everyday == 350 && l.out == 1210)
         #expect(l.leftOver == 790)
-        #expect(l.stillToCome == [Ledger.Due(name: "Magenta", amount: 40)])
+        #expect(l.stillToCome.map(\.name) == ["Magenta"] && l.stillToCome.map(\.amount) == [40])
+        #expect(l.stillToCome.first?.lastDate != nil)   // its usual day, for "may have been paid after …"
         #expect(l.freeToSpend == nil)   // no savings goal, no plan line
     }
 
@@ -50,9 +51,11 @@ struct LedgerTests {
         #expect(l.bills == 1000 && l.everyday == 210 && l.leftOver == 790)
     }
 
-    @Test func beforePaydayTheExpectedPayStandsIn() {
+    // Walk finding 1 (2026-12-26, Flow 15 §1.4): expected pay is never money in; it is its own line.
+    @Test func beforePaydayTheExpectedPayIsItsOwnLine() {
         let l = Self.model(tx: Self.october, income: []).ledger
-        #expect(l.inIsExpected && l.moneyIn == 2000 && l.leftOver == 2000)
+        #expect(l.inIsExpected && l.moneyIn == 0 && l.expectedIn == 2000 && l.leftOver == 0)
+        #expect(!l.isShort)   // quiet while pay is still expected
     }
 
     @Test func legacyCategoriesStillCount() {

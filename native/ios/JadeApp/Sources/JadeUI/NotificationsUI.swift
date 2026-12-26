@@ -25,8 +25,10 @@ enum NudgeScheduler {
                                  banks: db.bankConnections, upcoming: db.upcoming,
                                  currency: AskContext.currencySymbol(profile.currency))
         var withLedger = input
-        withLedger.ledger = Ledger.of(profile: profile, transactions: db.transactions, income: db.incomes, bounds: bounds,
-                                      previous: CycleBounds.offset(1, rule: rule, today: today), categoryKeys: db.categoryKeys, share: b.share)
+        // walk finding 2: after a statement that ends early the left-over alert stays quiet (no ledger = no alert)
+        let ended = DataEnd.through(transactions: db.transactions, banks: db.bankConnections, rule: rule, today: today) != nil
+        if !ended { withLedger.ledger = Ledger.of(profile: profile, transactions: db.transactions, income: db.incomes, bounds: bounds,
+                                      previous: CycleBounds.offset(1, rule: rule, today: today), categoryKeys: db.categoryKeys, share: b.share) }
         for n in Nudges.schedule(withLedger, ruleOn: prefs.ruleOn, quiet: prefs.quiet) {
             let content = UNMutableNotificationContent()
             content.title = n.title; content.body = n.body; content.sound = .default; content.threadIdentifier = "jade-nudges"

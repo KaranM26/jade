@@ -60,10 +60,12 @@ extension Categories {
 }
 
 public struct Ledger: Sendable, Equatable {
-    /// Money that arrived in the cycle (not excluded). When none has arrived yet, the plan's income,
-    /// marked `inIsExpected`, so the first days before payday don't read as a loss.
+    /// Money that arrived in the cycle (not excluded), maybe €0. Walk finding 1 / Flow 15 §1.4: the plan's income is
+    /// never "in"; while none has arrived, `inIsExpected` is set and the plan's pay is `expectedIn`, its own line.
     public let moneyIn: Double
     public let inIsExpected: Bool
+    /// The plan's pay for this cycle (its share in the first one) while nothing has come in yet; nil otherwise.
+    public var expectedIn: Double?
     public let bills: Double
     public let everyday: Double
     public var out: Double { ((bills + everyday) * 100).rounded() / 100 }
@@ -77,7 +79,12 @@ public struct Ledger: Sendable, Equatable {
         return ((leftOver - stillToCome.reduce(0) { $0 + $1.amount } - savingsGoal) * 100).rounded() / 100
     }
 
-    public struct Due: Sendable, Equatable { public let name: String; public let amount: Double }
+    public struct Due: Sendable, Equatable {
+        public let name: String; public let amount: Double
+        /// When it was paid last cycle: its usual day (walk finding 2: "may have been paid after …").
+        public var lastDate: String? = nil
+        public init(name: String, amount: Double, lastDate: String? = nil) { self.name = name; self.amount = amount; self.lastDate = lastDate }
+    }
     /// D-founder-26: nothing is hidden. Money moved between the user's own accounts is shown, outside in and out.
     /// A row that duplicates a receipt (`settled_by`) is the same payment, not moved, so it is in neither.
     public let movedOut: Double
@@ -112,6 +119,7 @@ public struct Ledger: Sendable, Equatable {
         }
         let expected = t.income == 0 && profile.income > 0
         var due: [Due] = []
+        var lastDate: [String: String] = [:]
         if let previous {
             func billRows(_ b: CycleBounds) -> [Transaction] {
                 transactions.filter { $0.excluded != true && $0.amount > 0 && b.contains(iso: $0.date)
@@ -122,8 +130,9 @@ public struct Ledger: Sendable, Equatable {
             for r in billRows(previous) where !seen.contains(Corrections.key(r.merchant)) {
                 let k = Corrections.key(r.merchant)
                 last[k] = (r.merchant, (last[k]?.1 ?? 0) + r.amount)
+                if r.date > (lastDate[k] ?? "") { lastDate[k] = r.date }
             }
-            due = last.values.map { Due(name: $0.0, amount: ($0.1 * 100).rounded() / 100) }.sorted { $0.amount != $1.amount ? $0.amount > $1.amount : ($0.name.lowercased(), $0.name) < ($1.name.lowercased(), $1.name) }   // ties by name, any case (ledger-v1 stc_ties)
+            due = last.values.map { Due(name: $0.0, amount: ($0.1 * 100).rounded() / 100, lastDate: lastDate[Corrections.key($0.0)]) }.sorted { $0.amount != $1.amount ? $0.amount > $1.amount : ($0.name.lowercased(), $0.name) < ($1.name.lowercased(), $1.name) }   // ties by name, any case (ledger-v1 stc_ties)
         }
         // the cycle the user joined in expects only its part of a month's pay (`CycleBounds.share`)
         let base = FX.base(profile.currency)
@@ -133,7 +142,7 @@ public struct Ledger: Sendable, Equatable {
         let foreign = (transactions.filter { $0.settledBy == nil && bounds.contains(iso: $0.date) }.map(\.currency)
                        + income.filter { bounds.contains(iso: $0.date) }.map(\.currency))
             .compactMap { FX.code($0) }.filter { $0 != base }
-        var l = Ledger(moneyIn: expected ? (profile.income * share * 100).rounded() / 100 : t.income, inIsExpected: expected,
+        var l = Ledger(moneyIn: t.income, inIsExpected: expected,
                       bills: (bills * 100).rounded() / 100, everyday: (everyday * 100).rounded() / 100,
                       stillToCome: due, savingsGoal: profile.investGoal,
                       movedOut: (transactions.filter { $0.excluded == true && $0.amount > 0 && $0.settledBy == nil && $0.debtLinked == nil && bounds.contains(iso: $0.date) && own($0.currency) }
@@ -142,6 +151,7 @@ public struct Ledger: Sendable, Equatable {
         l.loanOut = (transactions.filter { $0.excluded == true && $0.amount > 0 && $0.debtLinked != nil && bounds.contains(iso: $0.date) && own($0.currency) }.reduce(0) { $0 + $1.amount } * 100).rounded() / 100
         l.loanIn = (income.filter { $0.excluded == true && $0.debtLinked != nil && bounds.contains(iso: $0.date) && own($0.currency) }.reduce(0) { $0 + $1.amount } * 100).rounded() / 100
         l.notCounted = foreign.count; l.notCountedCodes = Array(Set(foreign)).sorted()
+        l.expectedIn = expected ? (profile.income * share * 100).rounded() / 100 : nil
         return l
     }
 }

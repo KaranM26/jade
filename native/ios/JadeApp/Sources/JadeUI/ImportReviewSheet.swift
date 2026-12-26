@@ -178,9 +178,12 @@ struct ImportReviewSheet: View {
                     .font(.jade(size: 12.5)).foregroundStyle(Jade.ink3).fixedSize(horizontal: false, vertical: true)
             }
         }
-        .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+        // walk finding 4: with no side inset the first character was cut ("87" read "37", "€" lost); the rows' own margin
+        .listRowInsets(EdgeInsets(top: 4, leading: ImportReviewSheet.rowInset, bottom: 4, trailing: ImportReviewSheet.rowInset))
         .listRowBackground(Color.clear)
     }
+    /// The inset-grouped list's own row margin on iPhone.
+    static let rowInset: CGFloat = 20
 
     private func tile(_ title: String, _ value: String, _ n: Int, incoming: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {

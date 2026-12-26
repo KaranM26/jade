@@ -24,7 +24,10 @@ public enum Voice {
         if let l = m.lapse { return lapsed(l) }
         let left = m.remaining, d = m.days.left
         let line: String
-        if left <= 0 {
+        if m.ledger.inIsExpected {
+            // walk finding 1: the plan's pay is not money you have, and nothing is "over" before it arrives
+            return BeforePay.sentence(moneyIn: m.ledger.moneyIn, out: m.ledger.out, daysLeft: d, currency: m.currency, asOf: m.dataEnd)
+        } else if left <= 0 {
             line = left == 0 ? String(localized: "Your budget for this cycle is used up, with \(days(d)) to go.")
                 : String(localized: "You’re \(money(-left, m)) over budget, with \(days(d)) to go.")
         } else if m.days.isLastDay {

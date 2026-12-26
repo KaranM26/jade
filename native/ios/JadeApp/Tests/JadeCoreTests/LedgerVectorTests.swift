@@ -47,6 +47,7 @@ struct LedgerVectorTests {
 
         #expect(Self.money(l.moneyIn, e["money_in"]), "money in \(l.moneyIn)")
         #expect(l.inIsExpected == (e["in_is_expected"] as! Bool), "in is expected")
+        #expect(e["expected_in"] is NSNull ? l.expectedIn == nil : Self.money(l.expectedIn ?? -1, e["expected_in"]), "expected in \(String(describing: l.expectedIn))")
         #expect(Self.money(l.bills, e["bills"]), "bills \(l.bills)")
         #expect(Self.money(l.everyday, e["everyday"]), "everyday \(l.everyday)")
         #expect(Self.money(l.out, e["out"]), "out \(l.out)")

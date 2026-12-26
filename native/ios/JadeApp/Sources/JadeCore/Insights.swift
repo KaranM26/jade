@@ -106,8 +106,15 @@ public enum Insights {
         let weeksLeft = max(Double(d.left) / 7, 0.15)
         let money = { (v: Double, n: Int) in c + Money.num(v, n) }
         var out: [Insight] = []
+        // Walk finding 2 (Flow 15 §2): after a statement that ends early, every "this month" alert is quiet (the
+        // missing days may hold spending and the pay). Finding 3: no left-over alert until there is a payment, and
+        // none while the pay is still expected.
+        let ended = DataEnd.through(transactions: db.transactions, banks: db.bankConnections, rule: db.cycleRule, today: today) != nil
+        let anyPayment = !db.transactions.isEmpty
 
-        if remaining < 0 {
+        if ended || !anyPayment || ledger.inIsExpected {
+            // nothing to say about this cycle's left over yet
+        } else if remaining < 0 {
             out.append(Insight(level: .bad, icon: "alert", title: t("ins.short.title"),
                                body: t("ins.short.body", ["amt": money(abs(remaining), 0), "n": "\(d.left)"])))
         } else {
@@ -131,7 +138,7 @@ public enum Insights {
         _ = (share, gShare, weeksLeft)
         // D-founder-28: no even-pace line against a plan budget. Overview's pace card (everyday vs usual) is the one pace message.
         let labels = Dictionary(AskContext.chartCategories(db: db, budget: budget).map { ($0.key, $0.label) }, uniquingKeysWith: { a, _ in a })
-        for k in db.categoryKeys {
+        for k in db.categoryKeys where !ended {
             let cur = totals.byCategory[k] ?? 0, a = avg[k] ?? 0
             if a < FX.threshold(25, currency: p.currency) || cur < FX.threshold(15, currency: p.currency) { continue }
             let projected = cur / Double(d.passed) * Double(d.total)
@@ -148,7 +155,7 @@ public enum Insights {
         // not in the cycle the user joined in: its salary landed before they did, and may not be imported
         // (D-founder-31: that cycle is now a full one, so the join day is read from the profile)
         let joinedHere = db.profile?.firstCycleFrom.map { bounds.contains(iso: $0) } ?? false
-        if bounds.share == 1, !joinedHere, totals.income < budget.income * 0.95 {
+        if bounds.share == 1, !joinedHere, !ended, totals.income < budget.income * 0.95 {
             // salary paid at month end: do not nag before it is due
             let due = p.salaryTiming == "month_end" ? lastWorkingDay(year: today.year, month: today.month).iso : nil
             if due == nil || today.iso >= due! {
@@ -236,7 +243,9 @@ public enum Treat {
         // No usual history, or pay still expected: no treat (never a guess).
         let ledger = Ledger.of(profile: p, transactions: db.transactions, income: db.incomes, bounds: bounds,
                                previous: CycleBounds.offset(1, rule: db.cycleRule, today: today), categoryKeys: db.categoryKeys, share: budget.share)
+        // walk finding 2: after a statement that ends early the left over is overstated: no treat
         guard !ledger.inIsExpected,
+              DataEnd.through(transactions: db.transactions, banks: db.bankConnections, rule: db.cycleRule, today: today) == nil,
               let curve = Pace.typicalCurve(Categories.everydayRows(db.transactions, overrides: p.categoryGroups), rule: db.cycleRule, today: today),
               let usualNow = Pace.usualByNow(curve, days: d) else { return nil }
         let usualRest = max(0, curve[min(d.total - 1, curve.count - 1)] - usualNow)

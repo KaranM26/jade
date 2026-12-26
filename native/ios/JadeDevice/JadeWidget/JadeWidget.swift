@@ -106,15 +106,19 @@ struct EntryView: View {
         case .empty: note("leaf.fill", String(localized: "Open \(Brand.name) to see what is left."))
         case .locked: note("lock.fill", String(localized: "Locked. Open \(Brand.name) to see your numbers."))
         case .ended: note("calendar", String(localized: "This cycle has ended. Open \(Brand.name) to start the next."))
+        case .noPayments: note("leaf.fill", String(localized: "Add your payments in \(Brand.name) to see your month."))
+        case .payExpected: note("clock", String(localized: "Your pay isn’t in yet. Open \(Brand.name) to see your month."))
         case .numbers(let s): numbers(s)
         }
     }
 
-    private enum State { case empty, locked, ended, numbers(WidgetSummary) }
+    private enum State { case empty, locked, ended, noPayments, payExpected, numbers(WidgetSummary) }
     private var state: State {
         guard let s = entry.summary else { return .empty }
         if s.locked { return .locked }
         if s.daysLeft(today: today) == 0 { return .ended }
+        if s.noPayments == true { return .noPayments }
+        if s.payExpected == true { return .payExpected }
         return .numbers(s)
     }
 
@@ -199,8 +203,8 @@ struct EntryView: View {
     private func footer(_ s: WidgetSummary, _ daysText: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(daysText).font(.jade(12.5, .medium)).foregroundStyle(WJade.heroInk)
-            if s.isStale(today: today) {
-                Text("As of \(s.updatedAt.formatted(.dateTime.weekday(.abbreviated).day()))")
+            if let d = s.asOfDay(today: today) {
+                Text("As of \(DayText.short(d))")
                     .font(.jade(11)).foregroundStyle(WJade.heroInk2)
             }
         }

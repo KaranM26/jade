@@ -27,6 +27,7 @@ public struct OverviewScreen: View {
     @State private var sizingExtra = false
     /// The "+" menu: by hand (B6), a receipt (B5), a statement (B4). Nil on sample data.
     let onAdd: ((AddKind) -> Void)?
+    var onConnectBank: (() -> Void)? = nil
     enum AddKind { case manual, receipt, statement }
     /// A recent row opens the category control (Flow 04); "See all" goes to History.
     var onCorrect: ((JadeCore.Transaction) -> Void)? = nil
@@ -61,12 +62,12 @@ public struct OverviewScreen: View {
          onCorrect: ((JadeCore.Transaction) -> Void)? = nil, onSeeAll: (() -> Void)? = nil,
          treat: Treat.Suggestion? = nil, onDismissTreat: (() -> Void)? = nil,
          onWelcomeBack: (update: () -> Void, fresh: () -> Void)? = nil,
-         onBankTotal: (() -> Void)? = nil, onReconnect: ((Consent) -> Void)? = nil,
+         onBankTotal: (() -> Void)? = nil, onReconnect: ((Consent) -> Void)? = nil, onConnectBank: (() -> Void)? = nil,
          summary: SummaryState = .idle, onSummary: (run: (Bool) -> Void, toChat: (String) -> Void)? = nil) {
         self.model = model; self.onImportAgain = onImportAgain; self.setup = setup; self.onAdd = onAdd; self.review = review; self.onReconcile = onReconcile; self.extra = extra
         self.onCorrect = onCorrect; self.onSeeAll = onSeeAll; self.treat = treat; self.onDismissTreat = onDismissTreat
         self.onWelcomeBack = onWelcomeBack; self.onBankTotal = onBankTotal; self.onReconnect = onReconnect
-        self.summary = summary; self.onSummary = onSummary
+        self.summary = summary; self.onSummary = onSummary; self.onConnectBank = onConnectBank
     }
 
     var bankSummary: Savings.BankSummary? {
@@ -122,7 +123,13 @@ public struct OverviewScreen: View {
                         ExtraPayCard(card: c, currency: model.currency, onSize: { sizingExtra = true }, onKeep: extra.keep, onUndo: extra.undo)
                     }
 
-                    hero.riseIn(0)
+                    if model.noPayments {
+                        // Flow 15 §2 Empty: no sum before any payment, only what will appear and the ways in
+                        EmptyMonthCard(expected: model.ledger.expectedIn.map { Money.text($0, model.currency) }, payday: model.days.start.day,
+                                       onBank: onConnectBank, onImport: onImportAgain, onAdd: onAdd)
+                    } else {
+                        hero.riseIn(0)
+                    }
 
                     // The day-by-day SpentRow / RhythmRail left Overview (Karan, 2026-10-28): the hero's strip
                     // already says spent and budget, and History draws the days. The pace card still speaks to pace.
@@ -176,13 +183,17 @@ extension OverviewScreen {
     /// D-founder-24 (2026-12-14): the hero is the cycle as a statement (LedgerHero). The per-day VerdictHero
     /// and its "budget" strip are retired here: the setup plan is never subtracted from what happened.
     var hero: some View {
-        LedgerHero(ledger: model.ledger, days: model.days, currency: model.currency, asOf: model.heroAsOf, standing: bankSummary.map { model.standing(inAccounts: $0.total) })
+        LedgerHero(ledger: model.ledger, days: model.days, currency: model.currency, asOf: model.heroAsOf, standing: bankSummary.map { model.standing(inAccounts: $0.total) },
+                   payMayHaveComeAfter: model.payMayHaveCome ? model.dataEnd : nil)
     }
 
     @ViewBuilder func card(_ k: OverviewCardKey) -> some View {
         switch k {
         case .pace:
-            if let p = model.pace { PaceCard(card: p, days: model.days, currency: model.currency) }
+            if model.paceStopped, let e = model.dataEnd {
+                // walk finding 2: no pace claim after the day a statement ends
+                DataEndCard(through: e, onImport: onImportAgain)
+            } else if let p = model.pace { PaceCard(card: p, days: model.days, currency: model.currency) }
         case .recent:
             RecentCard(rows: model.recent, parts: model.recentParts, currency: model.currency, onCorrect: onCorrect, onSeeAll: onSeeAll)
         case .insights:
@@ -550,5 +561,63 @@ struct ExtraPaySheet: View {
             .onAppear { focused = true }
         }
         .presentationDetents([.medium])
+    }
+}
+
+/// Walk finding 2 (Flow 15 §2): in the pace card's place when a statement ends early.
+struct DataEndCard: View {
+    let through: CalendarDay
+    let onImport: () -> Void
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Your payments go up to \(DayText.short(through.iso)). Add newer ones to see your pace.")
+                .font(.jade(size: 15, weight: .medium)).foregroundStyle(Jade.ink).fixedSize(horizontal: false, vertical: true)
+            Button(action: onImport) {
+                Label("Import a statement", systemImage: "doc.text").font(.jade(size: 15, weight: .semibold))
+            }
+            .foregroundStyle(Jade.accent)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .background(Jade.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Jade.hairline))
+        .accessibilityElement(children: .contain)
+    }
+}
+
+/// Flow 15 §2 Empty: before any payment there is no sum (never a €0 hero), only what will appear here and the
+/// ways to add payments. The plan's pay may show, labelled as plan.
+struct EmptyMonthCard: View {
+    let expected: String?
+    let payday: Int
+    let onBank: (() -> Void)?
+    let onImport: () -> Void
+    let onAdd: ((OverviewScreen.AddKind) -> Void)?
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Your month shows here once payments are in: money in, bills, everyday and what is left over.")
+                .font(.jade(size: 15, weight: .medium)).foregroundStyle(Jade.ink).fixedSize(horizontal: false, vertical: true)
+            if let expected {
+                Text("Expected: about \(expected) around the \(DayText.ordinal(payday)) (your plan)")
+                    .font(.jade(size: 13)).foregroundStyle(Jade.ink2).fixedSize(horizontal: false, vertical: true)
+            }
+            if let onBank { door("building.columns", String(localized: "Connect a bank"), onBank) }
+            door("doc.text", String(localized: "Import a statement"), onImport)
+            if let onAdd {
+                door("doc.viewfinder", String(localized: "Snap a receipt")) { onAdd(.receipt) }
+                door("square.and.pencil", String(localized: "Add one by hand")) { onAdd(.manual) }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(18)
+        .background(Jade.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Jade.hairline))
+    }
+    private func door(_ icon: String, _ name: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(name, systemImage: icon).font(.jade(size: 15, weight: .semibold)).frame(maxWidth: .infinity, alignment: .leading)
+                .frame(minHeight: 44)
+        }
+        .foregroundStyle(Jade.accent)
     }
 }

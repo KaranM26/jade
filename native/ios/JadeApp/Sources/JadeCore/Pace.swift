@@ -50,7 +50,8 @@ public enum Pace {
     }
 
     /// "Which days were heavy." Nil while nothing is spent: a row of identical stubs is noise.
-    public static func rail(_ txs: [Transaction], days: CycleDays, today: CalendarDay) -> Rail? {
+    /// `through` (walk finding 2): days after it, up to today, are drawn as not yet known, like the future.
+    public static func rail(_ txs: [Transaction], days: CycleDays, today: CalendarDay, through: CalendarDay? = nil) -> Rail? {
         let vals = daily(txs, bounds: CycleBounds(start: days.start, end: days.end)).map { max(0, $0) }
         guard vals.contains(where: { $0 > 0 }) else { return nil }
         let top = max(vals.max() ?? 0, 1)
@@ -58,7 +59,7 @@ public enum Pace {
         let mean = spentDays.reduce(0, +) / Double(spentDays.count)
         let bars = vals.enumerated().map { i, v -> Rail.Bar in
             let s = days.start.serial + i
-            let kind: Rail.Kind = s > today.serial ? .future : s == today.serial ? .today
+            let kind: Rail.Kind = s > today.serial || (through.map { s > $0.serial && s < today.serial } ?? false) ? .future : s == today.serial ? .today
                 : v > mean * 1.8 ? .heavy : v > 0 ? .spent : .none
             return Rail.Bar(kind: kind, height: kind == .future ? 8 : max(8, Int((v / top * 100).rounded())))
         }

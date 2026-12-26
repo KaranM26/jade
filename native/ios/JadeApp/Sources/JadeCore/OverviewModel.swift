@@ -93,7 +93,22 @@ public struct OverviewModel: Sendable {
     /// The per-day floor in the profile's currency.
     public var perDayFloor: Double { FX.threshold(heroPerDayFloor, currency: currencyCode) }
     /// Only a stale number gets dated. A fresh one saying "as of today" is noise.
-    public var heroAsOf: String? { freshness.state == .stale ? freshness.since : nil }
+    /// Walk finding 2: a statement that ends early is dated too, from 3 days (`DataEnd`), not only from 14.
+    public var heroAsOf: String? { freshness.state == .stale ? freshness.since : dataEnd?.iso }
+    /// Walk finding 2: the day the imported payments go up to, when that is 3+ days ago (`DataEnd.through`).
+    public private(set) var dataEnd: CalendarDay?
+    /// The pace card's place shows "Your payments go up to …" instead; from day 15 the stale banner says it alone.
+    public var paceStopped: Bool { dataEnd != nil && freshness.state != .stale }
+    /// Flow 15 §2 Empty: with no payments at all there is no sum, only the ways to add data (never a €0 hero).
+    public var noPayments: Bool { transactionCount == 0 }
+    /// The plan's pay is still expected and its day falls in the days the statement does not cover.
+    public var payMayHaveCome: Bool {
+        guard ledger.inIsExpected, let e = dataEnd else { return false }
+        return days.start.serial > e.serial
+    }
+    /// Bills still to come that may have been paid after `dataEnd` (their second line).
+    public func mayHavePaid(_ d: Ledger.Due) -> Bool { dataEnd.map { DataEnd.mayHavePaid(d, through: $0, today: today) } ?? false }
+    public private(set) var today: CalendarDay
     public var cycleLabel: String { DayText.range(days.start, days.end) }
 
     /// `JadeCore.Transaction` is spelled out because SwiftUI ships its own
@@ -120,6 +135,8 @@ public struct OverviewModel: Sendable {
         self.carriedOver = Self.carriedOver(transactions: transactions, income: income, rule: rule, today: today,
                                             budget: Budget(profile: profile), categoryKeys: categoryKeys)
         self.freshness = Freshness.evaluate(transactions: transactions, banks: banks, now: now)
+        self.today = today
+        self.dataEnd = DataEnd.through(transactions: transactions, banks: banks, rule: rule, today: today)
         self.consent = Consent.evaluate(banks: banks, now: now)
         self.emphasis = HeroEmphasis.of(days: self.days, hour: calendar.component(.hour, from: now))
         self.cyclesMissed = Lapse.cyclesMissed(since: self.freshness.since,
@@ -133,8 +150,9 @@ public struct OverviewModel: Sendable {
         let everyday = Categories.everydayRows(transactions, overrides: profile.categoryGroups)
         let curve = Pace.typicalCurve(everyday, rule: rule, today: today)
         self.usualByNow = Pace.usualByNow(curve, days: days)
-        self.rail = Pace.rail(everyday, days: days, today: today)
-        self.pace = Pace.card(everyday, days: days, curve: curve, currency: profile.currency)
+        // walk finding 2: no pace claim after the day the statement ends; the rail stops there
+        self.rail = Pace.rail(everyday, days: days, today: today, through: dataEnd)
+        self.pace = dataEnd == nil ? Pace.card(everyday, days: days, curve: curve, currency: profile.currency) : nil
         // Flow 12: a split receipt is one row; `recent` holds its head (total amount), `recentParts` how many categories
         let recentRows = Array(Purchases.collapse(AskContext.loadOrder(transactions).filter { bounds.contains(iso: $0.date) }).prefix(4))
         self.recent = recentRows.map(\.tx)

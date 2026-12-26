@@ -13,7 +13,9 @@ struct NativeDivergenceTests {
         try JadeDB(plaintext: JSONSerialization.data(withJSONObject: [
             "profiles": [["id": "p", "income": 2600, "invest_goal": 300, "cycle_day": 1, "currency": currency,
                           "fixed_expenses": [["label": "Rent", "amount": 780]]]],
-            "transactions": tx, "upcoming": upcoming]))
+            "transactions": tx, "upcoming": upcoming,
+            // the pay has come in (walk finding 1: expected pay is never counted as money you have)
+            "incomes": [["id": "pay", "date": String(Self.today.iso.prefix(8)) + "01", "amount": 2600]]]))
     }
     static func tx(_ id: String, _ date: String, _ amount: Double, _ merchant: String, _ cat: String = "groceries") -> [String: Any] {
         ["id": id, "date": date, "amount": amount, "merchant": merchant, "category": cat]

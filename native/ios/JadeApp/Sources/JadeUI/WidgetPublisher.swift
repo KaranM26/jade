@@ -14,7 +14,9 @@ enum WidgetPublisher {
         let s = WidgetSummary(currency: m.currency, remaining: m.remaining, budget: m.ledger.moneyIn,   // D-founder-28: in − out
                               spent: m.ledger.out, cycleEnd: m.days.end.iso, updatedAt: Date(),
                               locked: AppLock.shared.settings.enabled)
-        if WidgetShare.write(s) { reload() }
+        var dated = s; dated.dataAsOf = m.heroAsOf   // the hero's own "as of" (walk finding 2)
+        dated.noPayments = m.noPayments; dated.payExpected = m.ledger.inIsExpected   // walk finding 1
+        if WidgetShare.write(dated) { reload() }
     }
 
     /// App Lock switched on or off: the widget hides or shows its numbers at once.
