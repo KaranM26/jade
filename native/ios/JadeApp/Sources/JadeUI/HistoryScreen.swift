@@ -178,14 +178,16 @@ struct HistoryScreen: View {
             Section {
                 Picker("Cycle", selection: $offset) {
                     ForEach(0..<History.cyclesShown, id: \.self) { o in
-                        Text(o == 0 ? String(localized: "Current") : AskContext.periodLabel(CycleBounds.offset(o, rule: db.cycleRule, today: today))).tag(o)
+                        // Design review 12-26 (7, 9): every cycle shows its dates, in one date style
+                        let r = HistoryRange.text(CycleBounds.offset(o, rule: db.cycleRule, today: today))
+                        Text(o == 0 ? String(localized: "Current, \(r)") : r).tag(o)
                     }
                 }
                 // D-founder-24: the cycle as a statement; no budget to measure against
                 LabeledContent(String(localized: "Money in"), value: "\(currency)\(Money.num(s.income, 0))")
                 LabeledContent(String(localized: "Money out"), value: "\(currency)\(Money.num(s.spent, 0))")
                 LabeledContent(String(localized: "Left over"), value: (s.income - s.spent < 0 ? "−" : "") + "\(currency)\(Money.num(abs(s.income - s.spent), 0))")
-                LabeledContent(s.days.isCurrent ? String(localized: "Day") : String(localized: "Cycle"), value: s.days.isCurrent ? "\(s.days.passed) of \(s.days.total)" : "\(s.period), closed")
+                LabeledContent(s.days.isCurrent ? String(localized: "Day") : String(localized: "Cycle"), value: s.days.isCurrent ? String(localized: "\(s.days.passed) of \(s.days.total)") : String(localized: "\(HistoryRange.text(s.bounds)), closed"))
             }
         case .whereItGoes:
             if let w = History.whereItGoes(db: db, offset: offset, today: today) {
@@ -281,11 +283,15 @@ struct TxRow: View {
     /// Flow 12: more than 1 = this row is a whole purchase split over that many categories.
     var parts = 1
     var back: CreditKind? { tx.kind.flatMap(CreditKind.init(rawValue:)) }
+    @Environment(\.dynamicTypeSize) private var size
     var body: some View {
-        HStack {
+        // Design review 12-26 (5): at the largest text the name has the full line and the amount goes below
+        let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout())
+        layout {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(tx.merchant.split(whereSeparator: \.isWhitespace).joined(separator: " ")).font(.jade(size: 15)).foregroundStyle(Jade.ink).lineLimit(2)
+                    Text(tx.merchant.split(whereSeparator: \.isWhitespace).joined(separator: " ")).font(.jade(size: 15)).foregroundStyle(Jade.ink)
+                        .lineLimit(size.isAccessibilitySize ? nil : 2).fixedSize(horizontal: false, vertical: true)
                     // D6: the one row a treat made guilt-free
                     if tx.treatOk == true {
                         Text("guilt-free ✓").font(.jade(size: 10, weight: .bold)).foregroundStyle(Jade.positive)
@@ -296,7 +302,7 @@ struct TxRow: View {
                 Text("\(DayText.short(tx.date)) · \(parts > 1 ? String(localized: "\(parts) categories") : Categories.label(tx.category))\(back.map { " · \($0.label.lowercased())" } ?? "")\(RowTag.text(tx.excluded == true ? (tx.settledBy != nil ? String(localized: " · same payment as your receipt") : tx.debtLinked != nil ? (tx.category == "debt_repayments" ? nil : String(localized: " · loan")) : String(localized: " · not counted")) : nil))")
                     .font(.jade(size: 12)).foregroundStyle(Jade.ink3)
             }
-            Spacer()
+            if !size.isAccessibilitySize { Spacer() }
             // money back (a refund, a friend paying back) is a negative row: shown as money in
             // P2: − on money out, + on money in; E7: an amount never breaks over two lines
             Text("\(tx.amount < 0 ? "+" : "−")\(currency)\(Money.num(abs(tx.amount), 2))")
@@ -358,4 +364,9 @@ struct HistoryChartPage: View {
 
 extension History.Slice: Identifiable {
     public var id: String { key ?? "smaller:" + (keys ?? []).joined(separator: ",") }
+}
+
+/// Design review 12-26 (9): a cycle's dates in the app's one short style ("28 Nov – 27 Dec").
+enum HistoryRange {
+    static func text(_ b: CycleBounds) -> String { "\(DayText.short(b.start.iso)) – \(DayText.short(b.end.iso))" }
 }

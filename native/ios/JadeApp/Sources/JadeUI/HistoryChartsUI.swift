@@ -34,6 +34,7 @@ struct SpendingOverTimeSection: View {
                     ForEach(HistoryCharts.Range.allCases) { Text($0.pill).tag($0) }
                 }
                 .pickerStyle(.segmented)
+                    .padding(.bottom, size.isAccessibilitySize ? 12 : 0)   // Design review 12-26 (6): the axis label clear of it
                 // Bars sit at their index, not their date string: iOS 27 ignores a filtered value list on a
                 // categorical axis and labelled all 30 days on top of each other. A numeric axis honours it.
                 let n = s.buckets.count, step = max(1, n / (size.isAccessibilitySize ? 3 : 6))
@@ -53,7 +54,7 @@ struct SpendingOverTimeSection: View {
                     .font(.jade(size: 11.5)).foregroundStyle(Jade.ink3).frame(maxWidth: .infinity)
             }
             .padding(.vertical, 6)
-        } header: { Text("Spending over time") }
+        }
     }
 }
 
@@ -69,6 +70,7 @@ struct MerchantMonthSection: View {
     let onPick: (MerchantPick) -> Void
     @State private var showIncome = false
     @State private var showAll = false
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
         if let shop = History.shops(db: db, offset: offset, today: today) {
@@ -77,13 +79,14 @@ struct MerchantMonthSection: View {
             let rows = showIncome ? MerchantSpend.income(g) : MerchantSpend.spending(g)
             Section {
                 HStack {
-                    Button { offset += 1; showAll = false } label: { Image(systemName: "chevron.left") }
+                    // Design review 12-26: a 44 x 44 pt tap area
+                    Button { offset += 1; showAll = false } label: { Image(systemName: "chevron.left").frame(width: 44, height: 44).contentShape(Rectangle()) }
                         .disabled(!canStep || offset >= History.cyclesShown - 1).accessibilityLabel("Earlier cycle")
                     Spacer()
                     Text(offset == 0 ? String(localized: "Current cycle") : m.label).font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
                         .multilineTextAlignment(.center)
                     Spacer()
-                    Button { offset -= 1; showAll = false } label: { Image(systemName: "chevron.right") }
+                    Button { offset -= 1; showAll = false } label: { Image(systemName: "chevron.right").frame(width: 44, height: 44).contentShape(Rectangle()) }
                         .disabled(offset == 0).accessibilityLabel("Later cycle")
                 }
                 .buttonStyle(.borderless)
@@ -102,8 +105,6 @@ struct MerchantMonthSection: View {
                 if rows.count > 8 && !showAll {
                     Button("Show all \(rows.count)") { showAll = true }.font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.accent)
                 }
-            } header: {
-                Text("By shop")
             } footer: {
                 Text("Own transfers are left out; refunds come off the shop.")
             }
@@ -112,12 +113,15 @@ struct MerchantMonthSection: View {
 
     private func row(_ r: MerchantSpend.Group) -> some View {
         let v = showIncome ? r.received : r.spent
-        return HStack {
+        // Design review 12-26 (5): at the largest text the shop's name has the full line, the amount below
+        let big = size.isAccessibilitySize
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout())
+        return layout {
             VStack(alignment: .leading, spacing: 2) {
-                Text(r.label).font(.jade(size: 15)).foregroundStyle(Jade.ink).lineLimit(2)
+                Text(r.label).font(.jade(size: 15)).foregroundStyle(Jade.ink).lineLimit(big ? nil : 2).fixedSize(horizontal: false, vertical: true)
                 Text("\(r.count)×").font(.jade(size: 12).monospacedDigit()).foregroundStyle(Jade.ink3)
             }
-            Spacer()
+            if !big { Spacer() }
             Text("\(v < 0 || showIncome ? "+" : "−")\(currency)\(Money.num(abs(v), 2))")
                 .font(.jade(size: 15).monospacedDigit()).lineLimit(1).fixedSize().foregroundStyle(v < 0 || showIncome ? Jade.positive : Jade.ink)
         }
@@ -156,8 +160,12 @@ struct IncomeVsSpendingSection: View {
                         .position(by: .value(String(localized: "Series"), "out")).foregroundStyle(Jade.ink3.opacity(0.45))
                 }
                 .chartYAxis { AxisMarks(values: .automatic(desiredCount: axisMarkCount(size))) { v in AxisGridLine(); AxisValueLabel { Text(axisAmount(v, currency)) } } }
+                // Design review 12-26 (6): at the largest text the list below names the months, so the axis does not
+                .chartXAxis(size.isAccessibilitySize ? .hidden : .automatic)
+                .padding(.top, size.isAccessibilitySize ? 12 : 0)
                 .frame(height: 170)
-                HStack(spacing: 14) {
+                let legend = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 14))
+                legend {
                     Legend(color: Jade.positive, label: inLabel)
                     Legend(color: Jade.ink2, label: billsLabel)
                     Legend(color: Jade.ink3.opacity(0.45), label: dayLabel)
@@ -171,7 +179,12 @@ struct IncomeVsSpendingSection: View {
                         layout {
                             Text(c.label).font(.jade(size: 13, weight: .medium)).foregroundStyle(Jade.ink)
                             if !big { Spacer() }
-                            Text("in \(whole(Double(c.income))) · out \(whole(c.bills + c.everyday))").font(.jade(size: 12.5)).foregroundStyle(Jade.ink3).monospacedDigit()
+                            if big {   // Design review 12-26: in and out each on its own line, never cut off
+                                Text("in \(whole(Double(c.income)))").font(.jade(size: 12.5)).foregroundStyle(Jade.ink3).monospacedDigit()
+                                Text("out \(whole(c.bills + c.everyday))").font(.jade(size: 12.5)).foregroundStyle(Jade.ink3).monospacedDigit()
+                            } else {
+                                Text("in \(whole(Double(c.income))) · out \(whole(c.bills + c.everyday))").font(.jade(size: 12.5)).foregroundStyle(Jade.ink3).monospacedDigit()
+                            }
                             Text(whole(c.saved)).font(.jade(size: 13, weight: .semibold)).monospacedDigit().lineLimit(1).fixedSize()
                                 .foregroundStyle(c.saved >= 0 ? Jade.positive : Jade.negative).frame(minWidth: big ? 0 : 64, alignment: big ? .leading : .trailing)
                         }
@@ -182,7 +195,7 @@ struct IncomeVsSpendingSection: View {
                 .padding(.top, 4)
             }
             .padding(.vertical, 6)
-        } header: { Text("Money in and out") } footer: { Text("Every payment counts here, rent and bills included. Left over = money in − bills − everyday.") }
+        } footer: { Text("Every payment counts here, rent and bills included. Left over = money in − bills − everyday.") }
     }
 }
 
@@ -236,7 +249,7 @@ struct CompareSection: View {
                 }
             }
             .padding(.vertical, 6)
-        } header: { Text("Compare categories") }
+        }
     }
 }
 
@@ -247,8 +260,24 @@ struct WhereItGoesDonut: View {
     let currency: String
     let onPick: (History.Slice) -> Void
     @State private var angle: Double?
+    @Environment(\.dynamicTypeSize) private var size
+
+    private var totalLabel: some View {
+        VStack(spacing: 0) {
+            Text("\(currency)\(Money.num(total, 0))").font(.jade(size: 22, weight: .bold).monospacedDigit()).foregroundStyle(Jade.ink)
+            Text("spent").font(.jade(size: 12)).foregroundStyle(Jade.ink3)
+        }
+    }
 
     var body: some View {
+        // Design review 12-26: at accessibility sizes the total goes above the ring, which it would cover
+        VStack(spacing: 6) {
+            if size.isAccessibilitySize { totalLabel }
+            ring
+        }
+    }
+
+    private var ring: some View {
         Chart(Array(slices.enumerated()), id: \.offset) { _, s in
             SectorMark(angle: .value(String(localized: "Spent"), s.total), innerRadius: .ratio(0.62), angularInset: 1.5)
                 .cornerRadius(4).foregroundStyle(Jade.category(s.key))
@@ -261,10 +290,7 @@ struct WhereItGoesDonut: View {
             angle = nil
         }
         .chartBackground { _ in
-            VStack(spacing: 0) {
-                Text("\(currency)\(Money.num(total, 0))").font(.jade(size: 22, weight: .bold).monospacedDigit()).foregroundStyle(Jade.ink)
-                Text("spent").font(.jade(size: 12)).foregroundStyle(Jade.ink3)
-            }
+            if !size.isAccessibilitySize { totalLabel }
         }
         .frame(height: 190)
         .padding(.vertical, 6)
@@ -292,11 +318,11 @@ struct PeriodSheet: View {
                         Text("Nothing in this period.").foregroundStyle(Jade.ink3)
                     }
                     ForEach(period.incomes, id: \.id) { e in
-                        Row(name: e.label ?? String(localized: "Income"), date: e.date, amount: "+\(currency)\(Money.num(e.amount, 2))", color: Jade.positive)
+                        Row(name: e.label ?? String(localized: "Income"), date: DayText.short(e.date), amount: "+\(currency)\(Money.num(e.amount, 2))", color: Jade.positive)
                     }
                     ForEach(Purchases.collapse(period.expenses), id: \.tx.id) { r in   // Flow 12: one row per purchase
                         // money back is a negative row: money in, not "−€-20"
-                        Row(name: r.tx.merchant, date: r.tx.date, amount: "\(r.tx.amount < 0 ? "+" : "−")\(currency)\(Money.num(abs(r.tx.amount), 2))", color: r.tx.amount < 0 ? Jade.positive : Jade.ink)
+                        Row(name: r.tx.merchant, date: DayText.short(r.tx.date), amount: "\(r.tx.amount < 0 ? "+" : "−")\(currency)\(Money.num(abs(r.tx.amount), 2))", color: r.tx.amount < 0 ? Jade.positive : Jade.ink)
                     }
                 }
             }
@@ -324,7 +350,7 @@ struct DrillSheet: View {
                 Section {
                     if rows.isEmpty { Text("Nothing in this slice.").foregroundStyle(Jade.ink3) }
                     ForEach(rows, id: \.id) { t in
-                        Row(name: t.merchant, date: t.date, amount: "\(t.amount < 0 ? "+" : "−")\(currency)\(Money.num(abs(t.amount), 2))", color: t.amount < 0 ? Jade.positive : Jade.ink)
+                        Row(name: t.merchant, date: DayText.short(t.date), amount: "\(t.amount < 0 ? "+" : "−")\(currency)\(Money.num(abs(t.amount), 2))", color: t.amount < 0 ? Jade.positive : Jade.ink)
                     }
                 } header: {
                     Text("\(period) · \(currency)\(Money.num(rows.reduce(0) { $0 + $1.amount }, 2)) total")
@@ -397,13 +423,17 @@ private struct Tile: View {
 
 private struct Row: View {
     let name: String, date: String, amount: String, color: Color
+    @Environment(\.dynamicTypeSize) private var size
     var body: some View {
-        HStack {
+        // Design review 12-26 (5): at the largest text the name has the full line and the amount goes below
+        let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout())
+        layout {
             VStack(alignment: .leading, spacing: 2) {
-                Text(name).font(.jade(size: 15)).foregroundStyle(Jade.ink).lineLimit(2)
+                Text(name).font(.jade(size: 15)).foregroundStyle(Jade.ink).lineLimit(size.isAccessibilitySize ? nil : 2)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(date).font(.jade(size: 12)).foregroundStyle(Jade.ink3)
             }
-            Spacer()
+            if !size.isAccessibilitySize { Spacer() }
             Text(amount).font(.jade(size: 15).monospacedDigit()).foregroundStyle(color).lineLimit(1).fixedSize()
         }
     }

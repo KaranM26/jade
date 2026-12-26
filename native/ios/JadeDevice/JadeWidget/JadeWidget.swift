@@ -107,7 +107,13 @@ struct EntryView: View {
         case .locked: note("lock.fill", String(localized: "Locked. Open \(Brand.name) to see your numbers."))
         case .ended: note("calendar", String(localized: "This cycle has ended. Open \(Brand.name) to start the next."))
         case .noPayments: note("leaf.fill", String(localized: "Add your payments in \(Brand.name) to see your month."))
-        case .payExpected: note("clock", String(localized: "Your pay isn’t in yet. Open \(Brand.name) to see your month."))
+        case .payExpected:
+            // Design 12-26: dated when the figures are, so "not in yet" is never claimed past what the app knows
+            if let d = entry.summary?.asOfDay(today: today, in: .current) {
+                note("clock", String(localized: "No pay in yet as of \(DayText.short(d)). Open \(Brand.name) to see your month."))
+            } else {
+                note("clock", String(localized: "Your pay isn’t in yet. Open \(Brand.name) to see your month."))
+            }
         case .numbers(let s): numbers(s)
         }
     }
