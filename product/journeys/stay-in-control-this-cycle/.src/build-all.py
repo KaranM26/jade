@@ -35,6 +35,7 @@ FLOWS = [
     ("f13", "flows/13-delete-account.html",  "Flow 13 · Delete account — Jade"),
     ("f14", "flows/14-ai-consent.html",      "Flow 14 · AI consent — Jade"),
     ("f15", "flows/15-money-model.html",     "Flow 15 · The money model — Jade"),
+    ("f16", "flows/16-shorter-setup-and-history.html", "Flow 16 · Shorter setup, calmer History — Jade"),
 ]
 for k, path, title in FLOWS:
     PAGES[k] = (path, title, k)
