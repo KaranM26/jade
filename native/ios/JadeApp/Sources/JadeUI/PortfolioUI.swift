@@ -216,7 +216,7 @@ struct PortfolioScreen: View {
                 }
             }
             Text(Invest.money(t.val, b, digits: 0)).font(.jade(size: 44, weight: .bold)).monospacedDigit().foregroundStyle(Jade.ink)
-            Text(holdings.isEmpty ? String(localized: "add your first holding below") : "tracking \(holdings.count) holding\(holdings.count == 1 ? "" : "s")")
+            Text(holdings.isEmpty ? String(localized: "add your first holding below") : holdings.count == 1 ? String(localized: "tracking 1 holding") : String(localized: "tracking \(holdings.count) holdings"))
                 .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
             if !holdings.isEmpty {
                 StatStrip(cells: [StatCell(label: String(localized: "Invested"), value: Invest.money(t.cost, b, digits: 0)),

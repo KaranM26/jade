@@ -44,6 +44,9 @@ public enum SettingsEdit {
         public var salaryMonthEnd: Bool
         /// `payday_learn`: nil in the store reads as on.
         public var paydayLearn: Bool
+        /// Flow 16 S7 (Design 12-26): "how steady" and "gap", changeable after setup; nil = not answered.
+        public var stability: String? = nil
+        public var gap: String? = nil
         public init(income: Double, fixed: [FixedExpense], invest: Double, cycleDay: Int, salaryMonthEnd: Bool, paydayLearn: Bool = true) {
             self.income = income; self.fixed = fixed; self.invest = invest; self.cycleDay = cycleDay
             self.salaryMonthEnd = salaryMonthEnd; self.paydayLearn = paydayLearn
@@ -53,10 +56,13 @@ public enum SettingsEdit {
             let b = Budget(profile: p)
             self.init(income: p.income, fixed: b.fixedExpenses, invest: p.investGoal, cycleDay: p.cycleDay,
                       salaryMonthEnd: p.salaryTiming == "month_end", paydayLearn: p.paydayLearn != false)
+            stability = p.incomeStability; gap = p.incomeGap
         }
         public var fixedTotal: Double { fixed.reduce(0) { $0 + $1.amount } }
         /// The preview line: what is left to spend each cycle.
         public var cycleBudget: Double { income - fixedTotal - invest }
+        /// No income typed: there is no plan to show, never a red €0 (Design 12-26).
+        public var hasPlan: Bool { income > 0 }
     }
 
     /// `saveBudgetFields`: rows without a label are dropped, the cycle day is 1…28.
@@ -67,6 +73,8 @@ public enum SettingsEdit {
             "invest_goal": .number(d.invest), "cycle_day": .number(Double(min(31, max(1, d.cycleDay)))),
             "salary_timing": d.salaryMonthEnd ? .string("month_end") : .null,
             "payday_learn": .bool(d.paydayLearn),
+            "income_stability": d.stability.map { .string($0) } ?? .null,
+            "income_gap": d.gap.map { .string($0) } ?? .null,
         ]
     }
 }

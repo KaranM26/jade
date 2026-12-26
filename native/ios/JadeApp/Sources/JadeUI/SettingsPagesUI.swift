@@ -86,6 +86,19 @@ struct BudgetSettingsScreen: View {
                     Section("Monthly income (\(currency.trimmingCharacters(in: .whitespaces)))") {
                         TextField("e.g. 1850", text: $incomeText).decimalPad()
                             .onChange(of: incomeText) { _, v in d?.income = OnboardingFlow.number(v); saved = false }
+                        // Flow 16 S7: asked in setup, changed here; for planning only
+                        Picker("How steady is it?", selection: Binding(get: { draft.stability }, set: { d?.stability = $0; saved = false })) {
+                            Text("Not answered").tag(String?.none)
+                            Text("Steady").tag(String?.some("steady"))
+                            Text("Varies").tag(String?.some("varies"))
+                            Text("Very irregular").tag(String?.some("irregular"))
+                        }
+                        Picker("Monthly gap covered by", selection: Binding(get: { draft.gap }, set: { d?.gap = $0; saved = false })) {
+                            Text("Not answered").tag(String?.none)
+                            Text("No").tag(String?.some("no"))
+                            Text("Family").tag(String?.some("family"))
+                            Text("Gap: savings", comment: "the savings option of the monthly-gap question").tag(String?.some("savings"))
+                        }
                     }
                     Section {
                         if draft.fixed.isEmpty {
@@ -110,12 +123,16 @@ struct BudgetSettingsScreen: View {
                     } header: { Text("Savings goal (\(currency.trimmingCharacters(in: .whitespaces))/month)") } footer: {
                         // the plan, live: what a usual month leaves free after bills and saving
                         VStack(alignment: .leading, spacing: 4) {
+                            if !draft.hasPlan {
+                                Text("No plan yet. Type what usually comes in above to see one.").foregroundStyle(Jade.ink2)
+                            } else {
                             Text("Plan: \(money(draft.income)) in − \(money(draft.fixedTotal)) usual bills − \(money(draft.invest)) savings = **about \(money(draft.cycleBudget)) free a month**")
                                 .foregroundStyle(draft.cycleBudget > 0 ? Jade.ink2 : Jade.negative)
                             // D-founder-32: allowed, but said
                             if draft.income > 0, draft.invest > draft.income {
                                 Text("That's more than comes in each month. You can keep it; the left-over alert then only warns below €0.")
                                     .foregroundStyle(Jade.warn)
+                            }
                             }
                         }
                     }

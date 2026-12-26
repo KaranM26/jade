@@ -88,6 +88,9 @@ public struct JadeRootView: View {
     @State private var summary: SummaryState = .idle
     /// A2: the one-time "Lock this with Face ID?".
     @State private var offeringLock = false
+    /// Design 12-26 (setup check, must fix 1): a door picked in setup opens first; the Face ID offer waits until it is closed.
+    @State private var lockAfterDoor = false
+    @State private var cardDoor = false
     /// E10: the one-time "help other users?" question, holding the fix that prompted it
     @State private var askingToShare: [(String, String)]?
 
@@ -234,10 +237,11 @@ public struct JadeRootView: View {
                     if (try? DeviceStore.load())??.transactions.isEmpty ?? true { SetupStore.deferIfFirst() }
                     setup = SetupStore.load()
                     reloadFromStore()
+                    lockAfterDoor = rail != nil
                     switch rail {
                     case .bank?: bank.begin(); connecting = true
                     case .manual?: adding = true
-                    case .statement?, .card?: importingStatement = true   // the importer tells a card statement by itself
+                    case .statement?, .card?: cardDoor = rail == .card; importingStatement = true   // the importer tells a card statement by itself
                     case nil: if AppLock.shared.offerDue { offeringLock = true }
                     }
                 }
@@ -277,11 +281,11 @@ public struct JadeRootView: View {
             }
         }
         .aiConsent(consent, enabled: !(findEditing || checkingImport || reviewing || picking != nil))
-        .sheet(isPresented: $importingStatement) {
+        .sheet(isPresented: $importingStatement, onDismiss: { cardDoor = false }) {   // a swipe-down too
             NavigationStack {
-                StatementImportSheet(bank: bank, preload: importFile,
-                                     onDone: { _ in importingStatement = false; importFile = nil; reloadFromStore(); Task { await convertForeign(); await autoCategorize(); offerImportReview() } },   // a file with a Currency column may hold foreign rows
-                                     onCancel: { importingStatement = false; importFile = nil })
+                StatementImportSheet(bank: bank, preload: importFile, title: cardDoor ? String(localized: "Add a card statement") : nil,
+                                     onDone: { _ in importingStatement = false; importFile = nil; cardDoor = false; reloadFromStore(); Task { await convertForeign(); await autoCategorize(); offerImportReview() } },   // a file with a Currency column may hold foreign rows
+                                     onCancel: { importingStatement = false; importFile = nil; cardDoor = false })
             }
         }
         .sheet(item: $purchasing) { t in
@@ -733,7 +737,7 @@ public struct JadeRootView: View {
             dedupeCategoryColors()
             repairGuessedTransfers(); repairHiddenMoney()
             publishWidget()
-            if recap == nil, AppLock.shared.offerDue { offeringLock = true }
+            if recap == nil, !lockAfterDoor, AppLock.shared.offerDue { offeringLock = true }
             await convertForeign()   // A7: the web converts foreign rows on every open
             await bank.refresh()
             Task { await recapCheckin() }
@@ -741,6 +745,16 @@ public struct JadeRootView: View {
             // Overview's bank total: balances older than six hours refresh quietly, as Savings does
             if let db = (try? DeviceStore.load()) ?? nil, Savings.balancesStale(Savings.accounts(db), now: Date()),
                await bank.refreshBalances() { reloadFromStore() }
+        }
+        .onChange(of: [connecting, importingStatement, adding]) { _, open in
+            // the setup's door is done or closed: now the Face ID offer (a bank sheet may hand over to the importer, so wait a beat)
+            guard lockAfterDoor, !open.contains(true), !importInstead else { return }
+            Task {
+                try? await Task.sleep(for: .milliseconds(700))
+                guard lockAfterDoor, !connecting, !importingStatement, !adding, !importInstead else { return }
+                lockAfterDoor = false
+                if AppLock.shared.offerDue { offeringLock = true }
+            }
         }
         .onChange(of: scenePhase, initial: true) { _, p in
             if p == .active { Appearance.apply() }   // H2: the app's own light/dark choice

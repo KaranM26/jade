@@ -29,7 +29,7 @@ struct OnboardingFlow: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
     @FocusState private var focus: Field?
-    enum Field { case name, income, save }
+    enum Field: Hashable { case name, income, save, bill(Int) }
 
     enum Step: Int, CaseIterable { case welcome, about, goal, moneyIn, moneyOut, plan, nudges, doors }
 
@@ -52,6 +52,10 @@ struct OnboardingFlow: View {
         }
         .background { ZStack { Jade.bg; tint.opacity(0.13) }.ignoresSafeArea() }
         .animation(reduceMotion ? .easeInOut(duration: 0.2) : .snappy(duration: 0.42), value: step)
+        #if os(iOS)
+        // the number pad has no return key and covers the answers below it (Design 12-26)
+        .toolbar { ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("Done") { focus = nil }.font(.jade(size: 16, weight: .semibold)) } }
+        #endif
         .sheet(isPresented: $editingTabs) { tabsSheet }
         .sheet(isPresented: $readingPrivacy) {
             NavigationStack {
@@ -218,17 +222,16 @@ struct OnboardingFlow: View {
             field(String(localized: "Your name"), focus: .name) {
                 TextField("First name", text: $d.name).accessibilityLabel("Your name").textContentType(.givenName).focused($focus, equals: .name)
             }
-            field(String(localized: "Country")) {
+            // the whole box opens the menu, not only its words (Design 12-26)
+            menuField(String(localized: "Country"), value: Onboarding.countries.first { $0.code == d.country }?.name ?? d.country) {
                 Picker("Country", selection: $d.country) {
                     ForEach(Onboarding.countries, id: \.code) { Text($0.name).tag($0.code) }
                 }
-                .pickerStyle(.menu).tint(Jade.ink)
             }
-            field(String(localized: "My month starts")) {
+            menuField(String(localized: "My month starts"), value: Self.payDayLabel(d.cycleDay)) {
                 Picker("My month starts", selection: $d.cycleDay) {
                     ForEach(1...31, id: \.self) { Text(Self.payDayLabel($0)).tag($0) }
                 }
-                .pickerStyle(.menu).tint(Jade.ink)
             }
             note(String(localized: "Usually payday. Your first month starts on your last payday."))
             Label("Your answers are stored on this phone, encrypted.", systemImage: "lock.fill")
@@ -273,12 +276,13 @@ struct OnboardingFlow: View {
             title(String(localized: "Your plan: money out"))
             question(String(localized: "Usual bills"))
             ForEach(d.fixed.indices, id: \.self) { i in billRow(i) }
-            Button { d.fixed.append(FixedExpense(label: "", amount: 0)); fixedText.append("") } label: {
+            Button { d.fixed.append(FixedExpense(label: "", amount: 0)); fixedText.append(""); focus = .bill(d.fixed.count - 1) } label: {
                 Label("Add a bill", systemImage: "plus").font(.jade(size: 15, weight: .semibold))
                     .frame(maxWidth: .infinity).padding(.vertical, 14)
                     .overlay(Capsule().strokeBorder(Jade.accent.opacity(0.45), lineWidth: 1.2))
             }
             .foregroundStyle(Jade.accent)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             field(String(localized: "I’d like to save (optional)"), focus: .save) {
                 HStack(spacing: 6) {
                     Text(verbatim: cur.trimmingCharacters(in: .whitespaces)).foregroundStyle(Jade.ink3)
@@ -297,7 +301,7 @@ struct OnboardingFlow: View {
             note(String(localized: "For planning only. Your payments decide the real numbers."))
 
         case .plan:
-            title(String(localized: "Here’s your plan"))
+            title(d.hasPlan ? String(localized: "Here’s your plan") : String(localized: "Your plan"))
             if d.hasPlan {
                 VStack(spacing: 0) {
                     sumRow(String(localized: "In, about"), Money.text(d.income, cur), color: Jade.ink)
@@ -335,6 +339,7 @@ struct OnboardingFlow: View {
                 HStack(alignment: .top, spacing: 12) {
                     Image(systemName: "checkmark").font(.jade(size: 12, weight: .bold)).foregroundStyle(Jade.onAccent)
                         .frame(width: 24, height: 24).background(Jade.positive, in: Circle())
+                        .accessibilityHidden(true)   // a tick, not a choice: VoiceOver read it as "selected"
                     Text(line).font(.jade(size: 16)).foregroundStyle(Jade.ink).padding(.top, 2).fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -401,13 +406,16 @@ struct OnboardingFlow: View {
     }
 
     private func billRow(_ i: Int) -> some View {
-        let name = TextField("e.g. Rent", text: $d.fixed[i].label).accessibilityLabel("Name")
+        let name = TextField("e.g. Rent", text: $d.fixed[i].label).accessibilityLabel("Name").focused($focus, equals: .bill(i))
             .padding(14).background(Jade.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        let amount = TextField("0", text: Binding(get: { fixedText[i] }, set: { fixedText[i] = $0; d.fixed[i].amount = Self.number($0) }))
-            #if os(iOS)
-            .keyboardType(.decimalPad)
-            #endif
-            .accessibilityLabel("Amount").multilineTextAlignment(.trailing)
+        let amount = HStack(spacing: 4) {
+            Text(verbatim: cur.trimmingCharacters(in: .whitespaces)).foregroundStyle(Jade.ink3)
+            TextField("0", text: Binding(get: { fixedText[i] }, set: { fixedText[i] = $0; d.fixed[i].amount = Self.number($0) }))
+                #if os(iOS)
+                .keyboardType(.decimalPad)
+                #endif
+                .accessibilityLabel("Amount").multilineTextAlignment(.trailing)
+        }
             .padding(14).background(Jade.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         let remove = Button { d.fixed.remove(at: i); fixedText.remove(at: i) } label: { Image(systemName: "xmark").foregroundStyle(Jade.ink3).target44(h: 12, v: 0) }
             .accessibilityLabel("Remove")
@@ -416,10 +424,11 @@ struct OnboardingFlow: View {
             if big {
                 VStack(alignment: .leading, spacing: 6) { name; HStack { amount; remove } }
             } else {
-                HStack(spacing: 8) { name; amount.frame(width: 104); remove }
+                HStack(spacing: 8) { name; amount.frame(width: 116); remove }
             }
         }
         .font(.jade(size: 16))
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)   // "Kreditkart/enabrech/nung": words must not break
     }
 
     private func sumRow(_ label: String, _ value: String, color: Color, bold: Bool = false) -> some View {
@@ -439,7 +448,7 @@ struct OnboardingFlow: View {
             let on = selection.wrappedValue == k
             Button { selection.wrappedValue = on ? nil : k } label: {
                 HStack(spacing: 8) {
-                    Text(label).font(.jade(size: 15, weight: .semibold)).foregroundStyle(ink(on)).multilineTextAlignment(.leading)
+                    Text(label).font(.jade(size: 15, weight: .semibold)).foregroundStyle(ink(on)).multilineTextAlignment(big ? .leading : .center)
                         .fixedSize(horizontal: false, vertical: true)
                     if big { Spacer(minLength: 0); Image(systemName: on ? "checkmark.circle.fill" : "circle").foregroundStyle(on ? Jade.onAccent : Jade.ink3.opacity(0.5)) }
                 }
@@ -458,6 +467,8 @@ struct OnboardingFlow: View {
 
     private func title(_ s: String) -> some View {
         Text(s).font(.jade(size: 31, weight: .bold)).tracking(-0.4).foregroundStyle(Jade.ink).fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)   // at the largest sizes a title filled the screen (Design 12-26)
+            .accessibilityAddTraits(.isHeader)
     }
     private func lede(_ s: String) -> some View {
         Text(s).font(.jade(size: 16)).foregroundStyle(Jade.ink2).fixedSize(horizontal: false, vertical: true)
@@ -480,6 +491,22 @@ struct OnboardingFlow: View {
                 .onTapGesture { if let f { focus = f } }
         }
     }
+    private func menuField<P: View>(_ label: String, value: String, @ViewBuilder _ picker: () -> P) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(label).font(.jade(size: 12, weight: .semibold)).foregroundStyle(Jade.ink2).fixedSize(horizontal: false, vertical: true)
+            Menu { picker() } label: {
+                HStack {
+                    Text(value).font(.jade(size: 17)).foregroundStyle(Jade.ink).multilineTextAlignment(.leading)
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.up.chevron.down").font(.jade(size: 13)).foregroundStyle(Jade.ink3)
+                }
+                .padding(14).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .background(Jade.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .contentShape(Rectangle())
+            }
+            .accessibilityLabel(label).accessibilityValue(value)
+        }
+    }
     /// A choice card: plain until picked, then filled moss with cream type.
     private func choice<C: View>(selected: Bool, action: @escaping () -> Void, @ViewBuilder _ label: (Bool) -> C) -> some View {
         Button(action: action) {
@@ -497,17 +524,26 @@ struct OnboardingFlow: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
     private func door(icon: String, name: String, tag: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(alignment: .center, spacing: 12) {
-                Image(systemName: icon).font(.jade(size: 17)).foregroundStyle(Self.stationBlue)
-                    .frame(width: 38, height: 38).background(Self.stationBlue.opacity(0.12), in: Circle())
-                    .accessibilityHidden(true)
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 6) { doorName(name); doorTag(tag) }
-                    VStack(alignment: .leading, spacing: 4) { doorName(name); doorTag(tag) }
+        let mark = Image(systemName: icon).font(.jade(size: 17)).foregroundStyle(Self.stationBlue)
+            .frame(width: 38, height: 38).background(Self.stationBlue.opacity(0.12), in: Circle())
+            .accessibilityHidden(true)
+        return Button(action: action) {
+            Group {
+                if big {
+                    // largest text: the icon above the words and no chevron, so the name has the whole width
+                    VStack(alignment: .leading, spacing: 8) { mark; doorName(name); doorTag(tag) }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    HStack(alignment: .center, spacing: 12) {
+                        mark
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 6) { doorName(name); doorTag(tag) }
+                            VStack(alignment: .leading, spacing: 4) { doorName(name); doorTag(tag) }
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").foregroundStyle(Jade.ink3).accessibilityHidden(true)
+                    }
                 }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right").foregroundStyle(Jade.ink3).accessibilityHidden(true)
             }
             .padding(16)
             .background(Jade.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))

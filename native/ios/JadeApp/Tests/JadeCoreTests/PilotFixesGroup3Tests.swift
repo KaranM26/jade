@@ -17,9 +17,19 @@ struct PilotFixesGroup3Tests {
     }
 
     @Test func payOnThe25th27th27thWithoutIncomeTypedIn() {
-        // nothing is learned without an income, so only the 25th puts each pay at the start of its month
+        // since Design 12-26 the salary is learned with no income typed too, so the answer matches the typed case
         let pays = [Self.pay("2026-09-27"), Self.pay("2026-10-25"), Self.pay("2026-11-27")]
-        #expect(PaydayStart.suggestion(profile: Self.profile(income: 0), incomes: pays) == 25)
+        #expect(PaydayStart.suggestion(profile: Self.profile(income: 0), incomes: pays) == 27)
+    }
+
+    @Test func skippingIncomeNoLongerMakesANormalMonthALoss() throws {
+        // Design's setup check: pay day 28, pay landed Fri 27 Nov, learning on, no income typed
+        let store: [String: Any] = ["profiles": [["income": 0, "invest_goal": 0, "cycle_day": 28, "currency": "EUR"]],
+            "incomes": [["id": "p", "date": "2026-11-27", "amount": 3180]],
+            "transactions": [["id": "r", "date": "2026-11-29", "amount": 1800, "category": "housing", "merchant": "Hausverwaltung"]]]
+        let db = try JadeDB(plaintext: JSONSerialization.data(withJSONObject: store))
+        let m = try #require(OverviewModel(db: db, today: CalendarDay(iso: "2026-12-10")!))
+        #expect(m.days.start.iso == "2026-11-27" && m.ledger.moneyIn == 3180 && m.ledger.leftOver == 1380)
     }
 
     @Test func theSuggestedDayReallyPutsEachPayAtTheStart() throws {

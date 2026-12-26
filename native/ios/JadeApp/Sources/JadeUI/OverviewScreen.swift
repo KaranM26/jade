@@ -99,7 +99,8 @@ public struct OverviewScreen: View {
                     WelcomeBackCard(lapse: lapse, onUpdate: onWelcomeBack?.update, onAnyway: { showingOldNumbers = true },
                                     onFresh: lapse.veryOld ? onWelcomeBack?.fresh : nil)
                 } else {
-                    if let setup { SetupCard(onOpen: setup.open, onDismiss: setup.dismiss) }
+                    // Design 12-26: while the empty card shows its doors, this would say the same thing twice
+                    if let setup, !model.noPayments { SetupCard(onOpen: setup.open, onDismiss: setup.dismiss) }
 
                     // The slot above the hero holds EXACTLY ONE occupant, in the
                     // order Flow 07 §8 sets: consent before staleness. A consent

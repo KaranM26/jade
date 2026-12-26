@@ -24,8 +24,13 @@ public enum Payday {
     /// The same from loose fields, for a settings screen previewing an unsaved draft.
     public static func rule(day: Int, learn: Bool, income: Double, incomes: [IncomeEntry]) -> CycleRule {
         var r = CycleRule(day: day)
-        guard learn, income > 0 else { return r }
-        let floor = income * minShare
+        guard learn else { return r }
+        // Design 12-26 (setup check, must fix 3): setup lets income be skipped; with none typed, the salary is
+        // judged against the largest payment in, as `PaydayStart` does, so an early salary still starts the month
+        let top = incomes.filter { $0.excluded != true && ($0.kind == nil || $0.kind == "income") }.map(\.amount).max() ?? 0
+        let base = income > 0 ? income : top
+        guard base > 0 else { return r }
+        let floor = base * minShare
         var best: [String: (amount: Double, day: CalendarDay)] = [:]
         for e in incomes where e.excluded != true && (e.kind == nil || e.kind == "income") && e.amount >= floor {
             guard let d = CalendarDay(iso: e.date) else { continue }

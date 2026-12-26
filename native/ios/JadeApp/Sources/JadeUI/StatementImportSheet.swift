@@ -11,6 +11,8 @@ struct StatementImportSheet: View {
     /// DEBUG: a file to open at once (`-JadeImportFile <path>`), so the flow can be driven on
     /// a simulator without the Files picker.
     var preload: URL? = nil
+    /// The door's own name when opened from "Add a card statement" (Design 12-26)
+    var title: String? = nil
     let onDone: (Int) -> Void
     let onCancel: () -> Void
 
@@ -48,7 +50,7 @@ struct StatementImportSheet: View {
         }
         .background(Jade.bg)
         .aiConsent(consent)
-        .navigationTitle("Import a statement")
+        .navigationTitle(title ?? String(localized: "Import a statement"))
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
@@ -77,6 +79,7 @@ struct StatementImportSheet: View {
                     Button { picking = true } label: {
                         Label("Choose a file", systemImage: "doc.badge.plus").font(.jade(size: 16, weight: .semibold))
                     }
+                    .tint(Jade.accent)
                 } footer: {
                     Text("A CSV or Excel file from your bank is read on this phone and never leaves it, and it is free, always. A PDF statement or a photo is read on this phone too; names, IBANs, card and account numbers are removed here before the rest is sent to \(Brand.name)’s statement reader.")
                 }

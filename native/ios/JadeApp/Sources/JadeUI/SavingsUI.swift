@@ -102,7 +102,7 @@ struct SavingsScreen: View {
                         .buttonStyle(.plain)
                     }
                     if holdings > 0 {
-                        row(icon: "chart.line.uptrend.xyaxis", label: String(localized: "Portfolio"), sub: "\(holdings) \(holdings == 1 ? "holding" : "holdings")",
+                        row(icon: "chart.line.uptrend.xyaxis", label: String(localized: "Portfolio"), sub: holdings == 1 ? String(localized: "1 holding") : String(localized: "\(holdings) holdings"),
                             amount: currency + Money.num(totals.portfolio, 2))
                     }
                     ForEach(extras) { e in
@@ -510,7 +510,7 @@ struct ExtraEditor: View {
         }
         .jadeList()
         .tint(Jade.accent)
-        .navigationTitle(bankNote ? String(localized: "Add balance") : isNew ? String(localized: "Add other savings") : String(localized: "Other savings"))
+        .navigationTitle(bankNote ? String(localized: "Balance", comment: "sheet title for typing a bank balance") : isNew ? String(localized: "Add other savings") : String(localized: "Other savings"))
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif

@@ -930,7 +930,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sieh nach, was diese Woche sicher verfügbar ist."
+            "value": "Sieh nach, was diese Woche frei verfügbar ist."
           }
         }
       }
@@ -1847,7 +1847,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Ausblick auf den Rest deines Zyklus: sicher verfügbar pro Woche, plus erwartete Einnahmen und geplante Ausgaben. Bitte %@, deinen Monat zu planen."
+            "value": "Ein Ausblick auf den Rest deines Zyklus: frei verfügbar pro Woche, plus erwartete Einnahmen und geplante Ausgaben. Bitte %@, deinen Monat zu planen."
           }
         }
       }
@@ -13636,7 +13636,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dein sicher verfügbares Budget für die kommende Woche."
+            "value": "Dein frei verfügbares Budget für die kommende Woche."
           }
         }
       }
@@ -18816,7 +18816,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mein Monat beginnt"
+            "value": "Mein Monat beginnt am"
           }
         }
       }
@@ -18916,7 +18916,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wie regelmäßig ist es?"
+            "value": "Wie regelmäßig kommt es?"
           }
         }
       }
@@ -19052,7 +19052,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rein, etwa"
+            "value": "Kommt rein, etwa"
           }
         }
       }
@@ -19243,6 +19243,97 @@
           "stringUnit": {
             "state": "translated",
             "value": "Erwartet: etwa %@ (dein Plan)"
+          }
+        }
+      }
+    },
+    "Your plan": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Plan"
+          }
+        }
+      }
+    },
+    "Not answered": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht beantwortet"
+          }
+        }
+      }
+    },
+    "Monthly gap covered by": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monatliche Lücke gedeckt durch"
+          }
+        }
+      }
+    },
+    "No plan yet. Type what usually comes in above to see one.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch kein Plan. Trag oben ein, was meist reinkommt, dann siehst du ihn."
+          }
+        }
+      }
+    },
+    "tracking 1 holding": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Position wird verfolgt"
+          }
+        }
+      }
+    },
+    "tracking %lld holdings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Positionen werden verfolgt"
+          }
+        }
+      }
+    },
+    "1 holding": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Position"
+          }
+        }
+      }
+    },
+    "%lld holdings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Positionen"
+          }
+        }
+      }
+    },
+    "Balance": {
+      "comment": "sheet title for typing a bank balance",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontostand"
           }
         }
       }

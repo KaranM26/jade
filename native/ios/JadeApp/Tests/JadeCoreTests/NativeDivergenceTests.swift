@@ -858,7 +858,13 @@ struct CashTests {
         #expect(Self.rule([Self.inc("2026-01-30", 300)]).arrivals.isEmpty)
         #expect(Self.rule([Self.inc("2026-01-27")]).arrivals.count == 1)   // 5 days early is the edge, and counts
         #expect(Self.rule([Self.inc("2026-01-30", kind: "transfer"), Self.inc("2026-01-29", excluded: true)]).arrivals.isEmpty)
-        #expect(Self.rule([Self.inc("2026-01-30")], income: 0).arrivals.isEmpty)
+        // Design 12-26: with no income typed the largest payment in is the yardstick, so a salary is still learned
+        #expect(Self.rule([Self.inc("2026-01-30")], income: 0).arrivals.count == 1)
+        #expect(Self.rule([Self.inc("2026-01-30"), Self.inc("2026-01-29", 300)], income: 0).arrivals.count == 1)
+        // the yardstick is the largest REAL payment in: an excluded row or a transfer never sets it, and a smaller pay never does
+        #expect(Self.rule([Self.inc("2026-01-30", 1200), Self.inc("2026-01-15", 9000, excluded: true)], income: 0).arrivals.count == 1)
+        #expect(Self.rule([Self.inc("2026-01-30", 1200), Self.inc("2026-01-15", 9000, kind: "transfer")], income: 0).arrivals.count == 1)
+        #expect(Self.rule([Self.inc("2026-01-30", 300), Self.inc("2026-01-15", 2600)], income: 0).arrivals.isEmpty)
         let late = Self.rule([Self.inc("2026-02-03")])
         #expect(Self.span(0, late, "2026-02-04") == ["2026-02-01", "2026-02-28"])
     }

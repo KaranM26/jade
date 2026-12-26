@@ -87,4 +87,16 @@ struct ShorterSetupTests {
         let back = try DeviceStore.decode(portableFile: Backup.portable(db, passphrase: "correct horse"), passphrase: "correct horse").db
         #expect(back.profile?.incomeStability == "varies" && back.profile?.incomeGap == "family" && back.profile?.investGoal == 200)
     }
+
+    @Test func settingsChangesHowSteadyAndGap() throws {
+        // Design 12-26: Settings -> Budget gets both; "Not answered" clears the stored answer
+        let db = try Onboarding.finish(Self.draft(), into: Self.empty())
+        var b = SettingsEdit.BudgetDraft(try #require(db.profile))
+        #expect(b.stability == "varies" && b.gap == "family" && b.hasPlan)
+        b.stability = "irregular"; b.gap = nil
+        let out = try db.settingProfileFields(SettingsEdit.budgetFields(b))
+        #expect(out.profile?.incomeStability == "irregular" && out.profile?.incomeGap == nil)
+        b.income = 0
+        #expect(!b.hasPlan)   // "No plan yet", never a red EUR 0
+    }
 }

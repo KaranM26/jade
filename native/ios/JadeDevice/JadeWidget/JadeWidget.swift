@@ -187,9 +187,12 @@ struct EntryView: View {
                 hero(s, left: left, perDay: perDay, over: over, daily: daily)
                 VStack(alignment: .leading, spacing: 8) {
                     Spacer(minLength: 0)
-                    bar(s)
-                    Text("Spent \(money(s.spent)) of \(money(s.budget))").font(.jade(12.5)).foregroundStyle(WJade.heroInk2)
-                        .lineLimit(2).privacySensitive()
+                    // nothing in yet: no "of €0" and no empty bar (Design 12-26)
+                    if s.budget > 0 {
+                        bar(s)
+                        Text("Spent \(money(s.spent)) of \(money(s.budget))").font(.jade(12.5)).foregroundStyle(WJade.heroInk2)
+                            .lineLimit(2).privacySensitive()
+                    }
                     footer(s, daysText)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
