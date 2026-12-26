@@ -15,6 +15,8 @@ struct DeleteAccountScreen: View {
     @State private var failed = false
     @State private var result: AccountDeletion.Result?
     @State private var online = Reach.shared.online
+    /// D-security-16: this account signed in with Apple, so deletion asked for a fresh Apple sheet.
+    @State private var apple = false
 
     private var bankNames: [String] {
         Array(Set(bank.connections.compactMap { $0.bankName?.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })).sorted()
@@ -31,6 +33,9 @@ struct DeleteAccountScreen: View {
         .navigationBarBackButtonHidden(working || result != nil)
         .interactiveDismissDisabled(working || result != nil)
         .task {
+            // D-security-16: known before anything starts, so the Apple notice is read above the button
+            let session = await bank.client.currentSession()
+            apple = session.map { AccountDeletion.signedInWithApple(accessToken: $0.accessToken) } ?? false
             while !Task.isCancelled { online = Reach.shared.online; try? await Task.sleep(for: .seconds(1)) }
         }
     }
@@ -50,7 +55,7 @@ struct DeleteAccountScreen: View {
                 line("Your contributions to the shared merchant list")
             } header: { Text("What we delete").accessibilityAddTraits(.isHeader) }
             Section {
-                line("Merchant names already in the shared list, as anonymous counts")
+                line("Merchant names already in the shared list, with a count and no link to you")
                 ForEach(bankNames, id: \.self) { b in
                     line("\(b) may still list \(Brand.name)’s access until it runs out. To end it now, remove it in your bank’s app or online banking.")
                 }
@@ -66,6 +71,10 @@ struct DeleteAccountScreen: View {
                 if failed {
                     Text("We couldn’t confirm that your account was deleted. Nothing on this phone was changed. Try again.")
                         .font(.jade(size: 13)).foregroundStyle(Jade.negative)
+                }
+                if apple {
+                    Text("After you confirm, Apple asks you to sign in once more. This ends \(Brand.name)’s link to your Apple Account. If you cancel Apple’s step, your \(Brand.name) account is still deleted.")
+                        .font(.jade(size: 13)).foregroundStyle(Jade.ink2).fixedSize(horizontal: false, vertical: true)
                 }
                 Button(role: .destructive) { Task { await askToConfirm() } } label: {
                     Text(failed ? String(localized: "Try again") : String(localized: "Delete account"))
@@ -138,10 +147,17 @@ struct DeleteAccountScreen: View {
     /// Order (Flow 13 §3 S3): flag → call → flag "done" → S4. The session is dropped and the
     /// phone erased on S4's Done (or on the next launch, if the app dies first).
     private func run() async {
-        working = true; failed = false
+        failed = false
+        // D-security-16: an Apple sign-in gets one fresh Apple sheet, for a single-use code the server uses to revoke
+        // Apple's token. Cancelled or failed: nil, and the account is deleted all the same.
+        var code: String?
+        #if canImport(AuthenticationServices) && os(iOS)
+        if apple { code = await AppleReauth.authorizationCode() }
+        #endif
+        working = true
         AccountDeletion.stage = .pending(choice)
         do {
-            let r = try await bank.client.deleteAccount()
+            let r = try await bank.client.deleteAccount(appleCode: code)
             AccountDeletion.stage = .done(choice)
             result = r
             #if os(iOS)
@@ -170,6 +186,11 @@ struct DeleteAccountScreen: View {
                     Text("\(b) may still list \(Brand.name)’s access until it runs out. To end it now, remove it in your bank’s app or online banking.")
                         .font(.jade(size: 14)).foregroundStyle(Jade.ink2)
                 }
+            }
+            if apple && r.appleRevoked != true {
+                // Design (Flow 13 §4): also when nil (sheet cancelled or the old function): no revoke happened then either
+                Text("Your Apple Account may still list \(Brand.name). To remove it, open the iPhone’s Settings, tap your name, then Sign in with Apple.")
+                    .font(.jade(size: 14)).foregroundStyle(Jade.ink2)
             }
             Spacer()
             Button { Task { await AccountDeletion.finish(bank: bank, erase: onErase) } } label: {

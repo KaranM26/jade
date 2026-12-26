@@ -15658,16 +15658,6 @@
         }
       }
     },
-    "Merchant names already in the shared list, as anonymous counts": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Händlernamen, die schon als anonyme Zählung in der gemeinsamen Liste sind"
-          }
-        }
-      }
-    },
     "%@ may still list %@’s access until it runs out. To end it now, remove it in your bank’s app or online banking.": {
       "localizations": {
         "de": {
@@ -18390,6 +18380,36 @@
           "stringUnit": {
             "state": "translated",
             "value": ", Rückgängig möglich"
+          }
+        }
+      }
+    },
+    "After you confirm, Apple asks you to sign in once more. This ends %@’s link to your Apple Account. If you cancel Apple’s step, your %@ account is still deleted.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nachdem du bestätigt hast, fragt Apple noch einmal nach deiner Anmeldung. Das beendet die Verbindung von %1$@ zu deinem Apple Account. Brichst du bei Apple ab, wird dein %2$@-Konto trotzdem gelöscht."
+          }
+        }
+      }
+    },
+    "Your Apple Account may still list %@. To remove it, open the iPhone’s Settings, tap your name, then Sign in with Apple.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Apple Account führt %@ eventuell noch auf. Um den Eintrag zu entfernen, öffne die iPhone-Einstellungen, tippe auf deinen Namen und dann auf „Mit Apple anmelden“."
+          }
+        }
+      }
+    },
+    "Merchant names already in the shared list, with a count and no link to you": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Händlernamen, die schon in der gemeinsamen Liste sind, mit einer Anzahl und ohne Bezug zu dir"
           }
         }
       }
