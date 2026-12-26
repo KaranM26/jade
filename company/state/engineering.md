@@ -106,3 +106,8 @@ G1 additions: hide History "€X less than usual" + green deltas when statement 
 20 extras: "%lld new" → „%lld neu“ (localise StatementImportSheet summary); "Income" meaning any money in → new key → „Einnahme“ at SetupAndEntry ~148 switch and PlanUI ~115 fallback; AskModel.gateNote months → DayText.short. Company figures DE: „Stand der Unternehmenszahlen: %@ – neue kommen, sobald unser Datenanbieter es zulässt.“ Still-to-come: „Kommt noch“ both.
 After G3: one iOS build, tell Design the Mac is free for its full check.
 - G4 chartsIncludeFixed (Founder 12-26): iOS only; leave supabase/functions/ask-finly alone (moved to ask-jade on claude/co-security-d64bd1). App answers politely to set_charts_include_fixed until the prompt change is live. OWED BY SECURITY: remove action 8 + guard entry + evals act-fixed/act-fixed-de + grade.mjs in ask-jade; deploy on Karan's word.
+
+## 12-26 later
+- G3 committed + pushed 366482e8 (verifier 2 rounds; suite 730; iOS build OK). Design told Mac is free; I run NO iOS build until Design says its run is done. Founder reported.
+- G4+G5 built, uncommitted (suite 739): per-day keeps bills still to come back (Ledger.dueTotal/afterBills; widget blob stillToCome; Siri; insight); "budget" wording out of widget/Siri; usual skips empty cycles (needs 2); dead: extra-pay card+sheet, chartsIncludeFixed (AI action kept, polite), VerdictHero, emphasis; CSV guard ' prefix reversible (LedgerExport.guarded/unguarded). Verifier g45 running. Widget file needs an Xcode build after Design's run.
+- Next: commit G4/5 after verifier; iOS build when Design frees the Mac; final pilot-fixes report to Founder; then Flow 16 shorter setup.
