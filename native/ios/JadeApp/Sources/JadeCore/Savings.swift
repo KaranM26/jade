@@ -62,8 +62,12 @@ public enum Savings {
         public var label: String
         public var amount: Double
         public var currency: String?
-        public init(id: String = UUID().uuidString.lowercased(), label: String, amount: Double, currency: String? = nil) {
-            self.id = id; self.label = label; self.amount = amount; self.currency = currency
+        /// "bank": a bank balance typed by hand ("Add balance", walk finding 6). Marked when saved, so a rename
+        /// or another app language never makes it read as missing and get counted twice (Design 12-26).
+        public var kind: String? = nil
+        public var isBank: Bool { kind == "bank" }
+        public init(id: String = UUID().uuidString.lowercased(), label: String, amount: Double, currency: String? = nil, kind: String? = nil) {
+            self.id = id; self.label = label; self.amount = amount; self.currency = currency; self.kind = kind
         }
         public func amount(in base: String?, live: [String: Double]?) -> Double? {
             let b = FX.base(base)
@@ -100,7 +104,7 @@ public enum Savings {
         if let list = p["savings_extras"] as? [[String: Any]] {
             return list.compactMap { r in
                 guard let id = r["id"] as? String else { return nil }
-                return Extra(id: id, label: r["label"] as? String ?? "", amount: num(r["amount"]), currency: r["currency"] as? String)
+                return Extra(id: id, label: r["label"] as? String ?? "", amount: num(r["amount"]), currency: r["currency"] as? String, kind: r["kind"] as? String)
             }
         }
         let v = num(p["savings_extra"])
@@ -295,7 +299,11 @@ extension JadeDB {
             return e
         }
         let total = clean.compactMap { $0.amount(in: base, live: live) }.reduce(0, +)
-        let rows: [JSONValue] = clean.map { .object(["id": .string($0.id), "label": .string($0.label), "amount": .number($0.amount), "currency": .string($0.currency!)]) }
+        let rows: [JSONValue] = clean.map { e in
+            var o: [String: JSONValue] = ["id": .string(e.id), "label": .string(e.label), "amount": .number(e.amount), "currency": .string(e.currency!)]
+            if let k = e.kind { o["kind"] = .string(k) }
+            return .object(o)
+        }
         return try settingProfileFields(["savings_extras": .array(rows), "savings_extra": .number((total * 100).rounded() / 100)])
     }
 

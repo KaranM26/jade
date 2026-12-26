@@ -76,6 +76,7 @@ struct RecapView: View {
                 if big {
                     ScrollView { VStack(alignment: .leading, spacing: 0) { cardBody }.frame(maxWidth: .infinity, alignment: .leading) }
                         .scrollBounceBehavior(.basedOnSize)
+                        .id(i)   // a new card opens at its top, not where the last one was scrolled to (Design 12-26)
                 } else {
                     Spacer()
                     cardBody
@@ -128,7 +129,8 @@ struct RecapView: View {
                     .padding(.vertical, 18)
                 } else {
                     Text(card.big).font(.jade(size: 64, weight: .bold).monospacedDigit()).foregroundStyle(tint)
-                        .minimumScaleFactor(0.4).lineLimit(1).padding(.vertical, 8)
+                        // a figure stays one line; words ("Miete & Wohnen") get two rather than an ellipsis
+                        .minimumScaleFactor(0.4).lineLimit(card.big.contains(where: \.isLetter) ? 2 : 1).padding(.vertical, 8)
                 }
                 Text(card.line).font(.jade(size: 22, weight: .medium)).foregroundStyle(Jade.ink)
                     .fixedSize(horizontal: false, vertical: true)

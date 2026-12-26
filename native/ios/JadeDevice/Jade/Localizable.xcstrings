@@ -1586,7 +1586,14 @@
       }
     },
     "%lldY": {
-      "shouldTranslate": false
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld J."
+          }
+        }
+      }
     },
     "%lldd overdue": {
       "localizations": {
@@ -18760,6 +18767,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sagt, wie viele Tage im aktuellen Zyklus noch übrig sind."
+          }
+        }
+      }
+    },
+    "Monthly (%@)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monatlich (%@)"
+          }
+        }
+      }
+    },
+    "Return %/yr": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rendite % pro Jahr"
+          }
+        }
+      }
+    },
+    "Lowers your spending, not money in": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senkt deine Ausgaben, keine Einnahme"
           }
         }
       }

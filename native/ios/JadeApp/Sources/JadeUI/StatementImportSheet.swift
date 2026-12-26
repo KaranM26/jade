@@ -93,7 +93,7 @@ struct StatementImportSheet: View {
                 if spinner { ProgressView() }
                 Text(msg).font(.jade(size: 15)).foregroundStyle(spinner ? Jade.ink2 : Jade.negative).multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
-                if !spinner { Button("Choose another file") { phase = .pick; picking = true }.font(.jade(size: 15, weight: .semibold)) }
+                if !spinner { Button("Choose another file") { phase = .pick; picking = true }.font(.jade(size: 15, weight: .semibold)).tint(Jade.accent) }
             }
             .padding(24).frame(maxWidth: .infinity)
         }

@@ -80,8 +80,8 @@ struct SavingsScreen: View {
 
     private func m(_ v: Double) -> String { Money.text(v, currency) }
     private func grouped(_ v: Double) -> String {
-        let f = NumberFormatter(); f.numberStyle = .decimal; f.maximumFractionDigits = 0
-        return (v < 0 ? "−" : "") + currency + (f.string(from: NSNumber(value: abs(v.rounded()))) ?? "0")
+        // the app's number format, as every other figure (Design 12-26: "€1,500" in German)
+        (v < 0 ? "−" : "") + currency + Money.num(abs(v.rounded()), 0)
     }
     private var projection: Savings.Projection {
         Savings.project(start: totals.total, monthly: OnboardingFlow.number(monthlyText), rate: Double(rateText.replacingOccurrences(of: ",", with: ".")) ?? 0, years: years)
@@ -147,7 +147,7 @@ struct SavingsScreen: View {
                     } else { list.removeAll { $0.id == e.id } }
                     _ = write { try $0.settingSavingsExtras(list, live: live) }
                     editingExtra = nil; load()
-                }, onCancel: { editingExtra = nil }, bankNote: e.label == Self.bankLabel)
+                }, onCancel: { editingExtra = nil }, bankNote: e.isBank)
             }
             .presentationDetents([.medium, .large])
         }
@@ -158,7 +158,7 @@ struct SavingsScreen: View {
 
     /// Walk finding 6 (Design 12-26): what is known. A balance that exists counts, a real €0 included.
     static var bankLabel: String { String(localized: "Bank account") }
-    private var bankKnown: Bool { accounts.contains { $0.balance != nil } || extras.contains { $0.label == Self.bankLabel } }
+    private var bankKnown: Bool { accounts.contains { $0.balance != nil } || extras.contains(where: \.isBank) }
     /// The Bank cell shows only a balance a bank reported; a typed "Bank account" sits in Other (verifier 12-26).
     private var bankReported: Bool { accounts.contains { $0.balance != nil } }
     private var otherKnown: Bool { holdings > 0 || !extras.isEmpty }
@@ -166,7 +166,7 @@ struct SavingsScreen: View {
     private var addBalance: some View {
         Button {
             if bank.session != nil, !accounts.isEmpty { Task { await bank.refreshBalances() } }
-            else { editingExtra = Savings.Extra(label: Self.bankLabel, amount: 0, currency: baseCode) }
+            else { editingExtra = Savings.Extra(label: Self.bankLabel, amount: 0, currency: baseCode, kind: "bank") }
         } label: {
             Text(bank.session != nil && !accounts.isEmpty ? String(localized: "Refresh") : String(localized: "Add balance"))
                 .font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.accent)
@@ -213,6 +213,13 @@ struct SavingsScreen: View {
             StatStrip(cells: (bankReported ? [StatCell(label: String(localized: "Bank"), value: m(totals.bank))] : [])
                       + (holdings > 0 ? [StatCell(label: String(localized: "Portfolio"), value: m(totals.portfolio))] : [])
                       + (totals.extra != 0 ? [StatCell(label: String(localized: "Other"), value: m(totals.extra))] : [])).padding(.top, 8)
+            // portfolio alone says nothing about a safety net: no tree, percent or goal until bank or other savings are known
+            if bankKnown || !extras.isEmpty { safetyNet(tier) }
+        }
+        .padding(.vertical, 6)
+    }
+
+    @ViewBuilder private func safetyNet(_ tier: Savings.Tier) -> some View {
             SavingsTreeView(h: health.h, from: growFrom).id(growKey).padding(.top, 10)
                 .accessibilityElement().accessibilityLabel(String(localized: "Savings tree") + ", " + tier.title)
             if change == .grew {
@@ -239,16 +246,14 @@ struct SavingsScreen: View {
                 }
                 .buttonStyle(.borderless).padding(.top, 2)
             }
-        }
-        .padding(.vertical, 6)
     }
 
     var projectionCard: some View {
         let p = projection
         return VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
-                field("Monthly (\(currency.trimmingCharacters(in: .whitespaces)))", text: $monthlyText)
-                field("Return %/yr", text: $rateText)
+                field(String(localized: "Monthly (\(currency.trimmingCharacters(in: .whitespaces)))"), text: $monthlyText)
+                field(String(localized: "Return %/yr"), text: $rateText)
             }
             Picker("Years", selection: $years) { ForEach([5, 10, 20, 30], id: \.self) { Text("\($0)Y").tag($0) } }
                 .pickerStyle(.segmented)
@@ -505,7 +510,7 @@ struct ExtraEditor: View {
         }
         .jadeList()
         .tint(Jade.accent)
-        .navigationTitle(isNew ? String(localized: "Add other savings") : String(localized: "Other savings"))
+        .navigationTitle(bankNote ? String(localized: "Add balance") : isNew ? String(localized: "Add other savings") : String(localized: "Other savings"))
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif

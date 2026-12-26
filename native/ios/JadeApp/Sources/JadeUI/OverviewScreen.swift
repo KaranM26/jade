@@ -542,13 +542,13 @@ struct PaydayCard: View {
     private var yes: some View {
         Button(action: onYes) {
             Text("Start on the \(DayText.ordinal(day))").font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.onAccent)
-                .padding(.horizontal, 14).padding(.vertical, 10).background(Jade.accent, in: Capsule())
+                .padding(.horizontal, 14).padding(.vertical, 10).frame(minHeight: 44).background(Jade.accent, in: Capsule())
         }.buttonStyle(.plain)
     }
     private var keep: some View {
         Button(action: onKeep) {
             Text("Keep the \(DayText.ordinal(current))").font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.accent)
-                .padding(.horizontal, 14).padding(.vertical, 10)
+                .padding(.horizontal, 14).padding(.vertical, 10).frame(minHeight: 44).contentShape(Rectangle())
         }.buttonStyle(.plain)
     }
 }

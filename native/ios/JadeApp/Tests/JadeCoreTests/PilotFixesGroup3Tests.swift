@@ -73,4 +73,20 @@ struct PilotFixesGroup3Tests {
         let early = try #require(Plan.calc(db: db, today: CalendarDay(iso: "2026-12-10")!))
         #expect(!early.showsTotal)
     }
+
+    // MARK: finding 6, Design 12-26: a typed bank balance is marked, not recognised by its name
+
+    @Test func aTypedBankBalanceKeepsItsMarkWhenRenamed() throws {
+        let db = try JadeDB(plaintext: Data(#"{"profiles":[{"income":2050,"invest_goal":0,"cycle_day":1,"currency":"EUR"}]}"#.utf8))
+        let saved = try db.settingSavingsExtras([Savings.Extra(id: "b", label: "Bank account", amount: 0, currency: "EUR", kind: "bank"),
+                                                 Savings.Extra(id: "c", label: "Cash", amount: 120, currency: "EUR")])
+        var list = Savings.extras(saved)
+        #expect(list.map(\.isBank) == [true, false] && list[0].amount == 0)   // a typed 0 is a known balance
+        list[0].label = "Bankkonto Lindenbank"
+        let renamed = Savings.extras(try saved.settingSavingsExtras(list))
+        #expect(renamed[0].isBank && renamed[0].label == "Bankkonto Lindenbank")
+        // the mark is in the store's own JSON, so backup and restore carry it
+        let row = ((try JSONSerialization.jsonObject(with: renamed.isEmpty ? Data() : try saved.settingSavingsExtras(list).plaintext) as! [String: Any])["profiles"] as! [[String: Any]])[0]
+        #expect(((row["savings_extras"] as! [[String: Any]])[0]["kind"] as? String) == "bank")
+    }
 }

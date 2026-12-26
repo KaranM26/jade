@@ -312,12 +312,14 @@ struct PeriodSheet: View {
     let bucket: HistoryCharts.Bucket
     let period: HistoryCharts.Period
     let currency: String
+    @Environment(\.dynamicTypeSize) private var tileSize
     let onDone: () -> Void
     var body: some View {
         List {
             Group {
                 Section {
-                    HStack(spacing: 10) {
+                    // B4 (Design 12-26): side by side split "Ausgegeb / en" at the largest text sizes
+                    (tileSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))) {
                         Tile(label: String(localized: "Spent"), value: "\(currency)\(Money.num(period.spent, 0))", color: Jade.ink)
                         Tile(label: String(localized: "Received"), value: "\(currency)\(Money.num(period.received, 0))", color: Jade.positive)
                     }

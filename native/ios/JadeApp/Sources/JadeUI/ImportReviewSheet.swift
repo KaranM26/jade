@@ -265,6 +265,10 @@ struct ImportReviewSheet: View {
                     // E9: decided and correctly not counted, so neutral, not a warning
                     Label("Own transfer, not money in", systemImage: "arrow.left.arrow.right")
                         .font(.jade(size: 12, weight: .semibold)).foregroundStyle(Jade.ink3)
+                } else if i.back > 0 {
+                    // walk finding 11: money back nets spending, so it is not in the money-in total above (Design 12-26)
+                    Label("Lowers your spending, not money in", systemImage: "arrow.uturn.backward")
+                        .font(.jade(size: 12, weight: .semibold)).foregroundStyle(Jade.ink3)
                 }
             }
             Spacer()

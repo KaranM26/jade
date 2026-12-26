@@ -192,7 +192,7 @@ public struct LedgerHero: View {
         .background(Jade.darkHero ? Jade.hero : Jade.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Jade.darkHero ? .clear : Jade.hairline))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel([label + ", " + whole(total), soFarLine, coveredLine, standingParts.map { String(localized: "Where you stand") + " " + whole(standing?.net ?? 0) + ", " + $0 },
+        .accessibilityLabel([label + ", " + whole(total), asOf.map { String(localized: "as of \(DayText.short($0))") }, soFarLine, coveredLine, standingParts.map { String(localized: "Where you stand") + " " + whole(standing?.net ?? 0) + ", " + $0 },
                              String(localized: "Money in") + " " + money(ledger.moneyIn), expectedLine,
                              String(localized: "Bills") + " " + money(ledger.bills),
                              String(localized: "Everyday") + " " + money(ledger.everyday),
