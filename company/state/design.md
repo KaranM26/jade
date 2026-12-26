@@ -18,7 +18,8 @@ Every flow and screen, every state, every niche case; the Jade look (moss family
 - Flow 16: setup in 8 screens and a calmer History, drawing only (D-research-2) @ 56f2316a.
 - Build 6 (e1793e4) walked in EN, de-AT and largest text: design-reports/2026-12-26-build6-walk/README.md (26 findings, 10 high).
 - books-roundtrip verdict APPROVE IF: design-reports/2026-12-26-books-roundtrip-verdict.md.
-Branch claude/co-design-a0a486 pushed at 56f2316a; working tree clean.
+- 2026-12-26: Karan approved Flow 16 (S1-S7, H1-H4) and broker import D1-D8 (decisions.md:141-142). Both marked decided on their pages; branch pushed.
+- Engineering's Apple step (873cf8d) read against Flow 13: copy matches, OK. Not seen on a device.
 
 ## Open threads
 1. Add to Flow 15: the state "the statement ends early" (walk finding 2), and the month-start offer (finding 10).
@@ -30,12 +31,12 @@ Branch claude/co-design-a0a486 pushed at 56f2316a; working tree clean.
 7. Android parked (D-founder-27).
 
 ## Waiting on whom
-- Karan (via Founder): Flow 16 S1-S7 and H1-H4; books-roundtrip D1-D7; broker import D1-D8, F1/F2; D-design-q1; Flow 15 section 10 wording.
+- Karan (via Founder): books-roundtrip D1-D7; broker import F1/F2 and D9; D-design-q1; Flow 15 section 10 wording.
 - Founder: which walk findings Engineering takes (1-5 first).
 - Security: export does not guard names starting with = + - @ (LedgerExport.swift).
 
 ## Next step
-Open thread 1, then re-walk the next build against the findings list.
+Engineering builds Flow 16, History first. When they say it is pushed and idle, review it on screen against Flow 16 section 5 (EN, de-AT, largest text), then the same for setup. One Swift build or Simulator run at a time: ask Engineering first. Then open thread 1.
 
 ## Spend
 2026-12-20 onboarding: 0 dispatches.
