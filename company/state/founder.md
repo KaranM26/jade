@@ -82,3 +82,6 @@ _Pruned 2026-12-20 on Board's request: rows answered in decisions.md removed (D-
 - 2026-11-24: Package A (D-engineering-4) BUILT on iOS + Android, verified, uncommitted: reports/founder/2026-11-24-package-a/CHECKLIST.md. StoryPace a11y fixes in; Design fully approved D-founder-7. Security's Reconnect rule (reports/security/2026-11-24-ios-reconnect-cap-review.md) built on both platforms. Swift-vs-Kotlin fixture regenerated (~/Library/Caches/jade-android/fixtures/diff_swift.json; old copy diff_swift.pre-package-a.json). Package B approved, not started. C (6-10) and D (D-research-2) still wait on Karan.
 
 ## Next step
+
+## Follow-ups noted by Founder
+- 2026-12-26 · Security: remove action 8 (set_charts_include_fixed) from the ask-jade prompt, guard and evals on claude/co-security-d64bd1, once Engineering's group 4 is in. Deploy only on Karan's word. Not sent to Security yet.

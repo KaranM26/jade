@@ -23,6 +23,10 @@ Every flow and screen, every state, every niche case; the Jade look (moss family
 
 - Flow 16 History (74dc9867) reviewed on screen: APPROVE IF 4 fixes, design-reports/2026-12-26-flow16-history-review/README.md. Re-check those at the largest text when fixed; setup part still to review.
 
+- 3389cbf9 checked on screen: History approved; fix group 1 APPROVE IF A1-A3 (date on Plan and History, double full stop, shorter widget notes). design-reports/2026-12-26-group1-and-history-recheck/README.md. Next: re-check A1-A3, group 2 messages, then setup.
+
+- Fix group 3 wording (walk 6, 10, 12, 20) answered to Engineering, approved with changes. Not seen on screen. Next: one on-screen check after group 3 (A1-A3, B1-B4, group 2 messages, 6, 8, 10, 12), then setup.
+
 ## Open threads
 1. Add the month-start offer (walk finding 10) to Flow 15; "statement ends early" is in §2 since 2026-12-26. Pilot fixes approved, decisions.md:143.
 2. Fold the verdict's conditions 1-7 into the books-roundtrip pages after Karan answers D1-D7.

@@ -90,3 +90,18 @@ G1 additions: hide History "€X less than usual" + green deltas when statement 
 - Verifier round 2 running. Still uncommitted; rollback = 74dc9867.
 - Next: commit+push G1 → History fixes 1-4 (+5-9) → tell Design → G2 (copy agreed).
 - Note for Design: their branch @6278fe55 has a stray folder "product/journeys/stay-in-control-this-cycle/~/Documents/Finance/finly-cloud/…" (a home path in the repo).
+
+### 12-26 progress
+- G1 pushed 63ebe802; History review fixes 3389cbf9 (Design simulator-checking both, no iOS builds until they say done); G2 pushed 55fab460. Reported G1 and G2 to Founder.
+- Next: G3 (walk findings 10, 6, 11, 12, 20, then 8 + Face ID sheet at largest text), G4, G5; then Flow 16 setup.
+- Open with Design: stray "~/Documents" folder (Design asking Karan; leave it alone).
+- STOPPED 12-26 (usage limit). Tree clean at 55fab460. G3 not started in code. Next: finding 11 (ImportReview.Model inTotal/outTotal: money-back ins (kind.isMoneyBack / negative tx rows) should lower outTotal, not add to inTotal, matching History/D-founder-29), then 20 (German as the walk report suggests), then 10/6/12 once Design answers the copy question (sent, queued), then 8 + Face ID sheet.
+- 12-26 later: Design recheck A1-A3/B1-B4 pushed 3fff005e (History APPROVED; G1 approve-if now met, awaiting Design's look). G3 part 1 (11, 20, 8, Face ID sheet) built, uncommitted, verifier running (g3a-verify). Waiting on Design's copy for 10, 6, 12.
+
+### G3 spec from Design 12-26 (10, 6, 12, 20 extras)
+10 Month start: EN "Your pay lands around the 27th. Start your month then?" / "Start on the 27th" / "Keep the 1st"; DE „Dein Gehalt kommt meist um den 27. herum. Soll dein Monat dann beginnen?“ / „Am 27. beginnen“ / „Beim 1. bleiben“.
+ Once per detected day (±3 = same day answered). Ask only if the current cycleRule start doesn't already put pay at the start (Payday.rule shifts up to 5 days early). Circular day distance across month end. Only salary-like income (Payday.minShare), ≥2 different months; no ask with two separate pay days. Suggest a day putting each pay at the start of its month. Test pays 25/27/27 with and without income typed. Card above "needs a category", one at a time.
+6 No balance: "Add your bank balance to see all your money." / "Add balance" (DE „Füge deinen Kontostand hinzu, um dein ganzes Geld zu sehen.“ / „Kontostand hinzufügen“). Known = exists (real €0 shows). Nothing known: hide total, Bank €0 cell, "accounts + portfolio…" line, tree, percent, safety-net line. Portfolio/other known but no bank balance: keep total, hide Bank cell, add "Your bank balance is not included yet." / „Dein Kontostand ist noch nicht dabei.“ + button. No bank connected: button opens other-savings sheet prefilled "Bank account"/„Bankkonto“; Save requires an amount (0 typed ok); note under it "If you connect this bank later, remove this amount, or it counts twice." / „Wenn du diese Bank später verbindest, entferne diesen Betrag, sonst zählt er doppelt.“ Bank connected without balance: button "Refresh" (existing DE).
+12 Under 7 days: label "YOUR PLAN: FREE TO SPEND UNTIL 27 DEC" / „DEIN PLAN: FREI VERFÜGBAR BIS 27. DEZ.“ (cycle's last day), number = p.safe, drop weeks line and Free-to-spend cell; "as of" under number when ended; "1 day left" / „noch 1 Tag“ singular.
+20 extras: "%lld new" → „%lld neu“ (localise StatementImportSheet summary); "Income" meaning any money in → new key → „Einnahme“ at SetupAndEntry ~148 switch and PlanUI ~115 fallback; AskModel.gateNote months → DayText.short. Company figures DE: „Stand der Unternehmenszahlen: %@ – neue kommen, sobald unser Datenanbieter es zulässt.“ Still-to-come: „Kommt noch“ both.
+After G3: one iOS build, tell Design the Mac is free for its full check.
