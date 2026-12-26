@@ -22,7 +22,7 @@ Every flow and screen, every state, every niche case; the Jade look (moss family
 - Engineering's Apple step (873cf8d) read against Flow 13: copy matches, OK. Not seen on a device.
 
 ## Open threads
-1. Add to Flow 15: the state "the statement ends early" (walk finding 2), and the month-start offer (finding 10).
+1. Add the month-start offer (walk finding 10) to Flow 15; "statement ends early" is in §2 since 2026-12-26. Pilot fixes approved, decisions.md:143.
 2. Fold the verdict's conditions 1-7 into the books-roundtrip pages after Karan answers D1-D7.
 3. Not walked: bank connection, Chats, Find and edit, card-only user, foreign currency, dark mode, VoiceOver by ear.
 4. A11y: contrast, tap targets and labels are on the main line since build 6; not re-walked.

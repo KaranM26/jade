@@ -47,3 +47,25 @@ What gets built and how: architecture, scope, iOS/Android parity, code quality, 
 - Rollback: b40c674.
 
 ## NEXT: Flow 16 (D-research-2 S1-S7, H1-H4): History commit first, then setup. Agree build/simulator turns with Design first.
+
+### Device check list (needs a real iPhone; not the simulator)
+- Apple sheet at deletion, real Sign in with Apple account (873cf8d).
+- German Settings row name "Mit Apple anmelden" on an iPhone set to German (Design asked 12-26).
+Design OK'd 873cf8d by code + strings (12-26). For setup: include Legal's approved line under the ways to add data (walk finding 16). Flow 16 decided at claude/co-design-a0a486@aafbd931: it wins over Flows 01/05/15.
+
+## Queue (Founder 12-26; authority decisions.md "2026-12-26 · Pilot fixes", f92fbb14)
+1. Flow 16 History: built, 681/681, verifier running → commit, push, Design reviews on screen.
+2. Pilot fixes, small commits by group, verifier per group; report after groups 1 and 2, then at end:
+   G1 walk 2, 4, 1, 3 · G2 broker files saved wrongly + damaged-Excel crash (D9) · G3 walk 10, 6, 11, 12, 20, then 8 + Face ID sheet ·
+   G4 "a day" ignoring bills to come (widget/Siri/insight), "usual" averaging empty months, budget wording widget/Siri, extra-pay sheet old budget, dead chartsIncludeFixed/VerdictHero · G5 CSV export formula guard (reversible for roundtrip import).
+   Design choices → ask Design. D-security-17 OUT.
+3. Flow 16 setup (S1-S7) + Legal's line under the doors (walk 16).
+
+### G1 spec agreed with Design 12-26 (Flow 15 §2 @ ee3ef70a)
+- Early-end trigger: newest IMPORTED payment (source import) ≥3 days before today, only if imported rows exist in this or last cycle; hand-typed only = never; bank rule unchanged.
+- Then: pace card → "Your payments go up to 12 Dec. Add newer ones to see your pace." + Import; from day 15 the stale banner alone (no card). All "this month" alerts quiet (tight, comfortable, category on pace, income low). Hero real number, dated "as of" (same 3-day trigger; check Siri heroAsOf + widget).
+- Still to come: keep, still subtracted from free to spend; bills with usual day after last payment ≤ today get 2nd line "may have been paid after 12 Dec" / „vielleicht nach dem 12. Dez. bezahlt“; no per-bill note in hero sentence.
+- F1: Money in = actual; expected pay its own line; no payments at all → no sum, only doors (no €0 hero). Expected payday in missing days → "may have come in after 12 Dec" / „vielleicht nach dem 12. Dez. eingegangen“.
+- F3: no "getting tight" until a payment exists; quiet while pay still expected.
+- F4: review block left margin = rows.
+- Tests: import 2d (none), 3d (shows), 14d (card), 15d (banner, no card); typed today + import 12 Dec (shows); typed only (never); income typed, no payments (no alert, no sum).
