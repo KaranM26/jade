@@ -1,6 +1,6 @@
 # legal — state
 
-_Re-onboarded 2026-12-20 after the repo move to ~/Developer/jade (session in registry.json; state checked against decisions.md to D-founder-36: nothing new for Legal since 12-17 except the gap below). Last cycle 2026-11-26 (weekly); 2026-12-17 weekly SKIPPED (weekly usage 95%, Finance rule ≥75%). Everything here is **issue-spotting and drafts, not legal advice**.
+_Last cycle 2026-12-26 (weekly). Re-onboarded 2026-12-20 after the repo move to ~/Developer/jade (session in registry.json; state checked against decisions.md to D-founder-36: nothing new for Legal since 12-17 except the gap below). Before that 2026-11-26; 2026-12-17 SKIPPED (weekly usage 95%, Finance rule ≥75%). Everything here is **issue-spotting and drafts, not legal advice**.
 No company for now: Karan is controller as an individual developer (D-founder-14); entity deferred. Launch scope = Free + Plus (D-gtm-1)._
 
 ## Mandate
@@ -33,8 +33,10 @@ Max release (later): L3 advice line (Discover held, D-legal-3), L10 market-data 
 - 12-21: Design review, broker import (D-founder-38, planning) → APPROVE IF 5 wording conditions (tax line, "Paid for these", dividends before/after tax, return note, "up the most") → `2026-12-21-broker-import-review.md`. If built: add the broker-file line to the three policies.
 - 12-21: Design review, web deletion page (D-founder-5) → APPROVE IF (one month not 30 days; reply before deleting; no payment-records line; no "anonymous"; Impressum link; manual procedure + Apple relay sender first) → `2026-12-21-web-delete-page-review.md`. Next cycle: align the three policies (deletion within one month; A5 proposed as drop; stale "function not yet built" note).
 
-## Gap found at re-onboarding (2026-12-20)
-- **D-founder-20 (voice, on-device SpeechAnalyzer) has no privacy wording yet**: the decision says it goes to Legal as a draft; no EN/DE-AT/DE-DE policy line exists. Draft next cycle (one line per policy: audio stays on the phone, transcript shown before sending, the transcript then follows the Ask Jade path).
+## Weekly 2026-12-26 (usage 2%)
+- **DPIA draft** (L4) → `2026-12-26-dpia-draft.md`. Required: yes. Prior consultation: probably not, lawyer decides. Two code findings CONFIRMED by Security and fixed on claude/co-security-d64bd1 @ 033c5705, NOT deployed (Karan): `bank` never checked an account belongs to the caller (high); Disconnect left the bank's consent open (medium). R1/R9 stay open until deploy; then update DPIA, policy 5.6 and pilot notice. **D-legal-8 waits on Karan:** pause new friend bank connections until deployed (Legal: yes). Web deletion page blocked until Security builds an operator `delete-account`.
+- **Three privacy policies** updated: voice (D-founder-20, gap closed), deletion, payment records dropped, Alpha Vantage conditional. Pilot notice EN corrected (disconnect, shop list, deletion); if the old one was sent, friends need the new lines.
+- **Twelve Data** → `2026-12-26-twelve-data-terms-check.md`: Venture yes if three written answers. Register sections 5 and 7 point to its draft questions (not sent).
 
 ## Waiting on whom
 - **Karan:** D-legal-5 BUILT on iOS 12-13 (Android pending, G13 needs both); D-legal-6 (Alpha Vantage MCP off for Plus at launch);
@@ -52,9 +54,5 @@ D-founder-17: friends' REAL bank data via the production Enable Banking app with
 sandbox condition overridden; the pilot notice now says so.
 
 ## Next step
-Week of 12-21 slice (founder.md objective 4): keep the LAWYER list current (L2 additions done 12-21) and feed the 1 Jan pack. Queued by Founder 12-21 for the next cycle: check `reports/founder/2026-12-21-market-data-price.md` (Twelve Data Venture price, terms 2.2(e), non-US approval, five open questions) against the live terms, then update partner register section 5 and its draft questions. Draft only, nothing sent. Next Thu (budget permitting), in order: (1) voice line for the three policies (D-founder-20); (2) DPIA draft (L4); (3) L7 Impressum/trader-declaration text with the individual-developer address warning. Apple age-rating answers are Karan's to submit by 2027-01-12.
-
-_Older note:_ Next Thu (budget permitting): DPIA draft (L4); trader declaration + Impressum for an INDIVIDUAL developer (L7:
-home address/phone become public on the EU App Store if he declares trader status — flag before he does).
-When Karan sends the package and a lawyer answers: fold answers into the drafts. Meanwhile (next
-Thu): DPIA draft (L4) from the RoPA, and the DSA trader-declaration / Impressum text (L7) with placeholders.
+Next Thu, in order: (1) second policy pass from DPIA section 6: name masking, automatic merchant lookup, retention periods no code enforces, Anthropic retention wording, display name + Apple sign-in, Frankfurter, CSV export, RevenueCat "when subscriptions launch", remittance text; same facts into the RoPA; DE tester notice to match EN. (2) L7 Impressum + trader-declaration text for an individual developer (home address and phone become public: flag before he declares). (3) Lawyer package cover: add the DPIA, EB "Restriction of Use" and PSD3 licensing text.
+Karan submits the Apple age-rating answers by 2027-01-12. When a lawyer answers, fold it into the drafts.

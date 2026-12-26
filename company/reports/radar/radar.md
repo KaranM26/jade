@@ -55,3 +55,7 @@ Cleared: sonnet-4-5 retirement & sampling-param removal (no use), Play API 36 (t
 2026-12-21 | Play user-data rules cover third-party AI; Apple guidelines revised 10-16 (3.1.1) | google, apple | assess (when Android resumes / Legal)
 2026-12-21 | Enable Banking: business use quote-only, /pricing 404; SI/DK coverage unconfirmed | enablebanking.com | assess (Karan handles)
 2026-12-21 | Correction: PSD3/PSR adopted 15 Dec (not 17), signed 16 Dec; applies late 2028 earliest; Apple 3.1.1(a) nothing new for IAP | legal note 2026-12-21 | cleared (Legal APPROVE)
+2026-12-26 | Anthropic prices/retirements read live: unchanged, edge functions unaffected | platform.claude.com | cleared
+2026-12-26 | Play location/call-log/contacts rules (27 Jan 2027): not in source manifests | support.google.com 18100766 | cleared (Android on hold)
+2026-12-26 | Supabase CVE-2026-145680 (dedicated pooler): no pooler use in functions | supabase changelog | cleared
+2026-12-26 | Apple 23 Dec 'Age assurance frameworks' (title only) | developer.apple.com/news | assess, read before 12 Jan

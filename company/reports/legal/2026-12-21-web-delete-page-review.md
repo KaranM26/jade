@@ -26,7 +26,7 @@ _Legal · 2026-12-21 · for Design (`web/delete-account.html`, claude/co-design-
 
 ## Before publishing
 
-1. **A written manual procedure (Security).** `delete-account` only deletes the signed-in caller. An email request has no session, so someone must do the same steps by hand: revoke the bank sessions, delete the merchant votes (needs the server salt), the three tables, then the login. Without it we promise something we cannot yet do reliably.
+1. **BLOCKING, updated 2026-12-26: Security says a by-hand procedure cannot delete the merchant votes, because the stored salt cannot be read back. The page needs an operator version of `delete-account` first. Do not publish before that exists.** Original condition: **a written manual procedure (Security).** `delete-account` only deletes the signed-in caller. An email request has no session, so someone must do the same steps by hand: revoke the bank sessions, delete the merchant votes (needs the server salt), the three tables, then the login. Without it we promise something we cannot yet do reliably.
 2. **Apple relay.** Apple forwards mail only from sender addresses registered in the developer account, with SPF or DKIM. Register the privacy address and send one test, or Apple users never get our reply.
 3. **Blanks filled by Karan:** privacy address, operator name, Impressum page, Supabase plan (for line 5).
 

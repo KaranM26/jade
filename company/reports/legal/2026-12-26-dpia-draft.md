@@ -4,6 +4,10 @@
 Controller as of today: an individual developer, no company (D-founder-14). Entity and country undecided (L1), so "controller" below is a placeholder for that person. DPO: none appointed.
 Method: code read 2026-12-26 (edge functions, `_shared/`, iOS `JadeCore`/`JadeUI`). Code wins over older reports. Not read in full: `stock-read`, `discover`, `analyze-portfolio`, `market`, `quotes`, `revenuecat-webhook` bodies (RoPA 2026-11-12 stands for those). Live Supabase and Enable Banking settings were not checked.
 
+**General Counsel's check (2026-12-26).** Re-read in the code and confirmed: the missing ownership check, disconnect not ending the bank consent, the ungated merchant lookup, `categorize` without the holder's name, the Frankfurter call. Corrected: stock read sends no price paid (row 10); a sharing toggle exists in Settings. Policy item 5 in section 6 was fixed today. The rest rests on the specialist's reading.
+
+**Status of R1 and R9 (2026-12-26, Security's review): OPEN.** Both code findings are confirmed. The ownership check is rated high for a public build, disconnect medium. Fixes are on `claude/co-security-d64bd1` @ 033c5705, tested with fakes only, **not deployed**. Until `bank` is deployed, read both rows as they stand. Even then, consents disconnected before the deploy stay live until they expire and cannot be found from our records.
+
 ## 1. Is a DPIA required?
 
 **Yes. Recommended before any further real-bank user, and mandatory before public launch.** Art. 35(1) is met on the case-by-case test, and each list below points the same way.
@@ -39,7 +43,7 @@ Basis column is **proposed**. "Retention (Jade)" is what our code does. Anthropi
 | 7 | Receipt scan | OCR text, currency, category names | Line items, 6(1)(b) | None | ReceiptItems.swift:100; parse-receipt/index.ts:47,65,71 |
 | 8 | AI sorting | Shop/sender names, in/out, amounts, category names, fixed-expense labels, examples, country. **No account holder** | Categorise, 6(1)(b) | None | Categorize.swift:207; categorize/index.ts:37-38,112-126 |
 | 9 | Treat idea (when Apple's on-device model is unavailable) | Surplus, cap, currency, up to 20 recent merchants with category | Suggestion, 6(1)(b) | None | JadeRootView.swift:836; suggest-treat/index.ts:46-56,66-103 |
-| 10 | Stock read, Discover (Max/testers) | Symbol, public metrics, headlines; for a held stock: buy month, price paid, % move. Watchlist names | Education, 6(1)(b) | None | AiConsent.swift:24; MarketAPI.swift:125-133; stock-read header lines 25-40 (body not re-read) |
+| 10 | Stock read, Discover (Max/testers) | Symbol, public metrics, headlines; for a held stock: buy month, months held, % return, and whether the date was typed; no quantity, value or price paid (Portfolio.swift:97-111). Watchlist names | Education, 6(1)(b) | None | AiConsent.swift:24; MarketAPI.swift:125-133; stock-read header lines 25-40 (body not re-read) |
 | 11 | Merchant lookup | Up to 300 normalised merchant names of **unsorted money-out items**, with the user's JWT. **No tap, no AI sheet, not tied to "Help others"**. Names are not pseudonymised | Skip an AI call, 6(1)(b) or (f) | Not stored; logs unverified | Categorize.swift:186-188; Crowd.swift:35; merchant-dict/index.ts:78-88 |
 | 12 | Merchant contribute | Shop name + one of 12 base categories, only if the user said yes, only categories set by hand. Server stores a vote under `sha256(user_id\|salt)` | Shared list, **6(1)(a) consent** (off by default, asked once) | Votes kept until account deletion; public entry only at K>=5 and majority | JadeRootView.swift:912-917; Crowd.swift:98-101; merchant-dict/index.ts:31-38,91-132 |
 | 13 | Plan and usage counters | User id, tier, source (`comp` for testers), per-feature counts | Fair-use limits, 6(1)(b)/(f) | None coded; deleted with account | _shared/entitlements.ts:79-110; delete-account/index.ts:102 |
@@ -66,7 +70,7 @@ Supabase (processor; region and function execution region **unverified**). Anthr
 | 8, 9 Sorting, treat | On-device and shared-list paths come first (Categorize.swift:178-188); cloud only for the rest. Proportionate. Treat is nice-to-have: on-device first is right. |
 | 10 Stock read | Public data plus a minimal position block. Proportionate. Max only. |
 | 11 Lookup | Sends names with no sheet. Needed to avoid AI calls, but should be covered by the sort sheet or the sharing choice. |
-| 12 Contribute | Optional, off by default, whitelisted categories, K>=5. Proportionate if consent is withdrawable (toggle not verified). |
+| 12 Contribute | Optional, off by default, whitelisted categories, K>=5. Proportionate; consent can be withdrawn in Settings (JadeRootView.swift:1213). |
 | 15 | Fine; add to the policy. |
 
 ## 4. Risks to people
@@ -104,11 +108,11 @@ Max (research mode, Alpha Vantage) is out of launch scope (D-legal-6); it needs 
 |---|---|---|---|
 | 1 | RoPA row 10, policy 5.4 and Annex A1: categorize reads `account_holder` | Read removed: categorize/index.ts:37-38. Phone sends no holder name | Delete A1 and the policy sentence once deployment is confirmed (Karan) |
 | 2 | RoPA rows 9-16 and policy: names of people may be sent | Names become `[Person n]` on the phone (Pseudonymise.swift:6-22). Missing from the policy as a measure, and its limits are not stated | Add a plain line; state it can miss |
-| 3 | RoPA row 22, policy 5.8 bracket: sharing basis open | Off by default, asked once (JadeRootView.swift:914; D-founder-33) so 6(1)(a) consent | Resolve the bracket; confirm a withdraw toggle exists (not verified) |
+| 3 | RoPA row 22, policy 5.8 bracket: sharing basis open | Off by default, asked once (JadeRootView.swift:914; D-founder-33) so 6(1)(a) consent | Resolve the bracket; the withdraw toggle exists (JadeRootView.swift:1213) |
 | 4 | Policy 5.8 reads as if only sharing is optional | Lookup runs automatically for every unsorted money-out merchant, ungated (Categorize.swift:186-188) | Say so |
 | 5 | Policy 10 and 11: "delete-account ... not yet built or deployed" | Built and deployed v1 (HANDOFF.md:118; state/security.md:9, not re-verified); Apple step needs a redeploy | Rewrite; align with web delete page review |
 | 6 | Policy 10 retention: counters "period plus 3 months"; bank ledger "30 days after consent expires" | No cleanup exists. Counter retention is an optional commented step in the migration; ledger rows are only filtered by 90 days (entitlements.ts:149-153) | Build a job or change the promise |
-| 7 | Policy 5.6 "Disconnecting: we delete the connection row" | True, but the bank consent stays open to expiry; account deletion cannot revoke it (bank/index.ts:92-95; delete-account/index.ts:88) | Fix code, then keep the sentence |
+| 7 | Policy 5.6 "Disconnecting: we delete the connection row" | True, but the bank consent stays open to expiry; account deletion cannot revoke it (bank/index.ts:92-95; delete-account/index.ts:88) | Fix code, then keep the sentence. After a disconnect the row is gone, so a later account deletion cannot end that consent either |
 | 8 | RoPA row 6: "merchant/counterparty" | Remittance text and bank-code description are also relayed (bank/index.ts:188-189) | Add to the row and policy 5.6 |
 | 9 | Policy 4 login: "email and password hash, or Google" | Display name sent at sign-up (Cloud.swift:179); Apple sign-in is live (Cloud.swift:200); Apple token revoke on deletion is built | Add display name, Apple, revoke step |
 | 10 | Policy 6 Anthropic retention "30 days by default" | Two Anthropic pages disagree (section 2C); flagged content up to 2 years | Replace with "per Anthropic's terms" plus the 2-year flagged line, after checking the account |
@@ -133,4 +137,4 @@ Max (research mode, Alpha Vantage) is out of launch scope (D-legal-6); it needs 
 | 10 | Age gate and Apple 18+ answer; DPO need (Art. 37) | Lawyer |
 | 11 | Controller identity and a non-personal contact address (L1, L7) | Karan |
 
-**Not verified (summary):** Supabase region and logs; Anthropic DPF listing and sub-processors; EB role and terms; deployed secrets and function versions; Settings toggle for withdrawing merchant sharing; client payloads of `stock-read`, `discover`; Android (on hold, not assessed); German-language policy text against this draft.
+**Not verified (summary):** Supabase region and logs; Anthropic DPF listing and sub-processors; EB role and terms; deployed secrets and function versions; client payloads of `stock-read`, `discover`; Android (on hold, not assessed); German-language policy text against this draft.

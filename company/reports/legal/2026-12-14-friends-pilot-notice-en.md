@@ -2,7 +2,7 @@
 
 **Draft, not legal advice, not reviewed by a lawyer.** 2026-12-14. For a handful of friends on internal
 TestFlight, signed in, during the pilot. Karan fills in the [brackets] and sends it with (or linked from) the friend
-message. German version on request. Facts marked [Eng] are from the code as Legal read it, not re-tested.
+message. Revised 2026-12-26 (disconnect, shop list, deletion). German version on request. Facts marked [Eng] are from the code as Legal read it, not re-tested.
 
 **Who is responsible.** [YOUR FULL NAME], an independent developer in [CITY], Austria, is responsible for your
 data in this pilot (the "controller" under the GDPR). Contact: [PILOT EMAIL]. No company is involved.
@@ -20,13 +20,14 @@ on your phone. I cannot see them.
   start a web search and a lookup there.
 - **Enable Banking (bank connections, Finland):** if you connect your real bank (I set this up with you), your bank
   sends your accounts, balances and transactions through Enable Banking and my server to your phone. My server keeps
-  only an ID for the connection and your account IDs, not your transactions. You can disconnect any time.
+  only an ID for the connection and your account IDs, not your transactions. You can disconnect any time. Disconnecting in Jade removes the connection from my server, but your bank's permission runs until it expires; to end it at once, remove it in your bank's app or online banking.
   [D-founder-17: production app, no Enable Banking contract yet: Legal's L2 risk, Karan's decision.]
 - **Market-data services:** the stock symbols and search words you type, to fetch prices [Eng: providers per
   `market` function: Twelve Data / Alpaca / Alpha Vantage — to confirm].
 - **Exchange rates (Frankfurter / ECB data):** a request with no data of yours in it. The service sees your phone's IP address.
-- **Shop names you correct:** if you are signed in, the shop name and its category (no amounts, nothing about you)
-  go into a shared shop list, under a scrambled ID.
+- **Shop names you correct:** only if you said yes when Jade asked, the shop name and its category (no amounts)
+  go into a shared shop list, under a scrambled ID. You can turn this off in Settings. Separately, Jade looks up names of
+  shops it cannot sort in that list; the names are sent to my server for that and not saved in its database.
 Services in the US: [transfer basis — e.g. EU–US Data Privacy Framework or standard contractual clauses; to confirm per
 provider].
 
@@ -39,7 +40,7 @@ and your feedback (Art. 6(1)(f), my interest in testing the app). [Lawyer to con
 Feedback you send me: deleted [6 months] after the pilot. Anthropic keeps API data under its own terms [to check].
 
 **Your rights.** You can ask me to show, correct, delete or hand over your data, or object to its use. Write to
-[PILOT EMAIL]; I answer within a month. To delete: tell me, and I delete your account and everything on my server; on
-the phone, use "Delete everything on this phone". You can complain to the Austrian Datenschutzbehörde (dsb.gv.at).
+[PILOT EMAIL]; I answer within a month. To delete: use Settings → Account → Delete account, or tell me and I do it. There you also choose
+whether the data on your phone is erased. You can complain to the Austrian Datenschutzbehörde (dsb.gv.at).
 
 **Taking part.** You must be 18 or over. It's voluntary, unpaid, and you can stop any time.

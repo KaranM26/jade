@@ -11,3 +11,4 @@ Branch claude/co-security-d64bd1 (pushed, not merged): ask-finly→ask-jade (D-f
 - Engineering: Apple iPhone half; "Delete everything" should sign out; drop implicit-token fallback; XLSX.swift crash on a malformed file (broker D9 waits on Karan).
 ## Next
 Review Engineering's Apple iPhone half when pushed. Report: security-reports/2026-12-26-weekly.md
+Bank review 033c5705: ownership + revoke fixed on branch, not deployed; check bank_sessions rows before deploy. security-reports/2026-12-26-bank-review.md
