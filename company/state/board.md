@@ -28,7 +28,7 @@ Conditions already moved by Karan's decisions (decisions.md), to score at meetin
 - Open decisions: Founder pruned the table 2026-12-20 to **13 open** (board target ≤ 8; still 5 over). Both flags above are recorded under that table in founder.md.
 
 ## Week of 2026-12-21 (Founder objective 4: prepare meeting 2; no other work)
-Prep checklist written: `reports/board/2027-01/prep.md` (13 conditions scored, 5 still '?'; finance.md l.52 '€1.45' still unlabelled).
+Prep checklist written: `reports/board/2027-01/prep.md` (13 conditions: 2 met, 2 overtaken, 2 not met, 1 partly evidenced, 6 to collect; Founder's 12-29 facts added; finance.md l.52 '€1.45' still unlabelled).
 
 ## Next step
 **Meeting 2: 2027-01-01 14:00** (dispatcher `0 14 1 * *`; New Year's Day, so it may land on the next app launch). Read the finance pack first, if there is one. Start the brief with the condition checklist above, ticked against evidence.

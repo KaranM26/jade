@@ -38,6 +38,17 @@ Each line below is scored against evidence. "?" = still to collect by 31 Dec.
 - Finance January pack: waits on Karan's three monthly bill figures; read it first if it lands.
 - Radar 12-21 sweep; Security 12-20 revoke spec.
 
+## Facts from Founder, 2026-12-29 (re-check on the day)
+- 12-26 pilot fixes and the shorter setup: built, approved by Design, **not merged** (claude/co-engineering-7d1f90 @ 0f87a6a4). Bears on conditions 1, 2 and 13.
+- The live bank function has a privacy gap: fixed, **not deployed** (claude/co-security-d64bd1 @ 033c5705). Until deployed, the brief must call it live and open.
+- Burn and runway: **unknown** until Karan sends three figures. State that; do not estimate.
+- Open decisions: count "Waiting on Karan" in founder.md on the day (the 13 above is from 12-20).
+- Order: hold the meeting after Finance's pack lands.
+
+## Tally (corrected 2026-12-29)
+13 conditions: 2 met (7, 8), 2 overtaken (2, 6), 2 not met (9, 10), 1 partly evidenced (3), 6 to collect (1, 4, 5, 11, 12, 13).
+The 12-21 report said "3 met": it wrongly counted the wrong-numbers table as a condition and left out condition 3.
+
 ## On the day
 1. Re-check every "?" row against state files and reports dated ≤ 12-31.
 2. Write `brief.md` (no opinions), dispatch Offers/Monopoly/Product in one message, write `summary.md`, report to Founder.

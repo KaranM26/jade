@@ -59,3 +59,6 @@ Cleared: sonnet-4-5 retirement & sampling-param removal (no use), Play API 36 (t
 2026-12-26 | Play location/call-log/contacts rules (27 Jan 2027): not in source manifests | support.google.com 18100766 | cleared (Android on hold)
 2026-12-26 | Supabase CVE-2026-145680 (dedicated pooler): no pooler use in functions | supabase changelog | cleared
 2026-12-26 | Apple 23 Dec 'Age assurance frameworks' (title only) | developer.apple.com/news | assess, read before 12 Jan
+2026-12-29 | Apple age-assurance article (23 Dec) read: no obligation, deadline or age-rating question change stated; linked support page not read | developer.apple.com/news | cleared for the 12 Jan answers
+2026-12-29 | Enable Banking SI: NLB, OTP banka, Intesa Sanpaolo, Delavska hranilnica; DK: 9 incl. Danske, Nordea, Jyske, Sydbank (undated pages) | enablebanking.com/docs/markets | assess (test markets covered)
+2026-12-29 | PSD3/PSR still not seen in the Official Journal (snippets only) | stibbe, addleshawgoddard | hold

@@ -54,5 +54,13 @@ D-founder-17: friends' REAL bank data via the production Enable Banking app with
 sandbox condition overridden; the pilot notice now says so.
 
 ## Next step
-Next Thu, in order: (1) second policy pass from DPIA section 6: name masking, automatic merchant lookup, retention periods no code enforces, Anthropic retention wording, display name + Apple sign-in, Frankfurter, CSV export, RevenueCat "when subscriptions launch", remittance text; same facts into the RoPA; DE tester notice to match EN. (2) L7 Impressum + trader-declaration text for an individual developer (home address and phone become public: flag before he declares). (3) Lawyer package cover: add the DPIA, EB "Restriction of Use" and PSD3 licensing text.
+**Thu 2026-12-31, FIRST (Founder objective 4, due before the Board meets Fri 1 Jan 14:00):** one page,
+`reports/legal/2026-12-31-privacy-page-what-karan-supplies.md`: exactly what Karan must supply to replace the
+app's privacy page (it still ships the 5 September text, `native/ios/JadeApp/Sources/JadeUI/Legal/legal.json`,
+English only; friends already use the app). Per item: what is needed, why, a made-up example, and blocks the
+friends' test now or only the public launch. Also: which parts need the lawyer first, and could a corrected
+version go to friends before the lawyer has seen it. Sources: the shipped legal.json compared with the code,
+the EN policy draft's open points, DPIA sections 6-7, pilot notice. Draft only, nothing published or sent, no
+real personal details in the repo.
+Then, if the cycle has room, in order: (1) second policy pass from DPIA section 6: name masking, automatic merchant lookup, retention periods no code enforces, Anthropic retention wording, display name + Apple sign-in, Frankfurter, CSV export, RevenueCat "when subscriptions launch", remittance text; same facts into the RoPA; DE tester notice to match EN. (2) L7 Impressum + trader-declaration text for an individual developer (home address and phone become public: flag before he declares). (3) Lawyer package cover: add the DPIA, EB "Restriction of Use" and PSD3 licensing text.
 Karan submits the Apple age-rating answers by 2027-01-12. When a lawyer answers, fold it into the drafts.

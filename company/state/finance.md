@@ -78,4 +78,5 @@ dispatch count is the proxy.
 
 ## Next step
 
-Board meeting 2, 1 Jan 14:00, reads the January pack. When Karan's two figures arrive, fill §6 (burn, runway). Next Thursday cycle: re-cost AI from real pilot usage if available; re-run the model if D-finance-9 is decided or Haiku-first is deployed.
+**Week of 12-28 (Founder objective 4, 8d19d4c8):** Friday 1 Jan, before Board at 14:00: re-check the January pack (`reports/finance/2027-01-pack.md`) against decisions.md, the live ask-finly version and the caps; change only what changed; then tell the Board session it is ready. Burn and runway stay "unknown" until Karan sends the Anthropic invoice, the cash figure and the Enable Banking check: no estimates. Prices undecided (D-finance-9). **Skip Thursday 12-31's weekly unless something is urgent.**
+After that: re-cost AI from real pilot usage if available; re-run the model if D-finance-9 is decided or Haiku-first is deployed.

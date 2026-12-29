@@ -123,3 +123,4 @@ After G3: one iOS build, tell Design the Mac is free for its full check.
 - 12-26: small points committed 967fa3ef; sent to Design + Founder. Engineering queue empty; waiting on Design's look and Founder (Plan.pause bills question).
 - 12-26: card door cap 48d0d3ae, AX5 shot in engineering-reports/2026-12-26-card-door. Design: setup fully approved. Queue empty.
 - 12-26: card door cap accessibility1 0f87a6a4, SE 375pt shot. Setup done. Queue empty.
+- 12-29 weekly: no new objectives/decisions; approved queue empty (D-eng-11/12 done 12-21; setup + pilot fixes done). Cycle: delete dead Concierge (post-Flow-16) + timing test best-of-3 (same 1500 ms bar). Uncommitted; suite green except timing under load avg 157 (another session's sim C603FB08). Static verifier running (weekly-verify). Waiting on Karan: D-engineering-13 (Plan.pause bills), D-security-17.

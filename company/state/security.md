@@ -12,3 +12,7 @@ Branch claude/co-security-d64bd1 (pushed, not merged): ask-finly→ask-jade (D-f
 ## Next
 Review Engineering's Apple iPhone half when pushed. Report: security-reports/2026-12-26-weekly.md
 Bank review 033c5705: ownership + revoke fixed on branch, not deployed; check bank_sessions rows before deploy. security-reports/2026-12-26-bank-review.md
+
+## 2026-12-29
+- Bank runbook: security-reports/2026-12-29-bank-deploy-runbook.md (nothing deployed; live bank v20, merchant-dict v6).
+- Action 8 removed from ask-jade: claude/co-security-d64bd1 c5c3aaa5 (not deployed, no paid evals).

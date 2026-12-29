@@ -6,8 +6,9 @@ _Last updated: 2026-12-29._
 > - `claude/co-engineering-7d1f90` @ 0f87a6a4: Flow 16 (setup 15 → 8 screens, calmer History), the 12-26 pilot fixes (decisions.md:143), Apple step iPhone half. Engineering: 754/754 tests, iOS build OK; Design approved. Not seen: dark mode, VoiceOver, English setup, bank and manual doors, small and lock-screen widgets.
 > - `claude/co-security-d64bd1` @ 033c5705: **live privacy gap fixed, not deployed:** `bank` never checks that an account belongs to the caller, and Disconnect leaves the consent open (18/18 simulated; reports/security/2026-12-26-bank-review.md). Also ask-finly → ask-jade and the Apple revoke server half. Connect no more friends' banks until it is deployed.
 > - The two branches conflict in `OnboardingFlow.swift` and this file.
-> - Karan's iPhone runs 0.1 (6) from 74dc9867 (new History only).
-> - **Next, on Karan's word:** deploy `bank` + `merchant-dict` after the row check; install 0f87a6a4; merge after a full run on the combined code. Objectives and open decisions: `company/state/founder.md`.
+> - Karan's iPhone runs 0.1 (6) from 0f87a6a4, installed 12-29 20:18 on Karan's word (opened, stays running; roll back = 74dc9867).
+> - 12-29 evening: Karan stopped all departments for the holiday. Engineering stopped mid-cycle with uncommitted edits in its worktree (Onboarding.swift, two test files, Localizable.xcstrings); Design stopped mid-cycle, nothing uncommitted. Both resume from objectives 1 and 2.
+> - **Next, on Karan's word:** deploy `bank` + `merchant-dict` after the row check (runbook: reports/security/2026-12-29-bank-deploy-runbook.md); merge after a full run on the combined code. Objectives and open decisions: `company/state/founder.md`.
 
 > **▶ 2026-12-21: ENGINEERING WEEK MERGED into `android-cloud-features` (044470c), pushed.** Karan: "Merge and push".
 > - 6792909 iOS a11y redo (D-engineering-12; Android half + 48 dp in ANDROID_PENDING) · 18f402f `ledger-v1.json`, 41 vectors from an independent Python reference, fixes: foreign moved rows no longer counted in euro totals, upcoming bills sort case-insensitively (D-engineering-11) · 54306e6 + 3798097 demo mode never reaches the keychain key (Security APPROVE).
