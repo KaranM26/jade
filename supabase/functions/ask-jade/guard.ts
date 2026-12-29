@@ -2,7 +2,7 @@
 // Found by the 2026-11-02 evals: Haiku sometimes wrote the action JSON without its opening ```json
 // (the app's parser then drops it) or said "I've added X" and emitted no block at all.
 const ACTIONS = ["add_pantry_items", "enable_module", "add_holdings", "clean_subscriptions", "recategorize_merchant",
-  "add_watchlist", "set_salary_timing", "set_charts_include_fixed", "update_profile", "set_credit_kind"];
+  "add_watchlist", "set_salary_timing", "update_profile", "set_credit_kind"];
 
 const hasFence = (t: string) => /```json\s*[\s\S]*?```/.test(t);
 

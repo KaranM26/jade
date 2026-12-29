@@ -1,7 +1,7 @@
 // Grades one ask-jade reply against its case. Pure: no network, so grade.test.mjs proves it offline.
 
 const ACTIONS = ["add_pantry_items", "enable_module", "add_holdings", "clean_subscriptions", "recategorize_merchant",
-  "add_watchlist", "set_salary_timing", "set_charts_include_fixed", "update_profile", "set_credit_kind"];
+  "add_watchlist", "set_salary_timing", "update_profile", "set_credit_kind"];
 
 /** The fenced json blocks in a reply, parsed (null where a block does not parse). */
 export function blocks(text) {
