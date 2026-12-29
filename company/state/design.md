@@ -33,7 +33,7 @@ Every flow and screen, every state, every niche case; the Jade look (moss family
 
 - 39cb8cee (setup, group 3 fixes, groups 4-5) checked on screen: group 3 and 4 approved; setup APPROVE IF 3 fixes (door opens before Face ID, largest text, early pay missed when income is skipped). design-reports/2026-12-26-setup-check/README.md. Next: re-check those 3, then History H1-H4. Lock-screen widgets need a real phone.
 
-- 6dd978da re-checked: setup APPROVED. Five small points left (Face ID before import review, widget day figure when dated, 3 German word breaks, Done over Continue, importer titles). Next: History H1-H4 when pushed.
+- 6dd978da re-checked: setup APPROVED. Five small points left (Face ID before import review, widget day figure when dated, 3 German word breaks, Done over Continue, importer titles). 967fa3ef: all fixed but one, the card door label at the largest text (capped at accessibility2 in 48d0d3ae; lowered to accessibility1 in 0f87a6a4, whole on a 375 pt iPhone SE). Setup review closed. History H1-H4 was already approved at 3fff005e; nothing waiting there.
 
 ## Open threads
 1. Add the month-start offer (walk finding 10) to Flow 15; "statement ends early" is in §2 since 2026-12-26. Pilot fixes approved, decisions.md:143.

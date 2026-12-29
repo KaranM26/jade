@@ -121,3 +121,5 @@ After G3: one iOS build, tell Design the Mac is free for its full check.
 - 12-26: Design fixes committed 6dd978da (verifier pass, F1/F3/F4 fixed; 754; iOS OK). Sent to Design. Open: F2 lock vs import-review sheet (needs sim), English dates (Design call).
 - 12-26: Design APPROVED setup at 6dd978da. Its 5 small points + English day-first dates built, uncommitted (754, iOS OK); verifier running (small-verify). History H1-H4 already done (74dc9867, approved 3fff005e) — tell Design. Then commit, Android row, send Design, Founder report.
 - 12-26: small points committed 967fa3ef; sent to Design + Founder. Engineering queue empty; waiting on Design's look and Founder (Plan.pause bills question).
+- 12-26: card door cap 48d0d3ae, AX5 shot in engineering-reports/2026-12-26-card-door. Design: setup fully approved. Queue empty.
+- 12-26: card door cap accessibility1 0f87a6a4, SE 375pt shot. Setup done. Queue empty.

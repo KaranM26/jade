@@ -17,12 +17,14 @@ _Booted 2026-11-02 22:07 (checkpoint co/pre-20261102-2207-boot)._
 
 ## This week's objectives (max 5)
 
-Week of 2026-12-21, set from the weekly plan (checkpoint co/pre-20261221-0810-founder-weekly-plan). Weekly usage 11% (Radar, 12-21). The feature freeze still holds (D-founder-21); Android stays on hold (D-founder-27). This week: pilot-quality polish on iOS and a short decision list, no new features.
-1. **Engineering:** D-engineering-12 — redo the iOS a11y commit (old be5908d) on the current screens, `verifier` renders the largest text sizes and runs the Swift tests, commit and push the branch; log the Android half + 48 dp in `docs/plans/ANDROID_PENDING.md`. Then D-engineering-11 (`ledger-v1.json`). If time: quiet the known test noise (4 corpus tests without fixture, the load-sensitive timing test) without hiding real failures.
-2. **Design:** walk TestFlight build 6 (e1793e4) against Flow 15 in English, German (de-AT) and the largest text size; one findings list. Then a flow verdict on books-roundtrip, so Karan can answer D1–D7. Then (added 12-21, D-founder-38) `/journey` for importing a broker's file into the portfolio: planning only.
-3. **Security:** audit Apple and Google sign-in token handling against `delete-account` (D-security-16, decisions line 132). Have the Apple revoke change ready to build the moment Karan says yes to the re-sign-in step; no deploy, no secrets. Check the Enable Banking repeat-delete (404) in the sandbox only.
-4. **Finance + Legal + Board:** the January pack for 1 Jan (bank line worded "no evidence of a charge"; burn/runway waits on Karan's three bill figures). Legal keeps the lawyer list current (L2 now includes EB's Terms "Restriction of Use" and the PSD3 licensing text). Board prepares meeting 2 (1 Jan 14:00).
-5. **Founder:** get the decision list to ≤8 with Karan (15 open). Research and GTM stay paused; Radar runs its Thursday sweep as usual.
+Week of 2026-12-28, set Tue 12-29 (checkpoint co/pre-20261229-2009-founder-weekly-plan). Weekly usage 24%, resets Fri 1 Jan 21:00 UTC. The freeze (D-founder-21) and the Android hold (D-founder-27) stand; no new features. Everything approved on 12-26 is built, so this week makes it safe to install, deploy and merge, each on Karan's word.
+1. **Engineering:** make the work ready to merge, without merging. On a local throwaway branch, combine claude/co-engineering-7d1f90 (0f87a6a4) with claude/co-security-d64bd1 (033c5705): they conflict in `OnboardingFlow.swift` and `HANDOFF.md` (checked 12-29). One full Swift run and one iOS build on the combined code, report the resolution. Do not push the throwaway branch.
+2. **Design:** walk what nobody has seen in 0f87a6a4: dark mode, English setup, the bank door (demo or sandbox only, no real bank) and the manual door, small widget. One findings list; no fixes. VoiceOver and lock-screen widgets go on a short list for Karan's phone.
+3. **Security:** a one-page runbook for the bank fix: the row check, who would have to reconnect, deploy order, how to test, how to go back, and what happens when the app now on Karan's phone (74dc9867, without `release_only`) renews a bank at the cap against the fixed server. Then remove action 8 (`set_charts_include_fixed`) from the ask-jade prompt, guard and evals on its branch. No deploy, no secrets, no SQL on the live database.
+4. **Finance + Legal + Board, for Fri 1 Jan:** Finance runs the January pack (burn and runway stay "unknown" until Karan's figures arrive). Legal writes one page listing exactly what Karan must supply before the app's privacy page can be replaced. Board holds meeting 2 at 14:00, after the pack.
+5. **Founder:** bring the decision list down with Karan (target ≤8), bank fix first. Research and GTM stay paused (D-board-4 is still Karan's call); Radar sweeps Thursday as usual.
+
+One Swift or iOS build at a time on this Mac: Engineering builds first, then Design.
 
 ## Waiting on Karan
 

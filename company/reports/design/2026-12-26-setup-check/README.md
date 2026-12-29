@@ -63,3 +63,19 @@ Left, none blocks:
 
 English dates: yes, "1 Dec" everywhere on screen.
 Not checked again: bank and manual doors, bank -> "import a statement instead", English, dark, VoiceOver, real phone.
+
+---
+# 967fa3ef: the five small points (same day): **four done, one label left**
+Shots 13-21 in `recheck/`.
+- Face ID comes after the import review. Done (18, 19).
+- Medium widget shows no "a day" when dated. Done on screen (20). Small widget: same line of code, not seen.
+- "Weiter" steps aside for the number keyboard. Done (15). Name field and hardware keyboard not tried.
+- Importer title from the card door: "Karte", whole. Done (17). "Auszug" / English titles read in code.
+- Word breaks: "Rechnun-gen" and "unregel-maessig" are right (13, 14). The card door breaks as "Kreditkartena-brechnung", which is wrong German (16): cap that one label.
+- English dates: day first in Overview, History and the month chart (21). "Sept" stays: normal British short form, used everywhere.
+
+# 48d0d3ae: card door label capped at accessibility2
+Whole on the 402 pt simulator (Engineering's screenshot), but the word ends at 645 of about 648 usable: under 2 pt spare. Calculated, not seen: it breaks again on 393, 390 and 375 pt phones. Asked for accessibility1, which needs about 85% of the width and fits at 375 pt.
+
+# 0f87a6a4: cap lowered to accessibility1
+Whole on a 375 pt iPhone SE at accessibility5, German (Engineering's screenshot). Setup review closed.
