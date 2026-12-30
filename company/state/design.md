@@ -35,24 +35,28 @@ Every flow and screen, every state, every niche case; the Jade look (moss family
 
 - 6dd978da re-checked: setup APPROVED. Five small points left (Face ID before import review, widget day figure when dated, 3 German word breaks, Done over Continue, importer titles). 967fa3ef: all fixed but one, the card door label at the largest text (capped at accessibility2 in 48d0d3ae; lowered to accessibility1 in 0f87a6a4, whole on a 375 pt iPhone SE). Setup review closed. History H1-H4 was already approved at 3fff005e; nothing waiting there.
 
+- 2026-12-30, objective 2 DONE: unseen parts of 0f87a6a4 walked (dark, English setup, bank door to the sign-in form, manual door, small widget). 5 dark findings, 10 others (A-J), 1 for Legal. Worst: A bill Done key dead, B income Done key blank, C Free to spend ignores typed bills. design-reports/2026-12-30-unseen-parts-walk/README.md. Simulator off, Engineering told.
+- Found by reading: watch-my-safety-net-grow is already BUILT (2026-11-07), so open thread 6 is out of date; the pay-day card (walk finding 10) is built and only missing from Flow 15.
+
 ## Open threads
 1. Add the month-start offer (walk finding 10) to Flow 15; "statement ends early" is in §2 since 2026-12-26. Pilot fixes approved, decisions.md:143.
 2. Fold the verdict's conditions 1-7 into the books-roundtrip pages after Karan answers D1-D7.
-3. Not walked: bank connection, Chats, Find and edit, card-only user, foreign currency, dark mode, VoiceOver by ear.
+3. Not walked: bank connection past sign-in, Chats with answers, card-only user, foreign currency, VoiceOver by ear, lock-screen widgets.
 4. A11y: contrast, tap targets and labels are on the main line since build 6; not re-walked.
 5. Hue proposal outstanding: utilities 8C6623/E0C89D, phone_internet 1A6166/5AD7E0.
-6. watch-my-safety-net-grow: flow review owed before Engineering builds it.
+6. watch-my-safety-net-grow: already built (2026-11-07); the flow review is an after-check.
 7. Android parked (D-founder-27).
 
 ## Waiting on whom
-- Karan (via Founder): books-roundtrip D1-D7; broker import F1/F2 and D9; D-design-q1; Flow 15 section 10 wording.
+- Karan (via Founder): D-design-q2, do bills typed in setup count in Free to spend (walk finding C); books-roundtrip D1-D7; broker import F1/F2 and D9; D-design-q1; Flow 15 section 10 wording.
 - Founder: which walk findings Engineering takes (1-5 first).
 - Security: export does not guard names starting with = + - @ (LedgerExport.swift).
 
 ## Next step
-Engineering builds Flow 16, History first. When they say it is pushed and idle, review it on screen against Flow 16 section 5 (EN, de-AT, largest text), then the same for setup. One Swift build or Simulator run at a time: ask Engineering first. Then open thread 1.
+Founder picks which walk findings Engineering takes (A, B, dark 1 and 2 first). Finding C needs Karan's rule first, then Flow 15 states it. Then open thread 1.
 
 ## Spend
 2026-12-20 onboarding: 0 dispatches.
 2026-12-21 broker-import: 0 dispatches, 2 web searches.
 2026-12-26 walk, Flow 16, verdict: 0 dispatches.
+2026-12-30 walk: 0 dispatches.
