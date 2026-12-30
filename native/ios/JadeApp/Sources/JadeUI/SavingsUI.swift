@@ -30,16 +30,17 @@ struct SavingsTreeView: View {
     var height: CGFloat = 200
     var scene = LoginScenery.now
     @Environment(\.accessibilityReduceMotion) private var reduced
+    @Environment(\.colorScheme) private var scheme
     @State private var born = Date()
 
     var body: some View {
         TimelineView(.animation(paused: reduced)) { tl in
             let t = reduced ? 0 : tl.date.timeIntervalSince(born)
-            TreeArt(t: t, settled: false, still: reduced, scene: scene, growth: SavingsTree.growth(shown(t)))
+            TreeArt(t: t, settled: false, still: reduced, scene: scene, growth: SavingsTree.growth(shown(t)), ink: scheme == .dark ? .savingsDark : .light)   // Design 12-30, dark 3
         }
         .padding(.top, height * 0.06)
         .frame(maxWidth: .infinity).frame(height: height)
-        .background(LinearGradient(colors: scene.paper, startPoint: .top, endPoint: .bottom),
+        .background(scheme == .dark ? AnyShapeStyle(Jade.bg) : AnyShapeStyle(LinearGradient(colors: scene.paper, startPoint: .top, endPoint: .bottom)),   // dark: flat bg, every season
                     in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 

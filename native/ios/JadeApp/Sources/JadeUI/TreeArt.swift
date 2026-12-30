@@ -51,6 +51,8 @@ struct TreeArt: View {
     /// the whole tree is drawn smaller about its foot; `t` then only drives the sway. Its season
     /// dressing is lighter (`drawSavingsDressing`) and never removes a leaf. nil = the login tree.
     var growth: SavingsTree.Growth? = nil
+    /// Trunk, limbs, ridge and ground snow. Light everywhere but the Savings tree in dark mode.
+    var ink = TreeInk.light
 
     // the illustration's own palette (index.html `.splash`): warmer than the UI's, and light
     // in both appearances, as on the web
@@ -104,18 +106,18 @@ struct TreeArt: View {
             tr.opacity = 0.4 + 0.6 * e
             let o = LoginTree.trunkOrigin
             tr.translateBy(x: o.x, y: o.y); tr.scaleBy(x: 0.7 + 0.3 * e, y: 0.02 + 0.98 * e); tr.translateBy(x: -o.x, y: -o.y)
-            tr.fill(Path(LoginTree.trunk), with: .color(Self.bark))
-            tr.stroke(Path(LoginTree.ridge), with: .color(Self.bark2.opacity(0.5)), style: StrokeStyle(lineWidth: 3.6, lineCap: .round))
+            tr.fill(Path(LoginTree.trunk), with: .color(ink.bark))
+            tr.stroke(Path(LoginTree.ridge), with: .color(ink.ridge.opacity(0.5)), style: StrokeStyle(lineWidth: 3.6, lineCap: .round))
 
             // limbs: the ribbon, masked by its centreline stroked to the grown length
             for limb in LoginTree.drawing.limbs {
                 let p = grown ? 1 : Ease.limb(clamp((gt - limb.delay * sp) / (limb.duration * sp)))
                 guard p > 0 else { continue }   // a zero-length round cap would draw a dot
-                if p >= 1 { tree.fill(Path(limb.ribbon), with: .color(Self.bark)); continue }
+                if p >= 1 { tree.fill(Path(limb.ribbon), with: .color(ink.bark)); continue }
                 tree.drawLayer { l in
                     l.clip(to: Path(limb.spine).trimmedPath(from: 0, to: p)
                         .strokedPath(StrokeStyle(lineWidth: limb.maskWidth, lineCap: .round, lineJoin: .round)))
-                    l.fill(Path(limb.ribbon), with: .color(Self.bark))
+                    l.fill(Path(limb.ribbon), with: .color(ink.bark))
                 }
             }
 
@@ -143,11 +145,11 @@ struct TreeArt: View {
                 else { Self.paintLeaf(b.variant, fill: fill, wash: wash, into: &c) }
             }
 
-            if let g = growth { Self.drawSavingsDressing(&tree, &ctx, scene, t: t, still: still, clock: g.clock); return }
+            if let g = growth { Self.drawSavingsDressing(&tree, &ctx, scene, t: t, still: still, clock: g.clock, snow: ink.snow); return }
             guard fade > 0 else { return }
             if season == .festive { Self.drawLights(&tree, t: t, still: still, fade: fade) }
             if season == .spring { Self.drawBlossom(&tree, fade: fade) }
-            Self.drawGround(&ctx, scene, t: t, still: still, fade: fade)
+            Self.drawGround(&ctx, scene, t: t, still: still, fade: fade, snow: ink.snow)
             if !still {
                 Self.drawFallers(&ctx, season, t: t, fade: fade)
                 if season == .summer { Self.drawButterflies(&ctx, t: t, fade: fade) }
@@ -316,7 +318,7 @@ struct TreeArt: View {
     }()
 
     /// `savings`: the Savings tree's lighter ground: no grass, flowers or presents, fewer fallen leaves.
-    static func drawGround(_ base: inout GraphicsContext, _ scene: LoginScenery, t: Double, still: Bool, fade: Double, savings: Bool = false) {
+    static func drawGround(_ base: inout GraphicsContext, _ scene: LoginScenery, t: Double, still: Bool, fade: Double, savings: Bool = false, snow: Color = TreeInk.light.snow) {
         var ctx = base
         ctx.opacity = fade
         let s = scene.season
@@ -334,7 +336,7 @@ struct TreeArt: View {
         }
         if scene.snow {
             ctx.fill(Path(ellipseIn: CGRect(x: 70, y: 516, width: 250, height: 10)), with: .color(Color(hex: 0xBFC9CE).opacity(0.3)))
-            ctx.fill(drift, with: .color(Color(hex: 0xFCFCFA)))
+            ctx.fill(drift, with: .color(snow))
             ctx.stroke(drift, with: .color(Color(hex: 0xC4CDD2).opacity(0.7)), lineWidth: 0.8)
         }
         switch s {
@@ -404,7 +406,7 @@ struct TreeArt: View {
     /// carries the lights and blossom of its own few leaves, and the star tops a full crown only.
     /// The autumn colours come from `leafPaint`; nothing here removes a leaf.
     static func drawSavingsDressing(_ tree: inout GraphicsContext, _ ground: inout GraphicsContext, _ scene: LoginScenery,
-                                    t: Double, still: Bool, clock: Double) {
+                                    t: Double, still: Bool, clock: Double, snow: Color = TreeInk.light.snow) {
         let leaves = LoginTree.drawing.leaves
         let open: (Int) -> Bool = { i in i < leaves.count && leaves[i].delay + 0.28 <= clock }
         switch scene.season {
@@ -413,7 +415,7 @@ struct TreeArt: View {
         case .summer: drawButterflies(&ground, t: still ? 3.83 : t, fade: 1, count: 1)   // still: wings open, beside the crown
         default: break
         }
-        drawGround(&ground, scene, t: t, still: still, fade: 1, savings: true)
+        drawGround(&ground, scene, t: t, still: still, fade: 1, savings: true, snow: snow)
     }
 
     /// Leaves (or petals) that let go of the canopy, drift down, lie a moment and fade.
@@ -471,6 +473,15 @@ struct TreeArt: View {
             c.fill(Path(roundedRect: CGRect(x: -0.7, y: -4, width: 1.4, height: 8), cornerRadius: 0.7), with: .color(stem))
         }
     }
+}
+
+/// What the tree's wood and ground snow are drawn in. The login tree is light in both modes (`.light`, the
+/// constants above); the Savings tree and the story's streak card use `.savingsDark` on `bg`. Design 12-30, dark 3.
+struct TreeInk: Sendable {
+    let bark: Color, ridge: Color, snow: Color
+    static let light = TreeInk(bark: Color(hex: 0x3B3428), ridge: Color(hex: 0x5E5344), snow: Color(hex: 0xFCFCFA))   // = TreeArt.bark, bark2
+    /// `ink3` trunk and limbs, `ink2` ridge (at 50% where drawn) and snow.
+    static let savingsDark = TreeInk(bark: Color(hex: 0xA59D8E), ridge: Color(hex: 0xC4BAA8), snow: Color(hex: 0xC4BAA8))
 }
 
 /// The season's sky, full screen behind the tree and the copy: snow, monsoon rain under a low

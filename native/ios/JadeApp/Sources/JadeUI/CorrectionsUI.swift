@@ -362,6 +362,7 @@ struct FindEditScreen: View {
                         let all = !shown.isEmpty && shown.allSatisfy { selection.contains($0.id) }
                         Button(all ? String(localized: "Deselect all") : String(localized: "Select all shown")) { selection = all ? [] : Set(shown.map(\.id)) }
                             .font(.jade(size: 13, weight: .semibold)).textCase(nil)
+                            .foregroundStyle(shown.isEmpty ? Jade.ink3 : Jade.accent)   // not the list tick tint: 3.39:1 as text
                             .disabled(shown.isEmpty)
                     }
                 }
@@ -371,7 +372,7 @@ struct FindEditScreen: View {
         .jadeList()
         #if os(iOS)
         .environment(\.editMode, .constant(.active))
-        .tint(Jade.accent)
+        .tint(Jade.listTick)   // the ticked circle: white tick reads in dark (Design 12-30, dark 4)
         #endif
         .searchable(text: $query, prompt: String(localized: "Search merchant or category"))
         .navigationTitle("Find & edit")
@@ -393,6 +394,7 @@ struct FindEditScreen: View {
                     Divider()
                     Button("Own transfer") { onExclude(pickedExpenses, true); selection = [] }
                 }
+                .modifier(DarkOnly { $0.foregroundStyle(pickedExpenses.isEmpty ? Jade.ink3 : Jade.ink) })
                 .disabled(pickedExpenses.isEmpty)
                 Spacer()
                 // Karan 2026-12-15: one menu for what a payment is, one name per idea (docs/plans/PLAN_labels_glossary.md)
@@ -415,10 +417,15 @@ struct FindEditScreen: View {
                         }
                     }
                 }
+                .modifier(DarkOnly { $0.foregroundStyle(selection.isEmpty ? Jade.ink3 : Jade.ink) })
                 .disabled(selection.isEmpty)
             }
             #endif
         }
+        #if os(iOS)
+        // dark: a solid bar, not see-through over the rows, as Import review does (Design 12-30, dark 5); light as before
+        .modifier(DarkOnly { $0.toolbarBackground(Jade.bg, for: .bottomBar).toolbarBackgroundVisibility(.visible, for: .bottomBar) })
+        #endif
         .sheet(isPresented: Binding(get: { creatingFor != nil }, set: { if !$0 { creatingFor = nil } })) {
             NewCategorySheet { key in
                 if let key, let ids = creatingFor { setCategory(ids, key) }

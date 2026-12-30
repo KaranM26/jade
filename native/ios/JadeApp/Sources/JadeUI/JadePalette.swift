@@ -39,6 +39,46 @@ public enum Jade {
     public static let heroWarn  = dyn(light: 0xFFDFA0, dark: 0x7A4E0C)
     public static let heroNeg   = dyn(light: 0xFFC7BC, dark: 0x9E2F1E)
 
+    // Design 12-30 dark-values.md: edges that exist in dark only, so light mode does not change.
+    /// A typing box's 1 pt outline: `ink3` at 75% in dark (3.15–3.73:1 on the page), none in light.
+    public static let boxEdge = darkOnly(0xA59D8E, alpha: 0.75)
+    /// A card's 1 pt outline in dark (the plan card), like the door cards; none in light.
+    public static let cardEdge = darkOnly(0x4C4A47, alpha: 1)
+    /// The setup doors' icon: the travel blue, its dark step in dark (2.03 → 3.86:1).
+    public static let doorBlue = dyn(light: 0x2E6E8E, dark: 0x6FA6C4)
+    /// A ticked list circle's tint: `otherCategory`'s light step in dark, so the white tick reads (1.81 → 3.66:1).
+    public static let listTick = dyn(light: 0x45522F, dark: 0x7D8A6E)
+
+    /// A typing box's hint: `ink3` in dark (4.63:1); light keeps the system's placeholder grey (light must not change).
+    public static let hintInk: Color = {
+        #if canImport(UIKit)
+        Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(rgb: 0xA59D8E) : .placeholderText })
+        #else
+        Color.gray
+        #endif
+    }()
+
+    /// Default text: `ink` in dark instead of pure white mixed with cream (Design 12-30, dark 5; 12.43:1);
+    /// light keeps the system's label colour, so light does not change.
+    public static let text: Color = {
+        #if canImport(UIKit)
+        Color(textUI)
+        #else
+        Color.primary
+        #endif
+    }()
+    #if canImport(UIKit)
+    static let textUI = UIColor { $0.userInterfaceStyle == .dark ? UIColor(rgb: 0xEDE4D2) : .label }
+    #endif
+
+    static func darkOnly(_ rgb: UInt32, alpha: CGFloat) -> Color {
+        #if canImport(UIKit)
+        Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(rgb: rgb).withAlphaComponent(alpha) : .clear })
+        #else
+        Color.clear
+        #endif
+    }
+
     static func dyn(light: UInt32, dark: UInt32) -> Color {
         #if canImport(UIKit)
         Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(rgb: dark) : UIColor(rgb: light) })
@@ -71,9 +111,10 @@ extension Jade {
             return UIFontMetrics(forTextStyle: style).scaledFont(for: UIFont(descriptor: d, size: size))
         }
         let nav = UINavigationBar.appearance()
-        nav.largeTitleTextAttributes = [.font: hanken(700, 34, .largeTitle)]
-        nav.titleTextAttributes = [.font: hanken(600, 17, .headline)]
-        UITabBarItem.appearance().setTitleTextAttributes([.font: hanken(500, 11, .caption2)], for: .normal)
+        // colour: cream `ink` in dark, not pure white (Design 12-30, dark 5); `.label` in light, as before
+        nav.largeTitleTextAttributes = [.font: hanken(700, 34, .largeTitle), .foregroundColor: Jade.textUI]
+        nav.titleTextAttributes = [.font: hanken(600, 17, .headline), .foregroundColor: Jade.textUI]
+        UITabBarItem.appearance().setTitleTextAttributes([.font: hanken(500, 11, .caption2)], for: .normal)   // unselected labels are the system's own grey
         #endif
     }
 }
@@ -83,6 +124,25 @@ extension View {
     /// Without this a List draws iOS's own grey and ignores `Jade.bg`.
     func jadeList() -> some View {
         scrollContentBackground(.hidden).background(Jade.bg)
+            .modifier(ListInk())   // rows with no colour of their own: cream in dark, not pure white (Design 12-30, dark 5)
+    }
+}
+
+/// `.primary` in light is the default style, so light is unchanged; no branch, so a theme switch keeps the screen's state.
+struct ListInk: ViewModifier {
+    @Environment(\.colorScheme) private var scheme
+    func body(content: Content) -> some View {
+        content.foregroundStyle(scheme == .dark ? AnyShapeStyle(Jade.text) : AnyShapeStyle(.primary))
+    }
+}
+
+/// Applies `change` in dark mode only, so light renders through exactly the code it did before.
+struct DarkOnly<V: View>: ViewModifier {
+    @Environment(\.colorScheme) private var scheme
+    let change: (AnyView) -> V
+    init(_ change: @escaping (AnyView) -> V) { self.change = change }
+    func body(content: Content) -> some View {
+        if scheme == .dark { change(AnyView(content)) } else { content }
     }
 }
 

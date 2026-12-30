@@ -229,7 +229,7 @@ struct OnboardingFlow: View {
         case .about:
             title(String(localized: "About you"))
             field(String(localized: "Your name"), focus: .name) {
-                TextField("First name", text: $d.name).accessibilityLabel("Your name").textContentType(.givenName).focused($focus, equals: .name)
+                TextField("First name", text: $d.name, prompt: Self.hint("First name")).accessibilityLabel("Your name").textContentType(.givenName).focused($focus, equals: .name)
                     .submitLabel(.done).onSubmit { focus = nil }
             }
             // the whole box opens the menu, not only its words (Design 12-26)
@@ -265,7 +265,7 @@ struct OnboardingFlow: View {
             field(String(localized: "About how much comes in a month"), focus: .income) {
                 HStack(spacing: 6) {
                     Text(verbatim: cur.trimmingCharacters(in: .whitespaces)).foregroundStyle(Jade.ink3)
-                    TextField("e.g. 1200", text: $incomeText)
+                    TextField("e.g. 1200", text: $incomeText, prompt: Self.hint("e.g. 1200"))
                         .accessibilityLabel(String(localized: "About how much comes in a month"))
                         .focused($focus, equals: .income)
                         #if os(iOS)
@@ -296,7 +296,7 @@ struct OnboardingFlow: View {
             field(String(localized: "I’d like to save (optional)"), focus: .save) {
                 HStack(spacing: 6) {
                     Text(verbatim: cur.trimmingCharacters(in: .whitespaces)).foregroundStyle(Jade.ink3)
-                    TextField("0", text: $saveText)
+                    TextField("0", text: $saveText, prompt: Self.hint("0"))
                         .accessibilityLabel(String(localized: "I’d like to save (optional)"))
                         .focused($focus, equals: .save)
                         #if os(iOS)
@@ -322,6 +322,7 @@ struct OnboardingFlow: View {
                            color: d.everythingElse < 0 ? Jade.negative : Jade.positive, bold: true)
                 }
                 .padding(16).background(Jade.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Jade.cardEdge, lineWidth: 1))
                 // Flow 15: allowed, but said
                 if d.save > d.income {
                     Text("That’s more than comes in each month.").font(.jade(size: 14, weight: .medium)).foregroundStyle(Jade.warn)
@@ -416,12 +417,13 @@ struct OnboardingFlow: View {
     }
 
     private func billRow(_ i: Int) -> some View {
-        let name = TextField("e.g. Rent", text: $d.fixed[i].label).accessibilityLabel("Name").focused($focus, equals: .bill(i))
+        let name = TextField("e.g. Rent", text: $d.fixed[i].label, prompt: Self.hint("e.g. Rent")).accessibilityLabel("Name").focused($focus, equals: .bill(i))
             .submitLabel(.next).onSubmit { focus = .billAmount(i) }
             .padding(14).background(Jade.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Jade.boxEdge, lineWidth: 1))
         let amount = HStack(spacing: 4) {
             Text(verbatim: cur.trimmingCharacters(in: .whitespaces)).foregroundStyle(Jade.ink3)
-            TextField("0", text: Binding(get: { fixedText[i] }, set: { fixedText[i] = $0; d.fixed[i].amount = Self.number($0) }))
+            TextField("0", text: Binding(get: { fixedText[i] }, set: { fixedText[i] = $0; d.fixed[i].amount = Self.number($0) }), prompt: Self.hint("0"))
                 #if os(iOS)
                 .keyboardType(.decimalPad)
                 #endif
@@ -430,6 +432,7 @@ struct OnboardingFlow: View {
                 .focused($focus, equals: .billAmount(i))
         }
             .padding(14).background(Jade.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Jade.boxEdge, lineWidth: 1))
         let remove = Button { focus = nil; d.fixed.remove(at: i); fixedText.remove(at: i) } label: { Image(systemName: "xmark").foregroundStyle(Jade.ink3).target44(h: 12, v: 0) }
             .accessibilityLabel("Remove")
         // largest text: one field per row
@@ -463,7 +466,7 @@ struct OnboardingFlow: View {
                 HStack(spacing: 8) {
                     Text(label).font(.jade(size: 15, weight: .semibold)).foregroundStyle(ink(on)).multilineTextAlignment(big ? .leading : .center)
                         .fixedSize(horizontal: false, vertical: true)
-                    if big { Spacer(minLength: 0); Image(systemName: on ? "checkmark.circle.fill" : "circle").foregroundStyle(on ? Jade.onAccent : Jade.ink3.opacity(0.5)) }
+                    if big { Spacer(minLength: 0); Image(systemName: on ? "checkmark.circle.fill" : "circle").foregroundStyle(on ? Jade.onAccent : Jade.ink3) }
                 }
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: big ? .leading : .center)
                 .padding(.horizontal, 10).padding(.vertical, 6)
@@ -492,6 +495,8 @@ struct OnboardingFlow: View {
     private func note(_ s: String) -> some View {
         Text(s).font(.jade(size: 13)).foregroundStyle(Jade.ink2).fixedSize(horizontal: false, vertical: true)
     }
+    /// A box's hint: `ink3` in dark (Design 12-30, 4.63:1; the system grey was faint), the system grey in light.
+    static func hint(_ key: LocalizedStringKey) -> Text { Text(key).foregroundStyle(Jade.hintInk) }
     private func ink(_ on: Bool) -> Color { on ? Jade.onAccent : Jade.ink }
     private func ink2(_ on: Bool) -> Color { on ? Jade.onAccent.opacity(0.82) : Jade.ink2 }
 
@@ -500,6 +505,7 @@ struct OnboardingFlow: View {
             Text(label).font(.jade(size: 12, weight: .semibold)).foregroundStyle(Jade.ink2).fixedSize(horizontal: false, vertical: true)
             control().font(.jade(size: 17)).padding(14).frame(maxWidth: .infinity, alignment: .leading)
                 .background(Jade.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Jade.boxEdge, lineWidth: 1))
                 .contentShape(Rectangle())
                 .onTapGesture { if let f { focus = f } }
         }
@@ -515,6 +521,7 @@ struct OnboardingFlow: View {
                 }
                 .padding(14).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .background(Jade.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Jade.boxEdge, lineWidth: 1))
                 .contentShape(Rectangle())
             }
             .accessibilityLabel(label).accessibilityValue(value)
@@ -526,7 +533,7 @@ struct OnboardingFlow: View {
             HStack(alignment: .center, spacing: 12) {
                 label(selected).frame(maxWidth: .infinity, alignment: .leading).multilineTextAlignment(.leading)
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle").font(.jade(size: 20))
-                    .foregroundStyle(selected ? Jade.onAccent : Jade.ink3.opacity(0.5))
+                    .foregroundStyle(selected ? Jade.onAccent : Jade.ink3)
             }
             .padding(16)
             .background(selected ? Jade.accent : Jade.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -537,8 +544,8 @@ struct OnboardingFlow: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
     private func door(icon: String, name: String, tag: String, maxType: DynamicTypeSize = .accessibility5, action: @escaping () -> Void) -> some View {
-        let mark = Image(systemName: icon).font(.jade(size: 17)).foregroundStyle(Self.stationBlue)
-            .frame(width: 38, height: 38).background(Self.stationBlue.opacity(0.12), in: Circle())
+        let mark = Image(systemName: icon).font(.jade(size: 17)).foregroundStyle(Jade.doorBlue)   // the page tint keeps stationBlue
+            .frame(width: 38, height: 38).background(Jade.doorBlue.opacity(0.12), in: Circle())
             .accessibilityHidden(true)
         return Button(action: action) {
             Group {

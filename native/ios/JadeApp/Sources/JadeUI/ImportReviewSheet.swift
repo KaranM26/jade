@@ -96,7 +96,7 @@ struct ImportReviewSheet: View {
         #if os(iOS)
         .environment(\.editMode, .constant(selecting ? .active : .inactive))
         #endif
-        .tint(Jade.accent)
+        .tint(Jade.listTick)   // the same system tick as Find & edit (Design 12-30, dark 4)
         .safeAreaInset(edge: .bottom) { bottomBar }
         .navigationTitle("Check what came in")
         #if os(iOS)
