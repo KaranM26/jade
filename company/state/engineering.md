@@ -3,12 +3,15 @@
 _Updated 2026-12-30 (Design walk fixes A, B, dark 1-5 pushed; C core committed, screens in progress). Earlier sections below are history._
 
 ## Now (2026-12-30)
-- Branch `claude/co-engineering-7d1f90`: 5c9f715e (Concierge removed, speed test best of 3, same 1500 ms bar) · ed5953ad (A + B setup keypad) · 182f3be6 (dark mode 1-5) · 32b799fe local, not pushed (C core: typed bills held back, Flow 15 §1.4a; 778/778 tests). Decisions: decisions.md:144 ("Fix all of them"), :145 ("Build the screen").
-- In progress: C screens (Bills still to come sheet, Overview lines, Plan tap, "Only bills you pay every month"), then verifier, iOS build, sim check, push, send Design the commit.
-- Deviation to know: setup hint text is dark-only (Founder: light unchanged except item 4); unselected tab labels stay system grey.
-- Blocked, Karan's answer: combined check (0f87a6a4 + Security c5c3aaa5, local tmp/combined-eng-sec @ b7c4544a in the scratchpad's combined worktree): auto mode blocked the suite run after Karan's stop. Conflicts already resolved (OnboardingFlow → my side; HANDOFF → both). release_only reads unchanged by the combine.
-- Blocked by auto mode: comment-only cleanup in Onboarding.swift (stale concierge lines). Follow-up.
-- Sim: my own "Eng-keypad" (38DE9FB2…), shut down; Design's walk slot handed back.
+Pushed on claude/co-engineering-7d1f90 (all past 12cdff5):
+- 5c9f715e Concierge removed, speed test best of 3
+- ed5953ad A+B setup keypad Done
+- 182f3be6 dark 1-5; 6d2c1cd1 Design's recheck fixes (ListInk gone; Find & edit dark bar is a safeAreaInset)
+- 32b799fe + 595d5fef C typed bills held back (core + screens). Suite 779/779, iOS build OK, verifier PASS WITH NITS (3 fixed).
+Waiting: Design's on-screen check of 595d5fef (menu, Not this cycle/Undo, Plan, dark, DE, largest text not yet seen).
+Blocked on Karan: the combined Eng+Sec suite and build (he stopped it). Throwaway tmp/combined-eng-sec is unpushed, to be removed after.
+Left from the verifier: Plan rule 8 also pairs last-cycle bills (spec reading); a sheet write failure is silent.
+Sim Eng-keypad is shut down.
 
 ## Mandate
 What gets built and how: architecture, scope, iOS/Android parity, code quality, releases; decides radar proposals (adopt/trial/assess/hold). Standing: parity at zero gaps, burn down HANDOFF known issues, one scoped change per cycle (`implementer` → `verifier`), release-readiness list. Never deploy, merge to main, or change data flow without Security + Karan. Android ON HOLD (D-founder-27): iOS only; Android debt → docs/plans/ANDROID_PENDING.md.

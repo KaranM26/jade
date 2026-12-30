@@ -53,7 +53,7 @@ Every flow and screen, every state, every niche case; the Jade look (moss family
 - Security: export does not guard names starting with = + - @ (LedgerExport.swift).
 
 ## Next step
-Recheck of 182f3be6 done 2026-12-30 (design-reports/2026-12-30-dark-fixes-recheck/): A, B, dark 1-4 pass; dark 5 fails twice (ListInk recolours buttons, red delete rows and headings, light mode too; Find & edit bar still see-through). Sent to Engineering. Next: recheck those two and finding C (Flow 15 section 1.4a) when Engineering says ready, with German and largest text. Simulator is off.
+595d5fef checked 2026-12-30 (design-reports/2026-12-30-typed-bills-check/): dark 5 passes, so A, B and dark 1-5 are closed. C is APPROVE IF 4 fixes (way back to Undo, dead tap zone, pause sheet amount, Undo at largest text). Rule updated in Flow 15 section 1.4a. Next: recheck those when Engineering says ready. Simulator is off.
 
 ## Spend
 2026-12-20 onboarding: 0 dispatches.
