@@ -169,42 +169,6 @@ public enum Onboarding {
     static func jsRound(_ x: Double) -> Double { (x + 0.5).rounded(.down) }
 }
 
-/// The concierge step (`ai_intro` / `onbAskJade`): optional free text and an
-/// optional two-sentence reflection from `ask-finly`. Checked against onboarding_vectors.json.
-/// What the call sends is exactly the web's: the question, this context line, no history.
-public enum Concierge {
-    public static let question = String(localized: "In two warm, encouraging sentences, reflect on my situation and reassure me about getting started. Plain text only, no lists, no advice, and no numbers I did not give you.")
-    /// The web waits nine seconds, then falls back.
-    public static let timeout: TimeInterval = 9
-
-    /// What they typed, trimmed.
-    public static func said(_ d: Onboarding.Draft) -> String { d.situationText.trimmingCharacters(in: .whitespacesAndNewlines) }
-
-    /// `ctx`. `cur` is the currency symbol. Natively it is the drafted country's — the web
-    /// still had the pre-onboarding currency at this step, because its profile is written later.
-    public static func context(_ d: Onboarding.Draft, cur: String) -> String {
-        let s = said(d)
-        return "New user onboarding. Cycle income \(cur)\(fixed0(d.income)), cycle starts day \(d.cycleDay), income \(d.stability ?? "steady"), fixed costs \(cur)\(fixed0(d.fixedTotal)), goals \(d.goals.isEmpty ? "unset" : d.goals.joined(separator: ", ")). They said: \(s.isEmpty ? "nothing specific" : s)."
-    }
-
-    /// What shows when the call fails, times out, or hits a gate. Native's own choice: investing
-    /// outranks saving, then a debt or a shortfall reads as "tight".
-    public static func fallback(_ d: Onboarding.Draft) -> String {
-        let k = d.goals.contains("investing") ? "investing" : d.goals.contains("saving") ? "saving"
-            : (d.goals.contains("debt") || (d.gap ?? "no") != "no") ? "tight" : "simple"
-        return messages[k]!
-    }
-    static let messages = [
-        "tight": String(localized: "Steady first: \(Brand.name) budgets to what comes in, keeps what you owe in view, and flags what repeats."),
-        "saving": String(localized: "Saving mode: your balances and a steady-saving projection are on, with a small monthly save target set."),
-        "investing": String(localized: "Growth mode: savings plus a manual investment tracker and watchlist are on. Tracking only, never advice."),
-        "simple": String(localized: "A simple start: your plan and a subscriptions audit are on. Add more from Settings any time."),
-    ]
-
-    /// JavaScript's `x.toFixed(0)` for the amounts a person types (halves up).
-    static func fixed0(_ x: Double) -> String { String(Int(Onboarding.jsRound(x))) }
-}
-
 /// Flow 01 §4, the leak's fix: leaving onboarding with no data leaves a trace.
 /// `deferred` is written once; a dismissal hides the card for the rest of that cycle only.
 public struct SetupState: Codable, Equatable, Sendable {

@@ -5454,16 +5454,6 @@
         }
       }
     },
-    "Growth mode: savings plus a manual investment tracker and watchlist are on. Tracking only, never advice.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wachstumsmodus: Sparen plus ein manueller Investment-Tracker und eine Watchlist sind an. Nur Tracking, keine Beratung."
-          }
-        }
-      }
-    },
     "Gym": {
       "localizations": {
         "de": {
@@ -5971,16 +5961,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "In %@ ist der Portfoliowert einfach der Kurs jeder Position mal die Anzahl deiner Anteile, aufsummiert. Nichts wird vorhergesagt und nichts empfohlen — es ist Rechnen mit Zahlen, die du eingegeben hast, und Kursen, die wir nachschlagen."
-          }
-        }
-      }
-    },
-    "In two warm, encouraging sentences, reflect on my situation and reassure me about getting started. Plain text only, no lists, no advice, and no numbers I did not give you.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geh in zwei warmen, ermutigenden Sätzen auf meine Situation ein und gib mir Zuversicht für den Start. Nur einfacher Text, keine Listen, keine Ratschläge und keine Zahlen, die ich dir nicht genannt habe."
           }
         }
       }
@@ -9802,16 +9782,6 @@
         }
       }
     },
-    "Saving mode: your balances and a steady-saving projection are on, with a small monthly save target set.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sparmodus: deine Kontostände und eine Spar-Prognose sind an, mit einem kleinen monatlichen Sparziel."
-          }
-        }
-      }
-    },
     "Savings": {
       "localizations": {
         "de": {
@@ -10785,16 +10755,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stabile Umsätze mit Unternehmenssoftware"
-          }
-        }
-      }
-    },
-    "Steady first: %@ budgets to what comes in, keeps what you owe in view, and flags what repeats.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erst Stabilität: %@ plant mit dem, was reinkommt, behält im Blick, was du schuldest, und markiert, was sich wiederholt."
           }
         }
       }
@@ -18070,16 +18030,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rückgängig gemacht. Sie stehen wieder auf deiner Abo-Liste."
-          }
-        }
-      }
-    },
-    "A simple start: your plan and a subscriptions audit are on. Add more from Settings any time.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ein einfacher Start: dein Plan und ein Abo-Check sind an. Ergänze jederzeit weitere in den Einstellungen."
           }
         }
       }

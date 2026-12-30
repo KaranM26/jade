@@ -128,22 +128,6 @@ struct OnboardingTests {
         #expect(Budget(profile: db.profile!).ccBudget == Onboarding.cycleBudget(d))   // the preview is what gets stored
     }
 
-    @Test("the concierge's context line, said text and fallback")
-    func concierge() {
-        var d = Onboarding.Draft()
-        d.income = 2000; d.cycleDay = 25; d.stability = "varies"; d.fixed = [FixedExpense(label: "Rent", amount: 780)]
-        #expect(Concierge.context(d, cur: "€") == "New user onboarding. Cycle income €2000, cycle starts day 25, income varies, fixed costs €780, goals unset. They said: nothing specific.")
-        d.goals = ["investing", "budgeting"]; d.situationText = "  new job  "
-        #expect(Concierge.said(d) == "new job")
-        #expect(Concierge.context(d, cur: "€").hasSuffix("goals budgeting, investing. They said: new job."))
-        func fb(_ g: [String], _ gap: String = "no") -> String { var x = Onboarding.Draft(); x.goals = g; x.gap = gap; return Concierge.fallback(x) }
-        #expect(fb(["investing", "debt"]) == Concierge.messages["investing"])
-        #expect(fb(["saving", "debt"]) == Concierge.messages["saving"])
-        #expect(fb(["debt"]) == Concierge.messages["tight"] && fb(["budgeting"], "family") == Concierge.messages["tight"])
-        #expect(fb(["budgeting", "bills"]) == Concierge.messages["simple"] && fb([]) == Concierge.messages["simple"])
-        #expect(Concierge.question.hasPrefix("In two warm"))
-    }
-
     @Test("the extra goals field survives the store and a re-save of the profile")
     func goalsRoundTrip() throws {
         var d = Onboarding.Draft(); d.goals = ["saving", "bills"]; d.income = 1000

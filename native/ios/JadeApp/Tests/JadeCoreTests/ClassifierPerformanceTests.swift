@@ -17,11 +17,15 @@ struct ClassifierPerformanceTests {
         let rules = (0..<50).map { Classifier.MerchantRule(key: "learned merchant \($0)", category: "shopping") }
         let c = Classifier(merchantRules: rules, customCategories: [.init(key: "pets", keywords: ["futterhaus", "fressnapf"]), .init(key: "kids", keywords: ["spielplatz"])])
         let lines = (0..<5000).map { "\(Self.base[$0 % Self.base.count]) \($0)" }
-        let t = Date()
-        var n = 0
-        for m in lines where c.classify(m) == "other" { n += 1 }
-        let ms = Date().timeIntervalSince(t) * 1000
-        print("PERF classify x5000: \(Int(ms)) ms (\(n) other)")
+        // best of three: a busy machine slows one run, a real slowdown slows all three, so the bar stays where it was
+        var ms = Double.infinity, n = 0
+        for _ in 0..<3 {
+            let t = Date()
+            n = 0
+            for m in lines where c.classify(m) == "other" { n += 1 }
+            ms = min(ms, Date().timeIntervalSince(t) * 1000)
+        }
+        print("PERF classify x5000: \(Int(ms)) ms best of 3 (\(n) other)")
         #expect(ms < 1500, "5,000 classify calls took \(Int(ms)) ms")
     }
 }
