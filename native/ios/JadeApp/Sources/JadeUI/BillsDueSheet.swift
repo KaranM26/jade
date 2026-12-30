@@ -26,11 +26,15 @@ struct BillsDueSheet: View {
         let lastDate: String?
         let question: TypedBills.Question?
         let skipped: Bool
+        /// Design check 12-30: settled by a remembered answer or a pick; listed with an Undo that takes the Yes back
+        var paid: TypedBills.Settlement? = nil
     }
     @State private var snap: Snapshot?
     @State private var choosing: Row?
 
     private func whole(_ v: Double) -> String { (v < 0 ? "−" : "") + (snap?.currency ?? "€") + Money.num(abs(v), 0) }
+    /// Real payments show cents (Design check 12-30): €39,50, not €40.
+    private func cents(_ v: Double) -> String { Money.text(v, snap?.currency ?? "€", digits: 2) }
 
     private var rows: [Row] {
         guard let s = snap else { return [] }
@@ -39,6 +43,9 @@ struct BillsDueSheet: View {
         }
         r += s.ledger.typedBills.filter(\.skipped).map {
             Row(id: $0.key, name: $0.name, amount: $0.amount, key: $0.key, lastDate: $0.lastDate, question: nil, skipped: true)
+        }
+        r += s.ledger.typedBills.compactMap { l in
+            l.answeredBy.map { Row(id: "paid:" + l.key, name: l.name, amount: l.amount, key: l.key, lastDate: l.lastDate, question: nil, skipped: false, paid: $0) }
         }
         return r
     }
@@ -54,8 +61,11 @@ struct BillsDueSheet: View {
                         Section {
                             ForEach(rows) { row($0) }
                         } footer: {
-                            Text("These bills are held back from Free to spend until their payment is in \(Brand.name).")
-                                .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+                            // only while something is held (Design check 12-30)
+                            if !(snap?.ledger.stillToCome.isEmpty ?? true) {
+                                Text("These bills are held back from Free to spend until their payment is in \(Brand.name).")
+                                    .font(.jade(size: 13)).foregroundStyle(Jade.ink2)
+                            }
                         }
                     }
                 }
@@ -76,13 +86,16 @@ struct BillsDueSheet: View {
     // MARK: rows
 
     private func subtitle(_ r: Row) -> String? {
+        if let p = r.paid { return String(localized: "Paid: \(p.payee), \(DayText.short(p.date))") }
         if r.skipped { return String(localized: "Not this cycle") }
         if r.key != nil { return String(localized: "From your plan") }
         return r.lastDate.map { String(localized: "Last paid \(DayText.short($0))") }
     }
 
+    private func amountText(_ r: Row) -> String { r.paid.map { cents($0.amount) } ?? String(localized: "about \(whole(r.amount))") }
+
     private func label(_ r: Row) -> String {
-        [r.name, String(localized: "about \(whole(r.amount))"), subtitle(r)].compactMap { $0 }.joined(separator: ", ")
+        [r.name, amountText(r), subtitle(r)].compactMap { $0 }.joined(separator: ", ")
     }
 
     private func row(_ r: Row) -> some View {
@@ -101,7 +114,7 @@ struct BillsDueSheet: View {
                 Text(s).font(.jade(size: 13)).foregroundStyle(Jade.ink3).fixedSize(horizontal: false, vertical: true)
             }
         }
-        let amount = Text(String(localized: "about \(whole(r.amount))"))
+        let amount = Text(amountText(r))
             .font(.jade(size: 15, weight: .semibold)).monospacedDigit().foregroundStyle(r.skipped ? Jade.ink3 : Jade.ink)
         let info = Group {
             if typeSize.isAccessibilitySize {
@@ -113,15 +126,22 @@ struct BillsDueSheet: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label(r))
-        return HStack(alignment: .top, spacing: 4) {
-            info
-            if r.skipped, let key = r.key {
+        let trailing = Group {
+            if let p = r.paid, let key = r.key {
+                Button("Undo") { edit { $0.unsettle(key, payeeKey: p.payeeKey, cycleStart: $1) } }
+                    .font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.accent).buttonStyle(.borderless)
+            } else if r.skipped, let key = r.key {
                 Button("Undo") { edit { $0.undoSkip(key, cycleStart: $1) } }
                     .font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.accent).buttonStyle(.borderless)
             } else if let key = r.key {
                 menu(r, key: key)
             }
         }
+        // Design check 12-30: at the largest text sizes Undo is on its own line, so „Rückgängig" never breaks mid-word
+        if typeSize.isAccessibilitySize && (r.skipped || r.paid != nil) {
+            return AnyView(VStack(alignment: .leading, spacing: 6) { info; trailing })
+        }
+        return AnyView(HStack(alignment: .top, spacing: 4) { info; trailing })
     }
 
     private func menu(_ r: Row, key: String) -> some View {
@@ -142,7 +162,7 @@ struct BillsDueSheet: View {
     }
 
     private func questionBlock(_ q: TypedBills.Question, bill: String, name: String) -> some View {
-        let detail = [q.payee, q.date.isEmpty ? nil : DayText.short(q.date), whole(q.amount)].compactMap { $0 }.joined(separator: " · ")
+        let detail = [q.payee, q.date.isEmpty ? nil : DayText.short(q.date), cents(q.amount)].compactMap { $0 }.joined(separator: " · ")
         let yes = Button { edit { m, _ in m.answer(payeeKey: q.payeeKey, bill: bill, yes: true) } } label: { Text("Yes").frame(maxWidth: .infinity) }
         let no = Button { edit { m, _ in m.answer(payeeKey: q.payeeKey, bill: bill, yes: false) } } label: { Text("No").frame(maxWidth: .infinity) }
         return VStack(alignment: .leading, spacing: 8) {
@@ -180,14 +200,19 @@ struct BillsDueSheet: View {
                             choosing = nil
                             if let key = r.key { edit { $0.choose(t, bill: key, cycleStart: $1) } }
                         } label: {
-                            HStack(alignment: .firstTextBaseline) {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(t.merchant).font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
-                                    Text(DayText.short(t.date)).font(.jade(size: 12.5)).foregroundStyle(Jade.ink3)
-                                }
-                                Spacer(minLength: 8)
-                                Text(Money.text(t.amount, snap?.currency ?? "€")).font(.jade(size: 15)).monospacedDigit().foregroundStyle(Jade.ink)
+                            let who = VStack(alignment: .leading, spacing: 2) {
+                                Text(t.merchant).font(.jade(size: 15, weight: .semibold)).foregroundStyle(Jade.ink)
+                                Text(DayText.short(t.date)).font(.jade(size: 12.5)).foregroundStyle(Jade.ink3)
                             }
+                            let amt = Text(cents(t.amount)).font(.jade(size: 15)).monospacedDigit().foregroundStyle(Jade.ink)
+                            Group {
+                                if typeSize.isAccessibilitySize {
+                                    VStack(alignment: .leading, spacing: 4) { who; amt }.frame(maxWidth: .infinity, alignment: .leading)
+                                } else {
+                                    HStack(alignment: .firstTextBaseline) { who; Spacer(minLength: 8); amt }
+                                }
+                            }
+                            .contentShape(Rectangle())   // Design check 12-30: the whole row taps
                         }
                         .buttonStyle(.plain)
                         .accessibilityElement(children: .combine)
@@ -196,7 +221,7 @@ struct BillsDueSheet: View {
                 .listRowBackground(Jade.surface)
             }
             .jadeList()
-            .navigationTitle("Choose the payment…")
+            .navigationTitle("Choose the payment")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif

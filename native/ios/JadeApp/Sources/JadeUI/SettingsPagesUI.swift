@@ -78,6 +78,7 @@ struct BudgetSettingsScreen: View {
     @State private var currency = "€"
     @State private var saved = false
     @State private var incomes: [IncomeEntry] = []
+    @State private var showingBills = false
 
     var body: some View {
         Form {
@@ -117,9 +118,12 @@ struct BudgetSettingsScreen: View {
                     } header: { Text("Usual bills (for your plan)") } footer: {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("Only bills you pay every month.")
-                            Text("Your plan only. \(Brand.name) never subtracts these from what happened: your real rent and bills count when they are paid.")
+                            // Design check 12-30 (§1.4a): replaces "Your plan only…"
+                            Text("Held back from Free to spend until their payment is in \(Brand.name). Left over counts real payments only.")
                         }
                     }
+                    // Design check 12-30: the way back into the bills sheet, to take back a wrong Yes, even with nothing held
+                    Section { Button { showingBills = true } label: { Text("Bills still to come") } }
                     Section {
                         TextField("0", text: $investText).decimalPad()
                             .onChange(of: investText) { _, v in d?.invest = OnboardingFlow.number(v); saved = false }
@@ -168,6 +172,7 @@ struct BudgetSettingsScreen: View {
         .background(Jade.bg)
         .tint(Jade.accent)
         .navigationTitle("Budget")
+        .sheet(isPresented: $showingBills) { BillsDueSheet(write: write, onAddPayment: nil) }
         .toolbar {
             Button(saved ? String(localized: "Saved") : String(localized: "Save")) {
                 guard let d else { return }

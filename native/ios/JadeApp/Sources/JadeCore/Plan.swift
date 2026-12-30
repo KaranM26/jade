@@ -22,6 +22,8 @@ public enum Plan {
         public let budget, spent, baseRemaining, upIn, upOut, safe: Double
         /// Design re-walk 2026-12-14: bills still to come and the savings goal, each in its own cell
         public var due = 0.0, savingsGoal = 0.0
+        /// Design check 12-30: typed bills marked "Not this cycle": the way back into the bills sheet when `due` is 0.
+        public var skippedBills = 0
         /// Walk finding 1: the pay has not come in yet, so the free figures make no claim (Design 2026-12-26).
         public var payExpected = false
         /// Walk finding 2 (Design recheck 12-26): the newest imported day when the statement ends early, so Plan dates its figures.
@@ -90,6 +92,7 @@ public enum Plan {
         var r = Result(budget: ledger.moneyIn, spent: t.spent, baseRemaining: base, upIn: upIn, upOut: upOut, safe: safe,
                       daysLeft: d.left, weeksLeft: weeks, perWeek: safe / weeks, end: bounds.end.iso, inWindow: window.map(\.id),
                       settled: settled, currency: p.currency)
+        r.skippedBills = ledger.typedBills.filter(\.skipped).count
         r.due = due; r.savingsGoal = ledger.savingsGoal; r.payExpected = ledger.inIsExpected
         r.asOf = DataEnd.through(transactions: db.transactions, banks: db.bankConnections, rule: db.cycleRule, today: today)?.iso
         return r
@@ -130,6 +133,12 @@ public enum Plan {
         public let days: Int?
         /// What is left after it; negative is over.
         public let after: Double
+    }
+
+    /// Design check 12-30: the Free to spend Plan would show once this planned item is added (same-name rule included),
+    /// worked out on a copy of `db`; the store is not touched. `pause(...).after` stays the web's figure.
+    public static func freeAfter(adding label: String, amount: Double, date: String, db: JadeDB, today: CalendarDay) -> Double? {
+        calc(db: (try? db.addingUpcoming(kind: "out", label: label, amount: amount, date: date)) ?? db, today: today)?.safe
     }
 
     /// `openPauseMoment`'s two figures.

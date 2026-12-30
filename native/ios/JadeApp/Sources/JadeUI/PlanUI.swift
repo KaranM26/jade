@@ -61,7 +61,11 @@ struct PlanScreen: View {
         .sheet(isPresented: $showingBills) { BillsDueSheet(write: write, onAddPayment: onAddPayment) }
         .sheet(item: $adding) { a in
             NavigationStack {
-                UpcomingForm(kind: a.kind, currency: currency, plan: plan) { label, amount, date in
+                UpcomingForm(kind: a.kind, currency: currency, plan: plan, freeAfter: { label, amount, date in
+                    // Design check 12-30: the pause shows what Plan itself would show after adding the item
+                    guard let db = (try? DeviceStore.load()) ?? nil else { return nil }
+                    return Plan.freeAfter(adding: label, amount: amount, date: date, db: db, today: today)
+                }) { label, amount, date in
                     adding = nil
                     _ = write { try $0.addingUpcoming(kind: a.kind, label: label, amount: amount, date: date) }
                     load()
@@ -73,6 +77,7 @@ struct PlanScreen: View {
 
     func hero(_ p: Plan.Result) -> some View {
         let tone: Color = switch p.tone { case .good: Jade.positive; case .warn: Jade.warn; case .bad: Jade.negative }
+        let cells = stripCells(p)
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text(p.showsTotal && !p.payExpected
@@ -101,19 +106,37 @@ struct PlanScreen: View {
             if let a = p.asOf {   // walk finding 2: the figures stop where the payments do
                 Text("as of \(DayText.short(a))").font(.jade(size: 13)).foregroundStyle(Jade.ink3)
             }
-            StatStrip(cells: [
-                // D-founder-28: starts from the Overview's left over; the plan takes off what is planned and saved
-                StatCell(label: String(localized: "Left over"), value: m(p.baseRemaining)),
-                // only what takes something off, so the strip never needs five cells
-                p.upOut > 0 ? StatCell(label: String(localized: "Planned"), value: "−" + currency + Money.num(p.upOut, 0), tint: Jade.negative) : nil,
-                p.due > 0 ? StatCell(label: String(localized: "Still to come"), value: "−" + currency + Money.num(p.due, 0)) : nil,
-                p.savingsGoal > 0 ? StatCell(label: String(localized: "Savings"), value: "−" + currency + Money.num(p.savingsGoal, 0)) : nil,
-                p.payExpected || p.showsTotal ? nil : StatCell(label: String(localized: "Free to spend"), value: m(max(0, p.safe))),
-            ].compactMap { $0 }, tapLabel: String(localized: "Still to come"), onTap: { showingBills = true }).padding(.top, 8)
+            StatStrip(cells: cells, tapLabel: String(localized: "Still to come"), onTap: { showingBills = true }).padding(.top, 8)
         }
         .padding(.vertical, 6)
-        .accessibilityElement(children: .combine)
+        // Design check 12-30: a button inside a combined element is dropped by VoiceOver, so the label carries Still to come
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(heroLabel(p, cells: cells))
         .accessibilityAction(named: Text("Bills still to come")) { showingBills = true }
+    }
+
+    private func stripCells(_ p: Plan.Result) -> [StatCell] {
+        [
+            // D-founder-28: starts from the Overview's left over; the plan takes off what is planned and saved
+            StatCell(label: String(localized: "Left over"), value: m(p.baseRemaining)),
+            // only what takes something off, so the strip never needs five cells
+            p.upOut > 0 ? StatCell(label: String(localized: "Planned"), value: "−" + currency + Money.num(p.upOut, 0), tint: Jade.negative) : nil,
+            // Design check 12-30: stays at €0 while a bill is marked "Not this cycle", so the sheet (and its Undo) is still one tap away
+            p.due > 0 ? StatCell(label: String(localized: "Still to come"), value: "−" + currency + Money.num(p.due, 0))
+                : p.skippedBills > 0 ? StatCell(label: String(localized: "Still to come"), value: currency + "0") : nil,
+            p.savingsGoal > 0 ? StatCell(label: String(localized: "Savings"), value: "−" + currency + Money.num(p.savingsGoal, 0)) : nil,
+            p.payExpected || p.showsTotal ? nil : StatCell(label: String(localized: "Free to spend"), value: m(max(0, p.safe))),
+        ].compactMap { $0 }
+    }
+
+    private func heroLabel(_ p: Plan.Result, cells: [StatCell]) -> String {
+        let title = p.showsTotal && !p.payExpected ? String(localized: "YOUR PLAN: FREE TO SPEND UNTIL \(DayText.short(p.end).uppercased())")
+                                                   : String(localized: "YOUR PLAN: FREE TO SPEND / WEEK")
+        let badge: String? = p.payExpected ? nil : p.perWeek > 0 ? (p.daysLeft == 1 ? String(localized: "1 day left") : String(localized: "\(p.daysLeft) days left")) : String(localized: "nothing free")
+        let big = p.payExpected ? String(localized: "after your pay arrives") : m(max(0, p.showsTotal ? p.safe : p.perWeek))
+        let weeks: String? = p.payExpected || p.showsTotal ? nil : String(localized: "spread across ~\(Money.num(p.weeksLeft, 1)) weeks left in this cycle")
+        let strip = cells.map { c in c.label == String(localized: "Still to come") ? c.label + ", " + currency + Money.num(p.due, 0) : c.label + " " + c.value }
+        return ([title, big, badge, weeks, p.asOf.map { String(localized: "as of \(DayText.short($0))") }] + strip).compactMap { $0 }.joined(separator: ", ")
     }
 
     func row(_ u: Upcoming) -> some View {
@@ -151,6 +174,8 @@ struct UpcomingForm: View {
     let kind: String
     let currency: String
     let plan: Plan.Result?
+    /// Design check 12-30: the Free to spend Plan would show after adding the item (label, amount, ISO date); nil falls back to the web's figure.
+    var freeAfter: ((String, Double, String) -> Double?)? = nil
     let onSave: (String, Double, String) -> Void
     let onCancel: () -> Void
     @State private var label = ""
@@ -168,7 +193,8 @@ struct UpcomingForm: View {
 
     var body: some View {
         if pausing, let plan {
-            PauseMoment(label: name, amount: amount, currency: currency, pause: Plan.pause(amount: amount, plan: plan),
+            let pause = Plan.pause(amount: amount, plan: plan)
+            PauseMoment(label: name, amount: amount, currency: currency, pause: pause, after: freeAfter?(name, amount, iso) ?? pause.after,
                         onGo: { onSave(name, amount, iso) }, onNotNow: { pausing = false })
         } else {
             Form {
@@ -212,6 +238,8 @@ struct PauseMoment: View {
     let amount: Double
     let currency: String
     let pause: Plan.Pause
+    /// What would be left (Free to spend after adding it); negative is over.
+    let after: Double
     let onGo: () -> Void
     let onNotNow: () -> Void
     @State private var left = Plan.pauseSeconds
@@ -234,8 +262,8 @@ struct PauseMoment: View {
                 Text("\(label) is about \(n) \(n == 1 ? "day" : "days") of your everyday spending.")
                     .font(.jade(size: 14)).foregroundStyle(Jade.ink2).multilineTextAlignment(.center)
             }
-            Text(pause.after >= 0 ? String(localized: "\(Money.text(pause.after, currency)) would be left for the rest of this cycle.")
-                                  : String(localized: "That would put you \(Money.text(-pause.after, currency)) over for this cycle."))
+            Text(after >= 0 ? String(localized: "\(Money.text(after, currency)) would be left for the rest of this cycle.")
+                            : String(localized: "That would put you \(Money.text(-after, currency)) over for this cycle."))
                 .font(.jade(size: 13)).foregroundStyle(Jade.ink3).multilineTextAlignment(.center)
             Spacer(minLength: 8)
             Button(action: onGo) {

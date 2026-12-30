@@ -220,6 +220,54 @@ struct TypedBillsTests {
         #expect(TypedBills.choices(for: line, payments: pays).map(\.id) == ["b", "c", "a"])
     }
 
+    // MARK: Design check 12-30
+
+    @Test("a payment in an Everyday category is never asked about; \"other\" still is")
+    func everydayIsNeverAsked() throws {
+        let gym = [FixedExpense(label: "Gym", amount: 35)]
+        let cafe = Self.ledger([Self.tx("c", "2026-12-03", "Cafe Mondschein", 38.5, "eating_out")], Self.profile(gym))
+        #expect(cafe.stillToCome.first?.question == nil && cafe.dueTotal == 35)
+        let other = Self.ledger([Self.tx("c", "2026-12-03", "Cafe Mondschein", 38.5, "other")], Self.profile(gym))
+        #expect(other.stillToCome.first?.question?.transactionID == "c")
+    }
+
+    @Test("taking back a wrong Yes: the bill is held again and Jade asks again")
+    func unsettleForgetsTheAnswer() throws {
+        let pay = Self.tx("m", "2026-12-03", "M. Muster", 620, "other")
+        var m = TypedBills.Memory()
+        m.answer(payeeKey: Self.muster, bill: "rent", yes: true)
+        let paid = Self.ledger([pay], Self.profile(memory: m))
+        let a = try #require(paid.typedBills.first?.answeredBy)
+        #expect(paid.dueTotal == 0 && a.payee == "M. Muster" && a.date == "2026-12-03" && a.payeeKey == Self.muster)
+        m.unsettle("rent", payeeKey: a.payeeKey, cycleStart: Self.dec)
+        let again = Self.ledger([pay], Self.profile(memory: m))
+        #expect(again.dueTotal == 620 && again.stillToCome.first?.question?.transactionID == "m")
+        // a pick is taken back too, and rent settled by its name is not an answer
+        m.choose(pay, bill: "rent", cycleStart: Self.dec)
+        m.unsettle("rent", payeeKey: Self.muster, cycleStart: Self.dec)
+        #expect(m.picks[Self.dec] == nil && m.answers[Self.muster] == nil)
+        let byName = Self.ledger([Self.tx("r", "2026-12-03", "Rent December", 620, "housing")])
+        #expect(byName.dueTotal == 0 && byName.typedBills.first?.answeredBy == nil)
+    }
+
+    @Test("the pause shows the Free to spend Plan would show after adding the item, same-name rule included")
+    func freeAfterMatchesPlan() throws {
+        let profile = try JSONSerialization.jsonObject(with: JSONEncoder().encode(Self.profile()))
+        let tx = try JSONSerialization.jsonObject(with: JSONEncoder().encode([Self.bakery]))
+        let store: [String: Any] = ["profiles": [profile], "transactions": tx, "incomes": [["id": "p", "date": "2026-12-01", "amount": 1850]]]
+        let db = try JadeDB(plaintext: JSONSerialization.data(withJSONObject: store))
+        let base = try #require(Plan.calc(db: db, today: Self.today)).safe
+        #expect(base == 1845.2 - 620 - 150)
+        let trip = try #require(Plan.freeAfter(adding: "Trip", amount: 300, date: "2026-12-20", db: db, today: Self.today))
+        #expect(trip == base - 300)
+        // planned Rent 700 vs held Rent 620: only the 80 extra counts
+        let rent = try #require(Plan.freeAfter(adding: "Rent", amount: 700, date: "2026-12-20", db: db, today: Self.today))
+        #expect(abs(rent - (base - 80)) < 0.005)
+        let withItem = try db.addingUpcoming(kind: "out", label: "Rent", amount: 700, date: "2026-12-20")
+        #expect(rent == Plan.calc(db: withItem, today: Self.today)?.safe)
+        #expect(db.upcoming.isEmpty)   // the store's copy is untouched
+    }
+
     // MARK: stored memory
 
     static func db(_ p: Profile) throws -> JadeDB {

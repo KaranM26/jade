@@ -16291,16 +16291,6 @@
         }
       }
     },
-    "Your plan only. %@ never subtracts these from what happened: your real rent and bills count when they are paid.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nur für deinen Plan. %@ zieht sie nie von dem ab, was passiert ist: Deine echte Miete und deine Rechnungen zählen, wenn sie bezahlt werden."
-          }
-        }
-      }
-    },
     "Savings goal (%@/month)": {
       "localizations": {
         "de": {
@@ -19474,6 +19464,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nur Rechnungen, die du jeden Monat zahlst."
+          }
+        }
+      }
+    },
+    "Not this cycle: %@ ›": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht in diesem Zyklus: %@ ›"
+          }
+        }
+      }
+    },
+    "%@ and %lld more": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ und %lld weitere"
+          }
+        }
+      }
+    },
+    "Paid: %@, %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bezahlt: %@, %@"
+          }
+        }
+      }
+    },
+    "Choose the payment": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahlung auswählen"
+          }
+        }
+      }
+    },
+    "Held back from Free to spend until their payment is in %@. Left over counts real payments only.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von „Frei verfügbar“ abgezogen, bis ihre Zahlung in %@ ist. „Übrig“ zählt nur echte Zahlungen."
           }
         }
       }

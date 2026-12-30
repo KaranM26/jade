@@ -35,3 +35,17 @@ struct OnboardingKeyboardTests {
         #expect(bar.lowerBound > page.lowerBound && bar.lowerBound < footer.lowerBound)
     }
 }
+
+/// Verifier 12-30: a trailing comment once swallowed StatStrip's `else { content() }`, so every untapped cell drew nothing.
+@Suite struct StatStripSourceTests {
+    @Test("every StatStrip cell is drawn: the tap wrapper keeps its else branch")
+    func tappableKeepsElse() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Sources/JadeUI/OverviewScreen.swift")
+        let src = try String(contentsOf: url, encoding: .utf8)
+        let start = try #require(src.range(of: "private func tappable"))
+        let line = src[start.upperBound...].split(separator: "\n").prefix(3).joined(separator: "\n")
+        let code = line.split(separator: "\n").map { l in l.range(of: "//").map { String(l[..<$0.lowerBound]) } ?? String(l) }.joined()
+        #expect(code.contains("else { content() }"))
+    }
+}

@@ -37,6 +37,14 @@ public enum TypedBills {
         public let question: Question?
         /// Last cycle's payment merged into this line (rule 3): its usual day.
         public let lastDate: String?
+        /// Design check 12-30: set when the user's own answer or pick settled it (not the name or the rent rule), so the
+        /// sheet can list it as "Paid: …" with an Undo for a wrong Yes.
+        public var answeredBy: Settlement? = nil
+    }
+
+    /// The payment a remembered answer or a pick matched to a typed bill.
+    public struct Settlement: Sendable, Equatable {
+        public let payeeKey: String, payee: String, date: String, amount: Double
     }
 
     /// A bill payee from last cycle, as `Ledger.of` sees it (seen again this cycle or not).
@@ -69,8 +77,9 @@ public enum TypedBills {
     ///   - payments: this cycle's money out that can settle a bill (counted as spending: not moved, not a loan,
     ///     in the home currency, not a receipt's duplicate), oldest first.
     ///   - cycleStart: the cycle's first day (ISO), the key for "Not this cycle" and chosen payments.
+    ///   - groups: the user's Bills/Everyday choices (`Profile.categoryGroups`), for who may be asked about.
     public static func resolve(bills: [FixedExpense], payments: [Transaction], lastCycle: [LastCycle],
-                               memory: Memory, cycleStart: String) -> Result {
+                               memory: Memory, cycleStart: String, groups: [String: String]? = nil) -> Result {
         struct Bill { let key: String; let name: String; var amount: Double; var lastDate: String?; var lastKeys: Set<String> }
         let skipped = Set(memory.skips[cycleStart] ?? [])
         let picks = memory.picks[cycleStart] ?? [:]
@@ -122,11 +131,17 @@ public enum TypedBills {
             if let t = settled[b.key] {
                 // rule 4: the real payment replaces the typed amount; half or less is a part payment, the rest stays
                 let held = t.amount <= b.amount / 2 ? ((b.amount - t.amount) * 100).rounded() / 100 : 0
-                return Line(key: b.key, name: b.name, amount: b.amount, held: held, settledBy: t.id, skipped: false, question: nil, lastDate: b.lastDate)
+                var line = Line(key: b.key, name: b.name, amount: b.amount, held: held, settledBy: t.id, skipped: false, question: nil, lastDate: b.lastDate)
+                if picks[b.key] == t.id || said(Corrections.key(t.merchant), b.key) == true {
+                    line.answeredBy = Settlement(payeeKey: Corrections.key(t.merchant), payee: t.merchant, date: t.date, amount: t.amount)
+                }
+                return line
             }
             // rule 2: a payment that settles nothing else, within 10%, not answered for this bill: ask once
+            // Design check 12-30: never about a payment in an Everyday category ("other" excepted): a cafe is not a bill
+            func askable(_ t: Transaction) -> Bool { t.category == "other" || Categories.group(t.category, overrides: groups) == .bills }
             var q: Question?
-            if let t = payments.filter({ !used.contains($0.id) && !asked.contains($0.id) && said(Corrections.key($0.merchant), b.key) == nil && near($0.amount, b.amount) })
+            if let t = payments.filter({ askable($0) && !used.contains($0.id) && !asked.contains($0.id) && said(Corrections.key($0.merchant), b.key) == nil && near($0.amount, b.amount) })
                 .min(by: { (abs($0.amount - b.amount), $0.date) < (abs($1.amount - b.amount), $1.date) }) {
                 asked.insert(t.id)
                 q = Question(payeeKey: Corrections.key(t.merchant), payee: t.merchant, date: t.date, amount: t.amount, transactionID: t.id)
@@ -166,6 +181,14 @@ extension TypedBills.Memory {
     public mutating func choose(_ payment: Transaction, bill: String, cycleStart: String) {
         picks[cycleStart, default: [:]][bill] = payment.id
         if payment.category != "credit_card" { answer(payeeKey: Corrections.key(payment.merchant), bill: bill, yes: true) }
+    }
+    /// Design check 12-30: takes back a wrong Yes or pick: the bill is held again this cycle and the payee's answer is
+    /// forgotten, so Jade asks again.
+    public mutating func unsettle(_ bill: String, payeeKey: String, cycleStart: String) {
+        picks[cycleStart]?[bill] = nil
+        if picks[cycleStart]?.isEmpty == true { picks[cycleStart] = nil }
+        answers[payeeKey]?[bill] = nil
+        if answers[payeeKey]?.isEmpty == true { answers[payeeKey] = nil }
     }
     /// "Not this cycle", and its Undo.
     public mutating func skip(_ bill: String, cycleStart: String) {

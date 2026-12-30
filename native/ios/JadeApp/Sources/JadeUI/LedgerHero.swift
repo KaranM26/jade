@@ -81,6 +81,17 @@ public struct LedgerHero: View {
             : String(localized: "Still to come: \(names), about \(whole(total))")
     }
 
+    /// Design check 12-30: when no typed bill is held but some are marked "Not this cycle", the way back into the sheet
+    /// stands in for the Still to come line.
+    var skippedLine: String? {
+        guard onBills != nil, dueLine == nil, !ledger.stillToCome.contains(where: { $0.billKey != nil }) else { return nil }
+        let skipped = ledger.typedBills.filter(\.skipped)
+        guard !skipped.isEmpty else { return nil }
+        let names = skipped.prefix(2).map(\.name).joined(separator: ", ")
+        let all = skipped.count > 2 ? String(localized: "\(names) and \(skipped.count - 2) more") : names
+        return String(localized: "Not this cycle: \(all) ›")
+    }
+
     /// A bill Jade is not sure was paid: the way into the sheet's questions.
     var checkLine: String? {
         guard onBills != nil, ledger.stillToCome.contains(where: { $0.question != nil }) else { return nil }
@@ -185,6 +196,13 @@ public struct LedgerHero: View {
                 }
                 .buttonStyle(.plain).disabled(onBills == nil).padding(.top, 4)
             }
+            if let skippedLine {
+                Button { onBills?() } label: {
+                    Text(skippedLine).font(.jade(size: 13)).foregroundStyle(ink2).multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .buttonStyle(.plain).padding(.top, 4)
+            }
             if let checkLine {
                 Button { onBills?() } label: {
                     Text(checkLine).font(.jade(size: 13, weight: .semibold)).foregroundStyle(Jade.darkHero ? Jade.heroInk : Jade.accent)
@@ -223,6 +241,6 @@ public struct LedgerHero: View {
                              String(localized: "Money in") + " " + money(ledger.moneyIn), expectedLine,
                              String(localized: "Bills") + " " + money(ledger.bills),
                              String(localized: "Everyday") + " " + money(ledger.everyday),
-                             dueLine, checkLine, movedLine, loanLine, foreignLine, planLine].compactMap { $0 }.joined(separator: ", "))
+                             dueLine, skippedLine, checkLine, movedLine, loanLine, foreignLine, planLine].compactMap { $0 }.joined(separator: ", "))
     }
 }

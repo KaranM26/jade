@@ -247,7 +247,8 @@ struct StatStrip: View {
     var onTap: (() -> Void)? = nil
     @Environment(\.dynamicTypeSize) private var typeSize
     @ViewBuilder private func tappable<C: View>(_ c: StatCell, @ViewBuilder _ content: () -> C) -> some View {
-        if let onTap, c.label == tapLabel { Button(action: onTap) { content() }.buttonStyle(.plain) } else { content() }
+        // Design check 12-30: the whole cell taps
+        if let onTap, c.label == tapLabel { Button(action: onTap) { content().contentShape(Rectangle()) }.buttonStyle(.plain) } else { content() }
     }
     var body: some View {
         Group {
@@ -265,7 +266,7 @@ struct StatStrip: View {
                     }
                 }
             } else {
-                HStack(spacing: 0) {
+                HStack(alignment: .bottom, spacing: 0) {   // Design check 12-30: a wrapped label never lifts its amount
                     ForEach(cells, id: \.self) { c in
                         tappable(c) {
                             VStack(alignment: .leading, spacing: 2) {

@@ -157,7 +157,7 @@ public struct Ledger: Sendable, Equatable {
         var resolved: TypedBills.Result?
         if !typed.isEmpty, !(transactions.isEmpty && income.isEmpty) {
             let payments = TypedBills.payments(transactions, bounds: bounds, currency: profile.currency, categoryKeys: categoryKeys)
-            resolved = TypedBills.resolve(bills: typed, payments: payments, lastCycle: last, memory: profile.typedBillMemory, cycleStart: bounds.start.iso)
+            resolved = TypedBills.resolve(bills: typed, payments: payments, lastCycle: last, memory: profile.typedBillMemory, cycleStart: bounds.start.iso, groups: profile.categoryGroups)
         }
         let merged = resolved?.mergedLastCycle ?? []
         var due = last.filter { $0.stillToCome && !merged.contains($0.key) }.map { Due(name: $0.name, amount: $0.amount, lastDate: $0.lastDate) }
