@@ -7,8 +7,9 @@ Pushed on claude/co-engineering-7d1f90 (all past 12cdff5):
 - 5c9f715e Concierge removed, speed test best of 3
 - ed5953ad A+B setup keypad Done
 - 182f3be6 dark 1-5; 6d2c1cd1 Design's recheck fixes (ListInk gone; Find & edit dark bar is a safeAreaInset)
-- 32b799fe + 595d5fef C typed bills held back (core + screens). Suite 779/779, iOS build OK, verifier PASS WITH NITS (3 fixed).
-Waiting: Design's on-screen check of 595d5fef (menu, Not this cycle/Undo, Plan, dark, DE, largest text not yet seen).
+- 32b799fe + 595d5fef C typed bills held back (core + screens); 28e99d04 Design's 10 check fixes (spec @ 4c2157ab). Suite 783/783, iOS build OK, verifier blocker (swallowed else) fixed and pinned.
+DONE: Design APPROVED C at 28e99d04; leftovers in 755a8446 (no recheck needed). Report sent to Founder. Branch clean.
+Next: on Karan's word, run the combined Eng+Sec check (throwaway tmp/combined-eng-sec), then remove it unpushed.
 Blocked on Karan: the combined Eng+Sec suite and build (he stopped it). Throwaway tmp/combined-eng-sec is unpushed, to be removed after.
 Left from the verifier: Plan rule 8 also pairs last-cycle bills (spec reading); a sheet write failure is silent.
 Sim Eng-keypad is shut down.

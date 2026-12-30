@@ -53,7 +53,7 @@ Every flow and screen, every state, every niche case; the Jade look (moss family
 - Security: export does not guard names starting with = + - @ (LedgerExport.swift).
 
 ## Next step
-595d5fef checked 2026-12-30 (design-reports/2026-12-30-typed-bills-check/): dark 5 passes, so A, B and dark 1-5 are closed. C is APPROVE IF 4 fixes (way back to Undo, dead tap zone, pause sheet amount, Undo at largest text). Rule updated in Flow 15 section 1.4a. Next: recheck those when Engineering says ready. Simulator is off.
+28e99d04 rechecked 2026-12-30 (design-reports/2026-12-30-typed-bills-recheck/): all ten fixes pass, C APPROVED. A, B, C and dark 1-5 are closed for Design. Two small leftovers with Engineering (tap area on Overview's lines, Undo spacing), no recheck needed. Waiting on Karan: D-design-3 (older faults in the "take a moment" sheet, plus: pause when an item takes Free to spend below zero). Simulator is off.
 
 ## Spend
 2026-12-20 onboarding: 0 dispatches.
