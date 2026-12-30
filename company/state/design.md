@@ -53,7 +53,7 @@ Every flow and screen, every state, every niche case; the Jade look (moss family
 - Security: export does not guard names starting with = + - @ (LedgerExport.swift).
 
 ## Next step
-D-design-q2 answered yes (decisions.md:144: A, B, C, dark 1-5; not D-J, L). Rule for C is Flow 15 section 1.4a; dark values in design-reports/2026-12-30-unseen-parts-walk/dark-values.md. Both sent to Engineering 2026-12-30. When Engineering says the fixes are ready, check A, B, C and dark 1-5 on screen (EN, de-AT, largest text). No simulator before that.
+Recheck of 182f3be6 done 2026-12-30 (design-reports/2026-12-30-dark-fixes-recheck/): A, B, dark 1-4 pass; dark 5 fails twice (ListInk recolours buttons, red delete rows and headings, light mode too; Find & edit bar still see-through). Sent to Engineering. Next: recheck those two and finding C (Flow 15 section 1.4a) when Engineering says ready, with German and largest text. Simulator is off.
 
 ## Spend
 2026-12-20 onboarding: 0 dispatches.
