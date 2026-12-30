@@ -8,6 +8,9 @@ struct PlanScreen: View {
     let write: ((JadeDB) throws -> JadeDB) -> Bool
     /// `planWithAI()`: the question goes to the Ask sheet.
     let onAsk: (String) -> Void
+    /// Flow 15 §1.4a: "Add the payment…" in the bills sheet opens the root's add sheet, prefilled.
+    var onAddPayment: ((String, Double) -> Void)? = nil
+    @State private var showingBills = false
     @State private var plan: Plan.Result?
     @State private var items: [Upcoming] = []
     @State private var currency = "€"
@@ -55,6 +58,7 @@ struct PlanScreen: View {
         .tint(Jade.accent)
         .navigationTitle("Plan")
         .task(id: revision) { load() }
+        .sheet(isPresented: $showingBills) { BillsDueSheet(write: write, onAddPayment: onAddPayment) }
         .sheet(item: $adding) { a in
             NavigationStack {
                 UpcomingForm(kind: a.kind, currency: currency, plan: plan) { label, amount, date in
@@ -105,10 +109,11 @@ struct PlanScreen: View {
                 p.due > 0 ? StatCell(label: String(localized: "Still to come"), value: "−" + currency + Money.num(p.due, 0)) : nil,
                 p.savingsGoal > 0 ? StatCell(label: String(localized: "Savings"), value: "−" + currency + Money.num(p.savingsGoal, 0)) : nil,
                 p.payExpected || p.showsTotal ? nil : StatCell(label: String(localized: "Free to spend"), value: m(max(0, p.safe))),
-            ].compactMap { $0 }).padding(.top, 8)
+            ].compactMap { $0 }, tapLabel: String(localized: "Still to come"), onTap: { showingBills = true }).padding(.top, 8)
         }
         .padding(.vertical, 6)
         .accessibilityElement(children: .combine)
+        .accessibilityAction(named: Text("Bills still to come")) { showingBills = true }
     }
 
     func row(_ u: Upcoming) -> some View {

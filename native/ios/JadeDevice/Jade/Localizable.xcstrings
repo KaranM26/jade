@@ -19307,6 +19307,176 @@
           }
         }
       }
+    },
+    "Bills still to come": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offene Rechnungen"
+          }
+        }
+      }
+    },
+    "From your plan": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus deinem Plan"
+          }
+        }
+      }
+    },
+    "Last paid %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuletzt bezahlt am %@"
+          }
+        }
+      }
+    },
+    "about %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "etwa %@"
+          }
+        }
+      }
+    },
+    "Is this your %@?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gehört das zu „%@“?"
+          }
+        }
+      }
+    },
+    "Yes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ja"
+          }
+        }
+      }
+    },
+    "Choose the payment…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahlung auswählen…"
+          }
+        }
+      }
+    },
+    "Add the payment…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahlung eintragen…"
+          }
+        }
+      }
+    },
+    "Not this cycle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht in diesem Zyklus"
+          }
+        }
+      }
+    },
+    "More for %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr zu %@"
+          }
+        }
+      }
+    },
+    "Nothing is still to come.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts ist mehr offen."
+          }
+        }
+      }
+    },
+    "No payments this cycle yet.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In diesem Zyklus noch keine Zahlungen."
+          }
+        }
+      }
+    },
+    "These bills are held back from Free to spend until their payment is in %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Rechnungen sind von „Frei verfügbar“ abgezogen, bis ihre Zahlung in %@ ist."
+          }
+        }
+      }
+    },
+    "Already paid? Check ›": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schon bezahlt? Prüfen ›"
+          }
+        }
+      }
+    },
+    "Free to spend: %@ after bills still to come and your %@ savings goal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frei verfügbar: %1$@ nach offenen Rechnungen und deinem Sparziel von %2$@"
+          }
+        }
+      }
+    },
+    "%@ short of your %@ savings goal, bills still to come included": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ fehlen zu deinem Sparziel von %2$@, offene Rechnungen eingerechnet"
+          }
+        }
+      }
+    },
+    "Only bills you pay every month.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur Rechnungen, die du jeden Monat zahlst."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

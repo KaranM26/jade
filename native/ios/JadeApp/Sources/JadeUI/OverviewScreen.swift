@@ -44,6 +44,10 @@ public struct OverviewScreen: View {
     var onReconnect: ((Consent) -> Void)? = nil
     /// "In your accounts" opens where the per-account balances live.
     var onBankTotal: (() -> Void)? = nil
+    /// Flow 15 §1.4a: the "Bills still to come" sheet writes the answers through the root; nil on sample data (no sheet).
+    var write: ((( JadeDB) throws -> JadeDB) -> Bool)? = nil
+    var onAddPayment: ((String, Double) -> Void)? = nil
+    @State private var showingBills = false
     /// "Show the old numbers anyway" — for this visit only, as the web's WB_OVERRIDE.
     @State private var showingOldNumbers = false
     /// D4's arrangeable band, kept on the device (flags only, like the setup state).
@@ -64,7 +68,9 @@ public struct OverviewScreen: View {
          treat: Treat.Suggestion? = nil, onDismissTreat: (() -> Void)? = nil,
          onWelcomeBack: (update: () -> Void, fresh: () -> Void)? = nil,
          onBankTotal: (() -> Void)? = nil, onReconnect: ((Consent) -> Void)? = nil, onConnectBank: (() -> Void)? = nil,
-         summary: SummaryState = .idle, onSummary: (run: (Bool) -> Void, toChat: (String) -> Void)? = nil) {
+         summary: SummaryState = .idle, onSummary: (run: (Bool) -> Void, toChat: (String) -> Void)? = nil,
+         write: ((( JadeDB) throws -> JadeDB) -> Bool)? = nil, onAddPayment: ((String, Double) -> Void)? = nil) {
+        self.write = write; self.onAddPayment = onAddPayment
         self.model = model; self.onImportAgain = onImportAgain; self.setup = setup; self.onAdd = onAdd; self.review = review; self.paydayAsk = paydayAsk; self.onReconcile = onReconcile
         self.onCorrect = onCorrect; self.onSeeAll = onSeeAll; self.treat = treat; self.onDismissTreat = onDismissTreat
         self.onWelcomeBack = onWelcomeBack; self.onBankTotal = onBankTotal; self.onReconnect = onReconnect
@@ -161,6 +167,9 @@ public struct OverviewScreen: View {
             }
             .presentationDetents([.medium])
         }
+        .sheet(isPresented: $showingBills) {
+            if let write { BillsDueSheet(write: write, onAddPayment: onAddPayment) }
+        }
         .onChange(of: cards) { _, c in OverviewCardsStore.save(c) }
         .background(Jade.bg)
         .navigationTitle("Overview")
@@ -182,7 +191,7 @@ extension OverviewScreen {
     /// and its "budget" strip are retired here: the setup plan is never subtracted from what happened.
     var hero: some View {
         LedgerHero(ledger: model.ledger, days: model.days, currency: model.currency, asOf: model.heroAsOf, standing: bankSummary.map { model.standing(inAccounts: $0.total) },
-                   payMayHaveComeAfter: model.payMayHaveCome ? model.dataEnd : nil)
+                   payMayHaveComeAfter: model.payMayHaveCome ? model.dataEnd : nil, onBills: write == nil ? nil : { showingBills = true })
     }
 
     @ViewBuilder func card(_ k: OverviewCardKey) -> some View {
@@ -233,26 +242,37 @@ struct StatStrip: View {
     let cells: [StatCell]
     /// On the dark hero card (trial): light label and value, a faint divider.
     var onHero = false
+    /// Flow 15 §1.4a: the cell with this label is a button (Plan's "Still to come" opens the bills sheet).
+    var tapLabel: String? = nil
+    var onTap: (() -> Void)? = nil
     @Environment(\.dynamicTypeSize) private var typeSize
+    @ViewBuilder private func tappable<C: View>(_ c: StatCell, @ViewBuilder _ content: () -> C) -> some View {
+        if let onTap, c.label == tapLabel { Button(action: onTap) { content() }.buttonStyle(.plain) } else { content() }
+    }
     var body: some View {
         Group {
             // E7/M8: at the largest text sizes one cell per line, label left and amount right, so an amount never breaks
             if typeSize.isAccessibilitySize {
                 VStack(spacing: 6) {
                     ForEach(cells, id: \.self) { c in
-                        HStack(alignment: .firstTextBaseline) {
-                            Text(c.label).font(.jade(size: 11)).foregroundStyle(onHero ? Jade.heroInk2 : Jade.ink3)
-                            Spacer(minLength: 8)
-                            value(c)
+                        tappable(c) {
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(c.label).font(.jade(size: 11)).foregroundStyle(onHero ? Jade.heroInk2 : Jade.ink3)
+                                Spacer(minLength: 8)
+                                value(c)
+                            }
                         }
                     }
                 }
             } else {
                 HStack(spacing: 0) {
                     ForEach(cells, id: \.self) { c in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(c.label).font(.jade(size: 11)).foregroundStyle(onHero ? Jade.heroInk2 : Jade.ink3)
-                            value(c)
+                        tappable(c) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(c.label).font(.jade(size: 11)).foregroundStyle(onHero ? Jade.heroInk2 : Jade.ink3)
+                                value(c)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }

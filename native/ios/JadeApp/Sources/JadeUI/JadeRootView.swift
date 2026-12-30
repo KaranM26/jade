@@ -1109,7 +1109,8 @@ public struct JadeRootView: View {
                                onReconnect: { c in bank.begin(renewing: c); connecting = true },
                                onConnectBank: { bank.begin(); connecting = true },
                                summary: summary,
-                               onSummary: (run: { force in Task { await runSummary(force: force) } }, toChat: summaryToChat))
+                               onSummary: (run: { force in Task { await runSummary(force: force) } }, toChat: summaryToChat),
+                               write: { write($0) }, onAddPayment: { name, amount in prefill = (amount, name); adding = true })
             case .needsImport:
                 // Inline, with no way to dismiss it: there is no screen behind
                 // this one until a file has been opened.
@@ -1152,7 +1153,7 @@ public struct JadeRootView: View {
             PlanScreen(revision: revision, write: { write($0) }, onAsk: { q in
                 asking = true
                 Task { await ask.ask(q) }
-            })
+            }, onAddPayment: { name, amount in prefill = (amount, name); adding = true })
         case .module("shop"):
             ShopScreen(revision: revision, write: { write($0) })
         case .module("savings"):

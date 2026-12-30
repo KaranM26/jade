@@ -142,10 +142,12 @@ public enum TypedBills {
 
 extension TypedBills {
     /// The payments that can settle a bill this cycle (rule 1): money out counted as spending, oldest first.
-    public static func payments(_ transactions: [Transaction], bounds: CycleBounds, currency: String?) -> [Transaction] {
+    /// `categoryKeys`: only rows in a counted category (as `Cycle.totals`), so a payment outside Left over settles nothing.
+    public static func payments(_ transactions: [Transaction], bounds: CycleBounds, currency: String?, categoryKeys: [String]? = nil) -> [Transaction] {
         let base = FX.base(currency)
         return transactions.filter { $0.excluded != true && $0.amount > 0 && $0.debtLinked == nil && $0.settledBy == nil
-            && bounds.contains(iso: $0.date) && (FX.code($0.currency) ?? base) == base }.sorted { $0.date < $1.date }
+            && bounds.contains(iso: $0.date) && (FX.code($0.currency) ?? base) == base
+            && (categoryKeys?.contains($0.category) ?? true) }.sorted { $0.date < $1.date }
     }
 
     /// "Choose the payment…": this cycle's money out, closest amount to the bill first, then the earlier date.

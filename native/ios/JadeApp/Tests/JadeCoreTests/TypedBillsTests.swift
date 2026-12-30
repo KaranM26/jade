@@ -168,6 +168,13 @@ struct TypedBillsTests {
         #expect(none.stillToCome.isEmpty)
     }
 
+    @Test("the running-short alert still reads Left over only")
+    func shortAlertIgnoresTypedBills() {
+        // left over 195.20 with a 620 typed bill held back: not short (left over is above the 150 goal)
+        let l = Self.ledger([Self.tx("x", "2026-12-03", "Möbelhaus", 1650, "shopping")])
+        #expect(l.leftOver == 195.2 && l.dueTotal == 620 && !l.isShort)
+    }
+
     @Test("everything that reads bills still to come agrees: a day, widget, Siri")
     func everyReaderAgrees() {
         let m = OverviewModel(profile: Self.profile(), transactions: [Self.bakery], income: [LedgerTests.inc("2026-12-01", 1850)], banks: [], today: Self.today, now: Date())

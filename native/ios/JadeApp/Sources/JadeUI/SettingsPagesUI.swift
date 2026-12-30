@@ -115,7 +115,10 @@ struct BudgetSettingsScreen: View {
                         .onDelete { idx in d?.fixed.remove(atOffsets: idx); amounts.remove(atOffsets: idx); saved = false }
                         Button { d?.fixed.append(FixedExpense(label: "", amount: 0)); amounts.append("") } label: { Label("Add fixed cost", systemImage: "plus") }
                     } header: { Text("Usual bills (for your plan)") } footer: {
-                        Text("Your plan only. \(Brand.name) never subtracts these from what happened: your real rent and bills count when they are paid.")
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Only bills you pay every month.")
+                            Text("Your plan only. \(Brand.name) never subtracts these from what happened: your real rent and bills count when they are paid.")
+                        }
                     }
                     Section {
                         TextField("0", text: $investText).decimalPad()

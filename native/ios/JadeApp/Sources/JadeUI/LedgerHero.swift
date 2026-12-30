@@ -14,12 +14,14 @@ public struct LedgerHero: View {
     public let standing: OverviewModel.Standing?
     /// Walk finding 2: the plan's pay was due in the days a statement that ends early does not cover.
     public var payMayHaveComeAfter: CalendarDay? = nil
+    /// Flow 15 §1.4a: "Still to come" opens the Bills still to come sheet; nil (sample data) leaves it plain text.
+    public var onBills: (() -> Void)? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(ledger: Ledger, days: CycleDays, currency: String, asOf: String? = nil, standing: OverviewModel.Standing? = nil,
-                payMayHaveComeAfter: CalendarDay? = nil) {
+                payMayHaveComeAfter: CalendarDay? = nil, onBills: (() -> Void)? = nil) {
         self.ledger = ledger; self.days = days; self.currency = currency; self.asOf = asOf; self.standing = standing
-        self.payMayHaveComeAfter = payMayHaveComeAfter
+        self.payMayHaveComeAfter = payMayHaveComeAfter; self.onBills = onBills
     }
 
     /// Walk finding 1 / Flow 15 §2 "No salary yet": the plan's pay is its own line, never money in.
@@ -79,6 +81,12 @@ public struct LedgerHero: View {
             : String(localized: "Still to come: \(names), about \(whole(total))")
     }
 
+    /// A bill Jade is not sure was paid: the way into the sheet's questions.
+    var checkLine: String? {
+        guard onBills != nil, ledger.stillToCome.contains(where: { $0.question != nil }) else { return nil }
+        return String(localized: "Already paid? Check ›")
+    }
+
     /// D-founder-26: moved money is shown, never hidden. Neither in nor out, so it does not change left over.
     var movedLine: String? {
         let o = ledger.movedOut, i = ledger.movedIn
@@ -112,6 +120,11 @@ public struct LedgerHero: View {
     var planLine: String? {
         // before the pay arrives, left over is naturally below the goal: no "short of your savings goal" yet
         guard !ledger.inIsExpected, let free = ledger.freeToSpend else { return nil }
+        if ledger.dueTotal > 0 {   // Flow 15 §1.4a: the held-back bills are named in the line
+            return free >= 0
+                ? String(localized: "Free to spend: \(whole(free)) after bills still to come and your \(whole(ledger.savingsGoal)) savings goal")
+                : String(localized: "\(whole(-free)) short of your \(whole(ledger.savingsGoal)) savings goal, bills still to come included")
+        }
         return free >= 0
             ? String(localized: "Free to spend: \(whole(free)) after your \(whole(ledger.savingsGoal)) savings goal")
             : String(localized: "\(whole(-free)) short of your \(whole(ledger.savingsGoal)) savings goal")
@@ -166,7 +179,18 @@ public struct LedgerHero: View {
                     .font(.jade(size: 12.5)).foregroundStyle(ink2).fixedSize(horizontal: false, vertical: true)
             }
             if let dueLine {
-                Text(dueLine).font(.jade(size: 13)).foregroundStyle(ink2).fixedSize(horizontal: false, vertical: true).padding(.top, 4)
+                Button { onBills?() } label: {
+                    Text(dueLine).font(.jade(size: 13)).foregroundStyle(ink2).multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .buttonStyle(.plain).disabled(onBills == nil).padding(.top, 4)
+            }
+            if let checkLine {
+                Button { onBills?() } label: {
+                    Text(checkLine).font(.jade(size: 13, weight: .semibold)).foregroundStyle(Jade.darkHero ? Jade.heroInk : Jade.accent)
+                        .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .buttonStyle(.plain)
             }
             if let movedLine {
                 Label(movedLine, systemImage: "arrow.left.arrow.right")
@@ -194,10 +218,11 @@ public struct LedgerHero: View {
         .background(Jade.darkHero ? Jade.hero : Jade.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Jade.darkHero ? .clear : Jade.hairline))
         .accessibilityElement(children: .combine)
+        .accessibilityAction(named: Text("Bills still to come")) { onBills?() }
         .accessibilityLabel([label + ", " + whole(total), asOf.map { String(localized: "as of \(DayText.short($0))") }, soFarLine, coveredLine, standingParts.map { String(localized: "Where you stand") + " " + whole(standing?.net ?? 0) + ", " + $0 },
                              String(localized: "Money in") + " " + money(ledger.moneyIn), expectedLine,
                              String(localized: "Bills") + " " + money(ledger.bills),
                              String(localized: "Everyday") + " " + money(ledger.everyday),
-                             dueLine, movedLine, loanLine, foreignLine, planLine].compactMap { $0 }.joined(separator: ", "))
+                             dueLine, checkLine, movedLine, loanLine, foreignLine, planLine].compactMap { $0 }.joined(separator: ", "))
     }
 }

@@ -286,6 +286,7 @@ struct OnboardingFlow: View {
             title(String(localized: "Your plan: money out"))
             question(String(localized: "Usual bills"))
             ForEach(d.fixed.indices, id: \.self) { i in billRow(i) }
+            note(String(localized: "Only bills you pay every month."))
             Button { d.fixed.append(FixedExpense(label: "", amount: 0)); fixedText.append(""); focus = .bill(d.fixed.count - 1) } label: {
                 Label("Add a bill", systemImage: "plus").font(.jade(size: 15, weight: .semibold))
                     .frame(maxWidth: .infinity).padding(.vertical, 14)

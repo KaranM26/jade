@@ -146,7 +146,8 @@ public struct Ledger: Sendable, Equatable {
                 if sum[k] == nil { order.append(k) }
                 let prior = sum[k]
                 let newer = r.date > (prior?.date ?? "")
-                sum[k] = (prior?.name ?? r.merchant, (prior?.amount ?? 0) + r.amount, newer ? r.date : prior!.date, newer ? r.category : prior!.category)
+                sum[k] = (r.merchant, (prior?.amount ?? 0) + r.amount,   // the last row's name, as before
+                           newer ? r.date : prior!.date, newer ? r.category : prior!.category)
             }
             last = order.map { k in let v = sum[k]!
                 return TypedBills.LastCycle(key: k, name: v.name, amount: (v.amount * 100).rounded() / 100, category: v.category, lastDate: v.date, stillToCome: !seen.contains(k)) }
@@ -155,7 +156,7 @@ public struct Ledger: Sendable, Equatable {
         let typed = TypedBills.bills(profile)
         var resolved: TypedBills.Result?
         if !typed.isEmpty, !(transactions.isEmpty && income.isEmpty) {
-            let payments = TypedBills.payments(transactions, bounds: bounds, currency: profile.currency)
+            let payments = TypedBills.payments(transactions, bounds: bounds, currency: profile.currency, categoryKeys: categoryKeys)
             resolved = TypedBills.resolve(bills: typed, payments: payments, lastCycle: last, memory: profile.typedBillMemory, cycleStart: bounds.start.iso)
         }
         let merged = resolved?.mergedLastCycle ?? []
