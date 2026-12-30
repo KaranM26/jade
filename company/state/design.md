@@ -48,12 +48,12 @@ Every flow and screen, every state, every niche case; the Jade look (moss family
 7. Android parked (D-founder-27).
 
 ## Waiting on whom
-- Karan (via Founder): D-design-q2, do bills typed in setup count in Free to spend (walk finding C); books-roundtrip D1-D7; broker import F1/F2 and D9; D-design-q1; Flow 15 section 10 wording.
+- Karan (via Founder): books-roundtrip D1-D7; broker import F1/F2 and D9; D-design-q1; Flow 15 section 10 wording.
 - Founder: which walk findings Engineering takes (1-5 first).
 - Security: export does not guard names starting with = + - @ (LedgerExport.swift).
 
 ## Next step
-Founder picks which walk findings Engineering takes (A, B, dark 1 and 2 first). Finding C needs Karan's rule first, then Flow 15 states it. Then open thread 1.
+D-design-q2 answered yes (decisions.md:144: A, B, C, dark 1-5; not D-J, L). Rule for C is Flow 15 section 1.4a; dark values in design-reports/2026-12-30-unseen-parts-walk/dark-values.md. Both sent to Engineering 2026-12-30. When Engineering says the fixes are ready, check A, B, C and dark 1-5 on screen (EN, de-AT, largest text). No simulator before that.
 
 ## Spend
 2026-12-20 onboarding: 0 dispatches.
