@@ -32,7 +32,7 @@ struct OnboardingFlow: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
     @FocusState private var focus: Field?
-    enum Field: Hashable { case name, income, save, bill(Int) }
+    enum Field: Hashable { case name, income, save, bill(Int), billAmount(Int) }
 
     enum Step: Int, CaseIterable { case welcome, about, goal, moneyIn, moneyOut, plan, nudges, doors }
 
@@ -55,10 +55,6 @@ struct OnboardingFlow: View {
         }
         .background { ZStack { Jade.bg; tint.opacity(0.13) }.ignoresSafeArea() }
         .animation(reduceMotion ? .easeInOut(duration: 0.2) : .snappy(duration: 0.42), value: step)
-        #if os(iOS)
-        // the number pad has no return key and covers the answers below it (Design 12-26)
-        .toolbar { ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("Done") { focus = nil }.font(.jade(size: 16, weight: .semibold)) } }
-        #endif
         #if os(iOS)
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboardUp = true }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboardUp = false }
@@ -120,6 +116,12 @@ struct OnboardingFlow: View {
                     .frame(maxWidth: .infinity, minHeight: g.size.height, alignment: step == .welcome ? .center : .topLeading)
             }
             .scrollDismissesKeyboard(.interactively)
+            #if os(iOS)
+            // The number pad has no return key and covers the answers below it (Design 12-26).
+            // On the page, not the whole flow: each step is a new view (`.id(step)`), and a toolbar held
+            // above it kept the first page's keyboard bar, which came back blank and dead (Design 12-30, B).
+            .toolbar { ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("Done") { focus = nil }.font(.jade(size: 16, weight: .semibold)) } }
+            #endif
             .mask(VStack(spacing: 0) { Color.black; LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 28) })
         }
     }
@@ -415,6 +417,7 @@ struct OnboardingFlow: View {
 
     private func billRow(_ i: Int) -> some View {
         let name = TextField("e.g. Rent", text: $d.fixed[i].label).accessibilityLabel("Name").focused($focus, equals: .bill(i))
+            .submitLabel(.next).onSubmit { focus = .billAmount(i) }
             .padding(14).background(Jade.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         let amount = HStack(spacing: 4) {
             Text(verbatim: cur.trimmingCharacters(in: .whitespaces)).foregroundStyle(Jade.ink3)
@@ -423,9 +426,11 @@ struct OnboardingFlow: View {
                 .keyboardType(.decimalPad)
                 #endif
                 .accessibilityLabel("Amount").multilineTextAlignment(.trailing)
+                // without this the keyboard's Done (focus = nil) found focus already nil and did nothing (Design 12-30, A)
+                .focused($focus, equals: .billAmount(i))
         }
             .padding(14).background(Jade.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        let remove = Button { d.fixed.remove(at: i); fixedText.remove(at: i) } label: { Image(systemName: "xmark").foregroundStyle(Jade.ink3).target44(h: 12, v: 0) }
+        let remove = Button { focus = nil; d.fixed.remove(at: i); fixedText.remove(at: i) } label: { Image(systemName: "xmark").foregroundStyle(Jade.ink3).target44(h: 12, v: 0) }
             .accessibilityLabel("Remove")
         // largest text: one field per row
         return Group {
