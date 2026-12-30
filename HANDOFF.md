@@ -6,7 +6,7 @@ _Last updated: 2026-12-30._
 > - `claude/co-engineering-7d1f90` @ 755a8446 (decisions.md:144-145; rule in Flow 15 §1.4a, `claude/co-design-a0a486` @ 4c2157ab). Engineering: 783 tests, iOS build OK. Typed bills come off Free to spend until paid; answers live on the encrypted profile row (`bill_answers`, `bill_skips`, `bill_picks`). Rollback 5c9f715e.
 > - Not seen: widget, Siri, half payment, "short of your savings goal" line, rent settling by itself, VoiceOver by ear.
 > - Combined run with `claude/co-security-d64bd1` @ c5c3aaa5 has NOT happened (waits for Karan's word in Engineering's session). The OnboardingFlow.swift conflict is one comment line.
-> - Next, on Karan's word: install 755a8446; combined run, then merge; bank fix (runbook in reports/security); D-design-3.
+> - Next, on Karan's word: install 755a8446; combined run, then merge; bank fix (runbook in reports/security); D-design-q3.
 
 > **▶ 2026-12-29: PILOT FIXES + SHORTER SETUP BUILT ON BRANCHES. NOT MERGED, NOTHING DEPLOYED.**
 > - `claude/co-engineering-7d1f90` @ 0f87a6a4: Flow 16 (setup 15 → 8 screens, calmer History), the 12-26 pilot fixes (decisions.md:143), Apple step iPhone half. Engineering: 754/754 tests, iOS build OK; Design approved. Not seen: dark mode, VoiceOver, English setup, bank and manual doors, small and lock-screen widgets.
