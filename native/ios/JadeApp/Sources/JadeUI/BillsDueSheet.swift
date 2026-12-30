@@ -129,10 +129,12 @@ struct BillsDueSheet: View {
         let trailing = Group {
             if let p = r.paid, let key = r.key {
                 Button("Undo") { edit { $0.unsettle(key, payeeKey: p.payeeKey, cycleStart: $1) } }
-                    .font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.accent).buttonStyle(.borderless)
+                    .font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.accent)
+                    .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()).buttonStyle(.borderless)
             } else if r.skipped, let key = r.key {
                 Button("Undo") { edit { $0.undoSkip(key, cycleStart: $1) } }
-                    .font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.accent).buttonStyle(.borderless)
+                    .font(.jade(size: 14, weight: .semibold)).foregroundStyle(Jade.accent)
+                    .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()).buttonStyle(.borderless)
             } else if let key = r.key {
                 menu(r, key: key)
             }
@@ -141,6 +143,8 @@ struct BillsDueSheet: View {
         if typeSize.isAccessibilitySize && (r.skipped || r.paid != nil) {
             return AnyView(VStack(alignment: .leading, spacing: 6) { info; trailing })
         }
+        // Design recheck 12-30: Undo sits on the amount's baseline with room beside it and a 44 pt tap area
+        if r.skipped || r.paid != nil { return AnyView(HStack(alignment: .firstTextBaseline, spacing: 12) { info; trailing }) }
         return AnyView(HStack(alignment: .top, spacing: 4) { info; trailing })
     }
 

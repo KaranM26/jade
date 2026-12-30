@@ -193,6 +193,7 @@ public struct LedgerHero: View {
                 Button { onBills?() } label: {
                     Text(dueLine).font(.jade(size: 13)).foregroundStyle(ink2).multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())   // Design recheck 12-30: a tap beside the words counts too
                 }
                 .buttonStyle(.plain).disabled(onBills == nil).padding(.top, 4)
             }
@@ -200,6 +201,7 @@ public struct LedgerHero: View {
                 Button { onBills?() } label: {
                     Text(skippedLine).font(.jade(size: 13)).foregroundStyle(ink2).multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())   // Design recheck 12-30: a tap beside the words counts too
                 }
                 .buttonStyle(.plain).padding(.top, 4)
             }
@@ -207,6 +209,7 @@ public struct LedgerHero: View {
                 Button { onBills?() } label: {
                     Text(checkLine).font(.jade(size: 13, weight: .semibold)).foregroundStyle(Jade.darkHero ? Jade.heroInk : Jade.accent)
                         .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())   // Design recheck 12-30: a tap beside the words counts too
                 }
                 .buttonStyle(.plain)
             }
