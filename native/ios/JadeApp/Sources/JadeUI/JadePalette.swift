@@ -124,25 +124,8 @@ extension View {
     /// Without this a List draws iOS's own grey and ignores `Jade.bg`.
     func jadeList() -> some View {
         scrollContentBackground(.hidden).background(Jade.bg)
-            .modifier(ListInk())   // rows with no colour of their own: cream in dark, not pure white (Design 12-30, dark 5)
-    }
-}
-
-/// `.primary` in light is the default style, so light is unchanged; no branch, so a theme switch keeps the screen's state.
-struct ListInk: ViewModifier {
-    @Environment(\.colorScheme) private var scheme
-    func body(content: Content) -> some View {
-        content.foregroundStyle(scheme == .dark ? AnyShapeStyle(Jade.text) : AnyShapeStyle(.primary))
-    }
-}
-
-/// Applies `change` in dark mode only, so light renders through exactly the code it did before.
-struct DarkOnly<V: View>: ViewModifier {
-    @Environment(\.colorScheme) private var scheme
-    let change: (AnyView) -> V
-    init(_ change: @escaping (AnyView) -> V) { self.change = change }
-    func body(content: Content) -> some View {
-        if scheme == .dark { change(AnyView(content)) } else { content }
+        // no list-wide text colour: even `.primary` replaced buttons', headings' and footers' own colours (Design recheck
+        // 12-30). Rows without a colour of their own stay the system white in dark.
     }
 }
 

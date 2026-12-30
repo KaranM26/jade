@@ -241,6 +241,44 @@ struct ReviewSheet: View {
 /// C4 — Find & edit: every row, searchable, many at once. Setting a category remembers
 /// it per merchant; "don't count" learns a merchant rule only when all of it was picked.
 struct FindEditScreen: View {
+
+    @Environment(\.colorScheme) private var scheme
+    #if os(iOS)
+    private var setCategoryMenu: some View {
+        Menu("Set category") {
+            // Karan 2026-12-15: a new category and "moved" belong where the category is chosen, not under More
+            Button { creatingFor = pickedExpenses } label: { Label("New category…", systemImage: "plus") }
+            Divider()
+            ForEach(keys, id: \.self) { k in Button(Categories.label(k)) { setCategory(pickedExpenses, k) } }
+            Divider()
+            Button("Own transfer") { onExclude(pickedExpenses, true); selection = [] }
+        }
+        .disabled(pickedExpenses.isEmpty)
+    }
+    private var whatIsMenu: some View {
+        // Karan 2026-12-15: one menu for what a payment is, one name per idea (docs/plans/PLAN_labels_glossary.md)
+        Menu("What is this?") {
+            if !pickedCredits.isEmpty {
+                Button("Income") { onSetKind(pickedCredits, .income); selection = [] }
+                Button("Money back") { onSetKind(pickedCredits, .refund); selection = [] }
+            }
+            if !pickedExpenses.isEmpty {
+                Button("Spending") { onExclude(pickedExpenses, false); selection = [] }
+            }
+            Button("Own transfer") { onExclude(selection, true); selection = [] }
+            Divider()
+            Button("Loan") { onSendToDebt(Set(items.filter { selection.contains($0.id) }.map { Corrections.key($0.name) }), selection, false); selection = [] }
+            Button("Rental deposit") { onSendToDebt(Set(items.filter { selection.contains($0.id) }.map { Corrections.key($0.name) }), selection, true); selection = [] }
+            if items.contains(where: { selection.contains($0.id) && $0.debt != nil }) {
+                Menu("Not a loan") {
+                    Button("Own transfer") { onUnlinkDebt(selection, true); selection = [] }
+                    Button("Money in or out") { onUnlinkDebt(selection, false); selection = [] }
+                }
+            }
+        }
+        .disabled(selection.isEmpty)
+    }
+    #endif
     let revision: Int
     let onSetCategory: (Set<String>, String) -> Void
     let onExclude: (Set<String>, Bool) -> Void
@@ -385,46 +423,26 @@ struct FindEditScreen: View {
                 NavigationLink(String(localized: "By merchant")) { MerchantsReview(revision: revision, onPick: onPickMerchant, onToggle: onToggleMerchant) }
             }
             #if os(iOS)
-            ToolbarItemGroup(placement: .bottomBar) {
-                Menu("Set category") {
-                    // Karan 2026-12-15: a new category and "moved" belong where the category is chosen, not under More
-                    Button { creatingFor = pickedExpenses } label: { Label("New category…", systemImage: "plus") }
-                    Divider()
-                    ForEach(keys, id: \.self) { k in Button(Categories.label(k)) { setCategory(pickedExpenses, k) } }
-                    Divider()
-                    Button("Own transfer") { onExclude(pickedExpenses, true); selection = [] }
-                }
-                .modifier(DarkOnly { $0.foregroundStyle(pickedExpenses.isEmpty ? Jade.ink3 : Jade.ink) })
-                .disabled(pickedExpenses.isEmpty)
-                Spacer()
-                // Karan 2026-12-15: one menu for what a payment is, one name per idea (docs/plans/PLAN_labels_glossary.md)
-                Menu("What is this?") {
-                    if !pickedCredits.isEmpty {
-                        Button("Income") { onSetKind(pickedCredits, .income); selection = [] }
-                        Button("Money back") { onSetKind(pickedCredits, .refund); selection = [] }
-                    }
-                    if !pickedExpenses.isEmpty {
-                        Button("Spending") { onExclude(pickedExpenses, false); selection = [] }
-                    }
-                    Button("Own transfer") { onExclude(selection, true); selection = [] }
-                    Divider()
-                    Button("Loan") { onSendToDebt(Set(items.filter { selection.contains($0.id) }.map { Corrections.key($0.name) }), selection, false); selection = [] }
-                    Button("Rental deposit") { onSendToDebt(Set(items.filter { selection.contains($0.id) }.map { Corrections.key($0.name) }), selection, true); selection = [] }
-                    if items.contains(where: { selection.contains($0.id) && $0.debt != nil }) {
-                        Menu("Not a loan") {
-                            Button("Own transfer") { onUnlinkDebt(selection, true); selection = [] }
-                            Button("Money in or out") { onUnlinkDebt(selection, false); selection = [] }
-                        }
-                    }
-                }
-                .modifier(DarkOnly { $0.foregroundStyle(selection.isEmpty ? Jade.ink3 : Jade.ink) })
-                .disabled(selection.isEmpty)
+            if scheme != .dark {
+                ToolbarItemGroup(placement: .bottomBar) { setCategoryMenu; Spacer(); whatIsMenu }
             }
             #endif
         }
         #if os(iOS)
-        // dark: a solid bar, not see-through over the rows, as Import review does (Design 12-30, dark 5); light as before
-        .modifier(DarkOnly { $0.toolbarBackground(Jade.bg, for: .bottomBar).toolbarBackgroundVisibility(.visible, for: .bottomBar) })
+        // dark: a solid bar, not see-through over the rows, built as Import review's (Design 12-30, dark 5; toolbarBackground
+        // had no effect here). Light keeps the system bottom bar as before.
+        .safeAreaInset(edge: .bottom) {
+            if scheme == .dark {
+                HStack {
+                    setCategoryMenu.foregroundStyle(pickedExpenses.isEmpty ? Jade.ink3 : Jade.ink)
+                    Spacer()
+                    whatIsMenu.foregroundStyle(selection.isEmpty ? Jade.ink3 : Jade.ink)
+                }
+                .font(.jade(size: 16, weight: .semibold))
+                .padding(.horizontal, 20).frame(minHeight: 52)
+                .background(Jade.bg)
+            }
+        }
         #endif
         .sheet(isPresented: Binding(get: { creatingFor != nil }, set: { if !$0 { creatingFor = nil } })) {
             NewCategorySheet { key in
