@@ -89,8 +89,13 @@ public struct Ledger: Sendable, Equatable {
         public let name: String; public let amount: Double
         /// When it was paid last cycle: its usual day (walk finding 2: "may have been paid after …").
         public var lastDate: String? = nil
+        /// A bill typed in setup (Flow 15 §1.4a): its key, and the payment Jade asks about, if any. nil for last cycle's bills.
+        public var billKey: String? = nil
+        public var question: TypedBills.Question? = nil
         public init(name: String, amount: Double, lastDate: String? = nil) { self.name = name; self.amount = amount; self.lastDate = lastDate }
     }
+    /// Every typed bill this cycle, paid and skipped ones included: the "Bills still to come" sheet's source.
+    public var typedBills: [TypedBills.Line] = []
     /// D-founder-26: nothing is hidden. Money moved between the user's own accounts is shown, outside in and out.
     /// A row that duplicates a receipt (`settled_by`) is the same payment, not moved, so it is in neither.
     public let movedOut: Double
@@ -124,27 +129,46 @@ public struct Ledger: Sendable, Equatable {
             if Categories.group(k, overrides: groups) == .bills { bills += v } else { everyday += v }
         }
         let expected = t.income == 0 && profile.income > 0
-        var due: [Due] = []
-        var lastDate: [String: String] = [:]
+        let base = FX.base(profile.currency)
+        func own(_ c: String?) -> Bool { (FX.code(c) ?? base) == base }
+        // last cycle's bill payees, seen again this cycle or not (only the unseen are still to come)
+        var last: [TypedBills.LastCycle] = []
         if let previous {
             func billRows(_ b: CycleBounds) -> [Transaction] {
                 transactions.filter { $0.excluded != true && $0.amount > 0 && b.contains(iso: $0.date)
                     && Categories.group($0.category, overrides: groups) == .bills && categoryKeys.contains($0.category) }
             }
             let seen = Set(billRows(bounds).map { Corrections.key($0.merchant) })
-            var last: [String: (String, Double)] = [:]
-            for r in billRows(previous) where !seen.contains(Corrections.key(r.merchant)) {
+            var sum: [String: (name: String, amount: Double, date: String, category: String)] = [:]
+            var order: [String] = []
+            for r in billRows(previous) {
                 let k = Corrections.key(r.merchant)
-                last[k] = (r.merchant, (last[k]?.1 ?? 0) + r.amount)
-                if r.date > (lastDate[k] ?? "") { lastDate[k] = r.date }
+                if sum[k] == nil { order.append(k) }
+                let prior = sum[k]
+                let newer = r.date > (prior?.date ?? "")
+                sum[k] = (prior?.name ?? r.merchant, (prior?.amount ?? 0) + r.amount, newer ? r.date : prior!.date, newer ? r.category : prior!.category)
             }
-            due = last.values.map { Due(name: $0.0, amount: ($0.1 * 100).rounded() / 100, lastDate: lastDate[Corrections.key($0.0)]) }.sorted { $0.amount != $1.amount ? $0.amount > $1.amount : ($0.name.lowercased(), $0.name) < ($1.name.lowercased(), $1.name) }   // ties by name, any case (ledger-v1 stc_ties)
+            last = order.map { k in let v = sum[k]!
+                return TypedBills.LastCycle(key: k, name: v.name, amount: (v.amount * 100).rounded() / 100, category: v.category, lastDate: v.date, stillToCome: !seen.contains(k)) }
         }
+        // Flow 15 §1.4a: bills typed in setup, until their payment is in; nothing while there are no payments at all
+        let typed = TypedBills.bills(profile)
+        var resolved: TypedBills.Result?
+        if !typed.isEmpty, !(transactions.isEmpty && income.isEmpty) {
+            let payments = TypedBills.payments(transactions, bounds: bounds, currency: profile.currency)
+            resolved = TypedBills.resolve(bills: typed, payments: payments, lastCycle: last, memory: profile.typedBillMemory, cycleStart: bounds.start.iso)
+        }
+        let merged = resolved?.mergedLastCycle ?? []
+        var due = last.filter { $0.stillToCome && !merged.contains($0.key) }.map { Due(name: $0.name, amount: $0.amount, lastDate: $0.lastDate) }
+        for l in resolved?.lines ?? [] where l.held > 0 {
+            var d = Due(name: l.name, amount: l.held, lastDate: l.lastDate)
+            d.billKey = l.key; d.question = l.question
+            due.append(d)
+        }
+        due.sort { $0.amount != $1.amount ? $0.amount > $1.amount : ($0.name.lowercased(), $0.name) < ($1.name.lowercased(), $1.name) }   // ties by name, any case (ledger-v1 stc_ties)
         // the cycle the user joined in expects only its part of a month's pay (`CycleBounds.share`)
-        let base = FX.base(profile.currency)
         // B3: a row in another currency is in no total, moved and loan lines included (80 CHF is not €80 moved),
         // and the hero's "not counted" note lists it whether or not it is a move. A receipt-settled row is no payment at all.
-        func own(_ c: String?) -> Bool { (FX.code(c) ?? base) == base }
         let foreign = (transactions.filter { $0.settledBy == nil && bounds.contains(iso: $0.date) }.map(\.currency)
                        + income.filter { bounds.contains(iso: $0.date) }.map(\.currency))
             .compactMap { FX.code($0) }.filter { $0 != base }
@@ -158,6 +182,7 @@ public struct Ledger: Sendable, Equatable {
         l.loanOut = (transactions.filter { $0.excluded == true && $0.amount > 0 && $0.debtLinked != nil && bounds.contains(iso: $0.date) && own($0.currency) }.reduce(0) { $0 + $1.amount } * 100).rounded() / 100
         l.loanIn = (income.filter { $0.excluded == true && $0.debtLinked != nil && bounds.contains(iso: $0.date) && own($0.currency) }.reduce(0) { $0 + $1.amount } * 100).rounded() / 100
         l.notCounted = foreign.count; l.notCountedCodes = Array(Set(foreign)).sorted()
+        l.typedBills = resolved?.lines ?? []
         l.expectedIn = expected ? (profile.income * share * 100).rounded() / 100 : nil
         return l
     }

@@ -13,8 +13,10 @@ struct LedgerTests {
     static func inc(_ date: String, _ a: Double) -> IncomeEntry {
         try! JSONDecoder().decode(IncomeEntry.self, from: Data(#"{"id":"i\#(date)","date":"\#(date)","label":"Salary","amount":\#(a)}"#.utf8))
     }
+    // The gym bill carries its payee's name, so it settles by name (Flow 15 §1.4a, rule 1b). Typed as "Gym", a payment to
+    // "Fitinn" would not settle it by amount alone: it would stay held back and Jade would ask (TypedBillsTests).
     static let profile = Profile(income: 2000, investGoal: 0, cycleDay: 1,
-                                 fixedExpenses: [FixedExpense(label: "Rent", amount: 800), FixedExpense(label: "Gym", amount: 60)])
+                                 fixedExpenses: [FixedExpense(label: "Rent", amount: 800), FixedExpense(label: "Fitinn", amount: 60)])
     static let october = [tx("o1", "2026-10-02", "Miete", 800, "housing"), tx("o2", "2026-10-03", "Fitinn", 60, "fitness"),
                           tx("o3", "2026-10-18", "Magenta", 40, "phone_internet")]
     static let november = [tx("n1", "2026-11-02", "Miete", 800, "housing"), tx("n2", "2026-11-03", "Fitinn", 60, "fitness"),

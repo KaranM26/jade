@@ -72,11 +72,20 @@ public enum Plan {
                 used.insert(m.offset); settled.append(item.id)
             }
         }
-        let upOut = window.filter { $0.kind == "out" && !settled.contains($0.id) }.reduce(0) { $0 + $1.amount }
+        let due = ledger.stillToCome.reduce(0) { $0 + $1.amount }
+        // Flow 15 §1.4a rule 8: a planned expense with the same name as a bill still to come is counted once, the larger
+        // amount: the planned item counts only for what it adds beyond that bill. One bill pairs with one item.
+        var paired = Set<Int>(), overlap = 0.0
+        for item in window where item.kind == "out" && !settled.contains(item.id) {
+            let k = Subscriptions.key(item.label)
+            if let j = ledger.stillToCome.indices.first(where: { !paired.contains($0) && Plan.keyMatch(k, Subscriptions.key(ledger.stillToCome[$0].name)) }) {
+                paired.insert(j); overlap += min(item.amount, ledger.stillToCome[j].amount)
+            }
+        }
+        let upOut = window.filter { $0.kind == "out" && !settled.contains($0.id) }.reduce(0) { $0 + $1.amount } - overlap
         let weeks = max(1, Double(d.left) / 7)
         // Design pilot walk M4 (2026-12-14): the same free-to-spend as Overview's: left over − bills still to come
         // − planned items − the savings goal
-        let due = ledger.stillToCome.reduce(0) { $0 + $1.amount }
         let safe = base - due - upOut - ledger.savingsGoal
         var r = Result(budget: ledger.moneyIn, spent: t.spent, baseRemaining: base, upIn: upIn, upOut: upOut, safe: safe,
                       daysLeft: d.left, weeksLeft: weeks, perWeek: safe / weeks, end: bounds.end.iso, inWindow: window.map(\.id),

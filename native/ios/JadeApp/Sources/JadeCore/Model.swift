@@ -40,6 +40,11 @@ public struct Profile: Codable, Sendable, Equatable {
     /// answers, kept on the phone only to help plan. nil when skipped or set up before Flow 16.
     public var incomeStability: String?
     public var incomeGap: String?
+    /// Flow 15 §1.4a, typed bills: payee → bill → Yes/No; cycle start → skipped bills; cycle start → bill → chosen payment.
+    /// nil in stores and backups written before them. See `TypedBills.Memory`.
+    public var billAnswers: [String: [String: Bool]]?
+    public var billSkips: [String: [String]]?
+    public var billPicks: [String: [String: String]]?
     /// "Very irregular" pay has no day to expect it on: the plan's pay is shown without a date.
     public var payDayIsLoose: Bool { incomeStability == "irregular" }
 
@@ -58,6 +63,9 @@ public struct Profile: Codable, Sendable, Equatable {
         case categoryGroups = "category_groups"
         case incomeStability = "income_stability"
         case incomeGap = "income_gap"
+        case billAnswers = "bill_answers"
+        case billSkips = "bill_skips"
+        case billPicks = "bill_picks"
     }
 
     public init(income: Double, investGoal: Double, cycleDay: Int,
