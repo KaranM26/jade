@@ -2,7 +2,7 @@
 
 Jade is a personal finance app for iPhone, made in Austria and still in testing. It shows people where they stand this month, sorts their payments, and answers questions about their money. Data stays encrypted on the phone; only a few features, each asked for first, send anything out.
 
-This page shows 183 pictures of the app, arranged by what a person is trying to do. It is meant for a reader who has never seen it.
+This page shows 188 pictures of the app, arranged by what a person is trying to do. It is meant for a reader who has never seen it.
 
 **Good to know**
 
@@ -25,6 +25,7 @@ This page shows 183 pictures of the app, arranged by what a person is trying to 
 - [9. Investing](#9-investing) (21)
 - [10. Plans and limits](#10-plans-and-limits) (3)
 - [11. Settings, privacy and account](#11-settings-privacy-and-account) (27)
+- [12. Widgets, notifications and Shortcuts](#12-widgets-notifications-and-shortcuts) (5)
 
 
 ## 1. First run and setup
@@ -384,6 +385,22 @@ The user changes their budget, protects their data, takes it with them, or leave
 <td width="25%" valign="top"><a href="11-settings-privacy/25-locked-failed.jpg"><img src="11-settings-privacy/25-locked-failed.jpg" width="210" alt="locked failed"></a><br><b>25.</b> Face ID did not match.</td>
 <td width="25%" valign="top"><a href="11-settings-privacy/26-privacy-policy.jpg"><img src="11-settings-privacy/26-privacy-policy.jpg" width="210" alt="privacy policy"></a><br><b>26.</b> Privacy policy (top of the page only).</td>
 <td width="25%" valign="top"><a href="11-settings-privacy/27-terms.jpg"><img src="11-settings-privacy/27-terms.jpg" width="210" alt="terms"></a><br><b>27.</b> Terms of use (top of the page only).</td>
+</tr>
+</table>
+
+## 12. Widgets, notifications and Shortcuts
+
+The user sees where they stand without opening the app.
+
+<table>
+<tr>
+<td width="25%" valign="top"><a href="12-widgets-notifications/01-widget-small-and-medium.jpg"><img src="12-widgets-notifications/01-widget-small-and-medium.jpg" width="210" alt="widget small and medium"></a><br><b>1.</b> The medium and the small widget: what is left and how much that is per day. A tap opens the app.</td>
+<td width="25%" valign="top"><a href="12-widgets-notifications/02-widget-locked.jpg"><img src="12-widgets-notifications/02-widget-locked.jpg" width="210" alt="widget locked"></a><br><b>2.</b> With the app lock on, the widgets hide the numbers.</td>
+<td width="25%" valign="top"><a href="12-widgets-notifications/03-widget-no-payments.jpg"><img src="12-widgets-notifications/03-widget-no-payments.jpg" width="210" alt="widget no payments"></a><br><b>3.</b> The widget before any payment is in.</td>
+<td width="25%" valign="top"><a href="12-widgets-notifications/04-notification.jpg"><img src="12-widgets-notifications/04-notification.jpg" width="210" alt="notification"></a><br><b>4.</b> A notification. A tap opens the app.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="12-widgets-notifications/05-shortcuts.jpg"><img src="12-widgets-notifications/05-shortcuts.jpg" width="210" alt="shortcuts"></a><br><b>5.</b> The app's three actions in Apple's Shortcuts app: what is free to spend, the days left, and logging an expense.</td>
 </tr>
 </table>
 
