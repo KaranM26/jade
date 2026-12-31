@@ -1,6 +1,6 @@
 # legal — state
 
-_Last cycle 2026-12-26 (weekly). Re-onboarded 2026-12-20 after the repo move to ~/Developer/jade (session in registry.json; state checked against decisions.md to D-founder-36: nothing new for Legal since 12-17 except the gap below). Before that 2026-11-26; 2026-12-17 SKIPPED (weekly usage 95%, Finance rule ≥75%). Everything here is **issue-spotting and drafts, not legal advice**.
+_Last cycle 2026-12-31 (weekly). Re-onboarded 2026-12-20 after the repo move to ~/Developer/jade (session in registry.json; state checked against decisions.md to D-founder-36: nothing new for Legal since 12-17 except the gap below). Before that 2026-11-26; 2026-12-17 SKIPPED (weekly usage 95%, Finance rule ≥75%). Everything here is **issue-spotting and drafts, not legal advice**.
 No company for now: Karan is controller as an individual developer (D-founder-14); entity deferred. Launch scope = Free + Plus (D-gtm-1)._
 
 ## Mandate
@@ -38,10 +38,16 @@ Max release (later): L3 advice line (Discover held, D-legal-3), L10 market-data 
 - **Three privacy policies** updated: voice (D-founder-20, gap closed), deletion, payment records dropped, Alpha Vantage conditional. Pilot notice EN corrected (disconnect, shop list, deletion); if the old one was sent, friends need the new lines.
 - **Twelve Data** → `2026-12-26-twelve-data-terms-check.md`: Venture yes if three written answers. Register sections 5 and 7 point to its draft questions (not sent).
 
+## Weekly 2026-12-31 (usage 37%)
+- **One page for Karan** (Founder objective 4) → `2026-12-31-privacy-page-what-karan-supplies.md`: 5 answers unblock a corrected friends' version (yes + route, name/email, Anthropic terms, Supabase DPA, what friends had so far); 6 more only for public launch. Legal: friends can get the corrected text before the lawyer, under four conditions.
+- Read from the Supabase account 12-31: database region eu-central-1 (Frankfurt), plan Free (no automatic backups, 1-day logs per supabase.com/pricing). Functions run nearest the user, not pinned (Supabase docs). Closes the region lookup; put it in policy A3/section 8, RoPA and DPIA next pass.
+- For Engineering: the "read stocks with AI" sheet says "what you paid" is sent; `Portfolio.since` sends only month, months held, % and date basis. Over-states, not urgent.
+- Not done this cycle: second policy pass, L7, lawyer cover (below).
+
 ## Waiting on whom
 - **Karan:** D-legal-5 BUILT on iOS 12-13 (Android pending, G13 needs both); D-legal-6 (Alpha Vantage MCP off for Plus at launch);
-  sending the lawyer package; choosing the lawyer. Two lookups: Enable Banking in FIN-FSA/EBA
-  registers; Supabase project region.
+  sending the lawyer package; choosing the lawyer. One lookup: Enable Banking in FIN-FSA/EBA
+  registers. Items 1-5 of the 12-31 page.
 - **Engineering:** iOS suggest-treat fallback when Apple's model is unavailable; Android treat card
   hidden on "Not now"; one verdict formula for R5/R30 (listing vs Budget page); PDF parse free or metered; iOS parse-statement `.task` preload; `§ 312k BGB` cancel button (DE annex
   recommends one, BGH 21.10.2026 I ZR 243/25 via secondary source — unverified).
@@ -54,13 +60,5 @@ D-founder-17: friends' REAL bank data via the production Enable Banking app with
 sandbox condition overridden; the pilot notice now says so.
 
 ## Next step
-**Thu 2026-12-31, FIRST (Founder objective 4, due before the Board meets Fri 1 Jan 14:00):** one page,
-`reports/legal/2026-12-31-privacy-page-what-karan-supplies.md`: exactly what Karan must supply to replace the
-app's privacy page (it still ships the 5 September text, `native/ios/JadeApp/Sources/JadeUI/Legal/legal.json`,
-English only; friends already use the app). Per item: what is needed, why, a made-up example, and blocks the
-friends' test now or only the public launch. Also: which parts need the lawyer first, and could a corrected
-version go to friends before the lawyer has seen it. Sources: the shipped legal.json compared with the code,
-the EN policy draft's open points, DPIA sections 6-7, pilot notice. Draft only, nothing published or sent, no
-real personal details in the repo.
-Then, if the cycle has room, in order: (1) second policy pass from DPIA section 6: name masking, automatic merchant lookup, retention periods no code enforces, Anthropic retention wording, display name + Apple sign-in, Frankfurter, CSV export, RevenueCat "when subscriptions launch", remittance text; same facts into the RoPA; DE tester notice to match EN. (2) L7 Impressum + trader-declaration text for an individual developer (home address and phone become public: flag before he declares). (3) Lawyer package cover: add the DPIA, EB "Restriction of Use" and PSD3 licensing text.
+Next Thu, in order: (0) if Karan has answered items 1-5 of the 12-31 page, write the final friends' text (EN, DE if asked). (1) second policy pass from DPIA section 6: name masking, automatic merchant lookup, retention periods no code enforces, Anthropic retention wording, display name + Apple sign-in, Frankfurter, CSV export, RevenueCat "when subscriptions launch", remittance text; same facts into the RoPA; DE tester notice to match EN. (2) L7 Impressum + trader-declaration text for an individual developer (home address and phone become public: flag before he declares). (3) Lawyer package cover: add the DPIA, EB "Restriction of Use" and PSD3 licensing text.
 Karan submits the Apple age-rating answers by 2027-01-12. When a lawyer answers, fold it into the drafts.
