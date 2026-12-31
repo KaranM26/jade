@@ -120,8 +120,8 @@ struct DemoTests {
         let today = CalendarDay.today(now, in: Self.vienna)
         #expect(OverviewModel(db: db, today: today, now: now) != nil)
         let raws = try JSONSerialization.jsonObject(with: db.plaintext) as! [String: Any]
-        let marius = (raws["transactions"] as! [[String: Any]]).filter { $0["merchant"] as? String == "Marius Adam Uhrig" }
-        #expect(marius.count == 2 && marius.allSatisfy { $0["debt_linked"] as? String != nil }, "the web's boot links them; so does start")
+        let milo = (raws["transactions"] as! [[String: Any]]).filter { $0["merchant"] as? String == "Milo Anselm Varnholt" }
+        #expect(milo.count == 2 && milo.allSatisfy { $0["debt_linked"] as? String != nil }, "the web's boot links them; so does start")
     }
 
     @Test("the series ends exactly on the last price and is the same every time")

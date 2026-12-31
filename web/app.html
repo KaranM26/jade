@@ -2385,7 +2385,7 @@ function makeDemoSb(){
   push(0,4,'H&M',59.95,'shopping');push(0,16,'Amazon',34.99,'shopping');
   // repayments: outgoing to a linked sender key, left UNMARKED so applyDebtLinks
   // absorbs them at boot exactly as it would for a real user
-  push(2,20,'Marius Adam Uhrig',250,'other');push(1,20,'Marius Adam Uhrig',250,'other');
+  push(2,20,'Milo Anselm Varnholt',250,'other');push(1,20,'Milo Anselm Varnholt',250,'other');
   const tx=rows.map(r=>({id:uid(),user_id:USERX.id,date:r[0],merchant:r[1],amount:r[2],category:r[3],oneoff:false,source:'manual',currency:'EUR',external_id:null,created_at:iso(r[0])}));
   const sisterId=uid();
   const DB={
@@ -2394,7 +2394,7 @@ function makeDemoSb(){
     incomes:[0,1,2,3].flatMap(off=>{
       const sal={id:uid(),user_id:USERX.id,date:dayIn(off,0),label:'Salary - Acme GmbH',amount:2600,currency:'EUR',external_id:null,created_at:iso(dayIn(off,0))};
       // the sister's repayment: excluded from income, credited against the debt
-      const rep={id:uid(),user_id:USERX.id,date:dayIn(off,18),label:'Marius Adam Uhrig',amount:400,currency:'EUR',external_id:null,excluded:true,debt_linked:sisterId,created_at:iso(dayIn(off,18))};
+      const rep={id:uid(),user_id:USERX.id,date:dayIn(off,18),label:'Milo Anselm Varnholt',amount:400,currency:'EUR',external_id:null,excluded:true,debt_linked:sisterId,created_at:iso(dayIn(off,18))};
       return[sal,rep];
     }),
     pantry_items:[{id:uid(),user_id:USERX.id,emoji:'🥛',name:'Milk',freq_days:5,last_bought:plusDays(-3),price:1.39,created_at:iso(dayIn(3,0))},{id:uid(),user_id:USERX.id,emoji:'🍞',name:'Bread',freq_days:4,last_bought:plusDays(-2),price:2.20,created_at:iso(dayIn(3,1))},{id:uid(),user_id:USERX.id,emoji:'🥚',name:'Eggs',freq_days:10,last_bought:plusDays(-9),price:3.49,created_at:iso(dayIn(3,2))},{id:uid(),user_id:USERX.id,emoji:'☕',name:'Coffee beans',freq_days:21,last_bought:plusDays(-19),price:8.99,created_at:iso(dayIn(3,3))}],
@@ -2415,7 +2415,7 @@ function makeDemoSb(){
       // ran out of time without ever being reached — this is what draws the stale prompt
       {id:uid(),user_id:USERX.id,symbol:'VWCE',target_price:132,direction:'above',note:'Only adding more above this.',created_at:iso(plusDays(-96)),expires_at:iso(plusDays(-6)),fired_at:null,fired_price:null,ack_at:null},
     ],
-    debts:[{id:sisterId,user_id:USERX.id,label:'Sister',principal:5800,balance:5800,currency:'EUR',note:'Covering monthly shortfall',linked_keys:['marius adam uhrig'],link_repay:true,created_at:iso(plusDays(-185))}],
+    debts:[{id:sisterId,user_id:USERX.id,label:'Sister',principal:5800,balance:5800,currency:'EUR',note:'Covering monthly shortfall',linked_keys:['milo anselm varnholt'],link_repay:true,created_at:iso(plusDays(-185))}],
     upcoming:[{id:uid(),user_id:USERX.id,kind:'in',label:'13th salary',amount:1200,date:plusDays(9),note:'',created_at:iso(plusDays(-25))},{id:uid(),user_id:USERX.id,kind:'out',label:'Zadar weekend trip',amount:250,date:plusDays(5),note:'',created_at:iso(plusDays(-22))}],
     pf_reviews:[],
   };
@@ -4888,7 +4888,7 @@ const STRINGS={
     'std.alert.linkedN':'Linked to “{label}”. {n} {word} now feed the debt instead of your totals.',
     'link.title':'Link a sender to {label}',
     'link.desc':'Transfers from this person feed the debt automatically - never counted as income. Money you send back counts as a repayment.',
-    'link.senderName':'Sender name (as it appears on transfers)','link.senderPh':'e.g. Marius Adam Uhrig','link.link':'Link','link.alert.typeName':'Type the sender name.',
+    'link.senderName':'Sender name (as it appears on transfers)','link.senderPh':'e.g. Milo Anselm Varnholt','link.link':'Link','link.alert.typeName':'Type the sender name.',
     'link.alert.linkedPast':'Linked. {n} past {word} totalling {amt} added to the debt.','link.alert.linkedNew':'Linked. New transfers from this sender will feed the debt automatically.',
     // ── portfolio pulse ──
     'pulse.review':'Pulse review','pulse.grow':'Pulse review · Grow','pulse.runFresh':'Run a fresh Pulse review','pulse.runFirst':'Run your first Pulse review',
@@ -5457,7 +5457,7 @@ const STRINGS={
     'std.alert.linkedN':'Mit „{label}“ verknüpft. {n} {word} speisen nun die Schuld statt deine Summen.',
     'link.title':'Sender mit {label} verknüpfen',
     'link.desc':'Überweisungen dieser Person speisen die Schuld automatisch - nie als Einnahme gezählt. Zurückgesendetes Geld zählt als Rückzahlung.',
-    'link.senderName':'Sendername (wie er auf Überweisungen erscheint)','link.senderPh':'z. B. Marius Adam Uhrig','link.link':'Verknüpfen','link.alert.typeName':'Gib den Sendernamen ein.',
+    'link.senderName':'Sendername (wie er auf Überweisungen erscheint)','link.senderPh':'z. B. Milo Anselm Varnholt','link.link':'Verknüpfen','link.alert.typeName':'Gib den Sendernamen ein.',
     'link.alert.linkedPast':'Verknüpft. {n} vergangene {word} über insgesamt {amt} zur Schuld hinzugefügt.','link.alert.linkedNew':'Verknüpft. Neue Überweisungen dieses Senders speisen die Schuld automatisch.',
     'pulse.review':'Pulse-Analyse','pulse.grow':'Pulse-Analyse · Grow','pulse.runFresh':'Neue Pulse-Analyse starten','pulse.runFirst':'Deine erste Pulse-Analyse starten',
     'pulse.intro':'Pulse liest Live-Kurse und aktuelle News zu deinen Positionen und schreibt eine Analyse in einfacher Sprache. Nur zur Bildung, nie Kauf-/Verkaufsberatung.',

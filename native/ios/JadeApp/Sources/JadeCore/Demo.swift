@@ -147,7 +147,7 @@ public enum Demo {
         // one deliberate splurge, so "more than usual on Shopping" has something to say
         push(0, 4, "H&M", 59.95, "shopping"); push(0, 16, "Amazon", 34.99, "shopping")
         // repayments to a linked sender, left unmarked so the debt links absorb them at start
-        push(2, 20, "Marius Adam Uhrig", 250, "other"); push(1, 20, "Marius Adam Uhrig", 250, "other")
+        push(2, 20, "Milo Anselm Varnholt", 250, "other"); push(1, 20, "Milo Anselm Varnholt", 250, "other")
         let tx: [[String: Any]] = rows.map { r in
             ["id": uid(), "user_id": u, "date": r.0, "merchant": r.1, "amount": r.2, "category": r.3, "oneoff": false,
              "source": "manual", "currency": "EUR", "external_id": NSNull(), "created_at": iso(r.0)]
@@ -163,7 +163,7 @@ public enum Demo {
             let sal: [String: Any] = ["id": uid(), "user_id": u, "date": dayIn(off, 0), "label": "Salary - Acme GmbH", "amount": 2600,
                                       "currency": "EUR", "external_id": NSNull(), "created_at": iso(dayIn(off, 0))]
             // the sister's repayment: excluded from income, credited against the debt
-            let rep: [String: Any] = ["id": uid(), "user_id": u, "date": dayIn(off, 18), "label": "Marius Adam Uhrig", "amount": 400,
+            let rep: [String: Any] = ["id": uid(), "user_id": u, "date": dayIn(off, 18), "label": "Milo Anselm Varnholt", "amount": 400,
                                       "currency": "EUR", "external_id": NSNull(), "excluded": true, "debt_linked": sisterID,
                                       "created_at": iso(dayIn(off, 18))]
             return [sal, rep]
@@ -209,7 +209,7 @@ public enum Demo {
                        target("VWCE", 132, "above", "Only adding more above this.", -96, -6)]
         let debts: [[String: Any]] = [
             ["id": sisterID, "user_id": u, "label": "Sister", "principal": 5800, "balance": 5800, "currency": "EUR",
-             "note": "Covering monthly shortfall", "linked_keys": ["marius adam uhrig"], "link_repay": true, "created_at": iso(plusDays(-185))],
+             "note": "Covering monthly shortfall", "linked_keys": ["milo anselm varnholt"], "link_repay": true, "created_at": iso(plusDays(-185))],
         ]
         let upcoming: [[String: Any]] = [
             ["id": uid(), "user_id": u, "kind": "in", "label": "13th salary", "amount": 1200, "date": plusDays(9), "note": "", "created_at": iso(plusDays(-25))],
