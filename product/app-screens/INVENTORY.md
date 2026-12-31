@@ -368,7 +368,7 @@ Folder `variants/`, 18 pictures.
 
 ## Found while reading the code (not fixed)
 
-1. The demo data, and the example text in the *Link a sender* sheet, use one full personal name as the sender on a loan. If it belongs to a real person it must go from the app and the repo. Until that is known, no picture shows it.
+1. The demo data, and the example text in the *Link a sender* sheet, use a full personal name as the sender on a loan. It is being replaced with a made-up name in the build the pictures come from (decided 2026-12-31).
 2. The demo signs in under a sample email address, which Settings shows. The pictures of Settings leave that row out.
 3. Five messages in the investing screens say to sign in under *Settings → Banks*. Signing in is under *Settings → Account*.
 4. The app has no page that says what Free, Plus and Max cost or contain. The words *Plus* and *Max* appear in setup, stocks and price alerts with nothing to tap.
