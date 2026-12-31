@@ -39,7 +39,7 @@ are in `docs/plans/PLAN_labels_glossary.md`.
 |---|---|---|
 | Read and analyse all code | Yes | — |
 | Run the **iOS app** | **No** | Needs macOS + Xcode. |
-| Run the **iOS logic tests** (783 on the newest branch, Swift Testing) | **No** | JadeCore imports Apple-only frameworks (CryptoKit, Security, NaturalLanguage, CoreGraphics, Compression), so it does not compile with Swift for Windows. The tests need a Mac: `cd native/ios/JadeApp && swift test`. |
+| Run the **iOS logic tests** (787 on the newest branch, Swift Testing) | **No** | JadeCore imports Apple-only frameworks (CryptoKit, Security, NaturalLanguage, CoreGraphics, Compression), so it does not compile with Swift for Windows. The tests need a Mac: `cd native/ios/JadeApp && swift test`. |
 | Run the web demo | Yes | `npm run serve` (needs a bash shell such as Git Bash or WSL, because `copy` uses `cp`), then open `http://localhost:5173/app.html?demo=1`. It shows the **frozen web build**, not today's iOS behaviour. |
 | Run or read the edge functions | Yes | Deno. Calling them needs the project's secrets, which are **not** in the repo. |
 | Run Android | Yes | Android Studio (`native/android`). On hold and behind iOS. |

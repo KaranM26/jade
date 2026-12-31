@@ -1,6 +1,6 @@
 # Jade: app spec and status
 
-_31 December 2026. Describes the iPhone app on branch `claude/co-engineering-7d1f90`, which is newer than `main` and
+_31 December 2026. Describes the iPhone app on branch `claude/co-engineering-7d1f90` (commit 18d912f2), which is newer than `main` and
 `android-cloud-features`. Short version: [APP_BRIEF.md](APP_BRIEF.md). Screens: [app-screens/](app-screens/README.md)._
 
 **Status words.** **Built**: in the app. **Branch**: built and tested, not merged. **Not live**: server part finished,
@@ -42,7 +42,7 @@ user switches on. A group appears only when two or more of its screens are on; o
 | | "Take a moment" before a large planned expense; treat ideas | Built, known faults (§5) |
 | | Home and lock-screen widgets, Siri and shortcuts | Built; the newest version is unchecked, and Siri by voice is unproven |
 | **4 Review and correct** | "Check what came in" after an import; change one payment or everything from a shop; Find & edit; own categories | Built |
-| **5 History** | One cycle: chart of where it went, money in and out, payments; more charts one tap away; search | Branch; new order in progress (§4) |
+| **5 History** | One cycle: chart of where it went, money in and out, payments; more charts one tap away; search | Branch |
 | **6 Plan and modules** | Plan: weekly amount, income coming, planned expenses | Built |
 | | Subscriptions, Savings (with a tree that grows), Loans, Smart Shop (pantry and shopping list) | Built |
 | **7 Ask Jade** | Questions by text or voice, saved chats, a log of changes with undo | Built |
@@ -64,7 +64,7 @@ user switches on. A group appears only when two or more of its screens are on; o
 - Accessibility pass: largest text size, contrast and VoiceOver labels.
 - Typed bills are held back from Free to spend until paid, with the new Bills still to come screen.
 - Setup keypad and dark-mode fixes.
-- **In progress on 31 December:** History opens on the chart, with "More charts" always last.
+- History opens on the chart, then the figures and payments, with "More charts" always last.
 
 ## 5. What is pending
 
@@ -139,5 +139,5 @@ There are no analytics or telemetry, so the app cannot measure its own success f
 
 - `native/ios/JadeApp`: `JadeCore` (logic) and `JadeUI` (SwiftUI). `JadeStore`: encrypted store. `JadeDevice`: Xcode app.
 - `supabase/functions`: login-gated edge functions (Deno) that hold the API keys.
-- 783 Swift tests on the app branch, as reported by its last full run.
+- 787 Swift tests on the app branch, as reported by its last full run.
 - Decisions: `company/decisions.md`. Flows: `product/journeys/stay-in-control-this-cycle/flows/`.
