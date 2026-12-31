@@ -1,6 +1,6 @@
 # The app, screen by screen
 
-Jade is a personal finance app for iPhone, made in Austria and still in testing. It shows people where they stand this month, sorts their payments, and answers questions about their money. Data stays encrypted on the phone; only a few features, each asked for first, send anything out.
+Jade is a personal finance app for iPhone, made in Austria and still in testing. It shows people where they stand this month, sorts their payments, and answers questions about their money. Payments are kept encrypted on the phone. Some features, such as the bank connection and the AI, send data out; the AI ones ask first.
 
 This page shows 206 pictures of the app, arranged by what a person is trying to do. It is meant for a reader who has never seen it.
 
@@ -440,3 +440,108 @@ The main tabs again in dark mode, in German, and at the largest text size.
 </tr>
 </table>
 
+## Not photographed
+
+| Screen | What it would show | Why it is missing |
+|---|---|---|
+| Choosing a bank, connecting, connected, connection failed | A searchable list of banks, a waiting screen, then a confirmation or an error with **Try again** | Needs a real account and the live bank service |
+| The bank's own approval pages | The bank's login and permission page, in a browser | Outside the app, and a real bank |
+| Renewing bank access | A short screen that opens the bank again | Needs a real account |
+| Results of signing in or up | "Check your email", wrong password, Apple's own sheet | No real account was used. The empty forms are shown |
+| The live **Undo** button in a chat | An Undo button under a change just made | Needs a real AI answer. The later state, "Undo no longer available", is shown |
+| Waiting states | A short "reading" or "thinking" message for statements, receipts and Ask | Too brief for a clean picture |
+| AI limit reached | A message that this month's questions or readings are used up | Decided by the server for a signed-in account |
+| No internet before sending | A message that nothing was sent | Needs a signed-in account |
+| Deleting an account: working, failed, done | Progress, an error, or a confirmation | Needs a real account |
+| "Can't open the data on this phone" | An error with the option to restore a backup | Needs damaged data |
+| Receipt camera | The iPhone's document camera | The simulator has no camera |
+| Asking by voice | A listening state in the search field | Speech is not reliable in the simulator |
+| Lock Screen widgets | Three forms: a line ("€873 left · 12 days"), a ring with the days left, and a small block with what is left and how much per day | The simulator does not open the Lock Screen editor |
+| Siri by voice | A spoken answer | Needs a paid Apple developer account |
+| Linking a sender to a loan | A form that ties a person's payments to a loan | Nothing in the app opens it (see Faults) |
+| Price page, buying, managing a plan | | Not built |
+| The cover shown in the app switcher | A plain cover that hides the numbers | Visible only while switching apps |
+| Leftover placeholder screens | "Not built yet" and similar | Nothing in the app leads to them |
+
+Notifications that arrive hours or days later were not photographed. Their wording:
+
+| When | Title | Text |
+|---|---|---|
+| Setup unfinished after 48 hours | Still want to finish setting up? | Jade still has no spending to work with. Two minutes makes the number real. |
+| Bank access ending | Bank access runs out soon | (Bank) access runs out on (date). Renewing takes about a minute. |
+| New month | New cycle started | A new cycle started. See what's safe to spend. |
+| Weekly | This week's spending | See what's safe to spend this week. |
+| Month closed | Your cycle just closed | Open Jade to see how you did — and harvest your tree. |
+| Little left | Check your left over | Left over is below your savings goal this cycle. See where it went. |
+| Planned cost | Coming up | (Name) (~amount) is due (date). |
+
+## Faults seen while taking the pictures
+
+Nothing here has been fixed. To judge the app with fresh eyes, look at the pictures first and read this afterwards.
+
+**Serious**
+
+1. The first setup screen offers **Already use Jade? Import a backup**, but the tap does nothing. The import page appears later, unasked, once setup is finished.
+2. "What is left" has different values in different places at the same moment: Overview says €548 free to spend, Plan says €298 (only Plan subtracts planned costs), and the widget says €873 left, €71 a day.
+3. False alarms: rent, paid once a month, is reported as "on pace for €1.209 vs usual €780". Subscriptions get the same warning.
+4. After weeks away, with no new data, the app says "You're spending slower than usual" and "Income below normal… tighten discretionary spend". **Show the old numbers anyway** then shows €0, not the old numbers.
+5. At the largest text size the portfolio value breaks in the middle: "€2.42" on one line and "3" on the next.
+6. The bank page says the server holds "a login and a subscription tier. Nothing financial." The delete-account page says bank connections are kept on the server too.
+7. The privacy policy says data is stored "inside your browser". The app does not run in a browser.
+
+**Numbers and logic**
+
+8. The pause before a big purchase counts days wrongly: €900 is called "about 12 days of your everyday spending"; the real figure is about 20.
+9. Smart Shop shows "−€53 left" and "157% used" against a weekly budget nobody set. Subscriptions shows "4% of budget". The app is meant to have no budget.
+10. A payment in a currency without a rate is said to be "not counted yet", but appears as €3.000 in the list and is counted in the spending pace.
+11. A bill typed by hand ("Phone") and the same bill found in the payments ("Handy Nord") are both held back until the user answers.
+12. "Expected: about €2.600 around the 28th" still shows on the 31st.
+13. Bank access that ends on 3 January is "2 days left" on 31 December.
+14. A new, empty app warns "Income below normal: only €0". Plan shows a red €0 and "nothing free".
+15. A treat is offered next to "You're spending faster than usual", and is called "on the house" although the user pays.
+16. After a gap, the month story says "Your month" without naming the month.
+17. The sample AI text in the month story does not match the figures beside it.
+18. Adding one payment by hand removes the warning that weeks of payments are missing.
+19. Marking a payment as a loan applies to everything from that person by default, later payments included, without asking again.
+20. Ask suggests "Why is Groceries so high?" while groceries are €9 below usual.
+21. "Compare categories" draws the unfinished month like the finished ones, so every line seems to fall.
+
+**Finding the way**
+
+22. In Customise History, the up arrow on "Money in and out" does nothing. The list also starts with "This cycle", while the screen starts with the chart.
+23. In History, "as of" (the date of the last payment) stands below the chart, so the chart itself does not say it is out of date.
+24. The row of Money tools jumps back to the start after one is chosen, so the chosen one can be out of sight.
+25. **See all** beside recent payments opens History at the chart, not at the payments.
+26. Searching in History ignores the chosen month.
+27. A bank can only be disconnected by swiping its row, with no hint, and the question does not say which of two accounts.
+28. Several investing messages send the user to Settings → Banks to sign in; it is under Account.
+29. Price alerts "have their own switch", but the page is locked while other notifications are off.
+30. All notification switches look on although permission was never given.
+31. Ask needs an account even for a simple question, and offers only email there, not Apple or Google. The bank sign-in has no way to create an account.
+32. The question about helping other users is lost if the category is changed from the payment itself.
+33. The payment sheet does not show its current category without scrolling, and has no Done button.
+34. **What moved it?** opens the top of the stock page, not the explanation.
+35. The form for linking a sender to a loan cannot be reached.
+36. "Changes by Jade" lists changes but offers no Undo. In a chat, Undo is gone once the app has been reopened.
+
+**Words**
+
+37. The same amount is called "Net this month", "Left over" and "Left this cycle". "Month" and "cycle" are mixed.
+38. Free, Plus and Max appear in several places, but nothing explains them.
+39. Dates come in at least five styles: "Jan 5", "5 Jan", "24. Jul", "24.07.2026", "2026-12-31". Some amounts use a decimal point, others a comma, and one shows "€-240,10".
+40. Bank codes are shown to the user ("using CLBD", "ITAV").
+41. "USD?" is shown when the currency is not known.
+42. Technical text: "Silent pushes need an Apple developer account Jade does not have", "consent 60d left", "Portable backup".
+43. Different names for one thing: "Snap a receipt" and "Scan a receipt"; "passphrase" and "password"; "Usual bills" and "Add fixed cost"; "savings goal" and "Investment goal"; "BILLA" and "Billa".
+44. "Imported" is used for payments that were typed.
+45. "synced" stays English in German.
+46. The sign-in page's Apple button says "Sign up".
+
+**Look and access**
+
+47. Dark mode: **What moved it?** is white text on pale green and hard to read.
+48. Largest text: the search bar on Overview is almost unreadable over the green card, chat titles are cut to one or two words, dates break inside a number, and "12 days left" runs out of its label.
+49. Statement import, receipts and the forms use the iPhone's own typeface; the rest uses the app's.
+50. Some links are blue while the rest are green. A few cards are pure white.
+51. Small questions open as bubbles without a Cancel button, sometimes pointing at the wrong row.
+52. A screen reader gets meaningless values from the charts, and every colour in New category is just "Colour".
