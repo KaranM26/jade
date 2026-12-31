@@ -2,7 +2,7 @@
 
 Jade is a personal finance app for iPhone, made in Austria and still in testing. It shows people where they stand this month, sorts their payments, and answers questions about their money. Data stays encrypted on the phone; only a few features, each asked for first, send anything out.
 
-This page shows 96 pictures of the app, arranged by what a person is trying to do. It is meant for a reader who has never seen it.
+This page shows 106 pictures of the app, arranged by what a person is trying to do. It is meant for a reader who has never seen it.
 
 **Good to know**
 
@@ -20,6 +20,7 @@ This page shows 96 pictures of the app, arranged by what a person is trying to d
 - [5. History](#5-history) (15)
 - [6. Plan, Savings, Loans, Subscriptions and Smart Shop](#6-plan-savings-loans-subscriptions-and-smart-shop) (20)
 - [7. Ask](#7-ask) (9)
+- [8. Month end and coming back](#8-month-end-and-coming-back) (10)
 
 
 ## 1. First run and setup
@@ -209,6 +210,29 @@ The user asks about their own money in plain words, or tells the app to change s
 </tr>
 <tr>
 <td width="25%" valign="top"><a href="07-ask/09-chats-empty.jpg"><img src="07-ask/09-chats-empty.jpg" width="210" alt="chats empty"></a><br><b>9.</b> No conversations yet.</td>
+</tr>
+</table>
+
+## 8. Month end and coming back
+
+A month closes, or the user returns after weeks away. The app has to be honest about what it does not know.
+
+<table>
+<tr>
+<td width="25%" valign="top"><a href="08-month-end/01-story-1.jpg"><img src="08-month-end/01-story-1.jpg" width="210" alt="story 1"></a><br><b>1.</b> The month as a short story in five cards. It can be paused or skipped. First: what was left over, with an AI note (sample text).</td>
+<td width="25%" valign="top"><a href="08-month-end/02-story-2.jpg"><img src="08-month-end/02-story-2.jpg" width="210" alt="story 2"></a><br><b>2.</b> Where most of the money went.</td>
+<td width="25%" valign="top"><a href="08-month-end/03-story-3.jpg"><img src="08-month-end/03-story-3.jpg" width="210" alt="story 3"></a><br><b>3.</b> One thing worth noticing.</td>
+<td width="25%" valign="top"><a href="08-month-end/04-story-4.jpg"><img src="08-month-end/04-story-4.jpg" width="210" alt="story 4"></a><br><b>4.</b> Months in a row with money left over.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="08-month-end/05-story-last.jpg"><img src="08-month-end/05-story-last.jpg" width="210" alt="story last"></a><br><b>5.</b> How did it feel? Then the new month starts.</td>
+<td width="25%" valign="top"><a href="08-month-end/06-welcome-back.jpg"><img src="08-month-end/06-welcome-back.jpg" width="210" alt="welcome back"></a><br><b>6.</b> Back after a missed month: the app offers an import instead of showing an old number.</td>
+<td width="25%" valign="top"><a href="08-month-end/07-welcome-back-long.jpg"><img src="08-month-end/07-welcome-back-long.jpg" width="210" alt="welcome back long"></a><br><b>7.</b> Back after half a year: starting fresh is offered too.</td>
+<td width="25%" valign="top"><a href="08-month-end/08-old-numbers.jpg"><img src="08-month-end/08-old-numbers.jpg" width="210" alt="old numbers"></a><br><b>8.</b> <b>Show the old numbers anyway</b>: the card returns, marked with its date.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="08-month-end/09-bank-access-ending.jpg"><img src="08-month-end/09-bank-access-ending.jpg" width="210" alt="bank access ending"></a><br><b>9.</b> Bank access has to be renewed regularly. The app warns before it runs out.</td>
+<td width="25%" valign="top"><a href="08-month-end/10-bank-access-ended.jpg"><img src="08-month-end/10-bank-access-ended.jpg" width="210" alt="bank access ended"></a><br><b>10.</b> Access has run out; payments since then are missing.</td>
 </tr>
 </table>
 
