@@ -6,10 +6,18 @@ A one-page guide for an independent reviewer (another person or another AI tool)
 
 Jade is a local-first personal finance app. Every user's data lives **encrypted on their own phone**.
 The backend is Supabase edge functions only (`supabase/functions/*`, Deno). They call the bank API
-(Enable Banking), the Claude API and market data. They store nothing financial.
+(Enable Banking), the Claude API and market data. They store no payments. They do hold the plan, AI usage counts, and bank connection and account IDs.
 
 There is **no user data in this repo**, by design. The only money data here is made-up: demo data
 (`native/ios/JadeApp/Sources/JadeCore/Demo.swift`) and test fixtures ("Lena Huber" and so on).
+
+## Read these first
+
+1. `product/APP_BRIEF.md`: what the app is, who it is for, and the questions we want answered.
+2. `product/APP_SPEC.md`: money rules, features by journey, what is done and what is pending.
+3. `product/app-screens/README.md`: the screens, arranged by user journey (made-up data).
+
+The newest app code is on branch `claude/co-engineering-7d1f90`, not yet on `main`.
 
 ## Which code is current
 
@@ -31,7 +39,7 @@ are in `docs/plans/PLAN_labels_glossary.md`.
 |---|---|---|
 | Read and analyse all code | Yes | — |
 | Run the **iOS app** | **No** | Needs macOS + Xcode. |
-| Run the **iOS logic tests** (664, Swift Testing) | **No** | JadeCore imports Apple-only frameworks (CryptoKit, Security, NaturalLanguage, CoreGraphics, Compression), so it does not compile with Swift for Windows. The tests need a Mac: `cd native/ios/JadeApp && swift test`. |
+| Run the **iOS logic tests** (783 on the newest branch, Swift Testing) | **No** | JadeCore imports Apple-only frameworks (CryptoKit, Security, NaturalLanguage, CoreGraphics, Compression), so it does not compile with Swift for Windows. The tests need a Mac: `cd native/ios/JadeApp && swift test`. |
 | Run the web demo | Yes | `npm run serve` (needs a bash shell such as Git Bash or WSL, because `copy` uses `cp`), then open `http://localhost:5173/app.html?demo=1`. It shows the **frozen web build**, not today's iOS behaviour. |
 | Run or read the edge functions | Yes | Deno. Calling them needs the project's secrets, which are **not** in the repo. |
 | Run Android | Yes | Android Studio (`native/android`). On hold and behind iOS. |
