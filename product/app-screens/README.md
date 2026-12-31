@@ -2,7 +2,7 @@
 
 Jade is a personal finance app for iPhone, made in Austria and still in testing. It shows people where they stand this month, sorts their payments, and answers questions about their money. Data stays encrypted on the phone; only a few features, each asked for first, send anything out.
 
-This page shows 67 pictures of the app, arranged by what a person is trying to do. It is meant for a reader who has never seen it.
+This page shows 87 pictures of the app, arranged by what a person is trying to do. It is meant for a reader who has never seen it.
 
 **Good to know**
 
@@ -18,6 +18,7 @@ This page shows 67 pictures of the app, arranged by what a person is trying to d
 - [3. Check where I stand](#3-check-where-i-stand) (16)
 - [4. Review and correct](#4-review-and-correct) (17)
 - [5. History](#5-history) (15)
+- [6. Plan, Savings, Loans, Subscriptions and Smart Shop](#6-plan-savings-loans-subscriptions-and-smart-shop) (20)
 
 
 ## 1. First run and setup
@@ -148,6 +149,43 @@ The user wants to know where the money went, this month or earlier. History come
 <td width="25%" valign="top"><a href="05-history/13-history-search-question.jpg"><img src="05-history/13-history-search-question.jpg" width="210" alt="history search question"></a><br><b>13.</b> Typing a question offers to ask the assistant instead.</td>
 <td width="25%" valign="top"><a href="05-history/14-history-customise.jpg"><img src="05-history/14-history-customise.jpg" width="210" alt="history customise"></a><br><b>14.</b> Reorder or hide the sections of History.</td>
 <td width="25%" valign="top"><a href="05-history/15-history-empty.jpg"><img src="05-history/15-history-empty.jpg" width="210" alt="history empty"></a><br><b>15.</b> History before any payment is in.</td>
+</tr>
+</table>
+
+## 6. Plan, Savings, Loans, Subscriptions and Smart Shop
+
+The user looks ahead and keeps regular things in order. Each of these is a tool under the Money tab that can be switched off.
+
+<table>
+<tr>
+<td width="25%" valign="top"><a href="06-plan-and-tools/01-plan.jpg"><img src="06-plan-and-tools/01-plan.jpg" width="210" alt="plan"></a><br><b>1.</b> Plan: how much is free to spend per week until the month ends.</td>
+<td width="25%" valign="top"><a href="06-plan-and-tools/02-plan-lower.jpg"><img src="06-plan-and-tools/02-plan-lower.jpg" width="210" alt="plan lower"></a><br><b>2.</b> Further down: what is coming in and going out, and buttons to add either.</td>
+<td width="25%" valign="top"><a href="06-plan-and-tools/03-plan-empty.jpg"><img src="06-plan-and-tools/03-plan-empty.jpg" width="210" alt="plan empty"></a><br><b>3.</b> Plan with no money data.</td>
+<td width="25%" valign="top"><a href="06-plan-and-tools/04-plan-add-out.jpg"><img src="06-plan-and-tools/04-plan-add-out.jpg" width="210" alt="plan add out"></a><br><b>4.</b> Add a planned expense.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="06-plan-and-tools/05-plan-add-in.jpg"><img src="06-plan-and-tools/05-plan-add-in.jpg" width="210" alt="plan add in"></a><br><b>5.</b> Add income that is expected.</td>
+<td width="25%" valign="top"><a href="06-plan-and-tools/06-take-a-moment.jpg"><img src="06-plan-and-tools/06-take-a-moment.jpg" width="210" alt="take a moment"></a><br><b>6.</b> A large planned cost makes the app pause for a few seconds and show what it means before it can be added.</td>
+<td width="25%" valign="top"><a href="06-plan-and-tools/07-savings.jpg"><img src="06-plan-and-tools/07-savings.jpg" width="210" alt="savings"></a><br><b>7.</b> Savings: everything in one place and progress towards a safety net. The tree grows with it.</td>
+<td width="25%" valign="top"><a href="06-plan-and-tools/08-savings-projection.jpg"><img src="06-plan-and-tools/08-savings-projection.jpg" width="210" alt="savings projection"></a><br><b>8.</b> What steady saving could become.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="06-plan-and-tools/09-savings-empty.jpg"><img src="06-plan-and-tools/09-savings-empty.jpg" width="210" alt="savings empty"></a><br><b>9.</b> Savings with nothing in it.</td>
+<td width="25%" valign="top"><a href="06-plan-and-tools/10-savings-add-other.jpg"><img src="06-plan-and-tools/10-savings-add-other.jpg" width="210" alt="savings add other"></a><br><b>10.</b> Add money the app cannot see, such as cash.</td>
+<td width="25%" valign="top"><a href="06-plan-and-tools/11-accounts.jpg"><img src="06-plan-and-tools/11-accounts.jpg" width="210" alt="accounts"></a><br><b>11.</b> The bank accounts behind the balance, which can be renamed or adjusted.</td>
+<td width="25%" valign="top"><a href="06-plan-and-tools/12-loans.jpg"><img src="06-plan-and-tools/12-loans.jpg" width="210" alt="loans"></a><br><b>12.</b> Loans: what is owed, to whom, and what has been paid back.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="06-plan-and-tools/13-loan-new.jpg"><img src="06-plan-and-tools/13-loan-new.jpg" width="210" alt="loan new"></a><br><b>13.</b> Add a loan.</td>
+<td width="25%" valign="top"><a href="06-plan-and-tools/14-loan-repayment.jpg"><img src="06-plan-and-tools/14-loan-repayment.jpg" width="210" alt="loan repayment"></a><br><b>14.</b> Record a repayment.</td>
+<td width="25%" valign="top"><a href="06-plan-and-tools/15-loans-empty.jpg"><img src="06-plan-and-tools/15-loans-empty.jpg" width="210" alt="loans empty"></a><br><b>15.</b> No loans.</td>
+<td width="25%" valign="top"><a href="06-plan-and-tools/16-subscriptions.jpg"><img src="06-plan-and-tools/16-subscriptions.jpg" width="210" alt="subscriptions"></a><br><b>16.</b> Subscriptions, found from repeating payments.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="06-plan-and-tools/17-subscriptions-empty.jpg"><img src="06-plan-and-tools/17-subscriptions-empty.jpg" width="210" alt="subscriptions empty"></a><br><b>17.</b> No subscriptions found.</td>
+<td width="25%" valign="top"><a href="06-plan-and-tools/18-shop.jpg"><img src="06-plan-and-tools/18-shop.jpg" width="210" alt="shop"></a><br><b>18.</b> Smart Shop: grocery spending per week and a shopping list built from what runs out.</td>
+<td width="25%" valign="top"><a href="06-plan-and-tools/19-shop-pantry.jpg"><img src="06-plan-and-tools/19-shop-pantry.jpg" width="210" alt="shop pantry"></a><br><b>19.</b> The pantry behind the list. <b>Just bought</b> resets an item.</td>
+<td width="25%" valign="top"><a href="06-plan-and-tools/20-shop-add-item.jpg"><img src="06-plan-and-tools/20-shop-add-item.jpg" width="210" alt="shop add item"></a><br><b>20.</b> Add a pantry item.</td>
 </tr>
 </table>
 
