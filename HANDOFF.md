@@ -1,18 +1,19 @@
 # Jade — project handoff / current state
 
-_Last updated: 2026-12-30._
+_Last updated: 2026-12-31._
 
-> **▶ 2026-12-30: SETUP KEYPAD, DARK MODE, "BILLS STILL TO COME" BUILT AND APPROVED BY DESIGN. NOT MERGED, NOT ON A PHONE.**
+> **▶ 2026-12-30: SETUP KEYPAD, DARK MODE, "BILLS STILL TO COME" BUILT AND APPROVED BY DESIGN. ON KARAN'S IPHONE, NOT MERGED.**
+> - **Karan's iPhone runs 0.1 (6) from 755a8446**, installed 12-31 11:25 on Karan's word (opened, stays running; roll back = 0f87a6a4, untested once bill answers are stored).
 > - `claude/co-engineering-7d1f90` @ 755a8446 (decisions.md:144-145; rule in Flow 15 §1.4a, `claude/co-design-a0a486` @ 4c2157ab). Engineering: 783 tests, iOS build OK. Typed bills come off Free to spend until paid; answers live on the encrypted profile row (`bill_answers`, `bill_skips`, `bill_picks`). Rollback 5c9f715e.
 > - Not seen: widget, Siri, half payment, "short of your savings goal" line, rent settling by itself, VoiceOver by ear.
 > - Combined run with `claude/co-security-d64bd1` @ c5c3aaa5 has NOT happened (waits for Karan's word in Engineering's session). The OnboardingFlow.swift conflict is one comment line.
-> - Next, on Karan's word: install 755a8446; combined run, then merge; bank fix (runbook in reports/security); D-design-q3.
+> - Next, on Karan's word: combined run, then merge; bank fix (runbook in reports/security); D-design-q3.
 
 > **▶ 2026-12-29: PILOT FIXES + SHORTER SETUP BUILT ON BRANCHES. NOT MERGED, NOTHING DEPLOYED.**
 > - `claude/co-engineering-7d1f90` @ 0f87a6a4: Flow 16 (setup 15 → 8 screens, calmer History), the 12-26 pilot fixes (decisions.md:143), Apple step iPhone half. Engineering: 754/754 tests, iOS build OK; Design approved. Not seen: dark mode, VoiceOver, English setup, bank and manual doors, small and lock-screen widgets.
 > - `claude/co-security-d64bd1` @ 033c5705: **live privacy gap fixed, not deployed:** `bank` never checks that an account belongs to the caller, and Disconnect leaves the consent open (18/18 simulated; reports/security/2026-12-26-bank-review.md). Also ask-finly → ask-jade and the Apple revoke server half. Connect no more friends' banks until it is deployed.
 > - The two branches conflict in `OnboardingFlow.swift` and this file.
-> - Karan's iPhone runs 0.1 (6) from 0f87a6a4, installed 12-29 20:18 on Karan's word (opened, stays running; roll back = 74dc9867).
+> - 0f87a6a4 was on Karan's iPhone 12-29 to 12-31; replaced by 755a8446 (above).
 > - **Departments are running again (Karan, 12-30: "We can restart the scheduled tasks").** The stop was for 12-29 only; scheduled runs go ahead as normal. Engineering and Design resumed objectives 1 and 2 on 12-30, Engineering building first.
 > - **Next, on Karan's word:** deploy `bank` + `merchant-dict` after the row check (runbook: reports/security/2026-12-29-bank-deploy-runbook.md); merge after a full run on the combined code. Objectives and open decisions: `company/state/founder.md`.
 
