@@ -76,7 +76,7 @@ object Demo {
         // one deliberate splurge, so "more than usual on Shopping" has something to say
         push(0, 4, "H&M", 59.95, "shopping"); push(0, 16, "Amazon", 34.99, "shopping")
         // repayments to a linked sender, left unmarked so the debt links absorb them at start
-        push(2, 20, "Marius Adam Uhrig", 250.0, "other"); push(1, 20, "Marius Adam Uhrig", 250.0, "other")
+        push(2, 20, "Milo Anselm Varnholt", 250.0, "other"); push(1, 20, "Milo Anselm Varnholt", 250.0, "other")
         val tx = rows.map { r ->
             mapOf("id" to uid(), "user_id" to u, "date" to r[0], "merchant" to r[1], "amount" to r[2], "category" to r[3], "oneoff" to false,
                 "source" to "manual", "currency" to "EUR", "external_id" to null, "created_at" to iso(r[0] as String))
@@ -92,7 +92,7 @@ object Demo {
             val sal = mapOf("id" to uid(), "user_id" to u, "date" to dayIn(off, 0), "label" to "Salary - Acme GmbH", "amount" to 2600,
                 "currency" to "EUR", "external_id" to null, "created_at" to iso(dayIn(off, 0)))
             // the sister's repayment: excluded from income, credited against the debt
-            val rep = mapOf("id" to uid(), "user_id" to u, "date" to dayIn(off, 18), "label" to "Marius Adam Uhrig", "amount" to 400,
+            val rep = mapOf("id" to uid(), "user_id" to u, "date" to dayIn(off, 18), "label" to "Milo Anselm Varnholt", "amount" to 400,
                 "currency" to "EUR", "external_id" to null, "excluded" to true, "debt_linked" to sisterId, "created_at" to iso(dayIn(off, 18)))
             listOf(sal, rep)
         }
@@ -128,7 +128,7 @@ object Demo {
         val targets = listOf(target("AAPL", 210, "above", "Trim if it gets here.", -12, 78), target("NVDA", 118, "below", "Would start a position here.", -9, 81),
             target("VUSA", 105, "above", "", -4, 86), target("VWCE", 132, "above", "Only adding more above this.", -96, -6))
         val debts = listOf(mapOf("id" to sisterId, "user_id" to u, "label" to "Sister", "principal" to 5800, "balance" to 5800, "currency" to "EUR",
-            "note" to "Covering monthly shortfall", "linked_keys" to listOf("marius adam uhrig"), "link_repay" to true, "created_at" to iso(plusDays(-185))))
+            "note" to "Covering monthly shortfall", "linked_keys" to listOf("milo anselm varnholt"), "link_repay" to true, "created_at" to iso(plusDays(-185))))
         val upcoming = listOf(
             mapOf("id" to uid(), "user_id" to u, "kind" to "in", "label" to "13th salary", "amount" to 1200, "date" to plusDays(9), "note" to "", "created_at" to iso(plusDays(-25))),
             mapOf("id" to uid(), "user_id" to u, "kind" to "out", "label" to "Zadar weekend trip", "amount" to 250, "date" to plusDays(5), "note" to "", "created_at" to iso(plusDays(-22))),

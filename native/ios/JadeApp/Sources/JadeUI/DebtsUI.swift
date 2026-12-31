@@ -336,7 +336,7 @@ struct LinkSenderSheet: View {
         Form {
             Group {
                 Section {
-                    TextField("e.g. Marius Adam Uhrig", text: $name)
+                    TextField("e.g. Milo Anselm Varnholt", text: $name)
                 } header: {
                     Text("Sender name (as it appears on transfers)")
                 } footer: {

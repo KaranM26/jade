@@ -191,10 +191,10 @@ struct DebtSummaryTests {
     func suggestions() throws {
         let db = try JadeDB(plaintext: JSONSerialization.data(withJSONObject: [
             "profiles": [["income": 2600, "invest_goal": 0, "cycle_day": 1]], "transactions": [],
-            "incomes": [["id": "1", "date": "2026-10-01", "amount": 50, "label": "Marius Uhrig"],
+            "incomes": [["id": "1", "date": "2026-10-01", "amount": 50, "label": "Milo Varnholt"],
                         ["id": "2", "date": "2026-10-02", "amount": 50, "label": "Employer GmbH"],
-                        ["id": "3", "date": "2026-10-03", "amount": 50, "label": "Marius Uhrig"],
+                        ["id": "3", "date": "2026-10-03", "amount": 50, "label": "Milo Varnholt"],
                         ["id": "4", "date": "2026-10-04", "amount": 20, "label": "Anna", "debt_linked": "d1"]]]))
-        #expect(db.linkableSenders == ["Marius Uhrig", "Employer GmbH"])
+        #expect(db.linkableSenders == ["Milo Varnholt", "Employer GmbH"])
     }
 }
