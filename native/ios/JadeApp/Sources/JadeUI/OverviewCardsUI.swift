@@ -13,7 +13,7 @@ enum OverviewCardsStore {
 /// History's card order, the same way.
 enum HistoryCardsStore {
     static let key = "jade.historyCards.v1"
-    static func load() -> HistoryCards { HistoryCards(json: UserDefaults.standard.data(forKey: key)) }
+    static func load() -> HistoryCards { HistoryCards(json: UserDefaults.standard.data(forKey: key)).settled }
     static func save(_ c: HistoryCards) { UserDefaults.standard.set(try? JSONEncoder().encode(c), forKey: key) }
     static func clear() { UserDefaults.standard.removeObject(forKey: key) }
 }

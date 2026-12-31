@@ -66,6 +66,8 @@ struct HistoryScreen: View {
             .presentationDetents([.medium])
         }
         .onChange(of: cards) { _, c in
+            // a chart moved above another section goes back after it: "More charts" is always last
+            if c.settled != c { cards = c.settled; return }
             HistoryCardsStore.save(c)
             if !c.isOn(.cycle) { offset = 0 }   // no picker on screen, so no other cycle either
         }
@@ -128,8 +130,13 @@ struct HistoryScreen: View {
                 Text("Your months and where the money went show up here.")
             }
         } else if let db, let s = History.summary(db: db, offset: offset, today: today) {
-            ForEach(HistoryCardKey.groups(cards.visible), id: \.self) { g in
-                if g.first?.isChart == true {
+            let w = History.whereItGoes(db: db, offset: offset, today: today)
+            ForEach(HistoryCardKey.slots(cards.visible, nothingSpent: w?.slices.isEmpty ?? true), id: \.self) { slot in
+                switch slot {
+                case .picker: picker(db: db, s: s)
+                case .figures: figures(db: db, s: s)
+                case .card(let k): section(k, db: db, w: w)
+                case .moreCharts(let g):
                     // H3: each chart is one tap away; nothing is removed
                     let cycles = HistoryCharts.cycles(db: db, today: today)
                     let shown = g.filter { available($0, cycles: cycles) }
@@ -142,8 +149,6 @@ struct HistoryScreen: View {
                             }
                         }
                     }
-                } else {
-                    ForEach(g, id: \.self) { k in section(k, db: db, s: s) }
                 }
             }
             Section {
@@ -172,34 +177,43 @@ struct HistoryScreen: View {
         }
     }
 
-    /// One of History's sections, in the order (and with the ones hidden) the user chose.
-    @ViewBuilder private func section(_ k: HistoryCardKey, db: JadeDB, s: History.Summary) -> some View {
-        switch k {
-        case .cycle:
-            Section {
-                let big = size.isAccessibilitySize
-                Picker("Cycle", selection: $offset) {
-                    ForEach(0..<History.cyclesShown, id: \.self) { o in
-                        // Design review 12-26 (7, 9): every cycle shows its dates, in one date style; at the largest
-                        // text (recheck B1) the dates get their own line below, so the picker shows a short name
-                        let b = CycleBounds.offset(o, rule: db.cycleRule, today: today)
-                        let r = HistoryRange.text(b)
-                        Text(big ? (o == 0 ? String(localized: "Current") : DayText.short(b.start.iso)) : (o == 0 ? String(localized: "Current, \(r)") : r)).tag(o)
-                    }
+    /// "This cycle", top half: which cycle. Hidden with "This cycle", as before.
+    @ViewBuilder private func picker(db: JadeDB, s: History.Summary) -> some View {
+        Section {
+            let big = size.isAccessibilitySize
+            Picker("Cycle", selection: $offset) {
+                ForEach(0..<History.cyclesShown, id: \.self) { o in
+                    // Design review 12-26 (7, 9): every cycle shows its dates, in one date style; at the largest
+                    // text (recheck B1) the dates get their own line below, so the picker shows a short name
+                    let b = CycleBounds.offset(o, rule: db.cycleRule, today: today)
+                    let r = HistoryRange.text(b)
+                    Text(big ? (o == 0 ? String(localized: "Current") : DayText.short(b.start.iso)) : (o == 0 ? String(localized: "Current, \(r)") : r)).tag(o)
                 }
-                if big { Text(HistoryRange.text(s.bounds)).font(.jade(size: 15)).foregroundStyle(Jade.ink2) }
-                // walk finding 2 (recheck A1): this month's figures stop where the payments do
-                if offset == 0, let e = DataEnd.through(transactions: db.transactions, banks: db.bankConnections, rule: db.cycleRule, today: today) {
-                    Text("as of \(DayText.short(e.iso))").font(.jade(size: 13)).foregroundStyle(Jade.ink3)
-                }
-                // D-founder-24: the cycle as a statement; no budget to measure against
-                LabeledContent(String(localized: "Money in"), value: "\(currency)\(Money.num(s.income, 0))")
-                LabeledContent(String(localized: "Money out"), value: "\(currency)\(Money.num(s.spent, 0))")
-                LabeledContent(String(localized: "Left over"), value: (s.income - s.spent < 0 ? "−" : "") + "\(currency)\(Money.num(abs(s.income - s.spent), 0))")
-                LabeledContent(s.days.isCurrent ? String(localized: "Day") : String(localized: "Cycle"), value: s.days.isCurrent ? String(localized: "\(s.days.passed) of \(s.days.total)") : String(localized: "\(HistoryRange.text(s.bounds)), closed"))
             }
+            if big { Text(HistoryRange.text(s.bounds)).font(.jade(size: 15)).foregroundStyle(Jade.ink2) }
+        }
+    }
+
+    /// "This cycle", bottom half: the month's figures, under the chart when there is one to show.
+    @ViewBuilder private func figures(db: JadeDB, s: History.Summary) -> some View {
+        Section {
+            // walk finding 2 (recheck A1): this month's figures stop where the payments do
+            if offset == 0, let e = DataEnd.through(transactions: db.transactions, banks: db.bankConnections, rule: db.cycleRule, today: today) {
+                Text("as of \(DayText.short(e.iso))").font(.jade(size: 13)).foregroundStyle(Jade.ink3)
+            }
+            // D-founder-24: the cycle as a statement; no budget to measure against
+            LabeledContent(String(localized: "Money in"), value: "\(currency)\(Money.num(s.income, 0))")
+            LabeledContent(String(localized: "Money out"), value: "\(currency)\(Money.num(s.spent, 0))")
+            LabeledContent(String(localized: "Left over"), value: (s.income - s.spent < 0 ? "−" : "") + "\(currency)\(Money.num(abs(s.income - s.spent), 0))")
+            LabeledContent(s.days.isCurrent ? String(localized: "Day") : String(localized: "Cycle"), value: s.days.isCurrent ? String(localized: "\(s.days.passed) of \(s.days.total)") : String(localized: "\(HistoryRange.text(s.bounds)), closed"))
+        }
+    }
+
+    /// One of History's other sections, in the order (and with the ones hidden) the user chose.
+    @ViewBuilder private func section(_ k: HistoryCardKey, db: JadeDB, w: History.WhereItGoes?) -> some View {
+        switch k {
         case .whereItGoes:
-            if let w = History.whereItGoes(db: db, offset: offset, today: today) {
+            if let w {
                 Section {
                     if w.slices.isEmpty {
                         Text(offset == 0 ? String(localized: "Nothing spent yet this cycle.") : String(localized: "No spending in this cycle.")).foregroundStyle(Jade.ink3)

@@ -201,8 +201,8 @@ public typealias OverviewCards = CardLayout<OverviewCardKey>
 /// the cycle picker; hidden, the rest show the current cycle.
 /// Flow 16 (D-research-2 H1, H3): the case order IS the default order, so History opens on the month,
 /// where it went, then the payments; the four charts come after, each one tap away. Someone who saved
-/// a layout keeps it (`CardLayout(order:off:)` keeps their order and only appends keys they lack); raw
-/// values never change, so stored layouts still decode.
+/// a layout keeps its order and hidden sections, except that the charts always come last (`settled`);
+/// raw values never change, so stored layouts still decode.
 public enum HistoryCardKey: String, CardKey {
     case cycle, whereItGoes, transactions, incomeVsSpending, overTime, compare, byMerchant
     public var label: String {
@@ -218,13 +218,50 @@ public enum HistoryCardKey: String, CardKey {
     }
     /// H3: shown as a row under "More charts" that opens the chart, not drawn in place.
     public var isChart: Bool { [.incomeVsSpending, .overTime, .compare, .byMerchant].contains(self) }
-    /// H1: chart rows that run together share one "More charts" heading. Order and hidden cards as saved.
-    public static func groups(_ visible: [HistoryCardKey]) -> [[HistoryCardKey]] {
-        var out: [[HistoryCardKey]] = []
-        for k in visible {
-            if k.isChart, let last = out.last, last.first?.isChart == true { out[out.count - 1].append(k) } else { out.append([k]) }
+    /// The default order before Flow 16 (cafbbfa8). Saved as it was, it is read as the new default.
+    public static let oldDefault: [HistoryCardKey] = [.overTime, .incomeVsSpending, .compare, .cycle, .whereItGoes, .byMerchant, .transactions]
+
+    /// 2026-12-31 (Karan: "the other charts should not be the first thing a user sees"): what History
+    /// draws, top to bottom. "This cycle" is two pieces, the picker and the month's figures; when "Where it
+    /// went" comes straight after it and has something to show, the chart sits between them. With nothing
+    /// spent the figures come first, so they never sit under an empty chart. "More charts" is always last.
+    public static func slots(_ visible: [HistoryCardKey], nothingSpent: Bool) -> [HistorySlot] {
+        let rest = visible.filter { !$0.isChart }, charts = visible.filter(\.isChart)
+        var out: [HistorySlot] = []
+        var i = 0
+        while i < rest.count {
+            if rest[i] == .cycle {
+                out.append(.picker)
+                if !nothingSpent, i + 1 < rest.count, rest[i + 1] == .whereItGoes {
+                    out += [.card(.whereItGoes), .figures]
+                    i += 2
+                    continue
+                }
+                out.append(.figures)
+            } else {
+                out.append(.card(rest[i]))
+            }
+            i += 1
         }
+        if !charts.isEmpty { out.append(.moreCharts(charts)) }
         return out
+    }
+}
+
+/// One piece of History, in the order `HistoryCardKey.slots` gives.
+public enum HistorySlot: Hashable, Sendable {
+    case picker, figures
+    case card(HistoryCardKey)
+    case moreCharts([HistoryCardKey])
+}
+
+extension CardLayout where Key == HistoryCardKey {
+    /// History as saved, settled: the pre-Flow 16 default becomes the new default, and the charts go after
+    /// the other sections (their own order kept), so a saved layout cannot put "More charts" on top.
+    /// Hidden sections stay hidden. Raw values are unchanged, so every stored layout still decodes.
+    public var settled: HistoryCards {
+        let o = order == HistoryCardKey.oldDefault ? HistoryCardKey.allCases : order
+        return HistoryCards(order: o.filter { !$0.isChart } + o.filter(\.isChart), off: off)
     }
 }
 public typealias HistoryCards = CardLayout<HistoryCardKey>

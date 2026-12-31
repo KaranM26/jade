@@ -37,21 +37,65 @@ struct Flow16HistoryTests {
         return try JadeDB(plaintext: JSONSerialization.data(withJSONObject: store))
     }
 
-    // H1: someone who never rearranged History gets the new order; the four charts come last.
+    // H1 + 2026-12-31 (Karan): someone who never rearranged History gets the picker, the chart, the month's
+    // figures, the payments, then "More charts".
     @Test func newDefaultOrder() {
         #expect(HistoryCards.standard.visible == [.cycle, .whereItGoes, .transactions, .incomeVsSpending, .overTime, .compare, .byMerchant])
-        #expect(HistoryCardKey.groups(HistoryCards.standard.visible) == [[.cycle], [.whereItGoes], [.transactions], [.incomeVsSpending, .overTime, .compare, .byMerchant]])
-        #expect(HistoryCards(json: nil) == .standard)
+        #expect(HistoryCards(json: nil).settled == .standard)
+        #expect(HistoryCards.standard.settled == .standard)
+        #expect(HistoryCardKey.slots(HistoryCards.standard.visible, nothingSpent: false)
+                == [.picker, .card(.whereItGoes), .figures, .card(.transactions), .moreCharts([.incomeVsSpending, .overTime, .compare, .byMerchant])])
     }
 
-    // H1 state: "Someone already rearranged History: their order stays."
-    @Test func savedOrderStays() throws {
-        let old = Data(#"{"order":["overTime","incomeVsSpending","compare","cycle","whereItGoes","byMerchant","transactions"],"off":["compare"]}"#.utf8)
+    // "If there is nothing spent yet, the figures should not sit under an empty chart."
+    @Test func nothingSpentPutsFiguresFirst() {
+        #expect(HistoryCardKey.slots(HistoryCards.standard.visible, nothingSpent: true)
+                == [.picker, .figures, .card(.whereItGoes), .card(.transactions), .moreCharts([.incomeVsSpending, .overTime, .compare, .byMerchant])])
+    }
+
+    // Karan's case: the default saved before Flow 16 put the charts first. It now reads as the new default.
+    @Test func oldSavedDefaultBecomesNew() throws {
+        let old = Data(#"{"order":["overTime","incomeVsSpending","compare","cycle","whereItGoes","byMerchant","transactions"],"off":[]}"#.utf8)
         let c = HistoryCards(json: old)
-        #expect(c.visible == [.overTime, .incomeVsSpending, .cycle, .whereItGoes, .byMerchant, .transactions])
-        // charts that run together share one heading; one on its own gets its own
-        #expect(HistoryCardKey.groups(c.visible) == [[.overTime, .incomeVsSpending], [.cycle], [.whereItGoes], [.byMerchant], [.transactions]])
-        #expect(HistoryCards(json: try JSONEncoder().encode(c)) == c)
+        #expect(c.order == HistoryCardKey.oldDefault)          // read as saved...
+        #expect(c.settled == .standard)                        // ...and settled to the new default
+        let hidden = HistoryCards(json: Data(#"{"order":["overTime","incomeVsSpending","compare","cycle","whereItGoes","byMerchant","transactions"],"off":["compare"]}"#.utf8)).settled
+        #expect(hidden.order == HistoryCardKey.allCases && hidden.visible == [.cycle, .whereItGoes, .transactions, .incomeVsSpending, .overTime, .byMerchant])
+        #expect(HistoryCardKey.slots(hidden.visible, nothingSpent: false).first == .picker)
+        #expect(HistoryCardKey.slots(hidden.visible, nothingSpent: false).last == .moreCharts([.incomeVsSpending, .overTime, .byMerchant]))
+    }
+
+    // A saved order of its own keeps its order and hidden sections; only the charts move to the end.
+    @Test func savedCustomOrderKeepsItsOrder() throws {
+        let saved = Data(#"{"order":["transactions","overTime","cycle","byMerchant","whereItGoes","compare","incomeVsSpending"],"off":["compare"]}"#.utf8)
+        let c = HistoryCards(json: saved).settled
+        #expect(c.order == [.transactions, .cycle, .whereItGoes, .overTime, .byMerchant, .compare, .incomeVsSpending])
+        #expect(c.visible == [.transactions, .cycle, .whereItGoes, .overTime, .byMerchant, .incomeVsSpending])
+        #expect(!c.isOn(.compare))
+        #expect(HistoryCardKey.slots(c.visible, nothingSpent: false)
+                == [.card(.transactions), .picker, .card(.whereItGoes), .figures, .moreCharts([.overTime, .byMerchant, .incomeVsSpending])])
+        // payments between the picker and the chart: the figures stay with the picker
+        let apart = HistoryCards(order: [.cycle, .transactions, .whereItGoes], off: []).settled
+        #expect(Array(HistoryCardKey.slots(apart.visible, nothingSpent: false).prefix(4)) == [.picker, .figures, .card(.transactions), .card(.whereItGoes)])
+        // settling twice changes nothing, and what is saved reads back the same
+        #expect(c.settled == c)
+        #expect(HistoryCards(json: try JSONEncoder().encode(c)).settled == c)
+    }
+
+    // Hidden sections stay hidden: no chart, no picker (the figures go with it), or no charts at all.
+    @Test func hiddenSectionsStayHidden() {
+        func slots(off: [HistoryCardKey]) -> [HistorySlot] {
+            HistoryCardKey.slots(HistoryCards(order: HistoryCardKey.allCases, off: off).settled.visible, nothingSpent: false)
+        }
+        #expect(slots(off: [.whereItGoes]) == [.picker, .figures, .card(.transactions), .moreCharts([.incomeVsSpending, .overTime, .compare, .byMerchant])])
+        #expect(slots(off: [.cycle]) == [.card(.whereItGoes), .card(.transactions), .moreCharts([.incomeVsSpending, .overTime, .compare, .byMerchant])])
+        #expect(slots(off: [.incomeVsSpending, .overTime, .compare, .byMerchant]) == [.picker, .card(.whereItGoes), .figures, .card(.transactions)])
+        #expect(slots(off: HistoryCardKey.allCases) == [])
+    }
+
+    // Raw values are what is on disk: they never change.
+    @Test func rawValuesUnchanged() {
+        #expect(HistoryCardKey.allCases.map(\.rawValue) == ["cycle", "whereItGoes", "transactions", "incomeVsSpending", "overTime", "compare", "byMerchant"])
     }
 
     @Test func chartsAreTheFour() {
