@@ -2,7 +2,7 @@
 
 Jade is a personal finance app for iPhone, made in Austria and still in testing. It shows people where they stand this month, sorts their payments, and answers questions about their money. Data stays encrypted on the phone; only a few features, each asked for first, send anything out.
 
-This page shows 19 pictures of the app, arranged by what a person is trying to do. It is meant for a reader who has never seen it.
+This page shows 35 pictures of the app, arranged by what a person is trying to do. It is meant for a reader who has never seen it.
 
 **Good to know**
 
@@ -15,6 +15,7 @@ This page shows 19 pictures of the app, arranged by what a person is trying to d
 **Contents**
 
 - [1. First run and setup](#1-first-run-and-setup) (19)
+- [3. Check where I stand](#3-check-where-i-stand) (16)
 
 
 ## 1. First run and setup
@@ -50,6 +51,37 @@ A new user opens the app, sees what it is, and answers a few questions about the
 <td width="25%" valign="top"><a href="01-first-run/17-restore-backup.jpg"><img src="01-first-run/17-restore-backup.jpg" width="210" alt="restore backup"></a><br><b>17.</b> Bring data from an old phone: the steps, then <b>Choose a backup file</b>. The first setup screen should open this too, but does not (see Faults).</td>
 <td width="25%" valign="top"><a href="01-first-run/18-restore-passphrase.jpg"><img src="01-first-run/18-restore-passphrase.jpg" width="210" alt="restore passphrase"></a><br><b>18.</b> The backup file is locked; its passphrase opens it.</td>
 <td width="25%" valign="top"><a href="01-first-run/19-restore-wrong-passphrase.jpg"><img src="01-first-run/19-restore-wrong-passphrase.jpg" width="210" alt="restore wrong passphrase"></a><br><b>19.</b> A wrong passphrase or a damaged file: nothing is changed, try again.</td>
+</tr>
+</table>
+
+## 3. Check where I stand
+
+The daily look: what is left this month, what is still to come, and is the pace normal. This is the main screen, called Overview.
+
+<table>
+<tr>
+<td width="25%" valign="top"><a href="03-where-i-stand/01-overview.jpg"><img src="03-where-i-stand/01-overview.jpg" width="210" alt="overview"></a><br><b>1.</b> The month at a glance. The big number is money in minus money out so far; <b>Free to spend</b> also takes off bills still to come and the savings goal. Tapping <b>Already paid? Check</b> opens the bills, tapping the balance opens the accounts.</td>
+<td width="25%" valign="top"><a href="03-where-i-stand/02-overview-lower.jpg"><img src="03-where-i-stand/02-overview-lower.jpg" width="210" alt="overview lower"></a><br><b>2.</b> Further down: pace against usual spending, recent payments, an observation, and spending by category.</td>
+<td width="25%" valign="top"><a href="03-where-i-stand/03-overview-bottom.jpg"><img src="03-where-i-stand/03-overview-bottom.jpg" width="210" alt="overview bottom"></a><br><b>3.</b> The end of the page. The dark mark on each bar is the usual amount by this day. <b>Customise this screen</b> reorders the cards.</td>
+<td width="25%" valign="top"><a href="03-where-i-stand/04-overview-over.jpg"><img src="03-where-i-stand/04-overview-over.jpg" width="210" alt="overview over"></a><br><b>4.</b> More went out than came in. The app says whether the bank balance covers it.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="03-where-i-stand/05-overview-pay-expected.jpg"><img src="03-where-i-stand/05-overview-pay-expected.jpg" width="210" alt="overview pay expected"></a><br><b>5.</b> A new month before the salary has arrived.</td>
+<td width="25%" valign="top"><a href="03-where-i-stand/06-bills-to-come.jpg"><img src="03-where-i-stand/06-bills-to-come.jpg" width="210" alt="bills to come"></a><br><b>6.</b> Bills not paid yet. The app asks whether a payment it found is one of them; <b>Yes</b> or <b>No</b> settles it.</td>
+<td width="25%" valign="top"><a href="03-where-i-stand/07-bills-menu.jpg"><img src="03-where-i-stand/07-bills-menu.jpg" width="210" alt="bills menu"></a><br><b>7.</b> The menu on a bill: pick its payment, type the payment, or leave it out this month.</td>
+<td width="25%" valign="top"><a href="03-where-i-stand/08-bills-choose-payment.jpg"><img src="03-where-i-stand/08-bills-choose-payment.jpg" width="210" alt="bills choose payment"></a><br><b>8.</b> Choose which payment paid the bill.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="03-where-i-stand/09-bills-paid-skipped.jpg"><img src="03-where-i-stand/09-bills-paid-skipped.jpg" width="210" alt="bills paid skipped"></a><br><b>9.</b> One bill marked paid, one skipped, each with Undo.</td>
+<td width="25%" valign="top"><a href="03-where-i-stand/10-overview-bills-lines.jpg"><img src="03-where-i-stand/10-overview-bills-lines.jpg" width="210" alt="overview bills lines"></a><br><b>10.</b> Back on Overview: fewer bills to come, so more is free to spend.</td>
+<td width="25%" valign="top"><a href="03-where-i-stand/11-summary-card.jpg"><img src="03-where-i-stand/11-summary-card.jpg" width="210" alt="summary card"></a><br><b>11.</b> <b>Cycle check</b> writes a short summary with AI (sample text). <b>Continue in chat</b> opens a conversation about it.</td>
+<td width="25%" valign="top"><a href="03-where-i-stand/12-treat.jpg"><img src="03-where-i-stand/12-treat.jpg" width="210" alt="treat"></a><br><b>12.</b> A small treat is suggested when the month is going well enough.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="03-where-i-stand/13-customise-overview.jpg"><img src="03-where-i-stand/13-customise-overview.jpg" width="210" alt="customise overview"></a><br><b>13.</b> Hide cards with the eye, move them with the arrows.</td>
+<td width="25%" valign="top"><a href="03-where-i-stand/14-same-purchase.jpg"><img src="03-where-i-stand/14-same-purchase.jpg" width="210" alt="same purchase"></a><br><b>14.</b> A scanned receipt and a bank payment look like the same purchase. <b>Yes</b> counts it once.</td>
+<td width="25%" valign="top"><a href="03-where-i-stand/15-pay-day-question.jpg"><img src="03-where-i-stand/15-pay-day-question.jpg" width="210" alt="pay day question"></a><br><b>15.</b> Pay arrives mid-month, so the app offers to start the month on that day.</td>
+<td width="25%" valign="top"><a href="03-where-i-stand/16-data-ends.jpg"><img src="03-where-i-stand/16-data-ends.jpg" width="210" alt="data ends"></a><br><b>16.</b> The last imported payment is three weeks old, so the app says the number may be out of date.</td>
 </tr>
 </table>
 
