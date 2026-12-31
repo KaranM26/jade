@@ -2,7 +2,7 @@
 
 Jade is a personal finance app for iPhone, made in Austria and still in testing. It shows people where they stand this month, sorts their payments, and answers questions about their money. Data stays encrypted on the phone; only a few features, each asked for first, send anything out.
 
-This page shows 127 pictures of the app, arranged by what a person is trying to do. It is meant for a reader who has never seen it.
+This page shows 153 pictures of the app, arranged by what a person is trying to do. It is meant for a reader who has never seen it.
 
 **Good to know**
 
@@ -15,6 +15,7 @@ This page shows 127 pictures of the app, arranged by what a person is trying to 
 **Contents**
 
 - [1. First run and setup](#1-first-run-and-setup) (19)
+- [2. Bring in money data](#2-bring-in-money-data) (26)
 - [3. Check where I stand](#3-check-where-i-stand) (16)
 - [4. Review and correct](#4-review-and-correct) (17)
 - [5. History](#5-history) (15)
@@ -57,6 +58,53 @@ A new user opens the app, sees what it is, and answers a few questions about the
 <td width="25%" valign="top"><a href="01-first-run/17-restore-backup.jpg"><img src="01-first-run/17-restore-backup.jpg" width="210" alt="restore backup"></a><br><b>17.</b> Bring data from an old phone: the steps, then <b>Choose a backup file</b>. The first setup screen should open this too, but does not (see Faults).</td>
 <td width="25%" valign="top"><a href="01-first-run/18-restore-passphrase.jpg"><img src="01-first-run/18-restore-passphrase.jpg" width="210" alt="restore passphrase"></a><br><b>18.</b> The backup file is locked; its passphrase opens it.</td>
 <td width="25%" valign="top"><a href="01-first-run/19-restore-wrong-passphrase.jpg"><img src="01-first-run/19-restore-wrong-passphrase.jpg" width="210" alt="restore wrong passphrase"></a><br><b>19.</b> A wrong passphrase or a damaged file: nothing is changed, try again.</td>
+</tr>
+</table>
+
+## 2. Bring in money data
+
+The user gets payments into the app: from their bank, a statement file, a photographed receipt, or by typing.
+
+<table>
+<tr>
+<td width="25%" valign="top"><a href="02-bring-in-data/01-add-menu.jpg"><img src="02-bring-in-data/01-add-menu.jpg" width="210" alt="add menu"></a><br><b>1.</b> The <b>+</b> button on the main screen opens three ways to add something.</td>
+<td width="25%" valign="top"><a href="02-bring-in-data/02-bank-trust.jpg"><img src="02-bring-in-data/02-bank-trust.jpg" width="210" alt="bank trust"></a><br><b>2.</b> Connect a bank: what the connection can and cannot do, before anything is asked.</td>
+<td width="25%" valign="top"><a href="02-bring-in-data/03-bank-how.jpg"><img src="02-bring-in-data/03-bank-how.jpg" width="210" alt="bank how"></a><br><b>3.</b> <b>How can the data stay on my phone?</b>: where bank data goes and what is kept.</td>
+<td width="25%" valign="top"><a href="02-bring-in-data/04-bank-sign-in.jpg"><img src="02-bring-in-data/04-bank-sign-in.jpg" width="210" alt="bank sign in"></a><br><b>4.</b> A bank connection needs an account; the form appears if nobody is signed in.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="02-bring-in-data/05-bank-settings.jpg"><img src="02-bring-in-data/05-bank-settings.jpg" width="210" alt="bank settings"></a><br><b>5.</b> Connected banks in Settings (sample data). <b>Sync now</b> fetches new payments, <b>Add another bank</b> starts a new connection.</td>
+<td width="25%" valign="top"><a href="02-bring-in-data/06-bank-disconnect.jpg"><img src="02-bring-in-data/06-bank-disconnect.jpg" width="210" alt="bank disconnect"></a><br><b>6.</b> Swiping a bank row offers to disconnect it. Payments already in the app stay.</td>
+<td width="25%" valign="top"><a href="02-bring-in-data/07-statement-pick.jpg"><img src="02-bring-in-data/07-statement-pick.jpg" width="210" alt="statement pick"></a><br><b>7.</b> Import a statement: choose a CSV, Excel or PDF file.</td>
+<td width="25%" valign="top"><a href="02-bring-in-data/08-statement-columns.jpg"><img src="02-bring-in-data/08-statement-columns.jpg" width="210" alt="statement columns"></a><br><b>8.</b> The app has matched the file's columns and lists what it found. Untick rows, correct a column, then <b>Import</b>.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="02-bring-in-data/09-statement-repeats.jpg"><img src="02-bring-in-data/09-statement-repeats.jpg" width="210" alt="statement repeats"></a><br><b>9.</b> The same file a second time: every row is recognised, nothing is added twice.</td>
+<td width="25%" valign="top"><a href="02-bring-in-data/10-statement-broker-file.jpg"><img src="02-bring-in-data/10-statement-broker-file.jpg" width="210" alt="statement broker file"></a><br><b>10.</b> A share broker's file is refused with a reason.</td>
+<td width="25%" valign="top"><a href="02-bring-in-data/11-statement-unreadable.jpg"><img src="02-bring-in-data/11-statement-unreadable.jpg" width="210" alt="statement unreadable"></a><br><b>11.</b> A damaged file is refused with a reason and a way out.</td>
+<td width="25%" valign="top"><a href="02-bring-in-data/12-statement-ai-question.jpg"><img src="02-bring-in-data/12-statement-ai-question.jpg" width="210" alt="statement ai question"></a><br><b>12.</b> A PDF needs the AI reader. The app asks once, saying what is sent and to whom. <b>Not now</b> keeps everything on the phone.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="02-bring-in-data/13-statement-pdf-read.jpg"><img src="02-bring-in-data/13-statement-pdf-read.jpg" width="210" alt="statement pdf read"></a><br><b>13.</b> The payments read from a PDF, ready to check and import (sample answer).</td>
+<td width="25%" valign="top"><a href="02-bring-in-data/14-check-what-came-in.jpg"><img src="02-bring-in-data/14-check-what-came-in.jpg" width="210" alt="check what came in"></a><br><b>14.</b> After an import: payments grouped by shop or sender, with the app's guess. Tap a guess to change it; <b>Looks right</b> accepts all.</td>
+<td width="25%" valign="top"><a href="02-bring-in-data/15-check-select-many.jpg"><img src="02-bring-in-data/15-check-select-many.jpg" width="210" alt="check select many"></a><br><b>15.</b> <b>Select</b> lets several groups be set in one go.</td>
+<td width="25%" valign="top"><a href="02-bring-in-data/16-receipt-pick.jpg"><img src="02-bring-in-data/16-receipt-pick.jpg" width="210" alt="receipt pick"></a><br><b>16.</b> Scan a receipt: camera, photo or file.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="02-bring-in-data/17-receipt-read.jpg"><img src="02-bring-in-data/17-receipt-read.jpg" width="210" alt="receipt read"></a><br><b>17.</b> What was read from the receipt. Everything can be corrected before <b>Save</b>.</td>
+<td width="25%" valign="top"><a href="02-bring-in-data/18-receipt-no-lines.jpg"><img src="02-bring-in-data/18-receipt-no-lines.jpg" width="210" alt="receipt no lines"></a><br><b>18.</b> The total was read but not the single items. The button offers to have the text read by the app's server.</td>
+<td width="25%" valign="top"><a href="02-bring-in-data/19-receipt-split.jpg"><img src="02-bring-in-data/19-receipt-split.jpg" width="210" alt="receipt split"></a><br><b>19.</b> One receipt, two categories: each counts its own share. Tap a category to move a line.</td>
+<td width="25%" valign="top"><a href="02-bring-in-data/20-receipt-unreadable.jpg"><img src="02-bring-in-data/20-receipt-unreadable.jpg" width="210" alt="receipt unreadable"></a><br><b>20.</b> Nothing could be read from the photo.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="02-bring-in-data/21-receipt-ai-question.jpg"><img src="02-bring-in-data/21-receipt-ai-question.jpg" width="210" alt="receipt ai question"></a><br><b>21.</b> The question before a receipt's text goes to the AI reader.</td>
+<td width="25%" valign="top"><a href="02-bring-in-data/22-receipt-to-shop.jpg"><img src="02-bring-in-data/22-receipt-to-shop.jpg" width="210" alt="receipt to shop"></a><br><b>22.</b> Items from the receipt can be added to the shopping tool, which learns how often they are bought.</td>
+<td width="25%" valign="top"><a href="02-bring-in-data/23-add-expense.jpg"><img src="02-bring-in-data/23-add-expense.jpg" width="210" alt="add expense"></a><br><b>23.</b> Type an expense.</td>
+<td width="25%" valign="top"><a href="02-bring-in-data/24-add-income.jpg"><img src="02-bring-in-data/24-add-income.jpg" width="210" alt="add income"></a><br><b>24.</b> The same form for money coming in.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="02-bring-in-data/25-add-duplicate.jpg"><img src="02-bring-in-data/25-add-duplicate.jpg" width="210" alt="add duplicate"></a><br><b>25.</b> An identical expense exists already; the app asks before adding it again.</td>
+<td width="25%" valign="top"><a href="02-bring-in-data/26-add-from-link.jpg"><img src="02-bring-in-data/26-add-from-link.jpg" width="210" alt="add from link"></a><br><b>26.</b> The form opened from an iPhone Shortcut, with the amount already filled in.</td>
 </tr>
 </table>
 
