@@ -2,7 +2,7 @@
 
 Jade is a personal finance app for iPhone, made in Austria and still in testing. It shows people where they stand this month, sorts their payments, and answers questions about their money. Data stays encrypted on the phone; only a few features, each asked for first, send anything out.
 
-This page shows 106 pictures of the app, arranged by what a person is trying to do. It is meant for a reader who has never seen it.
+This page shows 127 pictures of the app, arranged by what a person is trying to do. It is meant for a reader who has never seen it.
 
 **Good to know**
 
@@ -21,6 +21,7 @@ This page shows 106 pictures of the app, arranged by what a person is trying to 
 - [6. Plan, Savings, Loans, Subscriptions and Smart Shop](#6-plan-savings-loans-subscriptions-and-smart-shop) (20)
 - [7. Ask](#7-ask) (9)
 - [8. Month end and coming back](#8-month-end-and-coming-back) (10)
+- [9. Investing](#9-investing) (21)
 
 
 ## 1. First run and setup
@@ -233,6 +234,46 @@ A month closes, or the user returns after weeks away. The app has to be honest a
 <tr>
 <td width="25%" valign="top"><a href="08-month-end/09-bank-access-ending.jpg"><img src="08-month-end/09-bank-access-ending.jpg" width="210" alt="bank access ending"></a><br><b>9.</b> Bank access has to be renewed regularly. The app warns before it runs out.</td>
 <td width="25%" valign="top"><a href="08-month-end/10-bank-access-ended.jpg"><img src="08-month-end/10-bank-access-ended.jpg" width="210" alt="bank access ended"></a><br><b>10.</b> Access has run out; payments since then are missing.</td>
+</tr>
+</table>
+
+## 9. Investing
+
+The user follows what they own and what they are watching. The app tracks and explains; it does not advise or trade.
+
+<table>
+<tr>
+<td width="25%" valign="top"><a href="09-investing/01-portfolio.jpg"><img src="09-investing/01-portfolio.jpg" width="210" alt="portfolio"></a><br><b>1.</b> Portfolio: total value and any price the user was waiting for.</td>
+<td width="25%" valign="top"><a href="09-investing/02-portfolio-charts.jpg"><img src="09-investing/02-portfolio-charts.jpg" width="210" alt="portfolio charts"></a><br><b>2.</b> Further down: return per holding, how concentrated it is, and which currencies.</td>
+<td width="25%" valign="top"><a href="09-investing/03-portfolio-holdings.jpg"><img src="09-investing/03-portfolio-holdings.jpg" width="210" alt="portfolio holdings"></a><br><b>3.</b> The holdings. A tap opens one.</td>
+<td width="25%" valign="top"><a href="09-investing/04-portfolio-empty.jpg"><img src="09-investing/04-portfolio-empty.jpg" width="210" alt="portfolio empty"></a><br><b>4.</b> No holdings yet.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="09-investing/05-holding-add.jpg"><img src="09-investing/05-holding-add.jpg" width="210" alt="holding add"></a><br><b>5.</b> Add a holding by searching or typing.</td>
+<td width="25%" valign="top"><a href="09-investing/06-holding-edit.jpg"><img src="09-investing/06-holding-edit.jpg" width="210" alt="holding edit"></a><br><b>6.</b> Edit a holding.</td>
+<td width="25%" valign="top"><a href="09-investing/07-stock.jpg"><img src="09-investing/07-stock.jpg" width="210" alt="stock"></a><br><b>7.</b> A holding's page: price, the user's own return, and an alert button.</td>
+<td width="25%" valign="top"><a href="09-investing/08-stock-chart.jpg"><img src="09-investing/08-stock-chart.jpg" width="210" alt="stock chart"></a><br><b>8.</b> Further down: the price chart and an AI note on what moved it (sample text).</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="09-investing/09-stock-read.jpg"><img src="09-investing/09-stock-read.jpg" width="210" alt="stock read"></a><br><b>9.</b> An AI explanation of the figures (sample text), then the figures.</td>
+<td width="25%" valign="top"><a href="09-investing/10-stock-fund.jpg"><img src="09-investing/10-stock-fund.jpg" width="210" alt="stock fund"></a><br><b>10.</b> A fund has no company figures, and the page says so.</td>
+<td width="25%" valign="top"><a href="09-investing/11-price-target-new.jpg"><img src="09-investing/11-price-target-new.jpg" width="210" alt="price target new"></a><br><b>11.</b> Set a price to wait for.</td>
+<td width="25%" valign="top"><a href="09-investing/12-price-target-hit.jpg"><img src="09-investing/12-price-target-hit.jpg" width="210" alt="price target hit"></a><br><b>12.</b> A price was reached. <b>What moved it?</b> opens the holding's page.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="09-investing/13-how-it-watches.jpg"><img src="09-investing/13-how-it-watches.jpg" width="210" alt="how it watches"></a><br><b>13.</b> How the app checks prices, and what its server learns in each case.</td>
+<td width="25%" valign="top"><a href="09-investing/14-watchlist.jpg"><img src="09-investing/14-watchlist.jpg" width="210" alt="watchlist"></a><br><b>14.</b> Watchlist: things followed but not owned.</td>
+<td width="25%" valign="top"><a href="09-investing/15-watchlist-items.jpg"><img src="09-investing/15-watchlist-items.jpg" width="210" alt="watchlist items"></a><br><b>15.</b> The watched items, and a button for ideas.</td>
+<td width="25%" valign="top"><a href="09-investing/16-watchlist-discover.jpg"><img src="09-investing/16-watchlist-discover.jpg" width="210" alt="watchlist discover"></a><br><b>16.</b> Ideas with points for and against (sample text).</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="09-investing/17-watchlist-empty.jpg"><img src="09-investing/17-watchlist-empty.jpg" width="210" alt="watchlist empty"></a><br><b>17.</b> Nothing watched yet.</td>
+<td width="25%" valign="top"><a href="09-investing/18-watch-add.jpg"><img src="09-investing/18-watch-add.jpg" width="210" alt="watch add"></a><br><b>18.</b> Search for something to watch.</td>
+<td width="25%" valign="top"><a href="09-investing/19-basics.jpg"><img src="09-investing/19-basics.jpg" width="210" alt="basics"></a><br><b>19.</b> Plain answers to common questions about investing.</td>
+<td width="25%" valign="top"><a href="09-investing/20-basics-topic.jpg"><img src="09-investing/20-basics-topic.jpg" width="210" alt="basics topic"></a><br><b>20.</b> One of those answers.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="09-investing/21-invest-ai-question.jpg"><img src="09-investing/21-invest-ai-question.jpg" width="210" alt="invest ai question"></a><br><b>21.</b> The question before stock data goes to the AI.</td>
 </tr>
 </table>
 
