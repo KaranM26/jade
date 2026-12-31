@@ -2,7 +2,7 @@
 
 Jade is a personal finance app for iPhone, made in Austria and still in testing. It shows people where they stand this month, sorts their payments, and answers questions about their money. Data stays encrypted on the phone; only a few features, each asked for first, send anything out.
 
-This page shows 52 pictures of the app, arranged by what a person is trying to do. It is meant for a reader who has never seen it.
+This page shows 67 pictures of the app, arranged by what a person is trying to do. It is meant for a reader who has never seen it.
 
 **Good to know**
 
@@ -17,6 +17,7 @@ This page shows 52 pictures of the app, arranged by what a person is trying to d
 - [1. First run and setup](#1-first-run-and-setup) (19)
 - [3. Check where I stand](#3-check-where-i-stand) (16)
 - [4. Review and correct](#4-review-and-correct) (17)
+- [5. History](#5-history) (15)
 
 
 ## 1. First run and setup
@@ -117,6 +118,36 @@ A payment is in the wrong place, or the app could not place it. The user correct
 </tr>
 <tr>
 <td width="25%" valign="top"><a href="04-review-and-correct/17-sort-ai-question.jpg"><img src="04-review-and-correct/17-sort-ai-question.jpg" width="210" alt="sort ai question"></a><br><b>17.</b> The question before payments are sorted with AI.</td>
+</tr>
+</table>
+
+## 5. History
+
+The user wants to know where the money went, this month or earlier. History comes first under the Money tab.
+
+<table>
+<tr>
+<td width="25%" valign="top"><a href="05-history/01-history.jpg"><img src="05-history/01-history.jpg" width="210" alt="history"></a><br><b>1.</b> The month's spending by category. The picker changes the month; a slice or row opens its payments. The row of buttons switches to the other money tools.</td>
+<td width="25%" valign="top"><a href="05-history/02-history-figures.jpg"><img src="05-history/02-history-figures.jpg" width="210" alt="history figures"></a><br><b>2.</b> Below the chart: money in, money out, what is left, and the day of the month.</td>
+<td width="25%" valign="top"><a href="05-history/03-history-payments.jpg"><img src="05-history/03-history-payments.jpg" width="210" alt="history payments"></a><br><b>3.</b> Then the payments. A tap opens one to correct it.</td>
+<td width="25%" valign="top"><a href="05-history/04-history-past-month.jpg"><img src="05-history/04-history-past-month.jpg" width="210" alt="history past month"></a><br><b>4.</b> An earlier month.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="05-history/05-history-category.jpg"><img src="05-history/05-history-category.jpg" width="210" alt="history category"></a><br><b>5.</b> One category's payments, opened from its bar.</td>
+<td width="25%" valign="top"><a href="05-history/06-history-more-charts.jpg"><img src="05-history/06-history-more-charts.jpg" width="210" alt="history more charts"></a><br><b>6.</b> At the end: four more charts, and <b>Customise this screen</b>.</td>
+<td width="25%" valign="top"><a href="05-history/07-chart-in-and-out.jpg"><img src="05-history/07-chart-in-and-out.jpg" width="210" alt="chart in and out"></a><br><b>7.</b> Money in against money out, month by month.</td>
+<td width="25%" valign="top"><a href="05-history/08-chart-over-time.jpg"><img src="05-history/08-chart-over-time.jpg" width="210" alt="chart over time"></a><br><b>8.</b> Spending day by day. A bar opens that day.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="05-history/09-chart-period.jpg"><img src="05-history/09-chart-period.jpg" width="210" alt="chart period"></a><br><b>9.</b> The day behind a bar.</td>
+<td width="25%" valign="top"><a href="05-history/10-chart-compare.jpg"><img src="05-history/10-chart-compare.jpg" width="210" alt="chart compare"></a><br><b>10.</b> Categories compared over the last months.</td>
+<td width="25%" valign="top"><a href="05-history/11-chart-by-shop.jpg"><img src="05-history/11-chart-by-shop.jpg" width="210" alt="chart by shop"></a><br><b>11.</b> Spending by shop, or money received by sender.</td>
+<td width="25%" valign="top"><a href="05-history/12-history-search.jpg"><img src="05-history/12-history-search.jpg" width="210" alt="history search"></a><br><b>12.</b> Typing a shop's name finds its payments.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="05-history/13-history-search-question.jpg"><img src="05-history/13-history-search-question.jpg" width="210" alt="history search question"></a><br><b>13.</b> Typing a question offers to ask the assistant instead.</td>
+<td width="25%" valign="top"><a href="05-history/14-history-customise.jpg"><img src="05-history/14-history-customise.jpg" width="210" alt="history customise"></a><br><b>14.</b> Reorder or hide the sections of History.</td>
+<td width="25%" valign="top"><a href="05-history/15-history-empty.jpg"><img src="05-history/15-history-empty.jpg" width="210" alt="history empty"></a><br><b>15.</b> History before any payment is in.</td>
 </tr>
 </table>
 
