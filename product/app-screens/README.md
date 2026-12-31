@@ -2,7 +2,7 @@
 
 Jade is a personal finance app for iPhone, made in Austria and still in testing. It shows people where they stand this month, sorts their payments, and answers questions about their money. Data stays encrypted on the phone; only a few features, each asked for first, send anything out.
 
-This page shows 35 pictures of the app, arranged by what a person is trying to do. It is meant for a reader who has never seen it.
+This page shows 52 pictures of the app, arranged by what a person is trying to do. It is meant for a reader who has never seen it.
 
 **Good to know**
 
@@ -16,6 +16,7 @@ This page shows 35 pictures of the app, arranged by what a person is trying to d
 
 - [1. First run and setup](#1-first-run-and-setup) (19)
 - [3. Check where I stand](#3-check-where-i-stand) (16)
+- [4. Review and correct](#4-review-and-correct) (17)
 
 
 ## 1. First run and setup
@@ -82,6 +83,40 @@ The daily look: what is left this month, what is still to come, and is the pace 
 <td width="25%" valign="top"><a href="03-where-i-stand/14-same-purchase.jpg"><img src="03-where-i-stand/14-same-purchase.jpg" width="210" alt="same purchase"></a><br><b>14.</b> A scanned receipt and a bank payment look like the same purchase. <b>Yes</b> counts it once.</td>
 <td width="25%" valign="top"><a href="03-where-i-stand/15-pay-day-question.jpg"><img src="03-where-i-stand/15-pay-day-question.jpg" width="210" alt="pay day question"></a><br><b>15.</b> Pay arrives mid-month, so the app offers to start the month on that day.</td>
 <td width="25%" valign="top"><a href="03-where-i-stand/16-data-ends.jpg"><img src="03-where-i-stand/16-data-ends.jpg" width="210" alt="data ends"></a><br><b>16.</b> The last imported payment is three weeks old, so the app says the number may be out of date.</td>
+</tr>
+</table>
+
+## 4. Review and correct
+
+A payment is in the wrong place, or the app could not place it. The user corrects it once and the app remembers.
+
+<table>
+<tr>
+<td width="25%" valign="top"><a href="04-review-and-correct/01-review-card.jpg"><img src="04-review-and-correct/01-review-card.jpg" width="210" alt="review card"></a><br><b>1.</b> Overview says how many payments have no category and what they add up to.</td>
+<td width="25%" valign="top"><a href="04-review-and-correct/02-sort-them-out.jpg"><img src="04-review-and-correct/02-sort-them-out.jpg" width="210" alt="sort them out"></a><br><b>2.</b> One decision per shop, biggest first. <b>Choose</b> opens the category list.</td>
+<td width="25%" valign="top"><a href="04-review-and-correct/03-payment.jpg"><img src="04-review-and-correct/03-payment.jpg" width="210" alt="payment"></a><br><b>3.</b> A tapped payment opens this sheet. A category tapped here applies to everything from that shop.</td>
+<td width="25%" valign="top"><a href="04-review-and-correct/04-payment-just-this-one.jpg"><img src="04-review-and-correct/04-payment-just-this-one.jpg" width="210" alt="payment just this one"></a><br><b>4.</b> The same sheet, set to change only this payment.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="04-review-and-correct/05-saved-with-undo.jpg"><img src="04-review-and-correct/05-saved-with-undo.jpg" width="210" alt="saved with undo"></a><br><b>5.</b> The change is saved and remembered. <b>Undo</b> takes it back.</td>
+<td width="25%" valign="top"><a href="04-review-and-correct/06-share-question.jpg"><img src="04-review-and-correct/06-share-question.jpg" width="210" alt="share question"></a><br><b>6.</b> Asked once: may shop names and their categories help other users? Never amounts, dates or people.</td>
+<td width="25%" valign="top"><a href="04-review-and-correct/07-find-edit.jpg"><img src="04-review-and-correct/07-find-edit.jpg" width="210" alt="find edit"></a><br><b>7.</b> Find & edit: every payment, with search and multiple selection.</td>
+<td width="25%" valign="top"><a href="04-review-and-correct/08-find-edit-selected.jpg"><img src="04-review-and-correct/08-find-edit-selected.jpg" width="210" alt="find edit selected"></a><br><b>8.</b> Two rows picked, then <b>What is this?</b> for payments that are not normal spending.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="04-review-and-correct/09-what-is-this-menu.jpg"><img src="04-review-and-correct/09-what-is-this-menu.jpg" width="210" alt="what is this menu"></a><br><b>9.</b> The same menu for money coming in: a loan, a deposit, an own transfer, money back, or income.</td>
+<td width="25%" valign="top"><a href="04-review-and-correct/10-put-on-loan.jpg"><img src="04-review-and-correct/10-put-on-loan.jpg" width="210" alt="put on loan"></a><br><b>10.</b> Marking a payment as a loan: everything from this person or only this one, and which loan it belongs to.</td>
+<td width="25%" valign="top"><a href="04-review-and-correct/11-by-merchant.jpg"><img src="04-review-and-correct/11-by-merchant.jpg" width="210" alt="by merchant"></a><br><b>11.</b> Every shop and sender with its category. Tap a row to change it.</td>
+<td width="25%" valign="top"><a href="04-review-and-correct/12-purchase.jpg"><img src="04-review-and-correct/12-purchase.jpg" width="210" alt="purchase"></a><br><b>12.</b> A purchase split over categories, with its lines.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="04-review-and-correct/13-purchase-link-bank.jpg"><img src="04-review-and-correct/13-purchase-link-bank.jpg" width="210" alt="purchase link bank"></a><br><b>13.</b> Further down: link it to the bank payment so it counts once, or delete it.</td>
+<td width="25%" valign="top"><a href="04-review-and-correct/14-purchase-delete.jpg"><img src="04-review-and-correct/14-purchase-delete.jpg" width="210" alt="purchase delete"></a><br><b>14.</b> The question before deleting.</td>
+<td width="25%" valign="top"><a href="04-review-and-correct/15-foreign-overview.jpg"><img src="04-review-and-correct/15-foreign-overview.jpg" width="210" alt="foreign overview"></a><br><b>15.</b> A payment in a currency the app has no rate for is left out of the totals, and Overview says so.</td>
+<td width="25%" valign="top"><a href="04-review-and-correct/16-foreign-money.jpg"><img src="04-review-and-correct/16-foreign-money.jpg" width="210" alt="foreign money"></a><br><b>16.</b> The same payment in the list, with a button to convert it.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="04-review-and-correct/17-sort-ai-question.jpg"><img src="04-review-and-correct/17-sort-ai-question.jpg" width="210" alt="sort ai question"></a><br><b>17.</b> The question before payments are sorted with AI.</td>
 </tr>
 </table>
 
