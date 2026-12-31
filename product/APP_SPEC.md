@@ -13,13 +13,15 @@ Source of truth: [Flow 15](journeys/stay-in-control-this-cycle/flows/15-money-mo
 - **Cycle:** payday to payday. The first one starts at the last payday before setup.
 - **Every payment is one of three kinds:** *in*, *out* or *moved*. Moved covers transfers between your own accounts, loans
   passing through and rental deposits. It is shown, but not counted.
-- **Net this month = money in − bills − everyday.** The same sum is used on every screen.
+- **Net this month = money in − bills − everyday.** The same sum is meant to be used on every screen; the names
+  still differ (§5).
 - **Bills or everyday** is set per category, and the user can move a category.
 - **Money back** (a refund, a friend repaying) lowers the category it was for. It is not income.
 - **Bills still to come** are bills typed in setup, or paid last month, that have not appeared yet.
 - **Free to spend = net this month − bills still to come − savings goal.** Shown only when there is a savings goal.
 - **Where you stand = current balance + owed to you − you owe.** Shown only when balances are known.
-- The app never says "over budget": there is no budget.
+- There is no budget, so the app should never say "over budget". Smart Shop and Subscriptions still show budget
+  percentages (§5).
 
 ## 2. Structure
 
@@ -45,7 +47,7 @@ user switches on. A group appears only when two or more of its screens are on; o
 | **5 History** | One cycle: chart of where it went, money in and out, payments; more charts one tap away; search | Branch |
 | **6 Plan and modules** | Plan: weekly amount, income coming, planned expenses | Built |
 | | Subscriptions, Savings (with a tree that grows), Loans, Smart Shop (pantry and shopping list) | Built |
-| **7 Ask Jade** | Questions by text or voice, saved chats, a log of changes with undo | Built |
+| **7 Ask Jade** | Questions by text or voice, saved chats, a log of changes. Only the latest change can be undone, and only until the app closes | Built |
 | | Can: re-sort a shop, say what a money-in row is, change profile and salary timing, clean subscriptions, switch modules on, add pantry items, holdings and watchlist entries | Built |
 | **8 Month end and return** | A recap story each cycle; warnings when data is old or bank access runs out | Built |
 | **9 Investing** | Portfolio, watchlist, stock page, price alerts, AI read of a stock, Discover. Tracking only, never advice | Built, Max only; hidden at launch |
@@ -75,7 +77,17 @@ The full decision list is in `company/state/founder.md` under "Waiting on Karan"
 - Full test of the app and server branches together, then the merge.
 - Ending the Apple login on account deletion (also needs an Apple key).
 
-**Known faults**
+**Known faults.** Taking the pictures turned up 52, listed in full on the
+[screens page](app-screens/README.md#faults-seen-while-taking-the-pictures). The seven serious ones, none fixed yet:
+1. "Import a backup" on the first setup screen does nothing.
+2. What is left differs by screen: €548 on Overview, €298 in Plan (only Plan subtracts planned costs), €873 on the widget.
+3. Rent paid once a month sets off an overspending warning.
+4. After weeks without new data, the app still judges the user's spending.
+5. At the largest text size the portfolio value breaks across two lines.
+6. The bank page says the server holds nothing financial, but it also keeps bank connections.
+7. The privacy policy says data is stored in a browser.
+
+Known before that:
 - "Take a moment": wrong day count, a hard-to-read button in dark mode, text cut at the largest size, and it does not
   pause when a purchase takes Free to spend below zero.
 - Setup hint text is too faint in light mode.

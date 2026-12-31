@@ -60,3 +60,6 @@ Every flow and screen, every state, every niche case; the Jade look (moss family
 2026-12-21 broker-import: 0 dispatches, 2 web searches.
 2026-12-26 walk, Flow 16, verdict: 0 dispatches.
 2026-12-30 walk: 0 dispatches.
+
+## 2026-12-31: photograph every screen (decisions.md lines 147, 148): DONE
+206 pictures in 12 journeys + variants, product/app-screens/README.md on claude/co-design-a0a486, from Engineering 18d912f2. Report, contradictions and the inventory: design-reports/2026-12-31-app-screens/. Simulator off. NEXT: Founder decides which faults Engineering takes (7 serious ones first). Do not share the branch outside until the old demo name is replaced in its app files. Still waiting on Karan: "take a moment" faults.

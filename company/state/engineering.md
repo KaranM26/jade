@@ -2,6 +2,12 @@
 
 _Updated 2026-12-30 (Design walk fixes A, B, dark 1-5 pushed; C core committed, screens in progress). Earlier sections below are history._
 
+## Now (2026-12-31)
+- History opens on the chart: f727f436 (pushed). Picker → Where it went → figures → payments → More charts (always last; old saved default reads as new). 787 tests, iOS build OK, verifier PASS WITH NITS, seen on my sim (old layout seeded; dark + largest text). Sim shut down for Design.
+- Demo name replaced: 18d912f2 (pushed, own commit). Made-up "Milo Anselm Varnholt" (Anselm, not Jonas: Jonas is on the masking name lists). 787 tests, iOS build OK with both commits.
+- Nit open for Design: Customise History arrows that would move a chart above a section do nothing (row snaps back), not disabled.
+- Still waiting on Karan: the combined Eng + Security check; D-engineering-13, D-security-17.
+
 ## Now (2026-12-30)
 Pushed on claude/co-engineering-7d1f90 (all past 12cdff5):
 - 5c9f715e Concierge removed, speed test best of 3

@@ -4,9 +4,9 @@ _Last updated: 2026-12-31._
 
 > **▶ 2026-12-31: HISTORY OPENS ON THE CHART; BRIEF, SPEC AND SCREENS FOR AN OUTSIDE AI REVIEW.**
 > - `claude/co-engineering-7d1f90` @ 18d912f2: History order (f727f436, decisions.md:146; "More charts" always last, old saved order handled) and a made-up demo name (decisions.md:148; also on this branch). Engineering: 787 tests, iOS build OK. Not merged, not on the phone. Rollback 755a8446.
-> - `product/APP_BRIEF.md`, `product/APP_SPEC.md` written; `docs/OUTSIDE_REVIEW.md` points to them. Design is photographing every screen into `product/app-screens/` on `claude/co-design-a0a486` (195 planned); Founder then copies the folder here.
+> - `product/APP_BRIEF.md`, `product/APP_SPEC.md` written; `docs/OUTSIDE_REVIEW.md` points to them. `product/app-screens/`: 206 pictures in 12 journeys plus variants, with 52 faults listed (7 serious, none fixed), copied from `claude/co-design-a0a486` @ 5c4daae0.
 > - The old demo name is still in git history, and in the files of `main`, Design's and Security's branches until they take 18d912f2.
-> - Next, on Karan's word: install 18d912f2; combined run, then merge; bank fix; D-design-q3; D-legal-9.
+> - Next, on Karan's word: fix the serious faults; install 18d912f2; combined run, then merge; bank fix; D-design-q3; D-legal-9.
 
 > **▶ 2026-12-30: SETUP KEYPAD, DARK MODE, "BILLS STILL TO COME" BUILT AND APPROVED BY DESIGN. ON KARAN'S IPHONE, NOT MERGED.**
 > - **Karan's iPhone runs 0.1 (6) from 755a8446**, installed 12-31 11:25 on Karan's word (opened, stays running; roll back = 0f87a6a4, untested once bill answers are stored).

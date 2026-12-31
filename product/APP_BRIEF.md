@@ -24,8 +24,10 @@ has to serve both.
 1. **Payday to payday**, not calendar months.
 2. **Private by design.** No ads, analytics or commissions. Data leaves the phone only for the features listed in the
    spec, and AI features ask first.
-3. **An assistant that acts.** Ask Jade can sort shops or add to the pantry, and each change can be undone.
+3. **An assistant that acts.** Ask Jade can sort shops or add to the pantry, and the latest change can be
+   undone until the app is closed.
 4. **A ledger, not a budget.** What you typed in setup is a plan. It never changes what actually happened.
+   (Smart Shop and Subscriptions still show leftover budget percentages; that is a known fault.)
 
 ## Where it stands
 
@@ -34,7 +36,7 @@ has to serve both.
 | Platform | iPhone (Swift). Android is on hold and the web version is frozen. |
 | Users | The founder and a few friends, through TestFlight. Not in the App Store. No revenue. |
 | Languages | English and German |
-| Plans at launch | Free and Plus. Max (live prices, price alerts, stock reads) stays hidden until it is sold. Testers have Max. |
+| Plans at launch | Free and Plus. Max (live prices, price alerts, stock reads) stays hidden until it is sold. Testers have Max, and some screens still mention it. |
 | Price | Not decided. Plus at €4.99 a month is being considered. |
 | Markets | Austria first, then Germany; Slovenia and Denmark as tests |
 
@@ -57,5 +59,8 @@ has to serve both.
 - Would you trust it with your bank? What would make you hesitate?
 - Does the investing part belong in this app?
 - What would you fix first before showing it to strangers?
+
+Look at the pictures first. The faults we already know are listed at the end of the
+[screens page](app-screens/README.md#faults-seen-while-taking-the-pictures); tell us what is missing from that list.
 
 Please separate what you saw in the screenshots from what you assume.
