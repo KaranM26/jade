@@ -2,7 +2,7 @@
 
 Jade is a personal finance app for iPhone, made in Austria and still in testing. It shows people where they stand this month, sorts their payments, and answers questions about their money. Data stays encrypted on the phone; only a few features, each asked for first, send anything out.
 
-This page shows 188 pictures of the app, arranged by what a person is trying to do. It is meant for a reader who has never seen it.
+This page shows 206 pictures of the app, arranged by what a person is trying to do. It is meant for a reader who has never seen it.
 
 **Good to know**
 
@@ -26,6 +26,7 @@ This page shows 188 pictures of the app, arranged by what a person is trying to 
 - [10. Plans and limits](#10-plans-and-limits) (3)
 - [11. Settings, privacy and account](#11-settings-privacy-and-account) (27)
 - [12. Widgets, notifications and Shortcuts](#12-widgets-notifications-and-shortcuts) (5)
+- [Variants](#variants) (18)
 
 
 ## 1. First run and setup
@@ -401,6 +402,41 @@ The user sees where they stand without opening the app.
 </tr>
 <tr>
 <td width="25%" valign="top"><a href="12-widgets-notifications/05-shortcuts.jpg"><img src="12-widgets-notifications/05-shortcuts.jpg" width="210" alt="shortcuts"></a><br><b>5.</b> The app's three actions in Apple's Shortcuts app: what is free to spend, the days left, and logging an expense.</td>
+</tr>
+</table>
+
+## Variants
+
+The main tabs again in dark mode, in German, and at the largest text size.
+
+<table>
+<tr>
+<td width="25%" valign="top"><a href="variants/01-dark-overview.jpg"><img src="variants/01-dark-overview.jpg" width="210" alt="dark overview"></a><br><b>1.</b> Overview: dark mode</td>
+<td width="25%" valign="top"><a href="variants/02-dark-history.jpg"><img src="variants/02-dark-history.jpg" width="210" alt="dark history"></a><br><b>2.</b> History: dark mode</td>
+<td width="25%" valign="top"><a href="variants/03-dark-money.jpg"><img src="variants/03-dark-money.jpg" width="210" alt="dark money"></a><br><b>3.</b> Plan: dark mode</td>
+<td width="25%" valign="top"><a href="variants/04-dark-invest.jpg"><img src="variants/04-dark-invest.jpg" width="210" alt="dark invest"></a><br><b>4.</b> Portfolio: dark mode</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="variants/05-dark-chats.jpg"><img src="variants/05-dark-chats.jpg" width="210" alt="dark chats"></a><br><b>5.</b> Chats: dark mode</td>
+<td width="25%" valign="top"><a href="variants/06-dark-settings.jpg"><img src="variants/06-dark-settings.jpg" width="210" alt="dark settings"></a><br><b>6.</b> Settings: dark mode</td>
+<td width="25%" valign="top"><a href="variants/07-german-overview.jpg"><img src="variants/07-german-overview.jpg" width="210" alt="german overview"></a><br><b>7.</b> Overview: German</td>
+<td width="25%" valign="top"><a href="variants/08-german-history.jpg"><img src="variants/08-german-history.jpg" width="210" alt="german history"></a><br><b>8.</b> History: German</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="variants/09-german-money.jpg"><img src="variants/09-german-money.jpg" width="210" alt="german money"></a><br><b>9.</b> Plan: German</td>
+<td width="25%" valign="top"><a href="variants/10-german-invest.jpg"><img src="variants/10-german-invest.jpg" width="210" alt="german invest"></a><br><b>10.</b> Portfolio: German</td>
+<td width="25%" valign="top"><a href="variants/11-german-chats.jpg"><img src="variants/11-german-chats.jpg" width="210" alt="german chats"></a><br><b>11.</b> Chats: German</td>
+<td width="25%" valign="top"><a href="variants/12-german-settings.jpg"><img src="variants/12-german-settings.jpg" width="210" alt="german settings"></a><br><b>12.</b> Settings: German</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="variants/13-largest-text-overview.jpg"><img src="variants/13-largest-text-overview.jpg" width="210" alt="largest text overview"></a><br><b>13.</b> Overview: largest text size</td>
+<td width="25%" valign="top"><a href="variants/14-largest-text-history.jpg"><img src="variants/14-largest-text-history.jpg" width="210" alt="largest text history"></a><br><b>14.</b> History: largest text size</td>
+<td width="25%" valign="top"><a href="variants/15-largest-text-money.jpg"><img src="variants/15-largest-text-money.jpg" width="210" alt="largest text money"></a><br><b>15.</b> Plan: largest text size</td>
+<td width="25%" valign="top"><a href="variants/16-largest-text-invest.jpg"><img src="variants/16-largest-text-invest.jpg" width="210" alt="largest text invest"></a><br><b>16.</b> Portfolio: largest text size</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="variants/17-largest-text-chats.jpg"><img src="variants/17-largest-text-chats.jpg" width="210" alt="largest text chats"></a><br><b>17.</b> Chats: largest text size</td>
+<td width="25%" valign="top"><a href="variants/18-largest-text-settings.jpg"><img src="variants/18-largest-text-settings.jpg" width="210" alt="largest text settings"></a><br><b>18.</b> Settings: largest text size</td>
 </tr>
 </table>
 
