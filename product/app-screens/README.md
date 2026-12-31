@@ -2,7 +2,7 @@
 
 Jade is a personal finance app for iPhone, made in Austria and still in testing. It shows people where they stand this month, sorts their payments, and answers questions about their money. Data stays encrypted on the phone; only a few features, each asked for first, send anything out.
 
-This page shows 153 pictures of the app, arranged by what a person is trying to do. It is meant for a reader who has never seen it.
+This page shows 156 pictures of the app, arranged by what a person is trying to do. It is meant for a reader who has never seen it.
 
 **Good to know**
 
@@ -23,6 +23,7 @@ This page shows 153 pictures of the app, arranged by what a person is trying to 
 - [7. Ask](#7-ask) (9)
 - [8. Month end and coming back](#8-month-end-and-coming-back) (10)
 - [9. Investing](#9-investing) (21)
+- [10. Plans and limits](#10-plans-and-limits) (3)
 
 
 ## 1. First run and setup
@@ -322,6 +323,18 @@ The user follows what they own and what they are watching. The app tracks and ex
 </tr>
 <tr>
 <td width="25%" valign="top"><a href="09-investing/21-invest-ai-question.jpg"><img src="09-investing/21-invest-ai-question.jpg" width="210" alt="invest ai question"></a><br><b>21.</b> The question before stock data goes to the AI.</td>
+</tr>
+</table>
+
+## 10. Plans and limits
+
+What a user on the Free plan meets when a feature costs money. There is no price page and no way to buy anything in the app yet.
+
+<table>
+<tr>
+<td width="25%" valign="top"><a href="10-plans-and-limits/01-free-modules.jpg"><img src="10-plans-and-limits/01-free-modules.jpg" width="210" alt="free modules"></a><br><b>1.</b> The tools list on the Free plan: Portfolio is marked as part of a paid plan.</td>
+<td width="25%" valign="top"><a href="10-plans-and-limits/02-free-stock.jpg"><img src="10-plans-and-limits/02-free-stock.jpg" width="210" alt="free stock"></a><br><b>2.</b> A stock on the Free plan, without live prices.</td>
+<td width="25%" valign="top"><a href="10-plans-and-limits/03-free-price-alerts.jpg"><img src="10-plans-and-limits/03-free-price-alerts.jpg" width="210" alt="free price alerts"></a><br><b>3.</b> Price alerts on the Free plan.</td>
 </tr>
 </table>
 
