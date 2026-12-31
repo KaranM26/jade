@@ -2,7 +2,7 @@
 
 Jade is a personal finance app for iPhone, made in Austria and still in testing. It shows people where they stand this month, sorts their payments, and answers questions about their money. Data stays encrypted on the phone; only a few features, each asked for first, send anything out.
 
-This page shows 87 pictures of the app, arranged by what a person is trying to do. It is meant for a reader who has never seen it.
+This page shows 96 pictures of the app, arranged by what a person is trying to do. It is meant for a reader who has never seen it.
 
 **Good to know**
 
@@ -19,6 +19,7 @@ This page shows 87 pictures of the app, arranged by what a person is trying to d
 - [4. Review and correct](#4-review-and-correct) (17)
 - [5. History](#5-history) (15)
 - [6. Plan, Savings, Loans, Subscriptions and Smart Shop](#6-plan-savings-loans-subscriptions-and-smart-shop) (20)
+- [7. Ask](#7-ask) (9)
 
 
 ## 1. First run and setup
@@ -186,6 +187,28 @@ The user looks ahead and keeps regular things in order. Each of these is a tool 
 <td width="25%" valign="top"><a href="06-plan-and-tools/18-shop.jpg"><img src="06-plan-and-tools/18-shop.jpg" width="210" alt="shop"></a><br><b>18.</b> Smart Shop: grocery spending per week and a shopping list built from what runs out.</td>
 <td width="25%" valign="top"><a href="06-plan-and-tools/19-shop-pantry.jpg"><img src="06-plan-and-tools/19-shop-pantry.jpg" width="210" alt="shop pantry"></a><br><b>19.</b> The pantry behind the list. <b>Just bought</b> resets an item.</td>
 <td width="25%" valign="top"><a href="06-plan-and-tools/20-shop-add-item.jpg"><img src="06-plan-and-tools/20-shop-add-item.jpg" width="210" alt="shop add item"></a><br><b>20.</b> Add a pantry item.</td>
+</tr>
+</table>
+
+## 7. Ask
+
+The user asks about their own money in plain words, or tells the app to change something.
+
+<table>
+<tr>
+<td width="25%" valign="top"><a href="07-ask/01-ask-start.jpg"><img src="07-ask/01-ask-start.jpg" width="210" alt="ask start"></a><br><b>1.</b> Opened from the search bar on Overview: suggested questions and things to do.</td>
+<td width="25%" valign="top"><a href="07-ask/02-ask-answer.jpg"><img src="07-ask/02-ask-answer.jpg" width="210" alt="ask answer"></a><br><b>2.</b> An answer (fixed sample text from the demo).</td>
+<td width="25%" valign="top"><a href="07-ask/03-ask-search.jpg"><img src="07-ask/03-ask-search.jpg" width="210" alt="ask search"></a><br><b>3.</b> Typing a shop's name searches the payments, without AI.</td>
+<td width="25%" valign="top"><a href="07-ask/04-ask-change-undo.jpg"><img src="07-ask/04-ask-change-undo.jpg" width="210" alt="ask change undo"></a><br><b>4.</b> A change made from a chat, showing before and after. Undo is offered only while that chat is still open.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="07-ask/05-ask-ai-question.jpg"><img src="07-ask/05-ask-ai-question.jpg" width="210" alt="ask ai question"></a><br><b>5.</b> The question before the first AI answer: what is sent, what is removed first, and what happens without it.</td>
+<td width="25%" valign="top"><a href="07-ask/06-ask-sign-in.jpg"><img src="07-ask/06-ask-sign-in.jpg" width="210" alt="ask sign in"></a><br><b>6.</b> Asking needs an account.</td>
+<td width="25%" valign="top"><a href="07-ask/07-chats.jpg"><img src="07-ask/07-chats.jpg" width="210" alt="chats"></a><br><b>7.</b> The Chats tab: earlier conversations.</td>
+<td width="25%" valign="top"><a href="07-ask/08-changes.jpg"><img src="07-ask/08-changes.jpg" width="210" alt="changes"></a><br><b>8.</b> Everything the assistant has changed.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="07-ask/09-chats-empty.jpg"><img src="07-ask/09-chats-empty.jpg" width="210" alt="chats empty"></a><br><b>9.</b> No conversations yet.</td>
 </tr>
 </table>
 
