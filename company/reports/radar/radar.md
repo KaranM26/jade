@@ -62,3 +62,6 @@ Cleared: sonnet-4-5 retirement & sampling-param removal (no use), Play API 36 (t
 2026-12-29 | Apple age-assurance article (23 Dec) read: no obligation, deadline or age-rating question change stated; linked support page not read | developer.apple.com/news | cleared for the 12 Jan answers
 2026-12-29 | Enable Banking SI: NLB, OTP banka, Intesa Sanpaolo, Delavska hranilnica; DK: 9 incl. Danske, Nordea, Jyske, Sydbank (undated pages) | enablebanking.com/docs/markets | assess (test markets covered)
 2026-12-29 | PSD3/PSR still not seen in the Official Journal (snippets only) | stibbe, addleshawgoddard | hold
+2026-12-31 | Apple age-assurance page: no AT/DE/SI/DK/EU duty; no new age-rating questions | developer.apple.com/support/age-assurance | cleared for 12 Jan answers
+2026-12-31 | Supabase http extension schema change: not used in our SQL | changelog, repo grep | cleared
+2026-12-31 | PSD3/PSR still not confirmed in OJ; no December Play update found | snippets | hold
