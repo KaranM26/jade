@@ -2,7 +2,7 @@
 
 Jade is a personal finance app for iPhone, made in Austria and still in testing. It shows people where they stand this month, sorts their payments, and answers questions about their money. Data stays encrypted on the phone; only a few features, each asked for first, send anything out.
 
-This page shows 156 pictures of the app, arranged by what a person is trying to do. It is meant for a reader who has never seen it.
+This page shows 183 pictures of the app, arranged by what a person is trying to do. It is meant for a reader who has never seen it.
 
 **Good to know**
 
@@ -24,6 +24,7 @@ This page shows 156 pictures of the app, arranged by what a person is trying to 
 - [8. Month end and coming back](#8-month-end-and-coming-back) (10)
 - [9. Investing](#9-investing) (21)
 - [10. Plans and limits](#10-plans-and-limits) (3)
+- [11. Settings, privacy and account](#11-settings-privacy-and-account) (27)
 
 
 ## 1. First run and setup
@@ -335,6 +336,54 @@ What a user on the Free plan meets when a feature costs money. There is no price
 <td width="25%" valign="top"><a href="10-plans-and-limits/01-free-modules.jpg"><img src="10-plans-and-limits/01-free-modules.jpg" width="210" alt="free modules"></a><br><b>1.</b> The tools list on the Free plan: Portfolio is marked as part of a paid plan.</td>
 <td width="25%" valign="top"><a href="10-plans-and-limits/02-free-stock.jpg"><img src="10-plans-and-limits/02-free-stock.jpg" width="210" alt="free stock"></a><br><b>2.</b> A stock on the Free plan, without live prices.</td>
 <td width="25%" valign="top"><a href="10-plans-and-limits/03-free-price-alerts.jpg"><img src="10-plans-and-limits/03-free-price-alerts.jpg" width="210" alt="free price alerts"></a><br><b>3.</b> Price alerts on the Free plan.</td>
+</tr>
+</table>
+
+## 11. Settings, privacy and account
+
+The user changes their budget, protects their data, takes it with them, or leaves.
+
+<table>
+<tr>
+<td width="25%" valign="top"><a href="11-settings-privacy/01-settings.jpg"><img src="11-settings-privacy/01-settings.jpg" width="210" alt="settings"></a><br><b>1.</b> Settings, top: banks, budget, profile and tools.</td>
+<td width="25%" valign="top"><a href="11-settings-privacy/02-settings-account.jpg"><img src="11-settings-privacy/02-settings-account.jpg" width="210" alt="settings account"></a><br><b>2.</b> Account, Face ID lock, AI and sharing.</td>
+<td width="25%" valign="top"><a href="11-settings-privacy/03-settings-data.jpg"><img src="11-settings-privacy/03-settings-data.jpg" width="210" alt="settings data"></a><br><b>3.</b> Language, backup, export and import.</td>
+<td width="25%" valign="top"><a href="11-settings-privacy/04-settings-bottom.jpg"><img src="11-settings-privacy/04-settings-bottom.jpg" width="210" alt="settings bottom"></a><br><b>4.</b> Start over, delete everything, and the legal pages.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="11-settings-privacy/05-budget.jpg"><img src="11-settings-privacy/05-budget.jpg" width="210" alt="budget"></a><br><b>5.</b> Budget: income, usual bills and the savings goal.</td>
+<td width="25%" valign="top"><a href="11-settings-privacy/06-profile.jpg"><img src="11-settings-privacy/06-profile.jpg" width="210" alt="profile"></a><br><b>6.</b> Profile: name, country, currency and reasons for using the app.</td>
+<td width="25%" valign="top"><a href="11-settings-privacy/07-modules.jpg"><img src="11-settings-privacy/07-modules.jpg" width="210" alt="modules"></a><br><b>7.</b> Switch tools on and off. The tab bar follows.</td>
+<td width="25%" valign="top"><a href="11-settings-privacy/08-categories.jpg"><img src="11-settings-privacy/08-categories.jpg" width="210" alt="categories"></a><br><b>8.</b> Categories, and whether each counts as a bill or everyday spending.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="11-settings-privacy/09-category-new.jpg"><img src="11-settings-privacy/09-category-new.jpg" width="210" alt="category new"></a><br><b>9.</b> Add a category. Payments with the keywords go there by themselves.</td>
+<td width="25%" valign="top"><a href="11-settings-privacy/10-notifications.jpg"><img src="11-settings-privacy/10-notifications.jpg" width="210" alt="notifications"></a><br><b>10.</b> Every kind of notification has its own switch.</td>
+<td width="25%" valign="top"><a href="11-settings-privacy/11-notifications-lower.jpg"><img src="11-settings-privacy/11-notifications-lower.jpg" width="210" alt="notifications lower"></a><br><b>11.</b> The rest of the list, with a test notification.</td>
+<td width="25%" valign="top"><a href="11-settings-privacy/12-price-alerts.jpg"><img src="11-settings-privacy/12-price-alerts.jpg" width="210" alt="price alerts"></a><br><b>12.</b> Price alerts, and every target with its state.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="11-settings-privacy/13-ai-and-data.jpg"><img src="11-settings-privacy/13-ai-and-data.jpg" width="210" alt="ai and data"></a><br><b>13.</b> Each AI feature is off until it is allowed. A row opens its explanation.</td>
+<td width="25%" valign="top"><a href="11-settings-privacy/14-ai-path.jpg"><img src="11-settings-privacy/14-ai-path.jpg" width="210" alt="ai path"></a><br><b>14.</b> One feature: what is sent, what is removed first, and the button to allow it.</td>
+<td width="25%" valign="top"><a href="11-settings-privacy/15-treat-ai-question.jpg"><img src="11-settings-privacy/15-treat-ai-question.jpg" width="210" alt="treat ai question"></a><br><b>15.</b> The same page for treat ideas.</td>
+<td width="25%" valign="top"><a href="11-settings-privacy/16-backup-save.jpg"><img src="11-settings-privacy/16-backup-save.jpg" width="210" alt="backup save"></a><br><b>16.</b> Save a backup, locked with a passphrase.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="11-settings-privacy/17-backup-replace.jpg"><img src="11-settings-privacy/17-backup-replace.jpg" width="210" alt="backup replace"></a><br><b>17.</b> Restore a backup. It replaces what is on the phone.</td>
+<td width="25%" valign="top"><a href="11-settings-privacy/18-start-fresh-banks.jpg"><img src="11-settings-privacy/18-start-fresh-banks.jpg" width="210" alt="start fresh banks"></a><br><b>18.</b> The question before deleting payments but keeping the banks.</td>
+<td width="25%" valign="top"><a href="11-settings-privacy/19-start-fresh-budget.jpg"><img src="11-settings-privacy/19-start-fresh-budget.jpg" width="210" alt="start fresh budget"></a><br><b>19.</b> The question before deleting payments but keeping the budget.</td>
+<td width="25%" valign="top"><a href="11-settings-privacy/20-delete-everything.jpg"><img src="11-settings-privacy/20-delete-everything.jpg" width="210" alt="delete everything"></a><br><b>20.</b> The question before deleting everything on the phone.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="11-settings-privacy/21-delete-account.jpg"><img src="11-settings-privacy/21-delete-account.jpg" width="210" alt="delete account"></a><br><b>21.</b> Delete the account: what is removed and what is not.</td>
+<td width="25%" valign="top"><a href="11-settings-privacy/22-delete-account-choice.jpg"><img src="11-settings-privacy/22-delete-account-choice.jpg" width="210" alt="delete account choice"></a><br><b>22.</b> Further down: keep the numbers on this phone or erase them, then confirm.</td>
+<td width="25%" valign="top"><a href="11-settings-privacy/23-sign-out.jpg"><img src="11-settings-privacy/23-sign-out.jpg" width="210" alt="sign out"></a><br><b>23.</b> The question before signing out.</td>
+<td width="25%" valign="top"><a href="11-settings-privacy/24-locked.jpg"><img src="11-settings-privacy/24-locked.jpg" width="210" alt="locked"></a><br><b>24.</b> The app locked, with Face ID looking.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><a href="11-settings-privacy/25-locked-failed.jpg"><img src="11-settings-privacy/25-locked-failed.jpg" width="210" alt="locked failed"></a><br><b>25.</b> Face ID did not match.</td>
+<td width="25%" valign="top"><a href="11-settings-privacy/26-privacy-policy.jpg"><img src="11-settings-privacy/26-privacy-policy.jpg" width="210" alt="privacy policy"></a><br><b>26.</b> Privacy policy (top of the page only).</td>
+<td width="25%" valign="top"><a href="11-settings-privacy/27-terms.jpg"><img src="11-settings-privacy/27-terms.jpg" width="210" alt="terms"></a><br><b>27.</b> Terms of use (top of the page only).</td>
 </tr>
 </table>
 
