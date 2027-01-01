@@ -84,3 +84,6 @@ Weekly usage 97% (>=75%: every department skips, state/finance.md). Also GTM is 
 
 ## Weekly run 2026-12-26: SKIPPED (GTM paused)
 Founder obj. 5, week of 2026-12-21: GTM stays paused; Founder also relayed (12-20) that it stays paused until Karan says otherwise. Weekly usage 2%, so usage is not the reason. No staff dispatched, nothing sent. Open items and next step unchanged (RE-ENTRY section above). The Friday dispatcher will keep firing while paused.
+
+## Weekly run 2027-01-01: SKIPPED (GTM paused)
+Founder obj. 5, week of 2026-12-28: Research and GTM stay paused (D-board-4 still Karan's call). Weekly usage 46%, so usage is not the reason. No staff dispatched, nothing sent. Open items unchanged. Demo name replacement (decisions.md 12-31) is engineering/design, not GTM.

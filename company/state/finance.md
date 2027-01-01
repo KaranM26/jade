@@ -75,8 +75,9 @@ dispatch count is the proxy.
 ## Cycles
 
 - 2026-12-17: skipped (93% used). 2026-12-24: ran late, on 12-26, one staff dispatch (tax advisor, ~63K tokens). January pack done: `reports/finance/2027-01-pack.md`.
+- 2026-12-31: weekly skipped on Founder's word, nothing urgent.
+- 2027-01-01: January pack re-checked (weekly 46%, resets 21:00): no figure changed; sent to Board. No staff used.
 
 ## Next step
 
-**Week of 12-28 (Founder objective 4, 8d19d4c8):** Friday 1 Jan, before Board at 14:00: re-check the January pack (`reports/finance/2027-01-pack.md`) against decisions.md, the live ask-finly version and the caps; change only what changed; then tell the Board session it is ready. Burn and runway stay "unknown" until Karan sends the Anthropic invoice, the cash figure and the Enable Banking check: no estimates. Prices undecided (D-finance-9). **Skip Thursday 12-31's weekly unless something is urgent.**
-After that: re-cost AI from real pilot usage if available; re-run the model if D-finance-9 is decided or Haiku-first is deployed.
+Thursday 7 Jan weekly: act on anything Board meeting 2 asks of Finance. When Karan's Anthropic invoice and cash figure arrive, fill §6 of the January pack; until then burn and runway stay "unknown", no estimates. Re-cost AI from real pilot usage if available; re-run the model if D-finance-9 is decided or Haiku-first is deployed.
